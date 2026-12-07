@@ -1,0 +1,42 @@
+day = 179
+title = "The same bars on a drill beat"
+minutes = 30
+gate = "drill-sketch"
+
+[[step]]
+kind = "review"
+item = "day-157/drill-bounce"
+text = "Warm up with the drill bounce: three, three, two."
+
+[[step]]
+kind = "read"
+text = """
+The fourth beat is **UK drill**: 140 beats a minute again, but a different 140 from trap's or Jersey club's. Kicks land off the beat; the bass slides; flows start late in the bar and bounce in threes and twos.
+
+So today's re-flow has a new shape. Start lines after beat one. Group syllables three, three, two. Let a rhyme fall just after the beat instead of on it. Same eight bars, fourth new outfit.
+"""
+
+[[step]]
+kind = "make"
+id = "drill-sketch"
+tool = "flow"
+text = "Start a new sketch from today's 8-bar UK drill loop, type your eight bars over it, and re-flow them with late starts and the bounce. Tap them."
+start = { style = "uk-drill", seed = 179, bars = 8 }
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off before comparing all four."
+
+[[step]]
+kind = "read"
+text = """
+Now set the four sketches side by side: lo-fi, trap, Jersey club and UK drill. The same words, four different grids. Which beat asked for the fewest changes? Which pulled the bars somewhere you didn't expect? There's no right answer — it's a map of where your writing sits most easily, and where it stretches.
+"""
+
+[[step]]
+kind = "make"
+id = "four-way"
+tool = "notebook"
+text = "Save a version called 'drill'. Write one line per beat: how many words changed, and one word for how the bars felt over it."
+targets = ["items:4"]

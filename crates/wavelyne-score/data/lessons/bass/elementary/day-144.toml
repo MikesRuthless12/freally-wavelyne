@@ -1,0 +1,79 @@
+day = 144
+title = "A slow blues in E"
+minutes = 30
+gate = "slow-blues-song"
+
+[[step]]
+kind = "review"
+item = "day-143/country-song"
+text = "Warm up: the country song."
+
+[[step]]
+kind = "read"
+text = """
+Today, a **slow blues in E**, in twelve-eight, with the walking boogie from Day 68 stretched into long–short pairs: “**one** … a, **two** … a”. One bar climbs the chord, root, third, fifth, sixth; the next falls back, flat seventh, sixth, fifth, third.
+
+First the shapes on **E** and **A**, in the open position.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slow-boogie-cell"
+view = "front"
+text = "Up and down on E, then on A."
+
+[[step]]
+kind = "timed"
+exercise = "slow-boogie-cell"
+text = "In time, counting the small notes inside each beat."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The whole twelve-bar form: four bars of E, two of A, two of E, then B, A, E and B, and a last E held. On B the boogie climbs from the A string's fret 2.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slow-blues-song"
+view = "front"
+text = "The whole slow blues."
+
+[[step]]
+kind = "timed"
+exercise = "slow-blues-song"
+text = "In time, a little faster each time you pass, but heavy and patient."
+
+[[step]]
+kind = "perform"
+exercise = "slow-blues-song"
+text = "One chorus, slow and deep."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 144: the slow blues. Tomorrow, sight-reading a whole page.
+"""
+
+[[exercise]]
+id = "slow-boogie-cell"
+tempo = 84
+meter = [12, 8]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q, 4:0 e, 4:4 q, 4:4 e, 3:2 q, 3:2 e, 3:4 q, 3:4 e | 2:0 q, 2:0 e, 3:4 q, 3:4 e, 3:2 q, 3:2 e, 4:4 q, 4:4 e | 3:0 q, 3:0 e, 3:4 q, 3:4 e, 2:2 q, 2:2 e, 2:4 q, 2:4 e | 1:0 q, 1:0 e, 2:4 q, 2:4 e, 2:2 q, 2:2 e, 3:4 q, 3:4 e | 4:0 h., r h."
+check = { window = 90 }
+
+[[exercise]]
+id = "slow-blues-song"
+tempo = 84
+meter = [12, 8]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 78, to = 96, step = 3 }
+bass = "4:0 q, 4:0 e, 4:4 q, 4:4 e, 3:2 q, 3:2 e, 3:4 q, 3:4 e | 2:0 q, 2:0 e, 3:4 q, 3:4 e, 3:2 q, 3:2 e, 4:4 q, 4:4 e | 4:0 q, 4:0 e, 4:4 q, 4:4 e, 3:2 q, 3:2 e, 3:4 q, 3:4 e | 2:0 q, 2:0 e, 3:4 q, 3:4 e, 3:2 q, 3:2 e, 4:4 q, 4:4 e | 3:0 q, 3:0 e, 3:4 q, 3:4 e, 2:2 q, 2:2 e, 2:4 q, 2:4 e | 1:0 q, 1:0 e, 2:4 q, 2:4 e, 2:2 q, 2:2 e, 3:4 q, 3:4 e | 4:0 q, 4:0 e, 4:4 q, 4:4 e, 3:2 q, 3:2 e, 3:4 q, 3:4 e | 2:0 q, 2:0 e, 3:4 q, 3:4 e, 3:2 q, 3:2 e, 4:4 q, 4:4 e | 3:2 q, 3:2 e, 2:1 q, 2:1 e, 2:4 q, 2:4 e, 1:1 q, 1:1 e | 3:0 q, 3:0 e, 3:4 q, 3:4 e, 2:2 q, 2:2 e, 2:4 q, 2:4 e | 4:0 q, 4:0 e, 4:4 q, 4:4 e, 3:2 q, 3:2 e, 3:4 q, 3:4 e | 3:2 q, 3:2 e, 2:1 q, 2:1 e, 2:4 q, 2:4 e, 1:1 q, 1:1 e | 4:0 h., r h."
+check = { window = 90 }

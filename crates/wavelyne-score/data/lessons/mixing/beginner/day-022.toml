@@ -1,0 +1,49 @@
+day = 22
+title = "Low, Mid and High"
+minutes = 25
+gate = "band-names"
+
+[[step]]
+kind = "read"
+text = """
+**EQ** (equalisation) turns some ranges of a sound up or down: its deep notes, its middle, its top. Each part's strip has three EQ knobs, in decibels, with 0 meaning untouched. Turn one right to **boost** that range, left to **cut** it, and double-click to put it back to 0.
+
+**Low** works on everything below about 120 Hz: the weight and boom of a sound. **Mid** is centred on 1 kHz: the honk, the nasal, telephone-like middle where a part's presence lives. **High** works above about 6 kHz: the air, the brightness, and the hiss.
+
+A good way to learn the bands is to exaggerate them. Boost one a long way, listen to what grows, then put it back. Today is an ear exercise; nothing needs to sound good.
+"""
+
+[[step]]
+kind = "make"
+id = "sweep-bands"
+tool = "mixer"
+text = "Solo the chords, boost Low by about 9 dB and listen, then put it back; do the same with Mid, then High. Then try each band cut by 9 dB."
+minutes = 6
+start = { style = "pop-2020s", seed = 22, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "band-names"
+tool = "notebook"
+text = "Three lines, one per band: in your own words, what the chords sounded like with it boosted, and with it cut."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for two minutes; exaggerated EQ tires them quickly."
+
+[[step]]
+kind = "make"
+id = "guess-band"
+tool = "mixer"
+text = "Close your eyes, turn one of the melody's bands up a long way without looking which, then listen and name it before you look. Put it back, and try twice more."
+minutes = 4
+start = { style = "pop-2020s", seed = 22, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+That's Day 22. Tomorrow: why mixers reach for a cut before a boost.
+"""

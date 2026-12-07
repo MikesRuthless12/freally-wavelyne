@@ -1,0 +1,170 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-1990s-174-treated-sample",
+  "type": "artist",
+  "name": "Neurofunk 1990s · 174 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "1995-present",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "jungle",
+    "liquid-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 178,
+      "mode": 174
+    },
+    "humanize": {
+      "quantizeStrength": 0.86,
+      "velocityVar": 0.3,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 3,
+        "closedHat": 5,
+        "openHat": 5,
+        "perc": 7
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.5
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.6,
+        "pos": [
+          "1e",
+          "2e",
+          "2a",
+          "3a",
+          "4a"
+        ],
+        "vel": [
+          0.16,
+          0.4
+        ]
+      },
+      "offGridMs": [
+        0,
+        4
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "fillDensity": 0.8
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rim",
+        "perc",
+        "shaker",
+        "tom"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "register": [
+      27,
+      40
+    ],
+    "glideProb": 0.4,
+    "anticipationProb": 0.4,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3",
+      "P4"
+    ]
+  },
+  "melody": {
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.3,
+      "arch": 0.1
+    },
+    "timbreHint": "treated_sample"
+  },
+  "countermelody": {
+    "densityRatio": 0.22
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.56,
+      "seventh": 0.34,
+      "ninth": 0.1
+    },
+    "voicing": {
+      "style": "close",
+      "topVoiceStepwise": false,
+      "register": [
+        41,
+        68
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

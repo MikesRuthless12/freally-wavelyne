@@ -1,0 +1,79 @@
+day = 179
+title = "Final checkpoint, part one: slap technique"
+minutes = 30
+checkpoint = true
+gate = "cp-slap-technique"
+
+[[step]]
+kind = "read"
+text = """
+The course ends with a two-part **checkpoint**. Today, the slap technique you've built since Day 151; tomorrow, a final song.
+
+Play your best, keep going whatever happens, and let the summary show you what to keep working on. You'll keep practising these things for years: that's what bassists do.
+"""
+
+[[step]]
+kind = "review"
+item = "day-163/e-funk-slap"
+text = "To warm up: the open-E funk."
+
+[[step]]
+kind = "review"
+item = "day-166/disco-slap"
+text = "And disco slap."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, rest your forearm, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The technique study, eight bars in one take, a skill a bar:
+
+- the **thumb** alone, a riff on the E and A strings;
+- **octaves** with doubled thumbs, on A;
+- **ghosts**: thumb, ghost, pop, ghost;
+- **hammer chains** from the open E and A;
+- **pops and pull-offs**;
+- **slides** into the root and up the D string;
+- **triplets**: thumb, ghost, pop;
+- and a last open E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-slap-technique"
+view = "front"
+text = "The whole slap technique study."
+
+[[step]]
+kind = "try"
+exercise = "cp-slap-technique"
+text = "Wait mode once through, to set every motion."
+
+[[step]]
+kind = "timed"
+exercise = "cp-slap-technique"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-slap-technique"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the first half of the final checkpoint. Tomorrow, the last Day: a final slap song.
+"""
+
+[[exercise]]
+id = "cp-slap-technique"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:0 e T, 4:0 e T, 4:3 e T, 4:0 e T, 3:0 e T, 3:2 e T, 3:3 e T, 3:2 e T | 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 e 4 pop | 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T, 4:0 s T, 4:0 s x T, 2:2 s pop, 4:0 s x T | 4:0 e T, 4:2 s 2 H, 4:3 s 4 H, 4:0 e T, 4:2 s 2 H, 4:3 s 4 H, 3:0 e T, 3:2 s 2 H, 3:3 s 4 H, 3:0 e T, 3:2 s 2 H, 3:3 s 4 H | 4:0 e T, 1:2 s pop, 1:0 s P, 4:0 e T, 2:2 s pop, 2:0 s P, 4:0 e T, 1:2 s pop, 1:0 s P, 4:0 e T, 2:2 s pop, 2:0 s P | 4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop, 4:0 t T, 4:0 t x T, 2:2 t pop | 4:0 w T"
+check = { window = 80 }

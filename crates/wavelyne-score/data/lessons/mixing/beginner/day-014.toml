@@ -1,0 +1,44 @@
+day = 14
+title = "Two balances, rebuilt"
+minutes = 25
+review = true
+gate = "rebuild-tune"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. You rebuild two balances from this week from silence, without looking at what you did before: Day 8's pop loop, built from the melody, and Day 10's boom-bap beat, built from the drums. Rebuilding a balance a few days later is one of the best ways to learn how much of it was a decision and how much was luck.
+"""
+
+[[step]]
+kind = "make"
+id = "rebuild-tune"
+tool = "mixer"
+text = "Day 8's loop: every fader down, then a balance built from the melody, at least 2 LU above every other strip, peaks at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 8, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet between the two loops."
+
+[[step]]
+kind = "make"
+id = "rebuild-beat"
+tool = "mixer"
+text = "Day 10's beat: every fader down, then a balance built from the drums, at least 1 LU above every other strip, peaks at −6 dBFS or under."
+start = { style = "boom-bap", seed = 10, bars = 8 }
+targets = ["lead:drums:1", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "same-or-not"
+tool = "notebook"
+text = "Two lines: did each balance end up close to your first one, and which part landed somewhere new?"
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+Two weeks in, you can set a listening level, leave headroom and build a balance from the part that matters most. Next week the mix gets a second dimension: left and right.
+"""

@@ -1,0 +1,89 @@
+day = 29
+title = "The click steps back"
+minutes = 25
+gate = "click-bar-two"
+
+[[step]]
+kind = "review"
+item = "day-003/two-four-backbeat"
+text = "Warm up: the backbeat from Day 3, the click on two and four."
+
+[[step]]
+kind = "read"
+text = """
+On Day 3 the click stepped back to two and four. Today it steps back further, in three stages, on the same groove each time: the basic beat on the thumbs, with an open hat at the end of every second bar.
+
+First the click on **two and four**, with your snare. Then on **one** alone, the first beat of every bar. Then only on the first beat of **every other bar**, with a whole bar between clicks for you to fill with a steady beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "click-two-four"
+view = "top"
+text = "The groove, with the click on “two” and “four”."
+
+[[step]]
+kind = "timed"
+exercise = "click-two-four"
+text = "The click on two and four, right with your snare. Count out loud."
+
+[[step]]
+kind = "timed"
+exercise = "click-one"
+text = "Now the click on “one” only. Your voice and your hats keep the other beats."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees, close your eyes, and count four slow bars in your head."
+
+[[step]]
+kind = "read"
+text = """
+The last stage: one click every two bars. Between clicks there's only you, and the click arriving on the next "one" tells you how well you held the tempo. If you land with it, you kept time. If not, notice whether you were early or late, and try again.
+
+Two things help: counting out loud, and keeping the hats perfectly even. The hats are your own click now.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "click-bar-two"
+text = "The click on every other “one”, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "click-bar-two"
+text = "One take with the click on every other bar. The beat is yours."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 29: the click stepping back from every beat to every other bar. Tomorrow is the checkpoint: the whole Beginner section in one sitting.
+"""
+
+[[exercise]]
+id = "click-two-four"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "click-one"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "click-bar-two"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxx. xxxxxxxx xxxxxxx.", openhat = "........ .......x ........ .......x", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120 }

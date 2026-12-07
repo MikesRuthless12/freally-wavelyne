@@ -16,7 +16,7 @@ export type EditorLayout = {
  * ⚠ **No `#[ts(type = …)]` here.** `type` writes the TypeScript text
  * verbatim and generates no import, so the binding referred to a
  * `Placement` the file had never heard of and `tsc` rejected it — the same
- * trap `ronin_project::track::DeviceChain` carries a note about. Letting
+ * trap `wavelyne_project::track::DeviceChain` carries a note about. Letting
  * `ts-rs` derive the map keeps the dependency tracking that writes the
  * import line.
  */

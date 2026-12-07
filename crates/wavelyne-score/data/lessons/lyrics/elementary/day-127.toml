@@ -1,0 +1,48 @@
+day = 127
+title = "When the words won't settle"
+minutes = 30
+gate = "open-end"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a paper boat on a canal. The fold lines going soft, the drift, the lock gate ahead, the hand that let it go."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Words and music can disagree on purpose. The chords at the end of a Hook usually come home, and the listener expects the words to come home with them. If the last line ends instead on an open rhyme, a **consonance** pair like *home* and *time*, or on a question, the music settles while the words stay up in the air.
+
+That mismatch is a tool. It suits a song about something unfinished: the call not returned, the move not made. Used on the very last Hook, it leaves the listener with the question after the song has stopped.
+"""
+
+[[step]]
+kind = "make"
+id = "open-end"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and save a version. In the last Hook only, change the final line so it ends on a consonance rhyme or a question, and play the ending."
+targets = ["rhyme:consonance", "fits"]
+
+[[step]]
+kind = "break"
+text = "Leave a sentence unfinished out loud, then stand and stretch while you decide how it ends."
+
+[[step]]
+kind = "read"
+text = """
+Play the version from before and this one, ending to ending. One closes the door; the other leaves it ajar.
+
+Keep the one that says what the song means. If you go back to the settled ending, mark the consonance target intended: the experiment was the point.
+"""
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the ending you chose as *Ending*. One line: what the song means with that ending that it wouldn't mean with the other."
+targets = ["words:12"]

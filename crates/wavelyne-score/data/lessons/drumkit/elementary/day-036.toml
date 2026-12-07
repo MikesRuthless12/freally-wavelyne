@@ -1,0 +1,104 @@
+day = 36
+title = "The flam"
+minutes = 25
+gate = "alternating-flams"
+
+[[step]]
+kind = "review"
+item = "day-032/three-heights"
+text = "Warm up with three heights in the left hand: accent, ghost, plain, ghost."
+
+[[step]]
+kind = "read"
+text = """
+A **flam** is two strokes that land almost together: a soft **grace note** a hair before a full stroke. Together they make one fat, wide note, and the name is the sound it makes: "fl-am".
+
+The secret is in the heights. One stick starts **low**, two or three centimetres off the head; the other starts **high**. Drop both at the same moment, and the low one lands first, just ahead of the high one. The sheet shows the grace note as a tiny note just before the main one.
+
+A flam is named after its main stroke. In a **right-hand flam** the left plays the grace and the right the main stroke; in a **left-hand flam**, the other way round.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "flam-right"
+view = "side"
+text = "From the side: the left stick low, the right stick high, both falling together."
+
+[[step]]
+kind = "try"
+exercise = "flam-right"
+text = "Wait mode: right-hand flams. Low left, high right, one motion."
+
+[[step]]
+kind = "timed"
+exercise = "flam-right"
+text = "Right-hand flams with the click, a flam on every beat from “two”."
+
+[[step]]
+kind = "timed"
+exercise = "flam-left"
+text = "Now left-hand flams: the right stick low for the grace, the left high."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+In **alternating flams** the hands swap jobs every beat: a right-hand flam, then a left-hand flam, and so on. After a flam the main-stroke hand stops **low**, ready to be the next grace note, while the grace hand **lifts high**, ready to be the next main stroke. Heights swap, every beat.
+
+Listen for flams that are neither too open, two separate notes, nor too closed, one thin note. When they're right they sound like one thick stroke. The check listens for the grace notes too: each one clearly softer than the main strokes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "alternating-flams"
+view = "side"
+text = "Alternating flams: the sticks trading heights on every beat."
+
+[[step]]
+kind = "try"
+exercise = "alternating-flams"
+text = "Wait mode: after each flam, the main hand stays low and the grace hand lifts."
+
+[[step]]
+kind = "timed"
+exercise = "alternating-flams"
+text = "Two bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "alternating-flams"
+text = "One take, start to finish: every flam one thick sound."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 36: the flam, from either hand and alternating. Tomorrow the beat splits in three: triplets.
+"""
+
+[[exercise]]
+id = "flam-right"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 64, snare = "...............g x..............g x..............g x..............g | x..............g x..............g x..............g x...............", sticking = "LR LR LR LR LR LR LR" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "flam-left"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 64, snare = "...............g x..............g x..............g x..............g | x..............g x..............g x..............g x...............", sticking = "RL RL RL RL RL RL RL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "alternating-flams"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 64, snare = "...............g x..............g x..............g x..............g | x..............g x..............g x..............g x...............", sticking = "LR RL LR RL LR RL LR" }
+check = { window = 100, accents = "written" }

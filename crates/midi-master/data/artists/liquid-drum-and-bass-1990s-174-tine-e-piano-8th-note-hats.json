@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-1990s-174-tine-e-piano-8th-note-hats",
+  "type": "artist",
+  "name": "Liquid Drum & Bass 1990s · 174 BPM · tine e-piano, 8th-note hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "1996-present",
+  "genres": [
+    "dnb",
+    "liquid-dnb",
+    "electronic",
+    "soul"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "neo-soul",
+    "funk",
+    "jungle"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 175,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.78
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "perc",
+        "ride",
+        "conga"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.32,
+      "arch": 0.48
+    },
+    "chordToneBias": 0.8,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "densityRatio": 0.7,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "VI",
+          "VII",
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII",
+          "I"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.18,
+      "seventh": 0.46,
+      "ninth": 0.36
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "rhythm": "mirror_kick",
+    "register": [
+      27,
+      41
+    ],
+    "glideProb": 0.3,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2"
+    ],
+    "anticipationProb": 0.2
+  },
+  "modes": [
+    {
+      "name": "programmed",
+      "weight": 3,
+      "session": {
+        "humanize": {
+          "quantizeStrength": 0.92,
+          "velocityVar": 0.14
+        }
+      }
+    },
+    {
+      "name": "live band",
+      "weight": 3,
+      "session": {
+        "humanize": {
+          "quantizeStrength": 0.74,
+          "velocityVar": 0.24,
+          "timingJitterMs": {
+            "kick": 6,
+            "snare": 7,
+            "closedHat": 8,
+            "openHat": 8,
+            "perc": 9
+          }
+        }
+      },
+      "drums": {
+        "snare": {
+          "ghost": {
+            "prob": 0.7,
+            "vel": [
+              0.2,
+              0.5
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "conga",
+            "shaker",
+            "ride",
+            "tambourine"
+          ],
+          "densityPerBar": [
+            3,
+            7
+          ],
+          "gainOffsetDb": -6
+        }
+      },
+      "bassline": {
+        "followRootsProb": 0.82,
+        "glideProb": 0.08,
+        "anticipationProb": 0.3,
+        "passingTones": [
+          "P5",
+          "m7",
+          "M2",
+          "M6"
+        ]
+      }
+    }
+  ]
+}

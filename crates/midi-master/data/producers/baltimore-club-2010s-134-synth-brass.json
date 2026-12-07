@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-2010s-134-synth-brass",
+  "type": "producer",
+  "name": "Baltimore Club 2010s · 134 BPM · synth brass",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "2010s–present",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 132,
+      "max": 135,
+      "mode": 134
+    }
+  },
+  "drums": {
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0
+    }
+  },
+  "melody": {
+    "timbreHint": "synth_brass"
+  },
+  "modes": [
+    {
+      "name": "soul-flip",
+      "weight": 2,
+      "melody": {
+        "timbreHint": "chopped_soul"
+      }
+    }
+  ]
+}

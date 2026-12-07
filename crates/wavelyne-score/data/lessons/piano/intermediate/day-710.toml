@@ -1,0 +1,58 @@
+day = 710
+title = "Tram Stop Rag: the second half, together"
+minutes = 30
+gate = "rag710-b"
+
+[[step]]
+kind = "review"
+item = "day-709/rag709-b-rh"
+text = "Warm up: bars 9–16, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand's second half brings new chords. Bar 10's chord is B–D–F over G: a G seventh, pulling towards C. Bar 12 matches the right hand's E flat with its own. Bar 14's chord has a G sharp — an E seventh — and bar 15 shrinks to two bare notes per beat, root and seventh, with the hand opening wide.
+
+Learn the left hand alone first, then put the hands together slowly.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rag710-lh"
+text = "Bars 9–16, left hand. In bar 15, stretch from the root to the seventh."
+
+[[step]]
+kind = "timed"
+exercise = "rag710-lh"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break. Open and close your left hand a few times."
+
+[[step]]
+kind = "try"
+exercise = "rag710-b"
+text = "Bars 9–16, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "rag710-b"
+text = "In time, up the ladder. Keep the ending chord short and together."
+
+[[exercise]]
+id = "rag710-lh"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 56, to = 72, step = 4 }
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "rag710-b"
+tempo = 48
+meter = [2, 4]
+ladder = { from = 48, to = 64, step = 4 }
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, D5 s 5 ~, D5 q 5 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | Eb5 s 5, C5 e 3, Eb5 s 5 ~, Eb5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | B4 s 2, D5 e 4, B4 s 2 ~, B4 e 2, G#4 e 1 | C#5 s 3, A4 e 1, C5 s 3 ~, C5 e 3, A4 e 1 | G4+B4+D5 q 1+3+5, r q"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 70, spread = 50 }

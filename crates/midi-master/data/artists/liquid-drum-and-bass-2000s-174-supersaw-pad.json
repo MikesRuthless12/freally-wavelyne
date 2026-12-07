@@ -1,0 +1,153 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-2000s-174-supersaw-pad",
+  "type": "artist",
+  "name": "Liquid Drum & Bass 2000s · 174 BPM · supersaw pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "neurofunk",
+    "jungle"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0,
+      "ghost": {
+        "prob": 0.35,
+        "pos": [
+          "2a",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      },
+      "reverb": 0.38,
+      "transient": 0.9,
+      "layerClapOffsetMs": 5
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.2,
+      "register": [
+        17,
+        40
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      68,
+      96
+    ],
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        8
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "supersaw_pad"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "arp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.25,
+      "seventh": 0.5,
+      "ninth": 0.25
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

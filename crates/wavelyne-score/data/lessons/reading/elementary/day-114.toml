@@ -1,0 +1,79 @@
+day = 114
+title = "Rounds in six-eight"
+minutes = 25
+gate = "six-along"
+
+[[step]]
+kind = "review"
+item = "day-113/six-ties"
+text = "Warm up: ties in six-eight."
+
+[[step]]
+kind = "read"
+text = """
+Back to ensemble reading, now in 6/8: first a famous round, with the stage leading and you entering two bars behind; then a play-along where the stage keeps the bass and you read the tune.
+
+In a round, it helps to listen to the bar the other part is playing while you count your entry: when it reaches bar 3, you begin bar 1.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "boat-round"
+text = "The round: the stage starts, and you come in two bars later. Read your part, not the other one."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "watch"
+exercise = "six-along"
+text = "Hear the whole of the next piece first."
+
+[[step]]
+kind = "timed"
+exercise = "six-along"
+text = "The stage plays the bass; you read the tune, up high."
+
+[[step]]
+kind = "perform"
+exercise = "six-along"
+text = "Once more as a performance."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "boat-round"
+tempo = 66
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "right"
+round = 2
+
+[[exercise]]
+id = "six-along"
+tempo = 66
+meter = [6, 8]
+along = "left"
+right = "C5 q, D5 e, E5 q, C5 e | G5 q., E5 q. | F5 q, E5 e, D5 q, F5 e | E5 q., C5 q. | A5 q, G5 e, F5 q, E5 e | D5 q, E5 e, F5 q. | E5 e, F5 e, G5 e, D5 q, B4 e | C5 h."
+left = "C3 q., G3 q. | C3 q., G3 q. | G2 q., D3 q. | C3 q., G3 q. | F2 q., C3 q. | G2 q., D3 q. | G2 q., G3 q. | C3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 1141 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 1142 }
+check = { notes = 0.85, window = 100 }

@@ -1,0 +1,41 @@
+day = 45
+title = "Stress, closer up"
+minutes = 30
+gate = "stress-pass"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a crowded bus. The lurch at every stop, the rail under your hand, the window fogged by other people's breath."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Longer words often carry a second, lighter stress as well as the main one: TEL-e-*phone*, *un*-der-STAND. The main stress wants the strongest spot; the lighter one can sit on a weaker beat.
+
+**Compound words** lean on their first part: BUS stop, BLACK-bird, HEAD-light. Two separate words lean on the second: a black BIRD, the bus STOPS. The stress changes the meaning, so the melody decides which one the listener hears.
+
+In a whole phrase, the word that matters most takes the strongest spot. *I never SAID you took it* and *I never said YOU took it* are two different songs. And the small words — *the, of, and, to, a* — sound odd on a high or long note: the ear expects meaning there and finds none.
+"""
+
+[[step]]
+kind = "make"
+id = "marks"
+tool = "notebook"
+text = "Ten compound words and short phrases from today's object writing, with the main stress in capitals and the lighter one in italics — BUS stop, the back SEAT."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "stress-pass"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five and go through both Verses with the stress marks showing. Reword or move what you need to until at least 85 in every 100 stressed syllables sit on strong spots."
+targets = ["stress:85", "fits"]
+
+[[step]]
+kind = "read"
+text = "The bar is higher from today: 85 rather than 80. A stress you've misplaced on purpose — a stumble that suits the words — can still be marked intended."

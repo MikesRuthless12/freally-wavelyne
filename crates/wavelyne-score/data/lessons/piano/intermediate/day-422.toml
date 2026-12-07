@@ -1,0 +1,66 @@
+day = 422
+title = "E minor, two octaves, hands together"
+minutes = 25
+gate = "em-two-ht-q"
+
+[[step]]
+kind = "review"
+item = "day-421/wtk-a-rh"
+text = "Warm up: We Three Kings, bars 1–8, right hand."
+
+[[step]]
+kind = "review"
+item = "day-393/t393-em"
+text = "E minor over one octave, left hand, as you played it before the checkpoint."
+
+[[step]]
+kind = "read"
+text = """
+**E minor** has one sharp, F♯, and in its harmonic form the seventh note rises to D♯. It is the relative minor of G major: the same key signature, a different home.
+
+Over two octaves the right hand starts on the E above middle C and the left hand an octave lower, both with the fingering you know from C: right 1 2 3, 1 2 3 4; left 5 4 3 2 1, 3 2 1.
+"""
+
+[[step]]
+kind = "try"
+exercise = "em-two-rh"
+text = "Right hand, two octaves."
+
+[[step]]
+kind = "try"
+exercise = "em-two-lh"
+text = "Left hand, two octaves."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "em-two-ht-q"
+view = "top"
+text = "Hands together: listen for the D♯ landing in both hands at once."
+
+[[step]]
+kind = "timed"
+exercise = "em-two-ht-q"
+text = "Hands together in quarter notes, up the ladder."
+
+[[exercise]]
+id = "em-two-rh"
+tempo = 60
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "em-two-lh"
+tempo = 60
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "em-two-ht-q"
+tempo = 60
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "q" }
+ladder = { from = 56, to = 72, step = 4 }
+check = { window = 80, spread = 60, touch = "legato" }

@@ -1,0 +1,48 @@
+day = 58
+title = "Up or down"
+minutes = 20
+gate = "int-both"
+
+[[step]]
+kind = "review"
+item = "day-057/tune-am"
+text = "Warm up: tunes in A minor."
+
+[[step]]
+kind = "read"
+text = """
+Now the direction is part of the question: from the lit note, the second note may rise or fall. Listen in two passes. First, which way did it go? Then, how far?
+
+Many learners find falling intervals harder at first, and that's normal. Give the second note a moment to settle in your ear before you move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-both"
+memory = true
+text = "Listen to thirds, fourths and fifths, rising and falling."
+
+[[step]]
+kind = "ask"
+exercise = "int-both"
+text = "Play the lit note, then the note above or below it."
+
+[[step]]
+kind = "break"
+text = "Stand up and reach down towards your toes, then slowly up again."
+
+[[step]]
+kind = "ask"
+exercise = "tune-am-b"
+text = "A minor tunes, nothing lit. Thumb on home A."
+
+[[exercise]]
+id = "int-both"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 581, count = 8, intervals = ["m3", "M3", "P4", "P5"], direction = "both", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-am-b"
+tempo = 80
+ear = { kind = "melody", seed = 582, count = 6, bars = 1, span = 5, lengths = ["q", "h"], key = "Am" }

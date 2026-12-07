@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-142-tenor-sax-swung-ii",
+  "type": "artist",
+  "name": "Jazz 1950s · 142 BPM · tenor sax, swung II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1951–1992",
+  "genres": [
+    "jazz",
+    "free jazz",
+    "new orleans jazz"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "drums": {
+    "hihat": {
+      "timekeeper": "absent"
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "tresilloBias": 0.45,
+      "syncopation": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "tomHigh",
+        "tom",
+        "tomLow",
+        "bongo",
+        "ride",
+        "rideBell",
+        "crash",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "placement": "any"
+    }
+  },
+  "chords": {
+    "maxChords": 1,
+    "chordDurationBeats": [
+      16,
+      64
+    ]
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "figure_with_gaps"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        6,
+        4,
+        2
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "verse": [
+        4,
+        10
+      ],
+      "hook": [
+        8,
+        10
+      ]
+    },
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums",
+          "bassline",
+          "melody"
+        ],
+        "density": 0.6
+      },
+      "verse": {
+        "parts": [
+          "drums",
+          "bassline",
+          "melody"
+        ],
+        "density": 0.75
+      },
+      "outro": {
+        "parts": [
+          "drums",
+          "bassline",
+          "melody"
+        ],
+        "density": 0.6
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "straight eighths",
+      "weight": 3,
+      "session": {
+        "swing": {
+          "grid": "8th",
+          "amount": 0.5
+        }
+      }
+    }
+  ]
+}

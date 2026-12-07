@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * The charter gate: **no AI, no telemetry, and no HTTP client outside
- * `ronin-link`.**
+ * `wavelyne-link`.**
  *
- * ⛔ Charter rules 2 and 3 are the two claims Ronin will be judged on, and they
+ * ⛔ Charter rules 2 and 3 are the two claims Wavelyne will be judged on, and they
  * are the two a README cannot defend. "It contains no AI" and "it does not
  * phone home" are properties of the dependency graph, and this script is what
  * makes them properties rather than promises.
@@ -12,12 +12,12 @@
  *   1. any ML or inference runtime, in either lockfile;
  *   2. any model file extension anywhere in the tree;
  *   3. any analytics, telemetry or crash-reporting SDK;
- *   4. any HTTP client reachable from a Ronin crate other than `ronin-link`.
+ *   4. any HTTP client reachable from a Wavelyne crate other than `wavelyne-link`.
  *
  * ⚠ (4) is a graph question, not a name question. It cuts the allowlisted
  * carriers out of the dependency graph and then asks what is still reachable —
  * so `reqwest`, which Tauri links for its own asset protocol, does not read as
- * Ronin making an HTTP request, while `reqwest` added to `ronin-audio` does.
+ * Wavelyne making an HTTP request, while `reqwest` added to `wavelyne-audio` does.
  *
  * ⛔ Every allowlist entry carries a reason, and a second pass fails when an
  * entry outlives the dependency it excuses. An allowlist nobody prunes stops
@@ -29,6 +29,7 @@
 import { statSync } from 'node:fs';
 
 import { ROOT, cargoGraph, cargoLockNames, npmLockPackages, repoPath, walk } from './lib/files.mjs';
+import { reportByCategory } from './lib/gate.mjs';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The denylists
@@ -156,7 +157,7 @@ const MODEL_FILE_EXTENSIONS = [
 ];
 
 /** The one crate permitted to reach the network. */
-const NETWORK_CRATE = 'ronin-link';
+const NETWORK_CRATE = 'wavelyne-link';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The allowlist
@@ -168,7 +169,7 @@ const NETWORK_CRATE = 'ronin-link';
  *
  * `carrier` entries are different in kind from the rest: they do not say "this
  * dependency is fine", they say "reaching **this named package** through that
- * one is not Ronin's doing".
+ * one is not Wavelyne's doing".
  *
  * ⛔ **The carrier cuts ONE EDGE, not the whole subtree.** Removing the carrier
  * node entirely was the first attempt and it is a hole: everything Tauri
@@ -184,7 +185,33 @@ const ALLOWLIST = [
     category: 'http-client',
     carrier: 'tauri',
     reason:
-      'Tauri 2 links reqwest into every app for its own asset protocol and updater machinery — it is not optional and it is not reachable from any Ronin crate. ⛔ Ronin enables no HTTP plugin and no updater endpoint before v1.0.0b, and the packet-capture row in Live-To-Do.md is what proves the socket stays shut. If this ever appears outside the `tauri` subtree, that is the real finding.',
+      'Tauri 2 links reqwest into every app for its own asset protocol — it is not optional and no Wavelyne crate calls it. ⚠ Until TASK-128 this was the whole story; the updater below is now the second carrier and it is a DELIBERATE exception rather than an incidental one. If reqwest ever appears under a third carrier, that is the real finding.',
+  },
+  {
+    // ⛔⛔ **THE ONE DELIBERATE EXCEPTION TO CHARTER RULE 3 — TASK-128, § F-32.**
+    //
+    // ▶ This entry is different in kind from the `tauri` ones above it. Those
+    // say *"Tauri links this and we never call it"*. This one says **"Wavelyne
+    // calls it, on purpose, and here is everything that bounds it"** — so it is
+    // written out in full rather than pointing at another entry.
+    name: 'reqwest',
+    category: 'http-client',
+    carrier: 'tauri-plugin-updater',
+    reason:
+      'THE AUTO-UPDATER, and the only outbound connection the application shell makes — roadmap TASK-128, build spec § F-32, owner-sanctioned. ⛔ What bounds it: ONE endpoint, HTTPS only, pinned by a test in wavelyne_app::update; the request is a GET for a static latest.json and carries nothing about the user, the machine or the project; it happens only when the producer presses Check for updates, or at launch when updateCheckAtLaunch is true in the stored document — which Rust READS rather than being told, so a tampered front end cannot open the socket; the plugin JS bridge is ungranted, so the page can reach it only through update_check and update_install; and every artifact is MiniSign-verified before it is installed. ⚠ If a SECOND endpoint, a non-HTTPS one, or a check with no user action appears, this entry is the lie and the gate is right to be re-read.',
+  },
+  {
+    // ⛔⛔ **THE SECOND DELIBERATE EXCEPTION TO CHARTER RULE 3 — TASK-868, by the owner's answer
+    // of 2026-11-14 (TASK-800 (j)) and of 2026-11-16 (*"Opt-in download + files"*).**
+    //
+    // ▶ Like the updater's entry above it, this one says **"Wavelyne calls it, on purpose, and
+    // here is everything that bounds it"**. It is also the door TASK-872's Downloads uses: one
+    // crate, so the whole surface is read in one sitting.
+    name: 'reqwest',
+    category: 'http-client',
+    carrier: 'wavelyne-fetch',
+    reason:
+      'A FILE THE PRODUCER ASKED FOR — roadmap TASK-868 (the correction curve of a headphone model from the open AutoEq project), owner-sanctioned. ⛔ What bounds it: the hosts are a constant in wavelyne-fetch (raw.githubusercontent.com), checked from the parsed address before a socket exists, HTTPS only, no port, name, query or fragment, and no redirect is followed; the body is capped while it arrives and the request times out; the address is never named by the page — wavelyne_app::headphones::model_url answers one only for a model on the bundled list, at one pinned commit; and nothing is fetched unless the STORED preference headphoneDownloads is literally true (wavelyne_app::headphones::may_fetch), off by default. The request is a GET for a static text file and carries nothing about the user, the machine or the project. The same reqwest the updater links (rustls, no OpenSSL): no package is added to the graph. ⛔ Since 2026-12-05 the app links it nowhere: headphone curves come only from the producer’s own file (the owner’s choice; Sonarworks US 10,021,484 B2), and TASK-872’s Downloads became links. The crate is kept, with its tests.',
   },
   {
     name: 'hyper',
@@ -366,7 +393,7 @@ for (const entry of ALLOWLIST) {
 const CATEGORY_TITLES = {
   ai: '⛔ CHARTER RULE 2 — no AI, none',
   telemetry: '⛔ CHARTER RULE 3 — nothing phones home',
-  network: '⛔ CHARTER RULE 3 — no HTTP client outside ronin-link',
+  network: '⛔ CHARTER RULE 3 — no HTTP client outside wavelyne-link',
   'stale-allowlist': '⛔ THE ALLOWLIST HAS AN ENTRY THAT OUTLIVED ITS REASON',
 };
 
@@ -378,13 +405,5 @@ if (problems.length === 0) {
   process.exit(0);
 }
 
-process.stderr.write('\n');
-for (const category of Object.keys(CATEGORY_TITLES)) {
-  const found = problems.filter((p) => p.category === category);
-  if (found.length === 0) continue;
-  process.stderr.write(`${CATEGORY_TITLES[category]}\n`);
-  for (const problem of found) process.stderr.write(`  · ${problem.detail}\n`);
-  process.stderr.write('\n');
-}
-process.stderr.write(`denylist: ${problems.length} problem(s). The build stops here.\n`);
+reportByCategory('denylist', CATEGORY_TITLES, problems);
 process.exit(1);

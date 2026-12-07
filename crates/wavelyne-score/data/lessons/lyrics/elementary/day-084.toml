@@ -1,0 +1,38 @@
+day = 84
+title = "Review: the story so far"
+minutes = 30
+review = true
+gate = "tense-pass"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Lyric nine has two scenes and a chorus. Today you read it as a listener would, from the top, and make sure the story holds together before the third scene.
+"""
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a bus shelter. The timetable behind scratched plastic, the bench too narrow to lie on, the rain blowing in sideways."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "make"
+id = "verbs"
+tool = "notebook"
+text = "List the main verb of each line of Verse 1, with its tense beside it. An odd one out is either a slip or a choice: decide which."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "tense-pass"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and read both Verses aloud, verb by verb. Make each Verse keep to one tense, and the narrator to *she*, *he* or *they*."
+targets = ["pov:verse:third", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Two questions to answer before tomorrow: does each scene move the story, and could a listener say what the problem is by the end of Verse 2? If not, the third scene will have to work harder; note what it needs."

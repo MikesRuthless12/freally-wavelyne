@@ -1,0 +1,45 @@
+day = 139
+title = "The dance-pop energy curve"
+minutes = 30
+gate = "curve"
+
+[[step]]
+kind = "read"
+text = """
+A dance-pop curve has more peaks than a pop song's. Each half climbs through the pre-chorus to the hook, then up again to the drop; the bridge breaks it down; the last hook rebuilds to the top. The danger is that every peak sits at 5, and then none of them stands out.
+
+Give the peaks different heights: the first drop a little under the last, the last hook the highest point of all.
+"""
+
+[[step]]
+kind = "make"
+id = "readouts"
+tool = "notebook"
+text = "Play the song and write each section's readout beside the plan you wrote on Day 134, one line per section."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "curve"
+tool = "song"
+text = "Carry on with your dance-pop song and bring each section within one step of your plan, keeping the peaks at different heights. Check wants the pre-chorus above the verse, the hook above the pre-chorus, and the hook above the bridge."
+start = { style = "dance-pop", seed = 134, song = true }
+minutes = 12
+targets = ["energy:pre-chorus:verse", "energy:hook:pre-chorus", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+The checks read only the first of each kind. Use your eyes for the rest: is the second drop at least level with the first? Is the last hook the highest readout in the song? If not, the last hook needs one more thing, on unique clips.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: your song's peaks in order, with their readouts."
+targets = ["items:1"]

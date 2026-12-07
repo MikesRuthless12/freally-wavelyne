@@ -1,0 +1,53 @@
+day = 62
+title = "A waltz on three chords"
+minutes = 25
+gate = "waltz-chords"
+
+[[step]]
+kind = "review"
+item = "day-061/lead-sheet"
+text = "Warm up: the lead sheet."
+
+[[step]]
+kind = "read"
+text = """
+A **waltz** has three beats in a bar, and its left hand has a famous shape: the bottom note on "one", then the rest of the chord on "two" and "three" — *oom, pah, pah*. Lean on the "oom"; keep the "pah"s light.
+"""
+
+[[step]]
+kind = "try"
+exercise = "waltz-lh"
+text = "Left hand alone: oom-pah-pah through C, F, G7, C."
+
+[[step]]
+kind = "watch"
+exercise = "waltz-chords"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "waltz-chords"
+text = "Together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-chords"
+text = "In time: one lean in every bar."
+
+[[exercise]]
+id = "waltz-lh"
+tempo = 72
+meter = [3, 4]
+chords = { key = "C", progression = "I IV V7 I", hand = "left", pattern = "waltz" }
+check = { window = 120, spread = 40 }
+
+[[exercise]]
+id = "waltz-chords"
+tempo = 72
+meter = [3, 4]
+right = "G4 h 5, E4 q 3 | F4 h 4, C4 q 1 | D4 h 2, F4 q 4 | E4 h. 3 | C4 q 1, E4 q 3, G4 q 5 | F4 h 4, E4 q 3 | G4 q 5, F4 q 4, D4 q 2 | C4 h. 1"
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "waltz" }
+check = { window = 120, spread = 40, balance = 8 }

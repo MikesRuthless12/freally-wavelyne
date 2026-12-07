@@ -1,0 +1,201 @@
+{
+  "arrangementId": "0",
+  "instrument": {
+    "piano": "grand"
+  },
+  "events": [
+    {
+      "noteId": 100,
+      "part": "bass",
+      "startTick": 0,
+      "lenTicks": 3840,
+      "pitch": 50,
+      "vel": 84,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 0,
+      "part": "chords",
+      "startTick": 0,
+      "lenTicks": 3840,
+      "pitch": 62,
+      "vel": 84,
+      "hand": "right",
+      "finger": 1
+    },
+    {
+      "noteId": 1,
+      "part": "chords",
+      "startTick": 0,
+      "lenTicks": 3840,
+      "pitch": 65,
+      "vel": 84,
+      "hand": "right",
+      "finger": 2
+    },
+    {
+      "noteId": 2,
+      "part": "chords",
+      "startTick": 0,
+      "lenTicks": 3840,
+      "pitch": 69,
+      "vel": 84,
+      "hand": "right",
+      "finger": 4
+    },
+    {
+      "noteId": 3,
+      "part": "chords",
+      "startTick": 0,
+      "lenTicks": 3840,
+      "pitch": 72,
+      "vel": 84,
+      "hand": "right",
+      "finger": 5
+    },
+    {
+      "noteId": 101,
+      "part": "bass",
+      "startTick": 3840,
+      "lenTicks": 3840,
+      "pitch": 43,
+      "vel": 84,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 4,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 3840,
+      "pitch": 62,
+      "vel": 84,
+      "hand": "right",
+      "finger": 1
+    },
+    {
+      "noteId": 5,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 3840,
+      "pitch": 65,
+      "vel": 84,
+      "hand": "right",
+      "finger": 2
+    },
+    {
+      "noteId": 6,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 3840,
+      "pitch": 67,
+      "vel": 84,
+      "hand": "right",
+      "finger": 3
+    },
+    {
+      "noteId": 7,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 3840,
+      "pitch": 71,
+      "vel": 84,
+      "hand": "right",
+      "finger": 5
+    },
+    {
+      "noteId": 102,
+      "part": "bass",
+      "startTick": 7680,
+      "lenTicks": 7680,
+      "pitch": 48,
+      "vel": 84,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 8,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 7680,
+      "pitch": 60,
+      "vel": 84,
+      "hand": "right",
+      "finger": 1
+    },
+    {
+      "noteId": 9,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 7680,
+      "pitch": 64,
+      "vel": 84,
+      "hand": "right",
+      "finger": 2
+    },
+    {
+      "noteId": 10,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 7680,
+      "pitch": 67,
+      "vel": 84,
+      "hand": "right",
+      "finger": 3
+    },
+    {
+      "noteId": 11,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 7680,
+      "pitch": 71,
+      "vel": 84,
+      "hand": "right",
+      "finger": 5
+    }
+  ],
+  "frets": [],
+  "strokes": [],
+  "pads": [],
+  "offPads": [],
+  "anchors": [
+    {
+      "tick": 0,
+      "hand": "left",
+      "thumbPitch": 50,
+      "spanLow": 50,
+      "spanHigh": 50
+    },
+    {
+      "tick": 0,
+      "hand": "right",
+      "thumbPitch": 62,
+      "spanLow": 62,
+      "spanHigh": 72
+    },
+    {
+      "tick": 3840,
+      "hand": "left",
+      "thumbPitch": 47,
+      "spanLow": 43,
+      "spanHigh": 43
+    },
+    {
+      "tick": 7680,
+      "hand": "left",
+      "thumbPitch": 48,
+      "spanLow": 48,
+      "spanHigh": 48
+    },
+    {
+      "tick": 7680,
+      "hand": "right",
+      "thumbPitch": 60,
+      "spanLow": 60,
+      "spanHigh": 71
+    }
+  ],
+  "unreachable": [],
+  "cost": 30.214285
+}

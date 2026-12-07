@@ -1,0 +1,54 @@
+day = 80
+title = "Plugg: float the words"
+minutes = 25
+gate = "plugg-sketch"
+
+[[step]]
+kind = "review"
+item = "day-079/memphis-roll"
+text = "Warm up: the triplet roll."
+
+[[step]]
+kind = "read"
+text = """
+**Plugg** sits around 135 with a half-time feel, and it is soft: rounded drums, dreamy chords, a short bouncy bass, and kicks that skip beats on purpose to leave air.
+
+Words over it **float**. Fewer syllables, long open vowels (*oh*, *ay*, *ee*), and a melody of a few notes, half rapped and half sung. Its verses are often short, eight bars, and its hooks melodic.
+
+A new check for a pitched verse: *verse ends home*, the first verse's melody ends on the key's home note. Your tapped verses never had pitch; this one does.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "float"
+text = "A floating line in E minor: a few notes close together, settling on E."
+
+[[step]]
+kind = "try"
+exercise = "float"
+text = "Play it with your right hand at your own pace."
+
+[[step]]
+kind = "make"
+id = "plugg-sketch"
+tool = "flow"
+text = "Ask for today's example, a generated plugg song, and write an eight-bar verse that floats: fewer words, open vowels, recorded on a few keys near the home note and ending on it."
+start = { style = "plugg", seed = 80, song = true }
+targets = ["lines:verse:8", "melody:verse", "ends-home:verse", "fits"]
+
+[[step]]
+kind = "break"
+text = "Lean back and let the plugg beat play for a few bars."
+
+[[step]]
+kind = "make"
+id = "plugg-note"
+tool = "notebook"
+text = "Compare the syllable counts of this sketch with your drill sketch, and write a line on what fewer words did."
+targets = ["words:20"]
+
+[[exercise]]
+id = "float"
+tempo = 135
+meter = [4, 4]
+right = "B4 e, B4 e, A4 e, B4 e, D5 q, B4 q | A4 e, G4 e, E4 h. | G4 e, A4 e, B4 e, A4 e, G4 q, E4 q | D4 e, E4 e, E4 h."

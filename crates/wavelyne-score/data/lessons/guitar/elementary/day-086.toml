@@ -1,0 +1,88 @@
+day = 86
+title = "Short chords: the off-beat"
+minutes = 25
+gate = "offbeat-stabs"
+
+[[step]]
+kind = "review"
+item = "day-085/two-five-one"
+text = "Warm up: Am7, D7 and G, the ii, V, I."
+
+[[step]]
+kind = "read"
+text = """
+Barre chords can do something open chords can't: **stop**. An open chord's open strings ring on until something stops them. A barre chord has no open strings, so the moment your fretting hand **relaxes its pressure** (the fingers still touching the strings, just not pressing), every string goes quiet at once.
+
+Strum, then release: a short, crisp chord, a **stab**. Press again just before the next one.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Ska, reggae and a lot of funk live on these stabs, played **between the beats**, on the "and"s. Count "one and two and three and four and", and strum only on each "and", short.
+
+Let the picking hand play a small **up-strum** on the top strings for each stab, and keep it moving down on the beats without touching the strings, so the off-beats fall in place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "offbeat-stabs"
+view = "front"
+text = "Short chords on every “and”: the fretting hand presses for the strum and lets go straight after."
+
+[[step]]
+kind = "try"
+exercise = "offbeat-stabs"
+text = "Your turn, slowly. Press, strum, release: listen for the silence between the stabs."
+
+[[step]]
+kind = "timed"
+exercise = "offbeat-stabs"
+text = "With the click on every beat, your stabs between the clicks."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and give your fretting hand a rest: open it wide, then let it go loose."
+
+[[step]]
+kind = "read"
+text = """
+Reggae slows it down: a stab on the "and" of **two** and the "and" of **four** only, with lots of space around them. Here it is over **A minor** and **D minor**, the E shape at the fifth fret and the A shape at the fifth, so the hand barely moves.
+
+The space is the hard part. Keep counting all the "and"s in your head, even the ones you don't play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "reggae-skank"
+text = "Two stabs a bar, on the “and” of two and of four."
+
+[[step]]
+kind = "perform"
+exercise = "offbeat-stabs"
+text = "One take of the off-beat stabs, short and even."
+
+[[step]]
+kind = "read"
+text = """
+That's the stab: strum and release. Tomorrow barres meet the power chords you already know, for rock.
+"""
+
+[[exercise]]
+id = "offbeat-stabs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 68, to = 84, step = 4 }
+tab = "r e, 6:3+5:5+4:5+3:4+2:3+1:3 s 1+3+4+2+1+1, r s, r e, 6:3+5:5+4:5+3:4+2:3+1:3 s 1+3+4+2+1+1, r s, r e, 6:3+5:5+4:5+3:4+2:3+1:3 s 1+3+4+2+1+1, r s, r e, 6:3+5:5+4:5+3:4+2:3+1:3 s 1+3+4+2+1+1, r s | r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s, r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s, r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s, r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s | r e, 5:5+4:7+3:7+2:7+1:5 s 1+2+3+4+1, r s, r e, 5:5+4:7+3:7+2:7+1:5 s 1+2+3+4+1, r s, r e, 5:5+4:7+3:7+2:7+1:5 s 1+2+3+4+1, r s, r e, 5:5+4:7+3:7+2:7+1:5 s 1+2+3+4+1, r s | r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s, r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s, r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s, r e, 5:3+4:5+3:5+2:5+1:3 s 1+2+3+4+1, r s"
+check = { window = 100, touch = "staccato" }
+
+[[exercise]]
+id = "reggae-skank"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "r q, r e, 6:5+5:7+4:7+3:5+2:5+1:5 s 1+3+4+1+1+1, r s, r q, r e, 6:5+5:7+4:7+3:5+2:5+1:5 s 1+3+4+1+1+1, r s | r q, r e, 6:5+5:7+4:7+3:5+2:5+1:5 s 1+3+4+1+1+1, r s, r q, r e, 6:5+5:7+4:7+3:5+2:5+1:5 s 1+3+4+1+1+1, r s | r q, r e, 5:5+4:7+3:7+2:6+1:5 s 1+3+4+2+1, r s, r q, r e, 5:5+4:7+3:7+2:6+1:5 s 1+3+4+2+1, r s | r q, r e, 5:5+4:7+3:7+2:6+1:5 s 1+3+4+2+1, r s, r q, r e, 5:5+4:7+3:7+2:6+1:5 s 1+3+4+2+1, r s"
+check = { window = 100, touch = "staccato" }

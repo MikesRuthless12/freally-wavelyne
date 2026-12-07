@@ -1,0 +1,41 @@
+day = 383
+title = "After the mock"
+minutes = 25
+gate = "fix383"
+
+[[step]]
+kind = "read"
+text = "The mock showed what's ready and what isn't. Today, only what isn't: the course picks the items, you give them slow, careful attention."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item from the mock."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The next."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And the next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "fix383"
+text = "The piece that went least well — here, Für Elise."
+
+[[exercise]]
+id = "fix383"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

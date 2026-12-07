@@ -1,0 +1,51 @@
+day = 188
+title = "Reading ledger lines"
+minutes = 25
+gate = "sight-ledger"
+
+[[step]]
+kind = "review"
+item = "day-187/danny-rit"
+text = "Warm up: Danny Boy."
+
+[[step]]
+kind = "read"
+text = "Sight-reading with ledger lines above and below. In your look first, find the highest and lowest notes and name them before you play."
+
+[[step]]
+kind = "try"
+exercise = "sight-ledger"
+text = "Six bars, right hand, reaching above the staff."
+
+[[step]]
+kind = "try"
+exercise = "sight-ledger-lh"
+text = "Six bars, left hand, reaching below."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-ledger-3"
+text = "A performance take: new music."
+
+[[exercise]]
+id = "sight-ledger"
+tempo = 60
+read = { hand = "right", position = "C", bars = 6, lengths = ["q", "h"], range = 9, high = "C6", seed = 1881 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-ledger-lh"
+tempo = 60
+read = { hand = "left", position = "C", bars = 6, lengths = ["q", "h"], range = 9, low = "C2", seed = 1882 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-ledger-3"
+tempo = 60
+meter = [3, 4]
+read = { hand = "right", position = "F", bars = 6, lengths = ["q", "h", "h."], range = 8, seed = 1883 }
+check = { window = 100 }

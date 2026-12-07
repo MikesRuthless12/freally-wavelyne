@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────────────────
  * THE FILE MENU — TASK-041, TASK-041A.
  *
- * ⛔ **Ronin draws its own titlebar, so it draws its own menu.** The window is
+ * ⛔ **Wavelyne draws its own titlebar, so it draws its own menu.** The window is
  * borderless from TASK-016; there is no OS menu bar to hang this on and no
  * native popover to inherit shadows and focus behaviour from. All of it is
  * here, in tokens.
@@ -10,7 +10,7 @@
  * breaks the light theme, and the light theme is not optional (Part D).
  * ──────────────────────────────────────────────────────────────────────── */
 
-.ronin-file-menu {
+.wavelyne-file-menu {
   position: relative;
   display: flex;
   min-width: 0;
@@ -18,7 +18,7 @@
   gap: var(--space-2);
 }
 
-.ronin-menu-button {
+.wavelyne-menu-button {
   flex: none;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
@@ -26,8 +26,8 @@
   font-size: var(--text-small);
 }
 
-.ronin-menu-button:hover,
-.ronin-menu-button[aria-expanded='true'] {
+.wavelyne-menu-button:hover:not(:disabled),
+.wavelyne-menu-button[aria-expanded='true'] {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
@@ -35,7 +35,7 @@
 /* ⚠ The project's name, beside the menu rather than centred on the bar. Centred
  * is where macOS puts it and where nothing else in this titlebar is — and a
  * centred name collides with the panel-button row at 1280 px. */
-.ronin-project-name {
+.wavelyne-project-name {
   display: flex;
   min-width: 0;
   align-items: baseline;
@@ -49,26 +49,31 @@
 
 /* ⛔ **A shape, not only a colour** — Part D: no colour-only meaning. The bullet
  * is what a producer reads at a glance and it is the mark every editor uses for
- * an unsaved document. */
-.ronin-dirty {
+ * an unsaved document. ⚠ In green ink: a glyph is a line, and the lime is
+ * 1.6:1 on the light ground. */
+.wavelyne-dirty {
   flex: none;
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
   font-size: var(--text-small);
   line-height: 1;
 }
 
-.ronin-read-only {
+.wavelyne-read-only {
   flex: none;
   padding: 0 var(--space-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
 /* ⚠ `inset-inline-start`, never `left`. RTL is real (Part D), and Arabic is one
- * of the eighteen. */
-.ronin-menu-popover {
+ * of the eighteen.
+ *
+ * ⛔⛔ **A menu is the Freally UI kit's glass** (owner, 2026-10-06: *"just like
+ * Flipcopy"*): the arrangement seen blurred through it, the thread of green
+ * along its top edge, the chassis's light and shadow round it. */
+.wavelyne-menu-popover {
   position: absolute;
   /* ⚠ Above the frame, below the modal scrim at 50 — a menu must not cover a
    * dialog, and the EULA gate must always win. `modal.css` owns 50 upward. */
@@ -76,18 +81,27 @@
   inset-block-start: calc(100% + var(--space-1));
   inset-inline-start: 0;
   display: flex;
-  width: min(28rem, calc(100vw - var(--space-4) * 2));
+  /* ⛔⛔ **AS WIDE AS ITS WIDEST ITEM, NOT 28rem REGARDLESS.**
+   *
+   * ▶ Owner, 2026-09-17: *"i want the menus to be text width, not way
+   * wide"*. This was a flat `min(28rem, ...)`, so a menu of four short
+   * entries opened a 448px panel with most of it empty.
+   *
+   * ⚠ **`max-content` needs both bounds to stay safe.** Without the min a
+   * one-word menu is a sliver that is hard to aim at; without the max, the
+   * longest gesture label in German runs off the side of the window — which
+   * is the width the locale sweep measures. */
+  width: max-content;
+  min-width: 11rem;
+  max-width: min(28rem, calc(100vw - var(--space-4) * 2));
   max-height: min(32rem, calc(100vh - var(--titlebar-height) - var(--space-4)));
   flex-direction: column;
   overflow-y: auto;
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  /* ⛔ Glass: the one glass rule in `modal.css`, which lists every menu. */
 }
 
-.ronin-menu-popover > button {
+.wavelyne-menu-popover > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -98,35 +112,35 @@
   text-align: start;
 }
 
-.ronin-menu-popover > button:hover:not(:disabled) {
+.wavelyne-menu-popover > button:hover:not(:disabled) {
   background: var(--color-surface-2);
 }
 
 /* ⚠ Disabled is dimmed **and** loses its pointer, so "why is nothing
  * happening" cannot be the question. */
-.ronin-menu-popover > button:disabled {
-  color: var(--color-text-3);
+.wavelyne-menu-popover > button:disabled {
+  color: var(--color-text-2);
   cursor: default;
 }
 
-.ronin-menu-rule {
+.wavelyne-menu-rule {
   margin: var(--space-1) 0;
   border: 0;
   border-top: 1px solid var(--color-border);
 }
 
-.ronin-menu-heading {
+.wavelyne-menu-heading {
   padding: var(--space-2) var(--space-2) var(--space-1);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.ronin-menu-note {
+.wavelyne-menu-note {
   padding: var(--space-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   white-space: normal;
 }
@@ -135,25 +149,25 @@
  * THE SESSION HISTORY
  * ──────────────────────────────────────────────────────────────────────── */
 
-.ronin-recent {
+.wavelyne-recent {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
-.ronin-recent-list {
+.wavelyne-recent-list {
   display: flex;
   flex-direction: column;
 }
 
-.ronin-recent-row {
+.wavelyne-recent-row {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: var(--space-1);
 }
 
-.ronin-recent-open {
+.wavelyne-recent-open {
   display: flex;
   min-width: 0;
   flex: 1 1 auto;
@@ -164,19 +178,19 @@
   text-align: start;
 }
 
-.ronin-recent-open:hover:not(:disabled) {
+.wavelyne-recent-open:hover:not(:disabled) {
   background: var(--color-surface-2);
 }
 
 /* ⛔ **Greyed out, not gone.** A recent list full of dead entries from an
  * unplugged drive is worse than a short one — but a row that vanished cannot
  * come back when the drive is plugged in again. */
-.ronin-recent-row[data-present='false'] .ronin-recent-open {
+.wavelyne-recent-row[data-present='false'] .wavelyne-recent-open {
   cursor: default;
   opacity: 0.5;
 }
 
-.ronin-recent-name {
+.wavelyne-recent-name {
   overflow: hidden;
   max-width: 100%;
   color: var(--color-text);
@@ -187,10 +201,10 @@
 
 /* ⚠ The path as well as the name, because two projects called "Untitled" in two
  * folders are the commonest pair in this list. */
-.ronin-recent-path {
+.wavelyne-recent-path {
   overflow: hidden;
   max-width: 100%;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   white-space: nowrap;
   /* ⚠ The *start* is what gets clipped, because the end of a path is the part
@@ -200,12 +214,12 @@
   text-overflow: ellipsis;
 }
 
-.ronin-recent-when {
-  color: var(--color-text-3);
+.wavelyne-recent-when {
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
-.ronin-recent-action {
+.wavelyne-recent-action {
   flex: none;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-control);
@@ -213,16 +227,16 @@
   font-size: var(--text-micro);
 }
 
-.ronin-recent-action:hover {
+.wavelyne-recent-action:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
 /* ⛔ The empty state is designed, like the other three. A first run has no
  * recent projects and a blank rectangle reads as a bug. */
-.ronin-recent-empty {
+.wavelyne-recent-empty {
   padding: var(--space-2);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   white-space: normal;
 }
@@ -231,11 +245,13 @@
  * THE RECOVERY OFFER, AND WHAT WENT WRONG
  *
  * ⛔ Both are **offers with an action attached**, not notifications. See
- * `ronin_project::journal` on why recovery is presented rather than applied.
+ * `wavelyne_project::journal` on why recovery is presented rather than applied.
+ *
+ * ⚠ Popovers off the File menu, so they are the menu's glass as well.
  * ──────────────────────────────────────────────────────────────────────── */
 
-.ronin-recovery,
-.ronin-problem {
+.wavelyne-recovery,
+.wavelyne-problem {
   position: absolute;
   /* ⚠ Above the frame, below the modal scrim at 50 — a menu must not cover a
    * dialog, and the EULA gate must always win. `modal.css` owns 50 upward. */
@@ -247,72 +263,70 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
+  /* ⚠ The menu's glass — `modal.css`'s one glass rule lists both. */
   white-space: normal;
 }
 
-.ronin-recovery-title {
+.wavelyne-recovery-title {
   color: var(--color-text);
   font-family: var(--font-display);
   font-size: var(--text-body);
   font-weight: 600;
 }
 
-.ronin-recovery-body,
-.ronin-problem-message {
+.wavelyne-recovery-body,
+.wavelyne-problem-message {
   color: var(--color-text);
   font-size: var(--text-small);
 }
 
-.ronin-recovery-note {
-  color: var(--color-text-3);
+.wavelyne-recovery-note {
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
-.ronin-recovery-actions,
-.ronin-problem-actions {
+.wavelyne-recovery-actions,
+.wavelyne-problem-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
- * THE TWO BUTTONS AN OFFER NEEDS.
+/* ⛔⛔ **THE MENU BAR** — File, Edit, View, Track, Transport, Help, then the
+ * project's name.
  *
- * ⚠ The same shape as the EULA's pair in `modal.css`, and deliberately NOT the
- * same rule: those are named for the gate they belong to, and generalising them
- * would mean editing the first-run screen every time a dialog elsewhere wanted
- * a button. Two small declarations beat one shared one that two features have
- * to agree about.
- * ──────────────────────────────────────────────────────────────────────── */
-
-.ronin-button,
-.ronin-button-primary {
-  min-height: var(--hit-target-min);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
+ * ▶ Owner, 2026-09-09. It sits between two equal `flex-1` gaps in the titlebar,
+ * which centres it between the identity block and the panel buttons.
+ *
+ * ⚠ `min-width: 0` so the row may SHRINK. Without it a flex item refuses to go
+ * below its content width, the two stretches collapse to nothing, and the bar
+ * pushes the window controls off the right edge — at 1280 px, in German, which
+ * is exactly what the locale sweep is looking for. */
+.wavelyne-menu-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
 }
 
-/* ⛔ *Recover my work* is the primary action, and it looks like it. A recovery
- * offer where both buttons weigh the same is one where somebody discards a
- * session by pressing the nearest thing. */
-.ronin-button-primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-bg);
+/* A menu and its popover, positioned together. */
+.wavelyne-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
-.ronin-button:hover {
-  border-color: var(--color-text-3);
-}
-
-.ronin-button-primary:hover {
-  background: var(--color-primary-hot);
+/* ⛔ Owner, 2026-09-09: *"can we put a `|` before the session's name … so that
+ * way we know exactly where the name is separated from the menus"*.
+ *
+ * ⚠ **Drawn, not typed.** A literal `|` character would be read out by every
+ * screen reader between the last menu and the document's name, and would have
+ * to be a translated string in eighteen catalogues to satisfy the parity gate.
+ * A bordered span is `aria-hidden` and costs neither. */
+.wavelyne-menu-separator {
+  width: 1px;
+  height: calc(var(--space-4));
+  flex: none;
+  margin-inline: var(--space-2);
+  background: var(--color-border);
 }

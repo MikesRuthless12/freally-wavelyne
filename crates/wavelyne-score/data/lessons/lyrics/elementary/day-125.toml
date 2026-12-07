@@ -1,0 +1,47 @@
+day = 125
+title = "The second climb"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a bakery at five in the morning. The ovens' heat on your face, flour in the air, the first trays out, the street still dark outside."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The second time up the climb, the shapes stay and the story moves. Verse 2 sits as still as verse 1 (four lines, ABAB) but it is later, elsewhere, or knows more.
+
+The second Pre-Chorus has a choice. It can repeat the first word for word, so the listener knows the Hook is coming and leans in early. Or it can change to follow verse 2, so the lean comes from somewhere new. Both are common; the choice depends on whether the lean is about the moment or about the song.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and make the second Verse eight bars. Write verse 2: four lines, two bars each, rhymed ABAB, a step on from verse 1."
+targets = ["pov:verse:first", "fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Walk to another room and back, and decide on the way whether the second lean repeats or changes."
+
+[[step]]
+kind = "make"
+id = "second-pre"
+tool = "lyrics"
+text = "Write the second Pre-Chorus, four bars, three lines: either the first one word for word, or new words that lean out of verse 2."
+targets = ["lines:pre-chorus:3", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Second climb*. One line: whether your second Pre-Chorus repeats or changes, and what that does."
+targets = ["words:12"]

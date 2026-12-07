@@ -1,0 +1,40 @@
+day = 156
+title = "The re-arrangement, built"
+minutes = 30
+gate = "inside"
+
+[[step]]
+kind = "read"
+text = """
+Yesterday the outline; today what happens inside it. A new direction asks new things of every part. In a stripped version the chords carry the rhythm the drums used to, and a single counter line does the lifting. In a club version the kick starts alone, the bass leaves for the breakdown and returns on the drop.
+
+Work through the rhythm section first, then the lines, as you did for the original.
+"""
+
+[[step]]
+kind = "make"
+id = "inside"
+tool = "song"
+text = "Carry on with your re-arrangement: shape the rhythm section and the lines for its new direction, with unique clips wherever a section needs its own. Check wants the first hook above the first verse, and a part that sits out between two sections it plays in."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 12
+targets = ["energy:hook:verse", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "edges"
+tool = "song"
+text = "Give the re-arrangement its own intro, ending and joins, chosen for its new direction. Check wants fours, and the hook coming back three times or more."
+minutes = 8
+targets = ["fours", "grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save it as 'Final — re-arranged'. One line: which part's job changed most from the original?"
+targets = ["items:1"]

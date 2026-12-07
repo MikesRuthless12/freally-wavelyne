@@ -1,0 +1,52 @@
+day = 123
+title = "The hook, dead on"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "titles"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list eight titles that could sum up your G-funk song so far. Short ones you could call out of a car window."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+A pocket can also switch between sections. Lay the verses back and put the hook dead on the grid, and the hook becomes the floor of the song: everything leans, then everything locks. Push the hook ahead instead, and it turns into a chant, impatient and loud.
+
+Either way, the words don't have to change for the section to feel different. The pocket does the work.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Write an 8-bar Hook with your title in it and tap it dead on the grid."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Hum the synth lead if you can."
+
+[[step]]
+kind = "read"
+text = """
+Now listen across the join. Play the end of Verse 1 into the Hook. You should hear a step: from leaning to locked. If you can't, either the verse isn't leaning or the hook is leaning with it. The readout for each take tells you which.
+"""
+
+[[step]]
+kind = "make"
+id = "join"
+tool = "flow"
+text = "Tap the last four bars of Verse 1 and the first four of the Hook in one take: laid back, then locked."
+targets = ["fits", "pocket:45"]
+
+[[step]]
+kind = "make"
+id = "join-note"
+tool = "notebook"
+text = "Save a version called 'hook'. Write one line describing what you hear at the join."
+targets = ["items:1"]

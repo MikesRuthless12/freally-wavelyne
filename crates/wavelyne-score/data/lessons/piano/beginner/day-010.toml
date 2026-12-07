@@ -1,0 +1,93 @@
+day = 10
+title = "A new home: G position"
+minutes = 25
+gate = "g-five-rh"
+
+[[step]]
+kind = "review"
+item = "day-009/balanced"
+text = "Warm up: the balanced piece, melody on top."
+
+[[step]]
+kind = "read"
+text = """
+Your hands can live anywhere on the keyboard. Today they move to **G position**. Right hand: thumb on the G above Middle C, then A, B, C and D under fingers 2 to 5. Left hand: little finger on the G that sits on the bottom line of the bass staff (G2), then A, B, C and D up to the thumb.
+
+Everything you know about C position works here too. The shape is the same — only the place has changed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-five-rh"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "g-five-rh"
+text = "Right hand in G position: up and back, legato."
+
+[[step]]
+kind = "try"
+exercise = "g-five-lh"
+text = "Left hand in G position, the same."
+
+[[step]]
+kind = "read"
+text = """
+Two more distances. From a key to the one three keys further along — skipping two — is a **fourth**. Four keys along is a **fifth**: from your thumb to your little finger in any five-finger position.
+
+Moving a tune to a new position while keeping its shape is called **transposing**. If you read the *shape* of the music — step up, skip down — rather than memorising which finger plays, you can play a tune anywhere.
+"""
+
+[[step]]
+kind = "try"
+exercise = "first-tune-in-g"
+text = "Day 4's tune, transposed to G: the same shape, starting on G."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "try"
+exercise = "read-g-treble"
+text = "Read this line from the treble staff, right hand in G position. The G line is your landmark."
+
+[[step]]
+kind = "try"
+exercise = "read-g-bass"
+text = "And this from the bass staff, left hand in G position: the bottom line of the bass staff is G."
+
+[[step]]
+kind = "timed"
+exercise = "g-five-rh"
+text = "Finish with the G pattern in time, even and smooth."
+
+[[exercise]]
+id = "g-five-rh"
+tempo = 66
+five = { key = "G", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "g-five-lh"
+tempo = 66
+five = { key = "G", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "first-tune-in-g"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 q 3, C5 q 4 | B4 q 3, A4 q 2, B4 h 3 | C5 q 4, B4 q 3, A4 q 2, B4 q 3 | A4 q 2, G4 q 1, A4 h 2 | B4 q 3, C5 q 4, D5 q 5, C5 q 4 | B4 q 3, A4 q 2, G4 h 1 | A4 q 2, B4 q 3, A4 q 2, A4 q 2 | G4 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "read-g-treble"
+tempo = 60
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h"], seed = 10 }
+
+[[exercise]]
+id = "read-g-bass"
+tempo = 60
+read = { hand = "left", position = "G", bars = 4, lengths = ["q", "h"], seed = 11 }

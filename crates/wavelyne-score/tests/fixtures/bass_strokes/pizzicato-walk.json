@@ -1,0 +1,21 @@
+{
+  "about": "Pizzicato on the upright: a walking line plucked with the side of the index, free strokes; the middle takes turns only where notes come faster than eighths",
+  "picking": "pizzicato",
+  "strings": 4,
+  "events": [
+    "0 960 1:0",
+    "960 960 1:2",
+    "1920 960 1:3",
+    "2880 240 2:0",
+    "3120 240 2:2",
+    "3360 960 2:3"
+  ],
+  "want": [
+    "0 1 free i",
+    "960 1 free i",
+    "1920 1 free i",
+    "2880 2 free i",
+    "3120 2 free m",
+    "3360 2 free i"
+  ]
+}

@@ -1,0 +1,91 @@
+day = 61
+title = "Shuffle or swing"
+minutes = 25
+gate = "shuffle-swing"
+
+[[step]]
+kind = "review"
+item = "day-060/swing-comp"
+text = "Warm up: the full swing groove with the comp."
+
+[[step]]
+kind = "read"
+text = """
+The shuffle and swing are built on the same triplet, but they're played with a different weight. The shuffle **drives**: hats or ride long-short on every beat, the kick on one and three, a hard backbeat. Swing **floats**: the ride's ding, ding-a, the hats only by the foot, the kick feathered, no backbeat at all.
+
+Today you switch between them every two bars, at the same tempo.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Watch what changes on the stage. In the shuffle bars, the right hand is on the closed hats and the left foot holds them shut; the left hand plays two and four. In the swing bars, the right hand moves out to the ride, the left foot starts chicking on two and four, the left hand goes quiet and the right foot goes soft.
+
+Four limbs change job at once. Think of it as one switch, made on the bar line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-feels"
+view = "front"
+text = "Two bars of the shuffle, two bars of swing."
+
+[[step]]
+kind = "try"
+exercise = "two-feels"
+text = "In Wait mode, slowly, noticing each limb's new job at bar three."
+
+[[step]]
+kind = "timed"
+exercise = "two-feels"
+text = "With the click. The triplet never changes; the weight does."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and your ankles, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Now eight bars: shuffle, swing, shuffle, swing, two bars each. Bar five starts the second shuffle with a crash and the kick on the 1, the way a band marks a new section.
+
+The hard switch is back from swing to the shuffle: the kick has to come up from a feather to a full stroke, and the backbeat has to arrive on two of that very bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-swing"
+text = "Eight bars, switching every two."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-swing"
+text = "Faster as you pass. Make each switch right on the bar line."
+
+[[step]]
+kind = "perform"
+exercise = "shuffle-swing"
+text = "One take: drive, float, drive, float."
+
+[[step]]
+kind = "read"
+text = """
+Two feels from one triplet. Tomorrow the triplets come back as fills: the drums filling in what the hats leave out.
+"""
+
+[[exercise]]
+id = "two-feels"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", ride = "... ... ... ... | ... ... ... ... | x.. x.x x.. x.x | x.. x.x x.. x.x", pedalhat = "... ... ... ... | ... ... ... ... | ... x.. ... x.. | ... x.. ... x..", snare = "... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ... ... ...", kick = "x.. ... x.. ... | x.. ... x.. ... | g.. g.. g.. g.. | g.. g.. g.. g.." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "shuffle-swing"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 88, to = 104, step = 4 }
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ...", ride = "... ... ... ... | ... ... ... ... | x.. x.x x.. x.x | x.. x.x x.. x.x | ... ... ... ... | ... ... ... ... | x.. x.x x.. x.x | x.. x.x x.. x.x", pedalhat = "... ... ... ... | ... ... ... ... | ... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ... ... ... | ... x.. ... x.. | ... x.. ... x..", snare = "... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ..x ... ... | ... x.. ... x.. | ... x.. ... x.. | ... ... ... ... | ... ... ... ..x", kick = "x.. ... x.. ... | x.. ..x x.. ... | g.. g.. g.. g.. | g.. g.. g.. g.. | x.. ... x.. ... | x.. ..x x.. ... | g.. g.. g.. g.. | g.. g.. g.. g.." }
+check = { window = 80, accents = "written" }

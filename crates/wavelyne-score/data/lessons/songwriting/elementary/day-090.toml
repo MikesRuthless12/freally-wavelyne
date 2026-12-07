@@ -1,0 +1,66 @@
+day = 90
+title = "How fast the chords change"
+minutes = 30
+gate = "pre7"
+
+[[step]]
+kind = "read"
+text = """
+How often the chords change is the **harmonic rhythm**. A chord every two bars feels spacious and still. A chord every bar feels steady, walking. Two chords to a bar feel urgent — the ground moving under your feet.
+
+That makes harmonic rhythm a contrast lever of its own. A verse with slow changes and a pre-chorus with fast ones builds pressure toward the chorus, even before the melody climbs. Then the chorus can settle back to a chord a bar, and it feels like arriving.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slow-changes"
+text = "A chord every two bars."
+
+[[step]]
+kind = "watch"
+exercise = "fast-changes"
+text = "Two chords to a bar."
+
+[[step]]
+kind = "make"
+id = "pre7"
+tool = "lyrics"
+text = "Insert a 4-bar Pre-Chorus in song 7 with its chords changing twice a bar — record them into its Chords cell, such as 2- and 5, then 4 and 5 — and write three or four short lines on a melody that climbs toward the chorus."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["has:pre-chorus", "bars:pre-chorus:4", "fits", "peak:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = "Play from the verse into the pre-chorus into the chorus. The quickening chords should make the chorus feel like it's arriving, not just starting."
+
+[[step]]
+kind = "make"
+id = "pre7-2"
+tool = "song"
+text = "Play verse, pre-chorus and chorus in a row three times, and adjust the pre-chorus chords if the chorus doesn't feel like an arrival."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – pre-chorus'. One line: how often the chords change in each section."
+targets = ["items:1"]
+
+[[exercise]]
+id = "slow-changes"
+tempo = 88
+meter = [4, 4]
+chords = { key = "C", numbers = "1 1 4 4 6- 6- 5 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "fast-changes"
+tempo = 88
+meter = [4, 4]
+chords = { key = "C", numbers = "2-_5 4_5 2-_5 4_5", hand = "left", pattern = "blocked" }

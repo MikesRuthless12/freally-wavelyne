@@ -1,0 +1,42 @@
+day = 39
+title = "EQ first, then the compressor"
+minutes = 25
+gate = "cut-then-squeeze"
+
+[[step]]
+kind = "read"
+text = """
+On each strip of this Mixer the sound passes through its EQ before it reaches the compressor. The order matters: the compressor reacts to whatever comes in, so anything the EQ removes no longer pushes it.
+
+Here is the practical result. Chords with a heavy low end make a compressor work hardest on their boom, so it turns the whole part down every time a low note sounds. Turn their Low down first and the compressor reacts to the part's body instead.
+
+Mixers argue about which should come first in general. On these strips the order is set, which makes it a good place to hear the effect.
+"""
+
+[[step]]
+kind = "make"
+id = "squeeze-first"
+tool = "mixer"
+text = "Balance the loop, then compress the chords about 4 dB with their EQ flat. Watch the light, and listen to how the chords move."
+minutes = 3
+start = { style = "rock", seed = 39, bars = 8 }
+targets = ["comp:chords", "timer"]
+
+[[step]]
+kind = "make"
+id = "cut-then-squeeze"
+tool = "mixer"
+text = "Now turn the chords' Low down several decibels and set the compressor again for about 4 dB on the loudest moments. Listen for a steadier, less pumping part."
+start = { style = "rock", seed = 39, bars = 8 }
+targets = ["eq:chords:low-cut", "comp:chords", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "order-note"
+tool = "notebook"
+text = "Two lines: how the light behaved before and after the low cut, and what you heard change."
+targets = ["items:2"]

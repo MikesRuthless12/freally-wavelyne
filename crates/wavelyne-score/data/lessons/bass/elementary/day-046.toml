@@ -1,0 +1,83 @@
+day = 46
+title = "Reading in the fifth position"
+minutes = 25
+gate = "read-fifth-eighths"
+
+[[step]]
+kind = "review"
+item = "day-045/push-groove"
+text = "Warm up: the rock groove with pushes."
+
+[[step]]
+kind = "review"
+item = "day-038/a-minor-shape"
+text = "The notes of the fifth position: A minor in the shape."
+
+[[step]]
+kind = "read"
+text = """
+On the bass, most written notes can be played in more than one place. The A in the bottom space of the staff is the open A string, and also the E string's fret 5. Which one you choose depends on the notes around it: a good bassist picks the place where the whole phrase lies under the hand.
+
+Today you read in the **fifth position**, the index at fret 5. Every note on the staff from the low A to the A on the top line is under a finger, with no open strings at all.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-fifth-position"
+text = "Wait mode: read from the staff, the hand staying at the fifth fret."
+
+[[step]]
+kind = "timed"
+exercise = "read-fifth-position"
+text = "In time, reading ahead."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes and your hands for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now a groove to read, in eighth notes: A minor, D minor, E and A. In the E bar there is a **G#**, at the D string's fret 6 with the middle finger. On the staff a sharp in front of a note, an **accidental**, lasts until the end of its bar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-fifth-eighths"
+text = "Wait mode: read the groove from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "read-fifth-eighths"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-fifth-eighths"
+text = "One take, reading."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 46: reading in a position up the neck. Tomorrow, rock riffs.
+"""
+
+[[exercise]]
+id = "read-fifth-position"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "4:5 q, 4:8 q, 3:7 q, 3:5 q | 3:7 h, 2:5 h | 2:7 e, 2:5 e, 3:8 e, 3:7 e, 3:5 q, 4:8 q | 4:7 h, 4:5 h | 3:5 q, 3:8 q, 2:7 q, 3:8 q | 3:7 q., 3:5 e, 4:8 q, 4:7 q | 4:5 e, 4:7 e, 4:8 e, 3:5 e, 3:7 q, 4:7 q | 4:5 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "read-fifth-eighths"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:5 e, 4:5 e, 3:7 e, 4:5 e, 4:8 e, 4:7 e, 4:5 q | 3:5 e, 3:5 e, 2:7 e, 3:5 e, 3:8 e, 3:7 e, 3:5 q | 3:7 e, 3:7 e, 4:7 e, 3:7 e, 2:6 e, 3:7 e, 4:7 q | 4:5 e, 4:7 e, 4:8 e, 3:5 e, 4:5 h | 4:5 e, 4:5 e, 3:7 e, 4:5 e, 4:8 e, 4:7 e, 4:5 q | 3:5 e, 3:5 e, 2:7 e, 3:5 e, 3:8 e, 3:7 e, 3:5 q | 3:7 e, 3:7 e, 4:7 e, 3:7 e, 2:6 e, 3:7 e, 4:7 q | 4:5 w"
+check = { window = 120 }

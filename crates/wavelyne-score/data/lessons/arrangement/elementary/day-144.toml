@@ -1,0 +1,53 @@
+day = 144
+title = "The counter behind the lead"
+minutes = 25
+gate = "behind"
+
+[[step]]
+kind = "read"
+text = """
+A counter-melody answers the lead, and an answer sounds best a little further away, as if someone across the room were replying. Three moves put it there. **Echo** repeats it softly into the gaps and places it in a larger space. A small **high cut** softens its edge. And its fader sits a little below the lead's.
+
+The lead stays near, dry and bright. The answer sits just behind it.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "mixer"
+text = "Load today's loop, a country-pop groove, and solo the Melody and the Counter together: do they sound side by side, or one behind the other?"
+start = { style = "country-pop", seed = 144, bars = 8 }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "behind"
+tool = "mixer"
+text = "Put the Counter behind the lead: some Echo, a small cut in its High band, and its fader below the Melody's. Check looks for the Echo, the cut, and the Melody at least 2 LU above every other strip."
+minutes = 10
+targets = ["send:counter:echo", "eq:counter:high-cut", "lead:melody:2"]
+
+[[step]]
+kind = "break"
+text = "Stand up and shake out your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Too much echo smears the very gaps the counter was meant to fill. Listen to where the echo's repeats land: if they spill onto the melody's next line, there's too much.
+"""
+
+[[step]]
+kind = "make"
+id = "trim"
+tool = "mixer"
+text = "Turn the Counter's Echo down until its repeats stop covering the melody's next notes, keeping a little."
+targets = ["send:counter:echo"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: how much Echo did you keep, and what tells you it's enough?"
+targets = ["items:1"]

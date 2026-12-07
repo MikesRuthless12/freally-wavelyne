@@ -1,0 +1,46 @@
+day = 230
+title = "The first and last five seconds"
+minutes = 30
+gate = "first-seconds"
+
+[[step]]
+kind = "make"
+id = "openings"
+tool = "notebook"
+minutes = 3
+text = "Four ways a song could begin: the hook first, the beat alone, the voice alone, the riff."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Listeners decide quickly. The first five seconds tell them what kind of song this is; the last five decide what they remember. Open with something that belongs to this song — the riff, the hook's melody, the groove — rather than bars that could begin any song. End on purpose: a stop, a ring, a fade, a tag.
+
+Today, go through your finished songs' first and last five seconds.
+"""
+
+[[step]]
+kind = "make"
+id = "first-seconds"
+tool = "song"
+minutes = 12
+text = "Choose the finished song whose opening tells you least about what it is. Give it an intro of four bars or none, made from something the song already has, and make sure its ending lives in an outro."
+targets = ["intro:4", "grade:introLength", "has:outro"]
+
+[[step]]
+kind = "read"
+text = """
+Play just the first five seconds of each finished song, one after another. Which ones tell you straight away what the song is?
+"""
+
+[[step]]
+kind = "make"
+id = "openings-notes"
+tool = "notebook"
+minutes = 4
+text = "Three lines: the songs whose openings say soonest what the song is, and what each opens with."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version of the song you changed, called *opening*."

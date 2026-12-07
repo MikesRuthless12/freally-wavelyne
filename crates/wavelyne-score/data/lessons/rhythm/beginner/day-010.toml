@@ -1,0 +1,83 @@
+day = 10
+title = "Three in a bar"
+minutes = 25
+gate = "waltz-three"
+
+[[step]]
+kind = "review"
+item = "day-009/two-four-march"
+text = "Warm up with the march: ONE, two, ONE, two."
+
+[[step]]
+kind = "read"
+text = """
+In **3/4** every bar has three beats: "ONE, two, three, ONE, two, three". It's the swaying feel of a waltz, one strong step and two light ones.
+
+Three is a little less natural than two or four at first, because the strong beat alternates between your feet when you walk to it. Counting aloud keeps you honest: say all three numbers, every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-count"
+text = "Three beats to a bar, the first one leaning a little."
+
+[[step]]
+kind = "timed"
+exercise = "three-count"
+text = "Count “ONE, two, three” out loud, and feel each bar start on the strong beat."
+
+[[step]]
+kind = "watch"
+exercise = "waltz-three"
+text = "A little waltz with halves, quarters and a rest. A half note here takes two of the three beats."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-three"
+text = "Count all three beats in every bar, even the ones inside a half note."
+
+[[step]]
+kind = "break"
+text = "Sway gently from side to side in your seat: one, two, three."
+
+[[step]]
+kind = "read"
+text = """
+Something new about the click. Until today it has sounded on every beat. Now, on a rhythm you already know well, it will sound only on beats **two and four**, and you supply beats one and three yourself.
+
+This is how a steady beat moves from the click into you. Keep counting all four numbers out loud: the click now answers you rather than leading you.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "halves-two-four"
+text = "Day 2's rhythm, with the click on two and four only. Count all four beats out loud."
+
+[[step]]
+kind = "perform"
+exercise = "waltz-three"
+text = "Back to the waltz for one take: every bar beginning on a clear, strong “one”."
+
+[[exercise]]
+id = "three-count"
+tempo = 76
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q" }
+check = { window = 120, accents = "one" }
+
+[[exercise]]
+id = "waltz-three"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | h q | q q q | q h | h q | q rq q | h q | h rq" }
+check = { window = 120, held = 0.8, accents = "one" }
+
+[[exercise]]
+id = "halves-two-four"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q h | h q q | q q q q | h h | q q h | h q q | q h q | h h" }
+check = { window = 120, held = 0.8 }

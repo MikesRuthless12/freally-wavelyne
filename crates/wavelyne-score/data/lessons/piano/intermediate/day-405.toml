@@ -1,0 +1,76 @@
+day = 405
+title = "Spinning Wheel: bars 5–8"
+minutes = 25
+gate = "sw-b-rh"
+
+[[step]]
+kind = "review"
+item = "day-404/sw-a-rh"
+text = "Warm up: bars 1–4, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5–8 move the whole hand up to **G position**, the thumb on the G above middle C. The patterns are the shapes of bars 1–3 again, five notes higher. A shape repeated at a new pitch is a **sequence**, and spotting one halves the learning.
+
+The left hand moves to G as well, and in bar 6 its little finger finds F♯.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sw-b-rh"
+text = "Bars 5–8, right hand. Notice which bar copies which."
+
+[[step]]
+kind = "timed"
+exercise = "sw-b-rh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "try"
+exercise = "sw-b-lh"
+text = "The left hand alone, with its F♯ in bar 6."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "sw-ab"
+text = "Bars 1–8 hands together, slowly. The move to G position comes over the bar line from 4 to 5: look ahead to it during the long G."
+
+[[step]]
+kind = "perform"
+exercise = "read405"
+text = "Sight-reading in D: find the sharps first, then keep going whatever happens."
+
+[[exercise]]
+id = "sw-b-rh"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 48, to = 64, step = 4 }
+right = "G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "sw-b-lh"
+tempo = 60
+meter = [4, 4]
+left = "G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "sw-ab"
+tempo = 50
+meter = [4, 4]
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "read405"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 4051 }
+check = { window = 90 }

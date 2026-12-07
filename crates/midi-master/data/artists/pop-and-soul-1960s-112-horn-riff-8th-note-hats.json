@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-112-horn-riff-8th-note-hats",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 112 BPM · horn riff, 8th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1962–1975",
+  "genres": [
+    "soul",
+    "r&b",
+    "memphis soul"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 104,
+      "max": 137,
+      "mode": 112
+    },
+    "keys": {
+      "values": [
+        "E",
+        "A",
+        "D",
+        "F#",
+        "Am",
+        "G"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "offGridMs": 9,
+      "transient": "hard"
+    },
+    "percs": {
+      "lanes": [],
+      "densityPerBar": [
+        0,
+        1
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32,
+      "fillBeforeSection": false
+    }
+  },
+  "modes": [
+    {
+      "name": "vocal side",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 104,
+          "max": 115,
+          "mode": 112
+        }
+      }
+    },
+    {
+      "name": "instrumental",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 137,
+          "mode": 135
+        }
+      }
+    }
+  ]
+}

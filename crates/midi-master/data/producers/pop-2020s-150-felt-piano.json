@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2020s-150-felt-piano",
+  "type": "producer",
+  "name": "Pop 2020s · 150 BPM · felt piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "pop",
+    "rock"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "rock",
+    "metal"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 60,
+      "max": 170,
+      "mode": 150
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "ballad",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 60,
+          "max": 80,
+          "mode": 70
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            1,
+            2
+          ]
+        },
+        "hihat": {
+          "fillDensity": 0.05
+        }
+      },
+      "melody": {
+        "timbreHint": "felt_piano",
+        "densityPerBar": [
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "name": "rock",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 140,
+          "max": 170,
+          "mode": 155
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            6
+          ]
+        },
+        "hihat": {
+          "fillDensity": 0.5
+        }
+      },
+      "melody": {
+        "timbreHint": "power_chord_guitar",
+        "densityPerBar": [
+          5,
+          9
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.6,
+    "halfStepDissonance": 0.4,
+    "timbreHint": "felt_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.35
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

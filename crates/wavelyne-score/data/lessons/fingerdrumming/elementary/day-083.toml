@@ -1,0 +1,78 @@
+day = 83
+title = "Singles and doubles in one fill"
+minutes = 25
+gate = "mixed-fill-groove"
+
+[[step]]
+kind = "review"
+item = "day-082/rock-singles-fill"
+text = "Warm up: the rock beat with a singles fill."
+
+[[step]]
+kind = "read"
+text = """
+Singles and doubles can share a fill. Today's fill starts with single strokes on the snare and finishes with doubles down the toms: **R R** on the high tom, **L L** on the mid tom, **R R** on the low tom, **L L** on the floor tom. Each pair has its own tom, so the run falls down the kit faster than the hands move.
+
+The change of sticking comes in the middle of the bar. The singles end on the left hand and the doubles start on the right, so the hands simply keep taking turns.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mixed-fill"
+view = "top"
+slow = true
+text = "At half speed: singles on the snare, pairs down the toms, then the crash."
+
+[[step]]
+kind = "try"
+exercise = "mixed-fill"
+text = "In Wait mode, your eyes one tom ahead."
+
+[[step]]
+kind = "timed"
+exercise = "mixed-fill"
+text = "In time: the fill and the crash."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your arms out, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now inside the groove: three bars of the rock beat, the new fill, and the crash. Count the groove bars out loud, so the fill starts on time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mixed-fill-groove"
+text = "The rock beat, then the new fill."
+
+[[step]]
+kind = "timed"
+exercise = "mixed-fill-groove"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "mixed-fill-groove"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "mixed-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx .... .... | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ....", tom1 = ".... .... xx.. .... | .... .... .... ....", tom2 = ".... .... ..xx .... | .... .... .... ....", tom3 = ".... .... .... xx.. | .... .... .... ....", floor = ".... .... .... ..xx | .... .... .... ....", sticking = "RLRL RLRL RRLL RRLL R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "mixed-fill-groove"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -RR LRR -RR LRR -RR LRR RLRL RLRL RRLL RRLL -R" }
+check = { window = 80 }

@@ -1,0 +1,64 @@
+day = 493
+title = "Drum and Fife"
+minutes = 25
+gate = "df-rh"
+
+[[step]]
+kind = "review"
+item = "day-492/so-soft"
+text = "Warm up: the Sonatina's second theme, softly."
+
+[[step]]
+kind = "read"
+text = """
+**Drum and Fife** is a little march of our own in 2/4, in D major. The right hand is the fife — high, bright and full of dotted rhythms. The left hand is the drum: short and steady, a bass note and a chord.
+
+Make the dotted pairs snap: a long note, then a quick one that springs into the next beat. If they soften into even eighths, the march goes limp.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "df"
+text = "Listen to the snap of the dotted rhythms over the steady drum."
+
+[[step]]
+kind = "try"
+exercise = "df-rh"
+text = "The fife alone, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "df-rh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "df-lh"
+text = "The drum alone, left hand, staccato."
+
+[[exercise]]
+id = "df"
+tempo = 96
+meter = [2, 4]
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "df-rh"
+tempo = 72
+meter = [2, 4]
+ladder = { from = 66, to = 96, step = 6 }
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+check = { window = 70 }
+
+[[exercise]]
+id = "df-lh"
+tempo = 80
+meter = [2, 4]
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { window = 70, touch = "staccato" }

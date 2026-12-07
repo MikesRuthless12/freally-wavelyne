@@ -1,0 +1,190 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-electric-piano-sparse-hats",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 104 BPM · electric piano, sparse hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "afrobeats",
+    "afropop",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "neo-soul",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 112,
+      "mode": 104
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "Bb",
+        "Eb",
+        "Am"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "dorian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ]
+    },
+    "hihat": {
+      "velocities": {
+        "main": [
+          0.38,
+          0.58
+        ],
+        "ghost": [
+          0.16,
+          0.3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "densityPerBar": [
+      5,
+      8
+    ],
+    "chordToneBias": 0.62,
+    "timbreHint": "electric_piano"
+  },
+  "countermelody": {
+    "registerOffset": 4,
+    "densityRatio": [
+      0.55,
+      0.8
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.54,
+      "ninth": 0.36
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        53,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.6,
+      0.8
+    ],
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3",
+      "M6"
+    ],
+    "anticipationProb": 0.4
+  }
+}

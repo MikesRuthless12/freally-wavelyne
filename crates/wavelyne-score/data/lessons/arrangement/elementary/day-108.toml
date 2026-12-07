@@ -1,0 +1,46 @@
+day = 108
+title = "A solo from the hook"
+minutes = 30
+gate = "solo"
+
+[[step]]
+kind = "read"
+text = """
+A solo doesn't have to start from nothing. Many rock solos grow out of a figure the hook already played: first the figure as it was, then higher, then busier, until the last bar leads straight into whatever comes next.
+
+The listener hears something familiar turn into something new.
+"""
+
+[[step]]
+kind = "make"
+id = "solo"
+tool = "song"
+text = "Carry on with your rock song: insert an 8-bar Bridge named 'Solo' before the last hook (or use the bridge it has), switch its Melody off, and paste in the hook's counter figure to grow a solo from it. Check looks for a bridge, and a part sitting out between two sections it plays in."
+start = { style = "rock", seed = 106, song = true }
+minutes = 8
+targets = ["has:bridge", "drop-out"]
+
+[[step]]
+kind = "read"
+text = """
+Now shape it, in the part editor or by recording a take. Bars one and two: the figure as the hook played it. Bars three to six: the same figure higher, then with more notes. Bars seven and eight: a run that leads into the next section's first note.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "song"
+text = "Shape the solo: the figure, then higher and busier, and a last bar that leads into the next section."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Solo'. One line per stage of your solo: how it starts, how it grows, how it hands over."
+targets = ["items:3"]

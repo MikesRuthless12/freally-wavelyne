@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-131-pan-flute",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 131 BPM · pan flute",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "funk carioca",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "reggaeton",
+    "dance-pop",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 134,
+      "mode": 131
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        5,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.06
+  },
+  "melody": {
+    "register": [
+      67,
+      92
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.7,
+      "third": 0.22,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.4,
+      "descend": 0.32,
+      "arch": 0.28
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "articulation": "legato",
+    "chordToneBias": 0.7,
+    "emptyBarBias": 0.02,
+    "timbreHint": "pan_flute"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.6,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

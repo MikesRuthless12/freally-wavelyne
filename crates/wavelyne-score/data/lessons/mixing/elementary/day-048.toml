@@ -1,0 +1,40 @@
+day = 48
+title = "Width and depth together"
+minutes = 25
+gate = "dry-centre"
+
+[[step]]
+kind = "read"
+text = """
+Panning and depth work together. A common picture: a dry, close centre, where the lead, the bass and the kick sit, and wider, deeper sides, where supporting parts spread out with more room and echo around them. The listener hears a clear middle framed by space.
+
+Notice how panned parts with room seem to widen further: the reflections fill in the space towards the other speaker. That is often why a part with room needs a little less pan than a dry one to feel as wide.
+"""
+
+[[step]]
+kind = "make"
+id = "dry-centre"
+tool = "mixer"
+text = "Balance the loop, then build the picture: the melody and bass dry and centred, the chords wide with Room, the counter wide on the other side with Echo."
+start = { style = "rnb-2000s", seed = 48, bars = 8 }
+targets = ["pan:chords:wide", "send:chords:room", "pan:counter:wide", "send:counter:echo", "pan:bass:centre"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "mono-depth"
+tool = "mixer"
+text = "Check the picture in mono: pan everything to the centre for a moment, then Undo back. Does the melody still stand in front of the room and echo?"
+minutes = 3
+start = { style = "rnb-2000s", seed = 48, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "picture-note"
+tool = "notebook"
+text = "Two lines: how wide the chords and counter needed to be once they had space, and what changed in mono."
+targets = ["items:2"]

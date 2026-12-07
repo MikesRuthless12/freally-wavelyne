@@ -1,0 +1,57 @@
+day = 571
+title = "Lantern Bourrée: the second half"
+minutes = 25
+gate = "bourree-rh-9-16"
+
+[[step]]
+kind = "review"
+item = "day-570/bourree-1-8"
+text = "Warm up: the first half, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The second half begins in G major, the relative major, and finds its way back to E minor — the D♯ in bar 12 is the signpost.
+
+Bar 15 holds the piece's quickest notes: four sixteenths falling to the cadence. Keep them light and close to the keys.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bourree-rh-9-12"
+text = "Bars 9–12, right hand."
+
+[[step]]
+kind = "try"
+exercise = "bourree-rh-13-16"
+text = "Bars 13–16, right hand."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "bourree-rh-9-16"
+text = "Bars 9–16, right hand, in time."
+
+[[exercise]]
+id = "bourree-rh-9-12"
+tempo = 72
+meter = [4, 4]
+right = "G5 q 5, D5 e 3, B4 e 2, G4 q 1, B4 e 2, D5 e 3 | E5 q 4, C5 e 2, E5 e 4, D5 q 3, A4 q 1 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, C5 e 3, D5 e 4, E5 e 5, C5 e 3 | A5 e 4, G5 e 3, F#5 e 2, E5 e 1, D#5 q 2, B4 q 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-rh-13-16"
+tempo = 72
+meter = [4, 4]
+right = "E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-rh-9-16"
+tempo = 76
+meter = [4, 4]
+right = "G5 q 5, D5 e 3, B4 e 2, G4 q 1, B4 e 2, D5 e 3 | E5 q 4, C5 e 2, E5 e 4, D5 q 3, A4 q 1 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, C5 e 3, D5 e 4, E5 e 5, C5 e 3 | A5 e 4, G5 e 3, F#5 e 2, E5 e 1, D#5 q 2, B4 q 1 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+check = { window = 75 }

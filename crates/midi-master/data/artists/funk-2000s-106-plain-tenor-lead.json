@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2000s-106-plain-tenor-lead",
+  "type": "artist",
+  "name": "Funk 2000s · 106 BPM · plain tenor lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "soul",
+    "funk",
+    "boogie"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "rnb-2000s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 96,
+      "max": 116,
+      "mode": 106
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.35
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.3,
+        "vel": [
+          0.18,
+          0.34
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "timbreHint": "plain_tenor_lead"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.5,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.03,
+    "anticipationProb": 0.15
+  }
+}

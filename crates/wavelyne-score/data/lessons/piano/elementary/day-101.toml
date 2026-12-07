@@ -1,0 +1,69 @@
+day = 101
+title = "Hands together, the same way"
+minutes = 25
+gate = "c-together-up"
+
+[[step]]
+kind = "review"
+item = "day-090/final-contrary"
+text = "Warm up: C major in contrary motion."
+
+[[step]]
+kind = "read"
+text = """
+Contrary motion was the kind way in. Now the real test: both hands going **the same way** — parallel motion, an octave apart.
+
+The difficulty: the hands cross at different moments. Going up in C, the right hand's thumb passes under on the fourth note (F), but the left hand's finger 3 crosses over on the sixth (A). For the notes between, the fingers don't match.
+
+Learn it in two groups. First C to F — the right thumb goes under, the left hand just walks. Then F to C — the left 3 goes over, the right hand just walks. Slowly; then join them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-together-up"
+view = "top"
+slow = true
+text = "From above: the right thumb crosses on F, the left 3 on A."
+
+[[step]]
+kind = "try"
+exercise = "c-together-first"
+text = "The first group: C up to F, hands together."
+
+[[step]]
+kind = "try"
+exercise = "c-together-second"
+text = "The second group: F up to C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "c-together-up"
+text = "Join them: C up to C, hands together, very slowly."
+
+[[exercise]]
+id = "c-together-first"
+tempo = 46
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 1"
+left = "C3 q 5, D3 q 4, E3 q 3, F3 q 2"
+check = { window = 100, spread = 60 }
+
+[[exercise]]
+id = "c-together-second"
+tempo = 46
+meter = [4, 4]
+right = "F4 q 1, G4 q 2, A4 q 3, B4 q 4 | C5 w 5"
+left = "F3 q 2, G3 q 1, A3 q 3, B3 q 2 | C4 w 1"
+check = { window = 100, spread = 60 }
+
+[[exercise]]
+id = "c-together-up"
+tempo = 46
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 1 | G4 q 2, A4 q 3, B4 q 4, C5 q 5"
+left = "C3 q 5, D3 q 4, E3 q 3, F3 q 2 | G3 q 1, A3 q 3, B3 q 2, C4 q 1"
+check = { window = 100, spread = 60 }

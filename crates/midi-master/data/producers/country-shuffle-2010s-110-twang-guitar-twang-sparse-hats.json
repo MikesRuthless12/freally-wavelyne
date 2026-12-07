@@ -1,0 +1,24 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-shuffle-2010s-110-twang-guitar-twang-sparse-hats",
+  "type": "producer",
+  "name": "Country Shuffle 2010s · 110 BPM · twang guitar twang, sparse hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-shuffle"
+  ],
+  "era": "2012-2016",
+  "genres": [
+    "country"
+  ],
+  "relatedGenres": [
+    "country-shuffle",
+    "rock",
+    "country-pop"
+  ],
+  "confidence": "medium",
+  "drums": {
+    "inheritsLaneKit": true
+  }
+}

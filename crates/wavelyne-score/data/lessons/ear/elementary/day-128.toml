@@ -1,0 +1,50 @@
+day = 128
+title = "Long waltz tunes"
+minutes = 25
+gate = "tune-waltz-four"
+
+[[step]]
+kind = "review"
+item = "day-127/prog-long"
+text = "Warm up: eight-chord progressions."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar waltz tunes in C, with eighth notes now among the threes. Four bars of three is twelve beats — a full waltz phrase.
+
+Listen to where each bar's strong beat lands. Waltz tunes often place their biggest leaps and their longest notes on the *ONE*, so the first notes of the bars outline the tune's shape. Catch those, and the rest of each bar falls into place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-waltz-four"
+memory = true
+text = "Listen to a few long waltz tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-waltz-four"
+text = "Play each tune back, three beats a bar. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Sway in three for a few bars, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-inv-c"
+text = "Every chord in every position, on a lit bass note."
+
+[[exercise]]
+id = "tune-waltz-four"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "melody", seed = 1281, count = 3, bars = 4, span = 6, lengths = ["q", "e", "h", "h."] }
+
+[[exercise]]
+id = "chord-all-inv-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1282, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }

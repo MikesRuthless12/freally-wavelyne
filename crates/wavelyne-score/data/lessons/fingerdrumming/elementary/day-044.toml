@@ -1,0 +1,86 @@
+day = 44
+title = "Ghosts on the bounce"
+minutes = 25
+gate = "ghost-after"
+
+[[step]]
+kind = "review"
+item = "day-043/three-heights"
+text = "Warm up: accent, ghost, plain, ghost, on the snare alone."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's ghosts sat on their own. Today's come straight after the backbeat, on the "e" of 2 and the "e" of 4: "2-E, 4-E", a loud hit and a soft echo right behind it.
+
+This one is easier than it sounds, because the accent does half the work. Drop the left index from high for the backbeat and let it **bounce**. Don't lift it again: just let the rebound fall back onto the pad from a few millimetres. Big hit, little bounce.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-bounce"
+slow = true
+view = "side"
+text = "Slowly, from the side: the finger drops for the backbeat and its rebound plays the ghost."
+
+[[step]]
+kind = "try"
+exercise = "accent-bounce"
+text = "At your own pace. Never lift for the ghost; just let the bounce land."
+
+[[step]]
+kind = "timed"
+exercise = "accent-bounce"
+text = "With the click. “2-e, 4-e”: loud, then soft."
+
+[[step]]
+kind = "break"
+text = "Stand up, let your arms swing loosely by your sides, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick joins, and the second bar brings back yesterday's ghost on the "a" of 4 as well. So in bar 2 the snare plays backbeat and bounce twice, then a whisper just before the next 1.
+
+Keep the hats plain and steady through all of it. Ghost notes only work against a steady background.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-after"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-after"
+text = "Four bars, a little faster each time you pass. Big hit, little bounce."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-after"
+text = "One take, start to finish. Ghosts soft, backbeats strong, hats even."
+
+[[step]]
+kind = "read"
+text = """
+That's the ghost on the bounce. Tomorrow the ghosts move into the middle of the bar, between the backbeats, where they really start to talk.
+"""
+
+[[exercise]]
+id = "accent-bounce"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, snare = ".... Xg.. .... Xg.. | .... Xg.. .... Xg..", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "R2 R2 L2R2 L2 R2 R2 R2 L2R2 L2 R2  R2 R2 L2R2 L2 R2 R2 R2 L2R2 L2 R2" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "ghost-after"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x.", snare = ".... Xg.. .... Xg.. | .... Xg.. .... Xg.g | .... Xg.. .... Xg.. | .... Xg.. .... Xg.g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 L2 R2 L1R2 L1R2 L2R2 L2 R2  L1R2 R2 L2R2 L2 R2 L1R2 R2 L2R2 L2 L1R2 L2  L1R2 R2 L2R2 L2 R2 L1R2 L1R2 L2R2 L2 R2  L1R2 R2 L2R2 L2 R2 L1R2 R2 L2R2 L2 L1R2 L2" }
+check = { window = 100, accents = "written" }

@@ -1,0 +1,71 @@
+day = 56
+title = "Review: triplets and shuffles"
+minutes = 25
+review = true
+gate = "review-shuffle"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the triplet moved from the rudiments into the grooves: triplets over the kick on every beat, triplets rolling on the hats, the shuffle with its middle note left out, the shuffle on the ride, and the double shuffle with both hands. Each comes back today, plus one item from further back, and then an eight-bar piece that strings the week together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-051/triplet-kick"
+text = "Triplets hand to hand, the accent moving with the beat."
+
+[[step]]
+kind = "review"
+item = "day-052/triplet-groove"
+text = "The rolling triplet groove, pushes on the “let”."
+
+[[step]]
+kind = "review"
+item = "day-053/shuffle-beat"
+text = "The shuffle beat on the hats."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-054/ride-shuffle"
+text = "Verse on the hats, chorus on the ride."
+
+[[step]]
+kind = "review"
+item = "day-055/double-shuffle"
+text = "The double shuffle, two heights on the snare."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars. Two bars of triplets rolling on the hats; two of the shuffle on the hats; a crash on the 1 of bar five and two bars of the shuffle on the ride; then back to the hats for two bars of the double shuffle, the left hand whispering and accenting.
+
+The click is on two and four. Count the bar numbers as you go, and if something slips, keep going and catch the next 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-shuffle"
+text = "Follow the sheet once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "review-shuffle"
+text = "One take, all eight bars."
+
+[[exercise]]
+id = "review-shuffle"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "xxx xxx xxx xxx | xxx xxx xxx xxx | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ... | x.x x.x x.x x.x | x.x x.x x.x x.x", ride = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | g.g X.g g.g X.g | g.g X.g g.g X.g", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ..." }
+check = { window = 100, accents = "written" }

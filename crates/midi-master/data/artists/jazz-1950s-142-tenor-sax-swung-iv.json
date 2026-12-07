@@ -1,0 +1,71 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-142-tenor-sax-swung-iv",
+  "type": "artist",
+  "name": "Jazz 1950s · 142 BPM · tenor sax, swung IV",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "mid-1950s–1960s",
+  "genres": [
+    "jazz",
+    "hard bop",
+    "post-bop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "drums": {
+    "hihat": {
+      "timekeeper": "hard_chick",
+      "openHat": {
+        "prob": 0.35,
+        "perBar": 1,
+        "pos": [
+          "4"
+        ]
+      }
+    },
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.35,
+      "offbeat8thShare": 0.25
+    },
+    "snare": {
+      "offGridMs": 10,
+      "ghost": {
+        "pos": [
+          "1e",
+          "1&",
+          "1a",
+          "2e",
+          "2&",
+          "2a",
+          "3e",
+          "3&",
+          "3a",
+          "4e",
+          "4&",
+          "4a"
+        ]
+      }
+    }
+  },
+  "bassline": {
+    "rhythm": "walking",
+    "followRootsProb": 0.4,
+    "anticipationProb": 0.6,
+    "passingTones": [
+      "m2",
+      "M2",
+      "m3",
+      "M3"
+    ]
+  }
+}

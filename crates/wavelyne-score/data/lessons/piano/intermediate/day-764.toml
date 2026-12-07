@@ -1,0 +1,54 @@
+day = 764
+title = "The sarabande's second beat"
+minutes = 25
+gate = "sara764"
+
+[[step]]
+kind = "review"
+item = "day-763/sara763"
+text = "Warm up: the Sarabande in G minor."
+
+[[step]]
+kind = "read"
+text = """
+Now the dance itself. In most bars the tune's long note begins on beat two. Give that note the fullest sound in the bar, and then let it sing for its whole length — don't let it go early to get ready for the next bar. The bass's first beat is the anchor; the tune's second beat is the lean.
+
+If you think of a slow step, a bow and a rise, you'll have it: step on one, bow on two, rise on three.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sara764"
+text = "The whole sarabande. Every long note held right to its end."
+
+[[step]]
+kind = "timed"
+exercise = "sara764"
+text = "In time, up the ladder. Step, bow, rise."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read764"
+text = "Sight-reading: eight bars in E flat major, in three."
+
+[[exercise]]
+id = "sara764"
+tempo = 60
+meter = [3, 4]
+ladder = { from = 60, to = 69, step = 3 }
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 55, held = 0.9 }
+
+[[exercise]]
+id = "read764"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, marks = true, seed = 7641 }
+check = { window = 90 }

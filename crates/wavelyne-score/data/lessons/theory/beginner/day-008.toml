@@ -1,0 +1,83 @@
+day = 8
+title = "Major and minor thirds"
+minutes = 25
+gate = "thirds-up"
+
+[[step]]
+kind = "review"
+item = "day-006/intervals-up"
+text = "Warm up: the intervals from C, second to octave."
+
+[[step]]
+kind = "read"
+text = """
+An interval has a size — the number you counted — and a **quality**. Thirds come in two sizes. A **major third** is four half steps: C to E. A **minor third** is three: D to F. Both are thirds (three letters), but one is a half step wider.
+
+Count them on the keys. From C: C♯, D, D♯, E — four half steps. From D: D♯, E, F — three.
+"""
+
+[[step]]
+kind = "try"
+exercise = "thirds-up"
+text = "Thirds up the C major scale and back down. Some are major, some minor: listen for the colour change from one to the next."
+
+[[step]]
+kind = "read"
+text = """
+In a major scale, the thirds above 1, 4 and 5 are major (C–E, F–A, G–B in C). The thirds above 2, 3, 6 and 7 are minor (D–F, E–G, A–C, B–D). Keep that pattern in mind: next it becomes the chords of the key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "major-minor-thirds"
+text = "A major third, then the same bottom note with a minor third — the top note one key lower — on C, F and G. Bright, then darker."
+
+[[step]]
+kind = "break"
+text = "Rest your hands and look away from the screen for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Fifths have a quality too. A **perfect fifth** is seven half steps, and in C major almost every fifth is perfect: open, hollow, stable.
+
+Almost. One fifth, B to F, is a half step short: six half steps, a **diminished fifth**. Its other name is the **tritone**. It sounds restless, and it's the reason the chord on 7 will behave so differently later on.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fifths-scale"
+text = "Fifths up the C scale, all open and hollow — except B to F. Listen for it in the second bar."
+
+[[step]]
+kind = "ask"
+exercise = "third-ear"
+text = "A third, played as two notes together: play both back. Decide before you play: major or minor?"
+
+[[step]]
+kind = "timed"
+exercise = "thirds-up"
+text = "The thirds in time, both keys of each pair landing together."
+
+[[exercise]]
+id = "thirds-up"
+tempo = 63
+meter = [4, 4]
+right = "C4+E4 q, D4+F4 q, E4+G4 q, F4+A4 q | G4+B4 q, A4+C5 q, B4+D5 q, C5+E5 q | C5+E5 q, B4+D5 q, A4+C5 q, G4+B4 q | F4+A4 q, E4+G4 q, D4+F4 q, C4+E4 q"
+
+[[exercise]]
+id = "major-minor-thirds"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4 h 1+3, C4+Eb4 h 1+3 | F4+A4 h 1+3, F4+Ab4 h 1+3 | G4+B4 h 1+3, G4+Bb4 h 1+3 | C4+E4 w 1+3"
+
+[[exercise]]
+id = "fifths-scale"
+tempo = 60
+meter = [4, 4]
+right = "C4+G4 q 1+5, D4+A4 q 1+5, E4+B4 q 1+5, F4+C5 q 1+5 | G4+D5 q 1+5, A4+E5 q 1+5, B4+F5 q 1+5, C5+G5 q 1+5"
+
+[[exercise]]
+id = "third-ear"
+tempo = 72
+ear = { kind = "interval", intervals = ["m3", "M3"], direction = "together", seed = 8, count = 6 }

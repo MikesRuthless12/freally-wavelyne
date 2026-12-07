@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jump-up-dnb-2000s-174-square-lead",
+  "type": "artist",
+  "name": "Jump-Up DnB 2000s · 174 BPM · square lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jump-up-dnb"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "dnb",
+    "jump-up-dnb",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jump-up-dnb",
+    "neurofunk",
+    "jungle",
+    "liquid-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.4
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "lockedBackbeat": true,
+      "layerClapOffsetMs": 3,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "1a",
+          "2a",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.3,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.6
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "gainOffsetDb": -7
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "chordToneBias": 0.66,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "square_lead"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.86,
+      "seventh": 0.12,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        76
+      ],
+      "topVoiceStepwise": false
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.7,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P4",
+      "m3",
+      "P8"
+    ],
+    "anticipationProb": 0.3
+  }
+}

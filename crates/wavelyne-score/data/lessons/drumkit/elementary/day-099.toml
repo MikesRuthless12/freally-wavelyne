@@ -1,0 +1,98 @@
+day = 99
+title = "The eight-bar form"
+minutes = 25
+gate = "eight-bar-form"
+
+[[step]]
+kind = "review"
+item = "day-098/review-fills"
+text = "Warm up with Review Day's piece: every fill and every colour."
+
+[[step]]
+kind = "read"
+text = """
+Two four-bar phrases make an **eight-bar form**, and a great many verses and choruses are exactly that long. You've played eight-bar phrases before; today the two halves do different jobs. The first four bars are a **verse** on the hats, ending with a small fill. The second four are a **chorus** on the ride, opened by a crash, with an accented backbeat, ending with the big bar-long fill onto both crashes.
+
+A small fill halfway and a big one at the end: that's how the listener hears where the form begins and ends.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The middle of the form is where things change: the end of bar four and the start of bar five. The small fill is one beat on the snare, R L R L, and then the right hand goes up to the crash and across to the ride, while the left hand lifts for the accented backbeat.
+
+On the stage, watch the right arm travel from the hats to the crash to the ride in the space of two beats. First just those bars: a bar of verse, the bar with the fill, and the first bar of the chorus.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "verse-to-ride"
+view = "front"
+text = "The middle of the form: verse, the small fill, the chorus starting."
+
+[[step]]
+kind = "try"
+exercise = "verse-to-ride"
+text = "In Wait mode: the fill, the crash, then over to the ride."
+
+[[step]]
+kind = "timed"
+exercise = "verse-to-ride"
+text = "With the click on beat one."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole form, eight bars and a landing, with the click on the first beat of every other bar.
+
+Then play it once more with the sheet **hidden**. A drummer on a stage has no sheet: the form lives in the count and in the ear. Count the bars out loud, and let the fills tell you where you are.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eight-bar-form"
+text = "The eight-bar form: verse, small fill, chorus, big fill, both crashes."
+
+[[step]]
+kind = "timed"
+exercise = "eight-bar-form"
+text = "Faster as you pass. Count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "eight-bar-form"
+memory = true
+reps = 1
+text = "Now from memory: the sheet is hidden. Count the bars and play the form."
+
+[[step]]
+kind = "perform"
+exercise = "eight-bar-form"
+text = "One take, the whole form."
+
+[[step]]
+kind = "read"
+text = """
+That's the eight-bar form, played from memory. Tomorrow, the twelve-bar form: three phrases, three fills.
+"""
+
+[[exercise]]
+id = "verse-to-ride"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... xxxx | .... X... .... X...", crash = ".... .... .... .... | .... .... .... .... | x... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x.", kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x... ....", sticking = "----------  -------RLRL  ----------" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "eight-bar-form"
+tempo = 92
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 80, to = 92, step = 4 }
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... X... .... X... | .... X... .... X... | .... X... .... X... | xxxx .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", kick = "x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... x... x... x... | x... .... .... ....", sticking = "----------  ----------  ----------  -------RLRL  ----------  ----------  ----------  RLRLRLRLRLRLRLRL  LR" }
+check = { window = 80, accents = "written" }

@@ -1,0 +1,89 @@
+day = 22
+title = "Sixteenths on the hats"
+minutes = 25
+gate = "sixteenth-hat-beat"
+
+[[step]]
+kind = "review"
+item = "day-008/single-roll"
+text = "Warm up with the single-stroke roll, counting “one-e-and-a”."
+
+[[step]]
+kind = "read"
+text = """
+So far the hats have played eighths. Today they play **sixteenths**, four to a beat, all from the right hand. It makes a beat busier and more driving, and at slow and middle tempos it's a sound you'll hear in all kinds of songs.
+
+One hand playing sixteenths has to stay small. Keep the stick low over the hats, let the wrist make a short, relaxed motion, and let each stroke's bounce lift the stick for the next. If the forearm tightens, slow down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-sixteenths"
+view = "side"
+text = "From the side: the right stick close to the hats, sixteen small strokes to the bar."
+
+[[step]]
+kind = "try"
+exercise = "hat-sixteenths"
+text = "Wait mode: the right hand alone. Small, even strokes."
+
+[[step]]
+kind = "timed"
+exercise = "hat-sixteenths"
+text = "With the click: “one-e-and-a, two-e-and-a”, a stroke on every word."
+
+[[step]]
+kind = "break"
+text = "Shake your right hand out and let it hang loose by your side for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the backbeat goes under the sixteenths: the snare on "two" and "four", the kick on "one" and "three". The snare and the kick each land with a hat, so on every number two limbs strike as one.
+
+The right hand is the engine here. If it stumbles when the snare comes in, play the snare a little softer until the hats stay even, then bring it back up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-hat-beat"
+view = "front"
+text = "Sixteenth hats over the backbeat."
+
+[[step]]
+kind = "try"
+exercise = "sixteenth-hat-beat"
+text = "Wait mode: on the numbers the stage waits for the hat and the drum together."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-hat-beat"
+text = "Four bars, a little faster each time you pass. Keep the right hand loose."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-hat-beat"
+text = "One take, start to finish, the hats even the whole way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 22: sixteenth hats with one hand, the backbeat under them. Tomorrow both hands share the sixteenths, and the beat can go faster.
+"""
+
+[[exercise]]
+id = "hat-sixteenths"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RRRR RRRR RRRR RRRR  RRRR RRRR RRRR RRRR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "sixteenth-hat-beat"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 68, step = 4 }
+kit = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...." }
+check = { window = 120 }

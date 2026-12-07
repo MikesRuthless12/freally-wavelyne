@@ -1,0 +1,91 @@
+day = 54
+title = "The shuffle on the ride"
+minutes = 25
+gate = "ride-shuffle"
+
+[[step]]
+kind = "review"
+item = "day-053/shuffle-beat"
+text = "Warm up with yesterday's shuffle beat on the hats."
+
+[[step]]
+kind = "read"
+text = """
+Songs get bigger in the chorus, and one of the drummer's simplest ways to say so is to move the right hand from the closed hats to the **ride**. The shuffle stays the same; the sound opens up, wider and brighter, with a ring behind every stroke.
+
+Strike the ride on its **bow**, the flat area between the bell in the middle and the edge, with the tip of the stick.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the stage the drummer's right arm swings out to the right and a little up, to the ride, while the left hand stays on the snare and the left foot keeps the hats pressed shut. Sit so you can reach the ride without leaning: if your back has to twist, the ride is too far away.
+
+The shuffle on the ride is the same long, short as on the hats. Let the ride ring; don't press the stick into it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-shuffle-two"
+view = "front"
+text = "Watch the right arm out on the ride, the shuffle unchanged."
+
+[[step]]
+kind = "try"
+exercise = "ride-shuffle-two"
+text = "In Wait mode: find the ride's bow and settle there."
+
+[[step]]
+kind = "timed"
+exercise = "ride-shuffle-two"
+text = "With the click: the shuffle on the ride, the backbeat underneath."
+
+[[step]]
+kind = "break"
+text = "Let both arms hang by your sides and shake them out from the shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Now the move itself. Two bars on the hats, like a verse; then a **crash** with the kick on the 1 of bar three, and the shuffle carries on from there on the ride, like a chorus.
+
+The crash takes the place of the ride's first stroke: the right hand hits the crash on 1, then goes straight across to the ride for the "let". Plan the move a beat ahead and it never feels rushed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-shuffle"
+text = "Two bars on the hats, the crash, two bars on the ride."
+
+[[step]]
+kind = "timed"
+exercise = "ride-shuffle"
+text = "Faster as you pass. The change of cymbal must not change the beat."
+
+[[step]]
+kind = "perform"
+exercise = "ride-shuffle"
+text = "One take: verse on the hats, chorus on the ride."
+
+[[step]]
+kind = "read"
+text = """
+That's the shuffle on the ride, and your first move from verse to chorus in a shuffle. Tomorrow the left hand joins in with the shuffle too.
+"""
+
+[[exercise]]
+id = "ride-shuffle-two"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 12, ride = "x.x x.x x.x x.x | x.x x.x x.x x.x", snare = "... x.. ... x.. | ... x.. ... x..", kick = "x.. ... x.. ... | x.. ... x.. ..." }
+check = { window = 100 }
+
+[[exercise]]
+id = "ride-shuffle"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", ride = "... ... ... ... | ... ... ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x", crash = "... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ..." }
+check = { window = 100 }

@@ -1,0 +1,73 @@
+day = 103
+title = "Playing along, at length"
+minutes = 25
+gate = "long-along"
+
+[[step]]
+kind = "review"
+item = "day-102/d-round"
+text = "Warm up: the round in D."
+
+[[step]]
+kind = "read"
+text = """
+A longer play-along: twelve bars, the stage taking the left hand. Over a longer stretch, the danger isn't one wrong note — it's losing your place. So keep a thread: know which bar you're in. The bar lines are your signposts, and the left hand's chord changes are your landmarks by ear.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "long-along"
+text = "Hear it all once, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "long-along"
+text = "The stage plays the left hand; you read the right. If you get lost, listen for the next chord change and come back in."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths."
+
+[[step]]
+kind = "timed"
+exercise = "drop-along"
+text = "Recovery practice: somewhere the music will stop on you. Come straight back in at the next bar line."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading along: the stage plays the left hand in D, you read the right."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And on your own, both hands."
+
+[[exercise]]
+id = "long-along"
+tempo = 80
+meter = [4, 4]
+along = "left"
+right = "A4 q 5, F#4 q 3, D4 q 1, F#4 q 3 | G4 q 4, E4 e 2, F#4 e 3, G4 h 4 | F#4 q 3, A4 q 5, G4 q 4, E4 q 2 | F#4 w 3 | D4 q 1, E4 q 2, F#4 q 3, G4 q 4 | A4 h 5, G4 h 4 | F#4 e 3, G4 e 4, F#4 e 3, E4 e 2, D4 q 1, F#4 q 3 | E4 w 2 | A4 q 5, G4 q 4, F#4 q 3, E4 q 2 | F#4 q 3, D4 q 1, G4 h 4 | F#4 q 3, E4 q 2, E4 q 2, A4 q 5 | D4 w 1"
+left = "D3+F#3+A3 w 5+3+1 | A2+E3+G3 w 5+2+1 | D3+F#3+A3 w 5+3+1 | D3+F#3+A3 w 5+3+1 | G2+D3+G3 w 5+2+1 | D3+F#3+A3 w 5+3+1 | D3+F#3+A3 w 5+3+1 | A2+E3+G3 w 5+2+1 | D3+F#3+A3 w 5+3+1 | G2+D3+G3 w 5+2+1 | A2+E3+G3 w 5+2+1 | D3+F#3+A3 w 5+3+1"
+
+[[exercise]]
+id = "drop-along"
+tempo = 80
+meter = [4, 4]
+drop = true
+right = "A4 q 5, F#4 q 3, D4 q 1, F#4 q 3 | G4 q 4, E4 e 2, F#4 e 3, G4 h 4 | F#4 q 3, A4 q 5, G4 q 4, E4 q 2 | F#4 w 3 | D4 q 1, E4 q 2, F#4 q 3, G4 q 4 | A4 h 5, G4 h 4 | F#4 e 3, G4 e 4, F#4 e 3, E4 e 2, D4 q 1, F#4 q 3 | E4 w 2"
+left = "D3 w | A2 w | D3 w | D3 w | G2 w | D3 w | D3 w | A2 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+along = "left"
+sight = { seed = 1031 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1032 }
+check = { notes = 0.85, window = 100 }

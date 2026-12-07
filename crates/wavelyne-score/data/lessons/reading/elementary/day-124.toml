@@ -1,0 +1,90 @@
+day = 124
+title = "A sea song in D minor"
+minutes = 25
+gate = "sailor-a"
+
+[[step]]
+kind = "review"
+item = "day-123/d-minor-together"
+text = "Warm up: both hands in D minor."
+
+[[step]]
+kind = "read"
+text = """
+An old sea song in D minor, at sight. It's full of repeated notes and quick eighths, and it holds a surprise: in bar 6 it climbs through **B natural** — a ♮ cancelling the key signature's flat — on the way up to D.
+
+In your look, find that natural, and remember it lasts only to its bar line.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sailor-sight"
+text = "At sight, eight bars, right hand. The look, then keep going."
+
+[[step]]
+kind = "try"
+exercise = "sailor-a"
+text = "Now sixteen bars, read slowly. The second half is calmer: half notes."
+
+[[step]]
+kind = "timed"
+exercise = "sailor-a"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "timed"
+exercise = "sailor-along"
+text = "Along with the stage's chords: you read the tune, f and bold."
+
+[[step]]
+kind = "timed"
+exercise = "sailor-chords"
+text = "Swap: the stage sings the tune; you read the chords in the bass."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in D minor."
+
+[[exercise]]
+id = "sailor-sight"
+tempo = 80
+classic = "drunken-sailor"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sailor-a"
+tempo = 88
+classic = "drunken-sailor"
+bars = [1, 16]
+hands = "right"
+
+[[exercise]]
+id = "sailor-along"
+tempo = 92
+classic = "drunken-sailor"
+bars = [1, 16]
+hands = "both"
+along = "left"
+check = { soft_loud = "loud" }
+
+[[exercise]]
+id = "sailor-chords"
+tempo = 88
+classic = "drunken-sailor"
+bars = [1, 16]
+hands = "both"
+along = "right"
+check = { spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 1241 }
+check = { notes = 0.85 }

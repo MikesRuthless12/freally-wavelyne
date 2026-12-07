@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-98-piano",
+  "type": "producer",
+  "name": "Dancehall 2000s · 98 BPM · piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2002-2012",
+  "genres": [
+    "dancehall",
+    "reggae"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 108,
+      "mode": 98
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.68,
+      "velocityVar": 0.3
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.38
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -4
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.02,
+    "anticipationProb": 0.3
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.32,
+      "seventh": 0.5,
+      "ninth": 0.18
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        78
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

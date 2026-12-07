@@ -1,0 +1,190 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2010s-165-supersaw-stab-gritty-808",
+  "type": "producer",
+  "name": "Rage 2010s · 165 BPM · supersaw stab, gritty sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "rap",
+    "rage",
+    "producer"
+  ],
+  "relatedGenres": [
+    "rage",
+    "cloud-rap",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 190,
+      "mode": 165
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "aeolian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 1
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.5,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4",
+          "pre_snare"
+        ],
+        "freqPerBar": 0.45,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "distortion": "heavy",
+      "clipping": true,
+      "slideProb": 0.45,
+      "slidePositions": [
+        "phrase_end"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "impact",
+        "reverse"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "octave_echo",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "extensions": {
+      "triad": 0.6,
+      "seventh": 0.32,
+      "ninth": 0.08
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        2,
+        4
+      ],
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.75,
+        "beats": 2
+      }
+    }
+  }
+}

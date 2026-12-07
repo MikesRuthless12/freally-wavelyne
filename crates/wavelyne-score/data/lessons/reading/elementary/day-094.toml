@@ -1,0 +1,83 @@
+day = 94
+title = "Hands together in D"
+minutes = 25
+gate = "d-together"
+
+[[step]]
+kind = "review"
+item = "day-093/soft-d"
+text = "Warm up: the soft line in D."
+
+[[step]]
+kind = "read"
+text = """
+Both hands busy at once, in D. When both hands move, read in columns as you did on Day 26 — but now with eighths, so some beats have two notes in one hand against one in the other.
+
+A good habit: read the hand with the quicker notes first, then fit the slower hand underneath it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-together"
+slow = true
+text = "Listen slowly: both hands moving, the eighths in one hand at a time."
+
+[[step]]
+kind = "try"
+exercise = "d-together"
+text = "Read it slowly, column by column."
+
+[[step]]
+kind = "timed"
+exercise = "d-together"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "try"
+exercise = "d-mirror"
+text = "Contrary motion in D: the hands mirror each other, eighths in both."
+
+[[step]]
+kind = "timed"
+exercise = "d-mirror"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D, both hands. All six questions first."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "d-together"
+tempo = 72
+meter = [4, 4]
+right = "F#4 q 3, G4 e 4, A4 e 5, G4 q 4, F#4 q 3 | E4 h 2, D4 h 1 | F#4 e 3, E4 e 2, F#4 e 3, G4 e 4, A4 h 5 | G4 q 4, E4 q 2, F#4 h 3 | E4 q 2, F#4 q 3, G4 e 4, F#4 e 3, E4 q 2 | D4 w 1"
+left = "D3 e 5, E3 e 4, F#3 q 3, D3 h 5 | A3 q 1, G3 q 2, F#3 h 3 | D3 h 5, F#3 q 3, A3 q 1 | E3 e 4, F#3 e 3, G3 q 2, A3 h 1 | G3 h 2, A3 h 1 | D3 w 5"
+
+[[exercise]]
+id = "d-mirror"
+tempo = 72
+meter = [4, 4]
+right = "D4 e 1, E4 e 2, F#4 e 3, G4 e 4, A4 h 5 | A4 e 5, G4 e 4, F#4 e 3, E4 e 2, D4 h 1"
+left = "A3 e 1, G3 e 2, F#3 e 3, E3 e 4, D3 h 5 | D3 e 5, E3 e 4, F#3 e 3, G3 e 2, A3 h 1"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 941 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 942 }
+check = { notes = 0.85, window = 100 }

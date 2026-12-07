@@ -1,0 +1,22 @@
+{
+  "about": "The eighth-note strum D D U U D U on an open G: down on the beat, up between, the hand moving through the strums it misses",
+  "picking": "strum",
+  "events": [
+    "0 480 0:3 1:2 2:0 3:0 4:0 5:3",
+    "960 480 0:3 1:2 2:0 3:0 4:0 5:3",
+    "1440 480 0:3 1:2 2:0 3:0 4:0 5:3",
+    "2400 480 0:3 1:2 2:0 3:0 4:0 5:3",
+    "2880 480 0:3 1:2 2:0 3:0 4:0 5:3",
+    "3360 480 0:3 1:2 2:0 3:0 4:0 5:3"
+  ],
+  "want": [
+    "0 0-5 down pick",
+    "480 - up pick",
+    "960 0-5 down pick",
+    "1440 5-0 up pick",
+    "1920 - down pick",
+    "2400 5-0 up pick",
+    "2880 0-5 down pick",
+    "3360 5-0 up pick"
+  ]
+}

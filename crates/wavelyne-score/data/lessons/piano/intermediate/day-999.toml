@@ -1,0 +1,36 @@
+day = 999
+title = "The day before a thousand"
+minutes = 20
+gate = "lig-999"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is Day 1000. Today, keep it light: one scale, one piece played gently, and something just for fun.
+
+Then rest. Tomorrow you play a concert of the four pieces of this block.
+"""
+
+[[step]]
+kind = "review"
+item = "day-998/t-b3-998"
+text = "B major a third apart."
+
+[[step]]
+kind = "try"
+exercise = "lig-999"
+text = "Lighthouse, gently."
+
+[[step]]
+kind = "free"
+text = "Anything you like, for the pleasure of it."
+seconds = 120
+
+[[exercise]]
+id = "lig-999"
+tempo = 63
+meter = [4, 4]
+rit = 2
+right = "B4 q 1, D#5 q 2, G#5 h 5 | F#5 q 4, E5 q 3, B4 h 1 | D#5 q 2, F#5 q 3, B5 h 5 | A#5 q 4, G#5 q 3, F#5 q 2, C#5 q 1 | B4 q 1, D#5 q 2, G#5 q. 4, A#5 e 5 | B5 h 5, G#5 q 3, E5 q 1 | F#5 q 3, D#5 q 2, B4 q 1, D#5 q 2 | A#4 q 1, C#5 q 2, D#5 h 3 | E5 q. 3, D#5 e 2, C#5 q 1, E5 q 3 | D#5 h 2, B4 h 1 | G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1 | B5 q 5, A#5 q 4, G#5 q 3, D#5 q 1 | C#5 h 2, A#4 h 1 | B4 h 2, A#4 h 1 | G#4 w 1"
+left = "G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | F#2 e 5, C#3 e 2, F#3 e 1, C#3 e 2, F#2 e 5, C#3 e 2, F#3 e 1, C#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2 | C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2, C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | G2 e 5, C#3 e 2, E3 e 1, C#3 e 2, G2 e 5, C#3 e 2, E3 e 1, C#3 e 2 | D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2, D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, C#3 e 1, A#2 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2+G#3 h 5+1"
+check = { window = 60, pedal = "legato", balance = 8 }

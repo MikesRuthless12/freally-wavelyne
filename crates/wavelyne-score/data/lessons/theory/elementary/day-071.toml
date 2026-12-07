@@ -1,0 +1,72 @@
+day = 71
+title = "A pop chart, start to finish"
+minutes = 30
+gate = "pop-chart"
+
+[[step]]
+kind = "review"
+item = "day-070/review-70"
+text = "Warm up: the split-bar chart in B♭."
+
+[[step]]
+kind = "read"
+text = """
+This week, one style a Day. For each: read a generated chart in that style, then play a progression typical of it, and sometimes a line on top.
+
+Pop first. Four-chord loops; a verse that often starts on 6- or 1; a chorus that lands hard on 1 or 4; a pre-chorus that climbs; and pushes into the chorus so it hits early.
+"""
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 71
+text = "Read it top to bottom: key, tempo, sections. Which section uses the most different chords, and which the fewest?"
+
+[[step]]
+kind = "try"
+exercise = "pop-chart"
+text = "A sixteen-bar pop chart in D: verse 6- 4 1 5 twice, pre-chorus 4 5 6- 6-, chorus 4 5 1 1."
+
+[[step]]
+kind = "timed"
+exercise = "pop-chart"
+text = "In time. Lean into the chorus as it arrives."
+
+[[step]]
+kind = "break"
+text = "A proper break: stand, stretch, get some water."
+
+[[step]]
+kind = "read"
+text = """
+A top line over 1 5 6- 4 in D. Its last note in bars one and three comes an eighth early and is tied over the bar line: a pushed melody note, the same idea as a pushed chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pop-topline"
+text = "The stage plays the loop; you play the top line. Let the pushed notes land on the 'and' of four."
+
+[[step]]
+kind = "chart"
+style = "dance-pop"
+seed = 71
+text = "Dance-pop: find the loop that repeats the most. How many bars is it?"
+
+[[step]]
+kind = "timed"
+exercise = "pop-topline"
+text = "The top line in time over the loop."
+
+[[exercise]]
+id = "pop-chart"
+tempo = 96
+chords = { key = "D", numbers = "6- 4 1 5 6- 4 1 5 4 5 6- 6- 4 5 1 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "pop-topline"
+tempo = 88
+along = "left"
+right = "A4 q, F#4 q, A4 q, D5 e, C#5 e ~ | C#5 h, A4 h | B4 q, D5 q, B4 q, F#4 e, G4 e ~ | G4 h, B4 h"
+chords = { key = "D", numbers = "1 5 6- 4", hand = "left", pattern = "blocked" }
+check = { hand = "right" }

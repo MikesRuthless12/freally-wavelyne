@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2020s-96-bell-pluck",
+  "type": "artist",
+  "name": "Dancehall 2020s · 96 BPM · bell pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 105,
+      "mode": 96
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.5,
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "medium"
+    },
+    "inheritsLaneKit": true
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      69,
+      81
+    ],
+    "chordToneBias": 0.85,
+    "intervals": {
+      "step": 0.8,
+      "third": 0.15,
+      "leap": 0.05
+    },
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "bell_pluck"
+  },
+  "countermelody": {
+    "densityRatio": 0.15
+  }
+}

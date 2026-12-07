@@ -1,0 +1,57 @@
+day = 972
+title = "Reading with many sharps and flats"
+minutes = 25
+gate = "rd-972b"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+Three readings in keys of five and six sharps or flats. Before each one, play the key's scale once in your head — feel where the thumbs go — and then read in that key rather than note by note.
+
+If a note sounds wrong, keep going. The next bar is more important than the last one.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-972a"
+text = "F sharp major."
+
+[[step]]
+kind = "perform"
+exercise = "rd-972b"
+text = "E flat minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-972c"
+text = "D flat major, in six-eight."
+
+[[exercise]]
+id = "rd-972a"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "F#", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9721 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-972b"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "Ebm", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9722 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-972c"
+tempo = 84
+meter = [6, 8]
+read = { hand = "both", position = "Db", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 9723 }
+check = { window = 80 }

@@ -1,0 +1,43 @@
+day = 193
+title = "A chorus that opens up"
+minutes = 30
+gate = "rock-chorus"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Find on the keyboard the highest note you could shout comfortably, and the note a fifth below it."
+
+[[step]]
+kind = "read"
+text = """
+The rock chorus opens up: higher, louder, longer notes, the title sung or shouted where everyone can join in, the drums opening out into crashing cymbals. Often the whole band plays one rhythm under the title, so it lands like a punch.
+
+Its melody is simple — a few notes, repeated — because it has to cut through a wall of sound. Hook strength rewards exactly that: a figure that repeats, and the chorus's top note at least as high as anything else in the song.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-chorus"
+tool = "song"
+minutes = 10
+text = "Record a chorus melody from the keyboard: a short figure that repeats, higher than the verse, its longest note ready for the title."
+targets = ["melody:hook", "peak:hook", "grade:hookStrength", "grade:contrast"]
+
+[[step]]
+kind = "read"
+text = """
+If contrast misses, the verse and the chorus may sit too close together. Move the verse melody down a few notes, or the chorus up, until they feel like two different rooms.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-chorus-words"
+tool = "lyrics"
+minutes = 6
+text = "Write the chorus: four lines, the title first and last."
+targets = ["title:first", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *chorus*."

@@ -1,0 +1,88 @@
+day = 69
+title = "The shuffle feel"
+minutes = 20
+gate = "a-shuffle"
+
+[[step]]
+kind = "review"
+item = "day-068/twelve-bar"
+text = "Warm up: the twelve-bar blues in A."
+
+[[step]]
+kind = "read"
+text = """
+Until now every pair of eighth notes has been even: two equal halves of the beat. In the blues they **swing**: the first of each pair is long and the second short, about two thirds of the beat and one third. Say "**DUM**-da, **DUM**-da": that lope is the **shuffle**.
+
+The sheet still writes plain eighths, but in a shuffle they are played long-short, and the stage plays them so. First, the strumming hand: down-up on E7, swung. The down-strum is the long one, the up-strum the short.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-strum"
+view = "front"
+text = "Swung eighths on E7: long down, short up."
+
+[[step]]
+kind = "timed"
+exercise = "swing-strum"
+text = "With the click. Say “DUM-da” as you strum."
+
+[[step]]
+kind = "break"
+text = "Put the pick down and let your strumming hand go loose."
+
+[[step]]
+kind = "read"
+text = """
+Now the shuffle pattern that drives a great deal of blues and early rock and roll. On the A string: the open A with the **first finger** at the D string's fret 2, an **A5**. Then the **third finger** reaches up to fret 4 of the D string, two frets higher, while the first finger stays down. Back and forth: two strums of each, on just the two strings, all swung.
+
+The reach from fret 2 to fret 4 is a stretch at first. Keep the first finger down as an anchor, and let the third finger do all the moving.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-shuffle"
+view = "side"
+text = "The shuffle on A: the third finger reaching to fret 4 and back."
+
+[[step]]
+kind = "try"
+exercise = "a-shuffle"
+text = "Wait mode: anchor the first finger, move the third."
+
+[[step]]
+kind = "timed"
+exercise = "a-shuffle"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "a-shuffle"
+text = "One take: four bars of shuffle."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 69: the swing feel, and the shuffle. Tomorrow is the week's review.
+"""
+
+[[exercise]]
+id = "swing-strum"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "strum"
+shape = { chord = "E7", strum = "D U D U D U D U", bars = 2 }
+check = { window = 100 }
+
+[[exercise]]
+id = "a-shuffle"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "strum"
+ladder = { from = 64, to = 88, step = 4 }
+tab = "5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 h 0+1"
+check = { window = 100 }

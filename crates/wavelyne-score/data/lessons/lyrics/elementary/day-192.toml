@@ -1,0 +1,46 @@
+day = 192
+title = "Moving on"
+minutes = 30
+gate = "second"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a ticket barrier at rush hour. The beep, the gates snapping open and shut, the shove behind you, the one who forgot their card."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Whatever your form, the song now needs its second movement: verse 2, the second A, or the second verse of an AAA song.
+
+You know the trap and the ways out of it: later, elsewhere, the other side, deeper, because. You know the swap test: if the new section could change places with the first and nothing would break, it isn't moving yet. And you know the word list: content words used twice, unless on purpose.
+
+Today, use whichever of those tools your song needs.
+"""
+
+[[step]]
+kind = "make"
+id = "second"
+tool = "lyrics"
+minutes = 14
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Open Lyric nineteen and write its second movement, a step on from the first, to the same tune and in the same person as your brief."
+targets = ["fits", "stress:85", "sections:3"]
+
+[[step]]
+kind = "break"
+text = "Walk through a doorway and back, noticing the moment you cross it."
+
+[[step]]
+kind = "read"
+text = "Swap-test the new section in your head. Then play the two in order and listen for the title: after the second section, does it mean a little more?"
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Second movement*. One line: which of the five moves your second section makes."
+targets = ["words:12"]

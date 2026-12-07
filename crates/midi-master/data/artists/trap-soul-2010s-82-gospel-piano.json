@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-soul-2010s-82-gospel-piano",
+  "type": "artist",
+  "name": "Trap Soul 2010s · 82 BPM · gospel piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap-soul"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "rap",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "trap-soul",
+    "trap",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 75,
+      "max": 90,
+      "mode": 82
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.4,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.2,
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "gospel_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.5,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

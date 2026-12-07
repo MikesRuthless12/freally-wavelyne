@@ -1,0 +1,43 @@
+day = 211
+title = "UK garage: the skip in the beat"
+minutes = 30
+gate = "ukg-sketch"
+
+[[step]]
+kind = "read"
+text = """
+**UK garage** is a club style with a skip in its step. Its beat shuffles in a pattern called **two-step**: the kick missing from some beats, the snares and hats pushing and pulling around it. Its vocals are often R&B-style melodies cut into short pieces and placed between the beats.
+
+Today is a sketch. Start a song from the UK garage example and write words for its hook, placing the syllables in the gaps of the beat.
+"""
+
+[[step]]
+kind = "make"
+id = "ukg-sketch"
+tool = "lyrics"
+minutes = 12
+start = { style = "uk-garage", seed = 211, song = true }
+text = "Start a new song from today's UK garage example, set a title, and write words for its hook melody with the title among them and no bar over ten syllables."
+targets = ["title:hook", "grade:refrain", "syllables:1:10", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Play the hook with the drums. Where the kick is missing, a word can land and be heard clearly. Move one phrase into a gap like that in the part editor, and listen to the skip.
+"""
+
+[[step]]
+kind = "make"
+id = "ukg-gap"
+tool = "lyrics"
+minutes = 5
+text = "Move one phrase of the hook into a gap in the beat and fit its words again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "ukg-notes"
+tool = "notebook"
+minutes = 3
+text = "Two lines: how the garage hook sits against its beat, compared with your house hook."
+targets = ["items:2"]

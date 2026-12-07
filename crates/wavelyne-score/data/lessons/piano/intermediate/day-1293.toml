@@ -1,0 +1,55 @@
+day = 1293
+title = "Sight-reading, a last look"
+minutes = 30
+gate = "read1293a"
+
+[[step]]
+kind = "review"
+item = "day-1290/t-d7"
+text = "The dominant seventh on D."
+
+[[step]]
+kind = "read"
+text = """
+Three fresh readings in three meters. For each, the same thirty-second routine: key and accidentals, meter and fastest notes, changes, shapes. Then a speed you can keep, and keep it.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read1293a"
+text = "Eight bars in E minor, in four."
+
+[[step]]
+kind = "perform"
+exercise = "read1293b"
+text = "Eight bars in B flat major, in three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1293c"
+text = "Eight bars in G major, in six-eight."
+
+[[exercise]]
+id = "read1293a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12931, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1293b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12932, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1293c"
+tempo = 60
+meter = [6, 8]
+read = { hand = "both", position = "G", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 12933, marks = true }
+check = { window = 90 }

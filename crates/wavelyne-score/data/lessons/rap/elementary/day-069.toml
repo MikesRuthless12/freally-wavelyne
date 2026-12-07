@@ -1,0 +1,49 @@
+day = 69
+title = "A title that turns"
+minutes = 30
+gate = "song-four-hook"
+
+[[step]]
+kind = "review"
+item = "day-068/long-road"
+text = "Warm up: *this year's a long road*."
+
+[[step]]
+kind = "read"
+text = """
+Song 4 is full of turns, so its hook can turn too. A **title with two meanings** is heard one way the first time the hook comes round, and another way after a verse has changed its sense. The hook's words never change; what the listener brings to them does.
+
+Everyday phrases, ordinary objects and short instructions make good double titles: *Clear the Plate*, *Long Road*, *Count the Eggs*. Look back through your verses for a phrase that already does two jobs.
+"""
+
+[[step]]
+kind = "make"
+id = "double-titles"
+tool = "notebook"
+text = "List six possible titles for Song 4 that could be heard two ways, several taken from its verses."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "song-four-hook"
+tool = "flow"
+text = "Type your chosen title, then write an eight-bar hook round it with a line that returns word for word, simpler than the verses; tap it in."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the title aloud two ways, leaning on a different word each time."
+
+[[step]]
+kind = "make"
+id = "song-four-form"
+tool = "flow"
+text = "Fill every hook with its words and taps, and shape Song 4 as you did Song 1: intro, verse, hook, verse, hook, last hook."
+targets = ["form:verse-chorus", "grade:hookReturns", "intro:8", "fours"]
+
+[[step]]
+kind = "read"
+text = """
+Play the song and listen to the hook each time it comes round. Does the title shift after each verse? Even a small shift counts. Save a version called *Song 4, whole*: tomorrow it is finished.
+"""

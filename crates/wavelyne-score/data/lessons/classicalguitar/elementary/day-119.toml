@@ -1,0 +1,72 @@
+day = 119
+title = "Review: the prelude and the free stroke, and a little dance"
+minutes = 30
+review = true
+gate = "little-dance"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week: bass runs between chords, your prelude in G, the free stroke properly, free strokes on a scale and a melody, and the two strokes together, a rest-stroke melody over free-stroke fingers. Each comes back now, then a little dance in 3/4.
+"""
+
+[[step]]
+kind = "review"
+item = "day-113/bass-runs"
+text = "The bass runs."
+
+[[step]]
+kind = "review"
+item = "day-115/prelude-concert"
+text = "The prelude in G."
+
+[[step]]
+kind = "review"
+item = "day-116/free-cross"
+text = "String crossings in free strokes."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-117/free-melody"
+text = "The free-stroke melody."
+
+[[step]]
+kind = "review"
+item = "day-118/rest-melody"
+text = "The rest-stroke melody over free strokes."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The dance is eight bars in **G**. On every "one" the thumb plays a bass and a finger plucks the melody's note with it, a pinch; then the melody runs on alone in eighth notes, **free strokes, i and m alternating**. Halfway, at bar four, it rests on a high G; at the end it comes home to the open G string.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "little-dance"
+text = "The click on “one”, faster as you pass. Light on your feet."
+
+[[step]]
+kind = "perform"
+exercise = "little-dance"
+text = "One take, as a dance."
+
+[[exercise]]
+id = "little-dance"
+tempo = 84
+meter = [3, 4]
+click = "one"
+picking = "fingers"
+key = "G"
+ladder = { from = 68, to = 84, step = 4 }
+tab = "6:3+3:0 q p+i, 3:2 e m free, 2:0 e i free, 2:1 e m free, 2:3 e i free | 5:3+1:0 q p+a, 2:3 e i free, 2:1 e m free, 2:0 e i free, 2:1 e m free | 4:0+2:3 q p+m, 1:0 e i free, 1:2 e m free, 1:3 e i free, 1:2 e m free | 6:3+1:3 h. p+a | 6:0+1:0 q p+a, 2:3 e i free, 2:1 e m free, 2:0 e i free, 3:2 e m free | 5:3+2:1 q p+m, 2:0 e i free, 3:2 e m free, 3:0 e i free, 3:2 e m free | 4:0+3:2 q p+i, 2:0 e m free, 3:2 e i free, 2:1 e m free, 2:0 e i free | 6:3+3:0 h. p+i"
+check = { window = 100 }

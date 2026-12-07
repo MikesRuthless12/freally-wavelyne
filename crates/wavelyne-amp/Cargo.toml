@@ -1,0 +1,23 @@
+[package]
+name = "wavelyne-amp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The screaming guitars' amp: an oversampled tube-style preamp, a tone stack, a sagging power amp and a speaker cabinet modelled by filters."
+
+# ⛔ **No dependencies at all** — imported from Freally Handscore's `amp/` in
+# Phase M1 (TASK-316), and kept that way so that, if the owner likes the sound,
+# the crate can be carved into MIDI Master's shared `synth` as it stands. No
+# impulse response, no sample, no model: filters and waveshaping, by rule.
+[dependencies]
+
+# ⚠ **`unsafe` stays forbidden in the library** (`#![forbid(unsafe_code)]` in
+# `src/lib.rs`). The one `unsafe impl` is the counting allocator of
+# `tests/no_alloc.rs`, a test binary of its own, allowed on that impl alone the
+# way `crates/wavelyne-audio/tests/audio_thread.rs` does it.
+[lints]
+workspace = true

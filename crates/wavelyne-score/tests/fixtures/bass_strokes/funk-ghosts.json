@@ -1,0 +1,25 @@
+{
+  "about": "A funk slap line with ghost notes (x): dead notes struck where the fretting hand only touches the string — the thumb's on the low strings, a popping finger's on the high ones, alternating with the pop a sixteenth after",
+  "picking": "slap",
+  "strings": 4,
+  "events": [
+    "0 240 0:0",
+    "240 120 0:0:x",
+    "480 240 2:2",
+    "720 120 0:0:x",
+    "960 240 0:3",
+    "1200 120 3:0:x",
+    "1440 240 2:5",
+    "1680 240 1:0"
+  ],
+  "want": [
+    "0 0 slap p",
+    "240 0 ghost p",
+    "480 2 pop i",
+    "720 0 ghost p",
+    "960 0 slap p",
+    "1200 3 ghost i",
+    "1440 2 pop m",
+    "1680 1 slap p"
+  ]
+}

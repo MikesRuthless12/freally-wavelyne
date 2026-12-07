@@ -1,0 +1,60 @@
+day = 67
+title = "Minor chords upside down"
+minutes = 25
+gate = "chord-minor-inv"
+
+[[step]]
+kind = "review"
+item = "day-066/cad-interrupted"
+text = "Warm up: home, or the surprise?"
+
+[[step]]
+kind = "read"
+text = """
+Minor chords turn upside down the same way: A, C, E becomes C, E, A, then E, A, C. Today the questions mix major and minor in every position, so there are two things to hear: which note is in the bass, and whether the chord is bright or dark.
+
+One trap to know about. In first inversion, a major chord has a minor third at the bottom (E to G, in C major) and a minor chord has a major third at the bottom (C to E, in A minor). Listen to the colour of the whole chord, not just its lowest two notes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-inversions"
+text = "A minor in all three positions, then D minor in first inversion. Listen to the colour stay dark."
+
+[[step]]
+kind = "watch"
+exercise = "chord-minor-inv"
+memory = true
+text = "Listen to major and minor chords in every position."
+
+[[step]]
+kind = "ask"
+exercise = "chord-minor-inv"
+text = "Play the lit note, then the chord above it: major or minor, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms out wide, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "int-both-wide"
+text = "The wide intervals and the tritone, rising or falling."
+
+[[exercise]]
+id = "minor-inversions"
+tempo = 60
+meter = [4, 4]
+right = "A3+C4+E4 w 1+3+5 | C4+E4+A4 w 1+2+5 | E4+A4+C5 w 1+3+5 | F4+A4+D5 w 1+2+5"
+
+[[exercise]]
+id = "chord-minor-inv"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 671, count = 8, qualities = ["major", "minor"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "int-both-wide"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 672, count = 8, intervals = ["m6", "M6", "m7", "M7", "P8", "TT"], direction = "both", range = ["C3", "C5"] }

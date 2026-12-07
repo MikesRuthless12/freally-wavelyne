@@ -1,0 +1,677 @@
+# ⛔ Wavelyne Room's factory library (TASK-653; the gate: TASK-604, crate::factory::gate). Its bar (50) is provisional: see the register's abbey-road row.
+# ⚠ Written by scripts/presets/m13a-libraries.mjs from its table in scripts/presets/m13a/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "room"
+category = "vocal"
+
+[[preset]]
+name = "Dead Vocal Booth"
+tags = { type = ["small room", "vocal"], genre = ["pop"], character = ["dry"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 3.5
+absorption = 85.0
+decay = 0.25
+early_late = 85.0
+mix = 16.0
+output = 1.5
+
+[[preset]]
+name = "Tiled Bathroom"
+tags = { type = ["small room", "vocal"], genre = ["indie"], character = ["ringing"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 4.2
+absorption = 5.0
+air = 16.0
+decay = 1.1
+mix = 20.0
+output = 1.8
+
+[[preset]]
+name = "Clothes Closet"
+tags = { type = ["small room", "vocal"], genre = ["lo-fi"], character = ["boxy"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 2.3
+absorption = 70.0
+air = 4.0
+decay = 0.3
+early_late = 90.0
+mix = 22.0
+output = 1.9
+
+[[preset]]
+name = "Small Studio Dead"
+tags = { type = ["small room", "vocal"], genre = ["r&b"], character = ["tight"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.4
+absorption = 70.0
+decay = 0.4
+early_late = 40.0
+width_percent = 60.0
+mix = 18.0
+output = 1.7
+
+[[preset]]
+name = "Small Studio Live"
+tags = { type = ["small room", "drums"], genre = ["rock"], character = ["lively"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.8
+absorption = 25.0
+decay = 0.7
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Concrete Garage"
+tags = { type = ["small room", "drums"], genre = ["garage rock"], character = ["hard"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.0
+absorption = 10.0
+air = 10.0
+decay = 1.2
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Bedroom Corner"
+tags = { type = ["small room", "acoustic guitar"], genre = ["bedroom pop"], character = ["intimate"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 4.8
+absorption = 55.0
+air = 6.0
+decay = 0.5
+mix = 18.0
+output = 1.7
+
+[[preset]]
+name = "Car Interior"
+tags = { type = ["small room", "vocal"], genre = ["experimental"], character = ["cramped"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 2.7
+absorption = 80.0
+air = 3.0
+decay = 0.2
+early_late = 95.0
+mix = 26.0
+output = 2.3
+
+[[preset]]
+name = "Kitchen Tiles"
+tags = { type = ["small room", "percussion"], genre = ["folk"], character = ["bright"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.0
+absorption = 15.0
+air = 14.0
+decay = 0.8
+mix = 20.0
+output = 2.1
+
+[[preset]]
+name = "Stairwell"
+tags = { type = ["small room", "vocal"], genre = ["hip-hop"], character = ["echoey"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 4.8
+shape = 2.0
+absorption = 8.0
+decay = 1.8
+mix = 22.0
+output = 2.0
+
+[[preset]]
+name = "Studio Live Room"
+tags = { type = ["medium room", "drums"], genre = ["rock"], character = ["natural"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 7.7
+absorption = 35.0
+decay = 1.0
+early_late = 50.0
+diffusion = 90.0
+width_percent = 130.0
+mix = 22.0
+output = 2.2
+
+[[preset]]
+name = "Wood Panel Room"
+tags = { type = ["medium room", "strings"], genre = ["folk"], character = ["warm"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 6.7
+absorption = 40.0
+air = 5.0
+decay = 1.1
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Drum Room Bright"
+tags = { type = ["medium room", "drums"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 8.7
+absorption = 20.0
+air = 14.0
+decay = 1.2
+early_late = 40.0
+mix = 24.0
+output = 2.1
+
+[[preset]]
+name = "Rehearsal Space"
+tags = { type = ["medium room", "band"], genre = ["punk"], character = ["raw"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.8
+absorption = 30.0
+air = 14.0
+decay = 0.9
+early_late = 70.0
+width_percent = 80.0
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Empty Classroom"
+tags = { type = ["medium room", "vocal"], genre = ["indie"], character = ["plain"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 6.2
+absorption = 18.0
+decay = 1.4
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Small Club Stage"
+tags = { type = ["medium room", "band"], genre = ["jazz"], character = ["intimate"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 7.7
+absorption = 45.0
+air = 7.0
+decay = 1.0
+early_late = 80.0
+width_percent = 110.0
+mix = 20.0
+output = 1.9
+
+[[preset]]
+name = "Little Chapel"
+tags = { type = ["medium room", "choir"], genre = ["sacred"], character = ["reverent"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 20.0
+shape = 1.0
+absorption = 12.0
+decay = 2.6
+mix = 24.0
+output = 2.5
+
+[[preset]]
+name = "Quiet Library"
+tags = { type = ["medium room", "piano"], genre = ["classical"], character = ["soft"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 9.6
+absorption = 65.0
+air = 4.0
+decay = 0.9
+early_late = 30.0
+width_percent = 150.0
+mix = 20.0
+output = 1.8
+
+[[preset]]
+name = "Gallery Hall"
+tags = { type = ["medium room", "strings"], genre = ["chamber music"], character = ["open"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 11.5
+absorption = 15.0
+decay = 2.0
+mix = 22.0
+output = 2.3
+
+[[preset]]
+name = "Vaulted Attic"
+tags = { type = ["medium room", "acoustic guitar"], genre = ["americana"], character = ["woody"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 9.6
+shape = 1.0
+absorption = 35.0
+air = 6.0
+decay = 1.2
+early_late = 35.0
+diffusion = 90.0
+width_percent = 140.0
+mix = 22.0
+output = 2.3
+
+[[preset]]
+name = "Concert Hall Stalls"
+tags = { type = ["large space", "orchestra"], genre = ["orchestral"], character = ["grand"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 30.0
+absorption = 30.0
+decay = 2.4
+mix = 24.0
+output = 2.4
+
+[[preset]]
+name = "Stone Church Nave"
+tags = { type = ["large space", "choir"], genre = ["sacred"], character = ["vast"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 40.0
+shape = 1.0
+absorption = 8.0
+decay = 5.0
+mix = 24.0
+output = 2.4
+
+[[preset]]
+name = "Empty Warehouse"
+tags = { type = ["large space", "drums"], genre = ["industrial"], character = ["cavernous"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 19.2
+absorption = 10.0
+air = 7.0
+decay = 3.5
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "School Gymnasium"
+tags = { type = ["large space", "drums"], genre = ["indie"], character = ["boomy"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 17.3
+absorption = 12.0
+decay = 2.6
+mix = 22.0
+output = 2.3
+
+[[preset]]
+name = "Parking Garage"
+tags = { type = ["large space", "vocal"], genre = ["trap"], character = ["concrete"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.8
+shape = 2.0
+absorption = 6.0
+air = 9.0
+decay = 3.0
+mix = 22.0
+output = 1.8
+
+[[preset]]
+name = "Cathedral Dome"
+tags = { type = ["large space", "choir"], genre = ["cinematic"], character = ["endless"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 60.0
+shape = 1.0
+absorption = 5.0
+decay = 8.0
+mix = 24.0
+output = 2.6
+
+[[preset]]
+name = "Arena Floor"
+tags = { type = ["large space", "vocal"], genre = ["stadium rock"], character = ["huge"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 70.0
+absorption = 40.0
+decay = 3.2
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Aircraft Hangar"
+tags = { type = ["large space", "synth"], genre = ["ambient"], character = ["metallic"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 30.8
+shape = 1.0
+absorption = 3.0
+air = 18.0
+decay = 6.0
+mix = 22.0
+output = 2.1
+
+[[preset]]
+name = "Large Tiled Chamber"
+tags = { type = ["chamber", "vocal"], genre = ["pop"], character = ["classic"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 1.0
+mix = 22.0
+output = 2.0
+
+[[preset]]
+name = "Large Tiled At The Wall"
+tags = { type = ["chamber", "vocal"], genre = ["soul"], character = ["diffuse"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 1.0
+speaker_facing = 1.0
+mic_position = 1.0
+decay_scale = 120.0
+predelay = 25.0
+mix = 24.0
+output = 2.3
+
+[[preset]]
+name = "Large Tiled Long"
+tags = { type = ["chamber", "strings"], genre = ["orchestral"], character = ["long"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 1.0
+decay_scale = 145.0
+predelay = 30.0
+mix = 22.0
+output = 2.2
+
+[[preset]]
+name = "Large Tiled Behind Pillar"
+tags = { type = ["chamber", "drums"], genre = ["rock"], character = ["shadowed"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 1.0
+mic_position = 2.0
+mics = 1.0
+decay_scale = 80.0
+room_eq = 1.0
+high_cut = 6000.0
+mix = 24.0
+output = 2.4
+
+[[preset]]
+name = "Small Bright Chamber"
+tags = { type = ["chamber", "vocal"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 2.0
+mix = 20.0
+output = 2.1
+
+[[preset]]
+name = "Small Bright Flat Mics"
+tags = { type = ["chamber", "snare"], genre = ["funk"], character = ["even"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 2.0
+mic_type = 1.0
+speaker = 1.0
+mix = 22.0
+output = 2.3
+
+[[preset]]
+name = "Small Bright Short"
+tags = { type = ["chamber", "guitar"], genre = ["rockabilly"], character = ["short"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 2.0
+decay_scale = 55.0
+mix = 22.0
+output = 2.3
+
+[[preset]]
+name = "Small Bright Rear Wall"
+tags = { type = ["chamber", "piano"], genre = ["jazz"], character = ["open"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 2.0
+mic_position = 1.0
+speaker_facing = 1.0
+decay_scale = 125.0
+predelay = 18.0
+mix = 24.0
+output = 2.4
+
+[[preset]]
+name = "Small Dark Chamber"
+tags = { type = ["chamber", "vocal"], genre = ["soul"], character = ["dark"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 3.0
+mix = 22.0
+output = 2.5
+
+[[preset]]
+name = "Small Dark Old Monitor"
+tags = { type = ["chamber", "drums"], genre = ["sixties pop"], character = ["vintage"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 3.0
+speaker = 0.0
+mics = 1.0
+decay_scale = 120.0
+mix = 24.0
+output = 2.8
+
+[[preset]]
+name = "Small Dark Long"
+tags = { type = ["chamber", "strings"], genre = ["cinematic"], character = ["brooding"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 3.0
+decay_scale = 150.0
+predelay = 25.0
+mix = 22.0
+output = 2.5
+
+[[preset]]
+name = "Small Dark Flat Monitor"
+tags = { type = ["chamber", "keys"], genre = ["neo-soul"], character = ["smooth"] }
+macros = [{ label = "Decay Scale", param = "decay_scale" }, { label = "Pre-Delay", param = "predelay" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 3.0
+speaker = 1.0
+mic_type = 1.0
+decay_scale = 85.0
+mix = 24.0
+output = 2.7
+
+[[preset]]
+name = "Slapback Chamber"
+tags = { type = ["tape chamber", "vocal"], genre = ["rockabilly"], character = ["slapback"] }
+macros = [{ label = "Echo Time", param = "echo_time" }, { label = "Repeats", param = "echo_feedback" }, { label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 1.0
+echo = 1.0
+echo_time = 120.0
+echo_blend = 40.0
+mix = 24.0
+output = 2.3
+
+[[preset]]
+name = "Dub Chamber Eighths"
+tags = { type = ["tape chamber", "snare"], genre = ["dub"], character = ["repeating"] }
+macros = [{ label = "Echo Time", param = "echo_time" }, { label = "Repeats", param = "echo_feedback" }, { label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 3.0
+echo = 1.0
+sync = 9.0
+echo_feedback = 60.0
+loop_high_cut = 4500.0
+loop_low_cut = 250.0
+echo_blend = 50.0
+mix = 26.0
+output = 2.5
+
+[[preset]]
+name = "Warm Tape Feed Room"
+tags = { type = ["tape chamber", "vocal"], genre = ["soul"], character = ["saturated"] }
+macros = [{ label = "Echo Time", param = "echo_time" }, { label = "Repeats", param = "echo_feedback" }, { label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 2.0
+echo = 1.0
+echo_time = 90.0
+echo_feedback = 25.0
+loop_drive = 9.0
+echo_blend = 35.0
+mix = 22.0
+output = 2.2
+
+[[preset]]
+name = "Wobbling Echo Room"
+tags = { type = ["tape chamber", "guitar"], genre = ["psychedelic"], character = ["wobbling"] }
+macros = [{ label = "Echo Time", param = "echo_time" }, { label = "Repeats", param = "echo_feedback" }, { label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+echo = 1.0
+echo_time = 220.0
+echo_feedback = 45.0
+pitch_mod = 45.0
+rate = 0.8
+echo_blend = 40.0
+mix = 24.0
+output = 2.4
+
+[[preset]]
+name = "Wide Offset Echo Room"
+tags = { type = ["tape chamber", "synth"], genre = ["synthpop"], character = ["wide"] }
+macros = [{ label = "Echo Time", param = "echo_time" }, { label = "Repeats", param = "echo_feedback" }, { label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 1.0
+echo = 1.0
+sync = 10.0
+echo_offset = 30.0
+echo_feedback = 35.0
+echo_blend = 45.0
+mix = 24.0
+output = 2.4
+
+[[preset]]
+name = "Runaway Tape Room"
+tags = { type = ["tape chamber", "fx"], genre = ["dub"], character = ["runaway"] }
+macros = [{ label = "Echo Time", param = "echo_time" }, { label = "Repeats", param = "echo_feedback" }, { label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+chamber = 3.0
+echo = 1.0
+echo_time = 330.0
+echo_feedback = 105.0
+loop_high_cut = 3500.0
+loop_low_cut = 400.0
+loop_drive = 6.0
+echo_blend = 55.0
+mix = 18.0
+output = 1.6
+
+[[preset]]
+name = "Telephone Room"
+tags = { type = ["special", "vocal"], genre = ["alternative"], character = ["narrow"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 5.8
+room_eq = 1.0
+low_cut = 600.0
+high_cut = 3500.0
+bell = 6.0
+bell_frequency = 1.0
+decay = 0.9
+mix = 30.0
+output = 3.0
+
+[[preset]]
+name = "Tremolo Room"
+tags = { type = ["special", "guitar"], genre = ["surf"], character = ["pulsing"] }
+macros = [{ label = "Echo Blend", param = "echo_blend" }, { label = "Mix", param = "mix" }, { label = "Decay", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+echo = 1.0
+echo_time = 1.0
+amp_mod = 70.0
+rate = 5.0
+echo_blend = 60.0
+mix = 28.0
+output = 3.1
+
+[[preset]]
+name = "Open Courtyard"
+tags = { type = ["special", "vocal"], genre = ["world"], character = ["open"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 50.0
+absorption = 90.0
+air = 12.0
+decay = 1.5
+early_late = 20.0
+mix = 22.0
+output = 2.2
+
+[[preset]]
+name = "Long Corridor Flutter"
+tags = { type = ["special", "percussion"], genre = ["experimental"], character = ["fluttering"] }
+macros = [{ label = "Decay", param = "decay" }, { label = "Pre-Delay", param = "predelay" }, { label = "Absorption", param = "absorption" }, { label = "Early / Late", param = "early_late" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+predelay = 3.8
+shape = 2.0
+absorption = 4.0
+air = 15.0
+decay = 2.5
+mix = 24.0
+output = 2.1

@@ -1,0 +1,60 @@
+day = 79
+title = "Syncopation"
+minutes = 20
+gate = "clap-sync"
+
+[[step]]
+kind = "review"
+item = "day-078/chord-maj7"
+text = "Warm up: major or dominant seventh."
+
+[[step]]
+kind = "read"
+text = """
+**Syncopation** puts the weight where you don't expect it: off the beat. The pattern eighth, quarter, eighth — short, long, short — places the long note on an *and*, between two beats, so it pushes against the pulse.
+
+Keep the beat steady inside you and let the rhythm play against it. If your beat drifts towards the notes, the syncopation vanishes and it all sounds square. Tap your foot on the beat if it helps.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sync-taps"
+text = "Tap these bars while your foot keeps the beat. Feel the long notes land between the beats."
+
+[[step]]
+kind = "watch"
+exercise = "clap-sync"
+memory = true
+text = "Listen for the notes that land off the beat."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sync"
+text = "Tap each rhythm back, the beat steady underneath."
+
+[[step]]
+kind = "break"
+text = "Tap your foot on a slow beat and clap once between two of them. Then rest."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-eighths-g"
+text = "Two-bar tunes in G with eighths. The first note of each bar is lit."
+
+[[exercise]]
+id = "sync-taps"
+tempo = 66
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e q e h | q e q e q | e q e e q e | e q q q e" }
+
+[[exercise]]
+id = "clap-sync"
+tempo = 76
+given = "first"
+ear = { kind = "rhythm", seed = 791, count = 6, rhythms = ["e q e h", "q e q e q", "e q e q q", "h e q e", "e q q q e", "q e q e e e"] }
+
+[[exercise]]
+id = "tune-two-eighths-g"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 792, count = 5, bars = 2, span = 6, lengths = ["q", "e", "h"], key = "G" }

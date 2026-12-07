@@ -1,0 +1,49 @@
+day = 136
+title = "Is there a seventh?"
+minutes = 25
+gate = "chord-seventh-or-not"
+
+[[step]]
+kind = "review"
+item = "day-135/tune-gm"
+text = "Warm up: tunes in G minor."
+
+[[step]]
+kind = "read"
+text = """
+A seventh hides well when the chord is turned upside down: it can sit in the middle of the chord, or even in the bass. Today's chords are the settled ones — major and minor — and their sevenths, in every position.
+
+The first question is always: three notes or four? A seventh chord sounds fuller and more complex, with a soft rub somewhere inside it — that's the seventh and the root, sitting side by side. If you hear the rub, there's a seventh; find the close pair and build from there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-seventh-or-not"
+memory = true
+text = "Listen to triads and sevenths in every position."
+
+[[step]]
+kind = "ask"
+exercise = "chord-seventh-or-not"
+text = "Play the lit note, then the chord above it: a triad or a seventh, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders back, and sit down again."
+
+[[step]]
+kind = "ask"
+exercise = "tune-bb-b"
+text = "Tunes in B flat. The first note of each bar is lit."
+
+[[exercise]]
+id = "chord-seventh-or-not"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1361, count = 8, qualities = ["major", "minor", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "tune-bb-b"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1362, count = 5, bars = 2, span = 6, lengths = ["q", "e", "h"], key = "Bb" }

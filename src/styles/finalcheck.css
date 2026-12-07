@@ -1,0 +1,343 @@
+/*
+ * ⛔⛔ **THE FINAL CHECK WINDOW** — Phase M6, TASK-417 to TASK-419 (on Wavelyne's tokens and the
+ * Freally UI kit's: nothing here names a colour of its own). Imported by
+ * `components/finalcheck/FinalCheckPanel.tsx`, so it rides the panel's own lazy chunk.
+ *
+ * - ⛔ **THE LAYOUT PASS (TASK-437C; the owner's pick, direction C)**: the header (the tab rail
+ *   and *Hear it as*), the page, which scrolls on its own, and the foot (the export's state and
+ *   the window's one rendered key). The destinations and *Hear it as* are the kit's dropdowns,
+ *   the A/B the kit's icon toggle (`kit.css`): nothing here styles a pressed or checked state
+ *   of its own. Logical properties throughout, so Arabic lays it out right to left.
+ * - ⛔ The fleet cursor: the hand is asked for here, never inline.
+ * - ⛔ Pass and fail are never colour alone: every verdict is a mark and a word; the colour only
+ *   agrees with them.
+ * - Reduced motion: the only motion is a colour's transition on `--duration-fast`, which the
+ *   tokens zero under *Reduce*.
+ */
+
+.wavelyne-finalcheck {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+.wavelyne-finalcheck-problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-control);
+  color: var(--color-error);
+}
+
+.wavelyne-finalcheck-problem > span {
+  flex: 1;
+}
+
+.wavelyne-finalcheck-done {
+  margin: var(--space-2) var(--space-3) 0;
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-finalcheck-empty,
+.wavelyne-finalcheck-note,
+.wavelyne-finalcheck-meta {
+  margin: var(--space-1) 0;
+  color: var(--color-text-2);
+}
+
+.wavelyne-finalcheck-heading {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: calc(var(--text-body) * var(--ui-type-scale));
+  font-weight: 600;
+}
+
+/* ── The destinations ──────────────────────────────────────────────────── */
+
+.wavelyne-finalcheck-destinations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wavelyne-finalcheck-badge {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-primary-ink);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-ink);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+  font-weight: 600;
+}
+
+.wavelyne-finalcheck-badge[data-published='false'] {
+  border-color: var(--color-text-2);
+  color: var(--color-text-2);
+}
+
+.wavelyne-finalcheck-details > summary {
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.wavelyne-finalcheck-details > summary:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-finalcheck-details > summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-finalcheck-source {
+  overflow-wrap: anywhere;
+  color: var(--color-text-2);
+  font-family: var(--font-mono, monospace);
+}
+
+.wavelyne-finalcheck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.wavelyne-finalcheck-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-3) var(--space-4);
+}
+
+.wavelyne-finalcheck-body:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ── The speakers ──────────────────────────────────────────────────────── */
+
+.wavelyne-finalcheck-banner {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid var(--color-primary);
+  background: var(--color-surface-2);
+}
+
+.wavelyne-finalcheck-advice {
+  margin: var(--space-1) 0;
+  padding-inline-start: var(--space-4);
+}
+
+.wavelyne-finalcheck-readings {
+  display: block;
+  color: var(--color-text-2);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+}
+
+/* ⚠ The three tabs' pages: columns of their own sections. */
+.wavelyne-finalcheck-speakers,
+.wavelyne-finalcheck-staircase,
+.wavelyne-finalcheck-specgate,
+.wavelyne-finalcheck-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wavelyne-finalcheck-verdict {
+  font-weight: 600;
+}
+
+/* ── The tables ────────────────────────────────────────────────────────── */
+
+.wavelyne-finalcheck-table {
+  width: 100%;
+  margin: var(--space-2) 0;
+  border-collapse: collapse;
+}
+
+.wavelyne-finalcheck-table caption {
+  color: var(--color-text-2);
+  text-align: start;
+}
+
+.wavelyne-finalcheck-table th,
+.wavelyne-finalcheck-table td {
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.wavelyne-finalcheck-table thead th {
+  color: var(--color-text-2);
+  font-weight: 600;
+}
+
+/* ⚠ The colour agrees with the mark and the word beside it; it never says it alone. */
+.wavelyne-finalcheck-table [data-verdict='pass'],
+.wavelyne-finalcheck-table [data-status='pass'],
+.wavelyne-finalcheck-table [data-step='on'],
+.wavelyne-finalcheck-heading [data-verdict='pass'] {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-finalcheck-table [data-verdict='fail'],
+.wavelyne-finalcheck-table [data-status='fail'],
+.wavelyne-finalcheck-table [data-step='over'],
+.wavelyne-finalcheck-table [data-step='under'],
+.wavelyne-finalcheck-table [data-flagged='true'],
+.wavelyne-finalcheck-heading [data-verdict='fail'] {
+  color: var(--color-error);
+}
+
+.wavelyne-finalcheck-table [data-status='warn'] {
+  color: var(--color-warning);
+}
+
+.wavelyne-finalcheck-kind {
+  display: block;
+  color: var(--color-text-2);
+  font-weight: 400;
+}
+
+/* ── The staircase ─────────────────────────────────────────────────────── */
+
+.wavelyne-finalcheck-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+}
+
+.wavelyne-finalcheck-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: var(--space-2) 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+/* ── The Spec Gate ─────────────────────────────────────────────────────── */
+
+.wavelyne-finalcheck-rules {
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-finalcheck-rule {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-finalcheck-rule-name {
+  font-weight: 600;
+}
+
+.wavelyne-finalcheck-disclaimer {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-2);
+  font-size: calc(var(--text-micro) * var(--ui-type-scale));
+}
+
+/* ── Mix it for me (TASK-420) ──────────────────────────────────────────── */
+
+.wavelyne-finalcheck-mixit {
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+/* ⚠ The colour agrees with the mark and the word beside it; it never says it alone. */
+.wavelyne-finalcheck-mixit [data-verdict='pass'] {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-finalcheck-mixit [data-verdict='fail'] {
+  color: var(--color-error);
+}
+
+/* ── THE LAYOUT PASS (TASK-437C): the header, the pick row, the table's well, the foot ── */
+
+/* ⚠ The kit's panel header (`.wavelyne-kit-panel-head`), held at its height above the page. */
+.wavelyne-finalcheck-head {
+  flex: none;
+}
+
+/* ⚠ In the header and the Speakers tab, the field sits beside its label. */
+.wavelyne-finalcheck-hearas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.wavelyne-finalcheck-hearas .wavelyne-kit-dropdown {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wavelyne-finalcheck-hearas .wavelyne-kit-selwin {
+  min-inline-size: 10em;
+}
+
+.wavelyne-finalcheck-tablewell {
+  margin-block: var(--space-2);
+  padding-inline: var(--space-2);
+  overflow-x: auto;
+}
+
+.wavelyne-finalcheck-tablewell > .wavelyne-finalcheck-table {
+  margin: 0;
+}
+
+.wavelyne-finalcheck-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wavelyne-finalcheck-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-start: 1px solid var(--color-ctl-line);
+  background-image: var(--kit-brush), var(--kit-chassis-2);
+}
+
+.wavelyne-finalcheck-key {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+/* ⛔ A master's name, typed by the producer (the owner's "Numbers you set", 2026-12-05 night). */
+.wavelyne-finalcheck-name {
+  width: 100%;
+  min-width: 8ch;
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  color: var(--color-text);
+  font: inherit;
+}

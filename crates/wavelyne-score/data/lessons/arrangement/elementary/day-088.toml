@@ -1,0 +1,54 @@
+day = 88
+title = "High and thin"
+minutes = 25
+gate = "high"
+
+[[step]]
+kind = "read"
+text = """
+In a trap beat the bottom belongs to the sub bass, low and long, riding with the kick in the Drums row. The middle belongs to the voice. So a counter usually goes **high and thin**: few notes, in a bright register, well clear of the voice.
+
+The sub bass is not a counter. It may move, but its job is the floor.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your trap beat. Solo the Melody and Counter in the hook and listen for any place where they sit so close they blur."
+start = { style = "trap", seed = 85, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "high"
+tool = "song"
+text = "Move the hook's Counter up an octave if it sits near the melody, and thin it: in its busiest bars, delete every other note. Check wants the hook still above verse 1 in energy."
+minutes = 10
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes and rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Listen for daylight between the voice and the counter: a gap you can hear, where neither line covers the other. Thinner often sounds louder up there, because each note has room to ring.
+"""
+
+[[step]]
+kind = "make"
+id = "daylight"
+tool = "song"
+text = "Play the whole hook, then the hook with the Counter muted, and listen to what the high line adds."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'High counter'. One line: how many notes did you delete, and what did the hook gain?"
+targets = ["items:1"]

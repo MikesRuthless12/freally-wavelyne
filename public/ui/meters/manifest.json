@@ -1,0 +1,30 @@
+{
+  "note": "The Freally playbook's meters (blender/vu_meter.py). Written by `npm run art:meters`; held by `sync-meter-art.mjs --check`.",
+  "files": [
+    {
+      "path": "meters.json",
+      "bytes": 1294,
+      "sha256": "dde5eb697a7be446537759d3f9ab69e96ce9939195da0b4172be2210a26696e5"
+    },
+    {
+      "path": "vu_cover.webp",
+      "bytes": 38410,
+      "sha256": "df55f4f9c2db2c67740c848931d2f9f5581cac58366d38438236c5f193d514b0"
+    },
+    {
+      "path": "vu_face.webp",
+      "bytes": 15580,
+      "sha256": "53ce0b255d41dadd44b715622d8339531cc6e1ce5582a31162571e785461ce8f"
+    },
+    {
+      "path": "vu_needle.webp",
+      "bytes": 2046,
+      "sha256": "fae11ccad4bed12d0bebabb8d9936b40fa689dc0ad1f4d2d9c099c93a85e4e9f"
+    },
+    {
+      "path": "vu_needle_shadow.webp",
+      "bytes": 3222,
+      "sha256": "2fbcc563858d895eb1243cbda410176b92f88ceb3a4e2a71d66281aa65390bf6"
+    }
+  ]
+}

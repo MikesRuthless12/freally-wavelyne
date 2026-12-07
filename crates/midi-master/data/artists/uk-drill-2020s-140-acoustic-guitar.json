@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2020s-140-acoustic-guitar",
+  "type": "artist",
+  "name": "UK Drill 2020s · 140 BPM · acoustic guitar",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "ny-drill",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 146,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 7
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.45,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "freqPerBar": 0.5
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.6,
+      "slideIntervals": {
+        "values": [
+          "M2",
+          "m3",
+          "P4"
+        ],
+        "weights": [
+          4,
+          3,
+          2
+        ]
+      },
+      "register": [
+        19,
+        31
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.7,
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "acoustic_guitar"
+  },
+  "countermelody": {
+    "densityRatio": 0.25
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

@@ -1,12 +1,17 @@
 #!/usr/bin/env node
 /**
- * Draws Ronin's application mark and writes `images/icon-source.png` (1024²).
+ * Draws Wavelyne's application mark and writes `images/icon-mark.png` (1024²).
  *
- * ⛔ **The splash artwork is not the icon.** `images/FreallyRoninSplashScreenLogo.png`
- * is a full-body figure at 1024×1536; cropped to a square and shrunk to the
- * 16 px a taskbar actually renders, it is mud. The mark is what survives that
- * shrink: the product's own line — *a dark studio with one blade of light in
- * it* — which is the same idea the splash, the cut wipe and `--blade` all carry.
+ * ⛔⛔ **THIS IS NOT THE SHIPPED ICON ANY MORE, AND IT IS KEPT ON PURPOSE.**
+ *
+ * ▶ Since 2026-09-16 the icon everywhere — application, installers, favicons,
+ * docs site — is `images/icon-main.png`, supplied by the owner. This script is
+ * the way back: it draws a mark from the design tokens alone, so the product
+ * always has an icon it owns outright and can regenerate.
+ *
+ * ⚠ Its output is no longer kept in the tree. `node scripts/generate-icon.mjs`
+ * writes it on demand; `npx tauri icon images/icon-mark.png` would then make it
+ * the application's again.
  *
  * ⛔ Nothing borrowed (Build Philosophy §12). The mark is drawn here, from the
  * design tokens, by arithmetic. There is no traced logo, no icon-pack glyph and

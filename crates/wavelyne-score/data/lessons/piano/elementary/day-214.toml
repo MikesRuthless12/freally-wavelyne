@@ -1,0 +1,49 @@
+day = 214
+title = "Offbeat with both hands"
+minutes = 25
+gate = "offbeat"
+
+[[step]]
+kind = "review"
+item = "day-213/offbeat-rh"
+text = "Warm up: Offbeat, right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand plays a chord on beat one of every bar — and in bar 3, two chords — steady and on the beat. That steadiness is what makes the right hand's syncopation sound syncopated: the off-beat needs a beat to be off."
+
+[[step]]
+kind = "try"
+exercise = "offbeat"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "offbeat-ladder"
+text = "On the ladder."
+
+[[step]]
+kind = "review"
+item = "day-211/f-two-ht"
+text = "And F major two octaves, hands together."
+
+[[exercise]]
+id = "offbeat"
+tempo = 72
+meter = [4, 4]
+chords = { key = "F", progression = "I V7 I-V7 I", hand = "left", pattern = "blocked" }
+right = "F4 e 1, A4 q 3, A4 e 3, G4 q 2, F4 q 1 | G4 e 2, Bb4 q 4, Bb4 e 4, A4 h 3 | C5 q 5, A4 e 3, Bb4 q 4, G4 e 2, A4 q 3 | F4 w 1"
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "offbeat-ladder"
+tempo = 72
+meter = [4, 4]
+chords = { key = "F", progression = "I V7 I-V7 I", hand = "left", pattern = "blocked" }
+ladder = { from = 66, to = 96, step = 6 }
+right = "F4 e 1, A4 q 3, A4 e 3, G4 q 2, F4 q 1 | G4 e 2, Bb4 q 4, Bb4 e 4, A4 h 3 | C5 q 5, A4 e 3, Bb4 q 4, G4 e 2, A4 q 3 | F4 w 1"
+check = { window = 80, balance = 8 }

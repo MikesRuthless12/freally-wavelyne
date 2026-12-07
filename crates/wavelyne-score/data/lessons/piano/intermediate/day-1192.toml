@@ -1,0 +1,84 @@
+day = 1192
+title = "Home to G"
+minutes = 30
+gate = "g916"
+
+[[step]]
+kind = "review"
+item = "day-1191/g912"
+text = "The Gigue, bars 9 to 12."
+
+[[step]]
+kind = "read"
+text = """
+Bars 13 to 16 run home: a falling line over G and A minor, a D7 chord, then C and D — IV and V — and the final G.
+
+The last chord is a third in the right hand, G and B, over the bass G. Let it ring for its whole bar: a gigue ends with a bow, not a slammed door.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g1316"
+text = "Bars 13 to 16, hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "g916"
+text = "Bars 9 to 16 in time, from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c-ht"
+text = "C major, hands together, from ♩ = 104."
+
+[[step]]
+kind = "timed"
+exercise = "g-ht"
+text = "G major, from ♩ = 104."
+
+[[step]]
+kind = "perform"
+exercise = "read1192"
+text = "Sight-reading: eight bars in A major, in three."
+
+[[exercise]]
+id = "g1316"
+tempo = 56
+meter = [6, 8]
+right = "B4 e 1, D5 e 2, G5 e 5, E5 e 4, C5 e 2, A4 e 1 | F#4 e 1, A4 e 2, D5 e 4, C5 e 3, B4 e 2, A4 e 1 | E5 e 5, C5 e 3, A4 e 2, F#4 e 1, A4 e 2, D5 e 5 | G4+B4 h. 1+3"
+left = "G2 q. 5, A2 q. 4 | D3 q. 2, D2 q. 5 | C3 q. 4, D3 q. 3 | G2 h. 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "g916"
+tempo = 60
+meter = [6, 8]
+ladder = { from = 60, to = 68, step = 4 }
+right = "A5 e 5, F#5 e 4, D5 e 2, A4 q 1, D5 e 3 | C5 e 3, A4 e 2, F#4 e 1, G4 q 2, B4 e 4 | D5 q. 4, B4 q. 2 | C5 q. 3, A4 q. 1 | B4 e 1, D5 e 2, G5 e 5, E5 e 4, C5 e 2, A4 e 1 | F#4 e 1, A4 e 2, D5 e 4, C5 e 3, B4 e 2, A4 e 1 | E5 e 5, C5 e 3, A4 e 2, F#4 e 1, A4 e 2, D5 e 5 | G4+B4 h. 1+3"
+left = "D3 q. 5, F#3 q. 3 | D3 q. 4, G2 q. 5 | G2 e 5, B2 e 4, D3 e 2, G3 q 1, D3 e 2 | E3 e 1, C3 e, A2 e, F#2 q, D2 e | G2 q. 5, A2 q. 4 | D3 q. 2, D2 q. 5 | C3 q. 4, D3 q. 3 | G2 h. 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "c-ht"
+tempo = 104
+ladder = { from = 104, to = 112, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "g-ht"
+tempo = 104
+ladder = { from = 104, to = 112, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1192"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 11921, marks = true }
+check = { window = 90 }

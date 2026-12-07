@@ -1,0 +1,53 @@
+day = 30
+title = "Checkpoint: a first full mix"
+minutes = 30
+checkpoint = true
+gate = "first-full-mix"
+
+[[step]]
+kind = "read"
+text = """
+This is the Beginner checkpoint. Today you mix a fresh loop on your own, using everything from the last thirty Days, and then look back over your work.
+
+Take your time. There is no single right mix, and the Check reads only craft facts: headroom, a leading melody, a centred bass, a stereo picture and a clear low end. Anything you change on purpose, mark intended.
+"""
+
+[[step]]
+kind = "make"
+id = "first-full-mix"
+tool = "mixer"
+text = "Mix the loop from the start, in your own order: the melody at least 2 LU ahead, the bass centred, the chords wide, Low down on the chords, and peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 30, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:2", "pan:bass:centre", "pan:chords:wide", "eq:chords:low-cut"]
+
+[[step]]
+kind = "break"
+text = "Five minutes away from all sound before you look back."
+
+[[step]]
+kind = "read"
+text = """
+Now look back. Play Day 1's loop untouched, then today's mix. Then read what you wrote on Day 1 about the low end, the width and the melody's level. Listen for the things you now notice, and the words you now have for them.
+"""
+
+[[step]]
+kind = "make"
+id = "day-one-loop"
+tool = "mixer"
+text = "Day 1's loop, untouched, for two minutes: listen to it as the mixer you are now."
+minutes = 2
+start = { style = "pop-2020s", seed = 1, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "looking-back"
+tool = "notebook"
+text = "Write three things you hear in a mix now that you did not hear on Day 1, and one you would like to hear better."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+That completes the Beginner section: listening, headroom, balance, panning and the first EQ moves. The Elementary section begins with the compressor, then depth, colour, the master and loudness, and mixes in many styles.
+"""

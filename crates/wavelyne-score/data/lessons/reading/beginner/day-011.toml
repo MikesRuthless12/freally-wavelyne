@@ -1,0 +1,96 @@
+day = 11
+title = "Five landmarks"
+minutes = 25
+gate = "five-drill"
+
+[[step]]
+kind = "review"
+item = "day-010/landmark-drill"
+text = "Warm up: Middle C, treble G and bass F, at a glance."
+
+[[step]]
+kind = "read"
+text = """
+Two more landmarks today, both Cs. **Treble C** sits in the third space of the treble staff, an octave above Middle C. **Bass C** sits in the second space of the bass staff, an octave below.
+
+So there are three Cs to know on sight: low, middle and high. Each looks different on the page, which is exactly why landmarks are learned on purpose.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-cs"
+text = "Low C, Middle C, high C, and low C again. Watch where each one sits on the grand staff."
+
+[[step]]
+kind = "try"
+exercise = "three-cs"
+text = "Play the three Cs from the page. Move the hand to each one before it's due."
+
+[[step]]
+kind = "try"
+exercise = "five-drill"
+text = "All five landmarks, mixed: bass C, bass F, Middle C, treble G, treble C."
+
+[[step]]
+kind = "timed"
+exercise = "five-drill"
+text = "Now with the click. Name each one in your head the instant you see it."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and let your shoulders drop."
+
+[[step]]
+kind = "try"
+exercise = "landmark-piece"
+text = "A short piece that starts on bass C and passes through the other landmarks. Read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "landmark-piece"
+text = "In time, with the hand-overs on the bar lines."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand. In your look, find bass C in space 2 — your little finger's key."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more. The look, a steady beat, and no stopping."
+
+[[exercise]]
+id = "three-cs"
+tempo = 60
+meter = [4, 4]
+right = "r w | C4 w 1 | C5 w 1 | r w"
+left = "C3 w 5 | r w | r w | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "five-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["C3", "F3", "C4", "G4", "C5"], hand = "any", count = 15 }
+check = { window = 200 }
+
+[[exercise]]
+id = "landmark-piece"
+tempo = 60
+meter = [4, 4]
+right = "r w | r w | C4 q 1, E4 q 3, G4 h 5 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+left = "C3 h 5, E3 h 3 | F3 q 2, E3 q 3, D3 q 4, E3 q 3 | r w | r w | r w"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 58
+sight = { seed = 111 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 58
+sight = { seed = 112 }
+check = { notes = 0.8, window = 150 }

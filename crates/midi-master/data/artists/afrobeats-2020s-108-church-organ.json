@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-108-church-organ",
+  "type": "artist",
+  "name": "Afrobeats 2020s · 108 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "afrobeats",
+    "street-pop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "amapiano",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 115,
+      "mode": 108
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Fm",
+        "Em",
+        "Cm",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "tom",
+        "shaker",
+        "conga",
+        "rim",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "gainOffsetDb": -2
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "32nd"
+      ],
+      "velocityRampRange": [
+        58,
+        108
+      ],
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 3
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "chordToneBias": 0.86,
+    "intervals": {
+      "step": 0.86,
+      "third": 0.12,
+      "leap": 0.02
+    },
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.25,
+      "arch": 0.05
+    },
+    "octaveJumpProb": 0.01,
+    "timbreHint": "church_organ"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.55,
+      0.8
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.7,
+      0.9
+    ],
+    "rhythm": "mirror_kick",
+    "anticipationProb": 0.3
+  }
+}

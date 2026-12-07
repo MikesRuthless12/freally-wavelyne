@@ -1,0 +1,79 @@
+day = 1187
+title = "The Gigue's subject"
+minutes = 30
+gate = "g14"
+
+[[step]]
+kind = "review"
+item = "day-1186/quick-all"
+text = "Quicksilver, whole."
+
+[[step]]
+kind = "read"
+text = """
+A **gigue** is the liveliest of the Baroque dances, usually in six-eight and often written as a chase: one hand states a short tune — the **subject** — and the other answers with it.
+
+Feel two beats in every bar, each a dotted quarter, with a little lift on each. The subject is bars 1 and 2: up a G major arpeggio, then down through E, C and A to F sharp and D. In bars 3 and 4 the left hand answers with the same shape, low down and starting on D — and its C sharp already points towards D major.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g14-rh"
+text = "Right hand, bars 1 to 4, with the stage's left hand."
+
+[[step]]
+kind = "try"
+exercise = "g14-lh"
+text = "The left hand, bars 1 to 4: hear the subject arrive in bar 3."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "g14"
+text = "Hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "g14"
+text = "In time, from ♩ = 56: two dotted-quarter beats a bar."
+
+[[step]]
+kind = "perform"
+exercise = "card19"
+text = "D major turning to B minor: an A sharp in bar 3."
+
+[[exercise]]
+id = "g14-rh"
+tempo = 56
+meter = [6, 8]
+along = "left"
+right = "G4 e 1, B4 e 2, D5 e 3, G5 q 5, D5 e 2 | E5 e 3, C5 e 2, A4 e 1, F#4 q 3, D4 e 1 | F#4 q. 2, A4 q. 4 | G4 q. 3, E4 q. 1"
+left = "G2 q. 5, G3 q. 1 | C3 q. 4, D3 q. 3 | D3 e 5, F#3 e 3, A3 e 2, D4 q 1, A3 e 2 | B3 e 1, G3 e, E3 e, C#3 q, A2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "g14-lh"
+tempo = 56
+meter = [6, 8]
+left = "G2 q. 5, G3 q. 1 | C3 q. 4, D3 q. 3 | D3 e 5, F#3 e 3, A3 e 2, D4 q 1, A3 e 2 | B3 e 1, G3 e, E3 e, C#3 q, A2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "g14"
+tempo = 56
+meter = [6, 8]
+ladder = { from = 56, to = 64, step = 4 }
+right = "G4 e 1, B4 e 2, D5 e 3, G5 q 5, D5 e 2 | E5 e 3, C5 e 2, A4 e 1, F#4 q 3, D4 e 1 | F#4 q. 2, A4 q. 4 | G4 q. 3, E4 q. 1"
+left = "G2 q. 5, G3 q. 1 | C3 q. 4, D3 q. 3 | D3 e 5, F#3 e 3, A3 e 2, D4 q 1, A3 e 2 | B3 e 1, G3 e, E3 e, C#3 q, A2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "card19"
+tempo = 66
+meter = [4, 4]
+right = "A4 q, D5 q, F#5 q, E5 q | D5 q, B4 q, A4 h | G4 q, B4 q, A#4 q, C#5 q | B4+D5 w"
+left = "D3+A3 w | G2+D3 h, D3+F#3 h | E2+B2 h, F#2+C#3 h | B2+F#3 w"
+check = { window = 90 }

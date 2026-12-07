@@ -1,0 +1,57 @@
+day = 846
+title = "A short programme"
+minutes = 30
+gate = "prog846-kite"
+
+[[step]]
+kind = "read"
+text = """
+Three pieces in three styles make a programme: a Baroque sarabande, a ragtime two-step, a Classical sonatina movement. The order matters. Begin with something calm that lets the hands settle — the sarabande. Then something bright to lift the room — the rag. End with the biggest piece, when you're warmed up and the listener is with you.
+
+Treat it as a real concert: no second takes, a short pause between pieces, and a proper ending to each.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "prog846-sara"
+text = "First: Sarabande in G minor."
+
+[[step]]
+kind = "perform"
+exercise = "prog846-rag"
+text = "Second: Tram Stop Rag."
+
+[[step]]
+kind = "break"
+text = "A short pause between pieces."
+
+[[step]]
+kind = "perform"
+exercise = "prog846-kite"
+text = "Last: Kite Sonatina, first movement."
+
+[[exercise]]
+id = "prog846-sara"
+tempo = 66
+meter = [3, 4]
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 50, held = 0.9 }
+
+[[exercise]]
+id = "prog846-rag"
+tempo = 80
+meter = [2, 4]
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1 | B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, D5 s 5 ~, D5 q 5 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | Eb5 s 5, C5 e 3, Eb5 s 5 ~, Eb5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | B4 s 2, D5 e 4, B4 s 2 ~, B4 e 2, G#4 e 1 | C#5 s 3, A4 e 1, C5 s 3 ~, C5 e 3, A4 e 1 | G4+B4+D5 q 1+3+5, r q"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 50, spread = 50, touch = { left = "staccato" } }
+
+[[exercise]]
+id = "prog846-kite"
+tempo = 96
+meter = [4, 4]
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h | F#4 q 1, B4 q 2, D5 q 3, F#5 q 5 | E5 e 5, D5 e 4, C#5 e 3, B4 e 2, A#4 q 1, C#5 q 3 | G4 q 1, B4 q 2, E5 q 4, G5 q 5 | A5 e 5, G5 e 4, F#5 e 3, E5 e 2, D#5 q 1, F#5 q 3 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h | F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D5 e 2 | C#5 e 1, D5 e 2, E5 e 3, C#5 e 1, D5 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | E4 q. 2, F#4 e 3, G4 q 4, E4 q 2 | D4 s 1, E4 s 2, F#4 s 3, G4 s 1, A4 s 2, B4 s 3, C#5 s 4, D5 s 5, A4 q 3, F#4 q 1 | G4 e 4, F#4 e 3, E4 e 2, F#4 e 3, E4 h 2 | A4 q. 5, G4 e 4, F#4 q 3, D4 q 1 | G4 q. 4, F#4 e 3, E4 q 2, G4 q 4 | F#4 s 3, G4 s 4, A4 s 5, G4 s 4, F#4 s 3, E4 s 2, D4 s 1, E4 s 2, G4 q 4, E4 q 2 | D4+F#4+A4+D5 h 1+2+3+5, r h"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | A2+E3+A3 h 5+2+1, r h | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | A#2 e 5, E3 e 1, C#3 e 3, E3 e 1, A#2 e 5, E3 e 1, C#3 e 3, E3 e 1 | E3 e 5, B3 e 1, G3 e 3, B3 e 1, E3 e 5, B3 e 1, G3 e 3, B3 e 1 | D#3 e 5, A3 e 1, F#3 e 3, A3 e 1, D#3 e 5, A3 e 1, F#3 e 3, A3 e 1 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, G3 e 2, B3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D2+D3 h 5+1, r h"
+check = { window = 50, balance = 8 }

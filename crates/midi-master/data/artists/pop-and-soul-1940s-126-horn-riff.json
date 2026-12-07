@@ -1,0 +1,100 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1940s-126-horn-riff",
+  "type": "artist",
+  "name": "Pop and Soul 1940s · 126 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1949–1970s",
+  "genres": [
+    "pop",
+    "soul",
+    "rock"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "rock"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 85,
+      "max": 145,
+      "mode": 126
+    },
+    "keys": {
+      "values": [
+        "Bb",
+        "F",
+        "Ebm",
+        "Gb",
+        "Ab"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        5
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.2,
+    "rhythm": "independent_riff",
+    "register": [
+      40,
+      62
+    ],
+    "anticipationProb": 0.35,
+    "passingTones": [
+      "m2",
+      "M2"
+    ]
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        4
+      ]
+    },
+    "motifPitchCount": [
+      5,
+      6
+    ]
+  },
+  "countermelody": {
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        4
+      ]
+    }
+  },
+  "chords": {
+    "voicing": {
+      "register": [
+        63,
+        87
+      ]
+    }
+  }
+}

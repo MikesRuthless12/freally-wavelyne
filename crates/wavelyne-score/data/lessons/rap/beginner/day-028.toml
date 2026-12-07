@@ -1,0 +1,56 @@
+day = 28
+title = "Review: Song 1's first verse"
+minutes = 25
+review = true
+gate = "verse-one-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week rhyme moved inside the bar and off beat four, three layers came together, and Song 1's sixteen bars went down block by block. First the drills, then the whole verse in one take.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/internal"
+text = "Internal rhyme: *took, look, book*."
+
+[[step]]
+kind = "review"
+item = "day-023/early-rhyme"
+text = "The rhyme on beat two."
+
+[[step]]
+kind = "review"
+item = "day-024/layers"
+text = "Three layers: *clock off, lock up*."
+
+[[step]]
+kind = "review"
+item = "day-027/gear-change"
+text = "The gear change into a run."
+
+[[step]]
+kind = "break"
+text = "Say the verse through twice without tapping before you record."
+
+[[step]]
+kind = "make"
+id = "verse-one-take"
+tool = "flow"
+text = "Tap Song 1's whole first verse in one take, fixing any bar the Check points to, and save it as *Song 1, verse 1*."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:16", "multis:4", "on-four:8", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "block-jobs"
+tool = "notebook"
+text = "One line for each block of the finished verse: what it does now, which may not be what you planned."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Sixteen bars, written and tapped. Next week the song gets a hook, a second verse and a shape from intro to end.
+"""

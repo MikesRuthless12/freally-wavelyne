@@ -1,0 +1,43 @@
+day = 99
+title = "Signature moves"
+minutes = 25
+gate = "habit-break"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whichever drill your review list says is due."
+
+[[step]]
+kind = "read"
+text = """
+Seven songs in, you have **habits**: a gear you fall into, rhyme sounds you keep returning to, where your landings sit, which side of the pocket you drift to, the subjects you reach for. A habit you keep on purpose is a **signature**: listeners start to recognise you by it. A habit you keep by accident is a **rut**.
+
+The difference is only whether you chose it. So today, name your habits, then break one on purpose for four bars and hear what is on the other side of it.
+"""
+
+[[step]]
+kind = "make"
+id = "habit-list"
+tool = "notebook"
+text = "Play a verse from three different songs, then list five habits you hear in your writing: gears, rhyme sounds, landings, pocket, subjects."
+targets = ["items:5"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you break a habit."
+
+[[step]]
+kind = "make"
+id = "habit-break"
+tool = "flow"
+text = "Ask for a fresh example, a generated Memphis rap song, and write four bars that break one habit from your list on purpose; tap them in."
+start = { style = "memphis-rap", seed = 99, song = true }
+targets = ["lines:verse:4", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "habit-note"
+tool = "notebook"
+text = "Write which habit you broke, and whether you want it back as a signature or would rather leave it behind."
+targets = ["words:20"]

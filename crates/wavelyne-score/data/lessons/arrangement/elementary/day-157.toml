@@ -1,0 +1,54 @@
+day = 157
+title = "A/B: one song, two directions"
+minutes = 25
+gate = "blind"
+
+[[step]]
+kind = "read"
+text = """
+Two arrangements of one song again, and this time the distance between them is wider. When you know which version you're hearing, you tend to hear what you expect. So today's comparison is **blind**: the same section from each version, played without knowing which is which.
+
+Ask someone to press play for you, or loop each version's section and turn away while you swap. Write down what you hear before you look.
+"""
+
+[[step]]
+kind = "make"
+id = "diff"
+tool = "song"
+text = "Carry on with your re-arrangement: compare it with 'Final — finished' and read through the diff, so you know every change before you listen."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "blind"
+tool = "notebook"
+text = "Listen blind to three sections from each version: the first verse, the first hook and the ending. For each pair write one line: which one carries more energy, and how you could tell."
+minutes = 10
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet, then look at which was which."
+
+[[step]]
+kind = "read"
+text = """
+Now reveal which version was which. Where your ear matched your plan, the arrangement did its job. Where it surprised you, play that section again knowing which version it is, and listen for the part that misled you: often a busy part in a section meant to be quiet, or a quiet part that hid in a full one.
+"""
+
+[[step]]
+kind = "make"
+id = "fix"
+tool = "song"
+text = "Make one fix to the re-arrangement where the blind listen surprised you most. Check wants more parts and more energy in the first hook than in the first verse."
+minutes = 6
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Write a short paragraph: what the blind listen showed you that the diff didn't, and one thing each version does that the other can't."
+targets = ["words:50"]

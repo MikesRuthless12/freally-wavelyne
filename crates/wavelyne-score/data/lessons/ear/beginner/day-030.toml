@@ -1,0 +1,96 @@
+day = 30
+title = "Checkpoint: thirty days of listening"
+minutes = 30
+checkpoint = true
+gate = "check-tune"
+
+[[step]]
+kind = "read"
+text = """
+Thirty Days ago you started by telling a high note from a low one. Today is a checkpoint: one round of each kind of question you have learned. High and low, echoes from home, rhythms, major and minor, intervals one after the other and together, and short tunes.
+
+A checkpoint isn't an exam. It shows you, and the app, what is secure and what needs a few more visits. Whatever happens, the next Days will build on it.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "check-higher"
+text = "High and low: two notes between Middle C and the C above. Play the higher one."
+
+[[step]]
+kind = "ask"
+exercise = "check-echo"
+text = "Echoes from home C, above or below, nothing lit."
+
+[[step]]
+kind = "ask"
+exercise = "check-rhythm"
+text = "Rhythms: tap each one back in time."
+
+[[step]]
+kind = "ask"
+exercise = "check-third"
+text = "Major or minor on Middle C: E or E flat."
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, stretch, and give your ears a minute of quiet."
+
+[[step]]
+kind = "ask"
+exercise = "check-intervals"
+text = "A step, a skip or a fifth, one after the other, from the lit note."
+
+[[step]]
+kind = "ask"
+exercise = "check-together"
+text = "The same three intervals, the two notes together."
+
+[[step]]
+kind = "ask"
+exercise = "check-tune"
+text = "Last, five-finger tunes in C, nothing lit. Thumb on home, and play each one back."
+
+[[step]]
+kind = "read"
+text = """
+That's the first thirty Days. You can now hear direction, home, rhythm, the colour of a chord, the first intervals and short tunes — and answer all of them on the keys. Next comes every interval in turn, whole chords, and longer tunes and rhythms.
+"""
+
+[[exercise]]
+id = "check-higher"
+tempo = 72
+ear = { kind = "higher", seed = 301, count = 6, range = ["C4", "C5"] }
+
+[[exercise]]
+id = "check-echo"
+tempo = 72
+ear = { kind = "echo", seed = 302, count = 6, range = ["G3", "G4"] }
+
+[[exercise]]
+id = "check-rhythm"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 303, count = 6, rhythms = ["q e e rq q", "e e e e h", "h rq e e", "q q e e q", "e e h q", "q rq e e q"] }
+
+[[exercise]]
+id = "check-third"
+tempo = 72
+ear = { kind = "third", seed = 304, count = 6, qualities = ["major", "minor"], range = ["C4", "G5"] }
+
+[[exercise]]
+id = "check-intervals"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 305, count = 6, intervals = ["M2", "M3", "P5"], direction = "up", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "check-together"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 306, count = 6, intervals = ["M2", "M3", "P5"], direction = "together", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "check-tune"
+tempo = 72
+ear = { kind = "melody", seed = 307, count = 6, bars = 1, span = 5, lengths = ["q", "h"] }

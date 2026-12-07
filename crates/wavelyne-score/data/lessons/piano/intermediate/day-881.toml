@@ -1,0 +1,68 @@
+day = 881
+title = "A reading day"
+minutes = 25
+gate = "rd-881c"
+
+[[step]]
+kind = "review"
+item = "day-880/cad-880"
+text = "Warm up: four phrases, four endings."
+
+[[step]]
+kind = "read"
+text = """
+Before you play a single note of new music, take thirty seconds to look. Find the key and the meter, clap or tap the hardest rhythm, and notice where the hands move out of position.
+
+Then play it once, steadily, and keep going whatever happens. A wrong note costs one note; a stop costs the whole line.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-881a"
+text = "Eight bars in E major."
+
+[[step]]
+kind = "perform"
+exercise = "rd-881b"
+text = "Eight bars in F minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-881c"
+text = "Eight bars in A major, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "st-881"
+text = "And eight bars from the reading stream."
+
+[[exercise]]
+id = "rd-881a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8811 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-881b"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Fm", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8812 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-881c"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8813 }
+check = { window = 80 }
+
+[[exercise]]
+id = "st-881"
+tempo = 66
+sight = { level = 12, seed = 8814 }
+check = { window = 80 }

@@ -1,0 +1,266 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-134-muted-trumpet",
+  "type": "artist",
+  "name": "Chicago Drill 2010s · 134 BPM · muted trumpet",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2013-2017",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "trap",
+    "atl-swag-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 145,
+      "mode": 134
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "major"
+      ],
+      "weights": [
+        4,
+        2,
+        1
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "tresilloBias": 0.5,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ],
+      "ghost": {
+        "prob": 0.22,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.38,
+          0.46
+        ]
+      },
+      "offGridMs": [
+        0,
+        3
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.3,
+      "velocities": {
+        "main": [
+          0.72,
+          0.86
+        ],
+        "ghost": [
+          0.36,
+          0.48
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.3,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.3,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.15,
+      "slideIntervals": {
+        "values": [
+          "P8"
+        ],
+        "weights": [
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        18,
+        32
+      ],
+      "distortion": "medium"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "16t"
+      ],
+      "velocityRampRange": [
+        56,
+        100
+      ],
+      "rampJitter": 8,
+      "descendProb": 0.26,
+      "gapProb": 0.36,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 2
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "intervals": {
+      "step": 0.74,
+      "third": 0.2,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.44,
+      "descend": 0.4,
+      "arch": 0.16
+    },
+    "chordToneBias": 0.8,
+    "halfStepDissonance": 0.06,
+    "octaveJumpProb": 0.04,
+    "timbreHint": "muted_trumpet"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "styles": {
+      "values": [
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.38,
+      "ninth": 0.12
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        50,
+        74
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.14,
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-1990s-92-tine-e-piano",
+  "type": "producer",
+  "name": "Pop 1990s · 92 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-2000s"
+  ],
+  "era": "1998-2005",
+  "genres": [
+    "pop",
+    "pop-2000s",
+    "producer"
+  ],
+  "relatedGenres": [
+    "pop-2000s",
+    "rnb-2000s",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 71,
+      "max": 128,
+      "mode": 92
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Ab",
+        "Bb",
+        "C",
+        "Bm",
+        "F#m"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.89,
+      "velocityVar": 0.22
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "secondaryAnchor": "4&",
+      "syncopation": 0.28
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.3,
+        "pos": [
+          "3a"
+        ],
+        "vel": [
+          0.18,
+          0.34
+        ]
+      },
+      "layerClapOffsetMs": [
+        2,
+        5
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.44,
+      "velocities": {
+        "main": [
+          0.62,
+          0.88
+        ],
+        "ghost": [
+          0.26,
+          0.5
+        ]
+      },
+      "openHat": {
+        "prob": 0.24,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.09
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "snap"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.44,
+      "seventh": 0.4,
+      "ninth": 0.16
+    }
+  },
+  "melody": {
+    "register": [
+      56,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      8
+    ],
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.26,
+      "descend": 0.3,
+      "arch": 0.44
+    },
+    "chordToneBias": 0.8,
+    "octaveJumpProb": 0.14,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "rhythm": "independent_riff",
+    "register": [
+      29,
+      46
+    ],
+    "glideProb": 0.35,
+    "passingTones": [
+      "P5",
+      "M3",
+      "M2"
+    ],
+    "anticipationProb": 0.26
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "prechorus": 8,
+      "chorus": 16,
+      "bridge": 8,
+      "outro": 8
+    }
+  }
+}

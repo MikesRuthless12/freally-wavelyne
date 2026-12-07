@@ -1,0 +1,53 @@
+day = 351
+title = "The Grade 2 pieces"
+minutes = 25
+gate = "gav-terraced"
+
+[[step]]
+kind = "read"
+text = """
+The Grade 2 checkpoint, on Day 400, has three contrasting pieces, as an exam does:
+
+- **A: Gavotte in D** — Baroque style: two voices, ornaments, terraced dynamics.
+- **B: Für Elise** (the opening) — lyrical: a singing line, the pedal, a gentle ending.
+- **C: Sunday Swing** — another style: swing, played from memory if you like.
+
+These two weeks make each one your own. Today, the Gavotte's dynamics: its first half forte, its second half — from bar 5 — piano, like an echo.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "gav-now"
+text = "The Gavotte as it stands."
+
+[[step]]
+kind = "try"
+exercise = "gav-terraced"
+text = "With its terraces: forte, then piano from bar 5."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "gav-terraced"
+text = "In time, terraced."
+
+[[exercise]]
+id = "gav-now"
+tempo = 96
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "gav-terraced"
+tempo = 92
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85, dynamics = "echo" }

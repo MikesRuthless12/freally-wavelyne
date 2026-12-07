@@ -1,0 +1,259 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "crunk-2000s-146-staccato-piano-stab",
+  "type": "artist",
+  "name": "Crunk 2000s · 146 BPM · staccato piano stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "crunk"
+  ],
+  "era": "2004-2007",
+  "genres": [
+    "rap",
+    "crunk",
+    "club"
+  ],
+  "relatedGenres": [
+    "crunk",
+    "memphis-rap",
+    "atl-swag-rap",
+    "phonk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 160,
+      "mode": 146
+    },
+    "scales": {
+      "values": [
+        "harmonic_minor",
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3",
+      "syncopation": 0.12,
+      "offbeat8thShare": 0.1
+    },
+    "snare": {
+      "layerClapOffsetMs": [
+        4,
+        11
+      ],
+      "ghost": {
+        "prob": 0.12,
+        "pos": [
+          "4&",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.48
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": [
+        0.72,
+        0.95
+      ],
+      "openHat": {
+        "prob": 0.16,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.27
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc2",
+        "tom"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "placement": "downbeat",
+      "gainOffsetDb": -5
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 16
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "8t"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "velocityRampRange": [
+        66,
+        112
+      ],
+      "rampJitter": 11,
+      "descendProb": 0.08,
+      "gapProb": 0.56
+    },
+    "bass808": {
+      "register": [
+        16,
+        28
+      ],
+      "slideProb": 0.01
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "v"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "v"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "impliedByRiff": true,
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.08,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        42,
+        74
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      12
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      74
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "motifPitchCount": [
+      4,
+      6
+    ],
+    "intervals": {
+      "step": 0.66,
+      "third": 0.24,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.86,
+      "descend": 0.1,
+      "arch": 0.04
+    },
+    "chordToneBias": 0.86,
+    "halfStepDissonance": 0.14,
+    "emptyBarBias": 0.06,
+    "octaveJumpProb": 0.03,
+    "timbreHint": "staccato_piano_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        1,
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "anticipationProb": 0.15
+  }
+}

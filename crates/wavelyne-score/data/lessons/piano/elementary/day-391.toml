@@ -1,0 +1,55 @@
+day = 391
+title = "Weak spots, Day 6"
+minutes = 25
+gate = "piece391"
+
+[[step]]
+kind = "read"
+text = "The last weak-spot Day. Tomorrow's review shows how far they've come."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "piece391"
+text = "The piece of the Day."
+
+[[step]]
+kind = "watch"
+exercise = "echo391"
+memory = true
+text = "Ears: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo391"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "piece391"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "echo391"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "D", bars = 2, lengths = ["q", "h"], seed = 4261 }
+check = { window = 200 }

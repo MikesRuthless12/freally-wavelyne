@@ -1,0 +1,46 @@
+day = 138
+title = "Radio edit, extended mix"
+minutes = 30
+gate = "radio"
+
+[[step]]
+kind = "read"
+text = """
+Dance-pop songs often come in two arrangements. The **extended mix** is for DJs: a long beat-only intro and a long outro, so it can be mixed in and out of a set. The **radio edit** is for everyone else: a short intro that gets to the voice fast, and an ending that doesn't outstay its welcome.
+
+Same song, two jobs. You'll make both and keep both as versions.
+"""
+
+[[step]]
+kind = "make"
+id = "extended"
+tool = "song"
+text = "Carry on with your dance-pop song and make the extended mix: a 16-bar intro of drums and bass, and a 16-bar outro of the same, then save it as 'Extended mix'. Check wants every intro sixteen bars."
+start = { style = "dance-pop", seed = 134, song = true }
+minutes = 8
+targets = ["bars:intro:16"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "make"
+id = "radio"
+tool = "song"
+text = "Now the radio edit: cut the intro to four bars or fewer, shorten the outro or end on the last hook, and save it as 'Radio edit'. Check wants a short intro, and the grade's *A short intro*."
+minutes = 8
+targets = ["intro:4", "grade:introLength"]
+
+[[step]]
+kind = "read"
+text = """
+Compare the two versions in the diff, then play the first minute of each. The extended mix takes its time to get anywhere; the radio edit is at the voice almost at once. Neither is the real one. Each is right for where it will be heard.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line each: where would you play the extended mix, and where the radio edit?"
+targets = ["items:2"]

@@ -1,0 +1,103 @@
+day = 118
+title = "Trap: racing hats and triplets"
+minutes = 25
+gate = "trap-groove"
+
+[[step]]
+kind = "read"
+text = """
+**Trap** is set at around 140 beats a minute but felt half as fast: one snare in each bar of that fast count, on its beat three. Counted slowly, at about 70, it's a plain backbeat on two and four, with plenty of room between the hits and the hats racing above in sixteenths.
+
+The kick is free and syncopated: it lands on one, then wherever the music wants it, often just before or after the snare.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The sixteenth hats are the busy part. Let two fingers share them, middle and ring, so neither has to rush, and keep them light: the kick and the snare should stand out above them. The groove has two bars: the kick on one and the “and” of three, then on one, the “a” of two and the “and” of four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "trap-groove"
+view = "top"
+slow = true
+text = "Slowly: the hats never stop, and the kick moves in the second bar."
+
+[[step]]
+kind = "try"
+exercise = "trap-groove"
+text = "Wait mode first. Let the two hat fingers take turns."
+
+[[step]]
+kind = "timed"
+exercise = "trap-groove"
+text = "In time, the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out, then let them hang by your sides for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Trap hats change gear. For a bar or two they slip into **triplets**, three to a count instead of four, then snap back to sixteenths. Count “one trip-let, two trip-let”: the hats roll while the snare stays on two and four.
+
+The triplet bars are written on their own grid, twelve steps to the bar, so they're a take of their own. Learn them, then play one take of each, back to back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "trap-triplets"
+view = "top"
+text = "Three hats to each count, the snare still on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "trap-triplets"
+text = "In time, the click on two and four. Keep the triplets even."
+
+[[step]]
+kind = "perform"
+exercise = "trap-groove"
+text = "The sixteenth groove, one take."
+
+[[step]]
+kind = "perform"
+exercise = "trap-triplets"
+text = "Then straight into the triplets, one take."
+
+[[step]]
+kind = "read"
+text = """
+Trap: slow and heavy underneath, fast and light on top, with hats that change gear. That's four styles in four Days. Tomorrow is a review, and the Day after, a checkpoint.
+"""
+
+[[exercise]]
+id = "trap-groove"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 64, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... ..x. .... | x... ...x .... ..x. | x... .... ..x. .... | x... ...x .... ..x."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+
+[[exercise]]
+id = "trap-triplets"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 12
+kick  = "x.. ... ..x ... | x.. ..x ... ... | x.. ... ..x ... | x.. ..x ... ..."
+snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.."
+hat   = "xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx"

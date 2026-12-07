@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "detroit-bounce-2010s-98-piano-saturated-808-ii",
+  "type": "producer",
+  "name": "Detroit Bounce 2010s · 98 BPM · piano, saturated sub II",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "detroit-bounce"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "michigan rap",
+    "detroit"
+  ],
+  "relatedGenres": [
+    "detroit-bounce",
+    "michigan-offgrid",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 104,
+      "mode": 98
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.7,
+      "velocityVar": 0.22
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "ghost": {
+        "prob": 0.18,
+        "pos": [
+          "3e",
+          "4a"
+        ],
+        "vel": [
+          0.2,
+          0.38
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.18,
+      "rolls": {
+        "freqPerBar": 0
+      },
+      "openHat": {
+        "prob": 0.25,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "perc"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "gainOffsetDb": -10
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "saturated"
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      36,
+      60
+    ],
+    "densityPerBar": [
+      6,
+      12
+    ],
+    "articulation": "staccato",
+    "chordToneBias": 0.45,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "piano"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.86,
+      "seventh": 0.12,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": false,
+      "register": [
+        53,
+        79
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,61 @@
+day = 67
+title = "Like and as"
+minutes = 30
+gate = "comparison-bars"
+
+[[step]]
+kind = "review"
+item = "day-066/flip"
+text = "Warm up: *don't count your chickens*."
+
+[[step]]
+kind = "read"
+text = """
+A **comparison** puts two things side by side: a **simile** with *like* or *as*, a **metaphor** by simply saying one thing *is* the other. In a punchline the comparison is the payoff. The setup states something; *like…* delivers a match nobody saw coming.
+
+*BAT-tery's on TWO per CENT, LIKE me on a MON-day*
+*RUN-ning on FUMES, I'll be DONE by SUN-day*
+
+The surprise comes from **specific** detail. *Tired like a long day* says nothing; *two per cent, like me on a Monday* is a picture everyone has lived. You met this in Lyric Writing: specific beats general.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "like-a"
+text = "A busy first bar landing *Monday* across beat four; *Sunday* answers it a bar later."
+
+[[step]]
+kind = "timed"
+exercise = "like-a"
+text = "Tap it with the click; both landings are two syllables, *Mon-day*, *Sun-day*."
+
+[[step]]
+kind = "make"
+id = "comparison-bars"
+tool = "flow"
+text = "Write bars 9 to 12 of Song 4's second verse with a comparison as the payoff at bar 12, as specific as you can make it; tap them in."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["bars:verse:16", "multis:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Test each comparison by swapping it for a plainer one. If *like me on a Monday* became *like a tired person*, would the line lose anything? If not, your comparison is not yet doing work. The specific version should be impossible to swap without loss.
+"""
+
+[[step]]
+kind = "make"
+id = "comparison-note"
+tool = "notebook"
+text = "Write your comparison, then the plainest version of it underneath, and a line on what the specific one adds."
+targets = ["words:25"]
+
+[[exercise]]
+id = "like-a"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s e e s s s s e e | e s s e s s e e e e" }

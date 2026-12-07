@@ -1,0 +1,94 @@
+day = 74
+title = "Heel-down and heel-up"
+minutes = 25
+gate = "heel-up"
+
+[[step]]
+kind = "review"
+item = "day-073/foot-quarters"
+text = "Warm up: four limbs, the left foot on every beat."
+
+[[step]]
+kind = "read"
+text = """
+There are two ways to play the kick, and good drummers use both. You've played the first since your first week.
+
+**Heel-down**: the whole foot rests on the footboard, heel included, and the ankle lifts the toe and lets it fall. The stroke is small and controlled, and the sound is soft to medium: for quiet songs, for swing's feathering, for verses.
+
+Today's new one is **heel-up**: the heel lifts off the board and the ball of the foot rests on it, and the stroke comes from the whole leg, the thigh's weight dropping through the foot. The sound is big and full: for loud songs and big choruses.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The stage's right foot shows it by how loud each kick is. A **soft** kick, written small like a ghost note, is played **heel-down**; a full kick is played **heel-up**, and an accented one heel-up with the whole leg, the heel lifting just before the stroke. So the sheet tells you which: a soft kick means heel-down.
+
+First heel-down: two bars of the ride groove, every kick soft. Keep the heel on the board and let the ankle do it all.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "heel-down-kicks"
+view = "side"
+text = "Watch the right foot from the side: the heel stays down, the ankle plays."
+
+[[step]]
+kind = "try"
+exercise = "heel-down-kicks"
+text = "In Wait mode, heel down, an easy kick."
+
+[[step]]
+kind = "timed"
+exercise = "heel-down-kicks"
+text = "With the click. Relaxed kicks from the ankle."
+
+[[step]]
+kind = "break"
+text = "Stand up and shift your weight from foot to foot, then sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now a verse and a chorus. Bars one and two are the verse: soft kicks, heel-down. A crash opens bar three, the chorus, and there the kicks and the snare are **accented**: the heel lifts and the leg plays, and the left hand plays a full backbeat.
+
+The change happens in the body, not just the foot: sit up, let the leg's weight in. Then for the next verse, settle the heel back down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "heel-up"
+view = "side"
+text = "Two bars heel-down, two bars heel-up: watch the heel rise for the chorus."
+
+[[step]]
+kind = "timed"
+exercise = "heel-up"
+text = "Faster as you pass. Soft verse, big chorus."
+
+[[step]]
+kind = "perform"
+exercise = "heel-up"
+text = "One take: verse heel-down, chorus heel-up."
+
+[[step]]
+kind = "read"
+text = """
+Heel-down and heel-up: two sounds from one foot. Tomorrow, a quiet sound for the left hand, the **cross-stick**.
+"""
+
+[[exercise]]
+id = "heel-down-kicks"
+tempo = 80
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, ride = "xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x.", kick = "g...g.g. g...g.g." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "heel-up"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 8, ride = "xxxxxxxx xxxxxxxx .xxxxxxx xxxxxxxx", crash = "........ ........ x....... ........", snare = "..x...x. ..x...x. ..X...X. ..X...X.", kick = "g...g.g. g...g.g. X...X.X. X...X.X." }
+check = { window = 80, accents = "written" }

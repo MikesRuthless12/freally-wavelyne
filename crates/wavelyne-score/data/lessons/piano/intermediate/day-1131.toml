@@ -1,0 +1,46 @@
+day = 1131
+title = "Spinning Song revived"
+minutes = 25
+gate = "ss1131"
+
+[[step]]
+kind = "read"
+text = """
+Spinning Song hasn't been played for a while. Bring it back in steps: the right hand slowly, then both hands slowly, then up the ladder. Old pieces return faster than new ones, but they still need the steps.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ss1131r"
+text = "The right hand, slowly."
+
+[[step]]
+kind = "try"
+exercise = "ss1131"
+text = "Both hands, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ss1131"
+text = "In time, up the ladder to ♩ = 69."
+
+[[exercise]]
+id = "ss1131r"
+tempo = 56
+meter = [2, 4]
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s | G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "ss1131"
+tempo = 69
+meter = [2, 4]
+ladder = { from = 53, to = 69, step = 4 }
+rit = 1
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s | G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | D2 e, F2+A2 e, E2 e, G#2+D3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+F3 e, D2 e, B2+F3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+D3 e, D2 e, B2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, G#2+D3 e | A1+A2 q, r q"
+check = { window = 60, touch = { right = "legato", left = "staccato" } }

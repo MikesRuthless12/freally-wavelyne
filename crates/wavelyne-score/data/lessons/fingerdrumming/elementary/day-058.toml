@@ -1,0 +1,86 @@
+day = 58
+title = "Funk: ghost notes in the groove"
+minutes = 25
+gate = "funk-groove"
+
+[[step]]
+kind = "review"
+item = "day-045/ghost-between"
+text = "Warm up: ghosts either side of the kick on 3."
+
+[[step]]
+kind = "read"
+text = """
+**Funk** is the genre that turned ghost notes into the point of the groove. The backbeat is strong, the kick dances around the sixteenth spots, and the ghosts fill the gaps so the whole bar seems to move.
+
+Today's funk kick plays on 1, the "and" of 1, the "and" of 3 and the "e" of 4. The snare has its accented backbeats, with ghosts on the "a" of 2, the "e" of 3 and the "a" of 4.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-slow"
+slow = true
+view = "top"
+text = "Slowly, with eighth hats: the funk kick and the ghosts weaving between each other."
+
+[[step]]
+kind = "try"
+exercise = "funk-slow"
+text = "At your own pace. The left hand does almost everything: thumb for the kick, index for the snare."
+
+[[step]]
+kind = "timed"
+exercise = "funk-slow"
+text = "With the click. Three heights: strong backbeat, plain kick and hat, whispered ghost."
+
+[[step]]
+kind = "break"
+text = "Shake out your left hand, then stretch its fingers wide and let them relax."
+
+[[step]]
+kind = "read"
+text = """
+For the full groove the hats go up to sixteenths, the way funk is often played, and the second bar changes the kick: 1, the "and" of 2, and the "and" of 3.
+
+Funk lives or dies on the ghosts staying soft. If the right hand's sixteenths are loud, the ghosts vanish under them; if the ghosts get loud, the groove turns into a drum solo. Keep everything but the backbeat small.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-groove"
+text = "Four bars of funk with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "funk-groove"
+text = "A little faster each time you pass. Light hats, soft ghosts, strong backbeats."
+
+[[step]]
+kind = "perform"
+exercise = "funk-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's funk: a busy kick and ghost notes that make the bar move. Tomorrow a hip-hop groove where the swing is written out exactly.
+"""
+
+[[exercise]]
+id = "funk-slow"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x.x. .... ..x. .x.. | x.x. .... ..x. .x..", snare = ".... X..g .g.. X..g | .... X..g .g.. X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "funk-groove"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x.x. .... ..x. .x.. | x... ..x. ..x. .... | x.x. .... ..x. .x.. | x... ..x. ..x. ....", snare = ".... X..g .g.. X..g | .... Xg.. .g.. X..g | .... X..g .g.. X..g | .... Xg.. .g.. X..g", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 L1R2 R3 L2R2 R3 R2 L2R3 R2 L2R3 L1R2 R3 L2R2 L1R3 R2 L2R3  L1R2 R3 R2 R3 L2R2 L2R3 L1R2 R3 R2 L2R3 L1R2 R3 L2R2 R3 R2 L2R3  L1R2 R3 L1R2 R3 L2R2 R3 R2 L2R3 R2 L2R3 L1R2 R3 L2R2 L1R3 R2 L2R3  L1R2 R3 R2 R3 L2R2 L2R3 L1R2 R3 R2 L2R3 L1R2 R3 L2R2 R3 R2 L2R3" }
+check = { window = 80, accents = "written" }

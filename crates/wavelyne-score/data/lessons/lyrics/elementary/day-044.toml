@@ -1,0 +1,42 @@
+day = 44
+title = "Each verse a step"
+minutes = 30
+gate = "move"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: one place you know well, three times over — at morning, at noon, at night. The same spot; different light, sounds and people."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+In a verse–chorus song, the chorus gives the listener somewhere to rest. AAA has no chorus, so each verse has to carry the listener a step further. There are three ways to move: in **time** (that night, the next spring, years later), in **place** (the station, the train, the house at the end of the line), or in **insight** (what the singer understands now that they didn't before).
+
+When the verses move, the refrain moves with them without changing a word. *I kept the porch light on* sounds hopeful after a verse about waiting, stubborn after one about a phone that doesn't ring, and quietly brave after one about getting on with things.
+"""
+
+[[step]]
+kind = "make"
+id = "steps"
+tool = "notebook"
+text = "Plan three verses: for each, who's there, where, and when — three lines a verse."
+targets = ["items:9"]
+
+[[step]]
+kind = "make"
+id = "move"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five and rewrite Verse 2 so it's a clear step on from Verse 1: later, somewhere else, or knowing something new."
+targets = ["fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: which kind of step Verse 2 takes, and how the refrain sounds after it."
+targets = ["words:12"]

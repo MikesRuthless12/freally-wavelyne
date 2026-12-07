@@ -1,0 +1,56 @@
+day = 91
+title = "Review: the frame so far"
+minutes = 25
+review = true
+gate = "concept-v1-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The concept song has a frame, rules, a map, a hook that names the frame and a first verse that opens it, turns inside it and keeps to it. First the drills, then the hook and the verse in single takes.
+"""
+
+[[step]]
+kind = "review"
+item = "day-087/countdown-hook"
+text = "The countdown hook."
+
+[[step]]
+kind = "review"
+item = "day-088/frame-open"
+text = "Opening the frame."
+
+[[step]]
+kind = "review"
+item = "day-089/turn-nine"
+text = "The turn at bar 9."
+
+[[step]]
+kind = "review"
+item = "day-062/hold-back"
+text = "From earlier: the rest before the turn word."
+
+[[step]]
+kind = "break"
+text = "A short rest before the takes."
+
+[[step]]
+kind = "make"
+id = "concept-v1-take"
+tool = "flow"
+text = "Tap the concept song's hook and first verse, each in a single take, and save the song as *Week 13*."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["lines:verse:16", "title:hook", "fits", "pocket:35"]
+
+[[step]]
+kind = "make"
+id = "frame-note"
+tool = "notebook"
+text = "Two lines: the frame's best moment so far, and the rule you find hardest to keep."
+targets = ["words:20"]
+
+[[step]]
+kind = "read"
+text = """
+Next week the frame goes deeper: words that read two ways at the bar line, a deliberate lean in the pocket, a second verse, a bridge and a last hook that turns.
+"""

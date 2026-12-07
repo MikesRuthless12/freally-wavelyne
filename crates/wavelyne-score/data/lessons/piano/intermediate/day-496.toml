@@ -1,0 +1,52 @@
+day = 496
+title = "Pairs in both hands"
+minutes = 25
+gate = "read496b"
+
+[[step]]
+kind = "review"
+item = "day-495/fsm-two-ht-q"
+text = "Warm up: F♯ minor, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Now both hands read pairs: thirds in the right hand, and fifths and other wide pairs in the left. Read each hand's pair from its bottom note, and recognise the shape — a third looks tight, a fifth has a gap of one line or one space between its notes.
+
+As before: look first, ten seconds, then play without stopping.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read496a"
+text = "Four bars in D major."
+
+[[step]]
+kind = "perform"
+exercise = "read496b"
+text = "Four bars in A minor — first time through, keep going."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "review"
+item = "day-481/read481b"
+text = "Sixths in F, again: easier the second time?"
+
+[[exercise]]
+id = "read496a"
+tempo = 60
+meter = [4, 4]
+right = "D4+F#4 q 1+3, E4+G4 q 2+4, F#4+A4 h 3+5 | E4+G4 q 2+4, D4+F#4 q 1+3, E4+G4 h 2+4 | F#4+A4 q 3+5, E4+G4 q 2+4, D4+F#4 q 1+3, E4+G4 q 2+4 | D4+F#4 w 1+3"
+left = "D3+A3 w 5+1 | A2+G3 w 5+1 | D3+A3 h 5+1, A2+E3 h 5+1 | D3+A3 w 5+1"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "read496b"
+tempo = 60
+meter = [4, 4]
+right = "A4+C5 q 1+3, B4+D5 q 2+4, C5+E5 h 3+5 | B4+D5 q 2+4, A4+C5 q 1+3, G#4+B4 h 1+3 | A4+C5 q 1+3, C5+E5 q 3+5, B4+D5 q 2+4, G#4+B4 q 1+3 | A4+C5 w 1+3"
+left = "A2+E3 w 5+1 | E2+B2 w 5+1 | A2+E3 h 5+1, E2+B2 h 5+1 | A2+E3 w 5+1"
+check = { window = 80, spread = 60 }

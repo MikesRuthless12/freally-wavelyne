@@ -1,0 +1,63 @@
+day = 155
+title = "Someone else's song"
+minutes = 30
+gate = "host-song"
+
+[[step]]
+kind = "read"
+text = """
+A **feature verse** is a verse written for someone else's song. The host has the beat, the tempo, the title, the hook and usually the first verse. You get one slot — often sixteen bars, sometimes twelve or eight — and your job is to fit the song and still sound like yourself.
+
+Fitting means matching four things. The **tempo**: you never change the host's beat. The **theme**: you write inside the song's world, from your own angle. The **hook**: you arrive after it and hand back to it, so your verse leads naturally into it. And the **slot**: exactly the bars you're given, no more.
+
+This week, a host song comes to you. Today you read it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The host's song is called *Same Streetlights*: coming back to the neighbourhood you grew up in, and finding what changed and what didn't. Here is the host's Hook — four lines, heard twice to fill eight bars:
+
+*Same streetlights, same corner, same crew,*
+
+*every window on the block still knew,*
+
+*I came back with a little bit new —*
+
+*same streetlights, still shining through.*
+
+And the first four bars of the host's Verse 1:
+
+*Got off the train at the end of the day,*
+
+*same bench, same paint, just a little more grey,*
+
+*kids on the wall where we used to sit,*
+
+*same jokes, new names, and they're running with it.*
+"""
+
+[[step]]
+kind = "make"
+id = "host-song"
+tool = "flow"
+text = "Start a new song from today's NY drill example: it is the host's song. Set its title to 'Same Streetlights', type the Hook's four lines twice into each Hook and the host's four bars at the top of Verse 1, then tap them."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["title:hook", "lines:hook:8", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break. Then play the host's song once from the top, just listening."
+
+[[step]]
+kind = "read"
+text = """
+Now read the host the way a guest would, before writing a word. What is the tempo? What's the theme, in one sentence of your own? What is the hook's title, and what sound does it rhyme on? How does the host flow — straight or rolling, rhymes on four or moved, laid back or pushing? And how many bars is your slot? Here it's Verse 2: sixteen bars.
+"""
+
+[[step]]
+kind = "make"
+id = "host-sheet"
+tool = "notebook"
+text = "Make a host sheet, one line each: the tempo, the theme in your words, the hook's title and its rhyme sound, the host's flow, and your slot's length."
+targets = ["items:5"]

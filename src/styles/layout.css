@@ -9,18 +9,18 @@
  * common way a "fixed" DAW layout comes apart, and the locale sweep finds it
  * first in German at 1280 px.
  *
- * ⚠ The four region sizes arrive as custom properties set by `AppFrame` from
+ * ⚠ The five region sizes arrive as custom properties set by `AppFrame` from
  * this machine's stored preferences. This file decides what they mean.
  */
 
-.ronin-frame {
+.wavelyne-frame {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
 }
 
-.ronin-frame-body {
+.wavelyne-frame-body {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -30,15 +30,14 @@
  * ⚠ No splitter between them. They take half each when both are showing and
  * all of it when one is — a fifth splitter inside a 280 px column is a control
  * nobody can hit and a number nobody wants to choose. */
-.ronin-column {
+.wavelyne-column {
   display: flex;
   flex: none;
   flex-direction: column;
   width: var(--explorer-width);
-  min-width: 0;
 }
 
-.ronin-column > .ronin-region {
+.wavelyne-column > .wavelyne-region {
   flex: 1;
   min-height: 0;
 }
@@ -48,7 +47,7 @@
  * adds goes to the arrangement, which is the thing a producer wants more of —
  * rather than being shared out evenly, or left at the right-hand end as a
  * gutter. */
-.ronin-centre {
+.wavelyne-centre {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -56,37 +55,125 @@
   min-height: 0;
 }
 
-.ronin-centre > .ronin-region:first-child {
+/* ⛔ **A detached window's region is the whole window** — M3's closeout probe,
+ * run 10. ▶ A detached arrangement filled its window only because its tracks
+ * grew it; held to its region, it was as tall as its toolbar and its floor. */
+.wavelyne-panel-window > .wavelyne-region {
   flex: 1;
   min-height: 0;
 }
 
-/* ── A region ──────────────────────────────────────────────────────────────*/
-.ronin-region {
+/* ⛔ **The centre's own region — the arrangement, or the rack in its place —
+ * takes the room the column has.** ⚠ Named by having no fixed size, never by
+ * being the first child: the transport is the first child now, so the old
+ * `:first-child` grew nothing, and the region was as tall as what it held — the
+ * arrangement's whole track list while that grew it, and once it no longer
+ * did, an empty foot under it (M3's closeout probe, run 10). */
+.wavelyne-centre > .wavelyne-region:not([data-size]) {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── A region ──────────────────────────────────────────────────────────────
+ * ⛔⛔ **A region is the Freally UI kit's chassis** (owner, 2026-10-06: *"just
+ * like Flipcopy"*): a panel raised off the ground, lit from above, the thread
+ * of Freally green along its top edge and a grain on its face. ⚠ The ground
+ * between regions — the splitters' gap — is the room (`--color-bg`), and
+ * nothing here paints it. The square corners are Wavelyne's own. */
+.wavelyne-region {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--chassis-fill);
+  border: 1px solid var(--chassis-edge);
+  box-shadow: var(--chassis-shadow);
 }
 
-.ronin-region[data-size='room'] {
+.wavelyne-region[data-size='room'] {
   flex: none;
   width: var(--room-width);
 }
 
-.ronin-region[data-size='editor'] {
+/* ⛔⛔ **The Lessons panel's column** (TASK-401), left of the centre and right
+ * of the File Explorer's: as wide as its splitter leaves it, and the centre
+ * keeps the rest. A lesson's text reads in a column, not in a band. */
+.wavelyne-region[data-size='lessons'] {
+  flex: none;
+  width: var(--lessons-width);
+}
+
+/* ⛔ **A side column is never narrower than one command key.** Every key is
+ * one width (`--hard-key-w`, the owner's rule), and the room's body, the
+ * explorer column's and the lessons' pad it by `--space-4` each side: a column
+ * dragged — or stored — narrower than that would cut its keys off at the edge. */
+.wavelyne-region[data-size='room'],
+.wavelyne-region[data-size='lessons'],
+.wavelyne-column {
+  min-width: calc(var(--hard-key-w) + 2 * var(--space-4) + 2px);
+}
+
+.wavelyne-region[data-size='editor'] {
   flex: none;
   height: var(--editor-height);
 }
 
-.ronin-region[data-size='mixer'] {
+.wavelyne-region[data-size='mixer'] {
   flex: none;
   height: var(--mixer-height);
 }
 
-.ronin-region-header {
+/* ⛔ The Final check window's band, docked in under the Mixer (Phase M6). */
+.wavelyne-region[data-size='finalcheck'] {
+  flex: none;
+  height: var(--finalcheck-height);
+}
+
+/* ⛔ The stage's band under the arrangement (TASK-372), as tall as its splitter
+ * leaves it: the timeline keeps the rest. */
+.wavelyne-region[data-size='stage'] {
+  flex: none;
+  height: var(--stage-height);
+}
+
+/* ⛔⛔ **The Pattern Rack's band ABOVE the arrangement** (TASK-398B/C, owner
+ * 2026-10-31: *"the pattern rack docks above the arrangement just like FL
+ * Studio's"*): compact, as tall as its splitter leaves it, and the timeline
+ * under it keeps the rest. ⚠ With the timeline out in its own window the frame
+ * drops the size and the rack takes the room (`AppFrame`). */
+.wavelyne-region[data-size='patterns'] {
+  flex: none;
+  height: var(--patterns-height);
+}
+
+/* ⛔ The Sheets panel's band (TASK-390), between the stage and the editor. */
+.wavelyne-region[data-size='sheets'] {
+  flex: none;
+  height: var(--sheets-height);
+}
+
+/* ⚠ **The Sheets panel's own box, until TASK-393 fills it**: the panel's body,
+ * and the sentence it says while there is nothing to engrave. The tray and the
+ * reader bring their own rules. */
+.wavelyne-sheets-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.wavelyne-sheets-empty {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--color-text-2);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+}
+
+/* ⚠ **The header paints nothing.** It sits at the top of the chassis, where
+ * the kit's green seam and the light it leaks are drawn; a header with a face
+ * of its own would cover the one signature every panel carries. It is not
+ * sticky — the body below it scrolls — so there is nothing for it to hide. */
+.wavelyne-region-header {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -94,11 +181,11 @@
   height: calc(var(--ruler-height) * var(--ui-scale));
   padding-inline: var(--space-3);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface-2);
+  background: none;
   color: var(--color-text-2);
 }
 
-.ronin-region-title {
+.wavelyne-region-title {
   margin: 0;
   overflow: hidden;
   /* ⛔ § F-35: text truncates with an ellipsis **and a title attribute**, never
@@ -112,7 +199,7 @@
 /* ⛔ The stretch that takes the leftover width, so the row meets the region's
  * edge at every size. Without it the header's last item leaves a gutter, which
  * is the § F-35 failure `resize.spec.ts` sweeps for. */
-.ronin-region-fill {
+.wavelyne-region-fill {
   flex: 1;
 }
 
@@ -124,7 +211,7 @@
  * sweeps every control at eight widths and caught it. The narrow end of the
  * range is exactly where a control must not get smaller.
  */
-.ronin-region-detach {
+.wavelyne-region-detach {
   display: flex;
   flex: none;
   align-items: center;
@@ -141,38 +228,42 @@
   cursor: pointer;
 }
 
-.ronin-region-detach:hover {
+.wavelyne-region-detach:hover:not(:disabled) {
   border-color: var(--color-border);
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
-.ronin-region-detach:focus-visible {
-  outline: 2px solid var(--color-primary);
+.wavelyne-region-detach:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
 /**
  * ⛔ **A detached panel's own titlebar** — TASK-063A, FR-008.
  *
- * ⚠ The window is borderless like every Ronin window, so this is the only
+ * ⚠ The window is borderless like every Wavelyne window, so this is the only
  * thing a producer can grab to move it and the only way to put it back. It is
  * the region header's height, so the two bars line up when the panel is docked
  * beside the application.
+ *
+ * ⚠ **Chrome, so it stands on the ground** like the application's own bar
+ * (`Titlebar.tsx`): the region under it is the raised panel, and the window
+ * round it is the room.
  */
-.ronin-panel-titlebar {
+.wavelyne-panel-titlebar {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
   height: calc(var(--ruler-height) * var(--ui-scale));
   padding-inline: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-bottom: 1px solid var(--chassis-edge);
+  background: var(--color-bg);
   color: var(--color-text-2);
 }
 
-.ronin-panel-title {
+.wavelyne-panel-title {
   overflow: hidden;
   font-size: var(--text-small);
   font-weight: 600;
@@ -180,13 +271,13 @@
   white-space: nowrap;
 }
 
-.ronin-region-body {
+.wavelyne-region-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
-.ronin-region-empty {
+.wavelyne-region-empty {
   margin: 0;
   padding: var(--space-4);
   color: var(--color-text-2);
@@ -204,40 +295,46 @@
  *
  * ⚠ `position: relative` and a z-index, because the negative margin makes it
  * overlap its neighbours — a static sibling would be painted over by them.
+ *
+ * ⛔ **At rest the hairline is the ground itself** (the Freally UI kit, owner,
+ * 2026-10-06): the regions are raised chassis, so the 6 px between two of them
+ * is the room showing through — painting it a border colour would lay a strip
+ * over the panels' shadows and turn the gap into a seam. It lights on hover
+ * and focus, in green ink: a line, so never the lime (1.6:1 in daylight).
  */
-.ronin-splitter {
+.wavelyne-splitter {
   flex: none;
   position: relative;
   z-index: 1;
   box-sizing: border-box;
-  background: var(--color-border);
+  background: transparent;
   background-clip: content-box;
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-splitter[data-orientation='vertical'] {
+.wavelyne-splitter[data-orientation='vertical'] {
   width: var(--hit-target-min);
   padding-inline: calc((var(--hit-target-min) - var(--splitter-visual)) / 2);
   margin-inline: calc((var(--hit-target-min) - var(--splitter-visual)) / -2);
   cursor: col-resize;
 }
 
-.ronin-splitter[data-orientation='horizontal'] {
+.wavelyne-splitter[data-orientation='horizontal'] {
   height: var(--hit-target-min);
   padding-block: calc((var(--hit-target-min) - var(--splitter-visual)) / 2);
   margin-block: calc((var(--hit-target-min) - var(--splitter-visual)) / -2);
   cursor: row-resize;
 }
 
-.ronin-splitter:hover,
-.ronin-splitter:focus-visible {
-  background-color: var(--color-primary);
+.wavelyne-splitter:hover:not(:disabled),
+.wavelyne-splitter:focus-visible {
+  background-color: var(--color-primary-ink);
 }
 
 /* ⚠ Inside the painted line rather than around the 24 px box: a focus ring
  * around the true target would be a fat rectangle overlapping both panels, and
  * it would look like a bug. */
-.ronin-splitter:focus-visible {
+.wavelyne-splitter:focus-visible {
   outline-offset: calc(-1 * var(--space-1));
 }
 
@@ -250,7 +347,7 @@
  * content instead of pushing the frame wider — the single most common way a
  * "fixed" layout starts scrolling.
  * ────────────────────────────────────────────────────────────────────────── */
-.ronin-mixer {
+.wavelyne-mixer {
   display: flex;
   flex: 1;
   min-height: 0;
@@ -258,15 +355,16 @@
   flex-direction: column;
 }
 
-.ronin-mixer-strips {
+.wavelyne-mixer-strips {
   display: flex;
   flex: 1;
   min-height: 0;
   min-width: 0;
   align-items: stretch;
   gap: var(--space-1);
-  overflow-x: auto;
-  overflow-y: hidden;
+  /* ⚠ Both ways: a strip is Freally Flipcopy's, a whole channel tall, and a
+   * mixer panel dragged shorter than one scrolls rather than cutting it off. */
+  overflow: auto;
   padding: var(--space-2);
 }
 
@@ -276,55 +374,85 @@
  * ⚠ **A fixed width, and it is the one place in this stylesheet that has one.**
  * § F-35 says nothing that can be the last item in a row takes a fixed pixel
  * width — and a channel strip is never the last item, because
- * `.ronin-region-fill` is. A strip that stretched would make a two-channel
+ * `.wavelyne-region-fill` is. A strip that stretched would make a two-channel
  * session draw two enormous faders.
+ *
+ * ⛔⛔ **Each strip is a chassis of its own**, as each of Freally Flipcopy's
+ * mixer strips is (owner, 2026-10-06: *"just like Flipcopy"*): raised, lit,
+ * the green seam along its top. ⚠ The border stays one pixel —
+ * `strip.fits.test.ts` takes two of them off the width.
  */
-.ronin-strip {
+.wavelyne-strip {
   display: flex;
   flex: none;
-  width: 72px;
+  /* ⛔ Freally Flipcopy's strip (owner, 2026-10-06): two knobs across in the
+   * grid, and its four keys in one row (`strip.fits.test.ts`). */
+  width: 136px;
   min-height: 0;
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-1);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--chassis-edge);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--chassis-fill);
+  box-shadow: var(--chassis-shadow);
+}
+
+/* ⛔⛔ TASK-866: **the simple view's strip is narrower** (the owner, 2026-11-14:
+ * *"just faders and regular meters"*). Its three keys, solo, mute and arm, sit
+ * in one row with nothing to spare: 3 × `--strip-key-size` and two gaps inside
+ * the padding and the border (`strip.fits.test.ts` does the sum). */
+.wavelyne-mixer[data-view='simple'] .wavelyne-strip {
+  width: 104px;
 }
 
 /* ⛔ **Dimmed, not hidden, and not by `mute`.** The engine works out whether a
  * channel can actually be heard — solo, a muted group, a soloed descendant —
  * and this draws that answer. A strip nobody can hear must still be visible and
  * operable, because that is how a producer un-solos it. */
-.ronin-strip[data-audible='false'] {
+.wavelyne-strip[data-audible='false'] {
   opacity: 0.45;
 }
 
 /* ⛔ **The selected strip** — owner's requirement, TASK-045C: click to select,
  * Delete to remove. ⚠ A border AND a ground, not a border alone: at 45 % opacity
  * (an inaudible strip) a one-pixel outline is not something anybody can see,
- * and "which strip am I about to delete" is the question this answers. */
-.ronin-strip[data-selected='true'] {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  box-shadow: inset 0 0 0 1px var(--color-primary);
+ * and "which strip am I about to delete" is the question this answers.
+ *
+ * ⚠ **The ring is green ink and the ground is the lime**, laid over the
+ * chassis rather than replacing it (the Freally UI kit: lime is a fill, never
+ * a line — 1.6:1 on the light ground). The tint is 12 % of the lime over the
+ * strip's own face, so the grain and the seam still show through it. */
+.wavelyne-strip[data-selected='true'] {
+  border-color: var(--color-primary-ink);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-primary) 12%, transparent),
+      color-mix(in srgb, var(--color-primary) 12%, transparent)
+    ),
+    var(--chassis-fill);
+  box-shadow:
+    inset 0 0 0 1px var(--color-primary-ink),
+    var(--chassis-shadow);
 }
 
 /* ⛔ **A reorder a producer can aim.** The strip being dragged dims and the one
  * it would land on is ringed. The HTML5 drag this replaces had neither, and it
  * shipped doing nothing at all for a whole phase — see `lib/pointerDrag.ts`. */
-.ronin-strip[data-dragging='true'] {
+.wavelyne-strip[data-dragging='true'] {
   opacity: 0.5;
 }
 
-.ronin-strip[data-drop-target='true'] {
-  border-color: var(--color-primary);
-  box-shadow: inset 0 0 0 2px var(--color-primary);
+.wavelyne-strip[data-drop-target='true'] {
+  border-color: var(--color-primary-ink);
+  box-shadow:
+    inset 0 0 0 2px var(--color-primary-ink),
+    var(--chassis-shadow);
 }
 
 /* ⛔ A pointer drag, so the strip must not be treated as a pannable surface. */
-.ronin-strip[data-drag-group] {
+.wavelyne-strip[data-drag-group] {
   touch-action: none;
 }
 
@@ -336,42 +464,247 @@
 }
 
 /* ⚠ Replaces the header rather than opening beside it, so the strip does not
- * change width mid-gesture. */
-.ronin-strip-rename {
+ * change width mid-gesture. A well sunk into the strip, ringed in green ink
+ * while it is being typed in. */
+.wavelyne-strip-rename {
   width: 100%;
   min-width: 0;
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: var(--radius-control);
-  background: var(--color-bg);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   color: var(--color-text);
   font-size: var(--text-small);
   text-align: center;
 }
 
 /* ⚠ The master reads as chrome rather than as another track. Not colour alone:
- * it also carries a heavier border. */
-.ronin-strip[data-kind='master'] {
-  border-color: var(--color-primary);
-  background: var(--color-surface-2);
+ * it also carries a heavier border. ⛔ The same chassis as every strip, ringed
+ * in green ink — Freally Flipcopy's master, exactly. ⛔ And at the far end of
+ * the rack, which is `MixerRack`'s doing, not this rule's: the stretching fill
+ * it puts before the master takes the free space, so an auto margin here
+ * always computed to 0 and was a second answer that did nothing. */
+.wavelyne-strip[data-kind='master'] {
+  border-color: var(--color-primary-ink);
 }
 
-.ronin-strip-name {
+.wavelyne-strip-name {
   overflow: hidden;
   width: 100%;
-  color: var(--color-text-2);
-  font-size: var(--text-micro);
+  /* ⛔ Flipcopy's strip name: bold, spaced, in capitals */
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-align: center;
+  text-transform: uppercase;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ronin-strip-body {
+/* ⛔ TASK-393A: the strip's name and its lock on one line — the name takes what
+ * the lock leaves, and still ends in an ellipsis rather than pushing it out. */
+.wavelyne-strip-head {
   display: flex;
-  flex: 1;
-  min-height: 0;
-  align-items: stretch;
+  align-items: center;
   gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+
+.wavelyne-strip-head .wavelyne-strip-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wavelyne-strip-head .wavelyne-strip-button {
+  flex: none;
+}
+
+/* Flipcopy's level row: the long fader, its LED meter beside it. */
+.wavelyne-strip-body {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+/* ⛔ Flipcopy's knob grid: two across, each knob's name under its cap. */
+.wavelyne-strip-fx {
+  display: grid;
+  align-self: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  justify-items: center;
+}
+
+.wavelyne-strip-fx .wavelyne-knob-wrap,
+.wavelyne-strip-fx .wavelyne-knob-readout {
+  max-inline-size: 100%;
+}
+
+/* ⛔ TASK-423: Freally Handscore's strip compressor, under the grid — its
+ * switch and its gain-reduction light, then its five knobs in the same grid. */
+.wavelyne-strip-comp {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--chassis-edge);
+}
+
+/* ⛔⛔ TASK-868: the master's Headphones key — the key, the name of what is
+ * chosen under it (a press opens the dialog), and, while it is on, the badge
+ * that says the correction is on what is heard only. */
+.wavelyne-strip-headphones {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-strip-headphones-name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-strip-headphones-name:hover:not(:disabled),
+.wavelyne-strip-headphones-name:focus-visible {
+  color: var(--color-text);
+}
+
+/* ⚠ Words, never colour alone: a lit key and a sentence. */
+.wavelyne-strip-headphones-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-primary-ink);
+  border-radius: var(--radius-control);
+  color: var(--color-primary-ink);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ⛔ TASK-869: the master's effects key, under the Headphones key. */
+.wavelyne-strip-effects {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ⚠ Words, never colour alone: held off is the mix, and an export hears it. */
+.wavelyne-strip-effects-badge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-text-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The master's Granular while its effects are held off: at rest, and it still turns. */
+.wavelyne-strip[data-effects='off'] .wavelyne-strip-fx {
+  opacity: 0.45;
+}
+
+/* Its dialog: the models on one side, what is playing and the choices beside. */
+.wavelyne-headphones-dialog {
+  width: min(760px, 100%);
+  height: min(560px, 100%);
+}
+
+.wavelyne-headphones-body {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.wavelyne-headphones-pick,
+.wavelyne-headphones-side {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.wavelyne-headphones-side {
+  overflow-y: auto;
+}
+
+.wavelyne-headphones-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wavelyne-headphones-quiet,
+.wavelyne-headphones-problem,
+.wavelyne-headphones-playing {
+  margin: 0;
+}
+
+.wavelyne-headphones-quiet {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-headphones-problem:not(:empty) {
+  color: var(--color-error);
+}
+
+/* ⛔ TASK-867: the compressor's Source picker sits as the strip's other pickers
+ * do (Heat's character, the input): in the middle, as wide as its own list.
+ * The block stretches what it holds, so without this it was as wide as the
+ * strip (`strip.fits.test.ts`). */
+.wavelyne-strip-comp > .wavelyne-strip-input {
+  align-self: center;
+}
+
+/* ⛔ TASK-867: Tame, under the compressor — a stage of its own, so a row of
+ * its own with the same rule above it, its one knob in the middle. */
+.wavelyne-strip-tame {
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--chassis-edge);
+}
+
+.wavelyne-strip-tame > * {
+  grid-column: 1 / -1;
+}
+
+.wavelyne-strip-comp-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* The gain-reduction light: amber while the compressor takes something off,
+ * never colour alone (it is a meter, and its title and value say how much). */
+.wavelyne-strip-gr {
+  inline-size: 10px;
+  block-size: 6px;
+  border-radius: 2px;
+  background: var(--color-meter-off);
+}
+
+.wavelyne-strip-gr[data-lit='true'] {
+  background: var(--color-meter-yellow);
+  box-shadow: 0 0 6px var(--color-meter-yellow);
 }
 
 /* ⛔ **It WRAPS, and that is the whole fix.** Four buttons at the 24 px hit-target
@@ -386,11 +719,11 @@
  * So the row reflows to two-by-two instead, and stays a single row wherever
  * there is width for one.
  *
- * ⚠ **`align-self: stretch` is load-bearing.** `.ronin-strip` sets
+ * ⚠ **`align-self: stretch` is load-bearing.** `.wavelyne-strip` sets
  * `align-items: center`, so this row would otherwise size to its content —
  * `max-content`, 108 px — and `flex-wrap` would have nothing to wrap against.
  * Stretching it to the strip'''s content box is what gives the wrap a width. */
-.ronin-strip-buttons {
+.wavelyne-strip-buttons {
   display: flex;
   align-self: stretch;
   flex-wrap: wrap;
@@ -399,13 +732,13 @@
 }
 
 /* ⛔ § F-35's floor: a hit target never goes below 24 px, whatever the scale. */
-.ronin-strip-button {
+.wavelyne-strip-button {
   min-width: var(--hit-target-min);
   min-height: var(--hit-target-min);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
@@ -413,112 +746,268 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-/* ⛔ Never colour alone. Pressed differs in background AND ring AND text tone,
- * so the row still reads for anybody who cannot separate the hues. */
-.ronin-strip-button[aria-pressed='true'] {
-  border-color: var(--color-primary);
+/* Under the pointer: white (TASK-340, the toggles' look; every strip button
+ * takes it, so a tool and an action beside it answer the pointer alike). */
+.wavelyne-strip-button:hover:not(:disabled) {
   background: var(--color-surface-2);
-  color: var(--color-primary);
+  color: var(--color-text);
 }
 
-/* ⚠ Solo lit is the warning tone rather than the brand one: a session left
- * soloed is the single most common "why is everything silent" question, and the
- * button that caused it should not look like every other lit control. */
-.ronin-strip-button[data-role='solo'][aria-pressed='true'] {
-  border-color: var(--color-warning);
-  color: var(--color-warning);
+/* ⛔ Never colour alone. Pressed differs in background AND ring AND text tone,
+ * so the row still reads for anybody who cannot separate the hues.
+ * ⛔ And green under the pointer too (owner, 2026-10-23; TASK-340): the on
+ * rule's own `:hover` outranks the white one above. */
+.wavelyne-strip-button[aria-pressed='true'],
+.wavelyne-strip-button[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-surface-2);
+  color: var(--color-primary-ink);
 }
 
-/* ⛔ Arm lit is the error tone, and that is deliberate rather than decorative.
- * An armed track is the one that will be written to disk, and a session left
- * armed by accident is how a take lands on the wrong track. It must not look
- * like every other lit control. */
-.ronin-strip-button[data-role='arm'][aria-pressed='true'] {
-  border-color: var(--color-error);
-  color: var(--color-error);
+/* ⛔⛔ **M, S, R and I are the rendered toggle keys** (owner, 2026-10-06: the
+ * same Blender-rendered controls in every Freally app; `HardToggle`) — the
+ * playbook's square key with its LED window, lit when on. ⚠ At the strip's own
+ * size: four in a row in a 136 px strip (`strip.fits.test.ts`); `controls.css`
+ * draws the key from this and holds it to the floor. */
+.wavelyne-strip-buttons .wavelyne-hard-toggle {
+  --hard-toggle-size: var(--strip-key-size);
 }
 
-/* ⚠ Monitoring lit is the signal tone — it means sound is reaching the
- * outputs right now, which is a different kind of fact from "this will record". */
-.ronin-strip-button[data-role='monitor'][aria-pressed='true'] {
-  border-color: var(--color-signal);
-  color: var(--color-signal);
-}
-
-.ronin-strip-input {
+/* ⚠ And a rack card's *Sidechain from* (`.wavelyne-device-sidechain`) — the
+ * same picker as the strip's *Notes from* (`mixer/TrackSourcePicker.tsx`), so it
+ * wears the same look rather than none (M2's `/simplify`, 2026-10-30). */
+.wavelyne-strip-input,
+.wavelyne-device-sidechain {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
 /* ⚠ The word 'Input' above the picker, so the control is labelled visibly and
  * not only to a screen reader. */
-.ronin-strip-input-label {
-  color: var(--color-text-3);
+.wavelyne-strip-input-label {
+  color: var(--color-text-2);
 }
 
-.ronin-strip-input select {
+.wavelyne-strip-input select,
+.wavelyne-device-sidechain select {
   min-height: var(--hit-target-min);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
   color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
+/* ⛔⛔ **A strip's and a card's pickers, as the layout pass's selector window** —
+ * TASK-437I. ⚠ Still the platform's own `<select>` (its keyboard, its list, its
+ * `aria-invalid` for an input the device lacks), restyled around: the well's
+ * floor, the control line, the window's radius, its label engraved above. */
+.wavelyne-strip .wavelyne-strip-input select,
+.wavelyne-device-sidechain select {
+  min-block-size: 28px;
+  padding-inline: var(--space-1);
+  border-color: var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+
+.wavelyne-strip .wavelyne-strip-input select:hover:not(:disabled),
+.wavelyne-device-sidechain select:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+}
+
+.wavelyne-strip .wavelyne-strip-input select:focus-visible,
+.wavelyne-device-sidechain select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-strip .wavelyne-strip-input-label,
+.wavelyne-device-sidechain .wavelyne-strip-input-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
 /* ⚠ The region name reads as context rather than as the sentence, so it is
  * dimmer and set apart — the hint is what the eye should land on. */
-.ronin-status-region {
+.wavelyne-status-region {
   flex: none;
-  padding-right: var(--space-2);
-  border-right: 1px solid var(--color-border);
-  margin-right: var(--space-2);
-  color: var(--color-text-3);
+  padding-inline-end: var(--space-2);
+  border-inline-end: 1px solid var(--color-border);
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-2);
   font-size: var(--text-small);
   white-space: nowrap;
 }
 
-.ronin-transport {
+/* ⛔⛔ **THE TRANSPORT BAR, LAID OUT** — THE LAYOUT PASS, TASK-437I (the owner's
+ * pick, direction C; `design-system/freally-wavelyne/MASTER.md`). On the
+ * chassis, a lit edge under it: Play, Stop and Record side by side in ONE
+ * recessed well; the takes folder, the prompter and the metronome as caps;
+ * Pattern / Song a segmented switch in a well of its own; the state and what
+ * Record will capture as LED words. The groups are split by the kit's rule.
+ * ⚠ On a narrow window it wraps, never overflows. ⚠ No rendered key: the
+ * transport never had one (owner, 2026-10-06), and keeps none. */
+.wavelyne-transport {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--kit-chassis);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
 }
 
-.ronin-transport-buttons {
+.wavelyne-transport-buttons {
   display: flex;
+  gap: var(--space-1);
+  padding: 3px;
+}
+
+.wavelyne-transport-tools {
+  display: flex;
+  align-items: center;
   gap: var(--space-1);
 }
 
 /* ⛔ § F-35's floor again: a transport button is the one a producer hits
- * without looking, so it never shrinks below the minimum hit target. */
-.ronin-transport-button {
-  min-width: var(--hit-target-min);
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: transparent;
+ * without looking, so it never shrinks below the minimum hit target — here a
+ * 30 px flush cap that sinks when pressed (the kit's cap, drawn by the
+ * transport's own class because Record is red). */
+.wavelyne-transport-button {
+  /* ⚠ TASK-902: the LED pip on Play and Stop is placed against its own key. */
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 0 rgb(0 0 0 / 28%);
   color: var(--color-text-2);
+  font: inherit;
+  cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-transport-button > svg {
+  inline-size: 16px;
+  block-size: 16px;
+  pointer-events: none;
+}
+
+/* ⚠ The cap sinks: an inner shadow, no transform (none under reduced motion). */
+.wavelyne-transport-button:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 45%);
 }
 
 /* ⚠ A disabled transport is dimmed, never hidden. A button that disappears
  * when no device is open leaves a producer wondering where it went. */
-.ronin-transport-button:disabled {
+.wavelyne-transport-button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-.ronin-transport-button[data-role='play'][aria-pressed='true'] {
-  border-color: var(--color-success);
-  color: var(--color-success);
+/* ⛔⛔ **PLAY AND FLOAT ARE TOGGLES: GRAY, WHITE, GREEN** (owner, 2026-10-23,
+ * every toggle in every Freally app; TASK-340). Gray off, white under the
+ * pointer, Freally green on with the pointer over it or not — the metronome's
+ * look beside them. ⚠ Play was lit in `--color-success`, a second green that is
+ * not Freally's; and Float had no on look at all, so a floating prompter was a
+ * button that looked the same either way.
+ *
+ * ⛔ **Never Record.** Its red is the owner's own requirement (2026-08-26,
+ * below): no hover takes its colour and no green lights it.
+ *
+ * ⚠ Both rules carry `:not([data-role='record'])`, which keeps them off Record
+ * whatever their specificity — and the on rule's own `:hover` selector
+ * outranks the hover, so Play pressed under the pointer stays green. */
+.wavelyne-transport-button:not([data-role='record']):hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true'],
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--color-cap-latched);
+  border-color: var(--color-primary-ink);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 50%),
+    0 1px 0 var(--kit-lit-edge);
+  color: var(--color-primary-ink);
+}
+
+/* ⛔ TASK-902: **the LED pip on Play and Stop** — the kit's (`kit.css`), a hollow
+ * ring off and a lit green dot on, so the lit key is told by a shape as well as
+ * by its colour (the owner, 2026-11-16: *"a toggled look to them so you know
+ * what it's doing"*). ⚠ Drawn by the transport's own class, as the cap is; never
+ * on Record, whose dot is its own. */
+.wavelyne-transport-button:not([data-role='record'])[aria-pressed='true'] > .wavelyne-kit-pip {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-shadow: var(--kit-led-glow);
+}
+
+/* ⛔⛔ **PATTERN / SONG** — TASK-387C, FL Studio's switch; since TASK-437I a
+ * segmented switch: two caps side by side in a recessed well, the pressed one
+ * raised and green (`aria-pressed` per cap, MASTER.md § 2), the other flush with
+ * the well's floor. ⚠ After the transport's own rules, so it draws over them;
+ * the on rule keeps its own `:hover` (TASK-340). */
+.wavelyne-transport-listen {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button {
+  min-block-size: 28px;
+  padding-inline: 10px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true'],
+.wavelyne-transport-listen > .wavelyne-transport-button[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-ctl-line);
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 2px rgb(0 0 0 / 30%);
+  color: var(--color-primary-ink);
 }
 
 /* ── The Record button ─────────────────────────────────────────────────────
@@ -530,12 +1019,12 @@
  * red is not a difference anybody reads under pressure. Idle it is a red ring
  * around a red dot; recording it is a filled red button with a pale dot in the
  * middle, which is the shape every hardware transport uses. */
-.ronin-transport-button[data-role='record'] {
+.wavelyne-transport-button[data-role='record'] {
   border-color: var(--color-error);
   color: var(--color-error);
 }
 
-.ronin-transport-dot {
+.wavelyne-transport-dot {
   display: block;
   width: 10px;
   height: 10px;
@@ -547,15 +1036,24 @@
     box-shadow var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-transport-button[data-role='record'][data-capturing='true'] {
+.wavelyne-transport-button[data-role='record'][data-capturing='true'] {
   background: var(--color-error);
   border-color: var(--color-error);
 }
 
 /* ⛔ The one element that is not red. */
-.ronin-transport-button[data-role='record'][data-capturing='true'] .ronin-transport-dot {
+.wavelyne-transport-button[data-role='record'][data-capturing='true'] .wavelyne-transport-dot {
   background: var(--color-bg);
   box-shadow: 0 0 0 2px rgb(0 0 0 / 25%);
+}
+
+/* ⛔ TASK-902: **counting in has its own look** — a thick red ring round the red
+ * dot. ▶ It was the filled key, the look of a take being written, so a count-in
+ * read as recording already under way. Idle is a thin ring, counting in a thick
+ * one, recording the filled key: three steps, told apart without a colour that
+ * is not Record's own and with nothing that moves. */
+.wavelyne-transport-button[data-role='record'][data-counting='true'] {
+  box-shadow: inset 0 0 0 3px var(--color-error);
 }
 
 /* ⛔ **The press, acknowledged.** Owner's requirement: the transport has to feel
@@ -563,12 +1061,13 @@
  * engine publishes a state that matches — it is an acknowledgement of the
  * PRESS, never a claim about the engine, which is what `aria-pressed` and the
  * state readout carry. See `TransportBar.tsx`. */
-.ronin-transport-button[data-pending='true'] {
-  background: var(--color-surface-2);
-  box-shadow: inset 0 0 0 1px var(--color-primary);
+.wavelyne-transport-button[data-pending='true'] {
+  background: var(--color-cap-latched);
+  box-shadow: inset 0 0 0 1px var(--color-primary-ink);
 }
 
-.ronin-transport-state {
+/* ⚠ An LED word (the kit's): the LED lit while it plays, red while it captures. */
+.wavelyne-transport-state {
   font-size: var(--text-micro);
   color: var(--color-text-2);
 }
@@ -576,16 +1075,12 @@
 /* ⛔ **What Record will capture into** — owner's requirement. ⚠ Drawn even
  * when nothing is armed, and dimmed rather than hidden: a readout that appears
  * only when something is armed is one nobody looks for when nothing is. */
-.ronin-transport-armed {
+.wavelyne-transport-armed {
   overflow: hidden;
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ronin-transport-armed[data-armed='true'] {
-  color: var(--color-error);
 }
 
 /* ⛔ **The count-in, big enough to catch out of the corner of an eye.**
@@ -597,18 +1092,19 @@
    ⚠ `data-counting` rather than a mounted/unmounted element: an element that
    appears reflows the strip, and the transport moving under a producer at the
    exact moment they are about to perform is worse than a blank space. */
-.ronin-transport-countin {
+.wavelyne-transport-countin {
   min-width: 1.6ch;
   font-size: var(--text-h3);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   /*  NOT --color-signal: that token is reserved for the playhead and
-     generation FX, and a count-in is neither. */
-  color: var(--color-primary);
+     generation FX, and a count-in is neither. ⚠ The green INK: it is words,
+     and the lime is 1.6:1 on the light ground. */
+  color: var(--color-primary-ink);
   text-align: center;
 }
 
-.ronin-transport-countin[data-showing='false'] {
+.wavelyne-transport-countin[data-showing='false'] {
   /* ⚠ Space kept, ink gone. */
   visibility: hidden;
 }
@@ -621,44 +1117,55 @@
    conductor's hand rather than a light blinking.
 
    ⚠ `data-beat` is written by the frame loop and read here, so the swap costs
-   no React render. See `Beat`. */
-.ronin-transport-beat {
+   no React render. See `Beat`.
+
+   ⚠ THE LAYOUT PASS (TASK-437I): a flush cap like its neighbours, wide enough
+   for the dots and the letter. */
+.wavelyne-transport-beat {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(var(--hit-target-min) * 2);
-  min-height: var(--hit-target-min);
-  padding: 0 6px;
+  box-sizing: border-box;
+  min-inline-size: calc(var(--hit-target-min) * 2);
+  min-block-size: 30px;
+  padding-block: 0;
+  padding-inline: 6px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow:
+    inset 0 1px 0 var(--kit-cap-hi),
+    0 1px 0 rgb(0 0 0 / 28%);
   color: var(--color-text-2);
   cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-transport-beat:hover {
+.wavelyne-transport-beat:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
   color: var(--color-text);
-  background: var(--color-surface-2);
 }
 
-/* ⚠ It reads as ON at a glance, like Mute and Solo do. */
-.ronin-transport-beat[aria-pressed='true'] {
-  color: var(--color-primary);
-  background: var(--color-surface-2);
-  border-color: var(--color-primary);
+/* ⚠ It reads as ON at a glance, like Mute and Solo do — and stays green under
+ * the pointer: the on rule's own `:hover` outranks the white one above
+ * (owner, 2026-10-23; TASK-340). */
+.wavelyne-transport-beat[aria-pressed='true'],
+.wavelyne-transport-beat[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  border-color: var(--color-primary-ink);
 }
 
-.ronin-beat {
+.wavelyne-beat {
   display: inline-flex;
   gap: 5px;
   align-items: center;
 }
 
-.ronin-beat-letter {
+.wavelyne-beat-letter {
   font-size: var(--text-small);
   font-weight: 600;
   line-height: 1;
@@ -676,86 +1183,62 @@
    the built app, where a poll mid-swap found `rgba(..., 0.898)` beside
    `rgba(..., 0.1)`. A beat is an instant, and a metronome that eases into one
    reads as late even when the click is exactly on time. ⚠ `--duration-fast`
-   is right for a hover and wrong for this. */
-.ronin-beat-dot {
+   is right for a hover and wrong for this.
+
+   ⚠ **The ring is green ink and the beat is the lime** (the Freally UI kit):
+   the ring is the dot's shape and has to hold 3:1 on the light ground, where
+   the lime is 1.6:1; the beat lights inside it like an LED behind its bezel. */
+.wavelyne-beat-dot {
   box-sizing: border-box;
   display: block;
   width: 10px;
   height: 10px;
   background: transparent;
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: 50%;
 }
 
-.ronin-beat[data-beat='left'] .ronin-beat-dot[data-side='left'],
-.ronin-beat[data-beat='right'] .ronin-beat-dot[data-side='right'] {
+.wavelyne-beat[data-beat='left'] .wavelyne-beat-dot[data-side='left'],
+.wavelyne-beat[data-beat='right'] .wavelyne-beat-dot[data-side='right'] {
   background: var(--color-primary);
 }
 
-.ronin-transport-take {
+.wavelyne-transport-take {
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   /* ⚠ A long take path must not push the buttons off the strip. */
   overflow-wrap: anywhere;
 }
 
 /* ⛔ A truncated take and a refused command are warnings, not errors: the take
  * is still there and still playable. The tone says "read this", not "it broke". */
-.ronin-transport-warning {
+.wavelyne-transport-warning {
   font-size: var(--text-micro);
   color: var(--color-warning);
   overflow-wrap: anywhere;
 }
 
-/* ⚠ The rack's own row of actions, so *Add* and *Remove* sit together rather
- * than one being a button and the other only a keyboard shortcut. */
-.ronin-mixer-actions {
+/* ⛔⛔ **The rack's toolbar, in the layout pass's style** — TASK-437I: the
+ * tracks (the kind, a segmented switch; Add and Remove, icons) and what the
+ * rack shows (Knobs, Loudness, Radar, icon toggles), split by a rule, on the
+ * chassis with a lit edge above. ⚠ On a narrow window the groups wrap, never
+ * overflow. */
+.wavelyne-mixer-actions {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  padding-block: var(--space-1);
   padding-inline: var(--space-2);
-}
-
-.ronin-mixer-kind {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.ronin-mixer-kind select {
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
-.ronin-mixer-add {
-  flex: none;
-  margin-block: var(--space-2);
-  padding-inline: var(--space-2);
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
-/* ⛔ **Disabled with a reason, not hidden.** § F-34: a control that vanishes
- * when it cannot act teaches nobody what it is for. *Remove* is greyed until a
- * strip is selected, which is what tells a producer selection is the thing that
- * unlocks it. */
-.ronin-mixer-add:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  border-block-start: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 var(--kit-lit-edge);
+  background: var(--kit-chassis);
 }
 
 /* ⚠ A refusal from the rack, in the producer's words — "a track cannot be
  * folded into one of its own children" is a sentence somebody can act on. */
-.ronin-mixer-problem {
+.wavelyne-mixer-problem {
   flex: none;
   margin: 0;
   padding: var(--space-1) var(--space-2);
@@ -763,6 +1246,148 @@
   font-size: var(--text-small);
 }
 
-.ronin-mixer-add:hover {
+/* ⛔⛔ THE MASKING RADAR — TASK-123, § F-16.
+ *
+ * ⚠ **Four states, and `unheard` is one of them.** A pair nobody has listened to
+ * must not look like a pair that came back clean: green for clear and grey for
+ * unheard are different claims, and only one of them was measured. See
+ * `MaskingRadar.tsx`'s header. */
+.wavelyne-radar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.wavelyne-radar-note,
+.wavelyne-radar-empty {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-radar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-radar-cell {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* ⛔ The colour carries the same meaning the label does, never instead of it —
+ * every row states its band or says "not heard yet" in words. */
+.wavelyne-radar-cell[data-state='collision'] {
+  border-color: var(--color-error);
+}
+
+.wavelyne-radar-cell[data-state='watch'] {
+  border-color: var(--color-warning);
+}
+
+.wavelyne-radar-cell[data-state='unheard'] {
+  color: var(--color-text-2);
+  border-style: dashed;
+}
+
+.wavelyne-radar-pair {
+  font-weight: 600;
+}
+
+.wavelyne-radar-band {
+  color: var(--color-text-2);
+}
+
+/* ⛔ HONEST MASTER METERING — TASK-124, § F-17.
+ *
+ * ⚠ The figures are tabular so the digits do not dance as a master plays: a
+ * number that jitters horizontally is one a producer stops reading. */
+.wavelyne-loudness {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.wavelyne-loudness-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.wavelyne-loudness-figures dt {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-loudness-figures dd {
+  margin: 0;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-loudness-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.wavelyne-loudness-table caption {
+  text-align: start;
+  color: var(--color-text-2);
+  padding-bottom: var(--space-1);
+}
+
+.wavelyne-loudness-table th,
+.wavelyne-loudness-table td {
+  text-align: start;
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⛔ § F-17: never present a target as a rule. The note is part of the row and
+ * not a tooltip somebody has to go looking for. */
+.wavelyne-loudness-note {
+  display: block;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  font-weight: 400;
+}
+
+.wavelyne-loudness-over {
+  display: block;
+  color: var(--color-warning);
+  font-size: var(--text-micro);
+}
+
+/* ⛔ The figures below this are qualified, not wrong — so it reads as a caveat
+ * above them rather than as an error that replaced them. */
+.wavelyne-loudness-warning {
+  margin: 0 0 var(--space-2);
+  color: var(--color-warning);
+  font-size: var(--text-micro);
 }

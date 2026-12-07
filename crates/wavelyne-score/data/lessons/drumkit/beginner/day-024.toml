@@ -1,0 +1,109 @@
+day = 24
+title = "The ride cymbal"
+minutes = 25
+gate = "ride-beat"
+
+[[step]]
+kind = "review"
+item = "day-010/rock-beat"
+text = "Warm up with the rock beat on the hats."
+
+[[step]]
+kind = "read"
+text = """
+The **ride cymbal** is the big cymbal on your right, above the floor tom. Where the crash is struck to explode, the ride is played to keep time, like the hats: a clear **ping** on every stroke over a soft wash underneath.
+
+Play it with the tip of the stick, on the top of the cymbal about halfway between the bell in the middle and the edge. Let the stick bounce off it lightly. And notice your arms: with the right hand on the ride, they're **not crossed** any more. The right hand is out to the right, the left on the snare, both comfortable.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today the ride plays **quarter notes**, one on every beat. Fewer notes than the hats gave you, so the beat opens up and sounds broader and calmer. The snare on "two" and "four" and the kick on "one" and "three" land with the ride, as they did with the hats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-quarters"
+view = "front"
+text = "Quarter notes on the ride, the backbeat under them, the arms uncrossed."
+
+[[step]]
+kind = "try"
+exercise = "ride-quarters"
+text = "Wait mode: find the ride's spot halfway between the bell and the edge."
+
+[[step]]
+kind = "timed"
+exercise = "ride-quarters"
+text = "In time, counting the four beats out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your legs, and sit back down with both feet on the pedals."
+
+[[step]]
+kind = "read"
+text = """
+With the right hand on the ride, the hi-hat is free, and your left foot gets it back: a **chick** on "two" and "four", as on Day 5. Now on two and four three limbs play together: the ride, the snare and the hi-hat foot. Then the kick moves to the rock beat's "three-and" too.
+
+Watch the drummer's feet on the stage: right, left, right-right, left. The left foot gives the backbeat a crisp edge underneath the snare.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-pedal"
+view = "front"
+text = "The ride in quarters, with the hi-hat foot on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "ride-pedal"
+text = "In time: three limbs together on two and four."
+
+[[step]]
+kind = "watch"
+exercise = "ride-beat"
+view = "side"
+text = "From the side: the ride, the snare, the chick, and the rock beat's kicks."
+
+[[step]]
+kind = "timed"
+exercise = "ride-beat"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ride-beat"
+text = "One take, start to finish: all four limbs, calm and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 24: the ride cymbal, the hands uncrossed, and the hi-hat foot back on two and four. Tomorrow the hats open up.
+"""
+
+[[exercise]]
+id = "ride-quarters"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, ride = "xxxx xxxx", snare = ".x.x .x.x", kick = "x.x. x.x." }
+check = { window = 150 }
+
+[[exercise]]
+id = "ride-pedal"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, ride = "xxxx xxxx", snare = ".x.x .x.x", kick = "x.x. x.x.", pedalhat = ".x.x .x.x" }
+check = { window = 150 }
+
+[[exercise]]
+id = "ride-beat"
+tempo = 84
+meter = [4, 4]
+click = "all"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 8, ride = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...xx.. x...xx.. x...xx.. x...xx..", pedalhat = "..x...x. ..x...x. ..x...x. ..x...x." }
+check = { window = 120 }

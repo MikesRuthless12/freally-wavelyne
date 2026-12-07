@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-trap-2000s-150-pitched-vocal-chop",
+  "type": "producer",
+  "name": "EDM Trap 2000s · 150 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "edm-trap"
+  ],
+  "era": "2006–present",
+  "genres": [
+    "edm-trap",
+    "trap",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "edm-trap",
+    "trap",
+    "future-bass"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 160,
+      "mode": 150
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "stack": [
+        "snare",
+        "clap"
+      ]
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato"
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.95,
+      "seventh": 0.05,
+      "ninth": 0
+    }
+  },
+  "melody": {
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "arrangement": {
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.85,
+        "beats": 2
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "core",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 140,
+          "max": 150,
+          "mode": 150
+        }
+      }
+    },
+    {
+      "name": "juke",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 155,
+          "max": 160,
+          "mode": 160
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            3,
+            5
+          ],
+          "syncopation": 0.5,
+          "offbeat8thShare": 0.42
+        }
+      }
+    }
+  ]
+}

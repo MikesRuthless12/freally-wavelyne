@@ -1,0 +1,55 @@
+day = 157
+title = "Matching the tempo"
+minutes = 30
+gate = "feature-close"
+
+[[step]]
+kind = "watch"
+exercise = "drill-bounce"
+text = "The drill bounce: each half bar grouped three, three, two. Watch the long-long-short shape."
+
+[[step]]
+kind = "timed"
+exercise = "drill-bounce"
+reps = 3
+text = "Tap it from the slowest rung up to the song's tempo. Lean on the first tap of each group."
+
+[[step]]
+kind = "read"
+text = """
+**NY drill** runs at about 140 beats a minute: sliding bass notes, a snare that moves its place between one bar and the next, and kicks that bounce off the beat. At that tempo a bar lasts under two seconds. A full bar of sixteenths is very fast, so drill flows mostly ride eighths, triplets and that three-three-two bounce, starting late and landing hard.
+
+A guest can't slow the song down. If your first eight bars felt crammed, the fix is fewer syllables, not a slower beat. Today's Check adds a **syllables** target: every bar of words in the song holds between 4 and 14 syllables.
+"""
+
+[[step]]
+kind = "make"
+id = "feature-close"
+tool = "flow"
+text = "Write and tap bars 9 to 16 of your feature, riding the drill bounce somewhere in them."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["bars:verse:16", "fits", "syllables:4:14"]
+
+[[step]]
+kind = "break"
+text = "Shake out your tapping hand. Then play the whole feature into the last Hook."
+
+[[step]]
+kind = "read"
+text = """
+If the syllables target flags a bar, read it out at the song's tempo. Fifteen syllables in under two seconds may be possible once — but if it's in your feature because you couldn't cut it, cut it. Short words, fewer filler words (*just*, *really*, *kind of*), one idea per bar.
+"""
+
+[[step]]
+kind = "make"
+id = "uncram"
+tool = "flow"
+text = "Take the busiest bar of your feature down by at least two syllables, keeping its meaning. Tap it again."
+targets = ["fits", "syllables:4:14"]
+
+[[exercise]]
+id = "drill-bounce"
+tempo = 142
+meter = [4, 4]
+ladder = { from = 110, to = 142, step = 8 }
+rhythm = { key = "C4", pattern = "e. e. e e. e. e | e. e. e q q | e. e. e e. e. e | e. e. e h" }

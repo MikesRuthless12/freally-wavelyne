@@ -1,0 +1,71 @@
+day = 39
+title = "Every other bar"
+minutes = 25
+gate = "bar-two-click"
+
+[[step]]
+kind = "review"
+item = "day-038/sixteenths-over-pulse"
+text = "Warm up: sixteenths over the left hand's pulse."
+
+[[step]]
+kind = "read"
+text = """
+The click takes its next step back. It now sounds only on beat one of every *other* bar: bars one, three, five and seven. In between comes a whole bar with no click at all.
+
+To know which bar is which, count the bar number in place of "one": "ONE, two, three, four, TWO, two, three, four, THREE, two, three, four". The click should meet you on every odd number. If it arrives and you weren't expecting it, your count has slipped somewhere in the silent bar.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "lengths-bar-two"
+text = "Day 3's quarters, halves and wholes, the click every other bar. Count the bar numbers out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk eight steady steps, counting “one, two, three, four” twice."
+
+[[step]]
+kind = "read"
+text = """
+Now the dotted quarters from Day 31. The eighth after a dotted quarter is easy to rush when there's no click nearby, so say every "and" clearly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "bar-two-click"
+text = "Dotted quarters with the click every other bar. Meet the click on bars one, three, five and seven."
+
+[[step]]
+kind = "timed"
+exercise = "three-bar-two"
+text = "Day 32's dotted quarters in three, the click every other bar: “ONE, two, three, TWO, two, three”."
+
+[[step]]
+kind = "perform"
+exercise = "bar-two-click"
+text = "The dotted quarters once more, one take, the click every other bar."
+
+[[exercise]]
+id = "lengths-bar-two"
+tempo = 72
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q q h | w | h q q | w | q q q q | h h | q q h | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "bar-two-click"
+tempo = 72
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | q q h | q. e q q | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "three-bar-two"
+tempo = 80
+meter = [3, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q. e q | h. | q q. e | h q | q. e q | q q. e | q. e e e | h." }
+check = { held = 0.8 }

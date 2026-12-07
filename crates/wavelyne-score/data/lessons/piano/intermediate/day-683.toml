@@ -1,0 +1,57 @@
+day = 683
+title = "Weak bars: Bell Tower"
+minutes = 25
+gate = "bells-fix683"
+
+[[step]]
+kind = "read"
+text = """
+In Bell Tower the stretches are bar 3, which spans an octave from E to E, and bars 10–11, where the shape changes halfway through the bar.
+
+Practise the shape changes as blocked chords first: the hand learns the shape before the fingers learn the order.
+"""
+
+[[step]]
+kind = "try"
+exercise = "shapes683"
+text = "Bars 10–11 as blocked chords: four shapes, a half bar each."
+
+[[step]]
+kind = "try"
+exercise = "bells-10-11"
+text = "Bars 10–11 as written, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bells-fix683"
+text = "The whole study, up the ladder."
+
+[[exercise]]
+id = "shapes683"
+tempo = 60
+meter = [4, 4]
+right = "A4+C#5+F#5+A5 h 1+2+4+5, G#4+B#4+D#5+F#5 h 1+2+3+5 | G#4+C#5+E5+G#5 h 1+2+3+5, G#4+B#4+D#5+F#5 h 1+2+3+5"
+left = "F#2+F#3 h 5+1, G#2+F#3 h 5+1 | G#2+G#3 h 5+1, G#2+F#3 h 5+1"
+check = { window = 75, spread = 50 }
+
+[[exercise]]
+id = "bells-10-11"
+tempo = 56
+meter = [4, 4]
+right = "A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1"
+left = "F#2+F#3 h 5+1, G#2+F#3 h 5+1 | G#2+G#3 h 5+1, G#2+F#3 h 5+1"
+check = { window = 75, pedal = "legato" }
+
+[[exercise]]
+id = "bells-fix683"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 72, to = 80, step = 4 }
+right = "C#5 e 1, E5 e 2, G#5 e 3, C#6 e 5, G#5 e 3, E5 e 2, C#5 e 1, E5 e 2 | B#4 e 1, D#5 e 2, F#5 e 3, G#5 e 4, F#5 e 3, D#5 e 2, B#4 e 1, D#5 e 2 | E5 e 1, G#5 e 2, C#6 e 4, E6 e 5, C#6 e 4, G#5 e 2, E5 e 1, G#5 e 2 | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, C#5 e 2, A4 e 1, C#5 e 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, E5 e 3, C#5 e 2, G#4 e 1, C#5 e 2 | G#4 e 1, B#4 e 2, D#5 e 3, F#5 e 5, D#5 e 3, B#4 e 2, G#4 e 1, B#4 e 2 | C#5 e 1, E5 e 2, G#5 e 3, C#6 q. 5, r q | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, E5 e 3, C#5 e 2, A4 e 1, C#5 e 2 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | C#5+E5+G#5+C#6 w 1+2+3+5"
+left = "C#3+G#3 w 5+1 | G#2+G#3 w 5+1 | E2+E3 w 5+1 | A2+A3 h 5+1, G#2+G#3 h 5+1 | F#2+F#3 w 5+1 | G#2+G#3 w 5+1 | G#2+F#3 w 5+1 | C#2+C#3 w 5+1 | A2+E3 w 5+1 | F#2+F#3 h 5+1, G#2+F#3 h 5+1 | G#2+G#3 h 5+1, G#2+F#3 h 5+1 | C#2+G#2+C#3 w 5+2+1"
+rit = 1
+check = { window = 65, pedal = "legato" }

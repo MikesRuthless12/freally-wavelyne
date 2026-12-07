@@ -1,0 +1,80 @@
+day = 133
+title = "Review: four styles and the ratamacue"
+minutes = 25
+review = true
+gate = "review-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: boom-bap, the nine-stroke roll and the ladder of rolls, R&B with its ghost notes, reggae's one-drop, the single ratamacue and bossa nova. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/boom-bap"
+text = "Boom-bap."
+
+[[step]]
+kind = "review"
+item = "day-128/rolls-ladder"
+text = "The ladder of rolls: five, seven, nine."
+
+[[step]]
+kind = "review"
+item = "day-130/one-drop"
+text = "The one-drop."
+
+[[step]]
+kind = "review"
+item = "day-131/ratamacue"
+text = "The single ratamacue."
+
+[[step]]
+kind = "review"
+item = "day-132/bossa-groove"
+text = "Bossa nova."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars of R&B. In bar four the last two beats are a nine-stroke roll, its accent the crash on bar five; in bar eight, the ghost-note fill that grows into the last crash. The ghost notes stay soft all the way through.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-mix"
+view = "top"
+text = "R&B with the nine-stroke roll and the crescendo fill."
+
+[[step]]
+kind = "timed"
+exercise = "review-mix"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-mix"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "review-mix"
+tempo = 72
+meter = [4, 4]
+click = "one"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..XX | .... .... .... ...."
+snare    = ".g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g xxxx xxxx | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g .g.. X.g. | .g.. X..g gggg .... | .... .... .... ...."
+kick     = "x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .... .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .x.. .... | x... ..x. .... .... | x... .... .... ...."
+sticking = "--------------  --------------  --------------  ------- RRLLRRLL  --------------  --------------  --------------  ------- RLRL RL RL  R"

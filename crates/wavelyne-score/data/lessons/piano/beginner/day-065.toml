@@ -1,0 +1,54 @@
+day = 65
+title = "A tune in G over broken chords"
+minutes = 25
+gate = "g-tune"
+
+[[step]]
+kind = "review"
+item = "day-064/primary-g"
+text = "Warm up: G, C, D7, G."
+
+[[step]]
+kind = "read"
+text = """
+Today's tune is in G position, with the left hand breaking the three chords of G underneath: bottom, middle, top, middle.
+
+Remember the layers: left hand alone, right hand alone, then together, slowly. Keep the left hand quieter than the tune.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-broken-lh"
+text = "The left hand alone."
+
+[[step]]
+kind = "watch"
+exercise = "g-tune"
+
+[[step]]
+kind = "try"
+exercise = "g-tune"
+text = "Together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-tune"
+text = "In time, the tune on top."
+
+[[exercise]]
+id = "g-broken-lh"
+tempo = 60
+chords = { key = "G", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 120, soft_loud = "soft" }
+
+[[exercise]]
+id = "g-tune"
+tempo = 60
+meter = [4, 4]
+right = "B4 q 3, G4 q 1, B4 q 3, D5 q 5 | C5 h 4, G4 h 1 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | B4 w 3 | D5 q 5, B4 q 3, G4 q 1, B4 q 3 | C5 q 4, B4 q 3, C5 h 4 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+chords = { key = "G", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "broken" }
+check = { window = 120, balance = 10 }

@@ -1,0 +1,59 @@
+day = 356
+title = "The three pieces in a row"
+minutes = 25
+gate = "trio-c"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: a scale of the course's choice."
+
+[[step]]
+kind = "read"
+text = "All three pieces, with the start ritual and a pause between them."
+
+[[step]]
+kind = "perform"
+exercise = "trio-a"
+text = "A: the Gavotte."
+
+[[step]]
+kind = "perform"
+exercise = "trio-b"
+text = "B: Für Elise."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "trio-c"
+text = "C: Sunday Swing."
+
+[[exercise]]
+id = "trio-a"
+tempo = 100
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "trio-b"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "trio-c"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }

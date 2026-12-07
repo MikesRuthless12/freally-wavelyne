@@ -8,7 +8,7 @@
  *
  * ⚠ **Seconds and bars are the same mechanism.** The choice here is a mode and
  * an amount, and it reaches the engine as exactly that — see
- * `ronin_audio::transport::CountIn`. Two mechanisms would be two answers to
+ * `wavelyne_audio::transport::CountIn`. Two mechanisms would be two answers to
  * "how long is the count-in".
  *
  * ⛔ **And it is not resolved here, or anywhere on this side.** Until Phase 5
@@ -24,50 +24,108 @@
  * machine must not silently start counting them in.
  */
 
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatChord, useChords } from '../../lib/shortcuts';
+import { RETRO_KEY, applyRetroTriggers, refusalOf, useRetro } from '../../retro/state';
 import { COUNT_IN_CHOICES, countInFor } from '../../state/countIn';
-import { usePreferences } from '../../state/preferences';
+import { DEFAULTS, usePreferences } from '../../state/preferences';
+import { stageSetting, useDraft, useRestoreDefaults } from '../../state/settingsDraft';
 import { setCountIn } from '../../state/transport';
+import { Selector } from '../controls/Selector';
+import { Toggle } from '../controls/Toggle';
+
+/**
+ * The count-in, staged: Apply writes the document and pushes it to the engine.
+ * ⛔ **Both, in one write.** The stored choice reaches the engine at startup from `main.tsx`; this
+ * is the other half, so the engine never counts in by something the picker does not say.
+ */
+function stageCountIn(id: string): void {
+  stageSetting('recording', 'pref.countIn', id, {
+    live: usePreferences.getState().countIn,
+    commit: async () => {
+      usePreferences.getState().update({ countIn: id });
+      const choice = countInFor(id);
+      await setCountIn(choice.mode, choice.amount);
+    },
+  });
+}
+
+/** Retro Record's global hotkey and tray, staged: Apply hands them to the engine together. */
+function stageTriggers(next: { readonly hotkey: boolean; readonly tray: boolean }): void {
+  const settings = useRetro.getState().status?.settings;
+  stageSetting('recording', 'retro.triggers', next, {
+    live: { hotkey: settings?.globalHotkey ?? false, tray: settings?.tray ?? false },
+    commit: () => applyRetroTriggers(next.hotkey, next.tray),
+  });
+}
 
 export function RecordingSection() {
   const { t } = useTranslation();
-  const chosen = usePreferences((state) => state.countIn);
-  const update = usePreferences((state) => state.update);
-
-  // ⛔ **Pushed to the engine on every change and on mount.** The preference is
-  // read from disk at startup, and an engine that never heard about it would
-  // count in by nothing while the picker said four bars.
-  useEffect(() => {
-    const choice = countInFor(chosen);
-    void setCountIn(choice.mode, choice.amount);
-  }, [chosen]);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17): the document and the engine both.
+  const chosen = useDraft(
+    'pref.countIn',
+    usePreferences((state) => state.countIn),
+  );
+  // ⛔⛔ TASK-483: Retro Record's global hotkey and tray — OPT-IN, OFF BY DEFAULT (owner,
+  // 2026-11-04). The key and a MIDI foot-switch always work inside the window.
+  const triggers = useDraft('retro.triggers', {
+    hotkey: useRetro((state) => state.status?.settings.globalHotkey ?? false),
+    tray: useRetro((state) => state.status?.settings.tray ?? false),
+  });
+  const { hotkey, tray } = triggers;
+  // ⚠ Retro Record's two are opt-in, off by default (TASK-483).
+  useRestoreDefaults('recording', [], () => {
+    stageCountIn(DEFAULTS.countIn);
+    stageTriggers({ hotkey: false, tray: false });
+  });
+  const known = useRetro((state) => state.status !== null);
+  const problem = useRetro((state) => state.status?.triggerProblem ?? null);
+  // ⚠ Its chord as remapped, redrawn when Settings → Shortcuts changes it.
+  const chord = useChords()[RETRO_KEY];
 
   return (
-    <div className="ronin-settings-group">
-      <div className="ronin-field-row">
-        <span className="ronin-field-text">
-          <label className="ronin-field-label" htmlFor="count-in">
-            {t('recording.countIn')}
-          </label>
-          <span className="ronin-field-description">{t('recording.countInDescription')}</span>
-        </span>
-        <select
-          id="count-in"
-          value={chosen}
-          data-testid="count-in"
-          onChange={(event) => {
-            update({ countIn: event.target.value });
-          }}
-        >
-          {COUNT_IN_CHOICES.map((choice) => (
-            <option key={choice.id} value={choice.id}>
-              {t(`countIn.${choice.id}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="wavelyne-settings-group">
+      {/* ⛔ SB9: the product's `Selector`. A bare `<select>` here rendered as
+          the platform's unstyled default beside every other picker. */}
+      <Selector
+        label={t('recording.countIn')}
+        description={t('recording.countInDescription')}
+        value={chosen}
+        options={COUNT_IN_CHOICES.map((choice) => ({
+          value: choice.id,
+          label: t(`countIn.${choice.id}`),
+        }))}
+        onChange={stageCountIn}
+        testId="count-in"
+      />
+      <Toggle
+        label={t('retro.settingsHotkey')}
+        description={t('retro.settingsHotkeyDescription', {
+          chord: formatChord(chord),
+        })}
+        checked={hotkey}
+        disabled={!known}
+        testId="retro-global-hotkey"
+        onChange={(next) => {
+          stageTriggers({ hotkey: next, tray });
+        }}
+      />
+      <Toggle
+        label={t('retro.settingsTray')}
+        description={t('retro.settingsTrayDescription')}
+        checked={tray}
+        disabled={!known}
+        testId="retro-tray"
+        onChange={(next) => {
+          stageTriggers({ hotkey, tray: next });
+        }}
+      />
+      {problem !== null && (
+        <p className="wavelyne-settings-problem" role="status" data-testid="retro-trigger-problem">
+          {refusalOf(problem)}
+        </p>
+      )}
     </div>
   );
 }

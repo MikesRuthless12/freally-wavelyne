@@ -1,0 +1,81 @@
+day = 131
+title = "Red River Valley, the whole song"
+minutes = 25
+gate = "valley-whole"
+
+[[step]]
+kind = "review"
+item = "day-130/valley-half"
+text = "Warm up: the first half, melody and bass."
+
+[[step]]
+kind = "read"
+text = """
+The second half of the song brings a new bass: under **C**, string 5 at the third fret. It starts with its own little upbeat, the D and C that end the first half, then: G for two bars, C for two, D for two, and G to finish.
+
+Where the chord turns to D, the bass and the tune meet: the tune's first note there is the open D itself, so the thumb plays it alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "valley-second"
+view = "front"
+text = "The second half with its bass, from the upbeat."
+
+[[step]]
+kind = "try"
+exercise = "valley-second"
+text = "Your turn, in Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "valley-second"
+text = "The second half with the click."
+
+[[step]]
+kind = "break"
+text = "A good rest: put the guitar down, stand, stretch, and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole song, upbeat to the last long G. Fifteen bars and a half: at a gentle tempo, it takes less than a minute. Play it as if someone were singing along, the tune clear on top and the bass soft underneath.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "valley-whole"
+text = "The whole song with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "valley-whole"
+text = "One take, upbeat to the end."
+
+[[step]]
+kind = "read"
+text = """
+That's a whole song in fingerstyle: melody and bass from one guitar. Tomorrow a new feel for the fingers: six-eight.
+"""
+
+[[exercise]]
+id = "valley-second"
+tempo = 76
+meter = [4, 4]
+pickup = 2
+click = "all"
+picking = "fingers"
+ladder = { from = 68, to = 88, step = 4 }
+tab = "2:3 q i, 2:1 q m | 6:3+2:0 h p+i, 2:0 q m, 3:2 q i | 6:3+3:0 h p+m, 3:2 q i, 2:0 q m | 5:3+2:3 q p+i, 2:1 h. m | 5:3+2:1 h p+i, 4:2 q p, 4:2 q p | 4:0 h p, 4:4 q p, 3:0 q m | 4:0+3:2 h p+i, 2:0 q m, 3:2 q i | 6:3+3:0 w p+m"
+check = { window = 100 }
+
+[[exercise]]
+id = "valley-whole"
+tempo = 76
+meter = [4, 4]
+pickup = 2
+click = "two-four"
+picking = "fingers"
+ladder = { from = 68, to = 92, step = 4 }
+tab = "4:0 q p, 3:0 q i | 6:3+2:0 h p+m, 2:0 h i | 6:3+2:0 h p+m, 3:2 q. i, 2:0 e m | 6:3+3:2 q p+i, 3:0 h. m | 6:3+3:0 h p+i, 4:0 q p, 3:0 q m | 6:3+2:0 h p+i, 3:0 q m, 2:0 q i | 6:3+2:3 h p+m, 2:1 q i, 2:0 q m | 4:0+3:2 w p+i | 4:0+3:2 h p+m, 2:3 q i, 2:1 q m | 6:3+2:0 h p+i, 2:0 q m, 3:2 q i | 6:3+3:0 h p+m, 3:2 q i, 2:0 q m | 5:3+2:3 q p+i, 2:1 h. m | 5:3+2:1 h p+i, 4:2 q p, 4:2 q p | 4:0 h p, 4:4 q p, 3:0 q m | 4:0+3:2 h p+i, 2:0 q m, 3:2 q i | 6:3+3:0 w p+m"
+check = { window = 100 }

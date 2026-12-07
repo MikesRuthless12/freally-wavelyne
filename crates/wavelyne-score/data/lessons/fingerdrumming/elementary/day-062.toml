@@ -1,0 +1,90 @@
+day = 62
+title = "Switching grooves"
+minutes = 30
+gate = "groove-medley"
+
+[[step]]
+kind = "review"
+item = "day-057/house-groove"
+text = "Warm up with house: four on the floor and the off-beat open hat."
+
+[[step]]
+kind = "review"
+item = "day-058/funk-groove"
+text = "And funk: the busy kick and the ghosts."
+
+[[step]]
+kind = "read"
+text = """
+Songs change: a verse, then a chorus, then a breakdown. A drummer has to move from one groove to another on the bar line, without a gap and without the tempo moving. The change itself is a skill, separate from either groove.
+
+The trick is to **look ahead**. In the last beat of the old groove, your mind is already on the first beat of the new one: which hand starts, and on which pad.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "house-to-funk"
+view = "top"
+text = "Two bars of house, then two of funk, at one tempo."
+
+[[step]]
+kind = "try"
+exercise = "house-to-funk"
+text = "At your own pace. Stop at the change if you need to, and find the funk bar's first hits."
+
+[[step]]
+kind = "timed"
+exercise = "house-to-funk"
+text = "With the click. The change happens on the bar line, with no gap."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The medley is eight bars and a landing: two bars of house, two of funk, then a crash and three bars of rock on the ride, and the bar-long fill down the toms into the final crash.
+
+Three grooves at one tempo shows how much a groove is its pattern, not its speed. House at this tempo is relaxed; funk at the same tempo is tight. Let each one have its own feel.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "groove-medley"
+text = "The whole medley, with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "groove-medley"
+text = "A little faster each time you pass. Look ahead to each change."
+
+[[step]]
+kind = "perform"
+exercise = "groove-medley"
+text = "One take, start to finish: three grooves, a fill and the landing."
+
+[[step]]
+kind = "read"
+text = """
+That's switching grooves. Tomorrow is a review Day for the genres, and after that, the click starts stepping back further.
+"""
+
+[[exercise]]
+id = "house-to-funk"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... x... x... x... | x... x... x... x... | x.x. .... ..x. .x.. | x.x. .... ..x. .x..", snare = ".... .... .... .... | .... .... .... .... | .... X..g .g.. X..g | .... X..g .g.. X..g", clap = ".... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ....", hat = "...x ...x ...x ...x | ...x ...x ...x ...x | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | .... .... .... .... | .... .... .... ....", sticking = "L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "groove-medley"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+ladder = { from = 80, to = 96, step = 4 }
+pads = { steps = 16, kick = "x... x... x... x... | x... x... x... x... | x.x. .... ..x. .x.. | x.x. .... ..x. .x.. | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... .... .... .... | .... .... .... .... | .... X..g .g.. X..g | .... X..g .g.. X..g | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", clap = ".... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", hat = "...x ...x ...x ...x | ...x ...x ...x ...x | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1 R2 R3 L1- R2 R3 L1 R2 R3 L1- R2 R3  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1R2 L1R2 L2R2 R2 L2 R2 L2 L1R2 L2R2 L1 R2 L2  L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 80, accents = "written" }

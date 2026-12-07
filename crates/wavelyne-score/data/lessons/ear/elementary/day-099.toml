@@ -1,0 +1,59 @@
+day = 99
+title = "Sixteenths in twos"
+minutes = 20
+gate = "clap-sixteenth-mix"
+
+[[step]]
+kind = "review"
+item = "day-098/tune-waltz-g"
+text = "Warm up: waltz tunes in G."
+
+[[step]]
+kind = "read"
+text = """
+Sixteenths don't always come in fours. An eighth followed by two sixteenths — *ta te-ka* — is long, short, short: a gallop driving forward. Two sixteenths followed by an eighth — *ta-ka te* — is short, short, long: the same gallop in reverse, landing on the long note.
+
+Both fill one beat. Listen for where the long part sits: at the start of the beat, or at its end.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gallop-taps"
+text = "Tap these bars, saying ta te-ka and ta-ka te. Keep the beat underneath steady."
+
+[[step]]
+kind = "watch"
+exercise = "clap-sixteenth-mix"
+memory = true
+text = "Listen for the gallops."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sixteenth-mix"
+text = "Tap each rhythm back."
+
+[[step]]
+kind = "break"
+text = "Tap a gallop on your knee for a few beats, then rest your hands."
+
+[[step]]
+kind = "ask"
+exercise = "prog-minor-drama-b"
+text = "Minor progressions: play each bass line back."
+
+[[exercise]]
+id = "gallop-taps"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e s s q h | s s e q q q | e s s e s s h | s s e s s e h" }
+
+[[exercise]]
+id = "clap-sixteenth-mix"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 991, count = 6, rhythms = ["e s s q h", "s s e q q q", "e s s e s s h", "q s s e q q", "s s e e s s h", "q e s s q q"] }
+
+[[exercise]]
+id = "prog-minor-drama-b"
+tempo = 72
+ear = { kind = "progression", seed = 992, count = 4, key = "Am", progressions = ["i VI iv V", "i iv V i", "i VI iv i"], range = ["E2", "E5"] }

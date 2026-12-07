@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openApp } from './support';
+import { openApp, openSettings } from './support';
 
 /**
  * ⛔ **Plugin hosting, end to end** — TASK-075, Phase 6.
@@ -12,8 +12,8 @@ import { openApp } from './support';
  * Phase Gate 2 paid for and Phase Gate 5 paid for again.
  *
  * ⛔ **What CANNOT be tested here is tested where the plugins are.**
- * `scripts/host-conformance.mjs` drives the real `ronin-hostproc` against pinned
- * free plugins, `crates/ronin-hostproc/tests/the_real_sandbox.rs` drives the
+ * `scripts/host-conformance.mjs` drives the real `wavelyne-hostproc` against pinned
+ * free plugins, `crates/wavelyne-hostproc/tests/the_real_sandbox.rs` drives the
  * shipped sandbox binary over a real pipe, and `Live-To-Do.md`'s plugin-host
  * matrix carries the part only a producer with their own collection can do.
  */
@@ -47,8 +47,7 @@ test.describe('the plugins panel', () => {
     // nothing — which `Settings.tsx` argues at length is worse than an empty
     // one.
     await openApp(page);
-    await page.getByTestId('panel-button-settings').click();
-    await page.getByTestId('settings-tab-plugins').click();
+    await openSettings(page, 'plugins');
     await expect(page.getByTestId('plugin-paths-empty')).toBeVisible();
   });
 });

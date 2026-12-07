@@ -12,7 +12,7 @@
 //!   drains nothing, so a note that is sounding never gets its *off*.
 //! - ⛔ `set_arrangement`, what is ahead of the playhead. Without it
 //!   `Context::lookahead` is `Lookahead::default()` — all `None` — and
-//!   `Waypoint`, `Guard` and `Lantern` are an ordinary compressor, gate and
+//!   `Wavelyne Section Compressor`, `Wavelyne Smart Gate` and `Wavelyne Ducking Delay` are an ordinary compressor, gate and
 //!   delay with a dead Look Ahead control. **That is exactly what shipped for
 //!   the whole of Phase 7**, because the setter did not exist and nothing
 //!   noticed: every gate on those three hand-built its own `Lookahead` and
@@ -21,8 +21,8 @@
 //!   humanising every project identically.
 //! - ⛔ `set_live`, the notes a producer plays by hand. Without it the virtual
 //!   keyboard and every MIDI port are **silent** — which is what shipped, and
-//!   for a starker reason than the others: `ronin_audio::midi` was built,
-//!   tested, and referenced by no crate outside `ronin-audio`, so nothing in
+//!   for a starker reason than the others: `wavelyne_audio::midi` was built,
+//!   tested, and referenced by no crate outside `wavelyne-audio`, so nothing in
 //!   the product ever opened a port. There was no path at all from a gesture to
 //!   an instrument.
 //!
@@ -45,19 +45,24 @@
 //! this gate and driving the shipped application. Found by the Phase Gate 5
 //! review.
 
+// ⛔ `webkit2gtk` is a dependency of this crate on Linux only, and
+// `unused_crate_dependencies` is `-D warnings` — so EVERY test binary must
+// name it or the Linux build fails. ⚠ The cfg must match the one in
+// `Cargo.toml`, or this line will not resolve on Windows or macOS.
+#[cfg(all(unix, not(target_os = "macos")))]
+use webkit2gtk as _;
+
+// ⚠ Linked on every platform (TASK-367).
+use freally_drag as _;
+use freally_window_picture as _;
+
 use std::path::Path;
 
-// ⚠ Workspace dependencies this test does not use — it reads `main.rs` as
-// text, which is the only way to assert "exactly one caller".
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_project as _;
-use serde_json as _;
-use tauri as _;
-use tauri_plugin_dialog as _;
-use tauri_plugin_single_instance as _;
+// ⛔ Every dependency this test crate links, acknowledged in one place — see
+// `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
+// `use` inside this module satisfies it for the whole binary.
+#[allow(unused_imports, dead_code)]
+mod common;
 
 /// The one function allowed to hand a plan over.
 const DOOR: &str = "fn publish_plan(";
@@ -127,6 +132,85 @@ fn the_one_place_attaches_the_streams_and_the_notes() {
         door.contains(".publish("),
         "`publish_plan` does not publish; the gate above is measuring the wrong function"
     );
+}
+
+/// The body of a column-0 function of `main.rs`, from its name to the next
+/// column-0 `fn`, with every whitespace character removed.
+fn squeezed_body(source: &str, name: &str) -> String {
+    let Some(at) = source.find(&format!("\nfn {name}")) else {
+        panic!("`{name}` is not in main.rs");
+    };
+    let rest = &source[at + 1..];
+    let end = rest[1..].find("\nfn ").map_or(rest.len(), |end| end + 1);
+    rest[..end].chars().filter(|c| !c.is_whitespace()).collect()
+}
+
+/// ⛔⛔ **R6A-3 — THE RELOCATION A COMMIT MAKES NEVER OVERRIDES A NEWER
+/// LOCATE.**
+///
+/// ▶ `reproject_with` reads where the playhead is headed under the session's
+/// lock, and locates once every lock is given back: a `transport_locate` that
+/// landed in between — a click on the ruler while a step toggled — was undone
+/// by a relocation worked out from where the playhead had been before it. ⚠
+/// The locates are counted under the listening lock, before the heading is
+/// read (`Controls::locates`); the relocation lands only if none came since
+/// (`Controls::relocate`), under the same lock every locate is posted under.
+#[test]
+fn the_relocation_after_a_commit_never_overrides_a_newer_locate() {
+    let source = main_rs();
+    let reproject = squeezed_body(&source, "reproject_with");
+    let counted = reproject.find(".controls.locates()");
+    let headed = reproject.find(".controls.heading()");
+    assert!(
+        counted.is_some_and(|counted| headed.is_some_and(|headed| counted < headed)),
+        "⛔⛔ `reproject_with` does not count the locates before it reads where the playhead is \
+         headed — its relocation cannot tell a newer locate came"
+    );
+    assert!(
+        !reproject.contains(".controls.locate(") && reproject.contains(".controls.relocate("),
+        "⛔⛔ `reproject_with` relocates over whatever locate was asked for since it read the \
+         heading"
+    );
+    // ⛔⛔ R7, the closeout's seventh review round: **and it posts it under the
+    // session's lock and the listening guard it counted under**, before the
+    // closure gives either back.
+    //
+    // ⚠ A whitespace-free text match: `})?.ok_or_else(` is where the
+    // `with_session` closure ends. ▶ Posted after, two reprojects could race:
+    // the older one's relocation landed between the newer one's count and its
+    // post, and the newer one's — worked out from the newer project — was the
+    // one dropped. ⚠ One `listening.lock()` in the function, so the count and
+    // the post are under the same guard.
+    let locked = reproject.find(".listening.lock()");
+    let posted = reproject.find(".controls.relocate(");
+    let closed = reproject.find("})?.ok_or_else(");
+    assert!(
+        reproject.matches(".listening.lock()").count() == 1
+            && matches!((locked, posted, closed), (Some(locked), Some(posted), Some(closed))
+                if locked < posted && posted < closed),
+        "⛔⛔ `reproject_with` posts its relocation after the session's lock is given back — a \
+         second reproject's relocation, from the newer project, can be the one dropped"
+    );
+    // ⚠ And every other locate is posted while the listening lock is held, so
+    // none falls between the relocation's count and its write: before the
+    // guard is let go, or inside the arm that holds it.
+    for (name, held_until) in [
+        ("transport_locate", "drop(listening)"),
+        ("transport_listen", "listening.state()"),
+    ] {
+        let body = squeezed_body(&source, name);
+        let locked = body.find(".listening.lock()");
+        // ⚠ TASK-679D: through `ask_transport`, the one door that also wakes the
+        // playback worker (`tests/the_workers_sleep_until_rung.rs`).
+        let posted = body.find("|transport|transport.locate(");
+        let released = body.find(held_until);
+        assert!(
+            matches!((locked, posted, released), (Some(locked), Some(posted), Some(released))
+                if locked < posted && posted < released),
+            "⛔⛔ `{name}` posts its locate outside the listening lock — between a relocation's \
+             count and its write"
+        );
+    }
 }
 
 #[test]

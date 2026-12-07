@@ -15,12 +15,15 @@
 import type { EditorNote } from '../../../bindings/EditorNote';
 import type { Scale } from '../../../bindings/Scale';
 
+import { overlaps } from '../gestures';
+
 /** The lowest and highest MIDI pitch there is. */
 export const MIN_PITCH = 0;
 export const MAX_PITCH = 127;
 
 /** How tall one pitch row is, in CSS pixels, before zoom. */
-export const ROW_HEIGHT = 14;
+// ⛔ TASK-437D (the owner: *"it's piano roll is too small"*): 14 → 18 px by default.
+export const ROW_HEIGHT = 18;
 
 /** The shortest and tallest a row may be zoomed to. */
 export const MIN_ROW_HEIGHT = 4;
@@ -98,19 +101,6 @@ export function isBlack(pitch: number): boolean {
   return BLACK.includes(((pitch % 12) + 12) % 12);
 }
 
-/**
- * A pitch's name, with its octave.
- *
- * ⚠ **Middle C is C4**, which is the convention Ableton, Logic and Cubase use.
- * FL and some hardware call it C5; the difference is one line here and a
- * preference later rather than a number sprinkled through the drawing.
- */
-export function pitchName(pitch: number): string {
-  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  const octave = Math.floor(pitch / 12) - 1;
-  return `${names[((pitch % 12) + 12) % 12] ?? '?'}${octave}`;
-}
-
 /** How the roll is currently laid out. */
 export interface RollLayout {
   /** The pitches drawn, top to bottom. */
@@ -152,6 +142,38 @@ export function xToTick(x: number, layout: TimeAxis): number {
 }
 
 /**
+ * ⛔ **Each pitch's row, by pitch**, built once per `rows` list — `-1` where the
+ * pitch is not drawn.
+ *
+ * ⚠ **Keyed on the list itself**, so it cannot disagree with it: the roll's
+ * layout memo rebuilds `rows` only when the scale or the fold changes, and a
+ * new list is a new table. ▶ `rows.indexOf` here was 128 comparisons per note
+ * per frame, for every note and every ghost the roll painted.
+ */
+const ROW_INDEX = new WeakMap<readonly number[], Int16Array>();
+
+/**
+ * Which row a pitch is drawn on, counted from the top, or `-1` when it is not
+ * drawn at all. ⚠ Constant time — see [[ROW_INDEX]].
+ */
+export function rowOf(pitch: number, rows: readonly number[]): number {
+  let index = ROW_INDEX.get(rows);
+  if (index === undefined) {
+    index = new Int16Array(MAX_PITCH + 1).fill(-1);
+    // ⚠ Backwards, so a pitch listed twice keeps its FIRST row — the answer
+    // `indexOf` gave. `rowsOf` never lists one twice; a hand-built list might.
+    for (let row = rows.length - 1; row >= 0; row -= 1) {
+      const drawn = rows[row];
+      if (drawn !== undefined && drawn >= MIN_PITCH && drawn <= MAX_PITCH) index[drawn] = row;
+    }
+    ROW_INDEX.set(rows, index);
+  }
+  // ⚠ A typed array answers `undefined` for anything that is not one of its
+  // indices — a negative, a fraction, past 127 — which is a pitch not drawn.
+  return index[pitch] ?? -1;
+}
+
+/**
  * Where a pitch's row starts, in surface pixels from the top.
  *
  * ⚠ `null` when the pitch is not drawn at all — which happens whenever notes
@@ -159,7 +181,7 @@ export function xToTick(x: number, layout: TimeAxis): number {
  * row zero instead would put every accidental on the top line.
  */
 export function pitchToY(pitch: number, layout: RollLayout): number | null {
-  const row = layout.rows.indexOf(pitch);
+  const row = rowOf(pitch, layout.rows);
   if (row === -1) return null;
   return row * layout.rowHeight - layout.scrollY;
 }
@@ -231,8 +253,19 @@ export interface Box {
   readonly height: number;
 }
 
-/** Where a note is drawn. ⚠ `null` when its pitch is not on screen at all. */
-export function noteBox(note: EditorNote, layout: RollLayout): Box | null {
+/**
+ * Where a note is drawn. ⚠ `null` when its pitch is not on screen at all.
+ *
+ * ⚠ **It takes only the three fields it reads**, so a `EditorGhost` — which has
+ * no `id` and no velocity ceiling — can be laid out by the same function. ▶ The
+ * ghosts began with their own copy of this arithmetic, and a ghost drawn a pixel
+ * off its note is exactly the *"drawing that says something false"* the feature
+ * exists to avoid.
+ */
+export function noteBox(
+  note: Pick<EditorNote, 'startTick' | 'lengthTicks' | 'pitch'>,
+  layout: RollLayout,
+): Box | null {
   const y = pitchToY(note.pitch, layout);
   if (y === null) return null;
   const x = tickToX(note.startTick, layout);
@@ -246,20 +279,18 @@ export function noteBox(note: EditorNote, layout: RollLayout): Box | null {
   };
 }
 
-/** Which notes a marquee caught. */
+/**
+ * Which notes a marquee caught.
+ *
+ * ⚠ **`overlaps` from the shared gesture layer**, where touching counts — a
+ * marquee that only caught what it fully contained would miss every note longer
+ * than the sweep.
+ */
 export function notesInBox(notes: readonly EditorNote[], box: Box, layout: RollLayout): string[] {
   const caught: string[] = [];
   for (const note of notes) {
     const at = noteBox(note, layout);
-    if (at === null) continue;
-    // ⚠ Touching counts — a marquee that only caught what it fully contained
-    // would miss every note longer than the sweep.
-    const overlaps =
-      at.x < box.x + box.width &&
-      box.x < at.x + at.width &&
-      at.y < box.y + box.height &&
-      box.y < at.y + at.height;
-    if (overlaps) caught.push(note.id);
+    if (at !== null && overlaps(at, box)) caught.push(note.id);
   }
   return caught;
 }

@@ -22,9 +22,13 @@ import {
   actionFor,
   chordFor,
   chordFromEvent,
+  conflictFor,
   formatChord,
   matchesChord,
+  mayShare,
+  normaliseChord,
 } from './shortcuts';
+import { usePreferences } from '../state/preferences';
 
 /** A keyboard event as the browser would deliver it. */
 function keydown(init: Partial<KeyboardEventInit> & { code?: string }): KeyboardEvent {
@@ -35,12 +39,20 @@ function keydown(init: Partial<KeyboardEventInit> & { code?: string }): Keyboard
 const primary = (down: boolean) => (IS_APPLE ? { metaKey: down } : { ctrlKey: down });
 
 describe('the registry', () => {
-  it('binds a distinct chord to every action', () => {
+  it('binds a distinct chord to every action that answers in the same place', () => {
     // ⛔ Two actions on one chord is a conflict the user meets as "this key
     // does the wrong thing sometimes". `SHORTCUTS.find` returns the first, so
     // the second action would simply be unreachable.
-    const chords = SHORTCUTS.map((shortcut) => shortcut.chord);
-    expect(new Set(chords).size, `duplicate chords: ${chords.join(', ')}`).toBe(chords.length);
+    // ⚠ TASK-377: the window's actions among themselves — and a panel's own keys among
+    // themselves and against the window's (`sharesChord`'s rule, below).
+    const window = SHORTCUTS.filter((shortcut) => shortcut.scope === undefined).map((s) => s.chord);
+    expect(new Set(window).size, `duplicate chords: ${window.join(', ')}`).toBe(window.length);
+    const clashes = SHORTCUTS.flatMap((a, i) =>
+      SHORTCUTS.slice(i + 1)
+        .filter((b) => normaliseChord(a.chord) === normaliseChord(b.chord) && !mayShare(a, b))
+        .map((b) => `${a.id} / ${b.id}`),
+    );
+    expect(clashes).toEqual([]);
   });
 
   it('names every action once', () => {
@@ -98,7 +110,7 @@ describe('matching a chord', () => {
 
   it('does not confuse the two primary modifiers on Apple keyboards', () => {
     // On macOS `Ctrl+1` and `⌘1` are different chords that mean different
-    // things, and Ronin binds the second.
+    // things, and Wavelyne binds the second.
     const event = keydown({ key: '1', code: 'Digit1', ctrlKey: true, metaKey: true });
     expect(matchesChord(event, 'Mod+1')).toBe(false);
   });
@@ -106,8 +118,29 @@ describe('matching a chord', () => {
 
 describe('dispatching', () => {
   it('finds the action a chord belongs to', () => {
-    const event = keydown({ key: '4', code: 'Digit4', ...primary(true) });
-    expect(actionFor(event)).toBe('panel.mixer');
+    // ⚠ **The numbering is POSITIONAL and it has moved twice.** `generators`
+    // was removed with the feature (TASK-099), and the Pattern Rack was added
+    // beside the File Explorer (OWNER-B3) — so the five panels are Explorer,
+    // Patterns, Editor, Mixer, Room. ▶ This is the gate that says so out loud:
+    // a producer's muscle memory for Mod+4 changed, and it changed on purpose
+    // rather than because a list was appended to without anybody looking.
+    const event = keydown({ key: '5', code: 'Digit5', ...primary(true) });
+    expect(actionFor(event)).toBe('panel.room');
+    const second = keydown({ key: '2', code: 'Digit2', ...primary(true) });
+    expect(actionFor(second)).toBe('panel.patterns');
+    const third = keydown({ key: '4', code: 'Digit4', ...primary(true) });
+    expect(actionFor(third)).toBe('panel.mixer');
+  });
+
+  it('⛔ the panels appended since keep the numbers before them: the Stage 6, the Sheets 7, the Lessons 8', () => {
+    // ⚠ Appended, never inserted (TASK-372, TASK-390, TASK-401): `Mod+1…5` are
+    // still the five above, and each new panel took the next number.
+    const panelChord = (digit: number) =>
+      actionFor(keydown({ key: String(digit), code: `Digit${digit}`, ...primary(true) }));
+    expect(panelChord(6)).toBe('panel.stage');
+    expect(panelChord(7)).toBe('panel.sheets');
+    expect(panelChord(8)).toBe('panel.lessons');
+    expect(chordFor('panel.lessons')).toBe('Mod+8');
   });
 
   it('⛔ answers to a bare Home and a bare End, for the arrangement', () => {
@@ -132,7 +165,8 @@ describe('dispatching', () => {
   });
 
   it('claims nothing for an unbound chord', () => {
-    expect(actionFor(keydown({ key: '9', code: 'Digit9', ...primary(true) }))).toBeUndefined();
+    // ⚠ `Mod+0`: the panels take `Mod+1…9` since the Final check window (Phase M6).
+    expect(actionFor(keydown({ key: '0', code: 'Digit0', ...primary(true) }))).toBeUndefined();
   });
 
   it('stays out of the way while somebody is typing', () => {
@@ -169,5 +203,166 @@ describe('a chord whose key is a plus sign', () => {
 
   it('still reads correctly in the shortcut list', () => {
     expect(formatChord('Mod++')).toContain('+');
+  });
+});
+
+describe('⛔ Space, and the reason the table spells it as a word', () => {
+  // ⛔⛔ **§ 9 gate 10's other half.** `removal.test.tsx` proves the browser row
+  // lets the key go; this proves there is something for it to reach. Wavelyne had
+  // NO `Space` binding at all before EXP-04 — the space bar did nothing
+  // anywhere in the product — so a gate that only watched the row would have
+  // been green over a transport that still could not hear it.
+
+  it('the space bar matches the chord written `Space`', () => {
+    // ⚠ **The two spellings a browser uses**, and both have to work: `key` is a
+    // single space and `code` is `Space`.
+    expect(matchesChord(keydown({ key: ' ', code: 'Space' }), 'Space')).toBe(true);
+  });
+
+  it('dispatches to the transport', () => {
+    expect(actionFor(keydown({ key: ' ', code: 'Space' }))).toBe('transport.playPause');
+  });
+
+  it('⛔ a modified space is NOT play/pause', () => {
+    // ⚠ `Ctrl+Space` is an input-method switcher on several platforms and a
+    // chord somebody may yet bind. Matching it here would take it silently.
+    expect(actionFor(keydown({ key: ' ', code: 'Space', ...primary(true) }))).toBeUndefined();
+    expect(actionFor(keydown({ key: ' ', code: 'Space', shiftKey: true }))).toBeUndefined();
+  });
+
+  it('⛔ the chord reads as a WORD in the settings list, not as a blank', () => {
+    // ⛔ **The reason `Space` is reconciled in `matchesChord` rather than
+    // stored as `' '`.** A chord whose key is a literal space renders as
+    // nothing in Settings ▸ Shortcuts — an empty row a producer cannot read,
+    // cannot search for, and would rebind by accident. Same class of defect as
+    // the `Mod++` chord that was storable, displayable and dead.
+    expect(formatChord('Space')).toContain('Space');
+    expect(formatChord('Space').trim()).not.toBe('');
+  });
+
+  it('is not a chord some other action already owns', () => {
+    const owners = SHORTCUTS.filter((shortcut) => shortcut.chord === 'Space');
+    expect(owners.map((shortcut) => shortcut.id)).toEqual(['transport.playPause']);
+  });
+
+  /**
+   * ⛔⛔ **CRB8: BINDING THE SPACE BAR IN SETTINGS STOLE PLAY/PAUSE.**
+   *
+   * ▶ `chordFromEvent` captured the space bar as a literal `' '` and the table
+   * spells it `Space`, so `conflictFor` compared two different strings, saw no
+   * clash and let `setChord` store it — and `matchesChord` matched both, so
+   * whichever action came first in the table took the key.
+   */
+  it('⛔ is captured in the spelling the table uses', () => {
+    expect(chordFromEvent(keydown({ key: ' ', code: 'Space' }))).toBe('Space');
+    expect(chordFromEvent(keydown({ key: ' ', code: 'Space', ...primary(true) }))).toBe(
+      'Mod+Space',
+    );
+  });
+
+  it('⛔ binding it to something else is refused as play/pause’s', () => {
+    const captured = chordFromEvent(keydown({ key: ' ', code: 'Space' }));
+    expect(captured).toBeDefined();
+    expect(conflictFor(captured ?? '', 'panel.explorer')).toBe('transport.playPause');
+  });
+
+  it('⚠ a legacy `Mod+ ` binding conflicts with a captured `Mod+Space`', () => {
+    usePreferences.setState({ shortcuts: { 'panel.explorer': 'Mod+ ' } });
+    try {
+      expect(conflictFor('Mod+Space', 'panel.mixer')).toBe('panel.explorer');
+      // ⚠ And the two spellings match the same keystroke.
+      const press = keydown({ key: ' ', code: 'Space', ...primary(true) });
+      expect(matchesChord(press, 'Mod+ ')).toBe(matchesChord(press, 'Mod+Space'));
+      expect(normaliseChord('Mod+ ')).toBe('Mod+Space');
+    } finally {
+      usePreferences.setState({ shortcuts: {} });
+    }
+  });
+});
+
+describe('⛔ the stage’s own keys, while it has the focus (TASK-377)', () => {
+  /** A control focused inside the stage panel's scope. */
+  function inStage(tag: 'button' | 'select' = 'button'): HTMLElement {
+    const panel = document.createElement('div');
+    panel.dataset.shortcutScope = 'stage';
+    const control = document.createElement(tag);
+    panel.append(control);
+    document.body.append(panel);
+    return control;
+  }
+  /** `init` pressed on `target`, as the window's listener receives it. */
+  function pressedOn(target: EventTarget, init: Partial<KeyboardEventInit>): KeyboardEvent {
+    const event = keydown(init);
+    target.dispatchEvent(event);
+    return event;
+  }
+
+  it('⛔ V steps the stage’s view in the stage, and is nobody’s outside it and the arrangement', () => {
+    const control = inStage();
+    expect(actionFor(pressedOn(control, { key: 'v', code: 'KeyV' }))).toBe('stage.viewNext');
+    // ⛔ TASK-437S: the pointer's V answers with the focus in the arrangement (arrangekeys.test.tsx).
+    expect(actionFor(pressedOn(document.body, { key: 'v', code: 'KeyV' }))).toBeUndefined();
+    control.parentElement!.remove();
+  });
+
+  it('⛔ Shift+V is the view before in the stage, and the velocity lane everywhere else', () => {
+    const control = inStage();
+    const back = { key: 'V', code: 'KeyV', shiftKey: true };
+    expect(actionFor(pressedOn(control, back))).toBe('stage.viewBack');
+    expect(actionFor(pressedOn(document.body, back))).toBe('editor.velocityLane');
+    control.parentElement!.remove();
+  });
+
+  it('⚠ leaves a select in the stage its own letters', () => {
+    const select = inStage('select');
+    expect(actionFor(pressedOn(select, { key: 'v', code: 'KeyV' }))).toBeUndefined();
+    select.parentElement!.remove();
+  });
+
+  it('⛔ lets a stage key share an editing surface’s chord, never a window-wide one or another of the stage’s', () => {
+    // ⚠ The arrangement's pointer and the roll's lane: no arrangement and no roll in the stage.
+    expect(conflictFor('V', 'stage.viewNext')).toBeUndefined();
+    expect(conflictFor('Shift+V', 'stage.viewBack')).toBeUndefined();
+    // ⛔ The window's own answer everywhere, the stage too.
+    expect(conflictFor('Space', 'stage.viewNext')).toBe('transport.playPause');
+    expect(conflictFor('Mod+S', 'stage.viewBack')).toBe('project.save');
+    expect(conflictFor('Mod+6', 'stage.viewNext')).toBe('panel.stage');
+    // …and the stage's two never one key.
+    expect(conflictFor('Shift+V', 'stage.viewNext')).toBe('stage.viewBack');
+    // ⚠ The window's actions still clash among themselves on V.
+    expect(conflictFor('V', 'arrangement.blade')).toBe('arrangement.pointer');
+  });
+});
+
+/**
+ * ⛔⛔ **A KEY THAT ANSWERS ONLY WHILE ITS PANEL SHOWS** — the stage's views from anywhere (owner,
+ * 2026-10-31) and the reader's 1–9 (TASK-394), one field (`whileShown`) checked once beside `scope`
+ * (M4's `/simplify`, 2026-11-02). While the panel is hidden, or in a window that does not draw it,
+ * the key is nobody's: nothing claims it, so nothing prevents it.
+ */
+describe('⛔ the keys that answer while their panel shows', () => {
+  const shown = (panels: readonly string[]) => (panel: string) => panels.includes(panel);
+
+  it('names its panel on the entry, for the stage’s view keys and the reader’s nine', () => {
+    const gated = SHORTCUTS.filter((shortcut) => shortcut.whileShown !== undefined);
+    expect(gated.map((shortcut) => `${shortcut.id}:${shortcut.whileShown}`).sort()).toEqual(
+      [
+        'stage.viewNextShown:stage',
+        'stage.viewBackShown:stage',
+        ...Array.from({ length: 9 }, (_, at) => `sheets.open${at + 1}:sheets`),
+      ].sort(),
+    );
+  });
+
+  it('⛔ answers a digit only while the Sheets panel shows', () => {
+    const one = keydown({ key: '1', code: 'Digit1' });
+    expect(actionFor(one, shown(['sheets']))).toBe('sheets.open1');
+    expect(actionFor(one, shown([])), '⛔ a hidden panel’s key answered').toBeUndefined();
+  });
+
+  it('⛔ answers Alt+V only while the stage shows', () => {
+    const view = keydown({ key: 'v', code: 'KeyV', altKey: true });
+    expect(actionFor(view, shown(['stage']))).toBe('stage.viewNextShown');
+    expect(actionFor(view, shown(['sheets'])), '⛔ a hidden stage’s key answered').toBeUndefined();
   });
 });

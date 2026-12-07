@@ -50,6 +50,7 @@ function param(at: number, id: string, name: string): CardKnob {
       taper: 'linear',
       decimals: 0,
       choices: [],
+      choiceKeys: [],
       value: 50,
       travel: 0.5,
       readout: '50 %',
@@ -62,7 +63,7 @@ function param(at: number, id: string, name: string): CardKnob {
 function card(over: Partial<DeviceCard> = {}): DeviceCard {
   return {
     id: '22222222-2222-4222-8222-222222222222',
-    name: 'Whetstone',
+    name: 'Wavelyne EQ',
     vendor: '',
     badge: 'STOCK',
     domain: 'audio',
@@ -73,7 +74,13 @@ function card(over: Partial<DeviceCard> = {}): DeviceCard {
     missing: false,
     foundByName: false,
     hasEditor: true,
-    // ⚠ Index 1 and 2, not 0 and 1 — `Whetstone`'s panel opens with a choice.
+    // ⚠ Index 1 and 2, not 0 and 1 — `Wavelyne EQ`'s panel opens with a choice.
+    // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
+    // ⚠ Ungrouped — TASK-102. A fixture in a group would be asserting about a
+    // header this card's test never renders.
+    group: null,
+    // asserting about a device that does not exist.
+    face: { visual: 'none', width: 'normal', headline: 3 },
     knobs: [param(1, 'cutoff', 'Cutoff'), param(2, 'res', 'Res')],
     ...over,
   };
@@ -117,7 +124,7 @@ const ID = '22222222-2222-4222-8222-222222222222';
 describe('a device card', () => {
   it('opens the plugin’s view', async () => {
     // ⛔ *"needs to be able to go into the veiw of the plugin"*. ⚠ What Open
-    // MEANS is the rack's decision — one of Ronin's own opens its panel inline,
+    // MEANS is the rack's decision — one of Wavelyne's own opens its panel inline,
     // a hosted plugin opens the vendor's own window — and the card's job is only
     // to ask. See `DeviceRack`'s `onOpenEditor`.
     const user = userEvent.setup();
@@ -160,6 +167,28 @@ describe('a device card', () => {
     expect(spies.onParam.mock.calls[0]?.[1]).toBe(1);
   });
 
+  it('draws a knob its device says does nothing disabled, and says why', async () => {
+    // ⛔⛔ The owner's rule: no control may be dead — on the rack card as on the panel. The
+    // backend asks the registry which headline knobs the device's settings silence
+    // (`registry::idle`: a card is never built); the card draws each disabled with the reason.
+    const user = userEvent.setup();
+    const why = 'Tunes a ported enclosure. This one has no port.';
+    const port = param(3, 'port_tune', 'Port Tune');
+    const spies = show({
+      knobs: [
+        param(1, 'cutoff', 'Cutoff'),
+        { ...port, param: { ...port.param, idleKey: 'portedOnly', idle: why } },
+      ],
+    });
+    const idle = screen.getByTestId(`device-knob-${ID}-port_tune`);
+    expect(idle).toHaveAttribute('aria-disabled', 'true');
+    expect(idle).toHaveAccessibleDescription(new RegExp(why));
+    idle.focus();
+    await user.keyboard('{ArrowUp}');
+    expect(spies.onParam).not.toHaveBeenCalled();
+    expect(screen.getByTestId(`device-knob-${ID}-cutoff`)).not.toHaveAttribute('aria-disabled');
+  });
+
   it('draws no knobs of ours on a hosted plugin', () => {
     // ⛔⛔ **THE NEGATIVE CASE THAT MATTERS.** A VST3's parameters and its window
     // are the vendor's; knobs of ours over them would be a second opinion about
@@ -191,5 +220,80 @@ describe('a device card', () => {
     // card is responsible for.
     show({ domain: 'instrument' });
     expect(screen.getByTestId(`device-card-${ID}`)).toBeInTheDocument();
+  });
+});
+
+/**
+ * ⛔⛔ **THE CARD'S HEAD, ABLETON'S WAY** — the owner, 2026-11-17, with Ableton's EQ Eight: an
+ * up arrow on the small card and a down arrow on the expanded one (*"mine should be like that so
+ * that you can expand and retract them"*), and *"you should just have to click the light to turn
+ * on and off the plugin … just like Ableton's"*. The head starts with the light (the device's
+ * switch, the hardware set's lamp) and the arrow beside it that expands the card to its face and
+ * retracts it.
+ */
+describe('⛔ the card’s head, Ableton’s way', () => {
+  function head(over: Partial<DeviceCard> = {}, opened = false) {
+    const onOpenEditor = vi.fn();
+    render(
+      <DeviceCardView
+        card={card(over)}
+        index={0}
+        reorder={{ group: PLUGIN_DRAG_GROUP }}
+        dragging={false}
+        opened={opened}
+        onBypass={vi.fn()}
+        onRemove={vi.fn()}
+        onOpenEditor={onOpenEditor}
+        onReload={vi.fn()}
+        onLocate={vi.fn()}
+        onParam={vi.fn()}
+      />,
+    );
+    const top = screen.getByTestId(`device-card-${ID}`).querySelector('.wavelyne-device-card-head');
+    const controls = [...(top?.querySelectorAll('button') ?? [])];
+    return { onOpenEditor, controls };
+  }
+
+  it('⛔ starts with the light, then the arrow', () => {
+    const { controls } = head();
+    expect(controls[0]).toHaveClass('wavelyne-lamp-toggle');
+    expect(controls[0]).toBe(screen.getByTestId(`device-power-${ID}`));
+    expect(controls[1]).toBe(screen.getByTestId(`device-open-${ID}`));
+    // ⛔ As small as the light (the owner, 2026-11-17): a ring the lamp's size, not a key.
+    expect(controls[1]).toHaveClass('wavelyne-card-arrow');
+    expect(controls[1]?.querySelector('.wavelyne-card-arrow-ring')).not.toBeNull();
+  });
+
+  it('⛔ small, the arrow points up and expands the card', async () => {
+    const user = userEvent.setup();
+    const { onOpenEditor } = head({}, false);
+    const arrow = screen.getByTestId(`device-open-${ID}`);
+    expect(arrow.querySelector('svg')).toHaveAttribute('data-glyph', 'expandCard');
+    expect(arrow).toHaveAttribute('aria-pressed', 'false');
+    expect(arrow).toHaveAccessibleName('Expand');
+    await user.click(arrow);
+    expect(onOpenEditor).toHaveBeenCalledWith(ID);
+  });
+
+  it('⛔ expanded, it points down, lit, and retracts it', async () => {
+    const user = userEvent.setup();
+    const { onOpenEditor } = head({}, true);
+    const arrow = screen.getByTestId(`device-open-${ID}`);
+    expect(arrow.querySelector('svg')).toHaveAttribute('data-glyph', 'retractCard');
+    expect(arrow).toHaveAttribute('aria-pressed', 'true');
+    expect(arrow).toHaveAccessibleName('Collapse');
+    await user.click(arrow);
+    expect(onOpenEditor).toHaveBeenCalledWith(ID);
+  });
+
+  it('draws no arrow where there is nothing more to show, and no Open in the foot', () => {
+    head({ knobs: [] });
+    expect(screen.queryByTestId(`device-open-${ID}`)).toBeNull();
+  });
+
+  it('⚠ a hosted plugin keeps its worded Open, the way into its own window', () => {
+    const { controls } = head({ badge: 'VST3', vendor: 'Example' });
+    expect(controls.some((each) => each.dataset.testid === `device-open-${ID}`)).toBe(false);
+    expect(screen.getByTestId(`device-open-${ID}`)).toHaveClass('wavelyne-textbutton');
   });
 });

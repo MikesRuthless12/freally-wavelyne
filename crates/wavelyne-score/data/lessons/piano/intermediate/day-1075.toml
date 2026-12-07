@@ -1,0 +1,50 @@
+day = 1075
+title = "Waltz and wheel at tempo"
+minutes = 25
+gate = "ss1075"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+Autumn Waltz at ♩ = 126 and Spinning Song at ♩ = 69: two dances, one swaying, one spinning. Keep each one's character as the tempo rises — the waltz's lilt, the wheel's evenness.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "aw1075"
+text = "Autumn Waltz, up to ♩ = 126."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ss1075"
+text = "Spinning Song, up to ♩ = 69."
+
+[[exercise]]
+id = "aw1075"
+tempo = 126
+meter = [3, 4]
+ladder = { from = 112, to = 126, step = 7 }
+rit = 2
+breathe = [8]
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i III iv III V7 i iv V7 i", hand = "left", pattern = "waltz" }
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q | D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "ss1075"
+tempo = 69
+meter = [2, 4]
+ladder = { from = 61, to = 69, step = 4 }
+rit = 1
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s | G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | D2 e, F2+A2 e, E2 e, G#2+D3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+F3 e, D2 e, B2+F3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+D3 e, D2 e, B2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, G#2+D3 e | A1+A2 q, r q"
+check = { window = 60, touch = { right = "legato", left = "staccato" } }

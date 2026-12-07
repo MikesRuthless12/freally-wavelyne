@@ -1,0 +1,359 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-soul-2010s-86-analog-synth",
+  "type": "artist",
+  "name": "Trap Soul 2010s · 86 BPM · analog synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "trap-soul"
+  ],
+  "era": "2016-2022",
+  "genres": [
+    "trap-soul",
+    "rnb",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "trap-soul",
+    "future-bass",
+    "pop-2020s",
+    "neo-soul"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 100,
+      "mode": 86
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "F#m",
+        "C#m",
+        "Bm",
+        "Em",
+        "Am"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        1
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.12,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 3,
+        "snap": 3,
+        "closedHat": 2,
+        "perc": 4
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.24,
+      "tresilloBias": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "ghost": {
+        "prob": 0.15,
+        "pos": [
+          "3a",
+          "1a"
+        ],
+        "vel": [
+          0.16,
+          0.28
+        ]
+      },
+      "offGridMs": [
+        0,
+        3
+      ],
+      "stack": [
+        "snap",
+        "clap"
+      ],
+      "transient": 0.88
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.26,
+      "velocities": {
+        "main": [
+          0.34,
+          0.54
+        ],
+        "ghost": [
+          0.14,
+          0.26
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "pre_downbeat"
+        ],
+        "freqPerBar": 0.14,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.16,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "reverse",
+        "rim",
+        "perc",
+        "perc2",
+        "impact"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -6
+    },
+    "bass808": null,
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.09,
+      "seventh": 0.45,
+      "ninth": 0.46
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        53,
+        85
+      ],
+      "adjacentSecondProb": 0.44
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      8
+    ]
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "densityPerBar": [
+      7,
+      12
+    ],
+    "structure": "question_answer",
+    "intervals": {
+      "step": 0.56,
+      "third": 0.26,
+      "leap": 0.18
+    },
+    "contour": {
+      "riff": 0.16,
+      "descend": 0.3,
+      "arch": 0.54
+    },
+    "chordToneBias": 0.54,
+    "colorTones": [
+      2,
+      6
+    ],
+    "halfStepDissonance": 0.15,
+    "endVariation": true,
+    "octaveJumpProb": 0.26,
+    "timbreHint": "analog_synth"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.66,
+    "styles": {
+      "values": [
+        "arp",
+        "sustain_pad",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "offbeat_8ths",
+    "followRootsProb": 0.66,
+    "register": [
+      28,
+      47
+    ],
+    "glideProb": 0.12,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "P4"
+    ],
+    "anticipationProb": 0.36
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        4,
+        8
+      ],
+      "verse": 16,
+      "prechorus": 8,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 2
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "hook",
+          "bridge",
+          "hook",
+          "hook"
+        ],
+        "weight": 2
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.55,
+        "beats": 4
+      },
+      "switchUpProb": 0.24
+    }
+  }
+}

@@ -1,0 +1,79 @@
+day = 52
+title = "Country: walk-ups and walk-downs"
+minutes = 25
+gate = "country-walks"
+
+[[step]]
+kind = "review"
+item = "day-051/soul-line"
+text = "Warm up: the soul line through C, Am, Dm and G."
+
+[[step]]
+kind = "read"
+text = """
+Country bass is the two-beat you met on Day 13, root and fifth, with one favourite decoration: the **walk**. When the chord changes, the bass walks to the new root up or down the scale, one note a beat. From G to C it walks **up**: G, A, B, C. From C back to G it walks **down**: C, B, A, G.
+
+Today in G, in the second position with the open strings, as a country bassist often plays: G with the middle finger, B with the index, C with the middle.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "walk-up-drill"
+view = "side"
+text = "G walking up to C, C walking down to G."
+
+[[step]]
+kind = "timed"
+exercise = "walk-up-drill"
+text = "In time. Every walking note the same length and weight."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+Now an eight-bar country tune: **G, G, C, C, G, D, D, G**. Two-beat on most bars, a walk up into C, a walk down from C to G, and a walk from D down to G at the end. The click is on two and four, where the snare and the guitar's strum would be.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "country-walks"
+view = "front"
+text = "Two-beat with walks, in G."
+
+[[step]]
+kind = "timed"
+exercise = "country-walks"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "country-walks"
+text = "One take, steady and bright."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 52: country walks. Tomorrow, Brazil: the bossa nova, and a note that arrives before its beat.
+"""
+
+[[exercise]]
+id = "walk-up-drill"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "4:3 h 2, 3:0 q, 3:2 q 1 | 3:3 h 2, 3:2 q 1, 3:0 q | 4:3 h 2, 3:0 q, 3:2 q 1 | 3:3 h 2, 3:2 q 1, 3:0 q | 4:3 w 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "country-walks"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 88, to = 120, step = 4 }
+bass = "4:3 h 2, 2:0 h | 4:3 h 2, 3:0 q, 3:2 q 1 | 3:3 h 2, 4:3 h | 3:3 h 2, 3:2 q 1, 3:0 q | 4:3 h 2, 2:0 h | 2:0 h, 3:0 h | 2:0 q, 3:3 q 2, 3:2 q 1, 3:0 q | 4:3 w 2"
+check = { window = 120 }

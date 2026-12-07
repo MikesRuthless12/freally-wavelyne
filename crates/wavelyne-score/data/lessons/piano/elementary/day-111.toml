@@ -1,0 +1,62 @@
+day = 111
+title = "Korobeiniki with both hands"
+minutes = 25
+gate = "peddlers-both"
+
+[[step]]
+kind = "review"
+item = "day-110/peddlers-rh"
+text = "Warm up: Korobeiniki, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand holds one chord a bar: E major (with its G♯) and A minor, back and forth, with D minor in bars 5 and 9. These are V, i and iv of A minor — the three chords you met on Day 80.
+
+Play the chords short-ish and light, so the tune's dotted rhythm stays crisp on top.
+"""
+
+[[step]]
+kind = "try"
+exercise = "peddlers-lh"
+text = "The left hand's chords alone."
+
+[[step]]
+kind = "watch"
+exercise = "peddlers-both"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "peddlers-both"
+text = "Hands together."
+
+[[step]]
+kind = "timed"
+exercise = "peddlers-both"
+text = "In time."
+
+[[step]]
+kind = "review"
+item = "day-109/arp-c-lh"
+text = "And the C arpeggio, left hand."
+
+[[exercise]]
+id = "peddlers-lh"
+tempo = 88
+classic = "korobeiniki-the-peddlers"
+bars = [1, 12]
+hands = "left"
+check = { window = 80, spread = 40 }
+
+[[exercise]]
+id = "peddlers-both"
+tempo = 88
+ladder = { from = 80, to = 112, step = 8 }
+classic = "korobeiniki-the-peddlers"
+bars = [1, 12]
+hands = "both"
+check = { window = 80, spread = 50, balance = 8 }

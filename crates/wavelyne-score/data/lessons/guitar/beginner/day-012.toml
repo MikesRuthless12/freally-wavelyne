@@ -1,0 +1,90 @@
+day = 12
+title = "A to D, and the guide finger"
+minutes = 20
+gate = "a-d-bars"
+
+[[step]]
+kind = "review"
+item = "day-011/d-quarters"
+text = "Warm up: four bars of D."
+
+[[step]]
+kind = "read"
+text = """
+Look at the third finger in A and in D. In both chords it is on the B string: at fret 2 in A, at fret 3 in D. So when you change, **don't lift it**. Slide it one fret up the string, keeping it lightly in touch, while the first and second fingers find their new places.
+
+A finger that stays on its string from one chord to the next is a **guide finger**. It keeps the hand in place and makes the change quicker. Going back from D to A, it slides one fret down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-d-bars"
+view = "side"
+slow = true
+text = "Slowly: watch the third finger slide along the B string at every change."
+
+[[step]]
+kind = "try"
+exercise = "a-d-bars"
+text = "Wait mode: let the third finger lead each change."
+
+[[step]]
+kind = "timed"
+exercise = "a-d-bars"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, roll your shoulders back, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+D to Em has no shared finger: the whole hand lifts. The second finger travels from the high E all the way to the A string, and the third from the B string to the D string. Think of Em as one shape and drop both fingers onto it together, rather than one after the other.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-em-bars"
+view = "front"
+text = "D to Em and back: the hand lifts and lands as one."
+
+[[step]]
+kind = "timed"
+exercise = "d-em-bars"
+text = "In time. Start lifting on beat four."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute: A to D and back, the third finger sliding along the B string. Count your clean changes."
+
+[[step]]
+kind = "perform"
+exercise = "a-d-bars"
+text = "One take: A to D and back, twice, the strum never stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 12: the guide finger, and a change with none. Tomorrow all three chords make a song.
+"""
+
+[[exercise]]
+id = "a-d-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 68, step = 4 }
+tab = "5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2"
+check = { window = 150 }
+
+[[exercise]]
+id = "d-em-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0"
+check = { window = 150 }

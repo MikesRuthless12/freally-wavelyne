@@ -23,4 +23,14 @@ endedMidRecord: boolean,
 /**
  * How many damaged records were skipped.
  */
-skipped: number, };
+skipped: number, 
+/**
+ * ⛔⛔ Whether this is an **orphan** — the work of a session that crashed
+ * before it was ever saved, found by scanning rather than by name.
+ *
+ * ⚠ The dialog must say so. An ordinary recovery offers back the project
+ * the producer already has open; this one offers a project they have not
+ * opened, and wording the two the same way would make a claim that is not
+ * true. See `Session::pending_orphan` — OWNER-C2.
+ */
+fromUnsavedSession: boolean, };

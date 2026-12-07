@@ -1,0 +1,44 @@
+day = 334
+title = "Für Elise: the rest of the opening"
+minutes = 25
+gate = "elise-rh"
+
+[[step]]
+kind = "review"
+item = "day-333/elise-a"
+text = "Warm up: Für Elise, bars 1–9."
+
+[[step]]
+kind = "read"
+text = "Bars 9–17 repeat bars 1–9 almost exactly; only the very end differs — instead of starting the figure again, the music comes to rest on A."
+
+[[step]]
+kind = "try"
+exercise = "elise-b"
+text = "Bars 9–17, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "elise-rh"
+text = "The whole opening, right hand."
+
+[[exercise]]
+id = "elise-b"
+tempo = 56
+classic = "fur-elise"
+bars = [9, 17]
+hands = "right"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "elise-rh"
+tempo = 56
+classic = "fur-elise"
+bars = [1, 17]
+hands = "right"
+ladder = { from = 50, to = 69, step = 4 }
+check = { window = 70, touch = "legato" }

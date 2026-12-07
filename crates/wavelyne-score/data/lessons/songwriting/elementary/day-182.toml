@@ -1,0 +1,37 @@
+day = 182
+title = "Review: the R&B song so far"
+minutes = 25
+review = true
+gate = "rnb-week1"
+
+[[step]]
+kind = "read"
+text = "Review Day. The R&B song has a groove, a talking verse, a held breath, a run and a chorus with room in it. Play it through and fill what is missing."
+
+[[step]]
+kind = "make"
+id = "rnb-week1"
+tool = "song"
+minutes = 9
+text = "Play from the top through the second chorus, filling any bar of words still empty."
+targets = ["has:pre-chorus", "energy:hook:pre-chorus", "grade:refrain", "fits"]
+
+[[step]]
+kind = "make"
+id = "rnb-week1-line"
+tool = "lyrics"
+minutes = 6
+text = "Find the line that sounds most written. Say it out loud to the person in the song, then type what you said."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "make"
+id = "rnb-week1-notes"
+tool = "notebook"
+minutes = 3
+text = "Two lines: how the pre-chorus prepares the chorus, and where the run sits."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Next week: a neo-soul listen, the stripped bridge, the lifted last chorus, the vamp, and finishing."

@@ -1,0 +1,65 @@
+day = 639
+title = "The dominant seventh in minor keys"
+minutes = 25
+gate = "cad639-em"
+
+[[step]]
+kind = "review"
+item = "day-638/barc-all638"
+text = "Warm up: River Barcarolle."
+
+[[step]]
+kind = "read"
+text = """
+In a minor key the dominant seventh borrows the raised seventh note, the leading note. So the chord is the same as in the major key of the same name: in A minor, V7 is E7, with G♯; in E minor, B7, with D♯; in D minor, A7, with C♯.
+
+That sharpened note, pulling up to the key note, is the reason harmonic minor scales exist.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cad639-am"
+text = "A minor, E7, A minor."
+
+[[step]]
+kind = "try"
+exercise = "cad639-em"
+text = "E minor, B7, E minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "cad639-dm"
+text = "D minor, A7, D minor."
+
+[[step]]
+kind = "timed"
+exercise = "cad639-em"
+text = "E minor, B7, E minor, in time."
+
+[[exercise]]
+id = "cad639-am"
+tempo = 60
+meter = [4, 4]
+right = "A3+C4+E4 h 1+3+5, G#3+D4+E4 h 1+4+5 | A3+C4+E4 w 1+3+5"
+left = "A2 h 1, E2 h 5 | A2 w 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "cad639-em"
+tempo = 60
+meter = [4, 4]
+right = "E4+G4+B4 h 1+3+5, D#4+A4+B4 h 1+4+5 | E4+G4+B4 w 1+3+5"
+left = "E3 h 1, B2 h 5 | E3 w 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "cad639-dm"
+tempo = 60
+meter = [4, 4]
+right = "D4+F4+A4 h 1+3+5, C#4+G4+A4 h 1+4+5 | D4+F4+A4 w 1+3+5"
+left = "D3 h 1, A2 h 5 | D3 w 1"
+check = { window = 70, spread = 50 }

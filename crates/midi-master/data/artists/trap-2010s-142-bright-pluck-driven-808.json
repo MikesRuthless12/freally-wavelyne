@@ -1,0 +1,262 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2010s-142-bright-pluck-driven-808",
+  "type": "artist",
+  "name": "Trap 2010s · 142 BPM · bright pluck, driven sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "trap"
+  ],
+  "era": "2018-2022",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "trap",
+    "atl-swag-rap",
+    "plugg"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 152,
+      "mode": 142
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.25
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.58,
+      "velocities": {
+        "main": [
+          0.8,
+          1
+        ],
+        "ghost": [
+          0.4,
+          0.6
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            2,
+            3
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare"
+        ],
+        "freqPerBar": 0.57,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.28,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 4
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "32nd"
+      ],
+      "grouping": [
+        "strong_weak_weak_weak"
+      ],
+      "velocityRampRange": [
+        64,
+        114
+      ],
+      "rampJitter": 18,
+      "descendProb": 0.51,
+      "gapProb": 0.28
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.75,
+      "slidesPer4Bars": [
+        3,
+        4
+      ],
+      "distortion": "medium",
+      "register": [
+        17,
+        33
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      76,
+      100
+    ],
+    "densityPerBar": [
+      6,
+      11
+    ],
+    "intervals": {
+      "step": 0.48,
+      "third": 0.24,
+      "leap": 0.28
+    },
+    "contour": {
+      "riff": 0.65,
+      "descend": 0.2,
+      "arch": 0.15
+    },
+    "chordToneBias": 0.55,
+    "halfStepDissonance": 0.09,
+    "octaveJumpProb": 0.42,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "III"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.7,
+      "seventh": 0.25,
+      "ninth": 0.05
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        55,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      3,
+      8
+    ]
+  },
+  "bassline": {
+    "rhythm": "mirror_kick",
+    "followRootsProb": 0.7,
+    "register": [
+      17,
+      34
+    ],
+    "glideProb": 0.8,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M3"
+    ],
+    "anticipationProb": 0.15
+  }
+}

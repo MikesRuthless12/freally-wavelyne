@@ -1,0 +1,58 @@
+/*
+ * ⛔ Kick and Bass Match — TASK-444. THE LAYOUT PASS's look (direction C, Hardware Modern):
+ * the panel's chassis and rule, figures in tabular mono, the refused row's words in the muted
+ * ink. Logical properties throughout, so Arabic runs right to left.
+ */
+.wavelyne-kickbass {
+  display: grid;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+  background: var(--kit-chassis, transparent);
+}
+
+.wavelyne-kickbass-status,
+.wavelyne-kickbass-kick {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-2);
+}
+
+.wavelyne-kickbass-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.wavelyne-kickbass-table th,
+.wavelyne-kickbass-table td {
+  padding-block: 4px;
+  padding-inline: 6px;
+  text-align: start;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-kickbass-table thead th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-2);
+}
+
+.wavelyne-kickbass-figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.wavelyne-kickbass-note {
+  margin-inline-start: 6px;
+  font-family: var(--font-mono);
+  color: var(--color-text-2);
+}
+
+.wavelyne-kickbass-refused {
+  color: var(--color-text-3);
+}

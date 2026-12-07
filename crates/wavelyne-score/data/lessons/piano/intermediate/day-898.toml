@@ -1,0 +1,90 @@
+day = 898
+title = "After the mock"
+minutes = 25
+gate = "gig-x-898"
+
+[[step]]
+kind = "review"
+item = "day-897/m1-gig"
+text = "Warm up: the Gigue."
+
+[[step]]
+kind = "read"
+text = """
+Look at yesterday's summaries and pick the two weakest moments. Most often they are the places where the music changes: a new key, a new texture, a hand that has to move.
+
+Today, three such places, each practised slowly and then in time: the Gigue's walk home (bars 9 to 12), Lantern Song's rising phrase (bars 5 to 8), and the blues' second line (bars 5 to 8).
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-x-898"
+text = "The Gigue, bars 9–12."
+
+[[step]]
+kind = "try"
+exercise = "lan-x-898"
+text = "Lantern Song, bars 5–8."
+
+[[step]]
+kind = "try"
+exercise = "blu-x-898"
+text = "The blues, bars 5–8."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-x-898"
+text = "The Gigue's bars, in time."
+
+[[step]]
+kind = "timed"
+exercise = "lan-x-898"
+text = "Lantern Song's."
+
+[[step]]
+kind = "timed"
+exercise = "blu-x-898"
+text = "The blues'."
+
+[[step]]
+kind = "perform"
+exercise = "rd-898"
+text = "Sight-reading in D minor, in three."
+
+[[exercise]]
+id = "gig-x-898"
+tempo = 104
+meter = [6, 8]
+ladder = { from = 96, to = 112, step = 8 }
+right = "A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4"
+left = "A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q."
+check = { window = 60 }
+
+[[exercise]]
+id = "lan-x-898"
+tempo = 62
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 60, pedal = "legato", top = 10 }
+
+[[exercise]]
+id = "blu-x-898"
+tempo = 104
+meter = [4, 4]
+ladder = { from = 96, to = 108, step = 4 }
+swing = true
+right = "r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1"
+left = "Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-898"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Dm", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8981 }
+check = { window = 80 }

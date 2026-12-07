@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "edm-rage-2020s-136-detuned-saw",
+  "type": "artist",
+  "name": "EDM Rage 2020s · 136 BPM · detuned saw",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "edm-rage"
+  ],
+  "era": "2023-present",
+  "genres": [
+    "rap",
+    "edm",
+    "dance",
+    "rage"
+  ],
+  "relatedGenres": [
+    "edm-rage",
+    "rage",
+    "jersey-club",
+    "digicore",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 124,
+      "max": 168,
+      "mode": 136
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "A",
+        "Bb",
+        "Ab",
+        "Fm",
+        "F#m",
+        "Bm",
+        "Bbm"
+      ],
+      "weights": [
+        6,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "humanize": {
+      "velocityVar": 0.2
+    }
+  },
+  "drums": {
+    "bass808": {
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "timbreHint": "detuned_saw"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4
+  }
+}

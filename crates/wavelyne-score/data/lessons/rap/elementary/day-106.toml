@@ -1,0 +1,60 @@
+day = 106
+title = "One song, many flows"
+minutes = 30
+gate = "verse-one-open"
+
+[[step]]
+kind = "read"
+text = """
+A **flow** is a rhythm habit: where your syllables sit, how many there are in a bar, and where the rhymes land. Every flow has a feel. The trouble starts when one flow runs for forty bars. However strong the words, the ear stops hearing the rhythm, and the song goes flat.
+
+In Song 2 you drew a verse's map of gears. This week the map covers the whole song: each section gets its own flow, and each verse switches at least once. Before writing a word, you will make a **song map** — a plan of which flow goes where, section by section.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's beat is **trap**: about 140 beats a minute, but the snare lands only on beat three, so it feels half as fast — a slow, heavy pulse under fast hi-hats that roll and switch between straight notes and triplets. A deep bass sits under the kick.
+
+That gives a rapper two speeds to ride at once. You can stretch words over the slow pulse, or ride the quick hats. Switching between them is the commonest flow change in trap.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "trap-switch"
+text = "Two speeds in four bars: straight eighths, then triplets, then eighths, then triplets that stop short."
+
+[[step]]
+kind = "timed"
+exercise = "trap-switch"
+reps = 2
+text = "Tap it with the click. Feel the triplet bars roll, three taps to each beat."
+
+[[step]]
+kind = "make"
+id = "flow-map"
+tool = "notebook"
+text = "Make a song map: one line for each section you plan — Verse 1, Hook, Verse 2, Hook, Hook — naming its flow in a few words, such as 'straight eighths, rhymes on four'."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "verse-one-open"
+tool = "flow"
+text = "Start a new song from today's trap example. Write and tap bars 1 to 8 of Verse 1 in the first flow on your song map."
+start = { style = "trap", seed = 106, song = true }
+targets = ["fits", "on-four:3", "pocket:60"]
+
+[[step]]
+kind = "make"
+id = "map-check"
+tool = "notebook"
+text = "Look at the grid for bars 1 to 8. Under your song map, write one line describing the flow you actually wrote, and save a version called 'verse one, first flow'."
+targets = ["items:6"]
+
+[[exercise]]
+id = "trap-switch"
+tempo = 140
+meter = [4, 4]
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "e e e e e e e e | t t t t t t t t t t t t | e e e e e e e e | t t t t t t t t t rq" }

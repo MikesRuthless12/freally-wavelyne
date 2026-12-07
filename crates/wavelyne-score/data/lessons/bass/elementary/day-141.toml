@@ -1,0 +1,83 @@
+day = 141
+title = "An R&B song with glides"
+minutes = 30
+gate = "rnb-song"
+
+[[step]]
+kind = "review"
+item = "day-140/week-twenty-groove"
+text = "Warm up with the neo-soul groove."
+
+[[step]]
+kind = "read"
+text = """
+Today's song is slow, modern **R&B** in **A minor**: **Am7, Fmaj7, Dm7, E7**. The verse is tight and syncopated, a dotted eighth and a sixteenth, a rest, two quick notes up the octave, and a slide back into each root. The chorus opens up: long notes on the E string, gliding from root to root like a trap sub bass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-verse"
+view = "front"
+text = "The verse, twice through."
+
+[[step]]
+kind = "try"
+exercise = "rnb-verse"
+text = "Wait mode first, for the slides."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-verse"
+text = "In time, a little faster each time you pass. Laid back."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and roll your shoulders slowly."
+
+[[step]]
+kind = "read"
+text = """
+The chorus: A held, then a glide down to F; F held, a long glide up to D; D, a glide up to E; and E gliding all the way down to A. Twice. The song is verse, chorus, and a last A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-song"
+view = "front"
+text = "The whole R&B song."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rnb-song"
+text = "One take, smooth and patient."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 141: R&B with glides. Tomorrow, a gospel song.
+"""
+
+[[exercise]]
+id = "rnb-verse"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 84, step = 3 }
+bass = "4:5 e., 4:5 s, r e, 2:5 s, 2:7 s, 4:5 q, 4:3 e, 4:5 e S | 3:8 e., 3:8 s, r e, 1:9 s, 1:10 s, 3:8 q, 3:6 e, 3:8 e S | 3:5 e., 3:5 s, r e, 1:5 s, 1:7 s, 3:5 q, 3:3 e, 3:5 e S | 3:7 e., 3:7 s, r e, 2:6 s, 2:9 s, 3:7 q, 4:7 e, 4:4 e | 4:5 e., 4:5 s, r e, 2:5 s, 2:7 s, 4:5 q, 4:3 e, 4:5 e S | 3:8 e., 3:8 s, r e, 1:9 s, 1:10 s, 3:8 q, 3:6 e, 3:8 e S | 3:5 e., 3:5 s, r e, 1:5 s, 1:7 s, 3:5 q, 3:3 e, 3:5 e S | 3:7 e., 3:7 s, r e, 2:6 s, 2:9 s, 3:7 q, 4:7 e, 4:4 e | 4:5 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "rnb-song"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 84, step = 3 }
+bass = "4:5 e., 4:5 s, r e, 2:5 s, 2:7 s, 4:5 q, 4:3 e, 4:5 e S | 3:8 e., 3:8 s, r e, 1:9 s, 1:10 s, 3:8 q, 3:6 e, 3:8 e S | 3:5 e., 3:5 s, r e, 1:5 s, 1:7 s, 3:5 q, 3:3 e, 3:5 e S | 3:7 e., 3:7 s, r e, 2:6 s, 2:9 s, 3:7 q, 4:7 e, 4:4 e | 4:5 e., 4:5 s, r e, 2:5 s, 2:7 s, 4:5 q, 4:3 e, 4:5 e S | 3:8 e., 3:8 s, r e, 1:9 s, 1:10 s, 3:8 q, 3:6 e, 3:8 e S | 3:5 e., 3:5 s, r e, 1:5 s, 1:7 s, 3:5 q, 3:3 e, 3:5 e S | 3:7 e., 3:7 s, r e, 2:6 s, 2:9 s, 3:7 q, 4:7 e, 4:4 e | 4:5 h., 4:1 q S | 4:1 h., 4:10 q S | 4:10 h., 4:12 q S | 4:12 h, 4:5 h S | 4:5 h., 4:1 q S | 4:1 h., 4:10 q S | 4:10 h., 4:12 q S | 4:12 h, 4:5 h S | 4:5 w"
+check = { window = 90 }

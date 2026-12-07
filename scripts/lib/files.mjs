@@ -13,7 +13,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 
@@ -35,6 +35,10 @@ export const BUILD_DIRECTORIES = new Set([
   'playwright-report',
   'test-results',
   'gen', // src-tauri/gen — Tauri regenerates it on every build
+  // ⚠ `.claude/worktrees/<agent>/`: whole other checkouts of this repository that parallel
+  // builder agents work in (M12–M14). Scanning them reports every file twice and their
+  // half-built work as ours; they are git-excluded locally, and the walk skips them too.
+  'worktrees',
 ]);
 
 /** A repo-relative path with forward slashes, on every platform. */
@@ -79,9 +83,14 @@ export function walk(dir, options = {}) {
 export function withoutIgnored(paths) {
   if (paths.length === 0) return [];
 
+  // ⛔ `--no-index`: `.gitignore`'s lines decide, tracked or not. Since
+  // 2026-11-30 the planning documents are committed (the owner: every doc on
+  // GitHub, after the folder that kept them only on one PC was lost), and plain
+  // `check-ignore` never calls a tracked file ignored, so the roadmap was read
+  // as public again. They are still what `.gitignore` lists, and never published.
   let ignored = new Set();
   try {
-    const out = execFileSync('git', ['check-ignore', '--stdin'], {
+    const out = execFileSync('git', ['check-ignore', '--no-index', '--stdin'], {
       cwd: ROOT,
       input: paths.map(repoPath).join('\n'),
       encoding: 'utf8',
@@ -99,6 +108,36 @@ export function withoutIgnored(paths) {
 }
 
 /**
+ * ⛔ **Every file a commit would carry**, as git sees it rather than the
+ * filesystem: tracked, and untracked but not ignored (one `git add -A` away).
+ * Repository paths, forward slashes, sorted, each once.
+ *
+ * ⚠ `-z`, so git never quotes a path it finds unusual. ⚠ A file deleted from
+ * the tree but still in the index leaves with the next commit, so it is not
+ * listed.
+ *
+ * @param {string} [root] the repository root
+ * @param {readonly string[]} [pathspec] what to list (`['docs']`); everything by default
+ * @returns {string[]}
+ */
+export function committableFiles(root = ROOT, pathspec = []) {
+  const list = (args) =>
+    execFileSync('git', [...args, '-z', '--', ...pathspec], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split('\0')
+      .map((path) => path.replaceAll('\\', '/'))
+      .filter((path) => path !== '');
+  const files = new Set([
+    ...list(['ls-files']),
+    ...list(['ls-files', '--others', '--exclude-standard']),
+  ]);
+  return [...files].filter((path) => existsSync(join(root, path))).sort();
+}
+
+/**
  * The resolved Cargo dependency graph.
  *
  * ⚠ **No `--filter-platform`, deliberately.** Unfiltered is cargo's *widest*
@@ -110,13 +149,19 @@ export function withoutIgnored(paths) {
  * ⛔ Both gates call **this**, not `execFileSync` of their own. The flag set is
  * load-bearing, and two copies of it are two gates that can quietly start
  * answering different questions about the same graph.
+ *
+ * ⚠ `root` and `locked` are for `check-licences.mjs --for`, a bundled plugin's
+ * tree (TASK-361B): `--locked`, so its own `Cargo.lock` is read and never
+ * re-resolved. ⚠ Wavelyne's own call passes neither, and is unchanged.
+ *
+ * @param {{ root?: string, locked?: boolean }} [options]
  */
-export function cargoGraph() {
-  const raw = execFileSync('cargo', ['metadata', '--format-version', '1', '--all-features'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-  });
+export function cargoGraph({ root = ROOT, locked = false } = {}) {
+  const raw = execFileSync(
+    'cargo',
+    ['metadata', '--format-version', '1', '--all-features', ...(locked ? ['--locked'] : [])],
+    { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
+  );
   return JSON.parse(raw);
 }
 
@@ -133,9 +178,14 @@ export function cargoLockNames() {
  * `node_modules/a/node_modules/@scope/b`. The package is the part after the
  * last `node_modules/`, which is the one rule both gates need and neither
  * should be deciding for itself.
+ *
+ * ⚠ `root` is for `check-licences.mjs --for`, a bundled plugin's tree
+ * (TASK-361B), which had grown a copy of this loop of its own.
+ *
+ * @param {string} [root] the tree whose `package-lock.json` is read
  */
-export function npmLockPackages() {
-  const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8'));
+export function npmLockPackages(root = ROOT) {
+  const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
   const out = new Map();
   for (const [path, entry] of Object.entries(lock.packages ?? {})) {
     if (path === '' || entry.link === true) continue;

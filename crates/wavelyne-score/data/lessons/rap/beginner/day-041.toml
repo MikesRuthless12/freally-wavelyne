@@ -1,0 +1,55 @@
+day = 41
+title = "Same words, new gear"
+minutes = 25
+gate = "three-gears"
+
+[[step]]
+kind = "review"
+item = "day-040/gear-ladder"
+text = "Warm up: the ladder of three gears."
+
+[[step]]
+kind = "read"
+text = """
+When a bar feels wrong, the words are not always the problem. Sometimes the **gear** is wrong: the same words set in a different subdivision suddenly sit right.
+
+*LIGHTS on the WAY back HOME to-NIGHT* has eight syllables. In eighths it walks, every syllable even. In triplets it bounces through two beats and leaves room for *tonight* to land long. In sixteenths it rushes through in two beats and leaves half a bar of silence behind it. Same words, three different lines.
+
+Writers call this **re-flowing** a bar. It is one of the quickest fixes there is.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "same-words"
+text = "*Lights on the way back home tonight*, three times: eighths, triplets, then sixteenths and silence."
+
+[[step]]
+kind = "timed"
+exercise = "same-words"
+text = "Tap all three, saying the words each time."
+
+[[step]]
+kind = "make"
+id = "three-gears"
+tool = "flow"
+text = "Pick the bar of Song 2's verse you like least; retake it in eighths, in triplets and in sixteenths, editing a word if you must and saving each as a version, then keep the one that sounds most like the words."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:16", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch your arms behind your back."
+
+[[step]]
+kind = "make"
+id = "gear-choice"
+tool = "notebook"
+text = "Write which gear you kept for the bar and what the other two did to its words."
+targets = ["words:25"]
+
+[[exercise]]
+id = "same-words"
+tempo = 110
+ladder = { from = 90, to = 130, step = 10 }
+rhythm = { key = "C4", pattern = "e e e e e e e e | t t t t t t q q | s s s s s s s s rh" }
+check = { window = 60 }

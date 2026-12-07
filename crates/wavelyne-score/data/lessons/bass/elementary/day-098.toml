@@ -1,0 +1,84 @@
+day = 98
+title = "Review: the two-feel and walking"
+minutes = 25
+review = true
+gate = "week-fourteen-walk"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the bass went to jazz: the two-feel, the two–five–one, walking lines, chromatic approaches, a whole walking blues, arpeggio walking and a written walk. Each comes back once; then a new walk in C, through chords that move faster.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/blues-two-feel"
+text = "The jazz blues in two."
+
+[[step]]
+kind = "review"
+item = "day-093/walk-251"
+text = "Walking the two–five–one."
+
+[[step]]
+kind = "review"
+item = "day-095/f-blues-walk"
+text = "The walking blues in F."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-096/arpeggio-walk"
+text = "Arpeggio walking."
+
+[[step]]
+kind = "review"
+item = "day-097/read-walking"
+text = "The written walk in B♭."
+
+[[step]]
+kind = "read"
+text = """
+The new walk: **Cmaj7, A7, Dm7, G7, Em7, A7**, then **Dm7 and G7** in one bar, and **Cmaj7**. A7 is the dominant that pulls to Dm7: its third, C#, is the note that does the pulling. In the seventh bar two chords share the bar, two beats each: D and F for Dm7, G and B for G7, and the B leads home to C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-fourteen-walk"
+view = "front"
+text = "A walk in C, chords moving every bar."
+
+[[step]]
+kind = "try"
+exercise = "week-fourteen-walk"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-fourteen-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-fourteen-walk"
+text = "One take, walking."
+
+[[step]]
+kind = "read"
+text = """
+Fourteen weeks. Next week, more walking: enclosures, minor keys, moving from two into four, and a jazz blues in B♭ to mark Day 100.
+"""
+
+[[exercise]]
+id = "week-fourteen-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "4:8 q, 3:7 q, 3:10 q, 4:6 q | 4:5 q, 3:4 q, 3:7 q, 3:6 q | 3:5 q, 3:8 q, 2:7 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 3:6 q | 3:7 q, 3:10 q, 2:9 q, 4:6 q | 4:5 q, 3:4 q, 3:7 q, 3:6 q | 3:5 q, 3:8 q, 4:3 q, 4:7 q | 4:8 w"
+check = { window = 100 }

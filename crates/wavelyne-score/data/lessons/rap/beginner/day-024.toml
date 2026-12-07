@@ -1,0 +1,61 @@
+day = 24
+title = "Three layers"
+minutes = 25
+gate = "layered"
+
+[[step]]
+kind = "review"
+item = "day-023/early-rhyme"
+text = "Warm up: *sky's still grey*, the rhyme on beat two."
+
+[[step]]
+kind = "read"
+text = """
+You now have three layers of rhyme: the **end rhyme** on four, the **internal rhyme** inside the bar, and the **multi** that makes a rhyme longer. Used together, each does a different job. The end rhyme holds the structure, the internal rhymes keep the bars bouncing, and the multi puts weight where the bar lands.
+
+*CLOCK off, LOCK up, and the STREET's gone QUI-et*
+*STOP's lit, DROP my BAG and I just SIT by it*
+
+*Clock* and *lock*, *stop* and *drop*, *lit* and *sit* ring inside the bars. *Quiet* and *by it* land as a two-syllable rhyme across beat four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "layers"
+text = "Four even eighths to start each bar, then a quick run into the two-syllable landing."
+
+[[step]]
+kind = "timed"
+exercise = "layers"
+text = "Tap it with the click; the second bar's run has six quick syllables."
+
+[[step]]
+kind = "make"
+id = "layered"
+tool = "flow"
+text = "Clear the verse and write four bars about the end of a working day, using all three layers: end rhymes on four, a rhyme inside every bar, and at least two multis; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "on-four:4", "multis:2", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up, walk a few steps, and sit back down."
+
+[[step]]
+kind = "make"
+id = "layer-labels"
+tool = "notebook"
+text = "Copy one of your four bars into the notebook and label its layers: which word is the end rhyme, which the internal rhymes, which the multi."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Save a version called *R24*. Tomorrow the practice verse becomes something more: the first verse of your first complete rap song.
+"""
+
+[[exercise]]
+id = "layers"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e s s s s e e | e e e e s s s s s s e" }

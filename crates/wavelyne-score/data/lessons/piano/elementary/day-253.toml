@@ -1,0 +1,53 @@
+day = 253
+title = "Scales at ♩ = 63"
+minutes = 25
+gate = "scales-63"
+
+[[step]]
+kind = "read"
+text = "The Grade 2 checkpoint asks for scales at about ♩ = 63 in eighths — a little over two notes a second. This week brings everything to that tempo, one family a Day. Today: the two-octave scales hands together."
+
+[[step]]
+kind = "timed"
+exercise = "g-63"
+text = "G major."
+
+[[step]]
+kind = "timed"
+exercise = "f-63"
+text = "F major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "scales-63"
+text = "A harmonic minor."
+
+[[step]]
+kind = "review"
+item = "day-223/dm-two-ht-63"
+text = "D harmonic minor."
+
+[[exercise]]
+id = "g-63"
+tempo = 56
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 56, to = 63, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "f-63"
+tempo = 56
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 56, to = 63, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "scales-63"
+tempo = 56
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 56, to = 63, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

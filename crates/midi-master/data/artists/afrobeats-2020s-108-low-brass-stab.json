@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-108-low-brass-stab",
+  "type": "artist",
+  "name": "Afrobeats 2020s · 108 BPM · low brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "afrobeats",
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "uk-drill",
+    "afroswing",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 115,
+      "mode": 108
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Fm",
+        "Cm",
+        "Gm",
+        "Em"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "tom",
+        "conga",
+        "shaker",
+        "rim",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      50,
+      69
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "chordToneBias": 0.84,
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.3,
+      "arch": 0.1
+    },
+    "timbreHint": "low_brass_stab"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.3,
+      0.5
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.7,
+      0.9
+    ],
+    "register": [
+      26,
+      46
+    ]
+  },
+  "modes": [
+    {
+      "name": "afro",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 115,
+          "mode": 108
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2a"
+          ]
+        }
+      }
+    },
+    {
+      "name": "drill",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 138,
+          "max": 146,
+          "mode": 142
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "snare": {
+          "placement": "drill_3_4",
+          "offGridMs": [
+            0,
+            4
+          ]
+        },
+        "hihat": {
+          "base": {
+            "values": [
+              "16th",
+              "16T"
+            ],
+            "weights": [
+              4,
+              2
+            ]
+          },
+          "continuous": true,
+          "fillDensity": 0.6,
+          "rolls": {
+            "vocab": {
+              "values": [
+                "16T",
+                "32"
+              ],
+              "weights": [
+                3,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "bar_4"
+            ],
+            "freqPerBar": 0.5,
+            "velocityRamp": true
+          }
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.9,
+          "slidesPer4Bars": [
+            3,
+            4
+          ],
+          "slideIntervals": {
+            "values": [
+              "P5",
+              "m3",
+              "P8"
+            ],
+            "weights": [
+              3,
+              3,
+              2
+            ]
+          },
+          "register": [
+            24,
+            40
+          ],
+          "distortion": "medium"
+        }
+      }
+    }
+  ]
+}

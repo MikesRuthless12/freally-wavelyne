@@ -1,0 +1,34 @@
+format_version = 1
+
+[meta]
+id = "sixteenth-funk-pocket"
+name = "Sixteenth Funk Pocket"
+genre = ["funk"]
+reference_bpm = 98
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Sixteenth hats with the e and the a sitting late; ghost snares on the e and a at a third of the level."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.5
+
+[lane.snare]
+offset_ms = [0, 8, 0, 8, 2, 8, 0, 8, 0, 8, 0, 8, 2, 8, 0, 8]
+vel_ratio = [1, 0.4, 1, 0.4, 1, 0.4, 1, 0.4, 1, 0.4, 1, 0.4, 1, 0.4, 1, 0.4]
+
+[lane.hat_closed]
+offset_ms = [0, 8, 3, 12, 0, 8, 3, 12, 0, 8, 3, 12, 0, 8, 3, 12]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_open]
+offset_ms = [0, 8, 3, 12, 0, 8, 3, 12, 0, 8, 3, 12, 0, 8, 3, 12]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

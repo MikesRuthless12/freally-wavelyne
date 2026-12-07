@@ -1,0 +1,85 @@
+day = 69
+title = "Playing along in minor"
+minutes = 25
+gate = "along-minor"
+
+[[step]]
+kind = "review"
+item = "day-068/phrase-read-2"
+text = "Warm up: two phrases of three bars."
+
+[[step]]
+kind = "read"
+text = """
+More playing along today, in A minor. Remember the deal: the stage won't wait. If you slip, don't go back — listen for the next bar line and come in with it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "along-minor"
+text = "Hear the whole piece first, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "along-minor"
+text = "The stage plays the bass; you read the tune."
+
+[[step]]
+kind = "timed"
+exercise = "along-minor-lh"
+text = "Swap: the stage plays the tune; you read the bass and its triads."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading along: an easier line in G, both hands written, the stage playing the left. You read the right."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "On your own now, in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "One more in A minor."
+
+[[exercise]]
+id = "along-minor"
+tempo = 76
+meter = [3, 4]
+along = "left"
+right = "A4 q 1, C5 q 3, B4 q 2 | A4 q. 1, B4 e 2, C5 q 3 | D5 h 4, C5 q 3 | B4 h. 2 | C5 q 3, E5 q 5, D5 q 4 | C5 q. 3, B4 e 2, A4 q 1 | B4 q 2, G#4 q 1, B4 q 2 | A4 h. 1"
+left = "A2+C3+E3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | D3+F3+A3 h. 5+3+1 | E2+G#2+B2 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | D3+F3+A3 h. 5+3+1 | E2+G#2+B2 h. 5+3+1 | A2+C3+E3 h. 5+3+1"
+
+[[exercise]]
+id = "along-minor-lh"
+tempo = 76
+meter = [3, 4]
+along = "right"
+right = "A4 q 1, C5 q 3, B4 q 2 | A4 q. 1, B4 e 2, C5 q 3 | D5 h 4, C5 q 3 | B4 h. 2 | C5 q 3, E5 q 5, D5 q 4 | C5 q. 3, B4 e 2, A4 q 1 | B4 q 2, G#4 q 1, B4 q 2 | A4 h. 1"
+left = "A2+C3+E3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | D3+F3+A3 h. 5+3+1 | E2+G#2+B2 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | D3+F3+A3 h. 5+3+1 | E2+G#2+B2 h. 5+3+1 | A2+C3+E3 h. 5+3+1"
+check = { spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+along = "left"
+sight = { level = 6, seed = 691 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 692 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 72
+sight = { seed = 693 }
+check = { notes = 0.85, window = 100 }

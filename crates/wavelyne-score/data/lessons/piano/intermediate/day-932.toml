@@ -1,0 +1,69 @@
+day = 932
+title = "D flat major"
+minutes = 25
+gate = "db-r-932"
+
+[[step]]
+kind = "review"
+item = "day-931/stu-931"
+text = "Warm up: Study in B."
+
+[[step]]
+kind = "read"
+text = """
+**D flat major** has five flats: every note but C and F. That makes its fingering easy to remember — the thumbs play only the two white keys. Right hand: 2-3, 1-2-3-4, 1-2. Left hand: 3-2-1, 4-3-2-1, 3.
+
+The long fingers lie along the black keys and the hand sits a little further in towards the fallboard. It is one of the most comfortable keys of all.
+"""
+
+[[step]]
+kind = "try"
+exercise = "db-r-932"
+text = "D flat major, right hand: thumbs on C and F."
+
+[[step]]
+kind = "timed"
+exercise = "db-r-932"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "try"
+exercise = "db-l-932"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "shen-932"
+text = "A tune in D flat: Shenandoah, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "shen-932"
+text = "In time."
+
+[[exercise]]
+id = "db-r-932"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "db-l-932"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "shen-932"
+tempo = 72
+shift = 6
+classic = "shenandoah"
+bars = [1, 10]
+hands = "both"
+check = { window = 70 }

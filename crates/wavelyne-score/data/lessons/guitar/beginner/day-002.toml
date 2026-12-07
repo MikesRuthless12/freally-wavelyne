@@ -1,0 +1,99 @@
+day = 2
+title = "The fretting hand: first notes on the high E"
+minutes = 20
+gate = "high-e-steps"
+
+[[step]]
+kind = "review"
+item = "day-001/open-strings"
+text = "Warm up with yesterday's open strings: small down-strokes, low E to high E."
+
+[[step]]
+kind = "read"
+text = """
+Today the **fretting hand** goes to work. Pressing a string down behind a fret shortens the part that vibrates, and the note rises: every fret is one step higher.
+
+Let your left hand hang loose, curved as if around a glass, and bring it to the neck. The **thumb rests behind the neck**, about opposite your middle finger, its pad flat on the wood. The fingers curve over the top and come down on their **tips**, so they never lean on the strings next to them.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Near the nut every finger has its own fret: the first finger (the index) plays fret 1, the second fret 2, the third fret 3 and the fourth, the little finger, fret 4. This is **one finger a fret**, and it keeps the hand still while the fingers do the moving.
+
+Press with the fingertip **just behind the fret** — the metal bar — not on top of it, and not halfway back toward the fret before it. Close to the fret it takes very little pressure; far from it the note buzzes.
+
+Today: the high E string, the thinnest. Open, it is **E**. Fret 1, with the first finger, is **F**. Fret 3, with the third finger, is **G**. In TAB they are 0, 1 and 3 on the top line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "high-e-notes"
+view = "side"
+text = "Watch the fretting hand: each finger comes down on its tip, just behind its fret."
+
+[[step]]
+kind = "try"
+exercise = "high-e-notes"
+text = "Now you, in Wait mode: four of each note. If a note buzzes, move the fingertip a little closer to the fret."
+
+[[step]]
+kind = "timed"
+exercise = "high-e-notes"
+text = "With the click: one down-stroke on every click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Let go of the neck, shake your left hand out, and spread its fingers wide a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now a short line with the three notes. Follow the TAB: when the number changes, so does the finger. Lift each finger only a little when it leaves the string, so it is ready to come down again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "high-e-steps"
+view = "front"
+text = "E, F and G, up and back down."
+
+[[step]]
+kind = "try"
+exercise = "high-e-steps"
+text = "Wait mode first: find each note before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "high-e-steps"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "high-e-steps"
+text = "One take: the thumb behind the neck, the fingertips just behind the frets."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 2: the fretting hand's shape, one finger a fret, and your first three notes. Tomorrow, the next string down: the B string.
+"""
+
+[[exercise]]
+id = "high-e-notes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "1:0 q, 1:0 q, 1:0 q, 1:0 q | 1:1 q 1, 1:1 q 1, 1:1 q 1, 1:1 q 1 | 1:3 q 3, 1:3 q 3, 1:3 q 3, 1:3 q 3 | 1:1 q 1, 1:1 q 1, 1:0 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "high-e-steps"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "1:0 q, 1:1 q 1, 1:3 h 3 | 1:3 q 3, 1:1 q 1, 1:0 h | 1:0 q, 1:1 q 1, 1:3 q 3, 1:1 q 1 | 1:0 w"
+check = { window = 150 }

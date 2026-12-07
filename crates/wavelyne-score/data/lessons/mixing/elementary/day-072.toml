@@ -1,0 +1,47 @@
+day = 72
+title = "A and B at the same loudness"
+minutes = 25
+gate = "matched-print"
+
+[[step]]
+kind = "read"
+text = """
+Comparing a mix with a reference only works at matched loudness; otherwise the louder one wins every time (Day 6). Most streaming players already bring a reference to around the common reference level, so bring your print to about −14 LUFS and the two will play at a similar loudness.
+
+Then switch between them often and briefly: a few seconds of the reference, a few of your mix, on the same section if you can. Long stretches let your ears adjust and hide the differences. Listen for one thing at a time: first the low end, then the lead, then the width.
+"""
+
+[[step]]
+kind = "make"
+id = "mix"
+tool = "mixer"
+text = "Mix the loop with the Master at 0 dB, peaks at −6 dBFS or under."
+start = { style = "house", seed = 72, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:1"]
+
+[[step]]
+kind = "make"
+id = "matched-print"
+tool = "mixer"
+text = "Bring the print to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, ready to compare with a house reference."
+start = { style = "house", seed = 72, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "flips"
+tool = "notebook"
+text = "Switch between your reference and your print, a few seconds each, three times. Write the biggest difference in the low end, the lead and the width, a line each."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "one-fix"
+tool = "mixer"
+text = "Fix only the biggest of the three differences, keeping the print at its loudness and ceiling."
+start = { style = "house", seed = 72, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]

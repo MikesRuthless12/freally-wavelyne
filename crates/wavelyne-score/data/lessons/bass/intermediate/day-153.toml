@@ -1,0 +1,84 @@
+day = 153
+title = "Slap: the pop"
+minutes = 25
+gate = "thumb-pop"
+
+[[step]]
+kind = "review"
+item = "day-152/thumb-groove"
+text = "Warm up: the thumb groove."
+
+[[step]]
+kind = "read"
+text = """
+The **pop** is the thumb's partner. Hook the tip of the **index** finger under the D or the G string, pull it a little away from the body, and let go: the string snaps back against the frets with a bright crack. In the TAB it's marked **pop**.
+
+The motion is part of the same forearm turn as the slap: as the forearm rotates one way the thumb strikes, as it turns back the finger pops. Don't pull too hard: a little lift is enough, and the string stays in tune.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-open"
+view = "front"
+text = "Pops on the open D and G, then at fret 2."
+
+[[step]]
+kind = "try"
+exercise = "pop-open"
+text = "Wait mode: hook, lift, release."
+
+[[step]]
+kind = "timed"
+exercise = "pop-open"
+text = "In time. A clean crack each time, no rattle afterwards."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your popping finger."
+
+[[step]]
+kind = "read"
+text = """
+Now the two together: the thumb on the **root**, a finger popping its **octave** two strings up. It's the heart of slap bass: thumb, pop, thumb, pop. On **E**, the open E and the D string's fret 2; on **A**, the open A and the G string's fret 2. Rock the forearm back and forth like a pendulum.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-pop"
+view = "front"
+text = "Thumb on the root, pop on the octave."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-pop"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-pop"
+text = "One take, thumb and pop in balance."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 153: the pop, and the octave between thumb and finger. Tomorrow is the first slap review Day.
+"""
+
+[[exercise]]
+id = "pop-open"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "slap"
+bass = "2:0 q i pop, 2:0 q i pop, 2:0 q i pop, 2:0 q i pop | 1:0 q i pop, 1:0 q i pop, 1:0 q i pop, 1:0 q i pop | 2:2 q i pop, 2:2 q i pop, 1:2 q i pop, 1:2 q i pop | 2:0 w i pop"
+check = { window = 100 }
+
+[[exercise]]
+id = "thumb-pop"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop | 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop | 3:0 e T, 1:2 e i pop, 3:0 e T, 1:2 e i pop, 3:0 e T, 1:2 e i pop, 3:0 e T, 1:2 e i pop | 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop | 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop | 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop, 4:0 e T, 2:2 e i pop | 3:0 e T, 1:2 e i pop, 3:0 e T, 1:2 e i pop, 3:0 e T, 1:2 e i pop, 3:0 e T, 1:2 e i pop | 4:0 q T, 2:2 q i pop, 4:0 h T"
+check = { window = 100 }

@@ -1,0 +1,46 @@
+day = 159
+title = "The bridge as the turn"
+minutes = 30
+gate = "cty-bridge"
+
+[[step]]
+kind = "make"
+id = "cty-nobody"
+tool = "notebook"
+minutes = 4
+text = "Four lines about your story that begin *Nobody knew…*"
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+In a story song the bridge often turns the story: the secret, the change of heart, the moment years later when it all makes sense. A strong move is to change who is speaking. If the verses watched from outside in the third person, the bridge can step inside — *I was the one who…* — and the listener realises the narrator was there all along.
+
+Musically the bridge does what it does in any song: new chords, fewer parts, a breath before the last chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-bridge"
+tool = "lyrics"
+minutes = 10
+text = "Write a four-line bridge in the first person that turns the story."
+targets = ["lines:bridge:4", "pov:bridge:first", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Play the bridge into the last chorus. If the title lands with new weight, the turn worked. If it doesn't, the bridge may be explaining instead of revealing: cut its explaining line and give it one fact instead.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-bridge-sound"
+tool = "song"
+minutes = 5
+text = "Strip the bridge to three parts or fewer, the melody among them, so the turn can be heard."
+targets = ["parts:bridge:3", "energy:hook:bridge"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *turn*."

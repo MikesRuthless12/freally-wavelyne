@@ -1,0 +1,90 @@
+day = 33
+title = "A hand for each key"
+minutes = 25
+gate = "two-hands-first"
+
+[[step]]
+kind = "review"
+item = "day-032/dotted-in-three"
+text = "Warm up: yesterday's dotted quarters in three."
+
+[[step]]
+kind = "read"
+text = """
+From today some Days use two keys, a hand for each. The right hand stays on Middle C. The left hand's middle finger goes on the C an octave lower, the next C to the left. Each hand has its own rhythm, and the app checks both.
+
+Start with the left hand alone. Long notes are its first job: press, then hold the key down for every beat of the note, counting as you go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "left-alone"
+view = "front"
+text = "The left hand alone: half notes and whole notes, each held to its very end."
+
+[[step]]
+kind = "timed"
+exercise = "left-alone"
+text = "Left hand only, counting “one, two, three, four” out loud. The key comes up only when the next note begins."
+
+[[step]]
+kind = "read"
+text = """
+Now both. The left hand holds a long note while the right hand plays quarters above it. Both hands press together on beat one, and then the right hand carries on alone while the left hand simply keeps holding.
+
+Count the beats, not the hands. If you count "one, two, three, four" out loud, each hand knows where it is.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "over-a-long-note"
+slow = true
+text = "Quarters in the right hand over a whole note in the left: one press together, then only the right hand moves."
+
+[[step]]
+kind = "timed"
+exercise = "over-a-long-note"
+text = "Both hands land together on every “one”. Keep the left key down the whole bar."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap, shoulders down. Breathe out slowly once or twice."
+
+[[step]]
+kind = "watch"
+exercise = "two-hands-first"
+text = "Eight bars: the left hand in halves and wholes, the right hand in quarters, halves and a dotted quarter."
+
+[[step]]
+kind = "timed"
+exercise = "two-hands-first"
+text = "Count aloud and let the left hand hold while the right hand moves."
+
+[[step]]
+kind = "perform"
+exercise = "two-hands-first"
+text = "One take without stopping: two hands, two rhythms, one count."
+
+[[exercise]]
+id = "left-alone"
+tempo = 72
+meter = [4, 4]
+click = "all"
+left = "C3 h, C3 h | C3 w | C3 h, C3 h | C3 w"
+check = { held = 0.8 }
+
+[[exercise]]
+id = "over-a-long-note"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q", left = "w | w | w | w", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "two-hands-first"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q h | q q q q | h h | q q h | q q q q | q. e h | h q q | w", left = "h h | w | h h | w | h h | w | h h | w", left_key = "C3" }
+check = { held = 0.8 }

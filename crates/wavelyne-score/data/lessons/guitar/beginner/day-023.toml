@@ -1,0 +1,112 @@
+day = 23
+title = "G major: the widest chord"
+minutes = 20
+gate = "g-c-bars"
+
+[[step]]
+kind = "review"
+item = "day-022/am-c-bars"
+text = "Warm up: Am to C, two fingers staying down."
+
+[[step]]
+kind = "read"
+text = """
+**G major**, written **G**, reaches right across the neck: the **second finger** on the low E (6) at fret 3, the **first** on the A string (5) at fret 2, and the **third** on the high E (1) at fret 3. The three middle strings ring open. All six strings are strummed.
+
+The first and second fingers sit close together on the thick strings; the third reaches all the way over to the thinnest. Let the wrist come forward a little under the neck to make the reach.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-strings"
+view = "side"
+text = "The G shape, and its six strings picked in turn."
+
+[[step]]
+kind = "try"
+exercise = "g-strings"
+text = "Wait mode: six clear notes. Listen for the three open strings in the middle."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake both hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+G to C is one of the harder changes: every finger moves. Here is a trick. The lowest note of C, the third finger on the A string at fret 3, is the first string the strum reaches. So **land the third finger first**, and let the other two follow a moment later. The strum starts on the bass note while the rest of the chord settles.
+
+Going back to G, lead with the second finger on the low E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-c-bars"
+view = "front"
+text = "G to C and back, a bar each."
+
+[[step]]
+kind = "try"
+exercise = "g-c-bars"
+text = "Wait mode: the bass note's finger lands first."
+
+[[step]]
+kind = "timed"
+exercise = "g-c-bars"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "read"
+text = """
+Now G in the pattern. A big six-string chord sounds full and bright with it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-pattern"
+view = "front"
+text = "G in the pattern."
+
+[[step]]
+kind = "timed"
+exercise = "g-pattern"
+text = "With the click, the hand swinging all the way through."
+
+[[step]]
+kind = "perform"
+exercise = "g-c-bars"
+text = "One take: G to C and back, twice."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 23: G major, and changes led by the bass note. Tomorrow, a break from chords: your first riff.
+"""
+
+[[exercise]]
+id = "g-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:3 q 2, 5:2 q 1, 4:0 q, 3:0 q | 2:0 q, 1:3 q 3, 2:0 q, 3:0 q | 4:0 q, 5:2 q 1, 6:3 h 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "g-c-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 68, step = 4 }
+tab = "6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0"
+check = { window = 120 }
+
+[[exercise]]
+id = "g-pattern"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+shape = { chord = "G", strum = "D . D U . U D U", bars = 2 }
+check = { window = 120 }

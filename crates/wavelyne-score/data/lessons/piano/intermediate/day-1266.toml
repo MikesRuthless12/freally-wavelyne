@@ -1,0 +1,56 @@
+day = 1266
+title = "Reading with both hands busy"
+minutes = 30
+gate = "card39"
+
+[[step]]
+kind = "review"
+item = "day-1265/quick-bar2"
+text = "Quicksilver."
+
+[[step]]
+kind = "read"
+text = """
+Today's card keeps the right hand in thirds and sixths almost all the way through, and moves from F to B flat. Read the right hand's pairs by their shape and the bass by its letter — and let the E flat in bar 4 tell you the key is turning.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card39"
+text = "F major turning to B flat: pairs in the right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1266"
+text = "Eight bars in C sharp minor."
+
+[[step]]
+kind = "timed"
+exercise = "t-arp"
+text = "The A flat major arpeggio, hands together."
+
+[[exercise]]
+id = "card39"
+tempo = 63
+meter = [4, 4]
+right = "F4+A4 q, G4+Bb4 q, A4+C5 q, F4+A4 q | G4+Bb4 q, E4+G4 q, C4+E4 h | F4+A4 q, A4+C5 q, C5+F5 q, A4+C5 q | A4+Eb5 h, A4+C5 h | Bb4+D5 q, C5+Eb5 q, D5+F5 q, Bb4+D5 q | G4+Eb5 h, G4+Bb4 h | F4+A4 q, A4+C5 q, C5+Eb5 q, A4+C5 q | Bb4+D5 w"
+left = "F2+C3 w | C3+G3 h, C3+E3 h | F2+C3 w | F2+Eb3 w | Bb2+F3 w | Eb3+Bb3 w | F2+C3 h, F2+Eb3 h | Bb2+F3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "read1266"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12661, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "t-arp"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }

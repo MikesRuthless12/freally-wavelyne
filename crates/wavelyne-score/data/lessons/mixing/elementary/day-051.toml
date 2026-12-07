@@ -1,0 +1,40 @@
+day = 51
+title = "Echo as a feature"
+minutes = 25
+gate = "feature-echo"
+
+[[step]]
+kind = "read"
+text = """
+So far echo has been a background touch. In some styles it is a feature. Techno and dub-influenced music often give one part a loud, long echo that tumbles across the stereo picture and keeps the loop moving even when little else changes.
+
+The difference is intention. A feature echo is loud enough to be heard as part of the music, on one part, usually off to one side, while the centre stays dry and solid: the kick and bass are the engine, and the echo is the motion around them. On most other parts, little or none.
+"""
+
+[[step]]
+kind = "make"
+id = "feature-echo"
+tool = "mixer"
+text = "Balance the loop from the kick and bass, both centred. Then give the counter a big Echo, clearly audible, and pan it wide so its repeats travel at the side."
+start = { style = "techno", seed = 51, bars = 8 }
+targets = ["send:counter:echo", "pan:counter:wide", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "with-without"
+tool = "mixer"
+text = "Switch the counter's Echo fully down for a loop and back up. Listen to how much motion it was carrying."
+minutes = 2
+start = { style = "techno", seed = 51, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "feature-note"
+tool = "notebook"
+text = "One line: the difference between today's echo and Day 45's, in your own words."
+targets = ["words:12"]

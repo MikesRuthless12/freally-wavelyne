@@ -1,0 +1,11 @@
+{
+  "version": "f1e814712e6c",
+  "layers": {
+    "scan": "d3aa980fdd0f"
+  },
+  "files": {
+    "scan/scan.css": "3920c70f0ae294ad0d90e3883a7ee73fd67c3a4c04406a200aa72801116f3c81",
+    "scan/scan.d.ts": "28a4be2ba0c69f04b44e38b739ae33ae4bd87e76cd80be6c77f832fe9f8f5f1a",
+    "scan/scan.js": "827f5c3e1314eda4fa4d44c7d1bc447349277c5aff078785c9448b3827124bd9"
+  }
+}

@@ -1,0 +1,35 @@
+format_version = 1
+
+[meta]
+id = "half-time-shuffle"
+name = "Half-Time Shuffle"
+genre = ["rock"]
+reference_bpm = 84
+time_signature = [2, 4]
+steps = 12
+bars = 2
+description = "A half-time shuffle in sixteenth triplets, the snare on three behind."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 1
+
+[lane.snare]
+k = 0.3
+offset_ms = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_closed]
+offset_ms = [0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.hat_open]
+offset_ms = [0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14, 0, 57.14, 57.14]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]

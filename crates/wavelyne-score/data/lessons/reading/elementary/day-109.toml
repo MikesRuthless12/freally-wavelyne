@@ -1,0 +1,84 @@
+day = 109
+title = "The left hand in six-eight"
+minutes = 25
+gate = "six-acc"
+
+[[step]]
+kind = "review"
+item = "day-108/weasel-sight"
+text = "Warm up: the six-eight tune from yesterday, read again."
+
+[[step]]
+kind = "read"
+text = """
+The commonest left-hand pattern in 6/8 is a low note on "one" and the chord on "four" — one strike for each big beat. It swings like a rocking chair.
+
+As in a waltz, read the pattern once and then only the changes. The chord symbols above the staff name each bar's chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-acc"
+text = "Listen: the bass on one, the chord on four, a tune rocking over the top."
+
+[[step]]
+kind = "try"
+exercise = "six-acc"
+text = "Read the left-hand pattern in bar 1, then follow the chord symbols. Right hand on top."
+
+[[step]]
+kind = "timed"
+exercise = "six-acc"
+text = "In time, the left hand light, the tune singing."
+
+[[step]]
+kind = "break"
+text = "Rock gently in two, then sit still."
+
+[[step]]
+kind = "try"
+exercise = "six-bass-tune"
+text = "Now the left hand has a tune of its own in 6/8, under held right-hand notes."
+
+[[step]]
+kind = "timed"
+exercise = "six-bass-tune"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "six-acc"
+tempo = 66
+meter = [6, 8]
+right = "E5 q 3, D5 e 2, C5 q 1, E5 e 3 | G5 q. 5, E5 q. 3 | F5 q 4, E5 e 3, D5 q 2, F5 e 4 | E5 q. 3, D5 q. 2 | E5 q 3, F5 e 4, G5 q 5, E5 e 3 | F5 q 4, D5 e 2, B4 q. 1 | C5 e 1, D5 e 2, E5 e 3, D5 q 2, B4 e 1 | C5 h. 1"
+chords = { key = "C", progression = "I I IV I I IV V I", hand = "left", pattern = "sixeight" }
+check = { balance = 5 }
+
+[[exercise]]
+id = "six-bass-tune"
+tempo = 63
+meter = [6, 8]
+left = "C3 q 5, D3 e 4, E3 q 3, C3 e 5 | G3 q. 1, E3 q. 3 | F3 q 2, E3 e 3, D3 q 4, F3 e 2 | E3 q. 3, C3 q. 5 | G3 q 1, F3 e 2, E3 q 3, D3 e 4 | C3 h. 5"
+right = "E4+G4 h. 3+5 | E4+G4 h. 3+5 | F4+A4 h. 3+5 | E4+G4 h. 3+5 | D4+F4 h. 2+4 | E4+G4 h. 3+5"
+check = { balance = -5 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 1091 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 1092 }
+check = { notes = 0.85, window = 100 }

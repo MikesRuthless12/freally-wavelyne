@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "r-and-b-2000s-105-whistle-lead",
+  "type": "artist",
+  "name": "R&B 2000s · 105 BPM · whistle lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rnb-2000s"
+  ],
+  "era": "2004-2008",
+  "genres": [
+    "rnb",
+    "pop"
+  ],
+  "relatedGenres": [
+    "rnb-2000s",
+    "crunk",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 110,
+      "mode": 105
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 0.3
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.15
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "crunk-and-b",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 110,
+          "mode": 105
+        }
+      },
+      "melody": {
+        "timbreHint": "whistle_lead",
+        "densityPerBar": [
+          2,
+          5
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": "vamp"
+      }
+    },
+    {
+      "name": "ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 60,
+          "max": 75,
+          "mode": 68
+        }
+      },
+      "melody": {
+        "timbreHint": "warm_rhodes",
+        "densityPerBar": [
+          4,
+          8
+        ]
+      },
+      "chords": {
+        "extensions": [
+          "7",
+          "9"
+        ],
+        "harmonicRhythm": "1_per_bar"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.75,
+    "timbreHint": "whistle_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.35
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "iii",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "borrowed": {
+      "V": 0.3
+    }
+  }
+}

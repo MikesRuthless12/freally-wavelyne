@@ -1,0 +1,56 @@
+day = 1101
+title = "Rootless voicings"
+minutes = 25
+gate = "rl-f"
+
+[[step]]
+kind = "review"
+item = "day-1100/bl-r"
+text = "Warm up: Blue Hour's melody."
+
+[[step]]
+kind = "read"
+text = """
+When a bass player plays the roots, a jazz pianist's left hand leaves them out and plays the colourful notes instead: the third, the seventh, and often the ninth and the fifth. These are **rootless voicings**.
+
+The magic is in how little they move. In a ii–V–I in F — G minor seven, C seven, F major seven — only one note falls a step from the first chord to the second, and from the second to the third the hand slides down into place. Today's drill is that progression, the left hand alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rl-f"
+view = "top"
+text = "Watch from above: how little the hand moves."
+
+[[step]]
+kind = "try"
+exercise = "rl-f"
+text = "The ii–V–I in F, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "rl-f"
+text = "In time, each chord together and soft."
+
+[[step]]
+kind = "try"
+exercise = "shell-f"
+text = "For comparison, the simplest version: shells — the root with the seventh or the third."
+
+[[exercise]]
+id = "rl-f"
+tempo = 60
+meter = [4, 4]
+left = "F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | E3+G3+A3+C4 w"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "shell-f"
+tempo = 60
+meter = [4, 4]
+left = "G2+F3 w | C3+E3 w | F2+E3 w | F2+A2 w"
+check = { window = 70, spread = 40 }

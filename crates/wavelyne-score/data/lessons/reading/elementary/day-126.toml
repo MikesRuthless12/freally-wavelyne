@@ -1,0 +1,79 @@
+day = 126
+title = "Review: eighteen weeks"
+minutes = 25
+review = true
+gate = "eighteen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: D minor, its C♯, both hands in D minor, a sea song at sight, and the look as a map for sixteen bars. Today, a new piece to map and perform.
+"""
+
+[[step]]
+kind = "review"
+item = "day-121/d-minor-tune"
+text = "The first tune in D minor."
+
+[[step]]
+kind = "review"
+item = "day-122/harmonic-d"
+text = "D harmonic minor."
+
+[[step]]
+kind = "review"
+item = "day-124/sailor-chords"
+text = "The sea song's chords."
+
+[[step]]
+kind = "review"
+item = "day-125/d-minor-sixteen"
+text = "Sixteen bars from the map."
+
+[[step]]
+kind = "try"
+exercise = "eighteen-week-piece"
+text = "A new piece in D minor. Map it first — it's built A, B, A — then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "eighteen-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "eighteen-week-piece"
+text = "Perform it: the B section softer, the return strong."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "eighteen-week-piece"
+tempo = 76
+meter = [4, 4]
+right = "D4 q, F4 q, A4 q, F4 q | G4 q, E4 e, F4 e, G4 h | A4 q, Bb4 q, A4 q, G4 q | F4 h, E4 h | C5 h, Bb4 q, A4 q | Bb4 h, A4 q, G4 q | A4 q, G4 q, F4 q, E4 q | E4 w | D4 q, F4 q, A4 q, F4 q | G4 q, E4 e, F4 e, G4 h | A4 q, G4 q, F4 q, E4 q | D4 w"
+left = "D3 h, A3 h | Bb2 h, G3 h | F3 h, C3 h | D3 h, A2 h | F3 h, C3 h | G2 h, Bb2 h | F3 h, A2 h | A2 w | D3 h, A3 h | Bb2 h, G3 h | A2 h, A3 h | D3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1261 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1262 }
+check = { notes = 0.85 }

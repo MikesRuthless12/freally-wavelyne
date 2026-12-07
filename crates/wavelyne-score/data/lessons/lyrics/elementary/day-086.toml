@@ -1,0 +1,32 @@
+day = 86
+title = "The character speaks"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about your character's window: what they see from it, what's on the sill, what they've watched happen through it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+For most of a story song the narrator stands outside the character. A bridge can step inside: the narrator falls silent, and for a few lines the character speaks in their own voice, as *I*.
+
+The change of person is exactly the kind of contrast a bridge needs. After it, the last chorus is heard with the character's voice still in the listener's ears.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine. If there's no Bridge before the last Hook, insert one. Write it in your character's own voice, in the first person: what they'd say if they could say it."
+targets = ["has:bridge", "pov:bridge:first", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play from Verse 3 through the Bridge into the last Hook. The Bridge might be the one thing from your character sheet they *never say* — finally said."

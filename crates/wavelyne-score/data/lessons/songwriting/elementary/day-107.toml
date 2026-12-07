@@ -1,0 +1,47 @@
+day = 107
+title = "A song in a week: the verses"
+minutes = 30
+gate = "verse8"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, four minutes, on whatever song 8's chorus is about. Fast, no stopping."
+minutes = 4
+targets = ["timer", "words:50"]
+
+[[step]]
+kind = "read"
+text = """
+Day two: both verses. Pick two contrast levers before you start — register, note lengths, phrase length, chords, parts — and use them without deliberating. Verse 1 sets the scene; verse 2 moves on. Anything that bothers you goes on the fix list, not into a second attempt.
+"""
+
+[[step]]
+kind = "make"
+id = "verse8"
+tool = "lyrics"
+text = "Write verse 1 — 8 bars, its melody and words — pulling your two contrast levers against the chorus."
+minutes = 10
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["bars:verse:8", "grade:contrast", "stress:80", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "verse8-2"
+tool = "lyrics"
+text = "Write verse 2's words over verse 1's tune: later, closer, or the other side."
+minutes = 7
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "fix-list"
+tool = "notebook"
+text = "Add today's fixes to the list, a line each. At least one."
+targets = ["items:1"]

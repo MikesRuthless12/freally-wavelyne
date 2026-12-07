@@ -1,0 +1,67 @@
+day = 38
+title = "Sixteenths: the sprint"
+minutes = 30
+gate = "sprint-bars"
+
+[[step]]
+kind = "review"
+item = "day-037/triplets"
+text = "Warm up: the triplet bars."
+
+[[step]]
+kind = "read"
+text = """
+Sixteenths at trap tempo is **double time**: four syllables to every beat, as many as sixteen in a bar. It is a sprint, and like a sprint it works best short. One or two bars of it, then come back down to eighths or triplets, and the burst stands out against what surrounds it.
+
+Two things help. Take a breath before the run, not in the middle of it. And choose words with short vowels and light consonants for the fast part: long vowels and heavy clusters slow the mouth down.
+
+Each cell is about 107 milliseconds at this tempo, so the drill starts slower and climbs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sprint"
+slow = true
+text = "Watch it at half speed first: twelve sixteenths and a landing, then a calm bar of eighths."
+
+[[step]]
+kind = "try"
+exercise = "sprint"
+text = "Tap it at your own pace, keeping the run even."
+
+[[step]]
+kind = "timed"
+exercise = "sprint"
+text = "Now in time, starting slow; the tempo rises with each good take."
+
+[[step]]
+kind = "make"
+id = "sprint-bars"
+tool = "flow"
+text = "Add bars 9 and 10 to Song 2's verse as a sixteenth sprint, then bars 11 and 12 on eighths or triplets to come down from it; tap all twelve."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:12", "syllables:6:16", "fits"]
+
+[[step]]
+kind = "break"
+text = "Rest your tapping hand and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+If the sprint will not fit however hard you try, the bar may simply have too many syllables for its subdivision. Count them: sixteen is the ceiling for a bar of sixteenths. Cutting two words usually helps more than tapping faster.
+"""
+
+[[step]]
+kind = "make"
+id = "sprint-retake"
+tool = "flow"
+text = "Retake bars 9 and 10 until they fit, trimming a word if a bar is over the ceiling."
+targets = ["fits", "pocket:50"]
+
+[[exercise]]
+id = "sprint"
+tempo = 140
+ladder = { from = 100, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "s s s s s s s s s s s s q | e e e e h" }
+check = { window = 50 }

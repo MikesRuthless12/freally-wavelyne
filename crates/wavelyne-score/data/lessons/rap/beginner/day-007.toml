@@ -1,0 +1,56 @@
+day = 7
+title = "Review: a four-bar verse"
+minutes = 25
+review = true
+gate = "four-bar-verse"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: lighter, and just as important. This week you met the bar and its four beats, roomy and busy bars, the flow grid, tapping a take, the pocket, and the rhyme on beat four. Today: the week's drills, then one finished four-bar verse.
+"""
+
+[[step]]
+kind = "review"
+item = "day-001/eighths"
+text = "Eighths, two to every beat."
+
+[[step]]
+kind = "review"
+item = "day-002/busy"
+text = "The busy bars: twelve syllables each."
+
+[[step]]
+kind = "review"
+item = "day-003/grid-line"
+text = "Stresses on the beats."
+
+[[step]]
+kind = "review"
+item = "day-006/couplet"
+text = "The couplet, landing on four."
+
+[[step]]
+kind = "break"
+text = "A short rest before you write."
+
+[[step]]
+kind = "make"
+id = "four-bar-verse"
+tool = "flow"
+text = "Finish R6's four bars as a verse, two couplets of eight to twelve syllables a bar with the rhymes on four, and tap it in one take."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "syllables:8:12", "on-four:4", "fits", "pocket:45"]
+
+[[step]]
+kind = "make"
+id = "week-one"
+tool = "notebook"
+text = "Write two lines in the notebook: what changed in your taps this week, and one thing to listen for next week."
+targets = ["words:25"]
+
+[[step]]
+kind = "read"
+text = """
+Save the verse as *Week 1*. Next week the rhymes grow: couplets stacked into schemes, rhymes that bend, and eight bars that land.
+"""

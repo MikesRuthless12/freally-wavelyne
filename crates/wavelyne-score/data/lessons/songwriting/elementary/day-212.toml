@@ -1,0 +1,43 @@
+day = 212
+title = "Chopped phrases"
+minutes = 30
+gate = "club-chop"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Say your house hook's first word three times quickly, then the whole line, and tap that rhythm on one key."
+
+[[step]]
+kind = "read"
+text = """
+Club vocals are often **chopped**: a phrase cut into pieces and put back in a new order — a word repeated, a syllable stuttered, a line cut off before it finishes and answered by its own beginning. *I can, I can, I can't wait.* Chopping turns words into rhythm, and makes a short phrase last a whole drop.
+
+In the words box each repeated piece gets its own note: write it out as many times as it is sung.
+"""
+
+[[step]]
+kind = "make"
+id = "club-chop"
+tool = "lyrics"
+minutes = 10
+text = "Back in your house track, chop the drop's hook: repeat one word or syllable, cut one line short, and fit every piece to its own note."
+targets = ["grade:refrain", "syllables:1:10", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Play the chopped hook. If it sounds like a stammer by accident, chop less — one repeated piece placed on the beat is often enough. If it sounds like a pattern, you've found it.
+"""
+
+[[step]]
+kind = "make"
+id = "club-chop-tune"
+tool = "song"
+minutes = 5
+text = "Make the drop's melody match the chop, with the repeated piece on the same note each time."
+targets = ["grade:hookStrength"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *chopped*."

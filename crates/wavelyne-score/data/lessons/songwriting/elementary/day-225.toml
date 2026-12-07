@@ -1,0 +1,38 @@
+day = 225
+title = "What finished means"
+minutes = 25
+gate = "finish-list"
+
+[[step]]
+kind = "read"
+text = """
+Your portfolio holds finished songs and sketches. Before the checkpoint, each sketch either gets finished or gets left, on purpose. Today, take stock.
+
+A song is finished when:
+
+- every section has its parts, and it plays from the first bar to the last with no gap;
+- every sung bar has words that fit;
+- the title is set, and heard in the song;
+- it has a named version you would call final;
+- you have listened to it once, start to end, without stopping to fix anything.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-list"
+tool = "notebook"
+minutes = 10
+text = "List every song in your portfolio, one to a line, with *finished* beside it or what it still lacks."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "finish-pick"
+tool = "notebook"
+minutes = 4
+text = "Choose two sketches to finish this week, and write a line for each on why that one."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Songs you choose to leave as sketches are not failures; they are a bank of ideas. Mark them *sketch* on your list and let them wait."

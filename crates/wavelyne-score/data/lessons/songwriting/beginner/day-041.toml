@@ -1,0 +1,43 @@
+day = 41
+title = "Rewriting the blues"
+minutes = 30
+gate = "song4-v2"
+
+[[step]]
+kind = "read"
+text = """
+The blues lives on plain speech. Its rewrite moves are simple and strict:
+
+1. **Say it as a person would.** Any word chosen to sound like a song rather than like talk, swap for the everyday one.
+2. **Make it concrete.** One general word in each verse becomes a thing you could photograph: not "my troubles" but "a rent book and a broken heel".
+3. **Land the answer.** In at least one verse, rewrite the third line so the title arrives as a surprise, a twist, or a hard fact.
+
+Save 'Song 4 – v1' first, so the diff has something to show.
+"""
+
+[[step]]
+kind = "make"
+id = "song4-v2"
+tool = "lyrics"
+text = "Make version 2 of song 4 with all three moves, verse by verse."
+minutes = 14
+targets = ["cliches:1", "grade:refrain", "stress:75", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Hum the riff while you're gone."
+
+[[step]]
+kind = "make"
+id = "diff4"
+tool = "song"
+text = "Open the diff between 'Song 4 – v1' and now, and play the verse you changed most, both ways."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons4"
+tool = "notebook"
+text = "A line for each move: what changed, and why. Save 'Song 4 – v2' — song 4's documented rewrite."
+targets = ["items:3"]

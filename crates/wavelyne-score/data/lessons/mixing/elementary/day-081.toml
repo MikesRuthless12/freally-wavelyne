@@ -1,0 +1,39 @@
+day = 81
+title = "Rock: wide and driven"
+minutes = 30
+gate = "rock-mix"
+
+[[step]]
+kind = "read"
+text = """
+A rock mix is often a wall: guitars spread hard to both sides, drums big and present in the middle, a bass that locks with the kick, and a lead that has to cut through all of it. Hard panning (Day 18) is common, because it leaves the centre clear for the drums, bass and lead.
+
+Rock also tends to be driven. A little Heat on the chords and bass gives them the thick, pushed sound of amplifiers working hard, and compression keeps the lead steady against the wall. The risk is a mix that is all middle and no space: keep the low end clean, and let the lead's top end through.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-mix"
+tool = "mixer"
+text = "Mix the loop: the chords and counter hard to opposite sides, a touch of Heat on the chords, the melody compressed and leading by at least 1 LU, and peaks at −6 dBFS or under."
+start = { style = "rock", seed = 81, bars = 8 }
+targets = ["pan:chords:wide", "pan:counter:wide", "comp:melody", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "rock-reference"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, and compare with a rock reference at matched loudness."
+start = { style = "rock", seed = 81, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "mono-wall"
+tool = "notebook"
+text = "Check the wall in mono, then write one line on what happened to the hard-panned parts."
+targets = ["words:10"]

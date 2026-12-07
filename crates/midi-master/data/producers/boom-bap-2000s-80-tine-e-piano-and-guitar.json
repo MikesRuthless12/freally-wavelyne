@@ -1,0 +1,332 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2000s-80-tine-e-piano-and-guitar",
+  "type": "producer",
+  "name": "Boom Bap 2000s · 80 BPM · tine e-piano and guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2000-present",
+  "genres": [
+    "rap",
+    "boom-bap"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "liquid-dnb",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 92,
+      "mode": 80
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "phrygian",
+        "melodic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.5,
+      "velocityVar": 0.26,
+      "timingJitterMs": {
+        "kick": 12,
+        "snare": 14,
+        "closedHat": 11,
+        "openHat": 11,
+        "rim": 12,
+        "perc": 14
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        96,
+        116
+      ],
+      "main": [
+        64,
+        84
+      ],
+      "ghost": [
+        26,
+        44
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.4
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "offGridMs": 12,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.15,
+          0.35
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2,
+          2
+        ]
+      },
+      "continuous": false,
+      "fillDensity": 0.55,
+      "velocities": {
+        "main": [
+          0.5,
+          0.78
+        ],
+        "ghost": [
+          0.14,
+          0.36
+        ]
+      },
+      "rolls": {
+        "freqPerBar": 0.3,
+        "vocab": {
+          "values": [
+            "16T",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.3,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          0,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "conga",
+        "bongo",
+        "ride",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -7
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "16th",
+        "32nd"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "velocityRampRange": [
+        40,
+        100
+      ],
+      "rampJitter": 16,
+      "gapProb": 0.4,
+      "descendProb": 0.3
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      86
+    ],
+    "densityPerBar": [
+      2,
+      7
+    ],
+    "motifPitchCount": [
+      4,
+      7
+    ],
+    "intervals": {
+      "step": 0.62,
+      "third": 0.26,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.32,
+      "arch": 0.44
+    },
+    "chordToneBias": 0.5,
+    "halfStepDissonance": 0.22,
+    "octaveJumpProb": 0.08,
+    "emptyBarBias": 0.08,
+    "phraseBars": {
+      "values": [
+        3,
+        5,
+        6,
+        4
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "timbreHint": "rhodes_and_guitar"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "sustain_pad",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "III",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.44,
+      "ninth": 0.42
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        44,
+        84
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.5,
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.35
+  }
+}

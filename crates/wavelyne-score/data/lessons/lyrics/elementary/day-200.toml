@@ -1,0 +1,49 @@
+day = 200
+title = "Checkpoint: the Elementary portfolio"
+minutes = 35
+checkpoint = true
+gate = "portfolio"
+
+[[step]]
+kind = "read"
+text = """
+Two hundred Days, and the end of Elementary. Today's checkpoint is a portfolio review: ten finished lyrics, the check run over each, and your own account of what they show.
+
+Nothing here is a judgement of taste. The checks describe; you decide. A target you broke on purpose stays marked intended, and the portfolio keeps the mark.
+"""
+
+[[step]]
+kind = "make"
+id = "first-song"
+tool = "lyrics"
+minutes = 8
+text = "Open the lyric you would put first in your portfolio and run the check over the whole song one last time. Fix anything it names that you didn't mean, or mark it intended."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "portfolio"
+tool = "notebook"
+minutes = 10
+text = "Your portfolio, in running order: the ten lyrics, each with its form, its person, whether it tells a story, and the name of its final version. Together they cover three forms, three persons and a story."
+targets = ["timer", "items:10"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and look back over the notebook pages from this section."
+
+[[step]]
+kind = "make"
+id = "account"
+tool = "notebook"
+minutes = 8
+text = "Your own account, a short paragraph: what your ten lyrics show you can do, from yesterday's statements, and the one thing you most want to work on next."
+targets = ["timer", "words:100"]
+
+[[step]]
+kind = "read"
+text = """
+Each lyric can be exported as a portfolio page with Export to PDF: the lead sheet with its words, the lyric sheet with its scheme labels, and its craft report with any targets marked intended. If you share your work with a teacher or a friend, that is the page to send.
+
+Ahead, in Intermediate: more lyrics and longer projects, forms that bend the ones you know, humour and wordplay, and writing in voices other than your own.
+"""

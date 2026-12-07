@@ -1,0 +1,53 @@
+day = 740
+title = "A film cue of your own"
+minutes = 25
+gate = "clock740"
+
+[[step]]
+kind = "review"
+item = "day-738/inv738-csharp"
+text = "Warm up: C sharp diminished, turned around, resolving to D minor."
+
+[[step]]
+kind = "read"
+text = """
+Today you write the music — in the air. The stage will loop the corridor's footsteps, D and A, for two minutes. Over them, make up your own slow chords with the right hand.
+
+A recipe to start from: D minor (D–F–A) as home. E–G–B flat or C sharp–E–G for tension — hold one for a whole bar and feel the unease, then slide back to D minor. Try B flat major (D–F–B flat) for warmth. Nothing is checked; there are no wrong answers, only sounds you like more or less.
+"""
+
+[[step]]
+kind = "free"
+exercise = "clock740-tick"
+seconds = 120
+text = "Your own chords over the footsteps. Home, tension, home."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "clock740"
+text = "Corridor at Midnight, as written, with its swell — and hear how your own chords compare."
+
+[[step]]
+kind = "free"
+exercise = "clock740-tick"
+seconds = 90
+text = "One more round of your own cue. Try ending on a chord that isn't home, and let it hang."
+
+[[exercise]]
+id = "clock740-tick"
+tempo = 66
+meter = [4, 4]
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5"
+
+[[exercise]]
+id = "clock740"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 55, spread = 40, dynamics = "swell" }

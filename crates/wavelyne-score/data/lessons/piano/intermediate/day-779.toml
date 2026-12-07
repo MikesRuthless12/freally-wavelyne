@@ -1,0 +1,58 @@
+day = 779
+title = "Technique at ♩ = 88"
+minutes = 25
+gate = "t779-a"
+
+[[step]]
+kind = "read"
+text = "The last technique round of this stretch. Two legato scales up to ♩ = 92 if they'll go, a staccato scale towards ♩ = 88, the staccato cadences and the diminished inversions. Three clean takes before every step up the ladder — speed that isn't clean isn't speed yet."
+
+[[step]]
+kind = "timed"
+exercise = "t779-a"
+text = "A major, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "t779-fm"
+text = "F harmonic minor, hands together, legato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t779-e"
+text = "E major, hands together, staccato."
+
+[[step]]
+kind = "review"
+item = "day-723/chst723"
+text = "The staccato cadences."
+
+[[step]]
+kind = "review"
+item = "day-738/inv738-csharp"
+text = "C sharp diminished, turned around."
+
+[[exercise]]
+id = "t779-a"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t779-fm"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t779-e"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }

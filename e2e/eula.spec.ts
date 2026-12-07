@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-import { dismissSplash, seedPreferences } from './support';
+import {
+  answerUpdateConsent,
+  dismissSplash,
+  openSettings,
+  seedPreferences,
+  storedPreferences,
+} from './support';
 
 /**
  * The first-run agreement — § F-27's `eula_gate.spec.ts`.
@@ -16,7 +22,7 @@ async function firstRun(page: Page): Promise<void> {
   // ⚠ The splash is seeded away: this file is about the agreement, and sitting
   // through a two-second title card before each of its cases tests nothing.
   // `splash.spec.ts` covers the splash, including that it precedes the gate.
-  await seedPreferences(page, { skipSplash: true, splashSeen: true });
+  await seedPreferences(page, { splashSeen: true });
   await page.goto('/');
   await dismissSplash(page);
   await expect(page.getByTestId('eula')).toBeVisible();
@@ -37,7 +43,7 @@ test.describe('the first-run agreement', () => {
     await page.goto('/');
     await expect(page.getByTestId('eula')).toBeVisible();
     // ⛔ The frame renders behind it, and the scrim is what makes it a gate.
-    await expect(page.getByTestId('eula-scrim')).toBeVisible();
+    await expect(page.getByTestId('eula-gate')).toBeVisible();
   });
 
   test('shows the text of EULA.md rather than a copy of it', async ({ page }) => {
@@ -60,7 +66,7 @@ test.describe('the first-run agreement', () => {
   });
 
   test('cannot be dismissed — no Esc, no click outside', async ({ page }) => {
-    // ⛔ The two things every other modal in Ronin has, deliberately absent.
+    // ⛔ The two things every other modal in Wavelyne has, deliberately absent.
     await firstRun(page);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('eula')).toBeVisible();
@@ -104,10 +110,10 @@ test.describe('the first-run agreement', () => {
     // agreement reopenable, and accepting later makes it usable immediately.
     await firstRun(page);
     await page.getByTestId('eula-decline').click();
-    await expect(page.getByTestId('eula-declined')).toBeVisible();
+    await expect(page.getByTestId('eula-notice')).toBeVisible();
     await expect(page.getByTestId('eula')).toHaveCount(0);
 
-    await page.getByTestId('eula-reopen').click();
+    await page.getByTestId('eula-notice-action').click();
     await expect(page.getByTestId('eula')).toBeVisible();
   });
 
@@ -118,7 +124,23 @@ test.describe('the first-run agreement', () => {
 
     await expect(page.getByTestId('eula')).toHaveCount(0);
     await expect(page.getByTestId('app-frame')).toBeVisible();
-    // The shortcuts work now.
+
+    // ⛔⛔ **NOT YET — THERE IS A SECOND GATE BEHIND THE FIRST.**
+    //
+    // ▶ `UpdateConsent` asks once, before anything opens a socket. ⛔ Its
+    // scrim stops POINTER events and nothing else, so until 2026-09-17 every
+    // chord in the table still fired behind it: `Space` started the transport,
+    // `B` chose the blade, `Mod`+`2` swapped the centre. ⚠ A modal that blocks
+    // the mouse and not the keyboard is a modal only half the producers meet.
+    await page.keyboard.press('ControlOrMeta+1');
+    await expect(
+      page.getByTestId('panel-button-explorer'),
+      'a shortcut fired while the consent question was still on screen',
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    await answerUpdateConsent(page);
+
+    // ⚠ And now they do.
     await page.keyboard.press('ControlOrMeta+1');
     await expect(page.getByTestId('panel-button-explorer')).toHaveAttribute(
       'aria-pressed',
@@ -136,13 +158,8 @@ test.describe('the first-run agreement', () => {
     // preferences module's own debounced save and lost — a test failing for a
     // reason that had nothing to do with the hash. This is also closer to the
     // real case: somebody who agreed to last year's text and then updated.
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'freally-ronin.preferences',
-        JSON.stringify({
-          eula: { versionHash: 'deadbeefdeadbeef', acceptedAt: 1, appVersion: '0.0.1' },
-        }),
-      );
+    await seedPreferences(page, {
+      eula: { versionHash: 'deadbeefdeadbeef', acceptedAt: 1, appVersion: '0.0.1' },
     });
 
     await page.goto('/');
@@ -159,18 +176,24 @@ test.describe('the first-run agreement', () => {
     await expect(page.getByTestId('app-frame')).toBeVisible();
 
     await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const raw = localStorage.getItem('freally-ronin.preferences');
-          return raw === null
-            ? null
-            : ((JSON.parse(raw) as { eula?: { versionHash?: string } }).eula?.versionHash ?? null);
-        }),
+      .poll(
+        async () =>
+          (await storedPreferences<{ eula?: { versionHash?: string } }>(page))?.eula?.versionHash ??
+          null,
       )
       .not.toBeNull();
 
     await page.reload();
     await dismissSplash(page);
+    // ⛔⛔ **THE FRAME FIRST, OR THE ASSERTION BELOW CANNOT FAIL** — CRH5,
+    // 2026-09-24. `main.tsx` renders nothing until `loadPreferences()` has
+    // resolved, so straight after `reload()` there is no React tree at all and
+    // "the agreement is absent" is true of an empty page — including on a build
+    // that WOULD ask again a moment later. ⚠ `App` draws the frame and the
+    // agreement in the same render (`{!accepted && <Eula />}` beside the
+    // `app-frame` it covers), so once the frame is visible the decision has
+    // been made, and a count of zero means it was "do not ask".
+    await expect(page.getByTestId('app-frame')).toBeVisible();
     await expect(page.getByTestId('eula')).toHaveCount(0);
   });
 
@@ -180,8 +203,15 @@ test.describe('the first-run agreement', () => {
     await page.getByTestId('eula-agree').click();
     await expect(page.getByTestId('app-frame')).toBeVisible();
 
-    await page.getByTestId('panel-button-settings').click();
-    await page.getByTestId('settings-tab-about').click();
+    // ⛔⛔ **THE CONSENT QUESTION FOLLOWS THE AGREEMENT, AND ITS SCRIM BLOCKS
+    // EVERYTHING.** ▶ `UpdateConsent` arrived 2026-09-17 and asks once, on a
+    // first run, before anything opens a socket — and Playwright gives every
+    // test a fresh context, so this IS a first run. ⚠ The cases above never
+    // reach the frame, so they never meet it; this one clicks a titlebar button
+    // and sat retrying against the scrim until the test timed out.
+    await answerUpdateConsent(page);
+
+    await openSettings(page, 'about');
     await page.getByTestId('about-view-agreement').click();
 
     await expect(page.getByTestId('eula')).toBeVisible();
@@ -208,7 +238,7 @@ test.describe('the first-run agreement', () => {
     const english = await page.getByTestId('eula-agree').innerText();
     await page.evaluate(() => {
       localStorage.setItem(
-        'freally-ronin.preferences',
+        'freally-wavelyne.preferences',
         JSON.stringify({ locale: 'ja', panels: {}, panelSizes: {}, shortcuts: {} }),
       );
     });

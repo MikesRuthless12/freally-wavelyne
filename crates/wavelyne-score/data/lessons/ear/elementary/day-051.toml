@@ -1,0 +1,62 @@
+day = 51
+title = "Fifths and fourths, falling"
+minutes = 20
+gate = "int-down-fourth-fifth"
+
+[[step]]
+kind = "review"
+item = "day-050/clap-sixteenths"
+text = "Warm up: rhythms with sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+Every interval can fall as well as rise. From today the lit note is the top one, and the second note falls below it. The sizes are the same; the feeling changes.
+
+A falling fifth sounds like a firm landing, the end of a phrase — the bass often moves this way when music comes home. A falling fourth is a shorter drop that sounds just as sure of itself. If the lower note feels like home, it is often a fifth below; if it feels like a strong step that could carry on, often a fourth.
+
+Find the lower note by listening down from the lit one, not up from somewhere else.
+"""
+
+[[step]]
+kind = "try"
+exercise = "falling-pairs"
+text = "Falling fifths and fourths. Listen to each one land."
+
+[[step]]
+kind = "watch"
+exercise = "int-down-fourth-fifth"
+memory = true
+text = "Listen to a few falling fifths and fourths."
+
+[[step]]
+kind = "ask"
+exercise = "int-down-fourth-fifth"
+text = "Play the lit note, then the note a fifth or a fourth below it."
+
+[[step]]
+kind = "break"
+text = "Shake your hands loose and let your arms hang for a moment."
+
+[[step]]
+kind = "ask"
+exercise = "chord-four-b"
+text = "Chords on a lit note: major, minor, diminished or augmented."
+
+[[exercise]]
+id = "falling-pairs"
+tempo = 60
+meter = [4, 4]
+right = "G4 h, C4 h | F4 h, C4 h | A4 h, D4 h | G4 h, D4 h"
+
+[[exercise]]
+id = "int-down-fourth-fifth"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 511, count = 8, intervals = ["P5", "P4"], direction = "down", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-four-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 512, count = 6, qualities = ["major", "minor", "diminished", "augmented"], range = ["G3", "C6"] }

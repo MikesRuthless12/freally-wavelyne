@@ -1,0 +1,55 @@
+day = 16
+title = "Three in a bar"
+minutes = 30
+gate = "waltz-words"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a rocking chair. The creak, the rhythm of it, the worn arms, who sat in it and when."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "read"
+text = """
+Not every song counts in four. A waltz counts in **three**: one strong beat and two light ones, *STRONG-weak-weak*, round and round. Words that lean the same way — *BEAU-ti-ful*, *MEL-o-dy*, *CAR-ry-ing* — fit a bar of three like a hand in a glove, and a line in three seems to rock.
+
+The Song view's songs count in four, so today's tune in three plays on the stage and you write its words in the notebook.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-tune"
+text = "An eight-bar tune in three. Count *one, two, three* along with it and feel the lean on *one*."
+
+[[step]]
+kind = "free"
+exercise = "waltz-tune"
+seconds = 90
+text = "While the tune loops, say or sing words along with it, one syllable to a note. Nonsense words are fine at first; you're getting the lilt into your mouth."
+
+[[step]]
+kind = "make"
+id = "waltz-words"
+tool = "notebook"
+text = "Write words for the tune, a line for each bar. Its bars have 3, 2, 3, 1, 3, 2, 3 and 1 notes. Put a stressed syllable on beat one of every bar and mark it in capitals."
+targets = ["items:8"]
+
+[[step]]
+kind = "free"
+exercise = "waltz-tune"
+seconds = 90
+text = "Say your words over the tune as it loops. Wherever a stress lands on beat two or three, change a word and try again."
+
+[[step]]
+kind = "read"
+text = "Words for a tune in three tend to roll; words in four tend to march or stroll. Tomorrow you're back in four, with long notes and short ones."
+
+[[exercise]]
+id = "waltz-tune"
+tempo = 108
+meter = [3, 4]
+right = "C4 q, E4 q, G4 q | A4 h, G4 q | F4 q, E4 q, D4 q | E4 h. | C4 q, E4 q, G4 q | C5 h, B4 q | A4 q, G4 q, D4 q | C4 h."
+check = { window = 150 }

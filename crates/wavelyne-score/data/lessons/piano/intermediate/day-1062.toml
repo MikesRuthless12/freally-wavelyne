@@ -1,0 +1,61 @@
+day = 1062
+title = "A reading Day"
+minutes = 25
+gate = "read1062b"
+
+[[step]]
+kind = "read"
+text = """
+A reading Day: four short passages, each in a different key and time. The more you read, the sooner your eyes find patterns — scales, chords, repeated shapes — instead of single notes.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read1062a"
+text = "Eight bars in B major."
+
+[[step]]
+kind = "perform"
+exercise = "read1062b"
+text = "Eight bars in F♯ minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1062c"
+text = "Eight bars in E♭, in 6/8."
+
+[[step]]
+kind = "perform"
+exercise = "read1062d"
+text = "Eight bars from the reading stream."
+
+[[exercise]]
+id = "read1062a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "B", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10621, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1062b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 10622, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1062c"
+tempo = 92
+meter = [6, 8]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 10623, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1062d"
+tempo = 69
+sight = { level = 12, seed = 10624 }
+check = { window = 90 }

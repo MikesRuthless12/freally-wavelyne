@@ -16,6 +16,29 @@ import { useEffect, useId, useState } from 'react';
 
 import { clamp, parseTyped } from './gesture';
 
+/** How many decimals a number is written with — `0.1` → 1, `5` → 0, `1e-7` → 7. */
+function decimalsOf(value: number): number {
+  const [mantissa = '', exponent] = String(value).toLowerCase().split('e');
+  const decimals = mantissa.split('.')[1]?.length ?? 0;
+  return Math.max(0, decimals - Number(exponent ?? 0));
+}
+
+/**
+ * ⛔ **A typed number, on the field's step grid** — counted from `min`, the way
+ * the HTML attribute counts it.
+ *
+ * ▶ `step` reached only the `<input>` attribute, which the browser uses for its
+ * arrows and never for what was TYPED — so the audio editor's slip field, a
+ * whole number of frames, committed `7.6` to a Rust `u64`. ⚠ Written back at
+ * the step's own precision: −24 + 208 × 0.1 is −3.1999999999999993 in binary,
+ * and a gain that reads back like that is not one anybody typed.
+ */
+function onStep(value: number, min: number, step: number): number {
+  if (!(step > 0) || !Number.isFinite(step)) return value;
+  const snapped = min + Math.round((value - min) / step) * step;
+  return Number(snapped.toFixed(Math.min(20, Math.max(decimalsOf(step), decimalsOf(min)))));
+}
+
 export function NumberField({
   label,
   description,
@@ -36,19 +59,29 @@ export function NumberField({
   step?: number;
   /** Shown after the field — "ms", "dB", "%". */
   unit?: string;
-  onChange: (value: number) => void;
+  /**
+   * ⚠ **Return the commit's promise** where there is one. When it settles the
+   * field shows the value again, so a refused commit does not leave the typed
+   * number on screen looking accepted.
+   */
+  onChange: (value: number) => unknown;
   disabled?: boolean;
   testId?: string;
 }) {
   const id = useId();
   const [text, setText] = useState(() => String(value));
+  /** ⚠ Bumped when a returned commit settles, to put the value back on screen. */
+  const [settled, setSettled] = useState(0);
 
   // ⚠ Follows the value when it changes from outside — a reset, a preset, a
   // peer's edit. Without this the field shows a stale number after any change
   // it did not make itself.
+  // ⛔ **And after a commit settles** (`settled`). A REFUSED commit changes no
+  // value, so this used to never run: the field kept showing the number the
+  // backend had just said no to, as if it had been taken.
   useEffect(() => {
     setText(String(value));
-  }, [value]);
+  }, [value, settled]);
 
   const commit = () => {
     // ⛔ `parseTyped` refuses an empty field and a non-finite number. 0 is a
@@ -59,23 +92,30 @@ export function NumberField({
       setText(String(value));
       return;
     }
-    const clamped = clamp(parsed, min, max);
-    setText(String(clamped));
-    onChange(clamped);
+    // ⛔ Stepped, then clamped: a grid point just past `max` is still past it.
+    const next = clamp(onStep(parsed, min, step), min, max);
+    setText(String(next));
+    const pending = onChange(next);
+    if (pending instanceof Promise) {
+      const resync = () => {
+        setSettled((count) => count + 1);
+      };
+      pending.then(resync, resync);
+    }
   };
 
   return (
-    <div className="ronin-field-row">
-      <span className="ronin-field-text">
-        <label className="ronin-field-label" htmlFor={id}>
+    <div className="wavelyne-field-row">
+      <span className="wavelyne-field-text">
+        <label className="wavelyne-field-label" htmlFor={id}>
           {label}
         </label>
         {description !== undefined && (
-          <span className="ronin-field-description">{description}</span>
+          <span className="wavelyne-field-description">{description}</span>
         )}
       </span>
 
-      <span className="ronin-number-wrap">
+      <span className="wavelyne-number-wrap">
         <input
           id={id}
           type="number"
@@ -86,7 +126,9 @@ export function NumberField({
           step={step}
           disabled={disabled}
           data-testid={testId}
-          className="ronin-number"
+          // ⛔ A typed figure reads left to right in every language (`figure.ts`).
+          dir="ltr"
+          className="wavelyne-number"
           onChange={(event) => {
             setText(event.target.value);
           }}
@@ -98,7 +140,7 @@ export function NumberField({
           onBlur={commit}
         />
         {unit !== undefined && (
-          <span className="ronin-number-unit" aria-hidden="true">
+          <span className="wavelyne-number-unit" aria-hidden="true">
             {unit}
           </span>
         )}

@@ -1,0 +1,37 @@
+day = 150
+title = "Sonatina in C: the left hand"
+minutes = 25
+gate = "son-a-lh"
+
+[[step]]
+kind = "review"
+item = "day-149/son-a-rh"
+text = "Warm up: the sonatina's tune, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+The left hand of bars 1–8: Alberti bass through C, G7, C, G — then C, F, G7, C. Each shape changes only one or two notes from the last, so watch for which fingers move: from C to G7 the little finger steps down to B and finger 3 moves up to F; the thumb stays on G.
+"""
+
+[[step]]
+kind = "try"
+exercise = "son-a-lh"
+text = "Bars 1–8, left hand, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "son-a-lh"
+text = "On the ladder: quiet and even."
+
+[[exercise]]
+id = "son-a-lh"
+tempo = 76
+ladder = { from = 66, to = 100, step = 6 }
+meter = [4, 4]
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 h 5"
+check = { window = 80, soft_loud = "soft" }

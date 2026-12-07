@@ -13,7 +13,7 @@
  *    which is exactly what makes somebody with a vestibular disorder ill.
  */
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,7 @@ import { useCut } from './useCut';
  * A minimal consumer of `useCut`.
  *
  * ⚠ There is no `<Cut>` wrapper to test any more, and its absence is the
- * point: `.ronin-cut` sets `mask-image`, which creates a stacking context, so a
+ * point: `.wavelyne-cut` sets `mask-image`, which creates a stacking context, so a
  * modal wrapped in one had its scrim trapped inside it and the layout's
  * splitters painted over the dialog. Every consumer now puts the class on its
  * own element — which is what this stands in for.
@@ -36,15 +36,15 @@ import { useCut } from './useCut';
 function Subject({ show, children }: { show: boolean; children: React.ReactNode }) {
   const cut = useCut(show);
   if (!cut.rendered) return null;
-  if (cut.className === 'ronin-fade') {
+  if (cut.className === 'wavelyne-fade') {
     return (
-      <div className="ronin-fade" data-cut={cut.direction} data-testid="subject">
+      <div className="wavelyne-fade" data-cut={cut.direction} data-testid="subject">
         {children}
       </div>
     );
   }
   return (
-    <div className="ronin-cut" data-cut={cut.direction} data-testid="subject">
+    <div className="wavelyne-cut" data-cut={cut.direction} data-testid="subject">
       {children}
     </div>
   );
@@ -95,7 +95,7 @@ describe('§ F-22: one wipe, and only one', () => {
 
   it('declares every cut keyframe in one stylesheet', () => {
     const declaring = stylesheets
-      .filter((file) => /@keyframes\s+ronin-(cut|blade)/.test(codeOf(file)))
+      .filter((file) => /@keyframes\s+wavelyne-(cut|blade)/.test(codeOf(file)))
       .map((file) => relative(SRC, file).replaceAll('\\', '/'));
     expect(declaring).toEqual(['styles/motion.css']);
   });
@@ -181,8 +181,8 @@ describe('§ F-22: one wipe, and only one', () => {
       return { from: positions[0], to: positions[1] };
     };
 
-    const entering = framesOf('ronin-cut-in');
-    const leaving = framesOf('ronin-cut-out');
+    const entering = framesOf('wavelyne-cut-in');
+    const leaving = framesOf('wavelyne-cut-out');
 
     expect(entering.to, 'an entrance must end fully drawn').toBe('100% 100%');
     expect(entering.from, 'an entrance must start hidden').toBe('0% 0%');
@@ -195,8 +195,8 @@ describe('§ F-22: one wipe, and only one', () => {
     // clicks for 260 ms is a modal that cannot be dismissed by the first person
     // who tries — and it is invisible in every screenshot.
     const css = readFileSync(join(SRC, 'styles', 'motion.css'), 'utf8');
-    const blade = /\.ronin-blade\s*\{([^}]*)\}/.exec(css);
-    const sweep = /\.ronin-sweep\s*\{([^}]*)\}/.exec(css);
+    const blade = /\.wavelyne-blade\s*\{([^}]*)\}/.exec(css);
+    const sweep = /\.wavelyne-sweep\s*\{([^}]*)\}/.exec(css);
     expect(blade?.[1], 'the blade has no pointer-events rule').toMatch(/pointer-events:\s*none/);
     expect(sweep?.[1], 'the sweep has no pointer-events rule').toMatch(/pointer-events:\s*none/);
   });
@@ -210,8 +210,8 @@ describe('§ F-22: reduced motion is a different tree', () => {
         <p>content</p>
       </Subject>,
     );
-    expect(screen.getByTestId('subject')).toHaveClass('ronin-cut');
-    expect(screen.getByTestId('subject')).not.toHaveClass('ronin-fade');
+    expect(screen.getByTestId('subject')).toHaveClass('wavelyne-cut');
+    expect(screen.getByTestId('subject')).not.toHaveClass('wavelyne-fade');
   });
 
   it('never mounts the wipe layer under the setting', () => {
@@ -223,8 +223,8 @@ describe('§ F-22: reduced motion is a different tree', () => {
         <p>content</p>
       </Subject>,
     );
-    expect(screen.getByTestId('subject')).toHaveClass('ronin-fade');
-    expect(screen.getByTestId('subject')).not.toHaveClass('ronin-cut');
+    expect(screen.getByTestId('subject')).toHaveClass('wavelyne-fade');
+    expect(screen.getByTestId('subject')).not.toHaveClass('wavelyne-cut');
   });
 
   it('renders no sweep at all under the setting', () => {
@@ -239,7 +239,7 @@ describe('§ F-22: reduced motion is a different tree', () => {
     setReducedMotion(false);
     render(<CutSweep direction="in" />);
     expect(screen.getByTestId('cut-sweep')).toBeInTheDocument();
-    expect(screen.getByTestId('cut-sweep').firstElementChild).toHaveClass('ronin-blade');
+    expect(screen.getByTestId('cut-sweep').firstElementChild).toHaveClass('wavelyne-blade');
   });
 
   it('keeps its children mounted while it leaves', () => {
@@ -257,5 +257,61 @@ describe('§ F-22: reduced motion is a different tree', () => {
     );
     expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'out');
     expect(screen.getByText('content')).toBeInTheDocument();
+  });
+});
+
+describe('⛔ the mask is on only while the wipe runs (TASK-430A)', () => {
+  // ▶ The Lessons region's wipe kept `data-cut="in"` for as long as the panel
+  // was shown, so its mask — a stacking context — stayed on at rest and
+  // clipped a fixed-position child (the Listen dialog, portalled out for it in
+  // 425.5b; the arrangement's ClipMenu still inside). At rest it is `rest`,
+  // which no mask rule matches.
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('settles to rest once the entry has run, and wipes again on the next show', () => {
+    vi.useFakeTimers();
+    setReducedMotion(false);
+    const { rerender } = render(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'in');
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('subject'), '⛔ the mask stayed on at rest').toHaveAttribute(
+      'data-cut',
+      'rest',
+    );
+    rerender(
+      <Subject show={false}>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'out');
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    rerender(
+      <Subject show>
+        <p>content</p>
+      </Subject>,
+    );
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'in');
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('subject')).toHaveAttribute('data-cut', 'rest');
+  });
+
+  it('no mask rule matches a cut at rest', () => {
+    const css = stripComments(readFileSync(join(SRC, 'styles', 'motion.css'), 'utf8'));
+    expect(css).not.toMatch(/data-cut='rest'/);
+    expect(css).toMatch(
+      /\.wavelyne-cut\[data-cut='in'\],\s*\.wavelyne-cut\[data-cut='out'\]\s*\{\s*-webkit-mask-image/,
+    );
   });
 });

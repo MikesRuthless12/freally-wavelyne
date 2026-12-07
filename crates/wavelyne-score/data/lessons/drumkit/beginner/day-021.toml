@@ -1,0 +1,72 @@
+day = 21
+title = "Review: paradiddles, toms and fills"
+minutes = 25
+review = true
+gate = "week-three-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the paradiddle, first on the snare and then split into a beat, the three toms, and your first fills with the crash to land on. Today each comes back once, then a nine-bar performance with all of it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/paradiddle-accents"
+text = "The accented paradiddle in eighths."
+
+[[step]]
+kind = "review"
+item = "day-016/paradiddle-sixteenths"
+text = "The paradiddle in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-017/paradiddle-groove"
+text = "The paradiddle beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and shake your hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-018/around-the-kit"
+text = "Around the kit."
+
+[[step]]
+kind = "review"
+item = "day-019/beat-and-fill"
+text = "The beat, a fill, and the crash."
+
+[[step]]
+kind = "review"
+item = "day-020/fill-phrase"
+text = "Half-bar and whole-bar fills in a phrase."
+
+[[step]]
+kind = "read"
+text = """
+The performance opens with two bars of the paradiddle beat. Then the right hand settles onto the hats in eighths for the rock beat, with a half-bar fill at the end of bar four, the crash on bar five, three more bars of the rock beat, the whole-bar fill in bar eight, and the crash to finish.
+
+The click is on two and four. Count the bars out loud, so you always know when a fill is coming.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-three-groove"
+view = "front"
+text = "Nine bars: the paradiddle beat, the rock beat, two fills and two crashes."
+
+[[step]]
+kind = "perform"
+exercise = "week-three-groove"
+text = "Start to finish, counting the bars, without stopping."
+
+[[exercise]]
+id = "week-three-groove"
+tempo = 68
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 16, hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", snare = ".x.. x.xx .x.. x.xx | .x.. x.xx .x.. x.xx | .... x... .... x... | .... x... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | x.x. .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x.x. .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... x.x. .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... x.x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... x.x. | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x... .... | x... .... x... .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | .... .... .... .... | x... .... .... ....", sticking = "RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL  - - - - - - - - - -  - - - - - RLRL  - - - - - - - - - -  - - - - - - - - - -  - - - - - - - - - -  RLRLRLRL  R" }
+check = { window = 120 }

@@ -1,0 +1,65 @@
+day = 580
+title = "Arpeggios and the chromatic scale"
+minutes = 25
+gate = "t580-dm"
+
+[[step]]
+kind = "review"
+item = "day-579/t579-fsm"
+text = "Warm up: F♯ harmonic minor."
+
+[[step]]
+kind = "read"
+text = "Part three: arpeggios hands together, and the chromatic scale. Arpeggios leap further between notes than scales do, so the wrist carries more of the movement. Aim for the same evenness as in your scales."
+
+[[step]]
+kind = "timed"
+exercise = "t580-g"
+text = "G major arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t580-dm"
+text = "D minor arpeggio, hands together."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap."
+
+[[step]]
+kind = "timed"
+exercise = "t580-em"
+text = "E minor arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t580-chr"
+text = "The chromatic scale from A♭, two octaves, hands together."
+
+[[exercise]]
+id = "t580-g"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t580-dm"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t580-em"
+tempo = 64
+ladder = { from = 64, to = 72, step = 4 }
+arpeggio = { key = "E", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t580-chr"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

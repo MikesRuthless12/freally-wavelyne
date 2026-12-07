@@ -1,0 +1,49 @@
+day = 74
+title = "Quick notes in longer tunes"
+minutes = 20
+gate = "tune-two-eighths"
+
+[[step]]
+kind = "review"
+item = "day-073/cad-f"
+text = "Warm up: the four endings in F."
+
+[[step]]
+kind = "read"
+text = """
+Eighth notes come back in longer tunes. Quick notes go by fast, so don't try to catch each one on its own. Hear a pair of eighths as one small movement — a step up and back, two steps down, the same note twice — and remember that shape.
+
+The long notes are your anchors. Most tunes rest on a long note at the end of a phrase; find those first, and the quick notes fill in between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-two-eighths"
+memory = true
+text = "Listen to a few two-bar tunes with eighths."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-eighths"
+text = "Play each tune back, eighths and all. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch your arms over your head, then let them float down."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-eighth-b"
+text = "Skipping rhythms: dotted eighths and sixteenths."
+
+[[exercise]]
+id = "tune-two-eighths"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 741, count = 5, bars = 2, span = 6, lengths = ["q", "e", "h"] }
+
+[[exercise]]
+id = "clap-dotted-eighth-b"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 742, count = 6, rhythms = ["e. s q h", "q e. s q q", "e. s e. s h", "h e. s q", "q q e. s q", "e. s e. s e. s q"] }

@@ -1,0 +1,81 @@
+day = 5
+title = "The basic beat"
+minutes = 25
+gate = "basic-beat"
+
+[[step]]
+kind = "review"
+item = "day-004/hats-kick"
+text = "Warm up with the hats over the kick on one and three."
+
+[[step]]
+kind = "read"
+text = """
+Today the three sounds come together into the **basic beat**: the hats in eighths, the kick on one and three, the snare on two and four. It's the groove under countless rock, pop and soul songs, and almost everything you'll play from here grows from it.
+
+Your right index finger is busy with the hats now, so the snare moves to your **left index finger**, which plays both the kick and the snare. It never has to play both at once: kick, snare, kick, snare, while the right hand ticks along above.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "basic-slow"
+view = "top"
+slow = true
+text = "Watch the left finger move between the kick and the snare while the right one keeps the hats."
+
+[[step]]
+kind = "try"
+exercise = "basic-slow"
+text = "Wait mode first: on every beat the stage waits for both pads. Take it as slowly as you need."
+
+[[step]]
+kind = "timed"
+exercise = "basic-slow"
+text = "Now in time, slowly. Count “one-and-two-and” out loud."
+
+[[step]]
+kind = "break"
+text = "Stand, let your arms hang loose, and shake your hands out gently."
+
+[[step]]
+kind = "read"
+text = """
+Three things to listen for. The hats even, like a clock ticking. The kick and the snare landing exactly with their hats, as one sound. And the snare not sneaking in early: it's the hit most players rush.
+
+If it falls apart, go back to the hats alone in your head for a bar, then add the other two. The hats are the frame everything hangs on.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "basic-beat"
+text = "Four bars of the basic beat, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "basic-beat"
+text = "One take from start to finish. Keep going, whatever happens."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 5: the basic beat, the groove you'll build on from now on. Tomorrow, a closer look at the two pad layouts.
+"""
+
+[[exercise]]
+id = "basic-slow"
+tempo = 60
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x...", snare = "..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "basic-beat"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 120 }

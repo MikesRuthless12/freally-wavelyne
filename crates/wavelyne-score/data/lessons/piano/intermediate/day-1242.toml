@@ -1,0 +1,61 @@
+day = 1242
+title = "Quicksilver: the first part, polished"
+minutes = 30
+gate = "q18-pulse"
+
+[[step]]
+kind = "review"
+item = "day-1241/t-bb"
+text = "B flat major in sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+Polishing begins when the notes are secure: now you listen for small things.
+
+In Quicksilver's first part, let the tune's high notes ring a little more each time they return, and keep the thumb a whisper. And check that the pulse lives in you, not in the click: today the click sounds only on the first beat of each bar, and the sixteenths between must stay even on their own.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "q18-pulse"
+text = "Bars 1 to 8, the click on beat one only, from ♩ = 84."
+
+[[step]]
+kind = "timed"
+exercise = "t-e3"
+text = "E major a third apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "q18-take"
+text = "Bars 1 to 8 at ♩ = 88, as a performance."
+
+[[exercise]]
+id = "q18-pulse"
+tempo = 84
+meter = [2, 4]
+click = "one"
+ladder = { from = 84, to = 88, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }
+
+[[exercise]]
+id = "t-e3"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "q18-take"
+tempo = 88
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }

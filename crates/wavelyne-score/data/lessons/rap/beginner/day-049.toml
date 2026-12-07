@@ -1,0 +1,56 @@
+day = 49
+title = "Review: Song 2, finished"
+minutes = 30
+review = true
+gate = "song-two"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Song 2's finishing Day. This week brought space: rests and phrases, late starts, sentences over the bar line, a hook with holes, and parts that sit out. First the drills, then the finishing pass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/rest-bar"
+text = "Four bars with space in them."
+
+[[step]]
+kind = "review"
+item = "day-044/late-start"
+text = "The late starts."
+
+[[step]]
+kind = "review"
+item = "day-045/run-on"
+text = "The sentence over the bar line."
+
+[[step]]
+kind = "review"
+item = "day-046/hook-holes"
+text = "The hook with holes."
+
+[[step]]
+kind = "break"
+text = "A short rest before the finishing pass."
+
+[[step]]
+kind = "make"
+id = "song-two"
+tool = "flow"
+text = "Rework the places where your attention drifted yesterday, retake anything the Check points to, and save Song 2 as *Song 2, finished*."
+start = { style = "trap", seed = 3, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "song-two-note"
+tool = "notebook"
+text = "Three lines on Song 2: what it says, how its gears and spaces move, and how it differs from Song 1."
+targets = ["words:40"]
+
+[[step]]
+kind = "read"
+text = """
+Two complete songs, in two styles, with two different engines: Song 1 built on rhyme and landings, Song 2 on gears and space. Next week the third song begins, slower, and written hook first.
+"""

@@ -1,0 +1,81 @@
+day = 94
+title = "Chromatic approach notes"
+minutes = 25
+gate = "chromatic-approach"
+
+[[step]]
+kind = "review"
+item = "day-093/walk-251"
+text = "Warm up: walking through the two–five–one."
+
+[[step]]
+kind = "read"
+text = """
+The strongest lead into a new root is a note **one fret away**: a half step below it or above it. It doesn't have to belong to the chord or the key: it's on beat four, on its way somewhere, and the ear forgives it instantly when the root arrives. Walking bassists use it all the time.
+
+First the bare idea: three beats of a root, then a half step into the next. **F, Dm7, Gm7, C7**: C# into D, F# into G, C# again into C from above, E into F.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "approach-drill"
+view = "side"
+text = "Three roots, then a half step into the next."
+
+[[step]]
+kind = "timed"
+exercise = "approach-drill"
+text = "In time. The approach note leads; the root lands."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your arms out wide."
+
+[[step]]
+kind = "read"
+text = """
+Now a full walking line over the same chords, a **one–six–two–five**: root and chord notes on beats one to three, the chromatic approach on four. It's the progression at the end of countless jazz tunes, where it turns the tune round back to the start.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chromatic-approach"
+view = "front"
+text = "Walking with chromatic approaches."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-approach"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "chromatic-approach"
+text = "One take, walking."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 94: chromatic approaches. Tomorrow you walk a whole jazz blues.
+"""
+
+[[exercise]]
+id = "approach-drill"
+tempo = 96
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+bass = "3:8 q, 3:8 q, 3:8 q, 4:9 q | 4:10 q, 4:10 q, 4:10 q, 3:9 q | 3:10 q, 3:10 q, 3:10 q, 4:9 q | 4:8 q, 4:8 q, 4:8 q, 3:7 q | 3:8 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "chromatic-approach"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "3:8 q, 2:7 q, 2:10 q, 4:9 q | 4:10 q, 3:8 q, 2:7 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 4:9 q | 4:10 q, 3:8 q, 2:7 q, 3:9 q | 3:10 q, 2:8 q, 2:7 q, 4:9 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 3:8 w"
+check = { window = 100 }

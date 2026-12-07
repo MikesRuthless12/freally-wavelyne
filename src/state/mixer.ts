@@ -6,11 +6,11 @@
  * so a fader move is undoable, saved, journalled and — in Phase 9 — broadcast,
  * exactly like every other change in the product.
  *
- * ⚠ **This replaced a rack that edited `ronin_audio::mixer::Mixer` directly.**
+ * ⚠ **This replaced a rack that edited `wavelyne_audio::mixer::Mixer` directly.**
  * Nothing in the interface committed a project operation, so Undo and Redo were
  * permanently greyed out, the unsaved marker never appeared and the journal was
  * always empty — with a full set of green tests proving the model could do all
- * of it. See `crates/ronin-app/src/mixer.rs`.
+ * of it. See `crates/wavelyne-app/src/mixer.rs`.
  *
  * ⛔ **One direction.** Nothing here edits a local copy and hopes the two
  * agree — Build Philosophy §5, resolved by not having two.
@@ -24,8 +24,11 @@
 
 import { readAttention, shareAttention } from './across';
 import type { SeamState } from '../bindings/SeamState';
-import { callBackend, callBackendResult } from '../lib/backend';
+import type { StripFxField } from '../bindings/StripFxField';
+import { callBackend } from '../lib/backend';
+import { sendLatest } from '../lib/sendLatest';
 
+import { commitSeam } from './commit';
 import { absorb, useMixer } from './seam';
 
 export { useMixer } from './seam';
@@ -33,7 +36,7 @@ export { useMixer } from './seam';
 /**
  * The top of the fader's travel, in decibels.
  *
- * ⚠ **A mirror of `ronin_audio::mixer::MAX_FADER_DB`, and the duplication is
+ * ⚠ **A mirror of `wavelyne_audio::mixer::MAX_FADER_DB`, and the duplication is
  * safe by construction rather than by discipline.** The engine clamps every
  * gain it is given, so a drift here changes how far this slider *travels* and
  * cannot change what the audio does. That is the difference between a mirrored
@@ -44,7 +47,7 @@ export const MAX_FADER_DB = 6;
 /**
  * The bottom of the travel, and the point at which the fader is off.
  *
- * ⚠ Mirrors `ronin_audio::mixer::MIN_FADER_DB`. See above — and note that the
+ * ⚠ Mirrors `wavelyne_audio::mixer::MIN_FADER_DB`. See above — and note that the
  * engine treats this value as **exactly** silent, so a fader at the bottom
  * produces zero rather than a very small number.
  */
@@ -54,7 +57,7 @@ export const MIN_FADER_DB = -96;
  * The longest a track may be named, in characters — **owner's requirement**.
  *
  * ⚠ **This is a product limit, not a safety one, and they are different
- * numbers on purpose.** `ronin_project::op::MAX_NAME_LEN` is 512 *bytes* and
+ * numbers on purpose.** `wavelyne_project::op::MAX_NAME_LEN` is 512 *bytes* and
  * exists because a project file is untrusted input; it says nothing about what
  * is usable. A track header is 196 px wide, so a name past this is an ellipsis
  * and nothing else — and a name nobody can read is a name nobody can pick out
@@ -92,14 +95,19 @@ export async function refreshMixer(): Promise<void> {
  * asserted on the rack that came back, which was correct the whole time.
  */
 async function change(command: string, args: Record<string, unknown>): Promise<boolean> {
-  const { value, error } = await callBackendResult<SeamState>(command, args);
-  if (error !== undefined) {
-    useMixer.setState({ problem: error });
-    return false;
-  }
-  if (value === undefined) return false;
-  absorb(value);
-  return true;
+  // ⛔ **Through `commitSeam`, with the rack's one `refuse`** — DRIFT, code
+  // review 2026-09-24. This kept its refusal and left clearing it to `absorb`,
+  // which did it on ANY newer answer — so a peer's edit, or a press sent before
+  // the refused one, wiped the sentence. See `state/commit.ts` for the rule.
+  return commitSeam(command, args, refuseMixer);
+}
+
+/**
+ * ⚠ **One function, not an arrow per call**, because `commitSeam` keeps its
+ * ordering per `refuse` — see its `decided`.
+ */
+function refuseMixer(problem: string | undefined): void {
+  useMixer.setState({ problem });
 }
 
 /** Clears whatever was refused last. */
@@ -112,15 +120,59 @@ export function dismissMixerProblem(): void {
  *
  * ⚠ `track` is `null` for the master, which is a project **field** rather than
  * a `Track` — it is the one channel nobody adds, removes, arms or folds into a
- * group. See `ronin_project::op::ProjectField::MasterGainDb`.
+ * group. See `wavelyne_project::op::ProjectField::MasterGainDb`.
+ *
+ * ⛔⛔ **THROUGH `sendLatest`, AND THAT IS NOT AN OPTIMISATION.** `ChannelStrip`
+ * calls this out of the fader's `onpointermove` without awaiting it, and
+ * `mixer_set_gain` is `#[tauri::command(async)]` — so a drag put sixty to a
+ * hundred and twenty independent tasks a second into a commit that is not
+ * atomic, and the order they landed in was the operating system's business.
+ * ⛔ A drag that changed direction could commit its values **backwards**; the
+ * fader draws from `strip.gainDb` and holds no position of its own, so it
+ * simply jumped back and stayed there. See `sendLatest` for the whole of it.
  */
-export async function setGain(track: string | null, gainDb: number): Promise<void> {
-  await change('mixer_set_gain', { track, gainDb });
+export function setGain(track: string | null, gainDb: number): Promise<void> {
+  // ⚠ **Keyed by the control, not the command.** Two faders dragged at once
+  // are two independent numbers and must not wait for each other; `null` is the
+  // master, which is a channel like any other as far as this is concerned.
+  return sendLatest(`gain:${track ?? 'master'}`, () => change('mixer_set_gain', { track, gainDb }));
 }
 
-/** Moves a pan control. ⚠ See [[setGain]] for the master. */
-export async function setPan(track: string | null, pan: number): Promise<void> {
-  await change('mixer_set_pan', { track, pan });
+/** Moves a pan control. ⚠ See [[setGain]] for the master and for `sendLatest`. */
+export function setPan(track: string | null, pan: number): Promise<void> {
+  return sendLatest(`pan:${track ?? 'master'}`, () => change('mixer_set_pan', { track, pan }));
+}
+
+/**
+ * ⛔ **Which of a strip's seven knobs** — Freally Flipcopy's grid. The names are
+ * `ChannelStrip.fx`'s own keys, so a knob is read and turned by one name.
+ */
+export type { StripFxField };
+
+/**
+ * ⛔⛔ **Turns one of a strip's knobs** — Low, Mid, High (−18 to +18 dB), Room,
+ * Echo, Heat, Pitch Mod and Granular (0 to 1), or the strip compressor's switch
+ * (0 or 1) and settings (TASK-423). Every grid knob's default is zero, and zero
+ * is that stage switched out: exact bypass; the compressor's settings rest where
+ * the engine starts them (`COMPRESSOR_FX`), and off it is bypassed too. ⚠ Rust
+ * refuses a value past a knob's travel, as it refuses a pan past ±1 — see
+ * `StripFxField::range`.
+ *
+ * ⚠ **`null` is the master**, whose one knob is Granular (Handscore's master had
+ * it); Rust refuses any other field on it.
+ *
+ * ⛔⛔ **Through `sendLatest`, keyed by the track AND the knob**, for the reason
+ * [[setGain]] gives at length: a knob drag sends from `onpointermove` without
+ * awaiting, and two knobs dragged at once are two independent numbers.
+ */
+export function setStripFx(
+  track: string | null,
+  field: StripFxField,
+  value: number,
+): Promise<void> {
+  return sendLatest(`fx:${track ?? 'master'}:${field}`, () =>
+    change('mixer_set_fx', { track, field, value }),
+  );
 }
 
 /** Presses mute. */
@@ -140,6 +192,16 @@ export async function pressSolo(track: string, additive: boolean): Promise<void>
 }
 
 /**
+ * ⛔ **Solos `track` alone** — every other solo out, this one in — as ONE
+ * operation, one undo, whatever was soloed (S1-1, the M3 review). ⚠ Not a
+ * press: a press on a track soloed beside others clears every solo, so the
+ * stage's Backing took two, and a failed second left nothing soloed.
+ */
+export async function soloAlone(track: string): Promise<void> {
+  await change('mixer_solo_alone', { track });
+}
+
+/**
  * Patches a strip to a device input, or unpatches it.
  *
  * ⚠ **Patched is not monitored.** Choosing an input does not make it audible —
@@ -148,6 +210,26 @@ export async function pressSolo(track: string, additive: boolean): Promise<void>
  */
 export async function setInput(track: string, input: number | null): Promise<void> {
   await change('mixer_set_input', { track, input });
+}
+
+/**
+ * ⛔⛔ **Points a strip at another track's plugin output, or stops** —
+ * TASK-088C, and what Live draws as **"MIDI From"**.
+ *
+ * ▶ **The gesture a whole pipeline was missing.** A plugin that generates notes
+ * had its output drained, encoded, sent across the process boundary and
+ * decoded — and dropped, because nothing could name a destination for it.
+ *
+ * ⚠ **Additive**: the track still plays its own clips. A producer layering an
+ * arpeggio over a written part is the ordinary case, and a routing choice that
+ * silently muted a part would be a bug report nobody could write.
+ *
+ * ⛔ **A cycle is refused by the ENGINE**, in the same topological pass that
+ * refuses an audio routing cycle. This function does not check, because a second
+ * opinion about one session is how the two would one day disagree.
+ */
+export async function setNotesFrom(track: string, source: string | null): Promise<void> {
+  await change('mixer_set_notes_from', { track, source });
 }
 
 /**
@@ -196,7 +278,7 @@ export async function removeTrack(track: string): Promise<void> {
  *
  * ⚠ One operation for the whole drag, so one undo press puts the order back.
  * The order is the **project's**, which is what the arrangement's track headers
- * and the `.ronin` file read too.
+ * and the `.wavelyne` file read too.
  */
 export async function reorderTracks(order: readonly string[]): Promise<void> {
   await change('mixer_reorder_tracks', { order: [...order] });

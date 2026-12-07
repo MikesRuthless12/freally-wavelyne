@@ -1,0 +1,46 @@
+day = 177
+title = "A verse that talks to you"
+minutes = 30
+gate = "rnb-verse"
+
+[[step]]
+kind = "make"
+id = "rnb-message"
+tool = "notebook"
+minutes = 5
+text = "Five minutes writing to one person, as if in a message you'd never send."
+targets = ["words:60"]
+
+[[step]]
+kind = "read"
+text = """
+R&B verses often speak straight to someone: the **second person**, *you*, the way you'd talk across a table. That closeness is the genre's sound, so the words stay conversational — contractions, half-sentences, the way people really speak — and specific to this *you*: what they wear, what they said, where they sit.
+
+The words also sit loosely on the beat; many start a little before or after it. That looseness comes later in the week. Today, get the conversation down.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-verse"
+tool = "lyrics"
+minutes = 10
+text = "Write verse 1 to one person, in the second person: four lines, each ending with a mark, in words you'd actually say to them."
+targets = ["lines:verse:4", "pov:verse:second", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Read the verse aloud as if you were saying it to them. Any line that sounds written rather than spoken, loosen: drop a word, add a contraction, break it in the middle.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-verse-loose"
+tool = "lyrics"
+minutes = 5
+text = "Loosen one line so it sounds spoken, not written."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 1*."

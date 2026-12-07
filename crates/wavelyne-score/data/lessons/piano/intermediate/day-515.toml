@@ -1,0 +1,49 @@
+day = 515
+title = "Pachelbel's Canon, shaped"
+minutes = 25
+gate = "pc-swell"
+
+[[step]]
+kind = "review"
+item = "day-514/hop-both"
+text = "Warm up: Hopscotch."
+
+[[step]]
+kind = "read"
+text = """
+Now shape the Canon. The first four bars are calm, the tune walking in quarter notes. In bars 5–8 the eighths start to flow and the music grows, reaching its peak at the high G in bar 7, then easing back towards the last chord.
+
+That rise and fall is a **swell**. Let the right hand lead it; the left hand's chords grow with it a little, but stay below the tune.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "pc-515"
+text = "The Canon, up the ladder, the tune on top."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "pc-swell"
+text = "With the swell: calm, growing to bar 7, easing to the end."
+
+[[exercise]]
+id = "pc-515"
+tempo = 56
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+ladder = { from = 56, to = 68, step = 4 }
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "pc-swell"
+tempo = 63
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+rit = 1
+check = { window = 60, pedal = "legato", dynamics = "swell" }

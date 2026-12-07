@@ -1,0 +1,73 @@
+day = 7
+title = "Review: the first week"
+minutes = 25
+review = true
+gate = "week-one-groove"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Coming back to what you learned a few days ago, after a little time away, is what makes it stick. Today: the week's grooves one by one, then a short performance that strings them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-001/kick-pulse"
+text = "The pulse on one finger."
+
+[[step]]
+kind = "review"
+item = "day-002/backbeat"
+text = "The backbeat: kick and snare."
+
+[[step]]
+kind = "review"
+item = "day-003/two-four-backbeat"
+text = "The backbeat with the click on two and four."
+
+[[step]]
+kind = "review"
+item = "day-004/hats-kick"
+text = "The hats over the kick."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand, stretch, and sit back down ready, wrists up."
+
+[[step]]
+kind = "review"
+item = "day-005/basic-beat"
+text = "The basic beat."
+
+[[step]]
+kind = "read"
+text = """
+In a performance you keep going, whatever happens. If a hit lands early or late, don't stop to fix it: keep counting and put the next one on its beat. Listeners notice a stopped groove far more than one stray hit.
+
+Today's eight bars build up the way the week did. Your left index finger plays the kick and the snare from the very start, and your right index finger comes in with the hats in bar three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-one-groove"
+view = "top"
+text = "Eight bars: two of kick and snare, two of the hats over the kick, four of the basic beat."
+
+[[step]]
+kind = "timed"
+exercise = "week-one-groove"
+text = "Play it through once, counting out loud."
+
+[[step]]
+kind = "perform"
+exercise = "week-one-groove"
+text = "Your first finger-drumming performance: start to finish, without stopping."
+
+[[exercise]]
+id = "week-one-groove"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x... x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ........ ........ ..x...x. ..x...x. ..x...x. ..x...x.", hat = "........ ........ xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "L L L L  L L L L  LR R R R LR R R R  LR R R R LR R R R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 120 }

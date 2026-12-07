@@ -1,0 +1,84 @@
+day = 105
+title = "Review: walking bass"
+minutes = 25
+review = true
+gate = "minor-blues-walk"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. These two weeks the bass learned to walk: two–five–ones in two keys, a blues in B♭, enclosures, the minor key, from two into four, and the turnaround. Each comes back once; then a walk through the **minor blues in C**.
+"""
+
+[[step]]
+kind = "review"
+item = "day-099/two-five-one-keys"
+text = "Two–five–one in two keys."
+
+[[step]]
+kind = "review"
+item = "day-100/bb-blues-walk"
+text = "The walking blues in B♭."
+
+[[step]]
+kind = "review"
+item = "day-101/enclosure-walk"
+text = "Enclosures."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-102/minor-walk"
+text = "The walk in A minor."
+
+[[step]]
+kind = "review"
+item = "day-104/turnaround-walk"
+text = "The turnaround."
+
+[[step]]
+kind = "read"
+text = """
+The minor blues in **C**: **Cm7** for four bars, **Fm7** for two, **Cm7** for two, then **A♭7, G7**, and **Cm7 G7** twice to turn it round. The fourth bar climbs C, D, E♭, E into F; the A♭7 bar slips down a half step into G7, a sound you'll hear in many minor blues.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-blues-walk"
+view = "front"
+text = "Walking the minor blues in C."
+
+[[step]]
+kind = "try"
+exercise = "minor-blues-walk"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "minor-blues-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minor-blues-walk"
+text = "One chorus, and the last C."
+
+[[step]]
+kind = "read"
+text = """
+Fifteen weeks. Next week: a tour of styles, each with its own groove: sixties soul, reggae, country, Latin, gospel and hip-hop.
+"""
+
+[[exercise]]
+id = "minor-blues-walk"
+tempo = 100
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 92, to = 132, step = 4 }
+bass = "4:8 q, 3:6 q, 3:10 q, 2:8 q | 4:8 q, 3:10 q, 3:8 q, 3:6 q | 4:8 q, 3:6 q, 3:10 q, 2:8 q | 4:8 q, 4:10 q, 4:11 q, 3:7 q | 3:8 q, 2:6 q, 2:10 q, 2:6 q | 3:8 q, 2:6 q, 2:10 q, 4:9 q | 4:8 q, 3:6 q, 3:10 q, 2:8 q | 4:8 q, 3:10 q, 3:6 q, 4:5 q | 4:4 q, 3:3 q, 3:6 q, 4:2 q | 4:3 q, 3:2 q, 3:5 q, 3:2 q | 4:8 q, 3:6 q, 4:3 q, 3:2 q | 3:3 q, 3:6 q, 4:3 q, 4:7 q | 4:8 w"
+check = { window = 90 }

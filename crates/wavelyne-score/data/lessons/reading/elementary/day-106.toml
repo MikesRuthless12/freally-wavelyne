@@ -1,0 +1,90 @@
+day = 106
+title = "Six-eight time"
+minutes = 25
+gate = "six-tune"
+
+[[step]]
+kind = "review"
+item = "day-104/high-ledger-read"
+text = "Warm up: up to high C."
+
+[[step]]
+kind = "read"
+text = """
+A new kind of time, with a rocking, lilting feel. Listen before you look, and try to feel how many big beats each bar has.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-tune"
+memory = true
+text = "Listen and sway. Each bar rocks twice — and each sway divides into three."
+
+[[step]]
+kind = "try"
+exercise = "six-tune"
+memory = true
+text = "Play it back by ear. It starts on E, right hand in C position."
+
+[[step]]
+kind = "read"
+text = """
+That's **6/8**: six eighth notes in a bar, felt as **two big beats** of three eighths each. Count "**one** two three **four** five six", leaning on one and four.
+
+A big beat is a **dotted quarter** (three eighths). The commonest pattern is a quarter then an eighth — long, short, long, short — which gives 6/8 its lilt. Three eighths beamed together fill one big beat.
+"""
+
+[[step]]
+kind = "try"
+exercise = "six-rhythm"
+text = "The rhythm alone on Middle C. Count six, leaning on one and four."
+
+[[step]]
+kind = "timed"
+exercise = "six-tune"
+text = "The tune with its music, in time. Two sways to a bar."
+
+[[step]]
+kind = "break"
+text = "Sway gently from side to side, two to a bar, then sit still."
+
+[[step]]
+kind = "read"
+text = """
+From today the sight-reading is in 6/8, and it lives high: right hand, from treble C up to high C, on the ledger lines you met on Day 104. The time signature is now the most important thing in the look.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "The look: 6/8, two big beats; first note; the highest note's ledger lines. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in six-eight."
+
+[[exercise]]
+id = "six-tune"
+tempo = 63
+meter = [6, 8]
+right = "E4 q 3, D4 e 2, C4 q 1, E4 e 3 | G4 q. 5, F4 q. 4 | E4 q 3, F4 e 4, G4 q 5, E4 e 3 | D4 q. 2, r q. | E4 q 3, D4 e 2, C4 q 1, D4 e 2 | E4 q 3, G4 e 5, F4 q 4, D4 e 2 | E4 q. 3, D4 q. 2 | C4 q. 1, r q."
+
+[[exercise]]
+id = "six-rhythm"
+tempo = 63
+meter = [6, 8]
+rhythm = { key = "C4", pattern = "q e q e | q. q. | e e e q e | q. q." }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 1061 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 1062 }
+check = { notes = 0.85, window = 100 }

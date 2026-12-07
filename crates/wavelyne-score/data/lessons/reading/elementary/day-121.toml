@@ -1,0 +1,105 @@
+day = 121
+title = "D minor"
+minutes = 25
+gate = "d-minor-read"
+
+[[step]]
+kind = "review"
+item = "day-033/f-scale"
+text = "Warm up: the scale of F, one flat — from Day 33."
+
+[[step]]
+kind = "read"
+text = """
+A second minor key. Listen first: it shares its notes with a key you know well.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-minor-tune"
+memory = true
+text = "Listen: dark and dignified, and always coming home to D. One black key in it — the same one as in F."
+
+[[step]]
+kind = "try"
+exercise = "d-minor-tune"
+memory = true
+text = "Play it back by ear. Right thumb on the D just above Middle C."
+
+[[step]]
+kind = "read"
+text = """
+That's **D minor**, the relative minor of F major. They share one flat, B♭, so they share a key signature: a single ♭ on the B line.
+
+So one flat means F major *or* D minor. The look decides: does the music end on D, does the bass lean on D and A? Is there a C♯ here and there? Then it's D minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-minor-five"
+text = "D minor position: D, E, F, G, A — thumb on D. The third note is F natural, not F♯."
+
+[[step]]
+kind = "watch"
+exercise = "d-minor-tune"
+text = "The tune with its music: one flat in the key signature, home on D."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "try"
+exercise = "d-minor-read"
+text = "Eight bars in D minor for both hands. The look first: key, home note, the B♭s."
+
+[[step]]
+kind = "timed"
+exercise = "d-minor-read"
+text = "In time."
+
+[[step]]
+kind = "read"
+text = """
+From today the sight-reading is in D minor: both hands, eight bars, with a printed dynamic. It may reach up to B♭.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "All six questions — and the home note. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in D minor."
+
+[[exercise]]
+id = "d-minor-tune"
+tempo = 72
+meter = [4, 4]
+right = "D4 q 1, F4 q 3, A4 h 5 | G4 q 4, F4 q 3, E4 h 2 | F4 q 3, G4 e 4, A4 e 5, G4 q 4, F4 q 3 | E4 q 2, D4 q 1, E4 h 2 | D4 q 1, F4 q 2, A4 q 4, Bb4 q 5 | A4 q 4, G4 q 3, F4 h 2 | E4 q 2, F4 q 3, E4 q 2, D4 q 1 | D4 w 1"
+
+[[exercise]]
+id = "d-minor-five"
+tempo = 72
+five = { key = "D", mode = "minor", hand = "right", pattern = "up-down" }
+
+[[exercise]]
+id = "d-minor-read"
+tempo = 72
+meter = [4, 4]
+right = "A4 q, F4 q, D4 q, F4 q | E4 q, F4 e, G4 e, A4 h | Bb4 q, A4 q, G4 q, F4 q | E4 w | F4 q, G4 q, A4 q, F4 q | G4 e, F4 e, E4 q, F4 h | E4 q, G4 q, F4 q, E4 q | D4 w"
+left = "D3 w | D3 h, A3 h | G3 h, Bb2 h | A2 w | D3 h, F3 h | Bb2 h, D3 h | A2 h, A3 h | D3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 1211 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 1212 }
+check = { notes = 0.85 }

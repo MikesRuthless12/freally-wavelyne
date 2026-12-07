@@ -1,0 +1,39 @@
+day = 83
+title = "Boom-bap: the snare speaks"
+minutes = 30
+gate = "boom-bap-mix"
+
+[[step]]
+kind = "read"
+text = """
+Boom-bap is named after its drums: the boom of the kick and the bap of the snare, hard on the second and fourth beats. There is no long sub bass here; the low end comes from the kick and a bass line that plays with it. The drums are the loudest and most important part (Day 10), punchy and fairly dry, and the snare in particular must speak clearly over everything.
+
+The music around them often sounds sampled from old records: a little dull, a little warm. The rap or melody on top sits clearly in front. The balance is a conversation between drums and lead, with the music filling in behind.
+"""
+
+[[step]]
+kind = "make"
+id = "boom-bap-mix"
+tool = "mixer"
+text = "Mix from the drums up: the drums at least 1 LU ahead and centred, a steady bass, the chords warm with High turned down, and peaks at −6 dBFS or under."
+start = { style = "boom-bap", seed = 83, bars = 8 }
+targets = ["lead:drums:1", "pan:drums:centre", "comp:bass", "eq:chords:high-cut", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "boom-bap-reference"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under. Notice how the drums' hits limit how loud it can go."
+start = { style = "boom-bap", seed = 83, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "conversation"
+tool = "notebook"
+text = "One line: how the melody and the drums share the front of this mix."
+targets = ["words:10"]

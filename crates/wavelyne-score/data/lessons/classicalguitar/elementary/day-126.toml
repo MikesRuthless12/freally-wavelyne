@@ -1,0 +1,74 @@
+day = 126
+title = "Review: planting and stopping, and a first slur"
+minutes = 30
+review = true
+gate = "first-slurs"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week: a little dance in free strokes, planting in arpeggios, across strings and with the thumb, planting to stop notes, tone colours and a crescendo, and the two-stroke study. Each comes back now. Then something new to end the day: your first **slurs**.
+"""
+
+[[step]]
+kind = "review"
+item = "day-119/little-dance"
+text = "The little dance."
+
+[[step]]
+kind = "review"
+item = "day-120/plant-seq"
+text = "Sequential planting in p a m i."
+
+[[step]]
+kind = "review"
+item = "day-121/thumb-plant"
+text = "The thumb planting its basses."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-122/march"
+text = "The march, every note stopped."
+
+[[step]]
+kind = "review"
+item = "day-125/two-strokes-concert"
+text = "The two-stroke study, as a performance."
+
+[[step]]
+kind = "read"
+text = """
+A **slur** is two notes from one stroke of the right hand: the right hand plays the first, and the **left hand** sounds the second by itself. The first kind is the **hammer-on**: pluck an open string, then bring a left-hand finger down onto that same string, quickly and firmly, just behind the fret, like a little hammer. The string, still vibrating, sounds the new note. The music marks it with a curved line joining the two notes, and **H** in the TAB.
+
+Today's piece is four bars of them: the open G hammered to A, the open B to C and to D, the open E to F and to G. The right hand plays only every other note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-slurs"
+view = "front"
+text = "Watch the left hand: each finger falls like a hammer, and the right hand rests."
+
+[[step]]
+kind = "try"
+exercise = "first-slurs"
+text = "In Wait mode: pluck the open string, then hammer the fret."
+
+[[step]]
+kind = "timed"
+exercise = "first-slurs"
+text = "With the click. The hammered note as loud as the plucked one."
+
+[[exercise]]
+id = "first-slurs"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "3:0 q, 3:2 q H, 2:0 q, 2:1 q H | 2:0 q, 2:3 q H, 1:0 q, 1:1 q H | 1:0 q, 1:3 q H, 1:0 q, 1:1 q H | 2:0 q, 2:1 q H, 3:0 q, 3:2 q H"
+check = { window = 100 }

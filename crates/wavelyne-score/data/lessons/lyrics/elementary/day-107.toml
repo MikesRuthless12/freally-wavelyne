@@ -1,0 +1,53 @@
+day = 107
+title = "At her shoulder"
+minutes = 30
+gate = "first-a"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pair of reading glasses. The smudge on one lens, the case that snaps shut, the face they sit on, the last thing they read."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric twelve is an AABA song in **close third person**: about *her* or *him*, told from just behind their shoulder. The narrator sees what the character sees and knows one or two of their thoughts, never all of them.
+
+Close third can show the gap between what a person does and what they think. *She folds the letter into four* is the camera. *She folds the letter into four; she'll answer it tomorrow* lets us in for a moment, and we believe her a little less.
+
+The form is the one from Lyric six: two As that share a tune and carry the title, a Bridge that goes elsewhere, and a last A that comes home.
+"""
+
+[[step]]
+kind = "make"
+id = "first-a"
+tool = "lyrics"
+minutes = 14
+start = { style = "jazz", seed = 107, song = true }
+text = "Start a new song from today's example and shape it Verse, Verse, Bridge, Verse, each eight bars: change a Hook's kind to Bridge so it keeps a tune, and delete the rest. Write the first A as four lines, two bars each, about one person, with the title as its first or last line."
+targets = ["form:aaba", "bars:verse:8", "lines:verse:4", "pov:verse:third"]
+
+[[step]]
+kind = "break"
+text = "Take your glasses off if you wear them, or close your eyes, and rest them for thirty seconds."
+
+[[step]]
+kind = "read"
+text = "Read your first A as the character would. Is there a line where we see inside her head: a thought, a plan, a fear? If every line is outside, the narrator has stepped back to a camera; if every line is inside, it is first person wearing a disguise."
+
+[[step]]
+kind = "make"
+id = "one-thought"
+tool = "lyrics"
+text = "Make exactly one line of the first A a thought from inside the character's head, and keep the other three outside."
+targets = ["pov:verse:third", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric twelve, first A*. One line: the thought you let the listener hear, and why that one."
+targets = ["words:12"]

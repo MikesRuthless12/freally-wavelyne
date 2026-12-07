@@ -1,0 +1,80 @@
+day = 171
+title = "Gospel slap"
+minutes = 25
+gate = "gospel-slap"
+
+[[step]]
+kind = "review"
+item = "day-170/triplet-funk"
+text = "Warm up: the triplet slap groove."
+
+[[step]]
+kind = "read"
+text = """
+Gospel bassists slap with a singer's sense of melody: octaves that climb **chromatically** through the chords, E to F, F# to G, carrying the whole band upward, then a walk back down to the root. You met the climbs fingerstyle on Days 61 and 142; today they're slapped and popped.
+
+First the climb: octaves on C, then E rising to F, in the eighth position. The octave shape slides up the A string a fret at a time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gospel-octaves"
+view = "front"
+text = "Octaves climbing: C, then E into F."
+
+[[step]]
+kind = "timed"
+exercise = "gospel-octaves"
+text = "In time. The shape slides; it never changes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, stand, and stretch."
+
+[[step]]
+kind = "read"
+text = """
+The whole line: **C**, C to E and F, F# to G, then G walking down F, E, D and B home to C. Twice, and a last C with its octave.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gospel-slap"
+view = "front"
+text = "The gospel slap line."
+
+[[step]]
+kind = "timed"
+exercise = "gospel-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "gospel-slap"
+text = "One take, climbing with joy."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 171: gospel slap. Tomorrow, rock slap.
+"""
+
+[[exercise]]
+id = "gospel-octaves"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:10 e T, 3:6 e T | 3:7 e 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop | 4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:10 e T, 3:6 e T | 3:7 e 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop | 3:8 w 1 T"
+check = { window = 80 }
+
+[[exercise]]
+id = "gospel-slap"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 80, to = 108, step = 4 }
+bass = "4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:10 e T, 3:6 e T | 3:7 e 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop | 3:9 e 1 T, 1:11 e 4 pop, 3:9 e 1 T, 1:11 e 4 pop, 3:10 e 1 T, 1:12 e 4 pop, 3:10 e 1 T, 1:12 e 4 pop | 3:10 e 1 T, 1:12 e 4 pop, 3:10 e 1 T, 1:12 e 4 pop, 3:8 e T, 3:7 e T, 3:5 e T, 4:7 e T | 4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:8 e 1 T, 2:10 e 4 pop, 4:10 e T, 3:6 e T | 3:7 e 1 T, 1:9 e 4 pop, 3:7 e 1 T, 1:9 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop, 3:8 e 1 T, 1:10 e 4 pop | 3:9 e 1 T, 1:11 e 4 pop, 3:9 e 1 T, 1:11 e 4 pop, 3:10 e 1 T, 1:12 e 4 pop, 3:10 e 1 T, 1:12 e 4 pop | 3:10 e 1 T, 1:12 e 4 pop, 3:10 e 1 T, 1:12 e 4 pop, 3:8 e T, 3:7 e T, 3:5 e T, 4:7 e T | 4:8 q 1 T, 2:10 q 4 pop, 4:8 h 1 T"
+check = { window = 80 }

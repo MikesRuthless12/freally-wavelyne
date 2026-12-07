@@ -1,0 +1,191 @@
+{
+  "$comment": [
+    "⛔⛔ THE PUBLIC VERSION LADDER. ONE LADDER, AND THIS IS IT.",
+    "",
+    "▶ The private roadmap says it in its own words: 'This is the same ladder published",
+    "on the docs site. If one moves, both move.' This file is what makes that",
+    "enforceable rather than remembered — docs/index.html is GENERATED from it (by the",
+    "site kit, docs/kit/build.mjs), and scripts/check-docs-site.mjs compares it against CHANGELOG.md's 'The ladder'",
+    "table on every machine, and against the private roadmap's table as well on a",
+    "machine that has one.",
+    "",
+    "⚠ A rung added here and nowhere else fails the gate. A rung added to CHANGELOG",
+    "and not here fails it too — it is checked in both directions, because a public",
+    "page that is missing a rung and a changelog that has invented one are the same",
+    "kind of lie told from opposite ends.",
+    "",
+    "⛔ 'state' is what the site prints beside each rung and there are exactly three:",
+    "   done    — built and on this branch",
+    "   planned — specified, not built",
+    "   goal    — the destination",
+    "⚠ It is NOT a claim that a tag exists. A closeout of several rungs tags only its last",
+    "(v0.12.0 closed v0.11.0 with it; v0.16.0 closed v0.13.0 to v0.15.0), and v1.0.0RC is",
+    "shelved (the merge, 2026-10-27: kept, never published). The site never says",
+    "'released', because charter rule 5 means nothing is.",
+    "",
+    "⛔ 2026-10-28: the merged ladder. v1.0.0b and v1.0.0RC gave way to v0.7.0 … v0.16.0,",
+    "then v1.0.0-beta and v1.0.0-rc (each repeats: -beta.1, -beta.2 …), the fleet's spelling."
+  ],
+  "rungs": [
+    {
+      "version": "v0.0.1",
+      "state": "done",
+      "summary": "Foundation, the CI spine, the licence and the EULA — and an empty window that already installs on three operating systems."
+    },
+    {
+      "version": "v0.1.0",
+      "state": "done",
+      "summary": "The shell and the audio engine. It looks like Wavelyne and it makes a sound."
+    },
+    {
+      "version": "v0.2.0",
+      "state": "done",
+      "summary": "The project and the arrangement view. It is a DAW."
+    },
+    {
+      "version": "v0.2.5",
+      "state": "done",
+      "summary": "The editors — piano roll, drum grid, automation, comping, the Cut, Kata, Session Rewind."
+    },
+    {
+      "version": "v0.3.0",
+      "state": "done",
+      "summary": "Plugin hosting and the stock devices — VST3 and CLAP out of process, and sixty-nine of its own."
+    },
+    {
+      "version": "v0.4.0",
+      "state": "done",
+      "summary": "The writing tools — the File Explorer, Stem-to-Generators and the export path."
+    },
+    {
+      "version": "v0.4.5",
+      "state": "done",
+      "summary": "The web go/no-go, the drop onto the timeline, per-device faces and exclusive audio."
+    },
+    {
+      "version": "v0.5.0",
+      "state": "done",
+      "summary": "The room, core — serverless connection, presence, sync and chat."
+    },
+    {
+      "version": "v0.5.5",
+      "state": "done",
+      "summary": "The room, live — voice, video, screen share, Takeover, Kumite and the Split Sheet."
+    },
+    {
+      "version": "v0.6.0",
+      "state": "done",
+      "summary": "Identity — the Lyric Lane, Session Timelapse, session cards and the credits page."
+    },
+    {
+      "version": "v0.6.5",
+      "state": "done",
+      "summary": "The family look, the same in every Freally app — Blender-rendered knobs, faders and buttons, light and dark on Freally green, interface sounds and a dark title bar — and one instrument library shared with Freally MIDI Master."
+    },
+    {
+      "version": "v0.7.0",
+      "state": "done",
+      "summary": "One engine — the shared audio and instrument crates pinned at one tag, the next rungs' foundations brought in, and the Freally family's cursor and toggles."
+    },
+    {
+      "version": "v0.8.0",
+      "state": "done",
+      "summary": "Freally MIDI Master, Flipcopy and Takelight in the box — stock plugins in the browser with a tutorial, MIDI Master's songs dragged onto the arrangement, and exports that carry hosted plugins."
+    },
+    {
+      "version": "v0.9.0",
+      "state": "done",
+      "summary": "The stage — 3D hands that play any MIDI track, a drum machine and a guitar amp, the instrument browser with all 1,648 instruments, a Pattern Rack that works the way FL Studio's does, and new knobs."
+    },
+    {
+      "version": "v0.10.0",
+      "state": "done",
+      "summary": "Sheets — engraved notation, guitar TAB, the sheet reader, lyrics under the staff, and the PDF."
+    },
+    {
+      "version": "v0.11.0",
+      "state": "done",
+      "summary": "Lessons — fifteen courses, Show me, and live listening through your own input, graded."
+    },
+    {
+      "version": "v0.12.0",
+      "state": "done",
+      "summary": "The studio's own — pitch moves, time stretch, live analysis, a doubler and a ducker, a master for each destination, and the final checks."
+    },
+    {
+      "version": "v0.13.0",
+      "state": "done",
+      "summary": "MixSir — the mix on your phone, paired from a QR code."
+    },
+    {
+      "version": "v0.14.0",
+      "state": "done",
+      "summary": "New devices, wave one — the low end and the groove."
+    },
+    {
+      "version": "v0.15.0",
+      "state": "done",
+      "summary": "New devices, wave two — instruments for the sound designer."
+    },
+    {
+      "version": "v0.16.0",
+      "state": "done",
+      "summary": "New devices, wave three — a record button that reaches back in time, and find-similar across your sounds."
+    },
+    {
+      "version": "v0.17.0",
+      "state": "done",
+      "summary": "The flagship standard and the low-end pair — Wavelyne Sub and Wavelyne Width, linked."
+    },
+    {
+      "version": "v0.18.0",
+      "state": "planned",
+      "summary": "Flagship EQ and dynamics — every EQ, compressor, limiter, de-esser and gate raised to the best of its kind, and Wavelyne Resonance."
+    },
+    {
+      "version": "v0.19.0",
+      "state": "planned",
+      "summary": "Flagship colour, space and motion — saturation, echo, reverb, modulation and filters raised; Wavelyne Shaper, Voice Changer and Echo Reverb."
+    },
+    {
+      "version": "v0.20.0",
+      "state": "planned",
+      "summary": "Wavelyne Wavetable — a flagship wavetable and hybrid synth."
+    },
+    {
+      "version": "v0.21.0",
+      "state": "planned",
+      "summary": "Wavelyne Analog, and the layered synth, the sampler, the drums and the player raised."
+    },
+    {
+      "version": "v0.22.0",
+      "state": "planned",
+      "summary": "Wavelyne Retake — Freally Retake's note editor and singer built in."
+    },
+    {
+      "version": "v0.23.0",
+      "state": "planned",
+      "summary": "Wavelyne Master, the repair suite and the spectral editor, and the models trained here."
+    },
+    {
+      "version": "v0.24.0",
+      "state": "planned",
+      "summary": "Every stock device and every factory preset to the flagship bar."
+    },
+    {
+      "version": "v1.0.0-beta",
+      "state": "planned",
+      "summary": "The beta — a new feature freeze, the whole app in one look and 18 languages, and this site rewritten. It repeats until the testing is done. No downloads on this page."
+    },
+    {
+      "version": "v1.0.0-rc",
+      "state": "planned",
+      "summary": "The release candidate — hardening, the full review sweep, and every feature tested in the release app, in Windows' engine and in macOS's and Linux's. It repeats until one survives clean."
+    },
+    {
+      "version": "v1.0.0",
+      "state": "goal",
+      "summary": "Stable and free, with Freally MIDI Master, Flipcopy and Takelight inside. Downloads open later."
+    }
+  ]
+}

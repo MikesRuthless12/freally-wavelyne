@@ -4,7 +4,7 @@
  * ⛔ *"Two places that both know a shortcut is how a shortcut starts lying."*
  * Every row here comes from `SHORTCUTS` and every chord from `useChords()`,
  * which is what the dispatcher calls. There is no second list of bindings
- * anywhere in Ronin, and there cannot be one that disagrees.
+ * anywhere in Wavelyne, and there cannot be one that disagrees.
  *
  * ⛔ **Conflicts are refused rather than resolved.** `actionFor` returns the
  * *first* match, so binding two actions to one chord silently makes the second
@@ -19,31 +19,39 @@ import { useTranslation } from 'react-i18next';
 import {
   SHORTCUTS,
   chordFromEvent,
+  conflictFor,
   defaultChordFor,
   formatChord,
-  resetChord,
-  setChord,
-  useChords,
   type ShortcutId,
 } from '../../lib/shortcuts';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
+
+import { IconButton } from '../kit/IconButton';
 
 export function ShortcutsSection() {
   const { t } = useTranslation();
-  const chords = useChords();
+  // ⛔⛔ Staged, bound by Apply or OK (the owner, 2026-11-17: Settings saves nothing until then):
+  // a key captured or reset is drawn here at once, checked against the other staged keys, and the
+  // window keeps answering the chords in effect until Apply.
+  const [overrides, setOverrides] = usePreferenceDraft('shortcuts', 'shortcuts');
+  useRestoreDefaults('shortcuts', ['shortcuts']);
+  const chords = Object.fromEntries(
+    SHORTCUTS.map((shortcut) => [shortcut.id, overrides[shortcut.id] ?? shortcut.chord]),
+  ) as Record<ShortcutId, string>;
   const [capturing, setCapturing] = useState<ShortcutId | null>(null);
   const [conflict, setConflict] = useState<{ id: ShortcutId; with: ShortcutId } | null>(null);
 
   return (
-    <div className="ronin-settings-group">
-      <p className="ronin-field-description">{t('settings.shortcutsDescription')}</p>
+    <div className="wavelyne-settings-group">
+      <p className="wavelyne-field-description">{t('settings.shortcutsDescription')}</p>
 
-      <table className="ronin-shortcut-table">
+      <table className="wavelyne-shortcut-table">
         <thead>
           <tr>
             <th scope="col">{t('settings.action')}</th>
             <th scope="col">{t('settings.shortcut')}</th>
             <th scope="col">
-              <span className="ronin-visually-hidden">{t('settings.reset')}</span>
+              <span className="wavelyne-visually-hidden">{t('settings.reset')}</span>
             </th>
           </tr>
         </thead>
@@ -54,13 +62,13 @@ export function ShortcutsSection() {
             const isCapturing = capturing === shortcut.id;
             return (
               <tr key={shortcut.id}>
-                <th scope="row" className="ronin-shortcut-action">
+                <th scope="row" className="wavelyne-shortcut-action">
                   {t(`shortcuts.${shortcut.id}`)}
                 </th>
                 <td>
                   <button
                     type="button"
-                    className="ronin-shortcut-chord"
+                    className="wavelyne-shortcut-chord"
                     data-capturing={isCapturing}
                     data-testid={`shortcut-${shortcut.id}`}
                     aria-label={t('settings.rebind', { action: t(`shortcuts.${shortcut.id}`) })}
@@ -81,12 +89,17 @@ export function ShortcutsSection() {
                         setCapturing(null);
                         return;
                       }
+                      // ⛔ CRB8: the space bar comes back as `Space`, the
+                      // table's own spelling — `chordFromEvent` normalises it,
+                      // so the conflict check below can see Play/Pause owns it.
+                      // `shortcuts.test.tsx` holds this section to that.
                       const next = chordFromEvent(event);
                       // ⚠ A bare modifier is not a chord — the user is on their
                       // way to one, and capturing `Shift` would bind the key
                       // they press before every other chord.
                       if (next === undefined) return;
-                      const clash = setChord(shortcut.id, next);
+                      const clash = conflictFor(next, shortcut.id, overrides);
+                      if (clash === undefined) setOverrides({ ...overrides, [shortcut.id]: next });
                       if (clash === undefined) {
                         setCapturing(null);
                         setConflict(null);
@@ -99,24 +112,41 @@ export function ShortcutsSection() {
                   </button>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    className="ronin-shortcut-reset"
-                    data-testid={`shortcut-reset-${shortcut.id}`}
+                  {/* ⛔ THE LAYOUT PASS (TASK-437I): a small icon from the family —
+                      the arrow that turns back — never the ↺ character; its name
+                      its tooltip, and why it is disabled when it is. */}
+                  <IconButton
+                    glyph="undo"
+                    size="sm"
+                    testId={`shortcut-reset-${shortcut.id}`}
                     // ⚠ Disabled rather than hidden. A button that appears and
                     // disappears as you edit makes the row jump under the
                     // pointer.
                     disabled={!remapped}
-                    aria-label={t('settings.resetAction', {
-                      action: t(`shortcuts.${shortcut.id}`),
-                    })}
-                    title={t('settings.resetAction', { action: t(`shortcuts.${shortcut.id}`) })}
+                    disabledReason={t('settings.layout.atDefault')}
+                    label={t('settings.resetAction', { action: t(`shortcuts.${shortcut.id}`) })}
                     onClick={() => {
-                      resetChord(shortcut.id);
+                      // ⛔⛔ **CRB14 — RESET IS REFUSED THE SAME WAY A CAPTURE
+                      // IS.** `resetChord` puts the shipped chord back without
+                      // asking whether another action has taken it since — so
+                      // move Pencil off `P`, give `P` to Fold, reset Pencil, and
+                      // two actions shared one key with the second unreachable:
+                      // the exact state this section exists to refuse.
+                      const clash = conflictFor(
+                        defaultChordFor(shortcut.id),
+                        shortcut.id,
+                        overrides,
+                      );
+                      if (clash !== undefined) {
+                        setConflict({ id: shortcut.id, with: clash });
+                        return;
+                      }
+                      const next = { ...overrides };
+                      delete next[shortcut.id];
+                      setOverrides(next);
+                      setConflict(null);
                     }}
-                  >
-                    ↺
-                  </button>
+                  />
                 </td>
               </tr>
             );
@@ -127,7 +157,7 @@ export function ShortcutsSection() {
       {conflict !== null && (
         // ⛔ Names the action that already owns the chord. "That shortcut is
         // taken" without saying by what leaves the user hunting the table.
-        <p role="alert" className="ronin-shortcut-conflict" data-testid="shortcut-conflict">
+        <p role="alert" className="wavelyne-shortcut-conflict" data-testid="shortcut-conflict">
           {t('settings.conflict', { action: t(`shortcuts.${conflict.with}`) })}
         </p>
       )}

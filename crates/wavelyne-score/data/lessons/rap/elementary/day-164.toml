@@ -1,0 +1,57 @@
+day = 164
+title = "Placeholders"
+minutes = 30
+gate = "verse-two-draft"
+
+[[step]]
+kind = "watch"
+exercise = "off-kicks"
+text = "Taps on the off-beats, the way UK drill kicks lean: rest, tap, rest, tap."
+
+[[step]]
+kind = "timed"
+exercise = "off-kicks"
+reps = 2
+text = "Tap it. The rests are on the beats; the taps fall between them."
+
+[[step]]
+kind = "read"
+text = """
+At speed, you will often know a bar's rhythm and its rhyme before you know its words. Write it anyway, with a **placeholder**: the nearest word that fits, even a plain or awkward one. Then note the bar number and move on.
+
+A placeholder isn't a failure. It's a flag on the map: *come back here*. The skill is telling a placeholder from a finished bar later — so write the numbers down as you go, not from memory afterwards.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two-draft"
+tool = "flow"
+minutes = 15
+text = "Fifteen minutes: write all of Verse 2, using placeholders wherever a word won't come. Note each placeholder's bar in the notebook as you go."
+start = { style = "uk-drill", seed = 162, song = true }
+targets = ["timer", "bars:verse:16"]
+
+[[step]]
+kind = "make"
+id = "placeholder-list"
+tool = "notebook"
+text = "Finish your placeholder list: each bar number with the word you'd like to replace."
+targets = ["items:1"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Tomorrow is the fix pass."
+
+[[step]]
+kind = "make"
+id = "draft-note"
+tool = "notebook"
+text = "Save a version called 'verse two, draft'. Write how many placeholders you used."
+targets = ["items:1"]
+
+[[exercise]]
+id = "off-kicks"
+tempo = 140
+meter = [4, 4]
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "re e re e re e q | re e e e re e q | re e re e re e q | re e e e h" }

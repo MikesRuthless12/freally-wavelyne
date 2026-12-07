@@ -1,0 +1,206 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-100-string-section-clean-808",
+  "type": "artist",
+  "name": "Dancehall 2000s · 100 BPM · string section, clean sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "dancehall",
+    "reggae",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 108,
+      "mode": 100
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.7,
+      "tresilloBias": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.58
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "snap",
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.25,
+      "slidesPer4Bars": [
+        1,
+        2
+      ],
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P5"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "register": [
+      59,
+      77
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.68,
+      "third": 0.25,
+      "leap": 0.07
+    },
+    "contour": {
+      "riff": 0.42,
+      "descend": 0.34,
+      "arch": 0.24
+    },
+    "chordToneBias": 0.7,
+    "octaveJumpProb": 0.1,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "string_section"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

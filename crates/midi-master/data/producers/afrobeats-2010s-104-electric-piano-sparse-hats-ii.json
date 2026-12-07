@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-electric-piano-sparse-hats-ii",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · electric piano, sparse hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afropop",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 96,
+      "max": 112,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.82,
+      "velocityVar": 0.14
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "tresilloBias": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft"
+    },
+    "hihat": {
+      "fillDensity": 0.5,
+      "velocities": {
+        "main": [
+          0.42,
+          0.6
+        ],
+        "ghost": [
+          0.18,
+          0.32
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -6
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "motifPitchCount": [
+      6,
+      10
+    ],
+    "timbreHint": "electric_piano"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.52,
+      "ninth": 0.36
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "glideProb": 0.06,
+    "anticipationProb": 0.24
+  }
+}

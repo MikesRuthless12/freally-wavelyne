@@ -1,0 +1,58 @@
+day = 2
+title = "Five keys, two notes"
+minutes = 20
+gate = "higher-five"
+
+[[step]]
+kind = "review"
+item = "day-001/higher-three"
+text = "Warm up with yesterday's three keys: two notes, then the higher one."
+
+[[step]]
+kind = "read"
+text = """
+Today the whole right hand joins. Thumb on Middle C, then D, E, F and G under fingers 2, 3, 4 and 5. This is **C position**: five fingers, five keys.
+
+The question is the same — which note was higher? — but now there are more ways to answer. Two things help. The first is the size of the gap: notes next door sound close, almost touching, while notes far apart sound like a leap. The second is your voice: hum the two notes and feel whether it went up or down.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-five"
+text = "Walk up the five keys and back. Listen to each note climb, then fall."
+
+[[step]]
+kind = "watch"
+exercise = "higher-five"
+memory = true
+text = "Listen to the stage ask and answer a few questions."
+
+[[step]]
+kind = "ask"
+exercise = "higher-five"
+text = "Two notes from C to G: play the higher one."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely and let your shoulders drop."
+
+[[step]]
+kind = "ask"
+exercise = "higher-five-again"
+text = "A second round. Decide first, then go straight to the key — no hunting along the keyboard."
+
+[[exercise]]
+id = "c-five"
+tempo = 60
+five = { key = "C", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 150 }
+
+[[exercise]]
+id = "higher-five"
+tempo = 72
+ear = { kind = "higher", seed = 21, count = 8, range = ["C4", "G4"] }
+
+[[exercise]]
+id = "higher-five-again"
+tempo = 72
+ear = { kind = "higher", seed = 22, count = 8, range = ["C4", "G4"] }

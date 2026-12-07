@@ -1,0 +1,43 @@
+day = 143
+title = "A hook melody over the beat"
+minutes = 30
+gate = "hh-hook-tune"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Say the hook under your breath and tap its rhythm on one key, over and over, until the rhythm stops changing."
+
+[[step]]
+kind = "read"
+text = """
+A sung hook in hip-hop often moves like a riff: a figure of a bar or two inside a small range, played again and again, with a change only at the end. Its strongest syllables land on beat 1 or on the snare, beats 2 and 4.
+
+Under the melody, the chords keep changing. A note that belongs to the chord under it — a **chord tone** — sounds settled; a note that doesn't sounds tense. On the strong beats, chord tones make a hook easy to sing. The **chord-tones** target counts the share of strong-beat notes that are chord tones.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-hook-tune"
+tool = "song"
+minutes = 10
+text = "Record a hook melody into the hook cell from the keyboard: a two-bar figure played four times, changed only at the very end."
+targets = ["melody:hook", "grade:hookStrength", "chord-tones:70"]
+
+[[step]]
+kind = "read"
+text = """
+If chord tones fall short, find the strong-beat notes Check names and move each to the nearest note of the chord shown above it in the timeline. A step up or down is usually enough.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-hook-fit"
+tool = "lyrics"
+minutes = 6
+text = "Fit the hook's words to the new figure, with the strong words on the strong beats."
+targets = ["fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *hook tune*. Play the hook three times in a row and listen for the figure."

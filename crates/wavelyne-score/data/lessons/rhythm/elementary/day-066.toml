@@ -1,0 +1,70 @@
+day = 66
+title = "Six-eight with two hands"
+minutes = 25
+gate = "six-eight-hands"
+
+[[step]]
+kind = "review"
+item = "day-065/six-eight-lilt"
+text = "Warm up: the lilt in 6/8."
+
+[[step]]
+kind = "read"
+text = """
+The left hand takes the two big beats: a dotted quarter on C3 for "one" and another for "four". The right hand plays yesterday's lilting rhythm above it on Middle C.
+
+Learn the left hand first. Each dotted quarter is held for three eighths, so the key stays down until the very moment of the next big beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "big-beats"
+view = "front"
+text = "The left hand alone: two long presses to a bar, each held to its end."
+
+[[step]]
+kind = "timed"
+exercise = "big-beats"
+text = "Count “one two three four five six”, pressing on “one” and “four”."
+
+[[step]]
+kind = "read"
+text = """
+With the left hand marking the big beats, the click can leave out beat one of each bar, as two-four does in any time signature that isn't four. The left hand's "one" is the strongest sound in the bar now.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-hands"
+slow = true
+text = "Both hands: together on the big beats, the right hand lilting between."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-hands"
+text = "Keep the left hand's long notes held while the right hand moves."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap. Roll your wrists slowly a few times each way."
+
+[[step]]
+kind = "perform"
+exercise = "six-eight-hands"
+text = "One take without stopping: two big beats below, the lilt above."
+
+[[exercise]]
+id = "big-beats"
+tempo = 84
+meter = [6, 8]
+click = "all"
+left = "C3 q., C3 q. | C3 q., C3 q. | C3 h. | C3 h."
+check = { held = 0.8 }
+
+[[exercise]]
+id = "six-eight-hands"
+tempo = 84
+meter = [6, 8]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q e q e | q. q e | e e e q e | q. q. | q e e e e | e q q e | q e q e | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { held = 0.8 }

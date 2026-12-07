@@ -1,0 +1,256 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "ny-drill-2010s-140-nylon-guitar-driven-808-ii",
+  "type": "producer",
+  "name": "NY Drill 2010s · 140 BPM · nylon guitar, driven sub II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "ny-drill"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "rap",
+    "drill",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "ny-drill",
+    "trap-soul",
+    "rnb-2000s"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 136,
+      "max": 146,
+      "mode": 140
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.42,
+      "tresilloBias": 0.62,
+      "lockTo808": 0.8
+    },
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        9
+      ],
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.26,
+          0.42
+        ]
+      },
+      "offGridMs": [
+        0,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "tresillo",
+      "continuous": true,
+      "fillDensity": 0.28,
+      "velocities": {
+        "main": [
+          0.58,
+          0.82
+        ],
+        "ghost": [
+          0.28,
+          0.46
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.18,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.4,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.7,
+      "slidesPer4Bars": [
+        3,
+        5
+      ],
+      "slideIntervals": {
+        "values": [
+          "M2",
+          "m3",
+          "P4",
+          "P5"
+        ],
+        "weights": [
+          3,
+          3,
+          2,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "register": [
+        20,
+        38
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.22,
+      "descend": 0.42,
+      "arch": 0.36
+    },
+    "chordToneBias": 0.86,
+    "halfStepDissonance": 0.03,
+    "octaveJumpProb": 0.03,
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "nylon_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.34,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.22,
+      "seventh": 0.54,
+      "ninth": 0.24
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        50,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.3
+  }
+}

@@ -4,7 +4,7 @@
  * What a chunk holds.
  *
  * ⛔ **An unknown kind is kept, not dropped.** FR-010 says a file written by
- * another Ronin never has fields silently discarded; the same applies to
+ * another Wavelyne never has fields silently discarded; the same applies to
  * chunks, so an unrecognised kind round-trips through a save rather than
  * vanishing.
  */

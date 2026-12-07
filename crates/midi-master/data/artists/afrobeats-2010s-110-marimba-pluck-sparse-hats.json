@@ -1,0 +1,276 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-110-marimba-pluck-sparse-hats",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 110 BPM · marimba pluck, sparse hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "afrobeats",
+    "rap",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "trap",
+    "afroswing",
+    "dancehall"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 117,
+      "mode": 110
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Gm",
+        "Fm",
+        "Cm",
+        "C",
+        "G",
+        "Bb"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.72
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tom",
+        "conga",
+        "rim",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        5,
+        10
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "chordToneBias": 0.74,
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.3,
+      "arch": 0.15
+    }
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.5,
+      0.75
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "street-pop",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 107,
+          "max": 117,
+          "mode": 111
+        }
+      },
+      "drums": {
+        "percs": {
+          "densityPerBar": [
+            6,
+            11
+          ],
+          "gainOffsetDb": -2
+        }
+      }
+    },
+    {
+      "name": "rap",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 112,
+          "mode": 105
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "hihat": {
+          "base": {
+            "values": [
+              "16th",
+              "16T"
+            ],
+            "weights": [
+              4,
+              2
+            ]
+          },
+          "continuous": true,
+          "fillDensity": 0.6,
+          "rolls": {
+            "vocab": {
+              "values": [
+                "16T",
+                "32"
+              ],
+              "weights": [
+                3,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "bar_4"
+            ],
+            "freqPerBar": 0.5,
+            "velocityRamp": true
+          }
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.65,
+          "slidesPer4Bars": [
+            2,
+            4
+          ],
+          "slideIntervals": {
+            "values": [
+              "P5",
+              "m3",
+              "P8"
+            ],
+            "weights": [
+              3,
+              3,
+              2
+            ]
+          },
+          "register": [
+            24,
+            40
+          ],
+          "distortion": "medium"
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          6
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": {
+          "values": [
+            "vamp"
+          ],
+          "weights": [
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

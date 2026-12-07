@@ -1,0 +1,60 @@
+day = 115
+title = "Stacking and linking chains"
+minutes = 30
+gate = "stack"
+
+[[step]]
+kind = "make"
+id = "two-sounds"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: list eight words with the vowel in 'road' and eight with the vowel in 'night'. Pairs you can use together get a star."
+targets = ["items:16", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Two chains can run at once. One sits at the bar ends; the other runs inside the bars. This is **stacking**:
+
+*Slow road, cold glow, and the night is wide,*
+
+*old coat, no phone, just the light inside.*
+
+Inside the bars: *slow, road, cold, glow, old, coat, no, phone* — one chain. At the ends: *wide, inside* — another, and *night* and *light* join it from the middle. The grid shows two colours woven together.
+
+Chains can also **link**. When one chain ends, start the next with a sound that shares something with the last — the same vowel with a new ending, or the same ending with a new vowel. The change then feels like a step, not a jump.
+"""
+
+[[step]]
+kind = "make"
+id = "stack"
+tool = "flow"
+text = "Rewrite bars 5 to 8 of Verse 1 with two chains stacked: one at the bar ends, one inside the bars. Tap them."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["fits", "multis:8", "on-four:4"]
+
+[[step]]
+kind = "break"
+text = "Stand up and read bars 5 to 8 aloud, slowly, without the beat."
+
+[[step]]
+kind = "read"
+text = """
+Read the woven colours. If the inside chain swallows the end chain — every syllable coloured the same — the two have merged into one. Keep them different enough to hear as two: different vowels, or one chain on the beats and one off them.
+
+Then look at the join between bars 4 and 5, where one chain hands over to the next.
+"""
+
+[[step]]
+kind = "make"
+id = "link"
+tool = "flow"
+text = "Make the last rhyme of the bars 1 to 4 chain share a sound with the first rhyme of bar 5, so the chains link. Tap bars 4 and 5."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "stack-note"
+tool = "notebook"
+text = "Save a version called 'stacked'. Write the two sounds you stacked and the word that links the chains."
+targets = ["items:2"]

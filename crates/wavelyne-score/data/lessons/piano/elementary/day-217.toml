@@ -1,0 +1,46 @@
+day = 217
+title = "Review: syncopation"
+minutes = 25
+review = true
+gate = "offbeat-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. F major two octaves hands together, syncopation, and Offbeat."
+
+[[step]]
+kind = "review"
+item = "day-211/f-two-ht"
+text = "F major, two octaves, hands together."
+
+[[step]]
+kind = "review"
+item = "day-212/sync-rhythm"
+text = "The syncopated rhythm."
+
+[[step]]
+kind = "review"
+item = "day-210/over-review"
+text = "Over the Bar."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "offbeat-review"
+text = "Perform Offbeat."
+
+[[exercise]]
+id = "offbeat-review"
+tempo = 92
+meter = [4, 4]
+chords = { key = "F", progression = "I V7 I-V7 I", hand = "left", pattern = "blocked" }
+right = "F4 e 1, A4 q 3, A4 e 3, G4 q 2, F4 q 1 | G4 e 2, Bb4 q 4, Bb4 e 4, A4 h 3 | C5 q 5, A4 e 3, Bb4 q 4, G4 e 2, A4 q 3 | F4 w 1"
+check = { window = 80, balance = 8 }

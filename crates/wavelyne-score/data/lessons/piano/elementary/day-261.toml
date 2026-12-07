@@ -1,0 +1,61 @@
+day = 261
+title = "The twelve-bar blues"
+minutes = 25
+gate = "blues-lh"
+
+[[step]]
+kind = "review"
+item = "day-260/swing-feel"
+text = "Warm up: swung eighths."
+
+[[step]]
+kind = "read"
+text = """
+The **blues** grew from African American music in the American South around 1900, and its most famous shape is the **twelve-bar blues**: three lines of four bars, on three chords.
+
+In C: four bars of **C7**, two of **F7**, two of **C7**, then **G7**, **F7**, **C7**, **G7**. Almost every blues, rock-and-roll song and boogie uses this pattern.
+
+The left hand plays a **shuffle**: the root and fifth, then the root and sixth, rocking back and forth — C–G, C–A, C–G, C–A. Only the thumb moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-lh"
+view = "top"
+text = "The left hand's shuffle through all twelve bars."
+
+[[step]]
+kind = "try"
+exercise = "shuffle-c"
+text = "The shuffle on C alone, swung."
+
+[[step]]
+kind = "try"
+exercise = "blues-lh"
+text = "All twelve bars: C, F, G."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "blues-lh"
+text = "In time."
+
+[[exercise]]
+id = "shuffle-c"
+tempo = 88
+meter = [4, 4]
+swing = true
+left = "C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1"
+check = { window = 80, spread = 40 }
+
+[[exercise]]
+id = "blues-lh"
+tempo = 88
+meter = [4, 4]
+swing = true
+ladder = { from = 80, to = 112, step = 8 }
+left = "C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1"
+check = { window = 80, spread = 40 }

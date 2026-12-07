@@ -1,0 +1,98 @@
+day = 130
+title = "Reggae: the one-drop"
+minutes = 25
+gate = "one-drop-phrase"
+
+[[step]]
+kind = "review"
+item = "day-129/rnb-groove"
+text = "Warm up: the R&B groove."
+
+[[step]]
+kind = "read"
+text = """
+In reggae's **one-drop**, beat one is empty: it *drops* out. The kick and the snare land together on beat **three**, and only there, so the bar seems to lean on its middle. The snare is a cross-stick, a dry click.
+
+The hats lilt in a triplet feel: on each beat and on the last third of it, “**one**-a, **two**-a”, the long-short swing you know from the shuffle. On the stage, watch the drummer's right foot: it waits, still, through the first half of every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-drop"
+view = "front"
+text = "The one-drop: lilting hats, the kick and the cross-stick together on three."
+
+[[step]]
+kind = "try"
+exercise = "one-drop"
+text = "In Wait mode. Leave beat one empty: that silence is the groove."
+
+[[step]]
+kind = "timed"
+exercise = "one-drop"
+text = "In time, the click on every beat."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and sway to the click for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+Reggae fills roll in triplets. In bar four, one beat of them goes down the toms, high, middle, floor; in bar eight, two beats, three on the high tom and three on the floor tom, landing on the crash and the kick on the next beat one: the only kick on a beat one in the whole phrase. The crash alone marks the start of each four bars.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-drop-phrase"
+view = "top"
+text = "Eight bars of one-drop, a small triplet fill in bar four and a bigger one in bar eight."
+
+[[step]]
+kind = "timed"
+exercise = "one-drop-phrase"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "one-drop-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+The one-drop: patience on beat one, weight on beat three. Tomorrow, a rudiment words-first: the single ratamacue.
+"""
+
+[[exercise]]
+id = "one-drop"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 76, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+hat        = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x"
+crossstick = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ..."
+kick       = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ..."
+
+[[exercise]]
+id = "one-drop-phrase"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 76, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+crash      = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ..."
+hat        = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x ... | ..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x ... ... | ... ... ... ..."
+tom1       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... x.. | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ..."
+tom2       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... .x. | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..."
+tom3       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..x | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ..."
+crossstick = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... ... ... | ... ... ... ..."
+kick       = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | x.. ... ... ..."
+sticking   = "---------  ---------  ---------  --- -- -- RLR  ---------  ---------  ---------  ---- RLR LRL  -"

@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2010s-123-pitched-vocal-loop",
+  "type": "artist",
+  "name": "House 2010s · 123 BPM · pitched vocal loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "house",
+    "dance"
+  ],
+  "relatedGenres": [
+    "house",
+    "disco",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 122,
+      "max": 124,
+      "mode": 123
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1,
+      "velocityRange": [
+        0.7,
+        0.75
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0,
+      "transient": 0.34,
+      "reverb": 0.42
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.35,
+      "openHat": {
+        "prob": 0.65,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": 1
+      },
+      "swellProb": 0.25
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.8,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "pitched_vocal_loop"
+  },
+  "countermelody": {
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

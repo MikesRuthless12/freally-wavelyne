@@ -1,0 +1,44 @@
+day = 206
+title = "Over the Bar, together"
+minutes = 25
+gate = "over"
+
+[[step]]
+kind = "review"
+item = "day-205/over-rh"
+text = "Warm up: Over the Bar, right hand."
+
+[[step]]
+kind = "read"
+text = "Both hands, with their ties falling in different places. Where one hand holds, the other moves — listen to how that keeps the music going across the bar lines."
+
+[[step]]
+kind = "try"
+exercise = "over-slow"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "over"
+text = "On the ladder."
+
+[[exercise]]
+id = "over-slow"
+tempo = 66
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 h 3 ~ | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 ~ | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 ~ | D5 q 5, C5 q 4, B4 h 3 | A4 q 2, B4 q 3, A4 h 2 ~ | A4 q 2, G4 h. 1"
+left = "G2 w 5 ~ | G2 h 5, B2 h 3 | C3 w 2 ~ | C3 h 2, D3 h 1 | G2 w 5 ~ | G2 h 5, B2 h 3 | C3 h 2, D3 h 1 ~ | D3 q 1, G2 h. 5"
+check = { window = 80, held = 0.9 }
+
+[[exercise]]
+id = "over"
+tempo = 76
+meter = [4, 4]
+ladder = { from = 72, to = 96, step = 6 }
+right = "G4 q 1, A4 q 2, B4 h 3 ~ | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 ~ | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 ~ | D5 q 5, C5 q 4, B4 h 3 | A4 q 2, B4 q 3, A4 h 2 ~ | A4 q 2, G4 h. 1"
+left = "G2 w 5 ~ | G2 h 5, B2 h 3 | C3 w 2 ~ | C3 h 2, D3 h 1 | G2 w 5 ~ | G2 h 5, B2 h 3 | C3 h 2, D3 h 1 ~ | D3 q 1, G2 h. 5"
+check = { window = 80, held = 0.9 }

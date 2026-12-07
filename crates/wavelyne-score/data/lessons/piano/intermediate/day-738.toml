@@ -1,0 +1,57 @@
+day = 738
+title = "Diminished triads, turned around"
+minutes = 25
+gate = "inv738-csharp"
+
+[[step]]
+kind = "review"
+item = "day-737/tri737"
+text = "Warm up: tritones and their resolutions."
+
+[[step]]
+kind = "read"
+text = """
+A diminished triad can be inverted like any other. On B: B–D–F in root position, D–F–B in first inversion, F–B–D in second. Each inversion moves the tritone: in root position it's the outer interval, B to F; in first inversion it's the top two notes, F up to B; in second inversion it's the bottom two.
+
+Composers love the first inversion most: it's smoother, and in the last weeks you met it as B–D–G sharp in Corridor at Midnight. The fingering follows the triads you know — 1-3-5 in root position and second inversion, 1-2-5 in first inversion.
+"""
+
+[[step]]
+kind = "try"
+exercise = "inv738-b"
+text = "B diminished: root position, first inversion, second inversion, and back."
+
+[[step]]
+kind = "try"
+exercise = "inv738-csharp"
+text = "C sharp diminished, the same way, then resolved to D minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "inv738-b"
+text = "B diminished in time."
+
+[[step]]
+kind = "timed"
+exercise = "inv738-csharp"
+text = "C sharp diminished in time, ending on D minor."
+
+[[exercise]]
+id = "inv738-b"
+tempo = 63
+meter = [4, 4]
+right = "B3+D4+F4 h 1+3+5, D4+F4+B4 h 1+2+5 | F4+B4+D5 h 1+3+5, D4+F4+B4 h 1+2+5 | B3+D4+F4 h 1+3+5, C4+E4+G4 h 1+3+5"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "inv738-csharp"
+tempo = 63
+meter = [4, 4]
+ladder = { from = 63, to = 75, step = 4 }
+right = "C#4+E4+G4 h 1+3+5, E4+G4+C#5 h 1+2+5 | G4+C#5+E5 h 1+3+5, E4+G4+C#5 h 1+2+5 | C#4+E4+G4 h 1+3+5, D4+F4+A4 h 1+3+5"
+left = "A2 h 5, A2 h 5 | A2 h 5, A2 h 5 | A2 h 5, D3 h 1"
+check = { window = 70, spread = 40 }

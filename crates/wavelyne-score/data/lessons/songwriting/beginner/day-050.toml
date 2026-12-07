@@ -1,0 +1,49 @@
+day = 50
+title = "Time to the chorus"
+minutes = 30
+gate = "early"
+
+[[step]]
+kind = "read"
+text = """
+This week is about time: how long a listener waits for things. Bring back song 1 from 'Song 1 – finished'.
+
+Pop intros have shrunk over the decades, and many pop songs now reach their chorus within the first minute — some open with it. The grade's **chorus early** check measures the seconds to the first chorus: within a minute passes, within 75 seconds is half.
+
+It's a measurement, not a law. A story song may take its time on purpose; mark it intended if so. But it's worth knowing how long your listener waits.
+"""
+
+[[step]]
+kind = "make"
+id = "early"
+tool = "lyrics"
+text = "Check when song 1's first chorus starts. If it's past a minute, shorten whatever comes before it — the intro, the first verse, or the pre-chorus."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["grade:chorusEarly", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+There are other ways to get to the point sooner. A second verse can be half as long as the first (4 bars instead of 8): the listener already knows the tune. And some songs start with the chorus itself.
+
+Sections in multiples of four bars keep the phrase structure even. Check calls that **fours**.
+"""
+
+[[step]]
+kind = "make"
+id = "early-2"
+tool = "song"
+text = "Try verse 2 at 4 bars and play from verse 2 to the end. Keep it if the song moves better; put it back if it doesn't."
+targets = ["fours", "grade:chorusEarly"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – timing'. One line: how many seconds to the chorus before, and after."
+targets = ["items:1"]

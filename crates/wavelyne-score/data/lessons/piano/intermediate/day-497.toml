@@ -1,0 +1,46 @@
+day = 497
+title = "Review: the march"
+minutes = 25
+review = true
+gate = "df-497"
+
+[[step]]
+kind = "read"
+text = "Review Day: F♯ minor, the Sonatina's shaping, the arpeggios, and Drum and Fife from start to finish."
+
+[[step]]
+kind = "review"
+item = "day-495/fsm-two-ht-q"
+text = "F♯ minor, hands together."
+
+[[step]]
+kind = "review"
+item = "day-492/so-whole-492"
+text = "The Sonatina."
+
+[[step]]
+kind = "review"
+item = "day-488/arp-dm-ht"
+text = "The D minor arpeggio, both hands."
+
+[[step]]
+kind = "review"
+item = "day-494/df"
+text = "Drum and Fife."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "df-497"
+text = "Drum and Fife: the fife snapping, the drum steady and short."
+
+[[exercise]]
+id = "df-497"
+tempo = 96
+meter = [2, 4]
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { window = 60, touch = { left = "staccato" } }

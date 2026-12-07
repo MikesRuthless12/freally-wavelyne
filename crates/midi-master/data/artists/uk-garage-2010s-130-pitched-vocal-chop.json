@@ -1,0 +1,281 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-2010s-130-pitched-vocal-chop",
+  "type": "artist",
+  "name": "UK Garage 2010s · 130 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "house",
+    "future-bass",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 124,
+      "max": 135,
+      "mode": 130
+    },
+    "keys": {
+      "values": [
+        "Gm",
+        "Bbm",
+        "E",
+        "Cm"
+      ],
+      "weights": [
+        6,
+        2,
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.62
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        94,
+        110
+      ],
+      "main": [
+        68,
+        88
+      ],
+      "ghost": [
+        24,
+        44
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.72,
+      "offbeat8thShare": 0.55
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.7,
+      "velocities": {
+        "main": [
+          0.45,
+          0.72
+        ],
+        "ghost": [
+          0.16,
+          0.38
+        ]
+      },
+      "openHat": {
+        "prob": 0.5,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "gainOffsetDb": -6
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.62,
+      "third": 0.28,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.28,
+      "arch": 0.42
+    },
+    "chordToneBias": 0.78,
+    "octaveJumpProb": 0.1,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.65,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "v"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.4,
+      "ninth": 0.55
+    },
+    "susSubstitutionProb": 0.28,
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        80
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "offbeat_8ths",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.1,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2"
+    ],
+    "anticipationProb": 0.25
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 16,
+      "outro": 8
+    }
+  }
+}

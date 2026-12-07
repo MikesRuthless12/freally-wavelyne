@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-115-whistle-lead",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 115 BPM · whistle lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2012-2018",
+  "genres": [
+    "afrobeats",
+    "afropop",
+    "azonto"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "afro-house",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 125,
+      "mode": 115
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.7,
+      "tresilloBias": 0.34
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "fullTimeVariantProb": 0.4,
+      "transient": "hard"
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "cowbell",
+        "conga",
+        "bongo",
+        "woodblock",
+        "rim"
+      ],
+      "densityPerBar": [
+        7,
+        12
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "structure": "call_response",
+    "motifPitchCount": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      84
+    ],
+    "timbreHint": "whistle_lead"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.48,
+      "ninth": 0.12
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.58,
+    "passingTones": [
+      "P8",
+      "P5",
+      "M2",
+      "M6"
+    ],
+    "anticipationProb": 0.42
+  }
+}

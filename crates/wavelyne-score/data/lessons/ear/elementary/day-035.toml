@@ -1,0 +1,60 @@
+day = 35
+title = "Review: fourths, thirds and whole chords"
+minutes = 20
+review = true
+gate = "tune-f-bar"
+
+[[step]]
+kind = "read"
+text = """
+A review Day. This week brought the fourth, the minor third, whole chords and the dotted half note. Visit each one, then play tunes in a new five-finger position.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/int-fourth-fifth"
+text = "Fourths and fifths."
+
+[[step]]
+kind = "review"
+item = "day-033/int-thirds"
+text = "Major and minor thirds."
+
+[[step]]
+kind = "review"
+item = "day-032/chord-maj-min"
+text = "Whole chords, major or minor."
+
+[[step]]
+kind = "review"
+item = "day-034/clap-dotted-half"
+text = "Rhythms with dotted half notes."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new position."
+
+[[step]]
+kind = "read"
+text = """
+Put your thumb on the F above Middle C. Fingers 2 to 5 fall on G, A, B flat and C — the fourth finger on a black key. This is **F position**, and home is F.
+
+The tunes behave as before: home first, home last, five notes in between. The B flat gives F position its own soft colour.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-f-bar"
+memory = true
+text = "Listen to a few tunes in F."
+
+[[step]]
+kind = "ask"
+exercise = "tune-f-bar"
+text = "Play each tune back from home F. The first note is lit."
+
+[[exercise]]
+id = "tune-f-bar"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 351, count = 6, bars = 1, span = 5, lengths = ["q", "h"], key = "F" }

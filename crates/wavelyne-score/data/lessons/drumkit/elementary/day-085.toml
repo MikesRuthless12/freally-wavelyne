@@ -1,0 +1,91 @@
+day = 85
+title = "The foot splash"
+minutes = 25
+gate = "chick-splash"
+
+[[step]]
+kind = "review"
+item = "day-084/review-chorus"
+text = "Warm up with Review Day's piece, from a whisper to the big chorus."
+
+[[step]]
+kind = "read"
+text = """
+The left foot has one more sound: the **foot splash**. Instead of pressing the pedal and holding it, stamp it down and let it spring straight back up. The two cymbals clap together and then ring apart: a chick that blooms into a "tsss".
+
+On the sheet a foot splash is written as an **accent** on the hi-hat pedal. A plain pedal note is a chick, closed and short; an accented one is a splash, left to ring until the foot closes the hats again.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's pattern alternates them: a chick on one and three, with the kick, and a splash on two and four. The chick on three closes the splash from two, and the chick on one closes the splash from four.
+
+Watch the left foot on the stage: on one and three it presses and holds; on two and four it stamps and lifts at once. Start with the feet alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chick-splash-feet"
+view = "side"
+text = "The feet alone: chick with the kick on one and three, a splash on two and four."
+
+[[step]]
+kind = "try"
+exercise = "chick-splash-feet"
+text = "In Wait mode: press and hold, stamp and lift."
+
+[[step]]
+kind = "timed"
+exercise = "chick-splash-feet"
+text = "With the click. Chick, tsss, chick, tsss."
+
+[[step]]
+kind = "break"
+text = "Feet off the pedals; stretch your legs and circle your ankles both ways."
+
+[[step]]
+kind = "read"
+text = """
+Now with the hands: eighths on the ride and the backbeat on the snare. On two and four the splash and the snare land together, so the backbeat gets a shimmer around it, a sound you'll hear in rock and funk grooves played on the ride.
+
+Keep the ride steady and let the left foot do its own thing underneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chick-splash"
+text = "Four bars: the ride, the backbeat, and the chick-splash feet."
+
+[[step]]
+kind = "timed"
+exercise = "chick-splash"
+text = "Faster as you pass. The splash with the snare, the chick with the kick."
+
+[[step]]
+kind = "perform"
+exercise = "chick-splash"
+text = "One take, the backbeat shimmering."
+
+[[step]]
+kind = "read"
+text = """
+That's the foot splash. Tomorrow the ride's bell comes back, in a shuffle.
+"""
+
+[[exercise]]
+id = "chick-splash-feet"
+tempo = 80
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, kick = "x.x. x.x.", pedalhat = "xXxX xXxX" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "chick-splash"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 8, ride = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x...xx..", pedalhat = "x.X.x.X. x.X.x.X. x.X.x.X. x.X.x.X." }
+check = { window = 80, accents = "written" }

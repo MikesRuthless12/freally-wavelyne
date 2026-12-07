@@ -1,0 +1,65 @@
+day = 42
+title = "Review: quick notes"
+minutes = 25
+review = true
+gate = "week-six-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the beat split into four: sixteenths, gallops and turns, the skip of the dotted eighth, and sixteenths over a steady left hand. Today each comes back once, then they meet in one piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/first-sixteenths"
+text = "Sixteenths, counted aloud."
+
+[[step]]
+kind = "review"
+item = "day-037/eighth-two-sixteenths"
+text = "Gallops and turns."
+
+[[step]]
+kind = "review"
+item = "day-038/sixteenths-over-pulse"
+text = "Two hands: sixteenths over the left hand's steady beat."
+
+[[step]]
+kind = "review"
+item = "day-040/dotted-eighth"
+text = "The skip: long, then a quick note on “a”."
+
+[[step]]
+kind = "review"
+item = "day-041/sixteenth-echo"
+text = "The two-bar echo, from memory."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and take a slow breath before the piece."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars that use every shape you met, with a dotted quarter from last week as well. The click sounds only on beat one, so your count fills in the other three.
+
+Before you start, scan it once. Find the skips (a dotted eighth and a sixteenth) and say them to yourself, "one … a", so they don't turn into gallops.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-six-piece"
+text = "Follow the sheet and count along in your head as it plays."
+
+[[step]]
+kind = "perform"
+exercise = "week-six-piece"
+text = "One take without stopping. Keep the long notes long and the quick notes even."
+
+[[exercise]]
+id = "week-six-piece"
+tempo = 69
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q s s s s q | e s s e s s h | e. s e. s q q | s s s s s s e h | q. e s s e q | e s s q e. s q | s s e e s s e. s q | w" }

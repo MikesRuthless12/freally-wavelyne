@@ -1,0 +1,75 @@
+day = 85
+title = "Hands in turn"
+minutes = 25
+gate = "hands-in-turn"
+
+[[step]]
+kind = "review"
+item = "day-046/syncopation-two-hands"
+text = "Warm up: syncopation in the right hand over a steady left."
+
+[[step]]
+kind = "read"
+text = """
+This week is about two hands that do different jobs. Today they take turns. The left hand plays every beat; the right hand plays only the "ands" in between. Neither hand plays eighths, yet together they make an even line of eighths, shared between them.
+
+Count "one and two and three and four and". The left hand plays the numbers, the right hand plays the "ands". When it's right, it sounds like one hand playing very evenly, with every other note a little lower.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turns-slow"
+view = "front"
+slow = true
+text = "Left on the numbers, right on the “ands”: never together, always in turn."
+
+[[step]]
+kind = "timed"
+exercise = "turns-slow"
+text = "Say the count aloud. Each hand waits for the other, then plays exactly halfway."
+
+[[step]]
+kind = "watch"
+exercise = "hands-in-turn"
+text = "Eight bars in turn. Some bars give one hand a rest, and in one bar the right hand lands on a beat."
+
+[[step]]
+kind = "timed"
+exercise = "hands-in-turn"
+text = "Keep the shared line even. A rest in one hand doesn't stop the count."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and sit down again."
+
+[[step]]
+kind = "timed"
+exercise = "turns-swapped"
+text = "Now swap the jobs: the right hand on the beats, the left on the “ands”."
+
+[[step]]
+kind = "perform"
+exercise = "hands-in-turn"
+text = "One take without stopping: two hands, one even line."
+
+[[exercise]]
+id = "turns-slow"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e re e re e re e | re e re e re e re e | re e re e re e re e | re e re e re e re e", left = "q q q q | q q q q | q q q q | q q q q", left_key = "C3" }
+
+[[exercise]]
+id = "hands-in-turn"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 54, to = 66, step = 4 }
+rhythm = { key = "C4", pattern = "re e re e re e re e | re e re e re e re e | re e re e rh | rh re e re e | re e re e re e re e | re e re e re e q | re e re e re e re e | q rh.", left = "q q q q | q q q q | q q h | h q q | q q q q | q q q rq | q q q q | q rh.", left_key = "C3" }
+
+[[exercise]]
+id = "turns-swapped"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | w", left = "re e re e re e re e | re e re e re e re e | re e re e re e re e | rw", left_key = "C3" }

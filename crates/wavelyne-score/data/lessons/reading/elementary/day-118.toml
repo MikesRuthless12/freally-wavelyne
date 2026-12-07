@@ -1,0 +1,77 @@
+day = 118
+title = "Hands together in six-eight"
+minutes = 25
+gate = "six-together"
+
+[[step]]
+kind = "review"
+item = "day-116/question-answer"
+text = "Warm up: question and answer."
+
+[[step]]
+kind = "read"
+text = """
+Both hands moving in six-eight. The big beats — one and four — are where the hands most often meet, so read those columns first: what does each hand do on one, and on four? Then fill in the eighths between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-together"
+slow = true
+text = "Listen slowly: the hands meet on one and four, and pass the eighths between them."
+
+[[step]]
+kind = "try"
+exercise = "six-together"
+text = "Read it slowly, big beat by big beat."
+
+[[step]]
+kind = "timed"
+exercise = "six-together"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "perform"
+exercise = "six-both-sight"
+text = "Fresh reading for both hands in six-eight, in C. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "six-both-sight-2"
+text = "Another, both hands, in G."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "And the right hand up high."
+
+[[exercise]]
+id = "six-together"
+tempo = 63
+meter = [6, 8]
+right = "E5 q, F5 e, G5 q, C5 e | D5 e, E5 e, F5 e, E5 q. | G5 q, E5 e, C5 q, E5 e | D5 h. | E5 e, D5 e, C5 e, F5 q, A5 e | G5 q, E5 e, C5 q. | D5 e, E5 e, F5 e, D5 q, B4 e | C5 h."
+left = "C3 q, E3 e, G3 q. | B2 q., C3 q. | E3 q, G3 e, C4 q, G3 e | G2 e, B2 e, D3 e, G3 q. | A2 q., F3 q, A2 e | C3 q, E3 e, G3 q. | G2 q., G3 q. | C3 h."
+
+[[exercise]]
+id = "six-both-sight"
+tempo = 60
+meter = [6, 8]
+read = { hand = "both", position = "C", bars = 4, lengths = ["q", "e", "q."], seed = 1183 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "six-both-sight-2"
+tempo = 60
+meter = [6, 8]
+read = { hand = "both", position = "G", bars = 4, lengths = ["q", "e", "q."], seed = 1184 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 1181 }
+check = { notes = 0.85, window = 100 }

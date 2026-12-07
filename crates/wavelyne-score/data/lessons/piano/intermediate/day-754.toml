@@ -1,0 +1,67 @@
+day = 754
+title = "Sarabande in G minor: the plain tune"
+minutes = 25
+gate = "sara754-rh"
+
+[[step]]
+kind = "review"
+item = "day-753/orn753-trill"
+text = "Warm up: the cadence trills."
+
+[[step]]
+kind = "read"
+text = """
+The **sarabande** was a slow, dignified dance in three, much loved in the 1600s and 1700s. Its fingerprint is the second beat: the long note very often starts there, so the bar goes *short–long*. Lean gently into beat two, as a dancer would step and then hold.
+
+This **Sarabande in G minor** has two voices, a tune and a bass, sixteen bars in two halves. You'll learn it the way Baroque players did — the plain tune first, the ornaments afterwards. Today: the plain tune and the bass of the first half, each alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sara754-whole"
+text = "The whole sarabande, ornaments and all — where you're heading."
+
+[[step]]
+kind = "try"
+exercise = "sara754-rh"
+text = "Bars 1–8, the plain tune. Feel the weight on beat two."
+
+[[step]]
+kind = "try"
+exercise = "sara754-lh"
+text = "Bars 1–8, the bass. It moves on beat three in several bars."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sara754-rh"
+text = "The plain tune in time, smoothly."
+
+[[step]]
+kind = "timed"
+exercise = "sara754-lh"
+text = "The bass in time."
+
+[[exercise]]
+id = "sara754-whole"
+tempo = 63
+meter = [3, 4]
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+
+[[exercise]]
+id = "sara754-rh"
+tempo = 60
+meter = [3, 4]
+right = "Bb4 q, D5 h | Eb5 q, C5 h | C5 q, A4 h | Bb4 q, G4 h | G5 q, Eb5 h | C5 q, Eb5 h | D5 q, A4 h | F#4 h."
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "sara754-lh"
+tempo = 60
+meter = [3, 4]
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h."
+check = { window = 70 }

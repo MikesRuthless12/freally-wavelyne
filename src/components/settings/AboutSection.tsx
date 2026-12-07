@@ -2,7 +2,7 @@
  * Settings → About.
  *
  * ⛔ **The build's own facts, and nothing about the machine.** Charter rule 3,
- * and `ronin-app::BuildInfo` already has a test that fails if a field naming
+ * and `wavelyne-app::BuildInfo` already has a test that fails if a field naming
  * the user, the host or a path is ever added to it. This renders what crosses
  * that seam and does not gather anything of its own.
  *
@@ -20,43 +20,53 @@ export function AboutSection() {
   const { t } = useTranslation();
   const build = useBuild((state) => state.info);
   return (
-    <div className="ronin-settings-group">
-      <p className="ronin-about-name">{t('app.name')}</p>
-      <p className="ronin-field-description">{t('app.subtitle')}</p>
+    <div className="wavelyne-settings-group">
+      <p className="wavelyne-about-name">{t('app.name')}</p>
+      <p className="wavelyne-field-description">{t('app.subtitle')}</p>
 
-      <div className="ronin-field-row">
-        <span className="ronin-field-label">{t('settings.version')}</span>
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-label">{t('settings.version')}</span>
         {/* ⚠ "no backend" is a real state — `vite dev`, Playwright — and it is
             rendered as one rather than as a spinner that never resolves. */}
-        <span className="ronin-readout" data-testid="about-version">
+        <span className="wavelyne-readout" data-testid="about-version">
           {build === null ? t('settings.noBackend') : `${build.version} · ${build.target}`}
         </span>
       </div>
 
       {/* ⛔ Charter rule 5, in the product rather than only in the README. */}
-      <p className="ronin-field-description" data-testid="about-no-downloads">
+      <p className="wavelyne-field-description" data-testid="about-no-downloads">
         {t('app.noDownloads')}
       </p>
 
       {/* ⛔ Charter rule 3, said out loud where a user would look for it. It is
           also a claim the supply-chain gate defends: no HTTP client links
-          outside `ronin-link`. */}
-      <p className="ronin-field-description" data-testid="about-privacy">
+          outside `wavelyne-link`. */}
+      <p className="wavelyne-field-description" data-testid="about-privacy">
         {t('settings.privacy')}
+      </p>
+
+      {/* ⛔ The owner, 2026-12-04: AGPL-3.0-only, with a closed-source commercial licence on
+          request (LICENSE, EULA.md, TRADEMARKS.md). */}
+      <p className="wavelyne-field-description" data-testid="about-licence">
+        {t('settings.licence')}
       </p>
 
       {/* ⛔ § F-27: the agreement is reopenable at any time. It renders through
           the same component as the first-run gate, from the same file — a
           separate viewer would be a second place the agreement can be shown,
           and one of them would eventually be the stale one. */}
-      <button
-        type="button"
-        className="ronin-shortcut-chord"
-        data-testid="about-view-agreement"
-        onClick={viewAgreement}
-      >
-        {t('settings.viewAgreement')}
-      </button>
+      {/* ⛔ THE LAYOUT PASS (TASK-437I): a worded text button, not a long key —
+          About has no main action of its own. */}
+      <div>
+        <button
+          type="button"
+          className="wavelyne-textbutton"
+          data-testid="about-view-agreement"
+          onClick={viewAgreement}
+        >
+          {t('settings.viewAgreement')}
+        </button>
+      </div>
     </div>
   );
 }

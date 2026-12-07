@@ -1,0 +1,45 @@
+day = 176
+title = "Tempo changes the bar"
+minutes = 30
+gate = "lofi-sketch"
+
+[[step]]
+kind = "read"
+text = """
+On your tour of styles (R78 to R83) every style got new bars. This week it's the other way round: one set of eight bars meets four different beats. The words stay the same; everything else has to move. It's the clearest way to hear what a genre does to a flow.
+
+Start with tempo. At 80 beats a minute a bar lasts three seconds; at 140 it lasts under two. Twelve syllables that feel relaxed at 80 feel rushed at 140. So a fast beat asks for one of two answers: fewer syllables in each bar, or a half-time feel, where the words ride the slow pulse that a fast beat often hides — the way trap's snare on beat three makes 140 feel like 70.
+"""
+
+[[step]]
+kind = "make"
+id = "eight-bars"
+tool = "notebook"
+minutes = 8
+text = "Write eight bars on any subject, a line to a bar, about ten syllables each. Keep them plain enough to survive four beats."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+The first beat is **lo-fi hip hop**, the slowest of the four: soft, swung, about 80 beats a minute. Your bars will have room here. Notice how much room — that's the baseline for the rest of the week.
+"""
+
+[[step]]
+kind = "make"
+id = "lofi-sketch"
+tool = "flow"
+text = "Start a new sketch from today's example, an 8-bar lo-fi loop. Type your eight bars over it and tap them in whatever flow sits naturally."
+start = { style = "lofi-hiphop", seed = 176, bars = 8 }
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "A short break. Read the eight bars aloud with no beat at all."
+
+[[step]]
+kind = "make"
+id = "lofi-note"
+tool = "notebook"
+text = "Save a version called 'lo-fi'. Write how the bars sat: the subdivision, the pocket, and any bar that had room to spare."
+targets = ["items:2"]

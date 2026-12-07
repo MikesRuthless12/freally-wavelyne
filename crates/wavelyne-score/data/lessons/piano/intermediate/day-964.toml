@@ -1,0 +1,55 @@
+day = 964
+title = "Prelude: colour and the last chord"
+minutes = 25
+gate = "pre-964"
+
+[[step]]
+kind = "review"
+item = "day-963/wal-963"
+text = "Warm up: Snowfall Waltz."
+
+[[step]]
+kind = "read"
+text = """
+In the Prelude the harmony is everything, so let each bar have its colour. The diminished sevenths in bars 7 and 12 a shade stronger; the major chords of bars 10 and 11 brighter; the return to B flat minor in bar 15 quieter.
+
+And the last chord: B flat major after all that minor. Slow into it and let it ring.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pre-x-964"
+text = "Bars 11–16: towards the bright last chord."
+
+[[step]]
+kind = "timed"
+exercise = "pre-x-964"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "pre-964"
+text = "The whole Prelude, from ♩ = 76."
+
+[[exercise]]
+id = "pre-x-964"
+tempo = 76
+meter = [4, 4]
+rit = 1
+right = "Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 60, pedal = "legato" }
+
+[[exercise]]
+id = "pre-964"
+tempo = 76
+meter = [4, 4]
+ladder = { from = 76, to = 84, step = 4 }
+rit = 1
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h | Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 60, pedal = "legato" }

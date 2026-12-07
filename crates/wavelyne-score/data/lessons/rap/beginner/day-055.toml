@@ -1,0 +1,44 @@
+day = 55
+title = "Make room for the hook"
+minutes = 25
+gate = "song-three-arrange"
+
+[[step]]
+kind = "review"
+item = "day-050/slow-hook"
+text = "Warm up: the slow hook."
+
+[[step]]
+kind = "read"
+text = """
+In a quiet song, the hook can only feel like an arrival if the verse leaves room for it. Rap producers often thin the verses (fewer parts, so the words sit in front) and fill the hooks (a part that only plays there, like a counter-melody or an extra layer of chords).
+
+Three checks today. *More parts in hook*: the first hook has more parts playing than the first verse. *Hook energy above verse*, as in Song 2. *Intro 8*: an intro of eight bars at most.
+
+Switch parts off section by section in the Song view. Nothing is deleted; a switched-off part keeps its clip.
+"""
+
+[[step]]
+kind = "make"
+id = "song-three-arrange"
+tool = "song"
+text = "Thin Song 3's verses and fill its hooks: switch parts off in the verses until the words sit in front, keep the hooks full, and keep the intro to eight bars or fewer."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["more-parts:hook:verse", "energy:hook:verse", "intro:8"]
+
+[[step]]
+kind = "break"
+text = "Lean back, close your eyes, and play the song from the intro to the first hook."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the moment the first hook arrives. Can you hear the parts join? If the change is too sudden, switch one part back on in the second verse only, so the song grows as it goes: thin first verse, fuller second verse, full hooks.
+"""
+
+[[step]]
+kind = "make"
+id = "arrange-note"
+tool = "notebook"
+text = "Write which parts play in each section of Song 3, in order, and a line on how the energy rises and falls."
+targets = ["words:30"]

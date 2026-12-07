@@ -1,0 +1,72 @@
+day = 393
+title = "Technique, one last run"
+minutes = 25
+gate = "t393-chr"
+
+[[step]]
+kind = "read"
+text = "A week to go. Today, the whole technique set once, at ♩ = 66, calmly."
+
+[[step]]
+kind = "timed"
+exercise = "t393-g"
+text = "G major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t393-am"
+text = "A minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t393-em"
+text = "E minor, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t393-arp"
+text = "The F arpeggio, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "t393-chr"
+text = "The chromatic scale from D, contrary motion."
+
+[[exercise]]
+id = "t393-g"
+tempo = 60
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t393-am"
+tempo = 60
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t393-em"
+tempo = 60
+scale = { key = "E", mode = "harmonic-minor", octaves = 1, hand = "left", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t393-arp"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "left", span = "octave" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t393-chr"
+tempo = 60
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "both", contrary = true, length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

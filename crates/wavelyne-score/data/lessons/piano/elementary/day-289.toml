@@ -1,0 +1,43 @@
+day = 289
+title = "Transposing to F"
+minutes = 25
+gate = "trans-f"
+
+[[step]]
+kind = "review"
+item = "day-288/trans-g"
+text = "Warm up: the tune in G."
+
+[[step]]
+kind = "read"
+text = "The same tune in F: start on F, keep the shape — and remember B♭ (the fourth step)."
+
+[[step]]
+kind = "try"
+exercise = "trans-f"
+memory = true
+text = "In F, from the C version on the sheet."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "trans-d"
+memory = true
+text = "And in D: start on D. Two sharps — F♯ and C♯ — fall on steps 3 and 7."
+
+[[exercise]]
+id = "trans-f"
+tempo = 72
+meter = [4, 4]
+right = "F4 q 1, G4 q 2, A4 q 3, F4 q 1 | A4 q 3, Bb4 q 4, C5 h 5 | C5 q 5, A4 q 3, Bb4 q 4, G4 q 2 | F4 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "trans-d"
+tempo = 72
+meter = [4, 4]
+right = "D4 q 1, E4 q 2, F#4 q 3, D4 q 1 | F#4 q 3, G4 q 4, A4 h 5 | A4 q 5, F#4 q 3, G4 q 4, E4 q 2 | D4 w 1"
+check = { window = 80 }

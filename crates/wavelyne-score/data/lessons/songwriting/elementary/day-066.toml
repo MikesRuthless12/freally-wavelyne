@@ -1,0 +1,59 @@
+day = 66
+title = "Across the change"
+minutes = 30
+gate = "across"
+
+[[step]]
+kind = "free"
+exercise = "held-g"
+seconds = 90
+text = "Hold the G above middle C down — or hum it — while the chords change under it. Listen to the same note change colour four times."
+
+[[step]]
+kind = "read"
+text = """
+A note doesn't have one meaning; the chord under it gives it one. G is the fifth of a C chord, the third of an E minor chord, the root of a G chord, and over an F chord it becomes a soft, open colour. Notes that two chords share are **common tones**, and a melody can hold one still while the harmony moves beneath it — a moment that feels suspended.
+
+The opposite move is the **anticipation**: a note that arrives an eighth before the chord it belongs to, a little push ahead of the beat. Pop melodies use it all the time; it makes the voice sound eager to get to the next chord.
+
+Both weave the melody and the chords together, instead of stacking one on the other.
+"""
+
+[[step]]
+kind = "make"
+id = "across"
+tool = "song"
+text = "In song 5's chorus, hold one note across a chord change, and push one note an eighth early into the chord it belongs to."
+minutes = 12
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["chord-tones:75", "stress:75"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and listen to the room for half a minute."
+
+[[step]]
+kind = "read"
+text = """
+If the held note sours against the new chord instead of changing colour, it isn't a common tone: try the note a step lower, or let it move with the change. If the push makes a stressed syllable land before the beat, that's the point — mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "across-2"
+tool = "lyrics"
+text = "Check the held note and the push against the words: every line still fitting, the pushes marked intended."
+targets = ["fits", "chord-tones:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the note you held, and the two chords it sits across."
+targets = ["items:1"]
+
+[[exercise]]
+id = "held-g"
+tempo = 72
+meter = [4, 4]
+chords = { key = "C", progression = "I iii IV V", hand = "left", pattern = "blocked" }

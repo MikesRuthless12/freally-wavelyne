@@ -1,0 +1,77 @@
+day = 491
+title = "F♯ minor"
+minutes = 25
+gate = "fsm-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-489/so-whole"
+text = "Warm up: the Sonatina."
+
+[[step]]
+kind = "read"
+text = """
+**F♯ minor** has three sharps, F♯, C♯ and G♯ — the key signature of A major, its relative major. In the harmonic form the seventh note is raised to **E♯**, which is the white key we usually call F.
+
+It starts on a black key, so it has its own fingering. Right hand: start on 3, with the thumb on A and D. Left hand: start on 4, with the thumb on B and E♯.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fsm-two-rh"
+view = "top"
+text = "Watch the right hand: 3 on F♯, then 4 on G♯, then the thumb tucks under onto A."
+
+[[step]]
+kind = "try"
+exercise = "fsm-one-rh"
+text = "One octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "fsm-two-rh"
+text = "Two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "fsm-one-lh"
+text = "One octave, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "fsm-two-lh"
+text = "Two octaves, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "fsm-two-rh"
+text = "Two octaves, right hand, in time."
+
+[[exercise]]
+id = "fsm-one-rh"
+tempo = 56
+scale = { key = "F#", mode = "harmonic-minor", octaves = 1, hand = "right", length = "q" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "fsm-two-rh"
+tempo = 56
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "fsm-one-lh"
+tempo = 56
+scale = { key = "F#", mode = "harmonic-minor", octaves = 1, hand = "left", length = "q" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "fsm-two-lh"
+tempo = 56
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 70, touch = "legato" }

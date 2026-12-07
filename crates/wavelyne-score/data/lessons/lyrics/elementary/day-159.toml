@@ -1,0 +1,46 @@
+day = 159
+title = "Who is being told?"
+minutes = 30
+gate = "addressee"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pencil sharpener and its shavings. The grind, the curl of wood, the smell, the point that snaps the moment it's sharp."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A narrator always tells their story to someone, even if the song never says who. Say it, and the whole song changes.
+
+Told to a judge, the ballad becomes a defence. Told to a child, it becomes a warning or a lie to protect them. Told to a stranger on a late train, it becomes a confession that costs nothing. Told to the person it happened to, it becomes an apology that never quite arrives.
+
+One line is enough to set the scene of the telling: *you can write this down*, *you were too young to remember*, *I've never told anyone this*.
+"""
+
+[[step]]
+kind = "make"
+id = "addressee"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and save a version. Add one line to verse 1 or the last verse that shows who your narrator is telling the story to, and play the song again."
+targets = ["fits", "pov:verse:first"]
+
+[[step]]
+kind = "break"
+text = "Think of who you would tell your narrator's story to. Stand and stretch while you decide."
+
+[[step]]
+kind = "read"
+text = "Play the version from before, then this one. Does the refrain change its meaning now that we know who hears it? If the line about the listener tips a Verse into the second person, mark the point-of-view target intended."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Keep the version you mean. One line: who hears the story, and what that makes the song."
+targets = ["words:12"]

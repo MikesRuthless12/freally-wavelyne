@@ -1,0 +1,55 @@
+day = 51
+title = "Short intros"
+minutes = 30
+gate = "intro"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes, on a doorway you walk through often."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+An intro has one job: set the groove and the key, then get out of the way. In current pop many intros are two to four bars; some songs have none and start with the voice.
+
+Many intros borrow from inside the song — the chorus chords, the counter figure, the post-chorus chant without words — so that when it returns later the listener feels they've come full circle.
+
+The grade's **intro length** check passes an intro under about 15 seconds; none at all passes too. Today Check also asks for an intro of 4 bars or fewer.
+"""
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Give song 1 an intro of 4 bars or fewer, built from something in the chorus: its chords, or its counter figure without the voice."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["intro:4", "grade:introLength"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+Try the start three ways and listen to each from the very first second, as a stranger would: a 4-bar intro, a 2-bar intro, and no intro at all, the voice first. Each sets a different first impression.
+"""
+
+[[step]]
+kind = "make"
+id = "intro-2"
+tool = "song"
+text = "Play the opening three ways — 4 bars, 2 bars, none — saving each as a version. Keep one."
+targets = ["intro:4", "grade:introLength"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: which opening you kept, and what the listener hears first."
+targets = ["items:1"]

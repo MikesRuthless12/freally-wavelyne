@@ -40,8 +40,9 @@
 # Windows itself lands at 14–15 of 16, leaving the owner nothing. Run them
 # **serially** — `npm run ci:all` does.
 #
-# ⚠⚠ **That 5.03 GiB is the SIBLING project's number, not this one's.** Ronin's
-# workspace is larger — `synth/`, `factory/` and eleven crates — so treat 7 GB as
+# ⚠⚠ **That 5.03 GiB is the SIBLING project's number, not this one's.** Wavelyne's
+# workspace is larger — twelve crates, two tools and MIDI Master's shared crates
+# by tag (the vendored `synth/` and `factory/` left with TASK-312) — so treat 7 GB as
 # a validated starting point rather than a proven ceiling *here*, and re-measure
 # on the first full run. `CARGO_BUILD_JOBS` below is the knob if it OOMs.
 
@@ -72,7 +73,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # ⛔ That is the `externalBin` defect wearing a different hat: **a build that
 # depends on what some earlier command left behind is not this build.**
 ARG RECIPE_SHA=unknown
-LABEL ronin.recipe="${RECIPE_SHA}"
+LABEL wavelyne.recipe="${RECIPE_SHA}"
 
 # ⛔ The Tauri Linux build inputs, identical to the `apt-get` line in `ci.yml`'s
 # `gates · linux`. ⚠ If one list changes the other must, and the drift shows up
@@ -143,6 +144,10 @@ ENV CARGO_BUILD_JOBS=8
 # cached and never read.
 ENV CARGO_INCREMENTAL=0
 ENV CARGO_PROFILE_DEV_DEBUG=0
+# ⚠ TASK-400C gave `[profile.test]` its own `debug = "line-tables-only"`, which
+# beats the dev profile's setting above; CI's test builds carry no debug info
+# either (425.2 HR5, with `ci.yml`'s `CARGO_PROFILE_TEST_DEBUG`).
+ENV CARGO_PROFILE_TEST_DEBUG=0
 ENV CARGO_TERM_COLOR=always
 ENV RUST_BACKTRACE=1
 

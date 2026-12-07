@@ -1,0 +1,63 @@
+day = 13
+title = "Two landings in eight bars"
+minutes = 30
+gate = "eight-bars"
+
+[[step]]
+kind = "review"
+item = "day-011/two-bar-phrase"
+text = "Warm up: the busy bar that runs and the roomy bar that lands."
+
+[[step]]
+kind = "read"
+text = """
+An eight-bar verse has two halves, and each half has a **landing**: bar 4 closes the first, bar 8 closes the verse. Listeners feel those bar lines coming, so writers save something for them: a firmer rhyme, a sharper image, the stressed syllable right on four.
+
+Bar 8 is the heavier of the two. A common shape is a first half that walks and a second half that runs, then slows for the landing. The drill below has exactly that shape.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-and-half"
+text = "Three walking bars and a slower landing; three running bars and a long final landing."
+
+[[step]]
+kind = "try"
+exercise = "half-and-half"
+text = "Tap it at your own pace, counting the bars from one to eight aloud."
+
+[[step]]
+kind = "timed"
+exercise = "half-and-half"
+text = "Now in time with the click."
+
+[[step]]
+kind = "make"
+id = "eight-bars"
+tool = "flow"
+text = "Clear the verse and write eight bars on one subject, any scheme you like, with a rhyme on four at the end of every couplet and a landing at bars 4 and 8; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:8", "on-four:6", "syllables:7:14", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk to a window or a door and back."
+
+[[step]]
+kind = "read"
+text = """
+Play the verse and listen to bar 8 alone. Is it where the eight bars were heading? A perfect rhyme closes harder than a bent one, so the landing is a good place for one. Today's second check, *rhyme perfect*, passes when at least one line-end pair is a perfect rhyme.
+"""
+
+[[step]]
+kind = "make"
+id = "landing"
+tool = "flow"
+text = "Rewrite bar 8 so it lands harder: a perfect rhyme with bar 7, its stressed syllable right on four, and an image the first seven bars were heading for."
+targets = ["rhyme:perfect", "on-four:6", "fits"]
+
+[[exercise]]
+id = "half-and-half"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e q | e e e s s e e q | e e e s s e e q | e e e e q q | s s s s e e s s s s q | s s s s e e s s s s q | s s s s e e s s s s q | e e e e h" }

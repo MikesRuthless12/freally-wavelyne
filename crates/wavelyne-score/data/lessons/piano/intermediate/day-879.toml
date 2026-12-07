@@ -1,0 +1,68 @@
+day = 879
+title = "Night Bus Blues: coming back in"
+minutes = 25
+gate = "blu-879b"
+
+[[step]]
+kind = "review"
+item = "day-878/lan-878"
+text = "Warm up: Lantern Song, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+A blues player who loses the place listens for the form: every four bars a new line, every twelve a new chorus. Today the stage drops the blues out at a random bar, and you come back in at the next one.
+
+The walking bass is your anchor. Keep it going in your head through the gap.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blu-879"
+text = "The blues with a gap."
+
+[[step]]
+kind = "timed"
+exercise = "blu-879"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "blu-879b"
+text = "All twelve bars, from ♩ = 100."
+
+[[step]]
+kind = "perform"
+exercise = "rd-879"
+text = "Sight-reading in D, in three."
+
+[[exercise]]
+id = "blu-879"
+tempo = 96
+meter = [4, 4]
+swing = true
+drop = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1 | r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 60 }
+
+[[exercise]]
+id = "blu-879b"
+tempo = 100
+meter = [4, 4]
+ladder = { from = 100, to = 108, step = 4 }
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1 | r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | Ab3 q 1, G3 q 2, F3 q 3, D3 q 5 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5 | C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-879"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8791 }
+check = { window = 80 }

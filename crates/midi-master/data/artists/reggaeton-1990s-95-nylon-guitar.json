@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "reggaeton-1990s-95-nylon-guitar",
+  "type": "artist",
+  "name": "Reggaeton 1990s · 95 BPM · nylon guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "reggaeton"
+  ],
+  "era": "1994-present",
+  "genres": [
+    "reggaeton",
+    "latin",
+    "urbano",
+    "dembow"
+  ],
+  "relatedGenres": [
+    "reggaeton",
+    "pop-2020s",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 90,
+      "max": 100,
+      "mode": 95
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.94,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.5,
+          0.68
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "timbale"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "register": [
+      59,
+      80
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "timbreHint": "nylon_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 5,
+    "densityRatio": [
+      0.5,
+      0.75
+    ],
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "VI",
+          "VII",
+          "i"
+        ],
+        "weight": 2
+      }
+    ]
+  }
+}

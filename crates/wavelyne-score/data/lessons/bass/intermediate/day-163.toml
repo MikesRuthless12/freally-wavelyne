@@ -1,0 +1,85 @@
+day = 163
+title = "Open-E funk"
+minutes = 25
+gate = "e-funk-slap"
+
+[[step]]
+kind = "review"
+item = "day-162/slap-pent-riff"
+text = "Warm up: the pentatonic slap riff."
+
+[[step]]
+kind = "read"
+text = """
+The open E string is slap's home ground: the lowest, biggest note, free to ring, and hammer-ons from it to G come almost for free. A great many funk slap grooves live right here, around the open strings, mixing slaps, hammers, pops and pull-offs.
+
+Today's first bar: E, a rest, E hammered to G, a rest, the octave popped, a ghost, E, a rest, E, then a pop pair on the D string, A hammered to B on the A string, G and E slapped. Learn it slowly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-funk-cell"
+view = "front"
+text = "The first bar of the open-E funk, slowly."
+
+[[step]]
+kind = "try"
+exercise = "e-funk-cell"
+text = "Wait mode, a beat at a time."
+
+[[step]]
+kind = "timed"
+exercise = "e-funk-cell"
+text = "In time, until it plays itself."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "read"
+text = """
+The answering bar ends with pops and pull-offs on the G and D strings and a slapped walk down B, A, G, F# into the next E. The two bars alternate, four times round.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-funk-slap"
+view = "front"
+text = "The whole open-E funk."
+
+[[step]]
+kind = "timed"
+exercise = "e-funk-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-funk-slap"
+text = "One take, deep and funky."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 163: open-E funk. Tomorrow, slides in slap.
+"""
+
+[[exercise]]
+id = "e-funk-cell"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 w T"
+check = { window = 90 }
+
+[[exercise]]
+id = "e-funk-slap"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 3:0 s T, 3:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, r s, 4:0 s T, 4:3 s H, r s, 2:2 s pop, 4:0 s x T, 4:0 s T, 1:2 s pop, 1:0 s P, 2:2 s pop, 2:0 s P, 3:2 s T, 3:0 s T, 4:3 s T, 4:2 s T | 4:0 q T, r q, r h"
+check = { window = 90 }

@@ -1,0 +1,64 @@
+day = 70
+title = "Review: two big beats"
+minutes = 25
+review = true
+gate = "week-ten-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought 6/8: six eighths in two big beats, the lilt, two hands, the click on one, echoes, and coming back in after the music stops. Each returns once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/six-eight-pulse"
+text = "Six eighths, two big beats."
+
+[[step]]
+kind = "review"
+item = "day-065/six-eight-lilt"
+text = "The lilt."
+
+[[step]]
+kind = "review"
+item = "day-066/six-eight-hands"
+text = "6/8 with two hands."
+
+[[step]]
+kind = "review"
+item = "day-068/six-eight-echo"
+text = "The 6/8 echo, from memory."
+
+[[step]]
+kind = "review"
+item = "day-069/come-back-in"
+text = "Coming back in at the bar line."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars of 6/8 for two keys: the left hand on the big beats, the right hand in every shape you know. The click sounds only on beat one of every other bar. Let the left hand's dotted quarters carry the sway between the clicks.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-ten-piece"
+text = "Follow both lines and sway in two as it plays."
+
+[[step]]
+kind = "perform"
+exercise = "week-ten-piece"
+text = "One take without stopping, two big beats in every bar."
+
+[[exercise]]
+id = "week-ten-piece"
+tempo = 84
+meter = [6, 8]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q e q e | e e e q. | q. q e | e e e e e e | q e e e e | q. q. | e q q e | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | h. | q. q. | h.", left_key = "C3" }
+check = { held = 0.8 }

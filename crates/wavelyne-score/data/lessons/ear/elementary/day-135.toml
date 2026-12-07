@@ -1,0 +1,48 @@
+day = 135
+title = "Tunes in G minor"
+minutes = 25
+gate = "tune-gm"
+
+[[step]]
+kind = "review"
+item = "day-134/tune-bb"
+text = "Warm up: tunes in B flat."
+
+[[step]]
+kind = "read"
+text = """
+G minor shares its key signature with B flat major — two flats — but treats G as home. Its scale climbs G, A, B flat, C, D, E flat, with F sharp as the raised seventh leading home.
+
+Today's tunes start on the G above Middle C and reach up to E flat. The minor third, B flat, and the minor sixth, E flat, give them their dusky colour. Listen for those two notes; they are where the tune sounds most minor.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-gm"
+memory = true
+text = "Listen to a few tunes in G minor."
+
+[[step]]
+kind = "ask"
+exercise = "tune-gm"
+text = "Play each tune back from home G. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Rest your ears: close your eyes for a minute."
+
+[[step]]
+kind = "ask"
+exercise = "prog-dm-b"
+text = "Progressions in D minor: play each bass line back."
+
+[[exercise]]
+id = "tune-gm"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1351, count = 5, bars = 2, span = 6, lengths = ["q", "e", "h"], key = "Gm" }
+
+[[exercise]]
+id = "prog-dm-b"
+tempo = 72
+ear = { kind = "progression", seed = 1352, count = 4, key = "Dm", progressions = ["i iv V i", "i VI iv V", "i iv VI V"], range = ["A2", "A5"] }

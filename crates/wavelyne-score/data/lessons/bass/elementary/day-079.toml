@@ -1,0 +1,92 @@
+day = 79
+title = "Ghost notes"
+minutes = 25
+gate = "ghost-groove"
+
+[[step]]
+kind = "review"
+item = "day-078/reverse-gallop"
+text = "Warm up: reverse gallops through A, D, E and A."
+
+[[step]]
+kind = "read"
+text = """
+A **ghost note** (also called a dead note) is a note with no pitch: the fretting finger **touches** the string without pressing it down, and the plucking finger plucks as usual. What comes out is a soft, percussive thud, like a muffled drum. On the sheet it's written as an **x** instead of a note head, and in the TAB as an x too.
+
+Ghost notes fill the gaps between real notes and give a line its rhythm and swagger. They should be **softer** than the real notes: felt more than heard.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The trick is in the fretting hand: press for a real note, release to just a touch for a ghost, press again, all without moving the finger off the string. The plucking hand keeps alternating as if nothing had changed.
+
+First, on the E string's fret 5: real and ghost eighths taking turns, then in sixteenths.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-drill"
+view = "side"
+text = "Real note, ghost note: watch the fretting finger press and release."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-drill"
+text = "In time. The ghosts soft, the real notes full."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a sixteenth-note groove with ghosts, over **Am7** and **D7**: the root, a ghost, the root, the octave, the seventh, a few more ghosts and a little run up the pentatonic. Start slowly: the groove only works when every note sits exactly in its place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-groove"
+view = "front"
+text = "The ghost-note groove over Am7 and D7."
+
+[[step]]
+kind = "try"
+exercise = "ghost-groove"
+text = "Wait mode once, for the notes and the ghosts."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-groove"
+text = "One take, the ghosts soft and in time."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 79: ghost notes. Tomorrow, the heart of funk: **the one**.
+"""
+
+[[exercise]]
+id = "ghost-drill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 e 1, 4:5 e 1 x, 4:5 e 1, 4:5 e 1 x, 4:5 e 1, 4:5 e 1 x, 4:5 e 1, 4:5 e 1 x | 4:5 e 1, 4:5 e 1 x, 4:5 e 1, 4:5 e 1 x, 4:5 e 1, 4:5 e 1 x, 4:5 e 1, 4:5 e 1 x | 4:5 s 1, 4:5 s 1 x, 4:5 s 1 x, 4:5 s 1, 4:5 s 1, 4:5 s 1 x, 4:5 s 1 x, 4:5 s 1, 4:5 s 1, 4:5 s 1 x, 4:5 s 1 x, 4:5 s 1, 4:5 s 1, 4:5 s 1 x, 4:5 s 1 x, 4:5 s 1 | 4:5 s 1, 4:5 s 1 x, 4:5 s 1 x, 4:5 s 1, 4:5 s 1, 4:5 s 1 x, 4:5 s 1 x, 4:5 s 1, 4:5 h 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "ghost-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 3:5 e, 3:5 s x, 3:5 s, 1:7 e, 1:5 s, 1:7 s, 3:5 s, 3:5 s x, 3:5 s x, 3:8 s, 2:5 s, 2:7 s, 3:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 3:5 e, 3:5 s x, 3:5 s, 1:7 e, 1:5 s, 1:7 s, 3:5 s, 3:5 s x, 3:5 s x, 3:8 s, 2:5 s, 2:7 s, 3:5 e | 4:5 w"
+check = { window = 100 }

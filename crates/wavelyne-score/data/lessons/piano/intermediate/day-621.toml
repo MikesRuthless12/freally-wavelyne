@@ -1,0 +1,55 @@
+day = 621
+title = "Grade 4 begins: E major"
+minutes = 20
+gate = "e621-rh"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Grade 4. Over the coming weeks: four new keys — E major, A♭ major, C♯ minor and F minor — the **dominant seventh** chord and the cadence it makes, pieces in 6/8, and scales in contrary motion over two octaves.
+
+We start gently, with E major. Four sharps: F♯, C♯, G♯ and D♯. Its fingering is the one you know from D and A: in the right hand, the thumb on E and A.
+"""
+
+[[step]]
+kind = "review"
+item = "day-620/cp-blues"
+text = "Warm up: Back Porch Blues, from the checkpoint."
+
+[[step]]
+kind = "try"
+exercise = "e621-rh-1"
+text = "E major, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "e621-lh-1"
+text = "E major, one octave, left hand: the thumb on B and E."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "e621-rh"
+text = "Two octaves, right hand, up the ladder."
+
+[[exercise]]
+id = "e621-rh-1"
+tempo = 60
+scale = { key = "E", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "e621-lh-1"
+tempo = 60
+scale = { key = "E", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "e621-rh"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 70, touch = "legato" }

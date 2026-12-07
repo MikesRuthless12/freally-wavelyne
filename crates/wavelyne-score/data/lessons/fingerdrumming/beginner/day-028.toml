@@ -1,0 +1,71 @@
+day = 28
+title = "Review: open hats, fills and new grooves"
+minutes = 25
+review = true
+gate = "week-four-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the open hat, your first fills and the landing after them, a groove in three and four on the floor. Today they all come back, then a nine-bar performance with two fills in it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/open-close"
+text = "The open hat on the “and” of four."
+
+[[step]]
+kind = "review"
+item = "day-023/open-phrase"
+text = "The open hat marking the phrase."
+
+[[step]]
+kind = "review"
+item = "day-024/quarter-fill-phrase"
+text = "The quarter-note fill and its landing."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and shake your hands out."
+
+[[step]]
+kind = "review"
+item = "day-025/eighth-fill-phrase"
+text = "Fills in eighths, half a bar and a whole one."
+
+[[step]]
+kind = "review"
+item = "day-026/three-groove"
+text = "The groove in three."
+
+[[step]]
+kind = "review"
+item = "day-027/house-beat"
+text = "Four on the floor."
+
+[[step]]
+kind = "read"
+text = """
+The performance is two four-bar phrases and a landing. Each phrase opens with the crash and closes with a fill, the first in quarters and the second in eighths, with open hats along the way. Count the bars out loud: you'll always know when a fill is coming.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-four-groove"
+view = "top"
+text = "Nine bars: two phrases, two fills, and the landing."
+
+[[step]]
+kind = "perform"
+exercise = "week-four-groove"
+text = "Start to finish, counting the bars, without stopping."
+
+[[exercise]]
+id = "week-four-groove"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x...x..x x....x.. ........ x...x... x...x..x x..xx... ........ x.......", snare = "..x...x. ..x...x. ..x...x. x....... ..x...x. ..x...x. ..x...x. xx...... ........", hat = ".xxxxxxx xxxxxxx. xxxxxxxx ........ .xxxxxxx xxxxxxx. xxxxxxxx ........ ........", openhat = "........ .......x ........ ........ ........ .......x ........ ........ ........", crash = "x....... ........ ........ ........ x....... ........ ........ ........ x.......", tom1 = "........ ........ ........ ..x..... ........ ........ ........ ..xx.... ........", tom2 = "........ ........ ........ ....x... ........ ........ ........ ....xx.. ........", floor = "........ ........ ........ ......x. ........ ........ ........ ......xx ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  - - - -  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2  L1R2 R2 L2R2 L1R2 L1R2 R2 L2R2 R2  - - - - - - - -  L1R2" }
+check = { window = 120 }

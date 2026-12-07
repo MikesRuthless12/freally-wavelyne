@@ -1,0 +1,153 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "detroit-bounce-2010s-97-piano",
+  "type": "artist",
+  "name": "Detroit Bounce 2010s · 97 BPM · piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "detroit-bounce"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rap",
+    "michigan rap",
+    "detroit"
+  ],
+  "relatedGenres": [
+    "detroit-bounce",
+    "michigan-offgrid",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 102,
+      "mode": 97
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.72,
+      "velocityVar": 0.22
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "3e",
+          "4a"
+        ],
+        "vel": [
+          0.2,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.2,
+      "rolls": {
+        "freqPerBar": 0
+      }
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "saturated"
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      11
+    ],
+    "articulation": "staccato",
+    "chordToneBias": 0.42,
+    "timbreHint": "piano"
+  },
+  "countermelody": {
+    "registerOffset": 24,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.78,
+      "seventh": 0.2,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": false,
+      "register": [
+        53,
+        79
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

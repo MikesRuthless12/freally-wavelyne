@@ -1,0 +1,89 @@
+day = 99
+title = "Three against four"
+minutes = 30
+gate = "three-four-bar"
+
+[[step]]
+kind = "review"
+item = "day-092/two-three-bar"
+text = "Warm up: two against three, cold cup of tea."
+
+[[step]]
+kind = "read"
+text = """
+The next polyrhythm is **three against four**. In a bar of three, the right hand plays its three quarter notes as before. The left hand plays four dotted eighths: four even notes across the same three beats.
+
+To place them, count in sixteenths: "one e and a, two e and a, three e and a". The right hand plays on "one", "two" and "three". The left hand plays on "one", on the "a" of one, on the "and" of two, and on the "e" of three. Each left-hand note is three sixteenths after the one before.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Together the hands make six sounds: both, left, right, left, right, left. On one key that comes out as long, short, medium, medium, short, long. Learn that shape first, slowly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "composite-three-four"
+slow = true
+text = "Both hands' rhythm on one key: long, short, medium, medium, short, long."
+
+[[step]]
+kind = "timed"
+exercise = "composite-three-four"
+text = "Count the sixteenths aloud. The notes fall on “one”, “a”, “two”, “and”, “three”, “e”."
+
+[[step]]
+kind = "watch"
+exercise = "left-fours"
+text = "The left hand alone: four even dotted eighths in a bar of three."
+
+[[step]]
+kind = "timed"
+exercise = "left-fours"
+text = "Left hand only: every note three sixteenths after the last. Keep them even."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk four steps for every three claps, slowly. Then sit down."
+
+[[step]]
+kind = "watch"
+exercise = "three-four-bar"
+slow = true
+text = "Both hands: three above, four below, meeting only on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "three-four-bar"
+text = "Slowly, each hand even on its own. The tempo rises a little each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-four-bar"
+text = "One take without stopping. Listen for the six-note shape in every bar."
+
+[[exercise]]
+id = "composite-three-four"
+tempo = 50
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e. s e e s e. | e. s e e s e. | e. s e e s e. | h." }
+check = { window = 100 }
+
+[[exercise]]
+id = "left-fours"
+tempo = 52
+meter = [3, 4]
+click = "all"
+left = "C3 e., C3 e., C3 e., C3 e. | C3 e., C3 e., C3 e., C3 e. | C3 e., C3 e., C3 e., C3 e. | C3 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "three-four-bar"
+tempo = 52
+meter = [3, 4]
+click = "all"
+ladder = { from = 40, to = 52, step = 4 }
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | h.", left_key = "C3" }
+check = { window = 100 }

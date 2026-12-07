@@ -1,0 +1,49 @@
+day = 99
+title = "F major over two octaves: the right hand"
+minutes = 25
+gate = "f-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-051/f-scale-rh"
+text = "Warm up: F major, one octave."
+
+[[step]]
+kind = "read"
+text = """
+F major's right hand has its own pattern, and over two octaves it stays the same: **finger 4 always plays B♭**. From F: 1–2–3–4, thumb under to C, 1–2–3, thumb under to F, 1–2–3–4, thumb under to C, 1–2–3–4 — ending with finger 4 on the top F.
+
+Hold on to one landmark: whenever you reach B♭, it's finger 4. Everything else follows from that.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-two-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "f-two-rh"
+text = "F major two octaves, right hand. Finger 4 on every B♭."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f-two-rh"
+text = "On the ladder."
+
+[[step]]
+kind = "review"
+item = "day-097/road"
+text = "And Morning Road."
+
+[[exercise]]
+id = "f-two-rh"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }

@@ -1,0 +1,41 @@
+day = 749
+title = "Review: colour and pedal"
+minutes = 25
+review = true
+gate = "harb749"
+
+[[step]]
+kind = "read"
+text = "Review Day: a week of pedal. An old lyrical piece heard with new ears, the pedal tune in A flat, and Moorings at Dusk joined for the first time."
+
+[[step]]
+kind = "review"
+item = "day-181/danny"
+text = "Danny Boy. Listen to the colour of the low chords as you change."
+
+[[step]]
+kind = "review"
+item = "day-743/ped743"
+text = "The slow tune in A flat, one pedal a bar."
+
+[[step]]
+kind = "review"
+item = "day-748/green748"
+text = "Greensleeves, the first half."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "harb749"
+text = "Moorings at Dusk, all sixteen bars. Tune above, chords below, pedal clean."
+
+[[exercise]]
+id = "harb749"
+tempo = 60
+meter = [3, 4]
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 60, balance = 10, pedal = "legato" }

@@ -1,0 +1,182 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-108-clean-guitar-16th-note-hats",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 108 BPM · clean guitar, 16th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "afrobeats",
+    "rap",
+    "highlife"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 118,
+      "mode": 108
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2&"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.16
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "hard"
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T",
+          "tresillo"
+        ],
+        "weights": [
+          4,
+          2,
+          2
+        ]
+      },
+      "continuous": true,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.34,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "bongo",
+        "cowbell",
+        "rim"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      76
+    ],
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.24,
+      "leap": 0.06
+    },
+    "timbreHint": "clean_guitar"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.48,
+    "rhythm": "independent_riff",
+    "passingTones": [
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.4
+  }
+}

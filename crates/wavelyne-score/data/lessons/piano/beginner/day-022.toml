@@ -1,0 +1,69 @@
+day = 22
+title = "Whole steps and half steps"
+minutes = 25
+gate = "steps-tune"
+
+[[step]]
+kind = "review"
+item = "day-021/mary-hands"
+text = "Warm up: Mary Had a Little Lamb, hands together."
+
+[[step]]
+kind = "read"
+text = """
+From any key to the very next key — black or white, whichever is closest — is a **half step**. It's the smallest distance on the piano. Two half steps make a **whole step**.
+
+Look at E and F: there's no black key between them, so they're a half step apart. The same is true of B and C. Everywhere else, two white keys next to each other are a whole step apart, with a black key in between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-steps"
+view = "top"
+text = "From above: every key, white and black, one after another — all half steps."
+
+[[step]]
+kind = "try"
+exercise = "half-steps"
+text = "Half steps up from C, with fingers 1, 2 and 3 taking turns as the hand walks."
+
+[[step]]
+kind = "try"
+exercise = "whole-steps"
+text = "Whole steps from C: skip a key every time."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+A five-finger major pattern always has the same steps: whole, whole, half, whole. C to D, whole; D to E, whole; E to F, half; F to G, whole. That pattern is what makes it sound major, wherever you start.
+"""
+
+[[step]]
+kind = "try"
+exercise = "steps-tune"
+text = "A tune that moves by half steps and whole steps. Listen for the difference: half steps lean, whole steps stride."
+
+[[exercise]]
+id = "half-steps"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, C#4 q 2, D4 q 3, D#4 q 4 | E4 q 5, r q, r h"
+check = { window = 120 }
+
+[[exercise]]
+id = "whole-steps"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F#4 q 4 | G#4 h 5, r h"
+check = { window = 120 }
+
+[[exercise]]
+id = "steps-tune"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, E4 q 3, D4 q 2 | E4 h 3, C4 h 1 | D4 q 1, E4 q 2, F4 q 3, F#4 q 4 | G4 w 5"
+check = { window = 120 }

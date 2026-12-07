@@ -1,0 +1,43 @@
+day = 301
+title = "Review: lead sheets in three and six"
+minutes = 25
+review = true
+gate = "manger-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: lead sheets in 3/4 and 6/8, accompanying, and your own arrangement."
+
+[[step]]
+kind = "review"
+item = "day-296/ships-lead"
+text = "I Saw Three Ships from its lead sheet."
+
+[[step]]
+kind = "review"
+item = "day-297/accompany"
+text = "Accompanying."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "manger-review"
+text = "Away in a Manger, from its lead sheet."
+
+[[exercise]]
+id = "manger-review"
+tempo = 96
+classic = "away-in-a-manger"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "waltz"
+check = { window = 80, spread = 50 }

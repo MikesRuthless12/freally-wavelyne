@@ -1,0 +1,43 @@
+day = 150
+title = "The pocket"
+minutes = 30
+gate = "hh-pocket"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Tap steady sixteenths on one key for a minute, four to every beat you count, keeping them as even as you can."
+
+[[step]]
+kind = "read"
+text = """
+The **pocket** is where a rhythm sits against the beat: right on it, slightly ahead (pushing, eager) or slightly behind (laid back). A rapper in the pocket is locked to the kick and the snare, whichever side of them they choose to sit.
+
+When you tap a flow into the Melody row, the flow grid measures how far your taps sit from the sixteenth grid on average, in milliseconds. The **pocket** target asks for them within a given distance. Laid back is a style, not a mistake: if you sit behind on purpose and the target misses, mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-pocket"
+tool = "flow"
+minutes = 10
+text = "Tap verse 1's rhythm again into its Melody row, as steadily as you can and keeping the words where they are, then read the pocket."
+targets = ["pocket:40", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+The grid shows the pocket as ahead or behind, in milliseconds. If it wanders from bar to bar, tap the verse in four-bar blocks instead of all at once, with the beat playing.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-pocket-back"
+tool = "flow"
+minutes = 6
+text = "Tap one block again, a little behind the beat on purpose, and listen to how the mood changes."
+targets = ["pocket:60"]
+
+[[step]]
+kind = "read"
+text = "Keep whichever take sits the way you want, and save a named version called *pocket*."

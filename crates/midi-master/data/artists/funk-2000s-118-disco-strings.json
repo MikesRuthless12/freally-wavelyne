@@ -1,0 +1,176 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2000s-118-disco-strings",
+  "type": "artist",
+  "name": "Funk 2000s · 118 BPM · disco strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2006-present",
+  "genres": [
+    "funk",
+    "disco"
+  ],
+  "relatedGenres": [
+    "funk",
+    "disco",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 110,
+      "max": 124,
+      "mode": 118
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5,
+      "openHat": {
+        "prob": 0.85,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "disco_strings"
+  },
+  "countermelody": {
+    "densityRatio": 0.7,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "passingTones": 0.6
+  }
+}

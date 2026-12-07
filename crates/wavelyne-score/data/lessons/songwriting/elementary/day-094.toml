@@ -1,0 +1,44 @@
+day = 94
+title = "Song 7, version 2"
+minutes = 30
+gate = "song7-v2"
+
+[[step]]
+kind = "read"
+text = """
+Song 7's documented rewrite, with one move in each of three areas:
+
+1. **Harmony**: change one chord for colour or for clarity — a borrowed chord where the words ache, or a plain one where the colour distracts.
+2. **Melody**: one note moved so a stressed word lands on a chord tone or a peak.
+3. **Words**: one line rewritten to show rather than tell.
+
+'Song 7 – v1' was saved yesterday.
+"""
+
+[[step]]
+kind = "make"
+id = "song7-v2"
+tool = "lyrics"
+text = "Make version 2 of song 7 with all three moves."
+minutes = 15
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["cliches:1", "chord-tones:80", "stress:80", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk away for two minutes."
+
+[[step]]
+kind = "make"
+id = "diff7"
+tool = "song"
+text = "Open the diff between 'Song 7 – v1' and now, and play the section where the chord changed, both ways."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons7"
+tool = "notebook"
+text = "A line for each move: what changed and why. Save 'Song 7 – v2'."
+targets = ["items:3"]

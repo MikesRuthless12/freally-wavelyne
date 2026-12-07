@@ -1,0 +1,220 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-1990s-140-gated-stab",
+  "type": "artist",
+  "name": "UK Underground 1990s · 140 BPM · gated stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "1997-present",
+  "genres": [
+    "grime",
+    "rap",
+    "bass music"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "dancehall",
+    "jungle"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 176,
+      "mode": 140
+    },
+    "keys": {
+      "values": [
+        "Cm",
+        "F#m"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.25,
+      "offbeat8thShare": 0.4
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "ghost": {
+        "prob": 0.15,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.26,
+          0.44
+        ]
+      },
+      "offGridMs": [
+        2,
+        6
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.2,
+      "velocities": {
+        "main": [
+          0.66,
+          0.9
+        ],
+        "ghost": [
+          0.26,
+          0.48
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16th"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.1,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.18,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -9
+    },
+    "bass808": null
+  },
+  "melody": {
+    "register": [
+      70,
+      94
+    ],
+    "densityPerBar": [
+      1,
+      2
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.66,
+      "third": 0.24,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.3,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.8,
+    "halfStepDissonance": 0.18,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        8
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "gated_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      }
+    ],
+    "maxChords": 1,
+    "extensions": {
+      "triad": 0.76,
+      "seventh": 0.2,
+      "ninth": 0.04
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        44,
+        68
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "susSubstitutionProb": 0.06,
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      38
+    ],
+    "glideProb": 0.75,
+    "passingTones": [
+      "m7",
+      "m3",
+      "P5"
+    ],
+    "anticipationProb": 0.28
+  }
+}

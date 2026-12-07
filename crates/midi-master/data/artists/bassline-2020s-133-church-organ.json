@@ -1,0 +1,138 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2020s-133-church-organ",
+  "type": "artist",
+  "name": "Bassline 2020s · 133 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "bassline",
+    "garage",
+    "rap"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "uk-underground",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 133
+    },
+    "keys": {
+      "values": [
+        "C#m",
+        "Abm",
+        "Bbm",
+        "F#m",
+        "C",
+        "F"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.75,
+        "beats": 4
+      },
+      "switchUpProb": 0.15
+    }
+  },
+  "drums": {
+    "hihat": {
+      "openHat": {
+        "prob": 0.8,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker"
+      ],
+      "densityPerBar": [
+        8,
+        14
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.62,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "P4"
+    ]
+  }
+}

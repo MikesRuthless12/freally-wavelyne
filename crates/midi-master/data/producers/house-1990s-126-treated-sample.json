@@ -1,0 +1,176 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-126-treated-sample",
+  "type": "producer",
+  "name": "House 1990s · 126 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1994-2007",
+  "genres": [
+    "house",
+    "tribal house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "afro-house",
+    "techno",
+    "reggaeton"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 126,
+      "mode": 126
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.62
+    },
+    "humanize": {
+      "quantizeStrength": 0.84,
+      "velocityVar": 0.28,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 3,
+        "clap": 4,
+        "closedHat": 4,
+        "openHat": 4,
+        "shaker": 7,
+        "conga": 8,
+        "bongo": 8,
+        "perc": 8
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.14,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.16,
+          0.3
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.4,
+      "velocities": {
+        "main": [
+          0.54,
+          0.76
+        ],
+        "ghost": [
+          0.26,
+          0.46
+        ]
+      },
+      "openHat": {
+        "prob": 0.85,
+        "perBar": [
+          2,
+          3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "tom",
+        "shaker",
+        "tambourine",
+        "perc"
+      ],
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.2,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.86,
+    "loopVerbatim": true,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "treated_sample"
+  },
+  "countermelody": {
+    "densityRatio": 0.15
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.4,
+      "ninth": 0.54
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        78
+      ],
+      "topVoiceStepwise": true
+    },
+    "chordDurationBeats": [
+      16,
+      64
+    ],
+    "susSubstitutionProb": 0.2,
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "register": [
+      24,
+      40
+    ],
+    "glideProb": 0.18,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7",
+      "M2"
+    ],
+    "anticipationProb": 0.02,
+    "loopVerbatim": true
+  }
+}

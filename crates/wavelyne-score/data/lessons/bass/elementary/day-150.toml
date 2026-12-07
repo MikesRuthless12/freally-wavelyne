@@ -1,0 +1,89 @@
+day = 150
+title = "Checkpoint, part two: a walking blues and a final song"
+minutes = 30
+checkpoint = true
+gate = "cp-elem-song"
+
+[[step]]
+kind = "read"
+text = """
+The second half of the checkpoint: a **walking blues in G**, then a final **song** in A minor that puts most of the Elementary section into seventeen bars.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The blues is the jazz form: **G7, C7, G7, G7; C7, C7, G7, E7; Am7, D7**, then **G7 E7** and **Am7 D7**, two beats each, and a last G. Chord tones on the strong beats, a lead into every new root.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-walk"
+view = "front"
+text = "The walking blues in G."
+
+[[step]]
+kind = "timed"
+exercise = "cp-walk"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "A proper rest before the song: put the bass down, stand, stretch, and breathe."
+
+[[step]]
+kind = "read"
+text = """
+The final song, in **A minor**:
+
+- **Intro**: disco-funk octaves on A.
+- **Verse**: the ghost-note groove on Am and Dm.
+- **Chorus**: syncopated arpeggios through F, G, Am and E, each bar leading into the next.
+- **Bridge**: two bars of legato on Dm and E.
+- **Outro**: the verse groove again, and a last accented A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-elem-song"
+view = "front"
+text = "Listen once, following the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "cp-elem-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-elem-song"
+text = "The whole song, start to finish. Whatever happens, keep going."
+
+[[step]]
+kind = "read"
+text = """
+That's the Elementary section. Since Day 31 you've learned the whole neck, the scale and arpeggio shapes, the blues in all its forms, syncopation and sixteenths, ghost notes and legato, walking bass, and grooves from reggae and bossa nova to funk, gospel and hip-hop. You read the bass clef in many keys and positions.
+
+Next comes the Intermediate section, and a new sound: **slap and pop**. The thumb strikes, the fingers pop, and the octaves and ghosts you played yesterday turn into the most percussive sound the bass can make.
+"""
+
+[[exercise]]
+id = "cp-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "4:3 q, 3:2 q, 3:5 q, 3:4 q | 3:3 q, 2:2 q, 2:5 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 3:2 q | 4:3 q, 3:2 q, 2:3 q, 3:2 q | 3:3 q, 2:2 q, 2:5 q, 2:2 q | 3:3 q, 2:2 q, 3:1 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 4:1 q | 4:0 q, 4:4 q, 3:2 q, 3:1 q | 3:0 q, 3:3 q, 2:2 q, 3:4 q | 3:5 q, 2:4 q, 2:7 q, 4:2 q | 4:3 q, 3:2 q, 4:0 q, 4:4 q | 3:0 q, 3:3 q, 3:5 q, 4:2 q | 4:3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "cp-elem-song"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 100, step = 4 }
+bass = "4:5 e 1, 2:7 e 4, 4:5 s 1, 4:5 s 1, 2:7 e 4, 4:5 e 1, 2:7 e 4, 4:5 s 1, 4:5 s 1, 2:7 e 4 | 4:5 e 1, 2:7 e 4, 4:5 s 1, 4:5 s 1, 2:7 e 4, 4:5 e 1, 2:7 e 4, 4:5 s 1, 4:5 s 1, 2:7 e 4 | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 3:5 e, 3:5 s x, 3:5 s, 1:7 e, 1:5 s, 1:7 s, 3:5 s, 3:5 s x, 3:5 s x, 3:8 s, 2:5 s, 2:7 s, 3:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 3:8 q, r e, 3:8 e, 2:7 e, 2:10 e, 2:7 e, 2:4 e | 2:5 q, r e, 2:5 e, 1:4 e, 1:7 e, 1:4 e, 4:4 e | 4:5 q, r e, 4:5 e, 4:8 e, 3:7 e, 4:8 e, 3:6 e | 3:7 q, r e, 3:7 e, 2:6 e, 2:9 e, 2:6 e, 4:4 e | 3:5 e 1, 3:5 s 1, 3:7 s 3 H, 3:8 e 4, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 s 3, 2:5 s 1 P, 1:5 e 1, 1:7 e 1 S | 3:7 e 1, 3:7 s 1, 3:9 s 3 H, 3:10 e 4, 3:9 s 3, 3:7 s 1 P, 2:7 e 1, 2:9 s 3, 2:7 s 1 P, 1:7 e 1, 1:9 e 1 S | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 3:5 e, 3:5 s x, 3:5 s, 1:7 e, 1:5 s, 1:7 s, 3:5 s, 3:5 s x, 3:5 s x, 3:8 s, 2:5 s, 2:7 s, 3:5 e | 4:5 e, 4:5 s x, 4:5 s, 2:7 e, 2:5 s, 2:7 s, 4:5 s, 4:5 s x, 4:5 s x, 4:8 s, 3:5 s, 3:7 s, 4:5 e | 4:5 q >, r q, r h"
+check = { window = 90 }

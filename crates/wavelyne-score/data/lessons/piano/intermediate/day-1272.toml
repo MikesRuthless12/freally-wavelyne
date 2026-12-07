@@ -1,0 +1,55 @@
+day = 1272
+title = "Ears: melodies and intervals"
+minutes = 30
+gate = "mel1272"
+
+[[step]]
+kind = "review"
+item = "day-1271/t-gm6"
+text = "G harmonic minor a sixth apart."
+
+[[step]]
+kind = "read"
+text = """
+Two kinds of listening today. Melodies in a minor key, two bars each, to hold in your head and play back. Then intervals of every size up to the octave, going up or down: play back both notes.
+
+For intervals, tunes you already know can help: the first two notes of a familiar melody often make exactly the interval you hear.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "mel1272"
+text = "Two-bar melodies in A minor: listen, hum, play."
+
+[[step]]
+kind = "ask"
+exercise = "ivals1272"
+text = "Intervals up or down, up to an octave: play back both notes."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card41"
+text = "E flat major in two-four: quick and light."
+
+[[exercise]]
+id = "mel1272"
+tempo = 69
+given = "first"
+ear = { kind = "melody", seed = 12721, count = 3, key = "Am", bars = 2, span = 6, lengths = ["q", "e", "h"], range = ["C4", "C6"] }
+
+[[exercise]]
+id = "ivals1272"
+tempo = 72
+ear = { kind = "interval", seed = 12722, count = 8, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C6"] }
+
+[[exercise]]
+id = "card41"
+tempo = 72
+meter = [2, 4]
+right = "Eb5 e, Bb4 e, G4 e, Bb4 e | Ab4 e, C5 e, F5 q | D5 e, F5 e, Bb4 e, D5 e | Eb5 q, r q | G5 e, Eb5 e, C5 e, Eb5 e | F5 e, D5 e, Bb4 e, Ab4 e | G4 e, Bb4 e, F4 e, D5 e | G4+Eb5 q, r q"
+left = "Eb3+Bb3 h | F2+C3 q, Ab2+C3 q | Bb2+F3 q, Bb2+D3 q | Eb3+G3 q, r q | C3+G3 q, C3+Eb3 q | Bb2+F3 q, Bb2+Ab3 q | Eb3+G3 q, Bb2+F3 q | Eb3+Bb3 q, r q"
+check = { window = 90 }

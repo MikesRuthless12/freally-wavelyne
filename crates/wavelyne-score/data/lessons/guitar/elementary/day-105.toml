@@ -1,0 +1,83 @@
+day = 105
+title = "Review: hammer, pull and slide"
+minutes = 25
+review = true
+gate = "review-legato"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the fretting hand learned to play notes on its own: the hammer-on, the pull-off, the two together, and the slide. Each comes back now, with the barre-chord song so the barres stay fresh, then a short piece that uses all three moves.
+"""
+
+[[step]]
+kind = "review"
+item = "day-100/hundred-song"
+text = "The barre-chord song from Day 100."
+
+[[step]]
+kind = "review"
+item = "day-101/hammer-5-7"
+text = "Hammer-ons from the fifth fret to the seventh."
+
+[[step]]
+kind = "review"
+item = "day-102/pull-open"
+text = "Pull-offs to the open strings."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-103/hp-eighths"
+text = "Pick, hammer, pull, hammer."
+
+[[step]]
+kind = "review"
+item = "day-104/slide-one"
+text = "Slides up and down one string."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is a five-bar phrase in the A minor pentatonic. Bar one climbs the box with **hammer-ons**; bar two comes back down with **pull-offs**. Bar three **slides** up string 3 from the seventh fret to the ninth, just past the box, with a hammer and a pull on string 2 up there; bar four slides back down and pulls off home into the box. The last bar is the low A, held.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-legato"
+view = "side"
+text = "Listen once, watching which notes the pick plays and which the fretting hand plays alone."
+
+[[step]]
+kind = "timed"
+exercise = "review-legato"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-legato"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next, the legato moves spread through the whole pentatonic box.
+"""
+
+[[exercise]]
+id = "review-legato"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "pick"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "4:5 e 1, 4:7 e 3 H, 3:5 e 1, 3:7 e 3 H, 2:5 e 1, 2:8 e 4 H, 1:5 q 1 | 1:8 e 4, 1:5 e 1 P, 2:8 e 4, 2:5 e 1 P, 3:7 h 3 | 3:7 e 3, 3:9 q. 3 S, 2:8 e 2, 2:10 e 4 H, 2:8 q 2 P | 3:9 q 3, 3:7 q 3 S, 3:5 q 1 P, 4:7 q 3 | 6:5 w 1"
+check = { window = 100 }

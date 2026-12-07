@@ -1,0 +1,139 @@
+day = 70
+title = "Checkpoint: triplets, shuffles and swing"
+minutes = 35
+checkpoint = true
+gate = "cp-final"
+
+[[step]]
+kind = "read"
+text = """
+Seventy Days. Today's checkpoint looks back over everything since Day 51, in three parts. First the grooves in three: the triplet groove, the shuffle from the hats to the ride, the half-time shuffle and swing. Then the drags: in eighths, and in the drag paradiddle. Last, an eight-bar piece with two fills.
+
+Each part is played twice in a row to pass. Rest between the parts, and take each one calmly; nothing new is asked of you today.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-triplets"
+reps = 2
+text = "Triplets rolling on the hats, the kick pushing on the “let”. The click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-shuffle"
+reps = 2
+text = "The shuffle: a verse on the hats, the crash, a chorus on the ride."
+
+[[step]]
+kind = "timed"
+exercise = "cp-half-time"
+reps = 2
+text = "The half-time shuffle: ghosts whispering, the three shouting."
+
+[[step]]
+kind = "timed"
+exercise = "cp-swing"
+reps = 2
+text = "Swing: the ride, the chick on two and four, the feathered kick and the comp."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the drags."
+
+[[step]]
+kind = "timed"
+exercise = "cp-drags"
+reps = 2
+text = "Eighths with drags: graces low, main strokes high."
+
+[[step]]
+kind = "timed"
+exercise = "cp-drag-paradiddle"
+reps = 2
+text = "The drag paradiddle, three beats to the bar. Say it first if it helps."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Sticks down, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The final piece is eight bars and a landing, with the click on beat one only. Two bars of the double shuffle, opened by a crash; a bar of the plain shuffle; bar four with a two-beat triplet fill, the snare, the high tom and the floor tom. Then a crash and three bars of the half-time shuffle with its ghost notes, and bar eight is the bar of triplets round the kit, into the final crash.
+
+Count the bar numbers all the way, and if anything slips, keep going and find the next 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-final"
+text = "Follow the sheet once, counting the bar numbers."
+
+[[step]]
+kind = "perform"
+exercise = "cp-final"
+text = "The final piece: eight bars and the landing, one take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint. Think back to Day 51: triplets lived on the snare, in rudiments and fills, and a groove in three was new. Since then you've shuffled on the hats and the ride, with one hand and with two, played the heavy half-time shuffle, kept swing time with all four limbs, filled in triplets around the kit, and added the drag and the drag paradiddle.
+
+Next comes the ride cymbal in depth, its bell, and the feet working together, and then a new pair of things to hold in your hands: brushes and rods.
+"""
+
+[[exercise]]
+id = "cp-triplets"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ..x" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-shuffle"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", ride = "... ... ... ... | ... ... ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x", crash = "... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ..." }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-half-time"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x", snare = ".g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. .g.", kick = "x.. ..x ... ... | x.. ... ..x ..x | x.. ..x ... ... | x.. ..x ... ..x" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-swing"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, ride = "x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g..", snare = "... ..x ... ... | ... ... ... ..x | ..x ... ... ... | ... ..x ... ..x" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-drags"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 64, snare = "x.......x.....gg X.......x....... x.......x.....gg X.......x....... | x.......x.....gg X.......x.....gg X.......x.....gg X.......x.......", sticking = "RLLLRLRLLLRL RLLLRLLLRLLLRL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-drag-paradiddle"
+tempo = 66
+meter = [3, 4]
+click = "all"
+kit = { steps = 48, snare = "X.....ggx...x... x...x...X.....gg x...x...x...x... | X.....ggx...x... x...x...X.....gg x...x...x...x...", sticking = "RLLRLRRLRRLRLL  RLLRLRRLRRLRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-final"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 12, hat = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | ... ... ... ... | ... ... ... ...", crash = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", snare = "g.g X.g g.g X.g | g.g X.g g.g X.g | ... x.. ... x.. | ... x.. xx. ... | .g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. .g. | xxx ... ... ... | ... ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ..x x.. | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... xxx ... ... | ... ... ... ...", tom2 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ...", tom3 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... .xx | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ...", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ..x ... ... | x.. ... ..x ..x | x.. ..x ... ... | x.. x.. x.. x.. | x.. ... ... ...", sticking = "----------------  ----------------  ----------  -----RLRLRL  ------------  ------------  ------------  RLRLRLRLRLRL  -" }
+check = { window = 80, accents = "written" }

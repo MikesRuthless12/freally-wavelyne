@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2010s-100-brass-stab",
+  "type": "producer",
+  "name": "Dancehall 2010s · 100 BPM · brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 108,
+      "mode": 100
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offGridMs": 0,
+      "reverb": 0.22,
+      "layerClapOffsetMs": 7
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.4
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.05,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tom",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "any",
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      5
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "brass_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,37 @@
+day = 147
+title = "Review: a hook and two verses"
+minutes = 25
+review = true
+gate = "hh-week1"
+
+[[step]]
+kind = "read"
+text = "Review Day. This week you wrote a hook that chants and two verses that move. Play it through, chase down the lines that don't fit, and see how the shape holds."
+
+[[step]]
+kind = "make"
+id = "hh-week1"
+tool = "song"
+minutes = 10
+text = "Play the song from the top through the second hook, typing the hook's words under every hook that still lacks them."
+targets = ["bars:verse:16", "bars:hook:8", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "make"
+id = "hh-week1-line"
+tool = "lyrics"
+minutes = 6
+text = "Rewrite one hook line so its strongest word lands on beat 1 or on the snare."
+targets = ["stress:70", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "hh-week1-notes"
+tool = "notebook"
+minutes = 3
+text = "Two lines: what verse 1 sets up, what verse 2 turns over."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Next week: trap, stress in a rapped line, the pocket, and finishing the hip-hop song."

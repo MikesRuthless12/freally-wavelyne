@@ -1,0 +1,54 @@
+day = 95
+title = "A bridge in a rap song"
+minutes = 25
+gate = "concept-bridge"
+
+[[step]]
+kind = "review"
+item = "day-094/deeper-drill"
+text = "Warm up: the walk, the landing, the triplets and the run."
+
+[[step]]
+kind = "read"
+text = """
+A rap song's **bridge** is four or eight bars of something different, usually just before the last hook. It might be sung instead of rapped, or a few spoken words over the beat stripped right back, or the frame seen for a moment from outside. Often a part drops out so the bridge sounds like a held breath.
+
+In a concept song the bridge is a natural place for the turn. Verse 2 hinted at it; the bridge says it, plainly and briefly, with plenty of space around the words.
+
+Checks: *has bridge*, the song has a bridge section; and *drop-out*, a part sits out a section between two it plays in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bridge-space"
+text = "A bridge with room in it: a held word, a short phrase, single words with rests, and a closing line."
+
+[[step]]
+kind = "timed"
+exercise = "bridge-space"
+text = "Tap it with the click and count through the rests."
+
+[[step]]
+kind = "make"
+id = "concept-bridge"
+tool = "flow"
+text = "Add a bridge of four or eight bars before the last hook (or use the one the song has), land the turn there in few words, switch a part off for it, and tap it in."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["has:bridge", "drop-out", "fits"]
+
+[[step]]
+kind = "break"
+text = "Lean back and play the song from the second hook to the end."
+
+[[step]]
+kind = "make"
+id = "bridge-note"
+tool = "notebook"
+text = "Write the turn in one plain sentence, then a line on whether the bridge says it or only hints."
+targets = ["words:20"]
+
+[[exercise]]
+id = "bridge-space"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "h rh | q q h | q rq q rq | e e e e h" }

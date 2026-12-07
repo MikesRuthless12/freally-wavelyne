@@ -1,0 +1,44 @@
+day = 153
+title = "Finished in a week"
+minutes = 30
+gate = "concept-whole"
+
+[[step]]
+kind = "read"
+text = """
+Today the second concept song is finished: the road's ends added, every bar tapped, and the Check run on the whole song.
+
+The **intro** can open the road — a clock starting, a door, the first stop's announcement — in a line, or simply give the listener a few bars of beat. The **outro** can close it: the countdown reaching zero, the last room's light going off, the engine stopping. One line is plenty; none can be enough.
+"""
+
+[[step]]
+kind = "make"
+id = "road-ends"
+tool = "flow"
+text = "Give the Intro and the Outro a line each that opens and closes the road, or leave either bare. Tap any words you add."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["fits", "intro:8"]
+
+[[step]]
+kind = "break"
+text = "A short break before the full take."
+
+[[step]]
+kind = "make"
+id = "concept-whole"
+tool = "flow"
+text = "Tap the whole song from the top in one take, then run the Check on the finished song."
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "grade:variety", "grade:contrast", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Read the Check's notes as descriptions. A lo-fi song plays softly everywhere, so if the contrast check misses, the note will usually say energy sits close between hooks and verses; density can still separate them. Mark it intended if a hushed song is what you meant.
+"""
+
+[[step]]
+kind = "make"
+id = "finished-note"
+tool = "notebook"
+text = "Save a version called 'finished'. Write the road in one sentence, the title under it, and one line on how close the song came to it."
+targets = ["items:3"]

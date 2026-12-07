@@ -1,0 +1,53 @@
+day = 659
+title = "Reading two beats of three"
+minutes = 25
+gate = "read659c"
+
+[[step]]
+kind = "review"
+item = "day-657/chain657"
+text = "Warm up: the sharp-key cadences."
+
+[[step]]
+kind = "read"
+text = "Three readings in 6/8, in the new keys. Before each, find the dotted quarters: they're the beats. Then tap the first bar's rhythm in your head and play, keeping the two-in-a-bar lilt going."
+
+[[step]]
+kind = "perform"
+exercise = "read659a"
+text = "Eight bars in E major."
+
+[[step]]
+kind = "perform"
+exercise = "read659b"
+text = "Eight bars in A♭ major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read659c"
+text = "Eight bars in C♯ minor."
+
+[[exercise]]
+id = "read659a"
+tempo = 80
+meter = [6, 8]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 6591 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read659b"
+tempo = 80
+meter = [6, 8]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 6592 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read659c"
+tempo = 80
+meter = [6, 8]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 6593 }
+check = { window = 90 }

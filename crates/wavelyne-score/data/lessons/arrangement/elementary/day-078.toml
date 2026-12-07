@@ -1,0 +1,55 @@
+day = 78
+title = "Study the lines in a pop song"
+minutes = 30
+gate = "gap"
+
+[[step]]
+kind = "read"
+text = """
+The rhythm section is the floor of an arrangement. Now come the **lines** on top of it: the melody and the counter, the parts a listener could hum.
+
+There are three ways to make a line richer. **Double** it: another part plays the same rhythm, or the same notes. **Harmonise** it: another part follows it at a fixed distance, such as a third below. **Answer** it: a counter-melody moves in its gaps. Over the next five weeks you'll try all three, in five genres. This week, a pop song.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the pop song whose lines you'll work on this week, and play it through once."
+start = { style = "pop-2020s", seed = 78, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study its lines: one line per section saying whether the melody and the counter play there, and roughly how high each sits, such as 'Hook 1 — melody high, counter just above it'."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Two things usually stand out. The counter plays only in the hooks: answers belong where the song wants the most going on. And the counter often sits close to the melody, sometimes in the very same register, where the two blur into one.
+
+A line needs room around it to be heard as a line.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan the week's lines: one line per section saying what the melody and the counter will do there, whether single, doubled, harmonised, answering or resting."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "gap"
+tool = "song"
+text = "Give the counter a gap of its own: in the hook, move the Counter clip an octave up or down, whichever leaves clear space between it and the melody. Check wants the first hook fuller than verse 1, and above it in energy."
+minutes = 6
+targets = ["more-parts:hook:verse", "energy:hook:verse"]

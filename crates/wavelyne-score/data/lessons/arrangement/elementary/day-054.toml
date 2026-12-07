@@ -1,0 +1,48 @@
+day = 54
+title = "A floor of its own"
+minutes = 25
+gate = "jump"
+
+[[step]]
+kind = "read"
+text = """
+The bass needs the bottom of the range to itself. When the chords play their lowest notes in the same octave as the bass, the low end turns thick and cloudy, and the bass loses its outline.
+
+The fix is usually in the chords, not the bass. Lift the chords' lowest notes up an octave, or simply delete them: the bass is already playing the root. And if the hook needs more weight, let the bass jump up an octave now and then, on an offbeat, and come back down. That jump adds life without crowding anything.
+"""
+
+[[step]]
+kind = "make"
+id = "look"
+tool = "song"
+text = "Carry on with your R&B song. Open the first hook's Chords and Bass clips and compare their lowest notes: do any chord notes sit within an octave of the bass?"
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "clear"
+tool = "song"
+text = "In the hook, move the chords' lowest notes up an octave, or delete them, so the bass has the bottom to itself. Check passes once the step's minutes are spent on it."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists."
+
+[[step]]
+kind = "make"
+id = "jump"
+tool = "song"
+text = "Make the hook's Bass unique and give it two or three octave jumps on offbeats, each one coming straight back down. Check wants the first hook above the first verse in energy."
+minutes = 6
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what changed in the low end when the chords moved up?"
+targets = ["items:1"]

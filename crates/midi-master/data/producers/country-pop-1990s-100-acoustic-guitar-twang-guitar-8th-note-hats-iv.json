@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-1990s-100-acoustic-guitar-twang-guitar-8th-note-hats-iv",
+  "type": "producer",
+  "name": "Country Pop 1990s · 100 BPM · acoustic guitar twang guitar, 8th-note hats IV",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "1990-2025",
+  "genres": [
+    "country-pop",
+    "country",
+    "producer"
+  ],
+  "relatedGenres": [
+    "country-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "humanize": {
+      "quantizeStrength": 0.73,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 6,
+        "tom": 7
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        106,
+        126
+      ],
+      "main": [
+        70,
+        98
+      ],
+      "ghost": [
+        26,
+        46
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        2,
+        4
+      ],
+      "verse": [
+        8,
+        16
+      ],
+      "chorus": 8,
+      "bridge": [
+        4,
+        8
+      ],
+      "outro": [
+        2,
+        4
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.08,
+        "beats": 2
+      },
+      "switchUpProb": 0.06
+    }
+  },
+  "modes": [
+    {
+      "name": "three-mic ribbon kit",
+      "weight": 3,
+      "session": {
+        "humanize": {
+          "quantizeStrength": 0.7,
+          "velocityVar": 0.26
+        }
+      },
+      "drums": {
+        "velocityTiers": {
+          "accent": [
+            104,
+            127
+          ],
+          "main": [
+            64,
+            96
+          ],
+          "ghost": [
+            24,
+            44
+          ]
+        },
+        "percs": {
+          "lanes": [
+            "ride",
+            "shaker"
+          ],
+          "densityPerBar": [
+            1,
+            2
+          ],
+          "gainOffsetDb": -6,
+          "tambourine": false
+        },
+        "fills": {
+          "smallEveryBars": 16,
+          "bigEveryBars": 8,
+          "fillBeforeSection": true
+        }
+      }
+    },
+    {
+      "name": "full booth kit",
+      "weight": 3,
+      "drums": {
+        "velocityTiers": {
+          "accent": [
+            110,
+            127
+          ],
+          "main": [
+            80,
+            100
+          ],
+          "ghost": [
+            30,
+            46
+          ]
+        },
+        "percs": {
+          "lanes": [
+            "tomHigh",
+            "tomLow",
+            "ride",
+            "crash",
+            "shaker"
+          ],
+          "densityPerBar": [
+            2,
+            5
+          ],
+          "gainOffsetDb": -3,
+          "tambourine": true
+        },
+        "fills": {
+          "smallEveryBars": 4,
+          "bigEveryBars": 8,
+          "fillBeforeSection": true
+        }
+      }
+    }
+  ]
+}

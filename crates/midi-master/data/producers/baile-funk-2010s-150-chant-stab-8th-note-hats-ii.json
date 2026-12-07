@@ -1,0 +1,98 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-150-chant-stab-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Baile Funk 2010s · 150 BPM · chant stab, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "funk carioca",
+    "funk 150 bpm",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "reggaeton",
+    "dominican-dembow",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 148,
+      "max": 152,
+      "mode": 150
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "woodblock",
+        "timbale",
+        "conga",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.12,
+      "velocities": {
+        "main": [
+          0.55,
+          0.78
+        ],
+        "ghost": [
+          0.28,
+          0.46
+        ]
+      }
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.06
+  },
+  "melody": {
+    "endVariation": false,
+    "timbreHint": "chant_stab"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 8
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,88 @@
+day = 134
+title = "Without the click: steady first"
+minutes = 25
+gate = "steady-first"
+
+[[step]]
+kind = "read"
+text = """
+This week the click steps out of the picture. You've played with it on beat one and with only the count-in; now the grooves you know get played with it gone, and the summary after each take becomes your teacher.
+
+After a take in time the summary says something like: “Your hits sat 12 ms late on average, spread 18 ms.” A producer looks at a recorded drum part the same way before deciding whether to **quantise** it, snapping every hit onto the grid. You won't quantise anything here. You'll use the numbers as a diagnosis: what's wrong with the time, and what to fix first.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The **spread** says how much your hits wander from one to the next. The **average** says whether, overall, you sit early or late. Fix them in that order: **steady first, then centred**.
+
+A small spread with a late average is a drummer sitting a little behind the beat every time, and that can even be a style. A large spread is time that wanders, and no nudging fixes it. So today, watch the spread.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "groove-one"
+text = "The click on beat one. Afterwards, note the spread."
+
+[[step]]
+kind = "timed"
+exercise = "steady-first"
+text = "The count-in only, then nothing. Aim for a spread no bigger than with the click."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out, then rest them on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+When the spread is large, find out where it comes from. Very often it's the hats: a hand hurrying between two drum hits. Play the hats a little softer and more evenly, and listen to the space between them. A steady hat makes a steady groove.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "steady-first"
+text = "One take, count-in only. Then read the spread."
+
+[[step]]
+kind = "read"
+text = """
+Steady first. Tomorrow, the second number: centred.
+"""
+
+[[exercise]]
+id = "groove-one"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "steady-first"
+tempo = 96
+meter = [4, 4]
+click = "first"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

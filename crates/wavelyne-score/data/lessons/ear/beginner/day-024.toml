@@ -1,0 +1,49 @@
+day = 24
+title = "The five-finger tune"
+minutes = 20
+gate = "tune-five"
+
+[[step]]
+kind = "review"
+item = "day-023/clap-two-bars"
+text = "Warm up: two-bar rhythms."
+
+[[step]]
+kind = "read"
+text = """
+Your tunes can now use the whole hand: C, D, E, F and G. They still start and end at home, and they still move mostly by step, with an occasional skip.
+
+Listen for the highest note. Most short tunes climb to one high point and come back down. Catch that peak, and the rest of the tune hangs from it: how it got up there, and how it came home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-five"
+memory = true
+text = "Listen for each tune's highest note."
+
+[[step]]
+kind = "ask"
+exercise = "tune-five"
+text = "Play each tune back, home first and home last."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms out to the sides, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "together-three-more"
+text = "Two notes together: the rub of a step, a sweet third or a bare fifth."
+
+[[exercise]]
+id = "tune-five"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 241, count = 6, bars = 1, span = 5, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "together-three-more"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 242, count = 8, intervals = ["M2", "M3", "P5"], direction = "together", range = ["C4", "C5"] }

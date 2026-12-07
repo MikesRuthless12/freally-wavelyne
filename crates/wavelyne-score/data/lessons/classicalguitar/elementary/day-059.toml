@@ -1,0 +1,91 @@
+day = 59
+title = "Greensleeves"
+minutes = 25
+gate = "greensleeves"
+
+[[step]]
+kind = "review"
+item = "day-058/barcarolle"
+text = "Warm up with Barcarolle."
+
+[[step]]
+kind = "read"
+text = """
+**Greensleeves** is an English song more than four hundred years old, in A minor and in three. Here is its melody in our own arrangement. It opens with an upbeat, the A on the third string, and its rhythm keeps leaning on a **dotted quarter and an eighth**: long, short, then a quarter. Count “one-and two-and three”: the dotted note covers “one-and two”, the eighth falls on the “and” of two.
+
+It has the sharps of A minor's way home: **G sharp** on the third string, first fret, and once, near the end, **F sharp** on the fourth string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-first"
+view = "front"
+text = "The first half: the upbeat and eight bars."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-first"
+text = "Wait mode: read the dotted rhythms and every G sharp."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-first"
+text = "With the click, counting “one-and two-and three”."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stretch your fingers wide, then let them relax."
+
+[[step]]
+kind = "read"
+text = """
+The second half starts like the first and ends differently: the melody steps down C, B, A, then G sharp, F sharp, G sharp, and comes home to A. The F sharp and G sharp in bar fourteen raise the scale on its way up to the final A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves"
+view = "front"
+text = "The whole melody, both halves."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves"
+text = "Wait mode: read the whole song."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "greensleeves"
+text = "One take from start to finish, flowing in three."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 59: Greensleeves, the melody. Tomorrow it gets its thumb bass.
+"""
+
+[[exercise]]
+id = "greensleeves-first"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+click = "all"
+key = "Am"
+right = "A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 h, A3 q | A3 q., G#3 e, A3 q | B3 h, G#3 q | E3 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "greensleeves"
+tempo = 76
+meter = [3, 4]
+pickup = 1
+click = "all"
+key = "Am"
+ladder = { from = 68, to = 84, step = 4 }
+right = "A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 h, A3 q | A3 q., G#3 e, A3 q | B3 h, G#3 q | E3 h, A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 q., B3 e, A3 q | G#3 q., F#3 e, G#3 q | A3 h"
+check = { window = 100 }

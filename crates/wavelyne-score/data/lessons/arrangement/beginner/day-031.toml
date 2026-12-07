@@ -1,0 +1,48 @@
+day = 31
+title = "The turnaround"
+minutes = 25
+gate = "turn"
+
+[[step]]
+kind = "read"
+text = """
+A **turnaround** is a short instrumental passage, two or four bars, between a hook and the next verse. It's a breath for the singer and a signpost for the listener: one part of the song has ended, the next is about to start. Very often it plays the intro's lick again.
+
+The quickest way to make one is to reuse the intro itself.
+"""
+
+[[step]]
+kind = "make"
+id = "turn"
+tool = "song"
+text = "Carry on with your country song: Duplicate the intro, move the copy after the first hook, shorten it to two or four bars and name it 'Turnaround'. Check counts nine sections or more, and fours; if you keep it at two bars, fours will flag it, so mark that check intended."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 8
+targets = ["sections:9", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Play the first hook through the turnaround into verse 2. Notice how the lick reminds the listener where the song began, just as it sets off again.
+
+Two bars is a quick breath; four is a fuller pause. One turnaround may be enough for the whole song, or the second hook may want one too.
+"""
+
+[[step]]
+kind = "make"
+id = "second"
+tool = "song"
+text = "Decide whether the second hook gets a turnaround too, and add it or leave it out."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: two bars or four, and what made you choose."
+targets = ["items:1"]

@@ -1,0 +1,59 @@
+day = 10
+title = "The contrast toolbox"
+minutes = 30
+gate = "contrast"
+
+[[step]]
+kind = "make"
+id = "sound"
+tool = "notebook"
+text = "Object writing, five minutes, on one sound from your song's world: where it comes from, how loud, what it reminds you of."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+On Day 6 the verse and chorus moved apart. Here are five levers for moving them further:
+
+1. **Register** — how high or low the melody sits.
+2. **Note lengths** — many short notes against fewer long ones.
+3. **Phrases** — how long they are, and how many lines.
+4. **Chords** — the same progression in both (a *simple* verse–chorus), or a different one for the chorus (a *contrasting* one).
+5. **Parts** — how many play.
+
+Each section in the timeline shows an **energy** reading from 1 to 5, built from its parts. Today Check compares the first Hook with the first Verse twice: its energy higher, and more parts playing.
+"""
+
+[[step]]
+kind = "make"
+id = "contrast"
+tool = "song"
+text = "Pick two levers and widen the gap between Verse and Hook. One way in: switch the Counter and the Drums off in the verses, then lift the chorus melody a step or two."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["grade:contrast", "energy:hook:verse", "more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up, take a slow breath in, and let it all the way out."
+
+[[step]]
+kind = "read"
+text = """
+Read the energy numbers section by section. A chorus only one step above the verse can still feel like a lift if the melody does the rest; a jump of two or three is hard to miss. Play the move from verse to chorus several times — the join is where contrast is heard.
+"""
+
+[[step]]
+kind = "make"
+id = "contrast-2"
+tool = "song"
+text = "Play verse into chorus five times. If only one of your two levers is doing the work, pull the other harder."
+targets = ["grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – contrast'. One line: the two levers you pulled."
+targets = ["items:1"]

@@ -1,0 +1,37 @@
+day = 381
+title = "Sunday Swing, polished"
+minutes = 25
+gate = "pol381"
+
+[[step]]
+kind = "review"
+item = "day-376/t376-c"
+text = "Warm up: C major contrary motion."
+
+[[step]]
+kind = "read"
+text = "Sunday Swing: relaxed swing, the left hand short and steady, the ending held."
+
+[[step]]
+kind = "perform"
+exercise = "pol381"
+text = "Sunday Swing."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "pol381"
+memory = true
+text = "Once more, from memory."
+
+[[exercise]]
+id = "pol381"
+tempo = 116
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4+E4+G4 w 1+3+5"
+check = { window = 80, balance = 8 }

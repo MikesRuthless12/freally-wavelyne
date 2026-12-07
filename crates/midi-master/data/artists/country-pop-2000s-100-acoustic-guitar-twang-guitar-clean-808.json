@@ -1,0 +1,253 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-2000s-100-acoustic-guitar-twang-guitar-clean-808",
+  "type": "artist",
+  "name": "Country Pop 2000s · 100 BPM · acoustic guitar twang guitar, clean sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "2007-2018",
+  "genres": [
+    "country-pop",
+    "country",
+    "bro-country"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "trap",
+    "pop-2000s",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 65,
+      "max": 120,
+      "mode": 100
+    },
+    "keys": {
+      "values": [
+        "A",
+        "D",
+        "G",
+        "C",
+        "Ab",
+        "Db",
+        "Fm",
+        "Gm"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        6,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.95,
+      "velocityVar": 0.1,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 2,
+        "clap": 2,
+        "closedHat": 2,
+        "shaker": 2
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.38,
+      "offbeat8thShare": 0.52
+    },
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ],
+      "ghost": {
+        "prob": 0.1,
+        "pos": [
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.18,
+          0.32
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.44,
+      "openHat": {
+        "prob": 0.2,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "snap",
+        "tambourine",
+        "perc"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -3,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "register": [
+        24,
+        36
+      ],
+      "slideProb": 0.06,
+      "distortion": "none"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.82,
+      "seventh": 0.16,
+      "ninth": 0.02
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      59,
+      84
+    ],
+    "densityPerBar": [
+      5,
+      11
+    ],
+    "straightEighthsProb": 0.2,
+    "contour": {
+      "riff": 0.36,
+      "descend": 0.28,
+      "arch": 0.36
+    },
+    "chordToneBias": 0.76,
+    "octaveJumpProb": [
+      0.1,
+      0.2
+    ],
+    "twoBarCellRepeat": 0.44
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.54,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "register": [
+      28,
+      44
+    ],
+    "passingTones": [
+      "P5",
+      "M2",
+      "m7"
+    ],
+    "anticipationProb": 0.42
+  }
+}

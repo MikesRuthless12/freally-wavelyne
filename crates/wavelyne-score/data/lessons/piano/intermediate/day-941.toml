@@ -1,0 +1,51 @@
+day = 941
+title = "Snowfall Waltz: the tune"
+minutes = 25
+gate = "wal-r-941"
+
+[[step]]
+kind = "review"
+item = "day-940/gb-940"
+text = "Warm up: G flat major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The next piece is **Snowfall Waltz**, in D flat major. A waltz has one strong beat in each bar of three: ONE two three. The tune glides on long notes and pushes off on short ones, like a skater.
+
+Today the right hand's first eight bars. Lean very slightly into the first beat of each bar; let beats two and three float.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "wal-941"
+text = "Bars 1 to 8, both hands: just listen."
+
+[[step]]
+kind = "try"
+exercise = "wal-r-941"
+text = "Right hand, bars 1–8."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "wal-r-941"
+text = "In time from ♩ = 108."
+
+[[exercise]]
+id = "wal-941"
+tempo = 120
+meter = [3, 4]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I", hand = "left", pattern = "waltz" }
+
+[[exercise]]
+id = "wal-r-941"
+tempo = 108
+meter = [3, 4]
+ladder = { from = 108, to = 120, step = 4 }
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5"
+check = { window = 70, accents = "one" }

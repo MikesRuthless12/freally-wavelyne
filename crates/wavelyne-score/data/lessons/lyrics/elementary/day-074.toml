@@ -1,0 +1,32 @@
+day = 74
+title = "Close-up and wide shot"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a city seen from a hill. The lights, the hum, the roads like veins, the cold up here, the one window you can pick out."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Think like a camera. Verse 1 might be a **close-up**: a hand, a cup, a key turning in a lock. Verse 2 can pull back to a **wide shot**: the street, the town, the whole year. Or the other way round. The chorus is often the widest shot of all: the whole feeling at once.
+
+Changing the camera's distance is one of the simplest ways to make Verse 2 move. The listener feels the story go somewhere even when the subject stays the same.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Open Lyric eight. Write Verse 2 with the camera at a different distance from Verse 1 — pull back if Verse 1 was close, move in if it was wide — shaped to sing to the same melody."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play both verses. Name the camera distance of each in a word. If they're the same, move one line of Verse 2 much closer or much further away and listen again."

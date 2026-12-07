@@ -1,0 +1,120 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lowend-2020s-207-acoustic-strum-loop",
+  "type": "artist",
+  "name": "Lowend 2020s · 207 BPM · acoustic strum loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lowend"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "rap",
+    "rnb",
+    "midwest",
+    "club"
+  ],
+  "relatedGenres": [
+    "lowend",
+    "jerk",
+    "rnb-2000s",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 196,
+      "max": 214,
+      "mode": 207
+    },
+    "keys": {
+      "values": [
+        "D",
+        "Db",
+        "C",
+        "G"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "bass808": {
+      "distortion": "light"
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true
+    },
+    "percs": {
+      "densityPerBar": [
+        0,
+        0
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "timbreHint": "acoustic_strum_loop"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.38,
+      "ninth": 0.12
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  }
+}

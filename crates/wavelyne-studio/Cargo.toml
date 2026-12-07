@@ -1,0 +1,38 @@
+[package]
+name = "wavelyne-studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The studio's processors: the EQ, width, doubler and ducker inside their devices, the loudness meter, a vocal's pitch moves and stretch, the monitor lens and the analysis the cards draw."
+
+# ⛔ **Pure signal processing**, imported from Freally Handscore's `studio/`
+# working tree in Phase M1 (TASK-317) and wired to nothing until Phase M6. No
+# plugin code, no project type, no file or thread: each processor is built
+# (`new`, which may allocate), then run on the audio thread (`process`, which
+# never allocates, locks or blocks). Everything is deterministic — a seeded
+# modulation, never a clock or `rand` — so a print is the same bytes every time.
+# No AI or ML (the charter).
+
+[features]
+default = []
+# ⚠ **Settings, defined once.** Each processor's `…Settings` (plain `Copy`
+# structs with their ranges, defaults and `clamped`) are also the saved model's
+# and the page's: with `model` on they derive serde and ts-rs, so the panel is
+# handed the struct the DSP clamps with rather than a second copy typed beside
+# it. Off by default, so the audio path compiles with no dependency at all.
+model = ["dep:serde", "dep:ts-rs"]
+
+[dependencies]
+serde = { workspace = true, optional = true }
+ts-rs = { workspace = true, optional = true }
+
+# ⚠ **`unsafe` stays forbidden in the library** (`#![forbid(unsafe_code)]` in
+# `src/lib.rs`). The one `unsafe impl` is the counting allocator of
+# `tests/no_alloc.rs`, a test binary of its own, allowed on that impl alone the
+# way `crates/wavelyne-audio/tests/audio_thread.rs` does it.
+[lints]
+workspace = true

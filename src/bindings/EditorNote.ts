@@ -23,4 +23,56 @@ pitch: number,
 /**
  * How hard it was struck, 1–127.
  */
-velocity: number, };
+velocity: number, 
+/**
+ * ⛔ **How often it plays**, 0–100 — B5-2. ⚠ 100 is *always*.
+ */
+chance: number, 
+/**
+ * ⛔ **How far its velocity may wander**, 0–127 — B5-3. ⚠ 0 is *never*.
+ */
+velocityDeviation: number, 
+/**
+ * ⛔ **Where it sits, left to right**, −100 to 100 — TASK-398C, drawn in
+ * the Pattern Rack's graph (`Note::pan`).
+ */
+pan: number, 
+/**
+ * ⛔ **How far off its pitch it is tuned**, in cents — TASK-398C.
+ */
+fine: number, 
+/**
+ * ⛔ **Its colour, 1–15**, or absent for the first — TASK-437R: the note's MIDI
+ * channel, as FL Studio's sixteen colour groups are.
+ *
+ * ⚠ Absent rather than 0, so every surface that builds a note of its own (the
+ * rack's steps, a test's fixture) is still a whole note without knowing colours exist.
+ */
+colour?: number, 
+/**
+ * ⛔ **How hard it is let go**, 0–127, or absent at MIDI's 64 — TASK-437T.
+ *
+ * ⚠ This and the five below are absent at their defaults, for `colour`'s reason: every
+ * surface that builds a note of its own is still a whole note without knowing them.
+ */
+releaseVelocity?: number, 
+/**
+ * ⛔ **A slide note** — TASK-437T (`NoteExpression::slide`), absent when not.
+ */
+slide?: boolean, 
+/**
+ * ⛔ **A portamento note** — TASK-437T, absent when not.
+ */
+portamento?: boolean, 
+/**
+ * ⛔ **Mod X**, 1–127, or absent at 0 — TASK-437T.
+ */
+modX?: number, 
+/**
+ * ⛔ **Mod Y**, 1–127, or absent at 0 — TASK-437T.
+ */
+modY?: number, 
+/**
+ * ⛔ **The group it is in**, or absent for none — TASK-437T (`Note::group`).
+ */
+group?: number, };

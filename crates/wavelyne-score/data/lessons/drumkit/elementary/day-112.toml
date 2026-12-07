@@ -1,0 +1,92 @@
+day = 112
+title = "Review: time alone, and two feet"
+minutes = 30
+review = true
+gate = "review-dp-form"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The last weeks took the click away, first down to the count-in, then to nothing; they changed gear inside a fill and kept the fills from rushing; and yesterday your left foot got a pedal of its own. Each comes back once, then a piece that joins the old and the new.
+"""
+
+[[step]]
+kind = "review"
+item = "day-101/form-first"
+text = "The eight-bar form, the count-in only."
+
+[[step]]
+kind = "review"
+item = "day-103/gear-half"
+text = "Sixteenths into triplets."
+
+[[step]]
+kind = "review"
+item = "day-106/groove-none"
+text = "Four bars, no click."
+
+[[step]]
+kind = "review"
+item = "day-108/fill-cycle"
+text = "The fills in turn, no click."
+
+[[step]]
+kind = "review"
+item = "day-111/dp-eighths"
+text = "Eighths on the double pedal."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up, shake your legs out, and sit back down centred."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars. The verse is on the hats with one foot, the left foot holding the hats closed, and a one-beat fill on the snare closes bar four. During that fill, the left foot moves over to the second pedal.
+
+The chorus opens on the right crash and rides the ride on every beat over eighths on the double pedal, R L R L. Its last bar is the four-beat fill round the toms, the right foot alone on one and three, and the right crash with the kick to finish.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-dp-form"
+view = "side"
+text = "Watch the left foot move across in bar four."
+
+[[step]]
+kind = "try"
+exercise = "review-dp-form"
+text = "In Wait mode first, so the change of feet is easy."
+
+[[step]]
+kind = "timed"
+exercise = "review-dp-form"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-dp-form"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "review-dp-form"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | .... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  -----------  ------  ------  ------  RLRL RLRL RLRL RLRL  -"
+feet     = "RRR  RRR  RRR  RRR  RLRLRLRL  RLRLRLRL  RLRLRLRL  RR  R"

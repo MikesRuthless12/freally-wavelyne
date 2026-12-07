@@ -1,0 +1,126 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-101-brass-stab",
+  "type": "producer",
+  "name": "Dancehall 1990s · 101 BPM · brass stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1998-2012",
+  "genres": [
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 108,
+      "mode": 101
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offGridMs": 0,
+      "reverb": 0.21,
+      "layerClapOffsetMs": 6
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.4
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tom",
+        "tomLow",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      5
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "brass_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.25
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.7
+  }
+}

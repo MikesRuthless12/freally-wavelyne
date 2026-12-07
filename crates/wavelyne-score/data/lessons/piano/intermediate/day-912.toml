@@ -1,0 +1,80 @@
+day = 912
+title = "Weak spots in the technique"
+minutes = 25
+gate = "ab-912"
+
+[[step]]
+kind = "review"
+item = "day-911/lan-x-911"
+text = "Warm up: Lantern Song, bars 6–8."
+
+[[step]]
+kind = "read"
+text = """
+Now the technique. The thumb passing under on the black keys of A flat, the chromatic scale's evenness, and the arpeggio crossings.
+
+Practise them a little faster than the checkpoint needs. Then, on the day, the real tempo feels comfortable.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "ab-912"
+text = "A flat major, hands together, ♩ = 96 to 104."
+
+[[step]]
+kind = "timed"
+exercise = "chr-912"
+text = "Chromatic from E, ♩ = 88 to 96."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "arpe-912"
+text = "The E major arpeggio, ♩ = 84 to 92."
+
+[[step]]
+kind = "timed"
+exercise = "eb7-912"
+text = "The E flat seventh, left hand alone: the crossings."
+
+[[step]]
+kind = "perform"
+exercise = "rd-912"
+text = "Sight-reading in G minor."
+
+[[exercise]]
+id = "ab-912"
+tempo = 96
+ladder = { from = 96, to = 104, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chr-912"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "E", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpe-912"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "E", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb7-912"
+tempo = 84
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "rd-912"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9121 }
+check = { window = 80 }

@@ -1,0 +1,82 @@
+day = 19
+title = "Eighth notes in a melody"
+minutes = 25
+gate = "eighth-melody"
+
+[[step]]
+kind = "review"
+item = "day-018/twinkle"
+text = "Warm up with Twinkle, Twinkle."
+
+[[step]]
+kind = "read"
+text = """
+First another old tune, **Mary Had a Little Lamb**, in quarter notes. It lives on just four notes, G, A, B and D, so it's a good one for watching the left hand: finger 2 for the A, finger 3 for the D, open strings for the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mary"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "mary"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+On Day 5 eighth notes ran over open strings. Now they come into a melody, with the left hand moving under them. That's harder: the left finger must be down **before** the right hand plays, and with eighths there's only half a beat to get it there.
+
+So practise slowly at first. Count “one-and, two-and” out loud, and let the eighths walk, never rush. Where two eighths are on different strings, the right hand crosses while the left hand gets ready.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-melody"
+view = "front"
+text = "A melody of our own with eighth notes in every bar."
+
+[[step]]
+kind = "try"
+exercise = "eighth-melody"
+text = "Wait mode: get each left finger down before you play the note."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-melody"
+text = "With the click, a little faster each time you pass. Even eighths, never rushed."
+
+[[step]]
+kind = "perform"
+exercise = "eighth-melody"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 19: eighth notes in a melody. Tomorrow a longer piece over the three strings, and more reading at sight.
+"""
+
+[[exercise]]
+id = "mary"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "B3 q, A3 q, G3 q, A3 q | B3 q, B3 q, B3 h | A3 q, A3 q, A3 h | B3 q, D4 q, D4 h | B3 q, A3 q, G3 q, A3 q | B3 q, B3 q, B3 q, B3 q | A3 q, A3 q, B3 q, A3 q | G3 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "eighth-melody"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 68, step = 4 }
+right = "G3 e, A3 e, B3 q, C4 q, B3 q | A3 e, B3 e, C4 q, D4 h | E4 e, D4 e, C4 q, D4 e, C4 e, B3 q | C4 e, B3 e, A3 q, G3 h | B3 e, C4 e, D4 q, E4 q, F4 q | G4 q, F4 e, E4 e, D4 h | E4 e, D4 e, C4 e, B3 e, A3 q, B3 q | G3 w"
+check = { window = 120 }

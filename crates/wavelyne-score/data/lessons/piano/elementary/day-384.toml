@@ -1,0 +1,55 @@
+day = 384
+title = "Reading and ears"
+minutes = 25
+gate = "read384"
+
+[[step]]
+kind = "read"
+text = "A reading and listening Day: eight bars in two keys, and two echoes."
+
+[[step]]
+kind = "perform"
+exercise = "read384"
+text = "Eight bars in G minor."
+
+[[step]]
+kind = "perform"
+exercise = "read384b"
+text = "Eight bars in 6/8."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "watch"
+exercise = "echo384"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "echo384"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "read384"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3841 }
+check = { window = 100 }
+
+[[exercise]]
+id = "read384b"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "C", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 3842 }
+check = { window = 100 }
+
+[[exercise]]
+id = "echo384"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "Em", bars = 2, lengths = ["q", "h"], seed = 3843 }
+check = { window = 200 }

@@ -1,0 +1,61 @@
+day = 108
+title = "D minor over two octaves"
+minutes = 25
+gate = "dm-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-107/am-two-lh"
+text = "Warm up: A harmonic minor, two octaves, left hand."
+
+[[step]]
+kind = "read"
+text = """
+D minor has one flat, B♭. Its harmonic form raises the seventh to **C♯** — so this scale has a flat *and* a sharp: D, E, F, G, A, B♭, C♯, D.
+
+Both hands use C major's fingering again. In the right hand, B♭ is finger 3 and C♯ finger 4; in the left, C♯ is finger 2 and B♭ finger 3.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dm-two-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "dm-two-rh"
+text = "D harmonic minor, two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "dm-two-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "dm-two-rh"
+text = "Right hand on the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "dm-two-lh"
+text = "Left hand on the ladder."
+
+[[exercise]]
+id = "dm-two-rh"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "dm-two-lh"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

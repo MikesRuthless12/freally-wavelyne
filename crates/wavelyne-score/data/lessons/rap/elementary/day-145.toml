@@ -1,0 +1,52 @@
+day = 145
+title = "Who gets the last word"
+minutes = 30
+gate = "last-word"
+
+[[step]]
+kind = "read"
+text = """
+Every argument ends somehow, and a two-voice song has to choose how. One voice **wins**, and the other goes quiet. They **agree**, and the last bars are said together. Neither gives way, and the song ends in a **stalemate**, the last trade unanswered. Or something **outside** them ends it — a train arrives, a door shuts, the morning comes.
+
+The ending decides the last hook. After agreement, the hook can be said together. After a stalemate, it might be split one more time. After one voice wins, perhaps only that voice says it.
+"""
+
+[[step]]
+kind = "make"
+id = "endings"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: write one line describing each of the four endings for your two characters. Star the one that fits them."
+targets = ["items:4", "timer"]
+
+[[step]]
+kind = "make"
+id = "last-word"
+tool = "flow"
+text = "Rewrite the last bars of Verse 2 to land your starred ending, then shape the song as Intro, Verse, Hook, Verse, Hook, Hook. Tap anything you change."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break. Then play the last Hook straight after Verse 2."
+
+[[step]]
+kind = "read"
+text = """
+Now fit the last Hook to the ending. Keep its title and its returning line; change only who says what, or one word, so the hook reflects how the argument finished.
+"""
+
+[[step]]
+kind = "make"
+id = "last-hook"
+tool = "flow"
+text = "Change the last Hook to match the ending — who says it, or one word — keeping the title and the returning line. Tap it."
+targets = ["grade:refrain", "title:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "ending-note"
+tool = "notebook"
+text = "Save a version called 'last word'. Write the ending you chose, and what changed in the last Hook."
+targets = ["items:2"]

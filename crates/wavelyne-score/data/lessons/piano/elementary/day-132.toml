@@ -1,0 +1,52 @@
+day = 132
+title = "Low Song with both hands"
+minutes = 25
+gate = "low-song"
+
+[[step]]
+kind = "review"
+item = "day-131/low-song-lh"
+text = "Warm up: Low Song's tune."
+
+[[step]]
+kind = "read"
+text = """
+Now the right hand's soft chords: A minor, E major (with its G♯), and D minor in bar 6 — two chords a bar, each one gentle, landing exactly with the left hand.
+
+The right hand will want to be louder: it's higher, brighter, and the hand you trust more. Hold it back. The course tells you which hand was louder.
+"""
+
+[[step]]
+kind = "try"
+exercise = "low-song-rh"
+text = "The right hand's chords alone, soft."
+
+[[step]]
+kind = "try"
+exercise = "low-song"
+text = "Hands together: the left hand sings."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "low-song"
+text = "In time."
+
+[[exercise]]
+id = "low-song-rh"
+tempo = 66
+meter = [4, 4]
+right = "C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | B3+E4+G#4 h 1+3+5, B3+E4+G#4 h 1+3+5 | C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | B3+E4+G#4 w 1+3+5 | C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | B3+E4+G#4 h 1+3+5, B3+E4+G#4 h 1+3+5 | C4+E4+A4 w 1+2+5"
+check = { spread = 40, soft_loud = "soft" }
+
+[[exercise]]
+id = "low-song"
+tempo = 66
+ladder = { from = 60, to = 76, step = 4 }
+meter = [4, 4]
+right = "C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | B3+E4+G#4 h 1+3+5, B3+E4+G#4 h 1+3+5 | C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | B3+E4+G#4 w 1+3+5 | C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | B3+E4+G#4 h 1+3+5, B3+E4+G#4 h 1+3+5 | C4+E4+A4 w 1+2+5"
+left = "E3 h 1, C3 h 3 | D3 q 2, C3 q 3, B2 h 4 | C3 q 3, D3 q 2, E3 q 1, C3 q 3 | B2 w 4 | E3 h 1, A2 h 5 | D3 q 2, C3 q 3, B2 q 4, C3 q 3 | D3 q 2, B2 q 4, C3 q 3, B2 q 4 | A2 w 5"
+check = { window = 80, balance = -10, spread = 50 }

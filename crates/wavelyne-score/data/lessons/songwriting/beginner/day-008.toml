@@ -1,0 +1,64 @@
+day = 8
+title = "Three classic forms"
+minutes = 30
+gate = "blues-verse"
+
+[[step]]
+kind = "read"
+text = """
+Three shapes have carried a great many songs.
+
+**Verse–chorus** you know: the title lives in the chorus, and the verses change around it.
+
+**AABA** has four sections, usually 8 bars each. The A sections share one tune, and the title sits in the first or the last line of each A. The B section, often called the bridge or the middle eight, goes somewhere new, and then the last A brings you home. In the Song view an AABA is Verse, Verse, Bridge, Verse.
+
+The **12-bar blues** is three lines of four bars each. The first line is sung, then sung again over a new chord, and the third line answers it — often ending on the title. In the Song view a blues is a run of 12-bar Verses.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues"
+text = "Twelve bars of blues on three chords. Count the bars as they pass: four on C, two on F, two on C, then G, F, C, C."
+
+[[step]]
+kind = "free"
+exercise = "blues"
+seconds = 90
+text = "Hum, or play anything at all over the loop. Feel where each four-bar line comes to rest."
+
+[[step]]
+kind = "read"
+text = """
+Here is a blues verse, three lines over the twelve bars:
+
+*Rain came down on the market, folded every awning tight*
+*Rain came down on the market, folded every awning tight*
+*I stood there with your umbrella, never opened it all night*
+
+The repeat isn't filler. The second time, over a new chord, the same words sound heavier, and the listener has time to wonder what's coming. Then the third line pays it off and rhymes.
+"""
+
+[[step]]
+kind = "make"
+id = "blues-verse"
+tool = "notebook"
+text = "Write one blues verse in three lines: a line, the same line again, and an answer that rhymes with it. Plain speech works best."
+minutes = 8
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders, and read your blues verse aloud once."
+
+[[step]]
+kind = "make"
+id = "aaba-sketch"
+tool = "notebook"
+text = "Sketch an AABA in four lines of plain notes: what the first A says, what the second adds, where the B turns, and how the last A comes home."
+targets = ["items:4"]
+
+[[exercise]]
+id = "blues"
+tempo = 84
+meter = [4, 4]
+chords = { key = "C", progression = "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 I7", hand = "left", pattern = "blocked" }

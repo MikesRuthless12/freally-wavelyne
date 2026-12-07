@@ -1,0 +1,83 @@
+day = 65
+title = "The twelve-bar blues"
+minutes = 25
+gate = "twelve-bar-walk"
+
+[[step]]
+kind = "review"
+item = "day-064/dom7-groove"
+text = "Warm up: the dominant-seventh groove."
+
+[[step]]
+kind = "read"
+text = """
+The **twelve-bar blues** is the most played chord pattern in popular music: blues, rock and roll, jazz, funk and soul all use it. Three chords, twelve bars, round and round. In A:
+
+- bars 1–4: **A7** (four bars);
+- bars 5–6: **D7**, bars 7–8: **A7**;
+- bar 9: **E7**, bar 10: **D7**, bar 11: **A7**, bar 12: **E7**, which turns the form round to the start.
+
+Learn it by heart: four, two and two, then one each. Today in the open position, A, D and E on open strings, so all your attention can go to the form.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-bar-roots"
+view = "front"
+text = "Twelve bars of roots, and A to finish."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-bar-roots"
+text = "In time. Say the bar numbers in your head as you go."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Say the form out loud once: “four A, two D, two A, E, D, A, E”."
+
+[[step]]
+kind = "read"
+text = """
+Now with approach notes: on beat four before each change, a note one step from the next root. A half step below D is C#; a step above A is B; a half step above E is F; a half step below A is G#. On the bars where the chord stays, play the root all four beats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-bar-walk"
+view = "front"
+text = "The twelve bars, every change approached."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-bar-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "twelve-bar-walk"
+text = "One time through the form, and the last A."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 65: the twelve-bar form. Tomorrow it gets its classic groove: the shuffle.
+"""
+
+[[exercise]]
+id = "twelve-bar-roots"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 2:0 q, 2:0 q, 2:0 q, 2:0 q | 2:0 q, 2:0 q, 2:0 q, 2:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 4:0 q, 4:0 q, 4:0 q, 4:0 q | 2:0 q, 2:0 q, 2:0 q, 2:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 4:0 q, 4:0 q, 4:0 q, 4:0 q | 3:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "twelve-bar-walk"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 108, step = 4 }
+bass = "3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 3:4 q | 2:0 q, 2:0 q, 2:0 q, 2:0 q | 2:0 q, 2:0 q, 2:0 q, 3:2 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 q, 3:0 q, 3:0 q, 4:1 q | 4:0 q, 4:0 q, 4:0 q, 3:4 q | 2:0 q, 2:0 q, 2:0 q, 4:4 q | 3:0 q, 3:0 q, 3:0 q, 4:1 q | 4:0 q, 4:0 q, 4:0 q, 4:4 q | 3:0 w"
+check = { window = 100 }

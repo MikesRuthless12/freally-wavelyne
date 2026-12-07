@@ -1,0 +1,41 @@
+day = 78
+title = "Trap: the low end leads"
+minutes = 30
+gate = "trap-mix"
+
+[[step]]
+kind = "read"
+text = """
+Trap is built on a long, deep bass that plays together with the kick, so closely that the two are really one instrument struck twice. That low end is often the loudest thing in the record. Above it, crisp, busy hi-hats, a snare or clap on the third beat of the bar, and a sparse melody with plenty of space around it.
+
+So the mixing questions are about the bottom. Keep the bass centred, steady and audible on small speakers. Clear everything else out of its way: the chords and counter rarely need any low end here. Give the melody room and echo to fill the space it leaves.
+
+Every style is a range, not a rule. If you want the melody further forward than the style usually puts it, that is a choice; the Check today asks only for craft facts.
+"""
+
+[[step]]
+kind = "make"
+id = "trap-mix"
+tool = "mixer"
+text = "Mix the loop around its low end: the bass centred and compressed, Low down on the chords, Echo on the melody, and peaks at −6 dBFS or under."
+start = { style = "trap", seed = 78, bars = 8 }
+targets = ["pan:bass:centre", "comp:bass", "eq:chords:low-cut", "send:melody:echo", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet, then a small speaker."
+
+[[step]]
+kind = "make"
+id = "phone"
+tool = "mixer"
+text = "Play the mix on a phone or earbuds. If the bass disappears, bring out its Mid or add a touch of Heat, and rebalance."
+start = { style = "trap", seed = 78, bars = 8 }
+targets = ["pan:bass:centre", "comp:bass", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "style-note"
+tool = "notebook"
+text = "Two lines: one thing about this mix that belongs to the style, and one you would do the same in any style."
+targets = ["items:2"]

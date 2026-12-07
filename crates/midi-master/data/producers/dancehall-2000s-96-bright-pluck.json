@@ -1,0 +1,186 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-96-bright-pluck",
+  "type": "producer",
+  "name": "Dancehall 2000s · 96 BPM · bright pluck",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "dancehall",
+    "reggaeton",
+    "rap"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "trap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 105,
+      "mode": 96
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.26
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.52,
+      "offbeat8thShare": 0.6,
+      "tresilloBias": 0.75
+    },
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1a",
+          "2&",
+          "3a",
+          "4&"
+        ],
+        "vel": [
+          0.35,
+          0.6
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.42
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "snap",
+        "conga"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -4
+    },
+    "bass808": {
+      "role": "bassline",
+      "slideProb": 0.55,
+      "slidesPer4Bars": [
+        2,
+        3
+      ],
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P5",
+          "P8"
+        ],
+        "weights": [
+          3,
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  }
+}

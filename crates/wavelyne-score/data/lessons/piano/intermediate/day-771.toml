@@ -1,0 +1,65 @@
+day = 771
+title = "The technique set, legato and staccato"
+minutes = 25
+gate = "t771-e"
+
+[[step]]
+kind = "read"
+text = "The technique you've built over these weeks, in one sitting: legato scales towards ♩ = 92, staccato scales at ♩ = 84, and the leading note's triads. Treat it as a check-up — notice what is solid and what still wobbles."
+
+[[step]]
+kind = "timed"
+exercise = "t771-e"
+text = "E major, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "t771-csm"
+text = "C sharp harmonic minor, hands together, legato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t771-ab"
+text = "A flat major, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "t771-fm"
+text = "F harmonic minor, hands together, staccato."
+
+[[step]]
+kind = "review"
+item = "day-731/dim731-flat"
+text = "The leading note's triads in the flat keys."
+
+[[exercise]]
+id = "t771-e"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t771-csm"
+tempo = 84
+ladder = { from = 84, to = 88, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t771-ab"
+tempo = 80
+ladder = { from = 80, to = 84, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "t771-fm"
+tempo = 80
+ladder = { from = 80, to = 84, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }

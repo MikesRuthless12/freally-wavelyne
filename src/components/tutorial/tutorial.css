@@ -1,0 +1,117 @@
+/*
+ * ⛔⛔ **THE WALKTHROUGH** — TASK-361G: MIDI Master, Flipcopy and Takelight
+ * within Wavelyne.
+ *
+ * A ring round a real control, and a card that says what to do there. On
+ * Wavelyne's tokens and the Freally UI kit's (`src/ui-kit/theme.css`): nothing
+ * here names a colour of its own, so both themes come for nothing
+ * (`tutorial.css.test.ts`).
+ *
+ * ⛔ **The z-index, against `prompter.css`'s map**: arrangement 20, menus 20,
+ * the floating prompter and the grade 40, `.wavelyne-modal-scrim` 50/51. The
+ * walkthrough sits at **45**: over the application, the menus a step opens and
+ * the two floating layers — it points at things under all of them — and
+ * *under* every modal, so Settings and a confirmation still cover it.
+ *
+ * ⛔ **The ring takes no pointer.** The producer presses the ringed control
+ * through it; a ring that caught the press would be a walkthrough that blocks
+ * the step it is asking for.
+ */
+
+.wavelyne-tutorial-ring {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  border: 2px solid var(--color-focus);
+  border-radius: var(--radius-control);
+  box-shadow: var(--focus-glow);
+  /* ⚠ It glides from one control to the next, so the eye follows it — and
+   * under reduced motion, below, it simply moves. */
+  transition:
+    left var(--duration-fast) var(--ease-standard),
+    top var(--duration-fast) var(--ease-standard),
+    width var(--duration-fast) var(--ease-standard),
+    height var(--duration-fast) var(--ease-standard);
+}
+
+/* ⚠ Its ground, edge and shadow, its bar and its title are the solid float's
+ * (`.wavelyne-float` in `src/styles/modal.css`), the grade's too: this keeps
+ * only where it sits, how it lays out and how it moves. */
+.wavelyne-tutorial-card {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(320px, calc(100vw - 2 * var(--space-2)));
+  padding: var(--space-3);
+  font-size: var(--text-small);
+  transition:
+    left var(--duration-fast) var(--ease-standard),
+    top var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-tutorial-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+
+.wavelyne-tutorial-about {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+/* ⚠ What to do at the ringed control: the line the producer acts on, so it is
+ * the one in the full text colour, with the focus green beside it as a rule —
+ * a shape, not only a colour. */
+.wavelyne-tutorial-say {
+  margin: 0;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--color-focus);
+  color: var(--color-text);
+}
+
+/* ⚠ An empty line takes no room: a step with nothing on screen says only what
+ * it is about. */
+.wavelyne-tutorial-say:empty {
+  display: none;
+}
+
+/* ⛔⛔ THE LAYOUT PASS (TASK-437I): Back and ✕ are small icons in the bar, and
+ * the card's ONE rendered key, Next, sits at its foot — the app's one key
+ * width, which the card's 320 px holds. */
+.wavelyne-tutorial-icons {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-tutorial-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* ✓ beside Help ▸ Tutorial once it has been finished — a mark, never a lock. */
+.wavelyne-tutorial-done {
+  margin-inline-start: var(--space-2);
+  color: var(--color-primary-ink);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔⛔ REDUCED MOTION — the producer's Reduce and the system's, both.
+ *
+ * ⚠ `tokens.css`'s floor already shortens every transition to 0.01 ms under
+ * either; these say `none` outright, so the ring jumps and the card does not
+ * slide however that floor is ever changed.
+ * ───────────────────────────────────────────────────────────────────────── */
+html[data-motion='reduce'] .wavelyne-tutorial-ring,
+html[data-motion='reduce'] .wavelyne-tutorial-card {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-tutorial-ring,
+  .wavelyne-tutorial-card {
+    transition: none;
+  }
+}

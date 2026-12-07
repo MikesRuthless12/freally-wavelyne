@@ -1,4 +1,4 @@
-# Freally Ronin — Cargo workspace
+# Freally Wavelyne — Cargo workspace
 #
 # ⛔ Every crate in `docs/prd.md` § 2.3 is a member from Phase 0, including the
 # ones that are still a single `//!` doc comment. An empty crate that compiles
@@ -9,28 +9,57 @@
 resolver = "2"
 members = [
   "src-tauri",
-  "synth",
-  "factory",
-  "crates/ronin-app",
-  "crates/ronin-project",
-  "crates/ronin-audio",
-  "crates/ronin-dsp",
-  "crates/ronin-host",
-  "crates/ronin-hostproc",
-  "crates/ronin-explorer",
-  "crates/ronin-midiex",
-  "crates/ronin-link",
-  "crates/ronin-ledger",
+  "crates/wavelyne-app",
+  "crates/wavelyne-project",
+  "crates/wavelyne-audio",
+  "crates/wavelyne-dsp",
+  "crates/wavelyne-host",
+  "crates/wavelyne-hostproc",
+  "crates/wavelyne-explorer",
+  "crates/wavelyne-link",
+  "crates/wavelyne-fetch",
+  "crates/wavelyne-ledger",
+  "crates/wavelyne-amp",
+  "crates/wavelyne-studio",
+  "crates/wavelyne-score",
+  "crates/wavelyne-wavetable",
+  # ⛔ Freally Takelight's tuner, remade in Wavelyne (TASK-1340.8): only its pitch correction comes.
+  "crates/wavelyne-tune",
+  "tools/drumsynth",
+  "tools/listensynth",
+  # ⛔⛔ **Freally MIDI Master, BUILT HERE** (the owner, 2026-12-04: MIDI Master is
+  # Wavelyne's stock plugin, inside Wavelyne only, built the same way as the rest of
+  # it). Its eight crates, which this workspace pinned from MIDI Master's repository
+  # at `shared-v35` until then, are in the tree: a name-cleaned snapshot of that tag,
+  # no history (roadmap TASK-1340.9). Its style dataset and the tests that read it
+  # come in after the genre fold.
+  "crates/midi-master/engine",
+  "crates/midi-master/library",
+  "crates/midi-master/synth",
+  "crates/midi-master/extract",
+  "crates/midi-master/encode",
+  "crates/midi-master/match",
+  "crates/midi-master/drag",
+  "crates/midi-master/picture",
+  "crates/midi-master/kitgen",
 ]
+# ⛔⛔ **THE ONE PLACE A GENERATOR RUNS, AND IT IS NOT IN THIS WORKSPACE**
+# (TASK-401A). `tools/bake-starts` runs MIDI Master's engine once, at the shared
+# tag below, for every making step's start the lessons ask for, and writes each
+# as MIDI (`crates/wavelyne-score/data/lesson-starts/`). It is its own
+# workspace with its own lock, and excluded here, so no build, test, clippy or
+# `cargo deny` of the app ever compiles it; `wavelyne-score`'s
+# `tests/no_generator.rs` holds every member to calling no generator.
+exclude = ["tools/bake-starts"]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.20.0"
 edition = "2021"
 rust-version = "1.97.1"
 authors = ["Mike Weaver <freallyproducts@gmail.com>"]
-license = "LicenseRef-AllRightsReserved"
+license = "AGPL-3.0-only"
 publish = false
-repository = "https://github.com/MikesRuthless12/freally-ronin"
+repository = "https://github.com/MikesRuthless12/freally-wavelyne"
 
 [workspace.dependencies]
 # ⛔ Named, not pinned — `docs/prd.md` § 2.2. The two exceptions that DO pin are
@@ -45,11 +74,32 @@ thiserror = "2"
 # name" without sending the audio, and what makes an embedded source
 # de-duplicable (`prd.md` § 2.4). RustCrypto, MIT OR Apache-2.0.
 #
-# ⚠ **Not used for security.** It is a content hash; nothing in Ronin
+# ⚠ **Not used for security.** It is a content hash; nothing in Wavelyne
 # authenticates with it. It is a real SHA-256 rather than a cheaper hash because
 # the value goes in the file format and on the wire in Phase 9, and changing what
 # it means later is a version break across peers.
 sha2 = "0.10"
+
+# ⛔ **Find Similar's tier-1 hashes** — BLAKE3 of a file's bytes and of its decoded audio, in
+# the explorer's index (Phase M10, TASK-484; Freally Doppel's plan names it). A hundred
+# thousand files are hashed on a scan, and BLAKE3 is several times SHA-256's speed for a hash
+# that only has to tell copies apart. ⚠ Not a security hash here either. Licensed CC0-1.0 OR
+# Apache-2.0 (OR Apache-2.0 WITH LLVM-exception); what it brings with it at 1.8.7 — arrayvec and
+# cpufeatures 0.3 (MIT OR Apache-2.0), constant_time_eq (CC0-1.0 OR MIT-0 OR Apache-2.0), and
+# cc and cfg-if, already here — is every one on `deny.toml`'s allow list. ⚠ `pure`: the Rust
+# implementations only, no C or assembly compiled on any of the five targets.
+blake3 = { version = "1.8", default-features = false, features = ["std", "pure"] }
+
+# ⛔ **The Session Timelapse's container** — TASK-120. An APNG, written here
+# rather than shelling out: FFmpeg is GPL/LGPL and therefore out (§ F-25's Q5),
+# and the webview's VP8 encoder was voided when the owner moved Phase 9.5's media
+# onto the webview's own WebRTC stack.
+#
+# ⚠ **Already in the graph** — `png` arrives transitively through the image
+# stack and is already in `Cargo.lock` and `THIRD-PARTY-NOTICES.md`, so naming it
+# directly costs no new dependency, no licence review and no credits
+# regeneration. MIT OR Apache-2.0.
+png = "0.18"
 
 # The Rust->TypeScript type export behind the `bindings` gate. MIT.
 # Every type that crosses the Tauri seam derives `TS`, so the front end's
@@ -57,30 +107,151 @@ sha2 = "0.10"
 # it — the drift `scripts/check-bindings.mjs` exists to make impossible.
 ts-rs = "11"
 
+# The lessons' Days and the drum and listening recipes are TOML (Phase M1,
+# TASK-315 and TASK-318, from Freally Handscore). ⚠ **Already in the graph**:
+# 0.8 is in `Cargo.lock` through `system-deps` (the Linux webview's build
+# probe), so naming it costs no new crate. MIT OR Apache-2.0.
+toml = "0.8"
+
+# ⛔ **The extractor every Freally product shares** — consume, never fork
+# (owner, 2026-10-25: *"use whichever extractor is better between flipcopy and
+# midi master"*; Flipcopy's line, the newer and the better on the corpus). It
+# hears an audio clip for a clip conversion: on the corpus's brass stem it
+# found 0.40 of the true notes where Wavelyne's own `wavelyne-midiex` found
+# one. Proprietary, the owner's own repository; MPL-2.0 `symphonia` beneath it,
+# as here already.
+#
+# ⛔⛔ **EVERY SHARED CRATE AT ONE TAG, `shared-v35`** (TASK-312, 2026-10-28;
+# moved from `shared-v25` by TASK-400B, 2026-11-04; from `shared-v27` on
+# 2026-11-12, TASK-620's table; from `shared-v28` on 2026-11-15, the closeout's
+# gates; from `shared-v31` on 2026-12-04, the merge). The lines below move
+# together or not at all: they are one repository at one commit, and
+# `scripts/ci-linux.mjs` checks out the tag on `freally-extract`'s line once for
+# all of them. ⚠ `shared-v25` was the first tag with both of MIDI Master's lines
+# in it — the shared v16–v24 and the `v1` line Wavelyne's vendored copy came
+# from (the 2026-10-12 piano ring-out). `shared-v27` adds Wavelyne's asks 7
+# (`freally-drag` without the webview adapter), 12 (the drag spool the user's
+# own on Unix) and 13 (the wavetables built once), and MIDI Master's preset
+# carrier writer (TASK-387A).
+# ▶ **2026-11-12, `shared-v28`** (`24b1ebef`; the owner, TASK-620's table:
+# *"every shared crate to `shared-v28` before the closeout's CI, the copy
+# checked and the renders unchanged"*): MIDI Master's review fixes — the
+# synth's hostile-patch and host-rate fixes, the library's (seeds from its own
+# hash, word-aligned kit WAVs, synth basses at the written note per its
+# TASK-252, every 808 Sub in tune), the services' (encode, extract, drag,
+# match, report) and the link's (Leave keeps a paired phone, a hardened
+# listener, a peer listing speaks only for its sender).
+# ▶ **2026-11-15, `shared-v31`** (`2d9cb4d2`; TASK-676's gates): the first tag
+# whose plugin's part carrier names its own tag (`3393f885`), so a song MIDI
+# Master drags lands on its exact presets here — and a part's envelope heard on
+# a modelled instrument, the voice's auto-pan and LFO-rate routes, a string
+# bass's grid, the country and bluegrass upright, Default sound.
+# ▶ **2026-12-04, `shared-v35`** (`618447ce`; the merge of the two lines): the first tag with
+# `freally-window-picture` whose plugin names its own tag again (`shared-v34`'s says
+# `shared-v33`); MIDI Master's real names become descriptive style names (2026-12-01), the rename,
+# and two of Gemini's fixes (the sampler's NaN step, symphonia's floor). What it compiles in is
+# the same three files (`docs/legal-review.md`).
+freally-extract = { path = "crates/midi-master/extract" }
+
+# ⛔ **MIDI Master's shared engine and instrument library, at the same tag** —
+# Phase M1 (TASK-315), for `wavelyne-score` (Freally Handscore's core, which
+# pinned them at `shared-v19`), and since TASK-312 for `wavelyne-dsp`, whose
+# factory library is `freally-library`'s `presets` module. The engine is already
+# in the graph beneath `freally-extract` and `freally-library`. ⛔ **Linked as a
+# library, never as a generator**: nothing in this workspace calls
+# `engine::compose`'s writers, `engine::generators` or `engine::dataset`, and no
+# style dataset is compiled in (owner, 2026-10-28: MIDI Master ships with
+# Wavelyne as its generator). ▶ Held since TASK-401A by `wavelyne-score`'s
+# `tests/no_generator.rs`, which reads every member's source for those calls; the
+# lessons' starting songs are baked outside the workspace (`exclude` above).
+engine = { path = "crates/midi-master/engine" }
+freally-library = { path = "crates/midi-master/library" }
+
+# ⛔⛔ **THE SYNTH — MIDI MASTER'S OWN, CONSUMED, NEVER COPIED** (TASK-312).
+# Every Crucible sound, every Muster player and every factory preset is a pure
+# function of this crate, so a second copy is a second set of instruments under
+# the same names. ▶ It was vendored as `synth/` (TASK-077) and its catalogue as
+# `factory/` (TASK-195), each held to the upstream by a byte-for-byte fork gate;
+# both left the workspace with this line, and so did the gates — there is
+# nothing left to fork. ⚠ What holds the sound now is
+# `crates/wavelyne-dsp/tests/the_factory_sounds_the_same.rs`: a hash of every
+# factory preset's note, chord and release, recorded on the vendored code
+# before the move and identical after it. A tag bump that moves a sound fails
+# there, by name. ⛔ A DSP fix goes to MIDI Master and comes back with a tag —
+# never a patch here.
+synth = { path = "crates/midi-master/synth" }
+
+# ⛔⛔ **THE OS DRAG SOURCE — MIDI MASTER'S, CONSUMED, NEVER COPIED** (TASK-367).
+# A track, several tracks or the whole arrangement leave the window as files:
+# OLE `DoDragDrop` on Windows, `NSDraggingSession` on macOS, GTK
+# `text/uri-list` on Linux, with the prepare/status/start/cancel slot, the spool
+# folder and its sweep, and the rule that a dropped `.wav` is never deleted.
+# ⚠ An HTML5 drag inside the webview never reaches the desktop, so this is the
+# only way a file leaves Wavelyne by hand. Taken only by `src-tauri`, which
+# owns the commands; what is dragged is rendered by `wavelyne_app::dragout`.
+# ⚠ A fifth line on the one tag, moving with the four above:
+# `scripts/shared-crates.test.mjs` holds them together.
+#
+# ✅ **Without MIDI Master's webview adapter** (`default-features = false`,
+# `shared-v27`, Wavelyne's ask 7). Its `webview` feature reaches the adapter
+# for one lookup — `own_queue_editor_window`, a plugin standalone's window to
+# raise after a drop — which answered null in Wavelyne anyway, so the shell's
+# own focus was always used. Up to `shared-v25` it was on, and it built
+# `nih_plug_webview`, `nih_plug`, `baseview`, a vendored `wry` 0.35 and
+# `clap-sys` on Windows (about a hundred packages and three git sources) for
+# nothing; `deny.toml` admitted those three, and no longer does.
+freally-drag = { path = "crates/midi-master/drag", default-features = false }
+# ⛔ A picture of Wavelyne's own window on the clipboard for a report (the owner,
+# 2026-12-03): the family's shared crate, by tag, like `freally-drag`.
+freally-window-picture = { path = "crates/midi-master/picture" }
+
+# The lessons' Days, the classics and CMUdict compiled into `wavelyne-score`
+# (TASK-315), so it relies on no install layout. MIT.
+include_dir = "0.7"
+
 # Workspace-internal
-ronin-app = { path = "crates/ronin-app" }
-ronin-project = { path = "crates/ronin-project" }
-ronin-audio = { path = "crates/ronin-audio" }
-ronin-dsp = { path = "crates/ronin-dsp" }
-ronin-host = { path = "crates/ronin-host" }
-ronin-explorer = { path = "crates/ronin-explorer" }
-ronin-midiex = { path = "crates/ronin-midiex" }
-ronin-link = { path = "crates/ronin-link" }
-ronin-ledger = { path = "crates/ronin-ledger" }
-ronin-engine = { path = "engine" }
-ronin-synth = { path = "synth" }
-ronin-factory = { path = "factory" }
+wavelyne-app = { path = "crates/wavelyne-app" }
+wavelyne-project = { path = "crates/wavelyne-project" }
+wavelyne-audio = { path = "crates/wavelyne-audio" }
+wavelyne-dsp = { path = "crates/wavelyne-dsp" }
+wavelyne-host = { path = "crates/wavelyne-host" }
+wavelyne-explorer = { path = "crates/wavelyne-explorer" }
+wavelyne-link = { path = "crates/wavelyne-link" }
+wavelyne-fetch = { path = "crates/wavelyne-fetch" }
+wavelyne-ledger = { path = "crates/wavelyne-ledger" }
+wavelyne-score = { path = "crates/wavelyne-score" }
+wavelyne-amp = { path = "crates/wavelyne-amp" }
+# ⛔ Handscore's studio (imported in M1, TASK-317), wired in Phase M6: a clip's
+# rendition (TASK-412/413), the master's loudness, limiter and checks for the
+# Final check window, and the monitor's *hear it as* lens (TASK-417–419). Ours;
+# no dependency of its own.
+wavelyne-studio = { path = "crates/wavelyne-studio" }
+# ⛔ Wavelyne Wavetable's engine (Phase M14, TASK-661): no dependencies of its own; the device in
+# `wavelyne-dsp` hosts it.
+wavelyne-wavetable = { path = "crates/wavelyne-wavetable" }
 
 # ── Lints ──────────────────────────────────────────────────────────────────
 # Set once here and inherited by every member with `[lints] workspace = true`,
 # so a new crate cannot quietly opt out of the standard by omission.
 [workspace.lints.rust]
 missing_docs = "warn"
-unsafe_code = "warn"          # ⚠ not "forbid". Two places allow it explicitly,
-                              # each with `#![allow(unsafe_code)]` and a written
-                              # reason at the top of the file, and nowhere else:
+unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
+                              # file-level `#![allow(unsafe_code)]` and a written
+                              # reason at the top of that file. ⛔⛔ **THIS LIST
+                              # SAID "two places … and nowhere else" WHILE THERE
+                              # WERE EIGHT** — corrected 2026-09-03 with TASK-097C.
+                              # A registry that is wrong is worse than no
+                              # registry: it makes an unreviewed site look
+                              # reviewed. `the_unsafe_registry_is_complete`
+                              # in `crates/wavelyne-audio/tests/audio_thread.rs`
+                              # now checks this list against the tree, so it
+                              # cannot drift again in silence.
                               #
-                              #   • `crates/ronin-audio/src/schedule.rs` — the
+                              # Every `unsafe` in this workspace crosses a
+                              # boundary Rust cannot see across — the audio
+                              # thread, a C ABI, or the operating system:
+                              #
+                              #   • `crates/wavelyne-audio/src/schedule.rs` — the
                               #     render-plan handover. Ownership of a plan
                               #     moves between the scheduler and the audio
                               #     thread through `AtomicPtr`, so that the
@@ -90,9 +261,70 @@ unsafe_code = "warn"          # ⚠ not "forbid". Two places allow it explicitly
                               #     last `Arc` deallocates, on whichever thread
                               #     happens to hold it, which is a click nobody
                               #     can reproduce.
-                              #   • The VST3 C++ bridge in Phase 6.
+                              #   • `crates/wavelyne-audio/src/engineperiod.rs` —
+                              #     the COM sweep that asks each endpoint what
+                              #     period its engine runs at.
+                              #   • `crates/wavelyne-audio/src/wasapi.rs` — the
+                              #     low-latency backend: `IAudioClient3`, an
+                              #     event handle crossing to a render thread,
+                              #     and `GetBuffer`/`ReleaseBuffer`.
+                              #   • `crates/wavelyne-audio/src/denormal.rs` —
+                              #     flush-to-zero and denormals-are-zero on the
+                              #     threads that render (CRD20): one read and one
+                              #     write of MXCSR (x86) or FPCR (aarch64), and
+                              #     nothing else. Rust has no safe way to reach
+                              #     either register. Approved by the owner as a
+                              #     new site, 2026-09-24.
+                              #   • `crates/wavelyne-audio/src/priority.rs` —
+                              #     the render threads' scheduling class
+                              #     (TASK-679D): `AvSetMmThreadCharacteristicsW`
+                              #     and its revert, which put the calling thread
+                              #     in Windows' *Pro Audio* class and take it
+                              #     out. The stream's render thread made the two
+                              #     calls inline in `wasapi.rs`; the pool's
+                              #     workers hold the same guard now. Approved by
+                              #     the owner as a new site, 2026-11-16.
+                              #   • `crates/wavelyne-host/src/hostwindow.rs` — the
+                              #     sandbox's own window and its message pump,
+                              #     so a plugin's editor has somewhere to draw
+                              #     that is not the host's window (TASK-100).
+                              #   • `crates/wavelyne-host/src/vst3.rs` and
+                              #     `clap.rs` — the two plugin ABIs. ⚠ Both are
+                              #     Rust now; the C++ bridge left with the
+                              #     licence gate in Phase 6, and this list still
+                              #     named it.
+                              #   • `src-tauri/src/webview.rs` — the camera and
+                              #     microphone permission handler (TASK-109A).
+                              #     WebView2's permission API is COM, so the
+                              #     four calls the handler needs cross a C ABI.
+                              #     ⛔ It is not optional: measured against the
+                              #     shipped binary on 2026-09-10, an embedded
+                              #     webview leaves `getUserMedia` hanging with
+                              #     no dialog and no error unless the host
+                              #     answers the request.
+                              #   • `src-tauri/src/splash_macos.rs` — the native
+                              #     macOS splash (TASK-134A). AppKit is an
+                              #     Objective-C API and every call is a message
+                              #     send, which `objc2` models as `unsafe`
+                              #     wherever the framework's contract — main
+                              #     thread affinity, an `NSArray`'s element
+                              #     type, an `extern static` — is something Rust
+                              #     cannot check.
+                              #     ⛔ It is what let `macos-private-api` go: the
+                              #     private call was `_setDrawsBackground` on
+                              #     `WKWebView`, and nothing inside a page can
+                              #     avoid it, so removing the webview from the
+                              #     splash was the only way to remove the call.
+                              #     ⚠ Nobody has SEEN this run — it type-checks
+                              #     under `--target aarch64-apple-darwin` and no
+                              #     CI job on this project opens a Mac.
+                              #   • `crates/wavelyne-audio/tests/audio_thread.rs`,
+                              #     `crates/wavelyne-project/tests/undo_is_unlimited.rs`,
+                              #     `crates/wavelyne-audio/tests/the_low_latency_stream_opens.rs`
+                              #     — gates that must observe the machine
+                              #     directly to prove what they claim.
                               #
-                              # ⛔ A third site is a conversation, not an edit.
+                              # ⛔ A NEW site is a conversation, not an edit.
 unused_crate_dependencies = "warn"
 
 [workspace.lints.clippy]
@@ -106,14 +338,14 @@ unimplemented = "warn"
 # `panic!` in a test as well as in real code, and there is no
 # `allow-panic-in-tests` knob to scope it the way `unwrap_used` has one. The
 # rule it would half-enforce — the audio thread never panics — gets a real gate
-# in Phase 2 (`crates/ronin-audio/tests/audio_thread.rs`) instead of a lint that
+# in Phase 2 (`crates/wavelyne-audio/tests/audio_thread.rs`) instead of a lint that
 # everyone learns to `#[allow]`.
 
 # ── Profiles ───────────────────────────────────────────────────────────────
 # ⛔ Dependencies and tests are optimised even in debug builds. This is not a
 # preference: Freally MIDI Master's DSP and its string-vocabulary sweep tests
 # run unusably slowly at `opt-level = 0`, and a test suite nobody waits for is a
-# test suite nobody runs. Ronin's own crates stay unoptimised so a debugger can
+# test suite nobody runs. Wavelyne's own crates stay unoptimised so a debugger can
 # still follow them.
 [profile.dev]
 opt-level = 0
@@ -123,12 +355,21 @@ opt-level = 3
 
 [profile.test]
 opt-level = 3
+# ⛔ **Line tables only, not the full debug info `dev` gives** (TASK-400C; the
+# owner, 2026-11-04: both CI speed-ups). `cargo test --workspace` links about 256
+# test binaries, each carrying every dependency's full debug info (types,
+# variables, inlined scopes) into its own PDB or DWARF — the bulk of the build's
+# link time and of `target/`'s size, read by nobody: CI runs the binaries, it
+# never steps through them. ⚠ Line tables keep what a red test needs: every
+# panic and backtrace still says its file and line. ⚠ The optimisation is
+# untouched; a debugger session on a test wants `debug = true` back locally.
+debug = "line-tables-only"
 
 [profile.release]
 codegen-units = 1
 lto = true
 strip = true
-# ⛔ `panic = "abort"` is deliberately NOT set. Ronin's whole plugin story is
+# ⛔ `panic = "abort"` is deliberately NOT set. Wavelyne's whole plugin story is
 # that a failure greys out one device and leaves the transport running, and the
 # legal/privacy matrix requires a forced panic to produce a report rather than a
 # process kill. Both need unwinding. Setting `abort` here would save a little

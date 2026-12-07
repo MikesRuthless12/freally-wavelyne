@@ -1,0 +1,91 @@
+day = 36
+title = "Up the neck: A minor pentatonic at the 5th fret"
+minutes = 20
+gate = "box-eighths"
+
+[[step]]
+kind = "review"
+item = "day-035/e-minor-melody"
+text = "Warm up with the E minor melody."
+
+[[step]]
+kind = "read"
+text = """
+Until now your fretting hand has stayed by the nut. Today it moves up the neck. A hand's **position** is named by the fret its first finger sits at: in **5th position**, the first finger covers fret 5, the second fret 6, the third fret 7 and the little finger fret 8. One finger a fret, as ever.
+
+Slide the whole hand up so the first finger is over fret 5, the one with a dot on the neck beside it. The thumb comes along behind the neck.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Here lies the **A minor pentatonic**, A, C, D, E and G, in a shape players call **the box**: on the low E, the B and the high E strings, frets 5 and 8 (the first and little fingers); on the A, D and G strings, frets 5 and 7 (the first and third fingers). Two notes a string again.
+
+Its home note, **A**, is at the low E's fret 5, the D string's fret 7 and the high E's fret 5.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "box-quarters"
+view = "side"
+text = "The box at the 5th fret, up and down."
+
+[[step]]
+kind = "try"
+exercise = "box-quarters"
+text = "Wait mode: one finger a fret, the little finger on fret 8."
+
+[[step]]
+kind = "timed"
+exercise = "box-quarters"
+text = "With the click, one note a beat."
+
+[[step]]
+kind = "break"
+text = "Let the fretting hand drop to your knee and shake it out. The little finger works hard up here."
+
+[[step]]
+kind = "watch"
+exercise = "box-eighths"
+view = "front"
+text = "The box in eighths, alternate picked."
+
+[[step]]
+kind = "try"
+exercise = "box-eighths"
+text = "Wait mode: down, up on every string."
+
+[[step]]
+kind = "timed"
+exercise = "box-eighths"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "box-eighths"
+text = "One take: up and down the box, the hand still in 5th position."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 36: 5th position and the A minor box. Tomorrow you'll take the box through fours.
+"""
+
+[[exercise]]
+id = "box-quarters"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:5 q 1, 6:8 q 4, 5:5 q 1, 5:7 q 3 | 4:5 q 1, 4:7 q 3, 3:5 q 1, 3:7 q 3 | 2:5 q 1, 2:8 q 4, 1:5 q 1, 1:8 q 4 | 1:5 q 1, 2:8 q 4, 2:5 q 1, 3:7 q 3 | 3:5 q 1, 4:7 q 3, 4:5 q 1, 5:7 q 3 | 5:5 q 1, 6:8 q 4, 6:5 h 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "box-eighths"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 56, to = 76, step = 4 }
+tab = "6:5 e 1, 6:8 e 4, 5:5 e 1, 5:7 e 3, 4:5 e 1, 4:7 e 3, 3:5 e 1, 3:7 e 3 | 2:5 e 1, 2:8 e 4, 1:5 e 1, 1:8 e 4, 1:5 e 1, 2:8 e 4, 2:5 e 1, 3:7 e 3 | 3:5 e 1, 4:7 e 3, 4:5 e 1, 5:7 e 3, 5:5 e 1, 6:8 e 4, 6:5 q 1"
+check = { window = 100 }

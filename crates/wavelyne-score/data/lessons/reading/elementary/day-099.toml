@@ -1,0 +1,83 @@
+day = 99
+title = "Phrases in both hands"
+minutes = 25
+gate = "two-phrases"
+
+[[step]]
+kind = "review"
+item = "day-098/fourteen-week-piece"
+text = "Warm up: the review piece with its rit."
+
+[[step]]
+kind = "read"
+text = """
+When both hands have slurs, their phrases don't always end together. The right hand may breathe while the left carries on, so the music never quite stops.
+
+In your look, follow each hand's slurs separately. At the end of a phrase there's room for a tiny breath — a moment of give in the timing — before the next phrase begins.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-phrases"
+text = "Listen: the right hand breathes at the end of bar 4 while the left joins the phrases together."
+
+[[step]]
+kind = "try"
+exercise = "two-phrases"
+text = "Read each hand's slurs. Lift the right hand at its phrase ends; keep the left smooth."
+
+[[step]]
+kind = "timed"
+exercise = "two-phrases"
+text = "In time. After bar 4 you may take a small breath before going on."
+
+[[step]]
+kind = "break"
+text = "Breathe in, breathe out — a phrase."
+
+[[step]]
+kind = "try"
+exercise = "phrase-overlap"
+text = "Here the hands take turns finishing phrases: one ends as the other begins."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-overlap"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "two-phrases"
+tempo = 72
+meter = [4, 4]
+breathe = [4]
+right = "(D4 q 1, E4 q 2, F#4 q 3, A4 q 5 | G4 q 4, F#4 q 3, E4 h 2 | F#4 q 3, G4 e 4, A4 e 5, G4 q 4, E4 q 2 | F#4 w 3) | (A4 q 5, G4 q 4, F#4 q 3, E4 q 2 | F#4 q 3, D4 q 1, E4 h 2 | F#4 q 3, E4 q 2, E4 q 2, A3 q 1 | D4 w 2)"
+left = "(D3 h 5, F#3 h 3 | G3 h 2, A3 h 1 | D3 h 5, E3 h 4 | F#3 h 3, A3 h 1 | D3 h 5, F#3 h 3 | G3 h 2, F#3 h 3 | E3 h 4, A2 h 5 | D3 w 5)"
+
+[[exercise]]
+id = "phrase-overlap"
+tempo = 72
+meter = [4, 4]
+right = "(F#4 q 3, G4 q 4, A4 h 5 | F#4 h 3), r h | r h, (E4 q 2, F#4 q 3 | D4 w 1)"
+left = "D3 w 5 | r h, (A3 q 1, G3 q 2 | F#3 h 3), E3 h 4 | D3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 991 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 992 }
+check = { notes = 0.85, window = 100 }

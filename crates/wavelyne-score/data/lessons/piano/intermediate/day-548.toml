@@ -1,0 +1,116 @@
+day = 548
+title = "Every key so far"
+minutes = 30
+gate = "tc-fsm"
+
+[[step]]
+kind = "review"
+item = "day-547/c547-ec"
+text = "Warm up: Evening Chorale."
+
+[[step]]
+kind = "read"
+text = "Every new key of this section so far, hands together at ♩ = 72: four from the first part, four from the second, and the chromatic scale to finish. One clean run each — and before each, a moment to name its sharps or flats and its landmark fingers."
+
+[[step]]
+kind = "timed"
+exercise = "tc-d"
+text = "D major."
+
+[[step]]
+kind = "timed"
+exercise = "tc-gm"
+text = "G minor."
+
+[[step]]
+kind = "timed"
+exercise = "tc-em"
+text = "E minor."
+
+[[step]]
+kind = "timed"
+exercise = "tc-bb"
+text = "B♭ major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "tc-a"
+text = "A major."
+
+[[step]]
+kind = "timed"
+exercise = "tc-eb"
+text = "E♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "tc-cm"
+text = "C minor."
+
+[[step]]
+kind = "timed"
+exercise = "tc-fsm"
+text = "F♯ minor."
+
+[[step]]
+kind = "timed"
+exercise = "tc-chr"
+text = "The chromatic scale from D."
+
+[[exercise]]
+id = "tc-d"
+tempo = 72
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-gm"
+tempo = 72
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-em"
+tempo = 72
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-bb"
+tempo = 72
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-a"
+tempo = 72
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-eb"
+tempo = 72
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-cm"
+tempo = 72
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-fsm"
+tempo = 72
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "tc-chr"
+tempo = 72
+scale = { key = "D", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }

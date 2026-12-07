@@ -1,0 +1,107 @@
+day = 17
+title = "Rests: counting the silence"
+minutes = 25
+gate = "rest-read"
+
+[[step]]
+kind = "review"
+item = "day-016/g-drill"
+text = "Warm up: the notes of G position."
+
+[[step]]
+kind = "read"
+text = """
+Silence is part of music too. In today's tune the sound stops now and then — but the beat never does. Listen for the gaps.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-tune"
+memory = true
+text = "Listen: where does the sound stop? Keep counting through the silences."
+
+[[step]]
+kind = "try"
+exercise = "rest-tune"
+memory = true
+text = "Play it back by ear, lifting your hand off the keys in each silence. It starts on E."
+
+[[step]]
+kind = "read"
+text = """
+A silence on the page is a **rest**, and each note length has one. A **quarter rest** is a little zigzag: one beat. A **half rest** is a small block sitting on the middle line, like a hat: two beats. A **whole rest** is a block hanging down from line 4: a whole bar of silence, in any time signature.
+
+Count through rests exactly as you count through notes. A rest is a beat you don't play, not a beat you skip.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rest-rhythm"
+text = "Rhythm alone on Middle C: play on the notes, lift on the rests, and count every beat aloud."
+
+[[step]]
+kind = "watch"
+exercise = "rest-tune"
+text = "The tune again with its music. Find the zigzags and the hats."
+
+[[step]]
+kind = "timed"
+exercise = "rest-tune"
+text = "Read it in time. Let go of the key on each rest, right on the beat."
+
+[[step]]
+kind = "break"
+text = "Sit still for a few breaths. That's a rest too."
+
+[[step]]
+kind = "try"
+exercise = "rest-read"
+text = "G position, in three, with rests. Read it slowly and count every silent beat."
+
+[[step]]
+kind = "timed"
+exercise = "rest-read"
+text = "In time with the click."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: add rests to your look, noticing where the hand will be still. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "rest-tune"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, G4 q 5, r h | F4 q 4, D4 q 2, r h | E4 q 3, r q, D4 q 2, r q | C4 h 1, r h"
+check = { window = 150 }
+
+[[exercise]]
+id = "rest-rhythm"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q rq q rq | h rh | q q q rq | h rh" }
+check = { window = 150 }
+
+[[exercise]]
+id = "rest-read"
+tempo = 66
+meter = [3, 4]
+right = "G4 q 1, r q, B4 q 3 | D5 h 5, r q | C5 q 4, B4 q 3, r q | A4 h. 2 | B4 q 3, r q, G4 q 1 | A4 h 2, r q | B4 q 3, A4 q 2, A4 q 2 | G4 h. 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 171 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 172 }
+check = { notes = 0.8, window = 150 }

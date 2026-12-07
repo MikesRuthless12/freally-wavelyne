@@ -1,0 +1,65 @@
+day = 956
+title = "Lighthouse, the end; the flat keys"
+minutes = 25
+gate = "lig-956"
+
+[[step]]
+kind = "review"
+item = "day-955/lig-955"
+text = "Warm up: Lighthouse, bars 9–12."
+
+[[step]]
+kind = "read"
+text = """
+The last four bars come home: G sharp minor over D sharp, D sharp 7, and the tune falls step by step to a long G sharp. Slow down at the end and let the last chord ring under the pedal.
+
+The flat keys form the other half of the circle: F has one flat, B flat two, E flat three, A flat four, D flat five, G flat six. Each new flat is the key's fourth note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lig-956"
+text = "Lighthouse, bars 13–16, slowing to the end."
+
+[[step]]
+kind = "timed"
+exercise = "lig-956"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "db-956"
+text = "D flat major, hands together, from ♩ = 76."
+
+[[step]]
+kind = "timed"
+exercise = "gb-956"
+text = "G flat major, hands together, from ♩ = 70."
+
+[[exercise]]
+id = "lig-956"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+rit = 2
+right = "B5 q 5, A#5 q 4, G#5 q 3, D#5 q 1 | C#5 h 2, A#4 h 1 | B4 h 2, A#4 h 1 | G#4 w 1"
+left = "D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2, D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, C#3 e 1, A#2 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2+G#3 h 5+1"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "db-956"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "gb-956"
+tempo = 70
+ladder = { from = 70, to = 82, step = 4 }
+scale = { key = "Gb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

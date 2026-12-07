@@ -1,4 +1,4 @@
-# Freally Ronin — CI
+# Freally Wavelyne — CI
 #
 # ⛔ EVERY ACTION IS PINNED TO A FULL COMMIT SHA, NOT A TAG.
 #
@@ -22,25 +22,28 @@
 # for.
 #
 # ══════════════════════════════════════════════════════════════════════════════
-# ⛔⛔ THIS REPOSITORY IS PRIVATE AGAIN, AND NOTHING HERE RUNS ON ITS OWN.
-# ══════════════════════════════════════════════════════════════════════════════
+# ⛔⛔ WINDOWS, macOS AND LINUX RUN HERE, ON GITHUB'S FREE STANDARD RUNNERS, ON EVERY PUSH.
+# ═════════════════════════════════════════════════════════════════════════════
 #
-# ▶ Owner, 2026-10-01: *"let's go back to ensuring that all 4 apps are private
-# repos, i do not want to share these with anyone anymore … along with ensuring
-# that i have a [skip ci] for the macOS, and do local ci runners for Windows and
-# Linux again, i will not make them public again"*.
+# ▶ The owner, 2026-12-06 (the global rule *GitHub's free public runners first*): *"if we need to
+# go public to let the free public github runners do the ci runners, then that should be a global
+# rule from now on, that github does the ci runners and only if githubs free public runners cannot
+# be run, then do my own local runners with Windows and Linux"*; *"ensure that all public ci runners
+# pushed to github cannot use actions or my budget"*; and the night Wavelyne went public: *"GitHub's
+# free standard runners on Windows, macOS and Linux on every push, made green and kept green"*.
 #
 # | Leg | Runs | When |
 # |---|---|---|
-# | Windows | `npm run ci:local`, on the owner's machine | every change, before its push |
-# | Linux | `npm run ci:linux`, in Docker Desktop on the owner's machine | every change, before its push |
-# | macOS | the jobs below, on a hosted runner (**10× billed**) | **only on a manual dispatch** |
+# | Windows | the gates below on windows-latest | **every push** (and a dispatch with `hosted`) |
+# | Linux | the gates below on ubuntu-latest | **every push** (and a dispatch with `hosted`) |
+# | macOS | the gates below on macos-latest | **every push** (and every dispatch) |
+# | Windows, local | `npm run ci:local` and the CDP app leg, on the owner's machine | the fallback when GitHub is down; the CDP app leg and his own testing are always his |
+# | Linux, local | `npm run ci:linux`, in Docker on the owner's machine | kept whole: the fallback when GitHub is down, and once at each RC mark |
 #
-# ⛔ **No push, pull request or tag starts a run** — the triggers below are a
-# manual dispatch and nothing else — and every commit still carries the
-# skip-CI marker, as the owner asked, so a trigger added back by mistake still
-# runs nothing. A private repository has 2,000 hosted minutes a month and macOS
-# spends them at ten times the rate; the local legs bill nothing.
+# ⛔ **Standard runners only** (`ubuntu-latest`, `windows-latest`, `macos-latest`): free and
+# unlimited on a public repository. Never a "larger" runner, which bills even there; the account's
+# Actions budget stays at $0, so nothing can ever charge. `scripts/ci-triggers.test.mjs` holds it.
+# A commit that should run nothing still carries the skip-CI marker.
 #
 # ⛔ **No self-hosted runner is attached** (all were removed while the
 # repository was public — a runner must never sit on a public repository).
@@ -62,7 +65,8 @@
 name: CI
 
 on:
-  # ⛔ A manual dispatch only — see the header (owner, 2026-10-01).
+  # ⛔ Every push: the Linux and macOS gates (see the header; the owner, 2026-12-02/03).
+  push:
   workflow_dispatch:
     inputs:
       installers:
@@ -94,6 +98,10 @@ env:
   # ⚠ Debug info is the majority of the build output and CI never opens a
   # debugger. Turning it off roughly halves the cache and the link time.
   CARGO_PROFILE_DEV_DEBUG: 0
+  # ⚠ And for the tests, which no longer inherit it: `[profile.test]` names its
+  # own `debug` since TASK-400C, and a profile's own setting beats the one it
+  # inherits (`scripts/ci-debug-info.test.mjs`).
+  CARGO_PROFILE_TEST_DEBUG: 0
   # ⛔ **Incremental compilation is a loss on CI, not a win.** It exists to make
   # the *second* build in a working tree fast; every hosted job is a first build,
   # so the incremental state is written, cached, restored and never read — while
@@ -103,17 +111,14 @@ env:
 
 jobs:
   # ── gates · windows ────────────────────────────────────────────────────────
-  # The full gate set on a hosted Windows runner. ⚠ It ran on the owner's own
-  # machine while the repository was private (the header says why that ended).
+  # The full gate set on a hosted Windows runner, on every push (the header).
   gates-windows:
     name: gates · windows
     runs-on: windows-latest
-    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
-    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
-    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
-    # owner's machine; the hosted copy runs only when the dispatch asks
-    # (`hosted`).
-    if: inputs.hosted
+    # ⛔⛔ **EVERY PUSH, AND A DISPATCH THAT ASKS** (the owner, 2026-12-06: GitHub's free standard
+    # runners on Windows, macOS and Linux on every push once public). `npm run ci:local` keeps this
+    # share runnable on the owner's machine, the fallback when GitHub is down.
+    if: github.event_name == 'push' || inputs.hosted
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default.
     timeout-minutes: 90
 
@@ -150,7 +155,7 @@ jobs:
       # for the host triple — a plain `cargo clippy` or `cargo test`, not only
       # `tauri build`. ⚠ PR #16 failed on all three operating systems with
       #
-      #     resource path `binaries/ronin-hostproc-<triple>` doesn't exist
+      #     resource path `binaries/wavelyne-hostproc-<triple>` doesn't exist
       #
       # ⛔ **And `ci:local` was green over it**, because the machine that wrote
       # the declaration had a staged sidecar left behind by an earlier manual
@@ -171,7 +176,7 @@ jobs:
       # an input the run would test stale audio and stay green. It is 15 seconds
       # once the crate is compiled.
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       # ⛔ One command, and the list of gates lives in the runner.
       # `--only=` is *selection*, not definition.
@@ -180,7 +185,7 @@ jobs:
 
       # ⛔ **The plugin-host conformance harness** — TASK-075, Phase 6.
       #
-      # ⚠ It drives the SHIPPED `ronin-hostproc` binary over a real pipe, so
+      # ⚠ It drives the SHIPPED `wavelyne-hostproc` binary over a real pipe, so
       # the binary has to exist. The staging step above built it.
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
@@ -195,12 +200,9 @@ jobs:
   gates-linux:
     name: gates · linux
     runs-on: ubuntu-latest
-    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
-    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
-    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
-    # owner's machine; the hosted copy runs only when the dispatch asks
-    # (`hosted`).
-    if: inputs.hosted
+    # ⛔⛔ **EVERY PUSH, AND A DISPATCH THAT ASKS** (the owner, 2026-12-02/03: Linux and macOS on
+    # GitHub on every push). `npm run ci:linux` keeps this share runnable on the owner's machine.
+    if: github.event_name == 'push' || inputs.hosted
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default. ⚠ 90,
     # like the other gates: 45 was a billing guard while the repository was
     # private, and rc/1.0.0's suite on a cold cache ran past it (2026-09-30).
@@ -250,7 +252,7 @@ jobs:
 
       # ⛔ A build input, reproduced rather than cached. See the Windows job.
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: The quality gates
         run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
@@ -270,12 +272,9 @@ jobs:
   supply-chain:
     name: supply chain
     runs-on: ubuntu-latest
-    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
-    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
-    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
-    # owner's machine; the hosted copy runs only when the dispatch asks
-    # (`hosted`).
-    if: inputs.hosted
+    # ⛔⛔ **EVERY PUSH, AND A DISPATCH THAT ASKS** (the owner, 2026-12-02/03: Linux and macOS on
+    # GitHub on every push). `npm run ci:linux` keeps this share runnable on the owner's machine.
+    if: github.event_name == 'push' || inputs.hosted
     timeout-minutes: 15
 
     steps:
@@ -310,13 +309,41 @@ jobs:
       # treats a missing tool as a failure rather than a skip — which is the
       # behaviour we want, and it means the install step is load-bearing.
       - name: The supply-chain gates
-        run: node scripts/ci-local.mjs --only=names,denylist,licences,npm-audit,cargo-deny
+        # ⛔ `docs-site` joined here at TASK-130: it is the cheapest gate in the
+        # set — no browser, no compiler — and it guards the one thing in this
+        # repository a stranger reads first, published from `main` by GitHub
+        # Pages the moment it is pushed.
+        #
+        # ⚠ **`docs-shots` is deliberately NOT here.** It re-renders the
+        # documentation screenshots in a browser, and a Linux runner draws the
+        # same screen with different fonts — so the picture comparison is
+        # bounded to the machine that captured them (see the manifest's
+        # `renderedOn`). It runs in `ci:local`, where it is free and meaningful.
+        #
+        # ⛔⛔ **`relay-kinds` AND `licence` JOINED ON 2026-09-17, HAVING NEVER
+        # RUN ON CI AT ALL.** ▶ This file's own header says *"every job below
+        # runs `scripts/ci-local.mjs`, selecting its share with `--only=`"*, and
+        # these two were in no job's share and in no documented exclusion — they
+        # were simply left out of a hand-typed list. A Rust relay kind added
+        # without its TypeScript twin, or a re-wrapped `LICENSE` shipping as
+        # mojibake inside the installer, went green. ⚠ `ci-local.mjs`'s
+        # `NOT_ON_CI` and `scripts/cicoverage.test.mjs` are what stop the next one.
+        #
+        # ⛔ `parity` builds `wasm32-unknown-unknown`, which this fresh runner
+        # was never told to install, so it exited 1 here on every run (CRH1,
+        # 2026-09-24). The target is now listed in `rust-toolchain.toml`, and
+        # rustup installs it with the pinned compiler on the first `cargo`.
+        #
+        # ⚠ `bundled-pins` joined at Phase M2 (TASK-361B): which build of MIDI
+        # Master, Flipcopy and Takelight the installer carries. It reads
+        # `bundled-plugins.lock` alone — none of the three repositories, no
+        # stage — so it runs here as it runs in `ci:local`.
+        run: node scripts/ci-local.mjs --only=names,private-docs,commands,app-coverage,listen-private,relay-kinds,denylist,licences,bundled-pins,hardware-art,meter-art,ui-kit,cursor-kit,plot-kit,intro-kit,eula-kit,ui-sfx,licence,docs-site,npm-audit,cargo-deny,advisories,parity
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────
-  # ▶ **Every dispatch** — the one leg with no local check, and the only one a
-  # dispatch runs by default (the repository is private again, 2026-10-01;
-  # macOS bills 10× here, so it runs when someone asks, never on a push).
+  # ▶ **Every push and every dispatch** — the one leg with no local check (the
+  # owner, 2026-12-02/03 and 2026-12-06: macOS on GitHub's free runner, every push).
   #
   # ⚠ **Gates AND the installer in one job**, unlike Linux and Windows, which
   # split them: the `.dmg` is the half of macOS the gates cannot see. ▶ The
@@ -358,7 +385,7 @@ jobs:
         run: node scripts/build-hostproc.mjs --debug
 
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: The quality gates
         run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
@@ -382,26 +409,103 @@ jobs:
             | tee bundle-sha256-macos.txt
           test -s bundle-sha256-macos.txt || { echo "⛔ no bundles were produced"; exit 1; }
 
-      - name: Upload the installer
+      # ⛔⛔ **THE SPLASH, PHOTOGRAPHED ON REAL macOS — owner, 2026-09-16:**
+      # *"ensure that the macOS's next runner captures the Ronin for the splash
+      # screen actually working on the macOS side ... so that way i can ensure
+      # that it works on all 3 OS's"*.
+      #
+      # ▶ `splash_macos.rs` is NATIVE AppKit + Core Animation, so no browser test
+      # can see it and neither the Windows nor the Linux runner even compiles it.
+      # ⚠ It had never been compiled at all until this job first ran, and it
+      # failed on four counts. A thing that has never been seen is not a thing
+      # that works.
+      #
+      # ⚠ **Frames, not a frame.** The splash lives 2940 ms (`SPLASH_MS`) and the
+      # leap alone is 2200 ms, so one shot can easily catch the window before it
+      # draws or after it has gone. Twelve shots at 250 ms cover the hold, the
+      # descent and the leave.
+      #
+      # ⛔ **A failed capture is not a failed splash.** A TCC-restricted runner
+      # can refuse `screencapture` while the window is perfectly fine, so this
+      # step never fails the job — it collects what it can and says what it got.
+      # `ps` and the app's own stdout are the independent evidence that the
+      # binary actually started.
+      - name: Photograph the splash
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          mkdir -p splash-evidence
+
+          APP=$(find target/release/bundle -maxdepth 3 -name '*.app' -type d | head -1)
+          if [ -z "$APP" ]; then echo "no .app was bundled"; exit 1; fi
+          echo "app: $APP" | tee splash-evidence/what-ran.txt
+
+          BIN="$APP/Contents/MacOS/$(basename "$APP" .app)"
+          if [ ! -x "$BIN" ]; then
+            BIN=$(find "$APP/Contents/MacOS" -maxdepth 1 -type f -perm +111 | head -1)
+          fi
+          echo "binary: $BIN" | tee -a splash-evidence/what-ran.txt
+
+          # ⚠ The binary directly, not `open`: `open` returns at once and
+          # detaches, leaving nothing to wait for or to kill.
+          "$BIN" > splash-evidence/app-stdout.txt 2>&1 &
+          APP_PID=$!
+          echo "pid: $APP_PID" | tee -a splash-evidence/what-ran.txt
+
+          # ⚠ Named by elapsed milliseconds, so a filename says where in the
+          # 2940 ms that shot landed.
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            MS=$((i * 250))
+            screencapture -x -t png "splash-evidence/frame-${MS}ms.png" \
+              2>> splash-evidence/capture-errors.txt || true
+            ps -p "$APP_PID" -o pid=,rss=,comm= >> splash-evidence/alive.txt 2>&1 || true
+            sleep 0.25
+          done
+
+          kill "$APP_PID" 2>/dev/null || true
+          wait "$APP_PID" 2>/dev/null || true
+
+          echo "=== was it alive through the splash? ==="
+          cat splash-evidence/alive.txt || true
+          echo "=== frames captured ==="
+          ls -l splash-evidence/*.png 2>/dev/null || echo "(none - see capture-errors.txt)"
+          echo "=== anything the app said ==="
+          head -40 splash-evidence/app-stdout.txt || true
+
+      - name: Upload the splash evidence
+        if: (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.installers)) && (always())
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: installers-macos
-          path: |
-            target/release/bundle/**/*.dmg
-            bundle-sha256-macos.txt
+          name: splash-macos
+          path: splash-evidence/**
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
+
+      # ⛔⛔ **NOTHING BUILT LEAVES THE RUNNER** (the owner, 2026-12-05, the global rule *No installer on
+      # GitHub, ever*): no installer as an artifact, a release asset or a draft — anyone signed in to GitHub
+      # can download a public repository's artifacts. The build and its sums (above, in the log) prove it
+      # builds; the runner's copy goes with the runner. The installers a user would get are built and kept on
+      # the owner's PC (`release:local`). `scripts/no-installer-on-github.test.mjs` holds it.
 
   # ── release ────────────────────────────────────────────────────────────────
   # THE END-TO-END RELEASE BUILD (REL-0.1.0), as far as a runner can take it.
   #
-  # ⛔ THIS IS THE ONLY JOB THAT BUILDS WHAT A USER WOULD INSTALL. Everything
+  # ⛔ THE ONLY JOB HERE THAT BUILDS RELEASE BINARIES AND INSTALLERS. Everything
   # above compiles in debug and runs the front end from Vite's output. Phase
   # Gate 2 found three defects that were green in every one of those gates and
   # completely broken in the shipped application — one of them, a missing CORS
   # header on the meter scheme, is INVISIBLE in `tauri dev` by construction,
   # because the dev server and the page share an origin.
+  #
+  # ⛔⛔ BUT ITS WINDOWS INSTALLER IS NOT THE RELEASE (369.2). What a Windows
+  # user installs is `release:local`'s: signed, and carrying MIDI Master,
+  # Flipcopy and Takelight at the builds `bundled-plugins.lock` pins, staged,
+  # hash-checked and gated (TASK-361A/B). This job runs a plain
+  # `npm run tauri:build` — no overlay, no stage, no gate — so its per-machine
+  # installer carries none of the three, and its artifact says so:
+  # `installers-windows-no-bundled-plugins`. ⚠ Linux carries no bundled plugin
+  # in any build, so its name is unchanged.
   #
   # ⚠ It is slow — release LTO with one codegen unit — and it is worth it for
   # exactly that reason. ⛔ Which is also why it is now **tags and dispatch
@@ -423,6 +527,7 @@ jobs:
         include:
           - os: linux
             runner: ubuntu-latest
+          # ⛔ Not the release: no bundled plugin rides in it. See the header.
           - os: windows
             runner: windows-latest
           # ⛔ **macOS is not in this matrix**: its `.dmg` is built inside
@@ -463,10 +568,27 @@ jobs:
 
       # ⛔ A build input, reproduced rather than cached. See `gates · windows`.
       - name: Bake the instrument one-shots
-        run: cargo run --release -p ronin-dsp --bin bake-oneshots
+        run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
+      # ⛔⛔ **WHICH INSTALLERS, FROM THE VERSION — CRH4, 2026-09-24.**
+      #
+      # ▶ This was a plain `npm run tauri:build`. At `1.0.0-rc` the Windows leg
+      # reaches `msi` first — `bundle.targets` begins with it — and Tauri refuses
+      # an MSI for a non-numeric pre-release, so the bundling step aborted before
+      # NSIS was attempted: a tag build that produced no Windows installer at
+      # all. `release-local.mjs` had already hit and fixed it.
+      #
+      # ⚠ `scripts/tauri-bundles.mjs` asks `bundlesFor` (unit tested in
+      # `scripts/version.test.mjs`): NSIS alone on Windows while the version has
+      # a suffix, `msi,nsis` at a final, and on Linux exactly the configured
+      # `appimage,deb` it built before. `--bundles` is appended to the
+      # `tauri build` at the end of the `tauri:build` script.
       - name: Build the installers
-        run: npm run tauri:build
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundles=$(node scripts/tauri-bundles.mjs)
+          npm run tauri:build -- --bundles "$bundles"
 
       # ⛔ **Does the PACKAGED binary actually start?** This is the step the
       # three Phase Gate 2 defects would have had to survive. A binary that
@@ -480,7 +602,7 @@ jobs:
         if: matrix.os == 'linux'
         run: |
           set -euo pipefail
-          binary=target/release/freally-ronin
+          binary=target/release/freally-wavelyne
           test -x "$binary" || { echo "no release binary at $binary"; exit 1; }
           xvfb-run --auto-servernum "$binary" > launch.log 2>&1 &
           pid=$!
@@ -519,24 +641,8 @@ jobs:
             echo "⛔ no bundles were produced"; exit 1;
           }
 
-      - name: Upload the installers
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: installers-${{ matrix.os }}
-          path: |
-            target/release/bundle/**/*.msi
-            target/release/bundle/**/*.exe
-            target/release/bundle/**/*.dmg
-            target/release/bundle/**/*.AppImage
-            target/release/bundle/**/*.deb
-            bundle-sha256-${{ matrix.os }}.txt
-          # ⛔⛔ **SEVEN DAYS, NOT FOURTEEN — STORAGE IS METERED TOO.**
-          #
-          # ⚠ A private repository gets **500 MB** of Actions storage free, and
-          # one full sweep uploads **377 MB** of installers. At fourteen days
-          # two sweeps overlapped and the second one was already over quota. ⚠ On
-          # 2026-09-02 this repository was holding **5.42 GB across 326
-          # artifacts** — ten times the allowance, accumulated while it was
-          # public and free. Long enough to install and test by hand is enough.
-          retention-days: 7
-          if-no-files-found: error
+      # ⛔⛔ **NOTHING BUILT LEAVES THE RUNNER** (the owner, 2026-12-05, the global rule *No installer on
+      # GitHub, ever*): no installer as an artifact, a release asset or a draft — anyone signed in to GitHub
+      # can download a public repository's artifacts. The build and its sums (above, in the log) prove it
+      # builds; the runner's copy goes with the runner. The installers a user would get are built and kept on
+      # the owner's PC (`release:local`). `scripts/no-installer-on-github.test.mjs` holds it.

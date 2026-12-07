@@ -1,0 +1,51 @@
+day = 466
+title = "The G arpeggio, hands together"
+minutes = 25
+gate = "arp-g-ht"
+
+[[step]]
+kind = "review"
+item = "day-465/joy-b-rh"
+text = "Warm up: Joy to the World, bars 9–20."
+
+[[step]]
+kind = "read"
+text = "The G arpeggio both hands together, starting lower than C: the right hand on the G below middle C, the left an octave under it. Then A major goes into eighths."
+
+[[step]]
+kind = "try"
+exercise = "arp-g-ht"
+text = "G major arpeggio, both hands, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "arp-g-ht"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "a-two-ht-e"
+text = "A major in eighths, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "a-two-ht-e"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "arp-g-ht"
+tempo = 52
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "a-two-ht-e"
+tempo = 56
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

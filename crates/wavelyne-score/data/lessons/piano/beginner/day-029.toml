@@ -1,0 +1,60 @@
+day = 29
+title = "The damper pedal"
+minutes = 25
+gate = "pedal-chords"
+
+[[step]]
+kind = "review"
+item = "day-028/ode-hands"
+text = "Warm up: Ode to Joy with both hands."
+
+[[step]]
+kind = "read"
+text = """
+The right-hand pedal under the piano is the **damper pedal** (often called the sustain pedal). Press it and every note keeps ringing after you let the keys go — the dampers lift off the strings.
+
+Keep your heel on the floor and press with the ball of your foot, smoothly, all the way down. Lift it just as smoothly. You'll need a sustain pedal plugged into your keyboard for this Day.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pedal-chords"
+view = "side"
+text = "Watch the pedal go down after the chord, and lift before the next."
+
+[[step]]
+kind = "read"
+text = """
+Start with the simplest pedalling: down **with** a chord, up **before** the next. Play the chord, press the pedal, let your hand lift off the keys — the sound rings on. Then lift the pedal, play the next chord, and press again.
+
+Pedal marks show where: a bracket under the bass staff, down at its start, up at its end.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pedal-chords"
+text = "C and G chords, the pedal holding each one after your hand lifts."
+
+[[step]]
+kind = "break"
+text = "Rest your foot flat on the floor and wiggle your toes."
+
+[[step]]
+kind = "try"
+exercise = "pedal-melody"
+text = "Long chords with the pedal under a slow melody. Lift the pedal cleanly at each change, so the chords don't blur."
+
+[[exercise]]
+id = "pedal-chords"
+tempo = 60
+meter = [4, 4]
+left = "C3+E3+G3 w 5+3+1 | G2+B2+D3 w 5+3+1 | C3+E3+G3 w 5+3+1 | G2+B2+D3 h 5+3+1, C3+E3+G3 h 5+3+1"
+check = { pedal = "down-up", spread = 40 }
+
+[[exercise]]
+id = "pedal-melody"
+tempo = 60
+meter = [4, 4]
+right = "E4 h 3, G4 h 5 | F4 h 4, D4 h 2 | E4 q 3, F4 q 4, G4 h 5 | C4 w 1"
+left = "C3+E3+G3 w 5+3+1 | G2+B2+D3 w 5+3+1 | C3+E3+G3 w 5+3+1 | C3+E3+G3 w 5+3+1"
+check = { pedal = "down-up", window = 120 }

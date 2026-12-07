@@ -1,0 +1,71 @@
+day = 36
+title = "Four to a beat"
+minutes = 25
+gate = "first-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-035/week-five-piece"
+text = "Warm up with the two-hand piece from the review."
+
+[[step]]
+kind = "read"
+text = """
+Split an eighth in half and you get a **sixteenth note**: four to a beat. On the page sixteenths have two beams instead of one.
+
+Count them "one-ee-and-ah, two-ee-and-ah", often written 1 e & a. The number is on the beat, "and" is halfway, just as with eighths, and "ee" and "ah" fill the gaps either side of it. Say it evenly, like a train going over the joints in the rails.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "subdivision-ladder"
+view = "side"
+text = "One beat, split in one, two and four: quarters, eighths, then sixteenths, all over the same click."
+
+[[step]]
+kind = "timed"
+exercise = "subdivision-ladder"
+text = "Count “1 e & a” the whole time, even in the quarter bar. Only the number of notes changes, never the beat."
+
+[[step]]
+kind = "break"
+text = "Shake your hands loose and let your fingers wriggle for a few seconds."
+
+[[step]]
+kind = "read"
+text = """
+Play sixteenths from the finger alone, with the key barely rising between notes. The smaller the movement, the more even they are. Start slowly: the tempo climbs as you pass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-sixteenths"
+slow = true
+text = "Groups of four sixteenths mixed with quarters, eighths and longer notes."
+
+[[step]]
+kind = "timed"
+exercise = "first-sixteenths"
+text = "Count “1 e & a” on every sixteenth beat, and land the note after each group right on the click."
+
+[[step]]
+kind = "perform"
+exercise = "first-sixteenths"
+text = "One take: four even notes in each sixteenth beat, the beat itself never moving."
+
+[[exercise]]
+id = "subdivision-ladder"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | e e e e e e e e | s s s s s s s s s s s s s s s s | w" }
+check = { window = 100, held = 0.8 }
+
+[[exercise]]
+id = "first-sixteenths"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 48, to = 60, step = 4 }
+rhythm = { key = "C4", pattern = "s s s s q q q | s s s s s s s s h | q s s s s q q | w | s s s s q s s s s q | e e s s s s h | s s s s s s s s s s s s q | w" }
+check = { held = 0.8 }

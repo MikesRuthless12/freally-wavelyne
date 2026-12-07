@@ -1,0 +1,48 @@
+day = 688
+title = "Playing for someone"
+minutes = 25
+gate = "jig688"
+
+[[step]]
+kind = "read"
+text = """
+If you can, play for someone today: a friend, someone at home, or a recording you'll send to someone.
+
+Tell them the title first and one thing about the piece — a boat song from Venice, a dance on a hill. Then sit, wait for quiet, and play.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "barc688"
+text = "River Barcarolle."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "jig688"
+text = "Hilltop Jig."
+
+[[step]]
+kind = "read"
+text = "How did it feel? Playing for one listener is the best rehearsal there is for playing to many."
+
+[[exercise]]
+id = "barc688"
+tempo = 70
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 65, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "jig688"
+tempo = 104
+meter = [6, 8]
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "I IV I V7 I IV V7 I vi IV ii V7 I IV V7 I" }
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1 | B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | C#6 q 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 e 3, D#5 e 2, B4 e 1 | E5 q 2, B4 e 1, E5 q. 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 65 }

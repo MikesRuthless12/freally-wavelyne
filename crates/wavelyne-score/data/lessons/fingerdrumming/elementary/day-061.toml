@@ -1,0 +1,85 @@
+day = 61
+title = "Rock on the ride"
+minutes = 25
+gate = "ride-rock"
+
+[[step]]
+kind = "review"
+item = "day-053/four-bar-phrase"
+text = "Warm up: three bars of groove and a bar-long fill."
+
+[[step]]
+kind = "read"
+text = """
+The hi-hat isn't the only cymbal that keeps time. The **ride** is the big cymbal on the drummer's right: where the closed hat is tight and dry, the ride is broad and ringing. Rock drummers move from the hat to the ride when a song gets bigger, often in a chorus, and the whole groove opens up.
+
+Today's **rock** groove is the beat you know, with the eighths on the ride instead of the hat. The ride's pad is on the right in both layouts, under your right index.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-eighths"
+view = "top"
+text = "Eighths on the ride, the kick on 1, 3 and the “and” of 3, the snare on 2 and 4."
+
+[[step]]
+kind = "try"
+exercise = "ride-eighths"
+text = "At your own pace. Find the ride with the right index and let it ring."
+
+[[step]]
+kind = "timed"
+exercise = "ride-eighths"
+text = "With the click. Even eighths on the ride, the same height every time."
+
+[[step]]
+kind = "break"
+text = "Shake out your right hand and let it hang for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The full groove is a four-bar phrase that sounds like the start of a chorus: a crash on the first 1, the ride for four bars with the kick on the "a" of 2 in bars 2 and 4, a one-beat snare fill on 4 at the end, and a landing on the crash.
+
+Rock is often faster than what you've played this week. Stay loose: a stiff hand on the ride gets louder and louder until it drowns everything else.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-rock"
+text = "The four-bar phrase with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "ride-rock"
+text = "A little faster each time you pass. Ride steady, backbeat strong, fill landing on the crash."
+
+[[step]]
+kind = "perform"
+exercise = "ride-rock"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's rock on the ride. You now have five genres: house, funk, hip-hop, the one-drop and rock. Tomorrow they meet: switching from one groove to the next without dropping a beat.
+"""
+
+[[exercise]]
+id = "ride-eighths"
+tempo = 88
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x.x. ....", snare = ".... x... .... x... | .... x... .... x...", ride = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "ride-rock"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 84, to = 100, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... .... .... ....", ride = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 R2 L2 R2 L2  L1-" }
+check = { window = 80 }

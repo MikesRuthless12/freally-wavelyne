@@ -1,0 +1,229 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2010s-124-piano-stab",
+  "type": "artist",
+  "name": "House 2010s · 124 BPM · piano stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "house",
+    "deep house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "uk-garage",
+    "dance-pop",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 132,
+      "mode": 124
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Gm",
+        "C",
+        "Em"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        6
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "perc"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -4,
+      "tambourine": true
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      84
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.62,
+      "third": 0.26,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.35,
+      "descend": 0.25,
+      "arch": 0.4
+    },
+    "chordToneBias": 0.76,
+    "endVariation": true,
+    "octaveJumpProb": 0.1,
+    "phraseBars": {
+      "values": [
+        2,
+        4,
+        8
+      ],
+      "weights": [
+        2,
+        4,
+        2
+      ]
+    },
+    "timbreHint": "piano_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.18,
+      "seventh": 0.52,
+      "ninth": 0.3
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.16
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.1
+  }
+}

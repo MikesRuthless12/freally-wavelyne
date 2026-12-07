@@ -1,0 +1,80 @@
+day = 169
+title = "Hammer chains"
+minutes = 25
+gate = "hammer-chains"
+
+[[step]]
+kind = "review"
+item = "day-168/slap-week-three-groove"
+text = "Warm up with the groove in B♭."
+
+[[step]]
+kind = "read"
+text = """
+One slap can carry **three** notes: slap the open string, hammer the next finger, then hammer the next. On the E string: E slapped, F# hammered with the middle finger, G hammered with the little finger. On the A string: A, B, C. It's a rolling, almost vocal sound, and a big part of slap's flow.
+
+Each hammer must land firmly enough to keep the string ringing at full volume. Let the slap be strong, and the hammers strike like little hammers.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chain-drill"
+view = "side"
+text = "Slap, hammer, hammer: on E, then on A."
+
+[[step]]
+kind = "timed"
+exercise = "chain-drill"
+text = "In time. Three even notes from one slap."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now the chains inside a sixteenth groove, with pops between them, and a hammer from a popped note, the open D popped and E hammered on. **E, E, A, E**, twice. On A, G at the E string's fret 3 hammers up to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hammer-chains"
+view = "front"
+text = "The hammer-chain groove."
+
+[[step]]
+kind = "timed"
+exercise = "hammer-chains"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "hammer-chains"
+text = "One take, flowing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 169: hammer chains. Tomorrow, slap in triplets.
+"""
+
+[[exercise]]
+id = "chain-drill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:0 e T, 4:2 s 2 H, 4:3 s 4 H, 4:0 e T, 4:2 s 2 H, 4:3 s 4 H, 3:0 e T, 3:2 s 2 H, 3:3 s 4 H, 3:0 e T, 3:2 s 2 H, 3:3 s 4 H | 4:0 e T, 4:2 s 2 H, 4:3 s 4 H, 4:0 e T, 4:2 s 2 H, 4:3 s 4 H, 3:0 e T, 3:2 s 2 H, 3:3 s 4 H, 3:0 e T, 3:2 s 2 H, 3:3 s 4 H | 4:0 w T"
+check = { window = 80 }
+
+[[exercise]]
+id = "hammer-chains"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:0 s T, 4:2 s H, 4:3 s H, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s H, 3:3 s H, 2:2 s pop, 2:0 s pop, 4:0 s x T, 4:0 s T, 2:0 s pop, 2:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, 4:2 s H, 4:3 s H, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s H, 3:3 s H, 2:2 s pop, 2:0 s pop, 4:0 s x T, 4:0 s T, 2:0 s pop, 2:2 s H, 4:3 s T, 4:0 s T | 3:0 s T, 3:2 s H, 3:3 s H, 1:2 s pop, 3:0 s x T, 4:3 s T, 4:5 s H, 1:2 s pop, 1:0 s pop, 3:0 s x T, 3:0 s T, 1:0 s pop, 1:2 s H, 3:3 s T, 3:2 s T, 3:0 s T | 4:0 s T, 4:2 s H, 4:3 s H, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s H, 3:3 s H, 2:2 s pop, 2:0 s pop, 4:0 s x T, 4:0 s T, 2:0 s pop, 2:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, 4:2 s H, 4:3 s H, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s H, 3:3 s H, 2:2 s pop, 2:0 s pop, 4:0 s x T, 4:0 s T, 2:0 s pop, 2:2 s H, 4:3 s T, 4:0 s T | 4:0 s T, 4:2 s H, 4:3 s H, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s H, 3:3 s H, 2:2 s pop, 2:0 s pop, 4:0 s x T, 4:0 s T, 2:0 s pop, 2:2 s H, 4:3 s T, 4:0 s T | 3:0 s T, 3:2 s H, 3:3 s H, 1:2 s pop, 3:0 s x T, 4:3 s T, 4:5 s H, 1:2 s pop, 1:0 s pop, 3:0 s x T, 3:0 s T, 1:0 s pop, 1:2 s H, 3:3 s T, 3:2 s T, 3:0 s T | 4:0 s T, 4:2 s H, 4:3 s H, 2:2 s pop, 4:0 s x T, 3:0 s T, 3:2 s H, 3:3 s H, 2:2 s pop, 2:0 s pop, 4:0 s x T, 4:0 s T, 2:0 s pop, 2:2 s H, 4:3 s T, 4:0 s T | 4:0 q T, r q, r h"
+check = { window = 80 }

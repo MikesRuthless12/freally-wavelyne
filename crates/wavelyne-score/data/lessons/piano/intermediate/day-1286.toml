@@ -1,0 +1,60 @@
+day = 1286
+title = "After the recital"
+minutes = 30
+gate = "lamp-mem"
+
+[[step]]
+kind = "review"
+item = "day-1285/rec-gigue"
+text = "The Gigue."
+
+[[step]]
+kind = "read"
+text = """
+After a performance, take a moment to notice what went **well** before you look for what didn't. Which piece felt most like music? Which moment did your listener mention?
+
+Then, one or two small things for the next fortnight — no more. The checkpoint is fourteen Days away, and the work now is to keep everything warm and confident.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "lamp-mem"
+memory = true
+text = "Night Window from memory, for the pleasure of it."
+
+[[step]]
+kind = "timed"
+exercise = "t-csm"
+text = "C sharp harmonic minor, hands together, in eighths."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1286"
+text = "Sight-reading: eight bars in A flat major, in three."
+
+[[exercise]]
+id = "lamp-mem"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1 | A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1 | E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "t-csm"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1286"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12861, marks = true }
+check = { window = 90 }

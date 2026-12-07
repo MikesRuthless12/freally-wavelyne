@@ -1,0 +1,48 @@
+day = 83
+title = "The listener's map"
+minutes = 30
+gate = "listener-map"
+
+[[step]]
+kind = "read"
+text = """
+You know your story too well to hear it fresh. A listener hears it once, with nothing but the song. Today you try to hear it their way: play it section by section, pausing after each, and write down only what a first-time listener could know at that point — not what you know.
+
+The gaps between your story map and the listener's map are where the song needs work.
+"""
+
+[[step]]
+kind = "make"
+id = "pause-play"
+tool = "song"
+text = "Play song 6 a section at a time, pausing after each one."
+minutes = 6
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "listener-map"
+tool = "notebook"
+text = "A line per section: what a first-time listener knows by the end of it — who, where, when, what's happened."
+minutes = 6
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and put the lyric out of your mind for a minute."
+
+[[step]]
+kind = "make"
+id = "gaps"
+tool = "notebook"
+text = "Compare with your story map from Day 71. Two lines: the two things a listener needs and doesn't get, and where each could go."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "fill"
+tool = "lyrics"
+text = "Fill the bigger gap with a change to one line."
+minutes = 5
+targets = ["fits", "stress:80"]

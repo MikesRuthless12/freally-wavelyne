@@ -102,7 +102,15 @@ export function startPointerDrag(
   // report something else, and neither is a drag.
   if (event.button !== 0) return;
   if (memberAt(event.target, drag.group) === null) return;
-  if (event.target instanceof Element && event.target.closest(INTERACTIVE) !== null) return;
+  // ⚠ A control is pressed, not dragged — unless it says it is a handle (a device card's head,
+  // which selects when pressed and reorders when dragged, as Ableton's title bar does).
+  if (
+    event.target instanceof Element &&
+    event.target.closest(INTERACTIVE) !== null &&
+    event.target.closest('[data-drag-handle="true"]') === null
+  ) {
+    return;
+  }
 
   const pointerId = event.pointerId;
   const fromX = event.clientX;
@@ -160,9 +168,14 @@ export function startPointerDrag(
     finish(null);
   }
 
-  /** ⚠ `Escape` abandons a drag, which is what it does in every other application. */
+  /**
+   * ⚠ `Escape` abandons a drag, which is what it does in every other
+   * application. ⛔ And the key is the drag's: claimed, so the layer or the
+   * dispatcher underneath does not act on the same press (review, 2026-10-30).
+   */
   function key(pressed: KeyboardEvent): void {
     if (pressed.key !== 'Escape') return;
+    pressed.preventDefault();
     finish(null);
   }
 

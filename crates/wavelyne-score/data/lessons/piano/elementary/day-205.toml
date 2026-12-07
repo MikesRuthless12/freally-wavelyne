@@ -1,0 +1,63 @@
+day = 205
+title = "Ties, again — and across the bar"
+minutes = 25
+gate = "over-rh"
+
+[[step]]
+kind = "review"
+item = "day-204/g-two-ht"
+text = "Warm up: G major two octaves, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A reminder from Day 18: a **tie** joins two notes of the *same* pitch. Play the first, and hold it through the second without playing it again.
+
+In **Over the Bar**, every other bar ends with a note tied over the bar line, so the new bar begins with nothing struck — only held. Count through the tie ("three-four-*one*") so the next note comes in exactly on beat two.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "over"
+text = "Listen to the held notes crossing the bar lines."
+
+[[step]]
+kind = "try"
+exercise = "over-rh"
+text = "The right hand alone."
+
+[[step]]
+kind = "try"
+exercise = "over-lh"
+text = "The left hand alone: it has ties too."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "over-rh"
+text = "The right hand in time."
+
+[[exercise]]
+id = "over-rh"
+tempo = 76
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 h 3 ~ | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 ~ | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 ~ | D5 q 5, C5 q 4, B4 h 3 | A4 q 2, B4 q 3, A4 h 2 ~ | A4 q 2, G4 h. 1"
+check = { window = 80, held = 0.9 }
+
+[[exercise]]
+id = "over-lh"
+tempo = 76
+meter = [4, 4]
+left = "G2 w 5 ~ | G2 h 5, B2 h 3 | C3 w 2 ~ | C3 h 2, D3 h 1 | G2 w 5 ~ | G2 h 5, B2 h 3 | C3 h 2, D3 h 1 ~ | D3 q 1, G2 h. 5"
+check = { window = 80, held = 0.9 }
+
+[[exercise]]
+id = "over"
+tempo = 84
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 h 3 ~ | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 ~ | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 ~ | D5 q 5, C5 q 4, B4 h 3 | A4 q 2, B4 q 3, A4 h 2 ~ | A4 q 2, G4 h. 1"
+left = "G2 w 5 ~ | G2 h 5, B2 h 3 | C3 w 2 ~ | C3 h 2, D3 h 1 | G2 w 5 ~ | G2 h 5, B2 h 3 | C3 h 2, D3 h 1 ~ | D3 q 1, G2 h. 5"
+check = { window = 80, held = 0.9 }

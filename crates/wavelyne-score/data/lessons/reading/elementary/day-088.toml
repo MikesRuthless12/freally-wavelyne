@@ -1,0 +1,100 @@
+day = 88
+title = "The eighth rest"
+minutes = 25
+gate = "offbeat-tune"
+
+[[step]]
+kind = "review"
+item = "day-087/f-both-read"
+text = "Warm up: both hands in F."
+
+[[step]]
+kind = "read"
+text = """
+A short silence can make a rhythm jump. Listen for notes that arrive just after the beat instead of on it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "offbeat-tune"
+memory = true
+text = "Listen and tap the beat. Now and then a note skips the beat and comes in on the \"and\"."
+
+[[step]]
+kind = "read"
+text = """
+That gap is an **eighth rest**: half a beat of silence, drawn like a small slanted 7 with a dot on its arm. When it sits on the beat, the note after it lands on the "and" — an **offbeat**.
+
+Count the "and"s steadily and the offbeats fall into place. The rest must be felt, not skipped: let the key go on the beat, then play on the "and".
+"""
+
+[[step]]
+kind = "try"
+exercise = "offbeat-rhythm"
+text = "Rhythm alone on Middle C. Count \"one and two and\" aloud; play only where there's a note."
+
+[[step]]
+kind = "timed"
+exercise = "offbeat-rhythm"
+text = "In time."
+
+[[step]]
+kind = "try"
+exercise = "offbeat-tune"
+text = "The tune with its music. Find each eighth rest in your look."
+
+[[step]]
+kind = "timed"
+exercise = "offbeat-tune"
+text = "In time, the offbeats crisp and late."
+
+[[step]]
+kind = "break"
+text = "Tap the beat on your knee with one hand and the \"and\"s with the other, for a few bars."
+
+[[step]]
+kind = "try"
+exercise = "offbeat-bass"
+text = "Offbeats in the bass, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "offbeat-rhythm"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q re e q q | re e re e h | q q re e q | w" }
+check = { window = 100 }
+
+[[exercise]]
+id = "offbeat-tune"
+tempo = 76
+meter = [4, 4]
+right = "C4 q 1, r e, E4 e 3, G4 q 5, E4 q 3 | F4 q 4, r e, D4 e 2, E4 h 3 | r e, G4 e 5, F4 e 4, E4 e 3, D4 q 2, G4 q 5 | C4 w 1"
+left = "C3 w 5 | G3 h 1, C3 h 5 | G3 w 1 | C3 w 5"
+
+[[exercise]]
+id = "offbeat-bass"
+tempo = 72
+meter = [4, 4]
+left = "F3 q 5, r e, A3 e 3, C4 q 1, A3 q 3 | Bb3 q 2, r e, G3 e 4, A3 h 3 | r e, C4 e 1, Bb3 e 2, A3 e 3, G3 q 4, C3 q 5 | F3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 881 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 882 }
+check = { notes = 0.85, window = 100 }

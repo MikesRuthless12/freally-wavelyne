@@ -1,0 +1,46 @@
+day = 219
+title = "D minor, two octaves, hands together"
+minutes = 25
+gate = "dm-two-ht"
+
+[[step]]
+kind = "review"
+item = "day-218/am-two-ht"
+text = "Warm up: A minor hands together."
+
+[[step]]
+kind = "read"
+text = "D minor, too, uses C major's fingering. Its landmarks: **B♭** — right 3, left 3 — and **C♯** — right 4, left 2."
+
+[[step]]
+kind = "watch"
+exercise = "dm-two-ht"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "dm-two-ht-q"
+text = "D harmonic minor, two octaves, hands together, in quarters."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "dm-two-ht"
+text = "In eighths, on the ladder."
+
+[[exercise]]
+id = "dm-two-ht-q"
+tempo = 48
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "q" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "dm-two-ht"
+tempo = 46
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 46, to = 60, step = 4 }
+check = { window = 80, spread = 50, touch = "legato" }

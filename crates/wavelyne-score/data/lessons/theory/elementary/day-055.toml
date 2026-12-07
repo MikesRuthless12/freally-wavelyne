@@ -1,0 +1,82 @@
+day = 55
+title = "Locrian, and the brightness ladder"
+minutes = 25
+gate = "brightness-ladder"
+
+[[step]]
+kind = "review"
+item = "day-054/phrygian-riff"
+text = "Warm up: the Phrygian riff."
+
+[[step]]
+kind = "read"
+text = """
+**Locrian** is the white keys from B: B C D E F G A B. Its home chord is B–D–F, the diminished 7° — unstable, never at rest. It has a ♭2 like Phrygian, and a ♭5 as well. Because its own home chord won't sit still, Locrian almost never works as a real home; you'll hear it in passing moments, not whole songs.
+"""
+
+[[step]]
+kind = "try"
+exercise = "locrian-scale"
+text = "B Locrian, up and down. Listen to how the B never feels like home."
+
+[[step]]
+kind = "read"
+text = """
+Now line all seven up on **one** home, C, from brightest to darkest: Lydian, Ionian, Mixolydian, Dorian, Aeolian, Phrygian, Locrian.
+
+Each step down the ladder flattens one more note. Lydian's F♯ becomes F (Ionian). Then B becomes B♭ (Mixolydian), E becomes E♭ (Dorian), A becomes A♭ (Aeolian), D becomes D♭ (Phrygian), and G becomes G♭ (Locrian).
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brightness-ladder"
+text = "Seven modes on C, one a bar, brightest to darkest. Each bar changes one note."
+
+[[step]]
+kind = "try"
+exercise = "brightness-ladder"
+text = "Your turn, slowly. Before each bar, find the one note that changes."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back."
+
+[[step]]
+kind = "read"
+text = """
+A quick way to know any mode: find its home, then ask two questions. Is its 3 major or minor? And which single note differs from plain major or plain minor? Lydian's ♯4, Mixolydian's ♭7, Dorian's natural 6, Phrygian's ♭2, Locrian's ♭5.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mode-notes"
+text = "Find each mode's own note, with C as home: Lydian's F♯, Mixolydian's B♭, Dorian's A, Phrygian's D♭, Locrian's G♭."
+
+[[step]]
+kind = "chart"
+style = "techno"
+seed = 55
+text = "Techno often sits on one chord for a long stretch: a mode's home, held. Read this chart and find the chord it keeps coming back to."
+
+[[step]]
+kind = "timed"
+exercise = "brightness-ladder"
+text = "The whole ladder in time."
+
+[[exercise]]
+id = "locrian-scale"
+tempo = 72
+meter = [4, 4]
+right = "B3 q, C4 q, D4 q, E4 q | F4 q, G4 q, A4 q, B4 q | A4 q, G4 q, F4 q, E4 q | D4 q, C4 q, B3 h"
+
+[[exercise]]
+id = "brightness-ladder"
+tempo = 60
+meter = [4, 4]
+right = "C4 e, D4 e, E4 e, F#4 e, G4 e, A4 e, B4 e, C5 e | C4 e, D4 e, E4 e, F4 e, G4 e, A4 e, B4 e, C5 e | C4 e, D4 e, E4 e, F4 e, G4 e, A4 e, Bb4 e, C5 e | C4 e, D4 e, Eb4 e, F4 e, G4 e, A4 e, Bb4 e, C5 e | C4 e, D4 e, Eb4 e, F4 e, G4 e, Ab4 e, Bb4 e, C5 e | C4 e, Db4 e, Eb4 e, F4 e, G4 e, Ab4 e, Bb4 e, C5 e | C4 e, Db4 e, Eb4 e, F4 e, Gb4 e, Ab4 e, Bb4 e, C5 e | C4 w"
+ladder = { from = 52, to = 72, step = 4 }
+
+[[exercise]]
+id = "mode-notes"
+tempo = 60
+drill = { find = ["F#", "Bb", "A", "Db", "Gb"], range = ["C4", "C5"], hand = "right", count = 10 }

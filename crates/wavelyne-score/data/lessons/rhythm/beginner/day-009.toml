@@ -1,0 +1,63 @@
+day = 9
+title = "Two in a bar"
+minutes = 20
+gate = "two-four-march"
+
+[[step]]
+kind = "review"
+item = "day-008/beat-one"
+text = "Warm up: every bar's beat one a little stronger than the rest."
+
+[[step]]
+kind = "read"
+text = """
+Not every bar has four beats. In **2/4** each bar has two: count "ONE, two, ONE, two", like feet marching, left, right, left, right. The strong beat comes round twice as often.
+
+A half note in 2/4 fills a whole bar. A quarter rest takes half the bar. The bar lines come thick and fast, so beat one never feels far away.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "left-right"
+text = "Two beats to a bar: strong, light, strong, light."
+
+[[step]]
+kind = "timed"
+exercise = "left-right"
+text = "Count “ONE, two” and lean on every “one”, like a step with your stronger foot."
+
+[[step]]
+kind = "break"
+text = "Stand up and march on the spot for eight steps, counting “one, two” out loud."
+
+[[step]]
+kind = "watch"
+exercise = "two-four-march"
+text = "A short march: quarters, halves and rests, two beats to every bar."
+
+[[step]]
+kind = "timed"
+exercise = "two-four-march"
+text = "Keep the march going: every bar starts strong, and the rests are counted, not skipped."
+
+[[step]]
+kind = "perform"
+exercise = "two-four-march"
+text = "The whole march, steady as feet on a parade ground."
+
+[[exercise]]
+id = "left-right"
+tempo = 80
+meter = [2, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q | q q | q q | q q | q q | q q | q q | h" }
+check = { window = 120, accents = "one" }
+
+[[exercise]]
+id = "two-four-march"
+tempo = 84
+meter = [2, 4]
+click = "all"
+ladder = { from = 72, to = 84, step = 4 }
+rhythm = { key = "C4", pattern = "q q | h | q q | q rq | q q | h | q rq | h" }
+check = { window = 120, held = 0.8, accents = "one" }

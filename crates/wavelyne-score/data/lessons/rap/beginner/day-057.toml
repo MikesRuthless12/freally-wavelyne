@@ -1,0 +1,42 @@
+day = 57
+title = "Song 1, revisited"
+minutes = 30
+gate = "song-one-revised"
+
+[[step]]
+kind = "review"
+item = "day-027/gear-change"
+text = "Warm up: the gear change at bar 9."
+
+[[step]]
+kind = "read"
+text = """
+Song 1 was finished three weeks ago, before you knew about gears, rests, late starts, sentences over the bar line or filler. Today you go back with all of that.
+
+Revision is not starting again. Keep what works. Change only what you now hear differently: a verse with no flow change at bar 9, a landing with no space after it, a bar padded with *just* and *really*, a single rhyme where a multi would add weight. Save the song as it is first, so the diff can show you every change afterwards.
+"""
+
+[[step]]
+kind = "make"
+id = "song-one-revised"
+tool = "flow"
+text = "Open Song 1, save it as *Song 1, before*, then revise its verses with at least three moves from the last three weeks and retake the changed bars."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["bars:verse:16", "multis:6", "fits", "pocket:35"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back to listen."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff between *Song 1, before* and now. Then play the two versions one after the other. Some changes will sound like the same song done better; one or two may sound like a different song. Both are fine, as long as you chose them.
+"""
+
+[[step]]
+kind = "make"
+id = "revision-log"
+tool = "notebook"
+text = "List each change you made to Song 1 and, beside it, the reason in a few words."
+targets = ["items:3"]

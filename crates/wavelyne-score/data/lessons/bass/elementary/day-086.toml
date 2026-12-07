@@ -1,0 +1,84 @@
+day = 86
+title = "Pull-offs"
+minutes = 25
+gate = "pull-groove"
+
+[[step]]
+kind = "review"
+item = "day-085/hammer-groove"
+text = "Warm up: the hammer-on groove."
+
+[[step]]
+kind = "read"
+text = """
+A **pull-off** is the hammer-on in reverse. With two fingers down on the same string, pluck the higher note, then pull the higher finger off the string, slightly **sideways**, so it plucks the string as it leaves. The lower finger, already in place, sounds the new note. In the TAB it's marked **P**.
+
+Don't just lift the finger straight up: the note would barely sound. Flick it a little toward the floor as it lets go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pull-drill"
+view = "side"
+text = "Pluck, pull off: in the fifth position, then to the open strings."
+
+[[step]]
+kind = "try"
+exercise = "pull-drill"
+text = "Wait mode: both fingers down before you pluck."
+
+[[step]]
+kind = "timed"
+exercise = "pull-drill"
+text = "In time. The pulled note as clear as the plucked one."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your fretting fingers back gently."
+
+[[step]]
+kind = "read"
+text = """
+Now pull-offs in a funky groove: the root, a rest, then quick pairs that fall: the octave pulled to G, E pulled to D, C pulled to A. The pull-offs make the falling notes ripple. Chords: **Am, Am, Dm, Am**, twice; on Dm the same shape a string higher.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pull-groove"
+view = "front"
+text = "A groove with pull-offs."
+
+[[step]]
+kind = "timed"
+exercise = "pull-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pull-groove"
+text = "One take, every pull-off ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 86: pull-offs. Tomorrow, the third legato move: the slide.
+"""
+
+[[exercise]]
+id = "pull-drill"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:7 e 3, 4:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 2:7 e 3, 2:5 e 1 P, 1:7 e 3, 1:5 e 1 P | 4:7 e 3, 4:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 2:7 e 3, 2:5 e 1 P, 1:7 e 3, 1:5 e 1 P | 1:2 e 2, 1:0 e P, 2:2 e 2, 2:0 e P, 3:2 e 2, 3:0 e P, 4:2 e 2, 4:0 e P | 1:2 e 2, 1:0 e P, 2:2 e 2, 2:0 e P, 3:2 e 2, 3:0 e P, 4:2 e 2, 4:0 e P | 4:5 w 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "pull-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:5 q, r e, 2:7 s, 2:5 s P, 3:7 e, 3:5 e P, 4:8 e, 4:5 e P | 4:5 q, r e, 2:7 s, 2:5 s P, 3:7 e, 3:5 e P, 4:8 e, 4:5 e P | 3:5 q, r e, 1:7 s, 1:5 s P, 2:7 e, 2:5 e P, 3:8 e, 3:5 e P | 4:5 q, r e, 2:7 s, 2:5 s P, 3:7 e, 3:5 e P, 4:8 e, 4:5 e P | 4:5 q, r e, 2:7 s, 2:5 s P, 3:7 e, 3:5 e P, 4:8 e, 4:5 e P | 4:5 q, r e, 2:7 s, 2:5 s P, 3:7 e, 3:5 e P, 4:8 e, 4:5 e P | 3:5 q, r e, 1:7 s, 1:5 s P, 2:7 e, 2:5 e P, 3:8 e, 3:5 e P | 4:5 w"
+check = { window = 100 }

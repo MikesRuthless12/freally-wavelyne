@@ -1,0 +1,80 @@
+day = 105
+title = "Review: fifteen weeks"
+minutes = 25
+review = true
+gate = "fifteen-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: phrases in both hands, a recital on Day 100, chords in both hands, rounds, a long play-along, and ledger lines above the treble staff. Tomorrow brings a new kind of time, so today is a good day to consolidate.
+"""
+
+[[step]]
+kind = "review"
+item = "day-099/two-phrases"
+text = "Phrases in both hands."
+
+[[step]]
+kind = "review"
+item = "day-101/sixths-read"
+text = "Sixths in the right hand."
+
+[[step]]
+kind = "review"
+item = "day-103/long-along"
+text = "The long play-along."
+
+[[step]]
+kind = "review"
+item = "day-104/high-ledger-drill"
+text = "Above the treble staff."
+
+[[step]]
+kind = "try"
+exercise = "fifteen-week-piece"
+text = "A new piece in D that climbs high at the end. The look first."
+
+[[step]]
+kind = "timed"
+exercise = "fifteen-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "fifteen-week-piece"
+text = "Perform it: mf to start, growing as it climbs."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "fifteen-week-piece"
+tempo = 76
+meter = [4, 4]
+right = "D5 q, F#5 q, A5 q, F#5 q | G5 q, E5 e, F#5 e, G5 h | F#5 q, E5 q, D5 q, C#5 q | D5 w | E5 q, F#5 q, G5 q, A5 q | B5 h, A5 h | G5 q, F#5 q, E5 q, C#5 q | D5 w"
+left = "D3+A3 w 5+1 | G3+B3 w 5+3 | A2+E3 w 5+2 | D3+A3 w 5+1 | A2+E3 w 5+2 | G2+D3 w 5+2 | A2+E3 w 5+2 | D3+A3 w 5+1"
+check = { dynamics = "crescendo" }
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { seed = 1051 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 80
+sight = { seed = 1052 }
+check = { notes = 0.85, window = 100 }

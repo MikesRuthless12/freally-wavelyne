@@ -1,0 +1,69 @@
+day = 719
+title = "Hailstones: a staccato study"
+minutes = 25
+gate = "hail719"
+
+[[step]]
+kind = "review"
+item = "day-718/stac718-ab"
+text = "Warm up: A flat major staccato, hands together."
+
+[[step]]
+kind = "read"
+text = """
+**Hailstones** is a short study in E minor, in two, every note staccato. The hands are mirror images: when the right hand goes up, the left goes down by the same steps, so both hands use the same fingers at the same moment.
+
+Bars 5 and 6 repeat each note — the hail drumming on a roof. A repeated staccato note needs the key to come all the way back up before you play it again, so keep the bounce small and quick. The last note has an accent: one firm stone to finish.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hail719"
+text = "Hailstones, both hands."
+
+[[step]]
+kind = "try"
+exercise = "hail719-rh"
+text = "The right hand alone, staccato."
+
+[[step]]
+kind = "try"
+exercise = "hail719-lh"
+text = "The left hand alone. Same fingers as the right, mirrored."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "hail719-rh"
+text = "The right hand in time, up the ladder."
+
+[[step]]
+kind = "try"
+exercise = "hail719"
+text = "Hands together, slowly. Fingers 1 and 5 move together, then 3 and 3."
+
+[[exercise]]
+id = "hail719-rh"
+tempo = 66
+meter = [2, 4]
+ladder = { from = 60, to = 80, step = 4 }
+right = "E4 e 1, G4 e 3, B4 e 5, G4 e 3 | F#4 e 2, A4 e 4, B4 q 5 | G4 e 3, B4 e 5, A4 e 4, F#4 e 2 | G4 e 3, F#4 e 2, E4 q 1 | B4 e 5, B4 e 5, A4 e 4, A4 e 4 | G4 e 3, G4 e 3, F#4 e 2, F#4 e 2 | F#4 e 2, A4 e 4, G4 e 3, F#4 e 2 | E4 q 1 >, r q"
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "hail719-lh"
+tempo = 66
+meter = [2, 4]
+left = "B3 e 1, G3 e 3, E3 e 5, G3 e 3 | A3 e 2, F#3 e 4, E3 q 5 | G3 e 3, E3 e 5, F#3 e 4, A3 e 2 | G3 e 3, A3 e 2, B3 q 1 | E3 e 5, E3 e 5, F#3 e 4, F#3 e 4 | G3 e 3, G3 e 3, A3 e 2, A3 e 2 | A3 e 2, F#3 e 4, G3 e 3, A3 e 2 | E3 q 5 >, r q"
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "hail719"
+tempo = 60
+meter = [2, 4]
+right = "E4 e 1, G4 e 3, B4 e 5, G4 e 3 | F#4 e 2, A4 e 4, B4 q 5 | G4 e 3, B4 e 5, A4 e 4, F#4 e 2 | G4 e 3, F#4 e 2, E4 q 1 | B4 e 5, B4 e 5, A4 e 4, A4 e 4 | G4 e 3, G4 e 3, F#4 e 2, F#4 e 2 | F#4 e 2, A4 e 4, G4 e 3, F#4 e 2 | E4 q 1 >, r q"
+left = "B3 e 1, G3 e 3, E3 e 5, G3 e 3 | A3 e 2, F#3 e 4, E3 q 5 | G3 e 3, E3 e 5, F#3 e 4, A3 e 2 | G3 e 3, A3 e 2, B3 q 1 | E3 e 5, E3 e 5, F#3 e 4, F#3 e 4 | G3 e 3, G3 e 3, A3 e 2, A3 e 2 | A3 e 2, F#3 e 4, G3 e 3, A3 e 2 | E3 q 5 >, r q"
+check = { window = 70, spread = 40, touch = "staccato" }

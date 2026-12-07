@@ -1,0 +1,59 @@
+day = 9
+title = "Writing to a given progression"
+minutes = 30
+gate = "three-ways"
+
+[[step]]
+kind = "free"
+exercise = "four-chords"
+seconds = 120
+text = "Four chords, round and round: play or hum a different idea each time they come back — short, long, high, low. Nothing is checked."
+
+[[step]]
+kind = "read"
+text = """
+The same chords can carry many melodies. Thousands of songs share these four chords, and they don't sound alike, because the tunes on top differ in three ways: their rhythm, the beat they start on, and how high or low they sit.
+
+Chord progressions are shared ground: nobody owns four chords. Melodies and words are a different matter — they are what makes a song yours. So writing a new tune over familiar changes is a long-standing way to practise.
+
+Today you'll write the opening of your verse three ways and hear how much each of those three changes the feel.
+"""
+
+[[step]]
+kind = "make"
+id = "three-ways"
+tool = "song"
+text = "Write your verse's first four bars three ways — starting on beat one, starting after a rest, and an octave higher — saving each as a named version (A, B and C) to compare with the diff. Check asks only that the verse has a melody, with its strong beats on chord tones."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["melody:verse", "chord-tones:70"]
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then make loose fists, three times."
+
+[[step]]
+kind = "read"
+text = """
+Play A, B and C one after another. A line that starts on beat one sounds square and certain. One that starts after a rest sounds like someone thinking before they speak. The octave higher sounds more urgent, and it may crowd your chorus. None is right; each tells the listener something different.
+"""
+
+[[step]]
+kind = "make"
+id = "keep"
+tool = "lyrics"
+text = "Keep one version and set verse 1's words back on it, so every line fits and the stresses land."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: which version you kept, and what its starting beat says about the singer."
+targets = ["items:1"]
+
+[[exercise]]
+id = "four-chords"
+tempo = 96
+meter = [4, 4]
+chords = { key = "C", progression = "I V vi IV", hand = "left", pattern = "blocked" }

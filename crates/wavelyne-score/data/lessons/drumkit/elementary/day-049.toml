@@ -1,0 +1,74 @@
+day = 49
+title = "Review: the funk family"
+minutes = 25
+review = true
+gate = "week-seven-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the kick moved between the hats, onto the "e"s and the "a"s and into doubles; the hats went back to sixteenths for your first funk groove; then came ghost notes in funk, open hats on the "and" and the "a", and a linear groove with one note at a time. Today each comes back once, then an eight-bar performance through the whole family.
+
+Tomorrow is a checkpoint, so treat today as a calm run-through, not a test.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/syncopated-kicks"
+text = "Kicks on the “e” and the “a”."
+
+[[step]]
+kind = "review"
+item = "day-044/kick-doubles"
+text = "Kick doubles a sixteenth apart."
+
+[[step]]
+kind = "review"
+item = "day-045/funk-sixteenths"
+text = "Sixteenth hats over the moving kick."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake both hands out, and roll your ankles a few times."
+
+[[step]]
+kind = "review"
+item = "day-046/funk-ghosts"
+text = "Ghost notes and syncopated kicks."
+
+[[step]]
+kind = "review"
+item = "day-047/funk-open-hat"
+text = "Open hats in funk."
+
+[[step]]
+kind = "review"
+item = "day-048/linear-groove"
+text = "The linear groove."
+
+[[step]]
+kind = "read"
+text = """
+The performance is eight bars in four pairs: sixteenth hats over the moving kick; ghost-note funk; a bar with the open hat on the "and" of two, then a bar of the linear groove; the linear groove again, then ghost-note funk with a kick double to finish.
+
+The click is on one only. Count the bar numbers so you always know which groove is next, and listen for the three heights all the way through.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-seven-groove"
+view = "front"
+text = "Follow the sheet once and count the bar numbers along with it."
+
+[[step]]
+kind = "perform"
+exercise = "week-seven-groove"
+text = "One take, all eight bars, start to finish."
+
+[[exercise]]
+id = "week-seven-groove"
+tempo = 76
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x... x.x. x.x. | .x.x .x.. x..x .x.x | .x.x .x.. x..x .x.x | x.x. x.x. x.x. x.x.", openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ..x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", snare = ".... X... .... X... | .... X... .... X... | .... X..g .g.. X..g | .... X... .g.. X.g. | .... X..g .... X..g | ..g. X.g. ..g. X.g. | ..g. X.g. ..g. X.g. | .... X..g .g.. X..g", kick = "x... ...x .... .... | x... .... .x.. ..x. | x... .... ..x. .... | x.x. ...x ..x. .... | x... .... x.x. .... | x... ...x .x.. .... | x... ...x .x.. .... | x... .... ..xx ...." }
+check = { window = 100, accents = "written" }

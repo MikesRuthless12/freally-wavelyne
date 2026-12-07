@@ -1,0 +1,286 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2020s-152-bright-pluck-gritty-808",
+  "type": "artist",
+  "name": "Rage 2020s · 152 BPM · bright pluck, gritty sub",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rage"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "rap",
+    "rage",
+    "trap"
+  ],
+  "relatedGenres": [
+    "rage",
+    "digicore",
+    "atl-swag-rap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 165,
+      "mode": 152
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "minor_pentatonic",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.54
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.26,
+      "lockTo808": 0.95
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        8
+      ],
+      "ghost": {
+        "prob": 0.3,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.34,
+          0.52
+        ]
+      },
+      "offGridMs": [
+        0,
+        3
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          3
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.6,
+      "velocities": {
+        "main": [
+          0.74,
+          0.98
+        ],
+        "ghost": [
+          0.38,
+          0.58
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32",
+            "16"
+          ],
+          "weights": [
+            3,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.7,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.45,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      },
+      "pitchBendProb": 0.12
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.45,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "register": [
+        24,
+        38
+      ],
+      "distortion": "heavy"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "32nd"
+      ],
+      "velocityRampRange": [
+        50,
+        112
+      ],
+      "rampJitter": 13,
+      "descendProb": 0.3,
+      "gapProb": 0.36,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 3
+    }
+  },
+  "melody": {
+    "register": [
+      70,
+      92
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.52,
+      "descend": 0.3,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.8,
+    "halfStepDissonance": 0.03,
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.34,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "III"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.48,
+      "seventh": 0.38,
+      "ninth": 0.14
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        78
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.16
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

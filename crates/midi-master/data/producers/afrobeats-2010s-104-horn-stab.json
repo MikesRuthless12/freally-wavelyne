@@ -1,0 +1,156 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-horn-stab",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-fusion"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 115,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "aeolian",
+        "major"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "tresilloBias": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "shaker",
+        "tomLow",
+        "rim"
+      ],
+      "densityPerBar": [
+        7,
+        11
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      81
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "chordToneBias": 0.56,
+    "timbreHint": "horn_stab"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.52,
+      "ninth": 0.36
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.76,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.32
+  }
+}

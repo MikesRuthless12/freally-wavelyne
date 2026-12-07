@@ -1,0 +1,45 @@
+day = 673
+title = "Keeping going in 6/8"
+minutes = 25
+gate = "bells-perf673"
+
+[[step]]
+kind = "review"
+item = "day-672/jig-perf672"
+text = "Warm up: the jig."
+
+[[step]]
+kind = "read"
+text = "Recovery practice in 6/8. The stage stops the Barcarolle at a random bar, and you come back in at the next bar line. Count the two big beats through the gap — \"one, two, one\" — and land."
+
+[[step]]
+kind = "timed"
+exercise = "barc-drop673"
+text = "River Barcarolle: back in at the next bar line."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "bells-perf673"
+text = "Bell Tower, straight through."
+
+[[exercise]]
+id = "barc-drop673"
+tempo = 68
+meter = [6, 8]
+drop = true
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 65, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "bells-perf673"
+tempo = 78
+meter = [4, 4]
+right = "C#5 e 1, E5 e 2, G#5 e 3, C#6 e 5, G#5 e 3, E5 e 2, C#5 e 1, E5 e 2 | B#4 e 1, D#5 e 2, F#5 e 3, G#5 e 4, F#5 e 3, D#5 e 2, B#4 e 1, D#5 e 2 | E5 e 1, G#5 e 2, C#6 e 4, E6 e 5, C#6 e 4, G#5 e 2, E5 e 1, G#5 e 2 | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, C#5 e 2, A4 e 1, C#5 e 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, E5 e 3, C#5 e 2, G#4 e 1, C#5 e 2 | G#4 e 1, B#4 e 2, D#5 e 3, F#5 e 5, D#5 e 3, B#4 e 2, G#4 e 1, B#4 e 2 | C#5 e 1, E5 e 2, G#5 e 3, C#6 q. 5, r q | A4 e 1, C#5 e 2, E5 e 3, A5 e 5, E5 e 3, C#5 e 2, A4 e 1, C#5 e 2 | A4 e 1, C#5 e 2, F#5 e 4, A5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | G#4 e 1, C#5 e 2, E5 e 3, G#5 e 5, F#5 e 4, D#5 e 3, B#4 e 2, G#4 e 1 | C#5+E5+G#5+C#6 w 1+2+3+5"
+left = "C#3+G#3 w 5+1 | G#2+G#3 w 5+1 | E2+E3 w 5+1 | A2+A3 h 5+1, G#2+G#3 h 5+1 | F#2+F#3 w 5+1 | G#2+G#3 w 5+1 | G#2+F#3 w 5+1 | C#2+C#3 w 5+1 | A2+E3 w 5+1 | F#2+F#3 h 5+1, G#2+F#3 h 5+1 | G#2+G#3 h 5+1, G#2+F#3 h 5+1 | C#2+G#2+C#3 w 5+2+1"
+rit = 1
+check = { window = 65, pedal = "legato" }

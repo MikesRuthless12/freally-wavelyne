@@ -6,7 +6,7 @@
  * ⚠ **Not an index into [`Device::params`].** CLAP calls it `clap_id` and VST 3
  * calls it `ParamID`; both promise it survives a plugin update and neither
  * promises the list order does. This is the value
- * `ronin_project::automation::AutomationTarget::Device::parameter` holds, and
+ * `wavelyne_project::automation::AutomationTarget::Device::parameter` holds, and
  * it is why an automation lane still moves the right knob after an update.
  */
 export type ParamId = number;

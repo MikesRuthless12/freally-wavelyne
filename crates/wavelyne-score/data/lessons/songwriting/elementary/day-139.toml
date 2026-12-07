@@ -1,0 +1,32 @@
+day = 139
+title = "The diff: what changed, and why"
+minutes = 25
+gate = "pop-diff"
+
+[[step]]
+kind = "read"
+text = """
+Over three weeks you have saved a string of named versions: *shape*, *verse 1*, *chorus*, *ramp*, *chorus lifted* and more. Each is a photograph of the song on that Day. A **diff** compares a version with the song now: the words line by line, the notes section by section and part by part, and the sections added, moved or resized.
+
+Rewriting is a skill, and part of the skill is knowing why you changed something. A change you can explain is a change you can make again, on purpose, in the next song.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-diff"
+tool = "notebook"
+minutes = 8
+text = "Open the diff between *verse 1* and the song now. List three changes, and beside each one, why you made it."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "pop-polish"
+tool = "lyrics"
+minutes = 8
+text = "Make one more change the diff suggests: a line that drifted from its job, or a detail that got lost along the way."
+targets = ["fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *polished*. Play the song through as if you had never heard it before."

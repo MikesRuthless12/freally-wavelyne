@@ -1,0 +1,60 @@
+day = 79
+title = "Doubling a rhythm"
+minutes = 25
+gate = "rhythm"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your pop song. Solo the Bass and the Drums in the first hook and listen for the bass notes that land exactly with the kick."
+start = { style = "pop-2020s", seed = 78, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+The simplest doubling shares only the **rhythm**. Two parts play at exactly the same moments, on different notes. The bass doubling the kick is the most common case: the low end hits as one.
+
+A counter can do the same with the melody: it follows the melody's rhythm note for note, but on other pitches, like a second singer on the same words. Because the rhythm is shared, the ear hears one thicker line, not two. It counts as one element.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Save the song as a version called 'Counter' first, so the hook's present counter is kept. Then copy the hook's Melody clip, paste it into the hook's Counter row and press Make unique. Now move each counter note down to a note of the chord below it, keeping every start and every length as it is.
+"""
+
+[[step]]
+kind = "make"
+id = "rhythm"
+tool = "song"
+text = "In the hook, put a copy of the melody into the Counter row, make it unique, and move each of its notes down to a chord note below the melody, keeping the timing. Check wants the first hook fuller than verse 1."
+minutes = 10
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and rest your ears."
+
+[[step]]
+kind = "read"
+text = """
+Listen with only the Melody and Counter soloed, then with everything. Where a counter note rubs against the chords on a strong beat, move it to the nearest chord note. The aim is one line, thicker, with every note belonging to the harmony underneath.
+"""
+
+[[step]]
+kind = "make"
+id = "tidy"
+tool = "song"
+text = "Tidy the doubled rhythm: move any counter note that clashes with the chords to the nearest chord note."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Rhythm double'. One line: does the hook sound like two lines now, or one thicker line?"
+targets = ["items:1"]

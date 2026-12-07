@@ -1,0 +1,54 @@
+day = 65
+title = "The riff in unison"
+minutes = 25
+gate = "unison"
+
+[[step]]
+kind = "read"
+text = """
+In rock the bass and the guitar often play the riff together: the same rhythm, and the same notes an octave or two apart. This is **unison**. Two parts in unison are still one element to the ear, one rhythm, one line, but that one line hits twice as hard, with weight at the bottom and bite at the top.
+
+It's the opposite of what the R&B song did, where the bass and chords kept out of each other's way. In a rock verse, they gang up.
+"""
+
+[[step]]
+kind = "make"
+id = "rhythm"
+tool = "song"
+text = "Carry on with your rock song. Open verse 1's Chords clip and note its rhythm: where in each bar do the chords start?"
+start = { style = "rock", seed = 64, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "unison"
+tool = "song"
+text = "Make verse 1's Bass unique and redraw it on the chords' rhythm, each bass note the root of the chord above it, so bass and chords play the riff as one. Check wants the first hook above the first verse in energy."
+minutes = 12
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Play verse 1 with the Bass and Chords soloed, then with everything. In unison, the riff should sound like one big instrument. If one note sounds smeared, check the bass note starts exactly with the chord: unison only works when it's tight.
+"""
+
+[[step]]
+kind = "make"
+id = "tighten"
+tool = "song"
+text = "Tighten the unison: line up any bass note that starts a little before or after its chord."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Unison riff'. One line: what does the verse gain, and does it lose anything?"
+targets = ["items:1"]

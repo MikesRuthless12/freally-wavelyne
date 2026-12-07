@@ -1,0 +1,70 @@
+day = 512
+title = "Three sharps and three flats"
+minutes = 25
+gate = "fsm-two-ht-e"
+
+[[step]]
+kind = "review"
+item = "day-511/ec-511"
+text = "Warm up: Evening Chorale."
+
+[[step]]
+kind = "read"
+text = "The four newest keys, hands together in eighths, up to ♩ = 66: A major, E♭ major and C minor, then F♯ minor in eighths for the first time. Before each one, name its sharps or flats and each hand's landmark 4."
+
+[[step]]
+kind = "timed"
+exercise = "a-66"
+text = "A major: the right 4 on G♯, the left 4 on B."
+
+[[step]]
+kind = "timed"
+exercise = "eb-66"
+text = "E♭ major: the right 4 on B♭, the left 4 on A♭."
+
+[[step]]
+kind = "timed"
+exercise = "cm-66"
+text = "C minor: the C pattern, with B natural."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "fsm-two-ht-e"
+text = "F♯ minor in eighths, hands together, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "fsm-two-ht-e"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "a-66"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "eb-66"
+tempo = 60
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "cm-66"
+tempo = 60
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "fsm-two-ht-e"
+tempo = 52
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

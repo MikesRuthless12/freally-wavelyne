@@ -1,0 +1,283 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "crunk-2000s-152-horn-stab",
+  "type": "artist",
+  "name": "Crunk 2000s · 152 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "crunk"
+  ],
+  "era": "2003-2006",
+  "genres": [
+    "rap",
+    "crunk",
+    "southern rap"
+  ],
+  "relatedGenres": [
+    "crunk",
+    "atl-swag-rap",
+    "memphis-rap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 144,
+      "max": 164,
+      "mode": 152
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "blues",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        114,
+        127
+      ],
+      "main": [
+        96,
+        112
+      ],
+      "ghost": [
+        48,
+        64
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3",
+      "syncopation": 0.14,
+      "offbeat8thShare": 0.06
+    },
+    "snare": {
+      "layerClapOffsetMs": [
+        6,
+        14
+      ],
+      "ghost": {
+        "prob": 0.08,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.26,
+          0.42
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": [
+        0.32,
+        0.5
+      ],
+      "openHat": {
+        "prob": 0.14,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.22
+      }
+    },
+    "percs": {
+      "lanes": [
+        "crash",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "placement": "downbeat",
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 16
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "8t"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "velocityRampRange": [
+        64,
+        110
+      ],
+      "rampJitter": 17,
+      "descendProb": 0.12,
+      "gapProb": 0.34
+    },
+    "bass808": {
+      "register": [
+        17,
+        30
+      ],
+      "slideProb": 0.05,
+      "slideIntervals": {
+        "values": [
+          "P8",
+          "P5"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      }
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.09,
+      "ninth": 0.01
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        44,
+        68
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        4,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      8
+    ],
+    "impliedByRiff": true
+  },
+  "melody": {
+    "register": [
+      48,
+      72
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        1
+      ]
+    },
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "intervals": {
+      "step": 0.58,
+      "third": 0.3,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.85,
+      "descend": 0.1,
+      "arch": 0.05
+    },
+    "chordToneBias": 0.75,
+    "halfStepDissonance": 0.04,
+    "emptyBarBias": 0.1,
+    "octaveJumpProb": 0.06,
+    "timbreHint": "horn_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "arp",
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        1,
+        1,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "anticipationProb": 0.15
+  }
+}

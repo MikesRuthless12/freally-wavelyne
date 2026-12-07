@@ -1,0 +1,97 @@
+day = 62
+title = "Triplet echoes"
+minutes = 20
+gate = "triplet-echo"
+
+[[step]]
+kind = "review"
+item = "day-061/triplets-over-pulse"
+text = "Warm up: triplets over the left hand's steady beat."
+
+[[step]]
+kind = "read"
+text = """
+Call and response with triplets. While you listen, ask one question of every beat: is it one note, two, or three? Answer that for each beat and the echo is already in your hands.
+
+A triplet with a gap in it sounds swung: long–short. If you hear a lilt, it's probably "one — let".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-three-a"
+memory = true
+text = "Listen: three, then one, then a long note."
+
+[[step]]
+kind = "timed"
+exercise = "echo-three-a"
+memory = true
+text = "Play it back with the triplet even."
+
+[[step]]
+kind = "watch"
+exercise = "echo-three-b"
+memory = true
+text = "Listen for the change from two to three."
+
+[[step]]
+kind = "timed"
+exercise = "echo-three-b"
+memory = true
+text = "Your answer: a pair, a triplet, then two quarters."
+
+[[step]]
+kind = "watch"
+exercise = "echo-three-c"
+memory = true
+text = "This one lilts. Listen for the missing middle notes."
+
+[[step]]
+kind = "timed"
+exercise = "echo-three-c"
+memory = true
+text = "Play it back, silent on each “trip”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a slow breath before the last echo."
+
+[[step]]
+kind = "watch"
+exercise = "triplet-echo"
+memory = true
+text = "Two bars this time. Listen to the whole thing before you think about playing."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-echo"
+memory = true
+text = "Both bars back from memory, twos and threes in their places."
+
+[[exercise]]
+id = "echo-three-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t t t q h" }
+
+[[exercise]]
+id = "echo-three-b"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e t t t q q" }
+
+[[exercise]]
+id = "echo-three-c"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t rt t t rt t h" }
+
+[[exercise]]
+id = "triplet-echo"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q t t t e e q | t t t t t t h" }

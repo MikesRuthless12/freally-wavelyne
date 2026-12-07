@@ -1,0 +1,49 @@
+day = 111
+title = "Octave-wide tunes"
+minutes = 25
+gate = "tune-octave"
+
+[[step]]
+kind = "review"
+item = "day-110/prog-two-five-f"
+text = "Warm up: ii–V–I in F."
+
+[[step]]
+kind = "read"
+text = """
+Tunes now span a whole octave: from home C up to the C above. That top C sounds like home too — the same note, higher — so when a tune climbs there it feels as if it has arrived, even though it will end on the lower C.
+
+Big leaps will appear: a fifth, a sixth, even the octave. You know them all. When the tune leaps, name the leap to yourself and land on it directly rather than walking up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-octave"
+memory = true
+text = "Listen to a few octave-wide tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-octave"
+text = "Play each tune back. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Stand and reach up high, then down low, then sit."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-b"
+text = "Seven kinds of chord, on a lit note."
+
+[[exercise]]
+id = "tune-octave"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1111, count = 5, bars = 2, span = 8, lengths = ["q", "e", "h"] }
+
+[[exercise]]
+id = "chord-all-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1112, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], range = ["G3", "C6"] }

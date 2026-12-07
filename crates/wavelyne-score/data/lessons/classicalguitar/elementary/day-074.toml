@@ -1,0 +1,62 @@
+day = 74
+title = "Greensleeves for two"
+minutes = 25
+gate = "greensleeves-duet"
+
+[[step]]
+kind = "review"
+item = "day-073/second-study"
+text = "Warm up: the whole checkpoint study."
+
+[[step]]
+kind = "read"
+text = """
+A last duet before the checkpoint: **Greensleeves**, with the stage as your partner. You play the melody from Day 59; the stage plays an accompaniment in three under it, a bass on one and a chord on two and three.
+
+The stage waits through your upbeat and comes in on the first strong beat, so the upbeat is yours alone: give it a clear, unhurried start, and the stage will meet you on the first beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-duet"
+view = "front"
+slow = true
+text = "Listen first, slowly: your melody, and the stage's accompaniment under it."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-duet"
+text = "Wait mode: you play the melody, the stage plays the rest."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, shake your hands out, and hum the melody once to yourself."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-duet"
+text = "In time with the stage, a little faster each time you pass. Listen for its bass on every first beat."
+
+[[step]]
+kind = "perform"
+exercise = "greensleeves-duet"
+text = "One take with your partner, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 74. Tomorrow is the checkpoint: the bass strings, reading at sight, six-eight, a duet with the stage, and your Study in E Minor from start to finish.
+"""
+
+[[exercise]]
+id = "greensleeves-duet"
+tempo = 76
+meter = [3, 4]
+pickup = 1
+click = "all"
+key = "Am"
+along = "left"
+ladder = { from = 68, to = 84, step = 4 }
+right = "A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 h, A3 q | A3 q., G#3 e, A3 q | B3 h, G#3 q | E3 h, A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 q., B3 e, A3 q | G#3 q., F#3 e, G#3 q | A3 h"
+left = "r q | A2 q, C3+E3 q, C3+E3 q | C3 q, E3+G3 q, E3+G3 q | G2 q, B2+D3 q, B2+D3 q | E2 q, G2+B2 q, G2+B2 q | A2 q, C3+E3 q, C3+E3 q | A2 q, C3+E3 q, C3+E3 q | E2 q, G#2+B2 q, G#2+B2 q | E2 q, G#2+B2 q, G#2+B2 q | A2 q, C3+E3 q, C3+E3 q | C3 q, E3+G3 q, E3+G3 q | G2 q, B2+D3 q, B2+D3 q | E2 q, G2+B2 q, G2+B2 q | A2 q, C3+E3 q, C3+E3 q | E2 q, G#2+B2 q, G#2+B2 q | A2 h"
+check = { window = 100, hand = "right" }

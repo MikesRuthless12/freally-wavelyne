@@ -1,0 +1,100 @@
+day = 15
+title = "Accents on the backbeat"
+minutes = 25
+gate = "accent-groove"
+
+[[step]]
+kind = "review"
+item = "day-009/two-bar-kick"
+text = "Warm up with the two-bar phrase."
+
+[[step]]
+kind = "read"
+text = """
+An **accent** is a hit played louder than the ones around it, and it's how a drummer shapes a groove. Today the accents go where they belong first: on the backbeat, the snare on two and four.
+
+On a pad controller, loudness comes from speed: the faster the fingertip arrives, the louder the hit. So for an accent, lift the finger a little higher, two centimetres instead of one, and let it fall quicker. The wrist and the arm stay where they are. Then drop straight back to the low, light hits.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Loud and soft need a pad controller that feels how hard you strike. The computer's keys and the mouse play every hit at one level, so on those you won't hear a difference, and today's accents are for the day you play on pads.
+
+From today the check listens for accents where they're written: each one clearly louder than the plain hits around it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-snare"
+view = "top"
+text = "Listen: the snare alone, light on “one” and “three”, accented on “two” and “four”."
+
+[[step]]
+kind = "timed"
+exercise = "accent-snare"
+text = "Your right index finger alone: low and light, then a higher, quicker drop on “two” and “four”."
+
+[[step]]
+kind = "break"
+text = "Shake your right hand out, then let both hands rest for a few breaths."
+
+[[step]]
+kind = "watch"
+exercise = "accent-backbeat"
+text = "The basic beat with the backbeat accented. The hats and the kick stay light and even."
+
+[[step]]
+kind = "timed"
+exercise = "accent-backbeat"
+text = "Your left index finger now: a light kick, a strong snare."
+
+[[step]]
+kind = "read"
+text = """
+Keep the accents in the finger. If you feel your shoulder or forearm joining in, the accents will come late as well as loud, because a bigger movement takes longer to arrive. A quicker finger, not a bigger arm.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "accent-groove"
+text = "Four bars, a little faster each time you pass, the snare strong every time."
+
+[[step]]
+kind = "perform"
+exercise = "accent-groove"
+text = "One take: light hats, a strong backbeat, a pickup kick at the end."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 15: accents from the finger, on the backbeat. Tomorrow the hats get strong and light hits of their own.
+"""
+
+[[exercise]]
+id = "accent-snare"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "one-index"
+pads = { steps = 4, snare = "xXxX xXxX" }
+check = { window = 120, accents = "written" }
+
+[[exercise]]
+id = "accent-backbeat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x...", snare = "..X...X. ..X...X.", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R" }
+check = { window = 120, accents = "written" }
+
+[[exercise]]
+id = "accent-groove"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x..x", snare = "..X...X. ..X...X. ..X...X. ..X...X.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR LR" }
+check = { window = 120, accents = "written" }

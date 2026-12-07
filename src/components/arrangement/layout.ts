@@ -89,6 +89,18 @@ export function rowsIn(rows: readonly Row[], scrollY: number, height: number): R
   return rows.filter((row) => row.top + row.height > scrollY && row.top < scrollY + height);
 }
 
+/**
+ * ⛔ **Where the track list has to be for `row` to be on screen** — the least
+ * move that shows it whole, or its top when it is taller than the viewport;
+ * `scrollY` itself when it already shows. M3's closeout: a header control
+ * reached from the keyboard.
+ */
+export function revealing(row: Row, scrollY: number, viewport: number): number {
+  if (row.top < scrollY || row.height >= viewport) return row.top;
+  const bottom = row.top + row.height;
+  return bottom > scrollY + viewport ? bottom - viewport : scrollY;
+}
+
 /** The row a canvas `y` falls in, or `null` above and below the list. */
 export function rowAt(rows: readonly Row[], y: number, scrollY: number): Row | null {
   const at = y + scrollY;
@@ -103,6 +115,33 @@ export function tickToX(tick: number, scrollTicks: number, pixelsPerTick: number
 /** Which tick a canvas `x` is over. */
 export function xToTick(x: number, scrollTicks: number, pixelsPerTick: number): number {
   return scrollTicks + x / Math.max(pixelsPerTick, Number.EPSILON);
+}
+
+/**
+ * ⛔⛔ **WHERE A DRAG OF FILES WOULD LAND** — TASK-049.
+ *
+ * ⚠ **`row` is `null` below the last track**, which is not a refusal: the
+ * roadmap's rule is that empty ground *does* create a track of the file's own
+ * kind, named after it. It is a refusal only for a file Wavelyne cannot read — see
+ * `state/drop.ts`'s `acceptsDrop`.
+ *
+ * ⚠ The tick is **unsnapped**; the caller snaps it with the grid it is drawing,
+ * because the snap depends on the zoom and this file has no opinion about that.
+ */
+export function dropAt(
+  rows: readonly Row[],
+  x: number,
+  y: number,
+  scrollTicks: number,
+  scrollY: number,
+  pixelsPerTick: number,
+): { readonly row: Row | null; readonly tick: number } {
+  return {
+    row: rowAt(rows, y, scrollY),
+    // ⚠ Never before the start of the song. A drag entering from the left
+    // reports a position outside the window, which is a negative tick.
+    tick: Math.max(0, xToTick(x, scrollTicks, pixelsPerTick)),
+  };
 }
 
 /** What a pointer is over. */
@@ -232,6 +271,51 @@ export function landedTick(
   // than one that stops at the edge.
   return Math.max(0, snapWithin(raw, grid.grid, grid.from));
 }
+
+/**
+ * ⚠ **A fraction as a whole percent, held to `0 … 100`** — what the progress
+ * bars under the arrangement draw. An engine figure a hair past either end is
+ * still a bar, not an overflowing one.
+ */
+export function percentOf(fraction: number): number {
+  return Math.round(Math.min(Math.max(fraction, 0), 1) * 100);
+}
+
+/**
+ * The colours a track or a clip may be given.
+ *
+ * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
+ * every one of these is checked for contrast in both themes, so a recoloured
+ * project is still readable on somebody else's display. A free picker is how a
+ * producer chooses a colour that is invisible in the light theme. ⛔ One list
+ * for the track header's swatches and the clip menu's (TASK-437S).
+ */
+export const CLIP_COLOURS = [
+  0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
+  0x0078_8296,
+] as const;
+
+/**
+ * ⛔ **The metres a producer can choose from** — a short list rather than two
+ * number fields: the model refuses a denominator that is not a power of two,
+ * so a free field would be one whose job was to say no. ⚠ A project's own
+ * metre that is not on it is added, never silently redrawn as one that is.
+ * ⛔ One list for the toolbar's song metre and the ruler's mid-song changes.
+ */
+export const STOCK_METRES: readonly string[] = [
+  '4/4',
+  '3/4',
+  '2/4',
+  '6/8',
+  '9/8',
+  '12/8',
+  '5/4',
+  '7/8',
+  '5/8',
+  '2/2',
+  '3/8',
+  '7/4',
+];
 
 /** A colour as `#rrggbb`, from the `0x00RRGGBB` the project stores. */
 export function hexOf(color: number): string {

@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1960s-126-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1960s · 126 BPM · tenor sax",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1960–present",
+  "genres": [
+    "jazz",
+    "post-bop",
+    "modal jazz"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 145,
+      "mode": 126
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "tom"
+      ]
+    },
+    "fills": {
+      "fillBeforeSection": false
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "susOrDimProb": 0.5,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      16,
+      32
+    ]
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "figure_with_gaps",
+        "pedal_vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "followRootsProb": 0.45,
+    "anticipationProb": 0.5,
+    "passingTones": [
+      "m2",
+      "M2"
+    ]
+  },
+  "arrangement": {
+    "transitions": {
+      "fillBeforeSection": false
+    }
+  }
+}

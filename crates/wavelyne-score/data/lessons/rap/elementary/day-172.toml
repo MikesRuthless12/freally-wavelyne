@@ -1,0 +1,53 @@
+day = 172
+title = "The shape pass"
+minutes = 30
+gate = "shape-pass"
+
+[[step]]
+kind = "read"
+text = """
+The **shape pass** looks at the song from above: its sections, their lengths and their order. Three questions.
+
+Does the hook come early enough? The grade's **chorus early** check passes when the first hook arrives within a minute. Is the intro short? The **intro length** check passes under about fifteen seconds. Does every verse need all its bars? Later verses are sometimes shorter — twelve bars, even eight — and a verse that has said its piece by bar 12 is stronger ending there.
+
+Cutting is the hardest edit, because every bar cost something to write. The version you saved means nothing cut is gone.
+"""
+
+[[step]]
+kind = "make"
+id = "cut-list"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: write down the intro's length, where the first hook starts, and the four bars you'd cut first, by number."
+targets = ["items:3", "timer"]
+
+[[step]]
+kind = "make"
+id = "shape-pass"
+tool = "flow"
+text = "Reshape the song: shorten the intro if it's long, and cut one block of four bars from a verse that doesn't need them. Keep every section a multiple of four bars."
+targets = ["fours", "grade:introLength", "grade:chorusEarly", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Then play the reshaped song from the top."
+
+[[step]]
+kind = "read"
+text = """
+Listen for the seams. Where you cut a block, the bars either side now touch: does the story still follow, does the rhyme still flow? A seam often needs one word changed — a *but* that no longer has anything to answer, a rhyme whose partner was cut.
+"""
+
+[[step]]
+kind = "make"
+id = "seam"
+tool = "flow"
+text = "Smooth the seam where you cut, changing as little as possible. Tap the bars either side."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "shape-note"
+tool = "notebook"
+text = "Save a version called 'shape pass'. Write the song's length in bars before and after."
+targets = ["items:2"]

@@ -1,0 +1,42 @@
+day = 48
+title = "Song 2, assembled"
+minutes = 30
+gate = "song-two-form"
+
+[[step]]
+kind = "review"
+item = "day-041/same-words"
+text = "Warm up: one line in three gears."
+
+[[step]]
+kind = "read"
+text = """
+Today Song 2 comes together from end to end: every hook filled with its words, the sections in order, and both verses retaken in single takes.
+
+The checks are the ones that shaped Song 1: verses and hooks alternating, the hook coming round at least three times, every section a multiple of four bars, the title in the hook. Then the takes: sixteen-bar verses that fit, with a pocket of 50 or under (the triplets keep it a little higher than straight bars would).
+"""
+
+[[step]]
+kind = "make"
+id = "song-two-form"
+tool = "flow"
+text = "Type the hook's words into every hook and tap each, check that the sections run intro, verse, hook, verse, hook and a last hook, and play Song 2 from the top."
+start = { style = "trap", seed = 3, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "fours", "title:hook"]
+
+[[step]]
+kind = "break"
+text = "Walk round the room once before the takes."
+
+[[step]]
+kind = "make"
+id = "song-two-takes"
+tool = "flow"
+text = "Retake each verse in a single take, saying it through twice before each recording."
+targets = ["bars:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "read"
+text = """
+Play the whole song once without stopping and note where your attention drifts, as you did for Song 1. Save a version called *Song 2, whole*. Tomorrow it is finished.
+"""

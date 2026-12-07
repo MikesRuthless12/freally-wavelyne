@@ -1,0 +1,44 @@
+day = 247
+title = "The Entertainer: bars 5–9"
+minutes = 25
+gate = "ent-b"
+
+[[step]]
+kind = "review"
+item = "day-246/ent-a"
+text = "Warm up: the opening."
+
+[[step]]
+kind = "read"
+text = "Bars 5–9 begin like the opening, then turn: an A–G pickup, F♯ and a climb through A, C and E, to land on D. Watch the F♯ — finger 1 or 2 depending on the reach."
+
+[[step]]
+kind = "try"
+exercise = "ent-b"
+text = "Bars 5–9, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ent-rh-a"
+text = "Bars 1–9, right hand."
+
+[[exercise]]
+id = "ent-b"
+tempo = 72
+classic = "the-entertainer"
+bars = [5, 9]
+hands = "right"
+check = { window = 80, held = 0.9 }
+
+[[exercise]]
+id = "ent-rh-a"
+tempo = 72
+classic = "the-entertainer"
+bars = [1, 9]
+hands = "right"
+ladder = { from = 66, to = 88, step = 6 }
+check = { window = 80, held = 0.9 }

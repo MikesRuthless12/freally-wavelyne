@@ -1,0 +1,114 @@
+day = 30
+title = "Checkpoint: the end of the Beginner section"
+minutes = 40
+checkpoint = true
+gate = "checkpoint-piece"
+
+[[step]]
+kind = "read"
+text = """
+Thirty Days. Today is the Beginner section's checkpoint: a look back over everything, in five parts. A steady pulse; two, three and four in a bar; ties and eighths; an echo from memory; and a twelve-bar performance.
+
+For most of it the click sounds only on beat one, so the beat is yours. Take your time between the parts, look at each rhythm before you play, and count out loud all the way through.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-pulse"
+text = "The pulse: eight bars of quarter notes, the click on “one” only. Even, steady, unhurried."
+
+[[step]]
+kind = "timed"
+exercise = "cp-march"
+text = "Two in a bar: a march with eighths and a rest, the click on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-waltz"
+text = "Three in a bar: a waltz with dotted halves and eighths, the click on “one”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-ties"
+text = "Ties over and inside the bar, with the click on two and four. Hold every tie through."
+
+[[step]]
+kind = "watch"
+exercise = "cp-echo"
+memory = true
+text = "An echo: listen to the two bars, counting quietly."
+
+[[step]]
+kind = "timed"
+exercise = "cp-echo"
+memory = true
+text = "Play it back from memory."
+
+[[step]]
+kind = "break"
+text = "A last short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-piece"
+text = "Twelve bars, the click on “one”: rests, runs, ties and long notes. Look first, then play it through without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the Beginner section. On Day 1 you found the beat; now you can hold it with the click on "one", read eight and twelve bars, and answer calls from memory.
+
+Next comes the Elementary section: dotted rhythms, sixteenths, rhythms that land off the beat, swing, triplets, new time signatures, and a hand for each key.
+"""
+
+[[exercise]]
+id = "cp-pulse"
+tempo = 80
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | w" }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-march"
+tempo = 84
+meter = [2, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q | e e q | h | q rq | e e e e | q q | e e q | h" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "cp-waltz"
+tempo = 80
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "h. | q e e q | h q | e e e e q | q rq q | h. | e e q q | h." }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "cp-ties"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+right = "C4 q, C4 q, C4 h ~ | C4 q, C4 e, C4 e, C4 h | C4 e, C4 e, C4 q ~, C4 q, C4 q | C4 w"
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "cp-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e q rq q | h. q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "checkpoint-piece"
+tempo = 76
+meter = [4, 4]
+click = "one"
+right = "C4 q, C4 q, C4 e, C4 e, C4 q | C4 h, r q, C4 q | r q, C4 e, C4 e, C4 q, C4 q | C4 h., C4 q ~ | C4 q, C4 e, C4 e, C4 e, C4 e, C4 q | C4 h, C4 h | C4 e, C4 e, C4 e, C4 e, C4 e, C4 e, C4 q | C4 w | C4 q, C4 q ~, C4 q, C4 q | C4 e, C4 e, C4 q, r h | C4 q, C4 e, C4 e, C4 h ~ | C4 w"
+check = { window = 120, held = 0.8 }

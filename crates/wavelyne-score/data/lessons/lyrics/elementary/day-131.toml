@@ -1,0 +1,48 @@
+day = 131
+title = "The clock in a lyric"
+minutes = 30
+gate = "one-time"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a bonfire. The crack of the wood, the heat on the front of you and the cold at your back, sparks going up, the smell in your coat next day."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Every section of a lyric happens at some time: now, then, always, someday. In a climbing song the time often tightens as it climbs. The Verse is a scene that is happening; the Pre-Chorus is the moment just before; the Hook is the feeling that holds at any time.
+
+Look for a section whose time is blurred: a Verse that drifts between *was* and *is*, a Hook tied to one night when the song means always. A slip in mid-line jolts the listener; a change that comes with a new section sounds chosen.
+"""
+
+[[step]]
+kind = "make"
+id = "verbs"
+tool = "notebook"
+minutes = 5
+text = "List every main verb in Lyric fourteen with its time beside it: past, present or future. One verb to a line."
+targets = ["timer", "items:10"]
+
+[[step]]
+kind = "make"
+id = "one-time"
+tool = "lyrics"
+minutes = 10
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and give each section one time: fix any verb that slips in mid-section, unless the slip is the point."
+targets = ["fits", "cliches:0", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look at the time, then look away and guess how long until your next meal."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *One time each*. One line: the time each step of your climb lives in."
+targets = ["words:12"]

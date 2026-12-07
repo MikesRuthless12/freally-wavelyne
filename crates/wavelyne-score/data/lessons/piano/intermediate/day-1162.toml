@@ -1,0 +1,54 @@
+day = 1162
+title = "Review: bursts, and the ballad by heart"
+minutes = 25
+review = true
+gate = "burst-ht"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: last week's memory work, then the new bursts with both hands.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1160/lamp-final"
+text = "Night Window — from memory if you can."
+
+[[step]]
+kind = "review"
+item = "day-1160/chorale-final"
+text = "The Stillwater Chorale."
+
+[[step]]
+kind = "review"
+item = "day-1161/burst-lh"
+text = "The left hand's bursts."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "burst-ht"
+text = "The bursts with both hands, two octaves apart. Stop together on every quarter note."
+
+[[step]]
+kind = "timed"
+exercise = "burst-ht"
+text = "Hands together, in time."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from the review."
+
+[[exercise]]
+id = "burst-ht"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 1, G4 q 2, G4 s 2, A4 s 3, B4 s 4, C5 s 1, D5 q 2 | D5 s 2, E5 s 3, F5 s 1, G5 s 2, A5 q 3, A5 s 3, B5 s 4, C6 s 5, B5 s 4, A5 q 3 | A5 s 3, G5 s 2, F5 s 1, E5 s 3, D5 q 2, D5 s 2, C5 s 1, B4 s 4, A4 s 3, G4 q 2 | G4 s 2, F4 s 1, E4 s 3, D4 s 2, C4 h 1, r q"
+left = "C2 s 5, D2 s 4, E2 s 3, F2 s 2, G2 q 1, G2 s 1, A2 s 3, B2 s 2, C3 s 1, D3 q 4 | D3 s 4, E3 s 3, F3 s 2, G3 s 1, A3 q 3, A3 s 3, B3 s 2, C4 s 1, B3 s 2, A3 q 3 | A3 s 3, G3 s 1, F3 s 2, E3 s 3, D3 q 4, D3 s 4, C3 s 1, B2 s 2, A2 s 3, G2 q 1 | G2 s 1, F2 s 2, E2 s 3, D2 s 4, C2 h 5, r q"
+check = { window = 50 }

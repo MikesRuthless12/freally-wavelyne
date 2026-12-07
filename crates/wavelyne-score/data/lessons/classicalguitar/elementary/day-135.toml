@@ -1,0 +1,74 @@
+day = 135
+title = "Slurs over a bass"
+minutes = 25
+gate = "two-voice-slurs"
+
+[[step]]
+kind = "review"
+item = "day-134/slur-scale"
+text = "Warm up: the slurred C major scale."
+
+[[step]]
+kind = "read"
+text = """
+Now slurs in two voices. The thumb and a finger pluck a **bass and a melody note together**, and then the melody **slurs on by itself** while the bass rings underneath: a hammer-on up and a pull-off back, or the other way.
+
+Two things to watch. The fingers holding the bass mustn't lift while the slurring finger works, and the slurring finger must not brush the strings beside it, or it will stop the bass. Keep the fingers arched, coming down on their tips.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "over-bass"
+view = "side"
+text = "Bass and melody together, then the melody slurs on alone."
+
+[[step]]
+kind = "timed"
+exercise = "over-bass"
+text = "With the click. The bass ringing through every slur."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and let your left hand hang loosely by your side."
+
+[[step]]
+kind = "read"
+text = """
+Eight bars in **C**, each half-bar the same shape: a bass and melody note plucked together on the beat, then a slurred pair. The chords under the slurs go **C, G7, A minor, E** to A, then C, G7, and from A minor to G, home to a full C.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-voice-slurs"
+text = "In Wait mode first: the bass held, the melody slurring."
+
+[[step]]
+kind = "timed"
+exercise = "two-voice-slurs"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-voice-slurs"
+text = "One take, two voices: the melody slurring, the bass singing under it."
+
+[[exercise]]
+id = "over-bass"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "5:3+1:0 q, 1:1 e H, 1:0 e P, 4:2+2:1 q, 2:3 e H, 2:1 e P | 6:3+1:1 q, 1:0 e P, 1:1 e H, 4:0+2:3 q, 2:1 e P, 2:0 e P | 5:3+1:0 q, 1:1 e H, 1:0 e P, 4:2+2:1 q, 2:3 e H, 2:1 e P | 6:3+1:1 q, 1:0 e P, 1:1 e H, 4:0+2:3 q, 2:1 e P, 2:0 e P"
+check = { window = 100 }
+
+[[exercise]]
+id = "two-voice-slurs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:3+1:0 q, 1:1 e H, 1:0 e P, 4:2+2:1 q, 2:3 e H, 2:1 e P | 6:3+1:1 q, 1:0 e P, 1:1 e H, 4:0+2:3 q, 2:1 e P, 2:0 e P | 5:0+1:0 q, 1:1 e H, 1:0 e P, 4:2+2:1 q, 2:3 e H, 2:1 e P | 6:0+2:0 q, 2:1 e H, 2:0 e P, 5:0+3:2 h | 5:3+1:0 q, 1:1 e H, 1:0 e P, 4:2+2:1 q, 2:3 e H, 2:1 e P | 6:3+1:1 q, 1:0 e P, 1:1 e H, 4:0+2:3 q, 2:1 e P, 2:0 e P | 5:0+1:0 q, 1:1 e H, 1:0 e P, 6:3+2:3 q, 2:1 e P, 2:0 e P | 5:3+4:2+3:0+2:1+1:0 w"
+check = { window = 100 }

@@ -1,0 +1,86 @@
+day = 73
+title = "A blues riff"
+minutes = 25
+gate = "riff-blues"
+
+[[step]]
+kind = "review"
+item = "day-072/blues-licks"
+text = "Warm up with the two blues licks."
+
+[[step]]
+kind = "read"
+text = """
+Another way to play the twelve bars: a single-note **riff** that moves with the chords. Ours is one bar long, from the minor pentatonic: on A, the open A twice, C at fret 3, A again, then the open D, E at the D string's fret 2, D, and C to lead back round.
+
+Like the shuffle, it is one shape on any root string. On D, the same frets one string over; on E, one string the other way, on the low E and A strings. It swings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "riff-moves"
+view = "front"
+text = "The riff on A, D, A and E."
+
+[[step]]
+kind = "try"
+exercise = "riff-moves"
+text = "Wait mode: the same frets on each new pair of strings."
+
+[[step]]
+kind = "timed"
+exercise = "riff-moves"
+text = "In time, swung, alternate picking."
+
+[[step]]
+kind = "break"
+text = "Put the pick down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the riff through the whole twelve bars, and an open A to end. The riff is busier than the shuffle; keep the picking hand loose and the swing relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "riff-blues"
+view = "front"
+text = "The riff through the twelve bars."
+
+[[step]]
+kind = "timed"
+exercise = "riff-blues"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "riff-blues"
+text = "One take: twelve bars of riff, and the last A."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 73: a riff that travels with the chords. Tomorrow, a whole blues in A, with an ending.
+"""
+
+[[exercise]]
+id = "riff-moves"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "pick"
+tab = "5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 4:0 e, 4:0 e, 4:3 e 3, 4:0 e, 3:0 e, 3:2 e 2, 3:0 e, 4:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 5:0 e, 6:3 e 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "riff-blues"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "pick"
+ladder = { from = 64, to = 88, step = 4 }
+tab = "5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 4:0 e, 4:0 e, 4:3 e 3, 4:0 e, 3:0 e, 3:2 e 2, 3:0 e, 4:3 e 3 | 4:0 e, 4:0 e, 4:3 e 3, 4:0 e, 3:0 e, 3:2 e 2, 3:0 e, 4:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 5:0 e, 6:3 e 3 | 4:0 e, 4:0 e, 4:3 e 3, 4:0 e, 3:0 e, 3:2 e 2, 3:0 e, 4:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 5:0 e, 6:3 e 3 | 5:0 h, r h"
+check = { window = 100 }

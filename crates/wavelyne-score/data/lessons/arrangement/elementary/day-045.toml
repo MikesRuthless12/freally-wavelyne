@@ -1,0 +1,54 @@
+day = 45
+title = "Fills that point forward"
+minutes = 30
+gate = "fill"
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your R&B song. Play the last two bars of each section into the next, and listen for the generated fills: where do the drums break their pattern?"
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **fill** is the drummer's signpost. In the last bar, or just the last beat or two, the drums leave their pattern and play something that rolls forwards, then land on the first beat of the new section, often with a crash cymbal.
+
+A simple fill that works almost anywhere: snare and toms in eighths for two beats, then sixteenths for the last two, getting a little lower as they go. The pattern stops so the fill can speak; the crash on beat one says *here we are*.
+"""
+
+[[step]]
+kind = "make"
+id = "fill"
+tool = "song"
+text = "Make the pre-chorus's Drums unique and draw your own one-bar fill in its last bar, eighths then sixteenths, with a crash on the hook's first beat. Check wants the first hook still above the pre-chorus in energy."
+minutes = 12
+targets = ["energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands and ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Compare your fill with the generated ones. A fill can be too big: if it's louder and busier than the hook it leads to, the hook arrives as a let-down. Shorter fills, two beats or even one, often point forward more cleanly than a whole bar.
+"""
+
+[[step]]
+kind = "make"
+id = "shorter"
+tool = "song"
+text = "Try your fill at half its length, the last two beats only, and keep whichever version leads into the hook more cleanly."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: one bar or two beats, and what made you choose."
+targets = ["items:1"]

@@ -1,0 +1,69 @@
+day = 958
+title = "The new minors, melodic"
+minutes = 25
+gate = "gsmm-958"
+
+[[step]]
+kind = "review"
+item = "day-957/fs7-957"
+text = "Warm up: F sharp 7."
+
+[[step]]
+kind = "read"
+text = """
+The relative minors of the new keys, in their melodic form, hands together: G sharp minor (of B), B flat minor (of D flat) and E flat minor (of G flat).
+
+Going up, the sixth and seventh notes rise; coming down, they fall back to the natural minor. Think of the scale as two scales — one up, one down.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "gsmm-958"
+text = "G sharp melodic minor, hands together, from ♩ = 66."
+
+[[step]]
+kind = "timed"
+exercise = "bbmm-958"
+text = "B flat melodic minor."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "ebmm-958"
+text = "E flat melodic minor."
+
+[[step]]
+kind = "perform"
+exercise = "rd-958"
+text = "Sight-reading in E flat minor."
+
+[[exercise]]
+id = "gsmm-958"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "G#", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bbmm-958"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Bb", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ebmm-958"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Eb", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-958"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Ebm", bars = 6, lengths = ["q", "e", "h", "q."], range = 8, seed = 9581 }
+check = { window = 80 }

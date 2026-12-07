@@ -1,0 +1,78 @@
+day = 1
+title = "Two ways to hear an arrangement"
+minutes = 25
+gate = "map"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Song Arrangement. **Arranging** is deciding what plays and when: which parts come in, which sit out, how long each section lasts and where the song lifts. Two arrangements of the same melody and chords can feel like two different songs.
+
+There are two ways to listen to an arrangement. **Horizontal** listening follows the song from left to right along the timeline: its sections, their order, and how many bars each one lasts. **Vertical** listening stops at one moment and looks from top to bottom: which parts play together, how high or low each one sits, and how loud.
+
+Today you only listen and write. Nothing you do changes the song.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Load today's example, a whole pop song generated for you, and play it from the top, following the playhead along the ruler. Check simply confirms the song is on your timeline."
+start = { style = "pop-2020s", seed = 1, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+Each block on the timeline is a **section**, named by its kind: Intro, Verse, Pre-Chorus, Hook, Bridge or Outro. The Hook is the chorus, the part everyone remembers. The ruler counts the **bars**, and each section shows how many it lasts.
+
+A list of the sections in order, each with its bars, is the song's horizontal arrangement: its **map**. Notice how often the numbers are 4, 8 and 16. Music falls naturally into phrases of four bars, and sections are built from them.
+"""
+
+[[step]]
+kind = "make"
+id = "map"
+tool = "notebook"
+text = "In the notebook, write the song's map: one line per section in playing order, with its kind and its bars, such as 'Verse — 16 bars'. Check counts the lines you have written; six or more passes."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and give your ears a minute of quiet."
+
+[[step]]
+kind = "read"
+text = """
+Now the vertical view. **Energy** is how much is going on in a section: how many parts, how busy their notes, how high and how loud. We score it from 1, almost nothing, to 5, everything at full tilt.
+
+Play the song again and give each section a number by ear. Don't look at the screen for clues yet. Your ear is the first judge of an arrangement.
+"""
+
+[[step]]
+kind = "make"
+id = "by-ear"
+tool = "notebook"
+text = "Play the song again and write each section once more with the energy you hear beside it, such as 'Verse 1 — 2'."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Now look at the **energy readout** on each section. It scores the same 1 to 5 from what it can measure: the parts playing, how many notes they play, how high they sit and how hard they are played. It also lists the parts it counted.
+
+Compare its numbers with yours. Where the two differ by two or more, play that section once more and listen for the part that makes the difference. Neither number is wrong: the readout measures, your ear hears.
+"""
+
+[[step]]
+kind = "make"
+id = "differ"
+tool = "notebook"
+text = "Write one line: the section where your number and the readout's differ most, and what you hear there."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: a map of the song, and an energy line of your own. Tomorrow you take the song apart, one part at a time, and give each part its job.
+"""

@@ -1,0 +1,68 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "jazz-1940s-142-tenor-sax-swung-ii",
+  "name": "Jazz 1940s · 142 BPM · tenor sax, swung II",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1947–1970",
+  "genres": [
+    "jazz",
+    "bebop",
+    "hard bop"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "scales": {
+      "values": [
+        "major",
+        "whole_tone",
+        "melodic_minor",
+        "blues"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.75,
+      "ninth": 0.2
+    },
+    "voicing": {
+      "adjacentSecondProb": 0.7
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "motifPitchCount": 3,
+    "twoBarCellRepeat": 0.7
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "arrangement": {
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "bassline",
+          "melody"
+        ],
+        "density": 0.75
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+day = 61
+title = "Secondary dominants in songs"
+minutes = 25
+gate = "one-seven-four"
+
+[[step]]
+kind = "review"
+item = "day-060/five-of-five"
+text = "Warm up: 1 27 57 1."
+
+[[step]]
+kind = "read"
+text = """
+The **17** — the 1 chord with a flat seventh added, C–E–G–B♭ in C — is the 5 of the 4. It turns home into a springboard: **1 17 4** pushes straight into the 4 chord. Follow it with the borrowed 4- and you have a classic soul and pop move: 1 17 4 4-.
+
+Players often name these chords by where they point: 17 is "five of four", 27 is "five of five", 37 is "five of six", 67 is "five of two".
+"""
+
+[[step]]
+kind = "try"
+exercise = "one-seven-four"
+text = "In C: 1 17 4 4-, then 1 67 2-7 57. The 17's B♭ and the 67's C♯ each lean into the chord after it."
+
+[[step]]
+kind = "timed"
+exercise = "one-seven-four"
+text = "In time. Let each borrowed note pull the ear forward."
+
+[[step]]
+kind = "break"
+text = "Stand up and give your hands a gentle shake."
+
+[[step]]
+kind = "read"
+text = """
+Now a chain, each chord the 5 of the next: **37 67 27 57 1** — E7, A7, D7, G7, C. Every root falls a fifth, and every chord pulls on the one after it, all the way home. Ragtime, swing and countless jazz turnarounds run on exactly this.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dominant-chain"
+text = "1, then the chain: 37 67 27 57, and home to 1. Four sevenths in a row, each a fifth below the last."
+
+[[step]]
+kind = "chart"
+style = "jazz"
+seed = 61
+text = "Find a chain of 7 chords, each one's root a fifth below the last. Say their numbers aloud as you follow it home."
+
+[[step]]
+kind = "timed"
+exercise = "dominant-chain"
+text = "The chain in time. It should feel like rolling downhill."
+
+[[step]]
+kind = "read"
+text = """
+Secondary dominants add colour without leaving the key for long. Spot the sharp or flat that doesn't belong, find the chord it's leaning into, and you know what's happening.
+"""
+
+[[exercise]]
+id = "one-seven-four"
+tempo = 72
+chords = { key = "C", numbers = "1 17 4 4- 1 67 2-7 57", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "dominant-chain"
+tempo = 76
+chords = { key = "C", numbers = "1 37 67 27 57 1", hand = "left", pattern = "blocked" }

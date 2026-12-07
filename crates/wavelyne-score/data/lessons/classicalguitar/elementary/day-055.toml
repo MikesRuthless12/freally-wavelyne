@@ -1,0 +1,87 @@
+day = 55
+title = "Ties: a note held over the bar line"
+minutes = 20
+gate = "tie-waltz"
+
+[[step]]
+kind = "review"
+item = "day-054/rest-melody"
+text = "Warm up: the melody with rests."
+
+[[step]]
+kind = "read"
+text = """
+A **tie** is a curved line joining two notes of the **same pitch**. Play the first one only, and hold it on through the second: the two lengths add up to one long note. Ties are how a note carries on past a bar line, where no single note length could reach.
+
+So the right hand does nothing on the second note of a tie. Keep counting while the note rings, and keep the left finger pressing until the tied note's time is up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "held-notes"
+view = "front"
+text = "Four ties, each carrying a note over the bar line."
+
+[[step]]
+kind = "try"
+exercise = "held-notes"
+text = "Now you, in Wait mode: play only the first note of each tie."
+
+[[step]]
+kind = "timed"
+exercise = "held-notes"
+text = "With the click. Count out loud through every tied note: don't play the second one."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, roll your shoulders back, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Now ties in three-time: a little waltz of our own where the last beat of a bar is tied into the next bar's first. It makes the strong first beat go quiet for a moment: nothing new is played there, the tied note just rings on. Keep feeling the “one” inside you, even when you don't play it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tie-waltz"
+view = "front"
+text = "Listen once: notes held over the strong beat."
+
+[[step]]
+kind = "try"
+exercise = "tie-waltz"
+text = "Wait mode: read the ties and the rest."
+
+[[step]]
+kind = "timed"
+exercise = "tie-waltz"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "tie-waltz"
+text = "One take from start to finish, every tied note held its full length."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 55: ties. Tomorrow is a review Day, with a new waltz that has a bass, a rest and a tie.
+"""
+
+[[exercise]]
+id = "held-notes"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "C4 q, D4 q, E4 h ~ | E4 q, D4 q, C4 h | E4 q, F4 q, G4 h ~ | G4 h, r h | G4 q, F4 q, E4 q, D4 q ~ | D4 q, E4 q, C4 h | B3 q, C4 q, D4 h ~ | D4 q, B3 q, C4 h"
+check = { window = 100 }
+
+[[exercise]]
+id = "tie-waltz"
+tempo = 76
+meter = [3, 4]
+click = "all"
+ladder = { from = 68, to = 84, step = 4 }
+right = "G3 q, B3 q, D4 q ~ | D4 h, C4 q | B3 q, C4 q, A3 q ~ | A3 h, r q | B3 q, D4 q, G4 q ~ | G4 h, E4 q | D4 q, B3 q, A3 q | G3 h."
+check = { window = 100 }

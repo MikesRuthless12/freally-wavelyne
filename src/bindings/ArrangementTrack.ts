@@ -75,6 +75,15 @@ clipCount: number,
  */
 drumKit: boolean, 
 /**
+ * ⛔⛔ **Locked: its notes and clips cannot be changed** — TASK-393A. What
+ * the header's lock, the mixer strip's and the sheet tray's chip all draw;
+ * `wavelyne_project`'s `Project::apply` is what refuses.
+ *
+ * ⚠ Always sent. Optional on the page's side, as [`ArrangementView::clip_revision`]
+ * is, so a row a test or an older answer built without it reads unlocked.
+ */
+locked?: boolean, 
+/**
  * ⛔ **Its comp** — which take lane plays where — TASK-059.
  *
  * ⚠ The list the take lanes draw from and the swipe writes back. It is

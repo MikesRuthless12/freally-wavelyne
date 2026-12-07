@@ -1,0 +1,60 @@
+day = 555
+title = "Evening Lake: the first phrase"
+minutes = 25
+gate = "lake-1-8"
+
+[[step]]
+kind = "review"
+item = "day-554/lake-5-8-lh"
+text = "Warm up: bars 5–8, left hand, with the pedal."
+
+[[step]]
+kind = "read"
+text = """
+Today the whole first phrase, hands together. Play it slowly enough that every note, every pedal change and the balance between the hands are right first time.
+
+Three clean takes in a row at a slow tempo teach your hands more than ten rushed ones.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lake-5-8-ht"
+text = "Bars 5–8, hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down with your feet flat."
+
+[[step]]
+kind = "timed"
+exercise = "lake-1-8"
+text = "Bars 1–8 in time, with the pedal. The ladder climbs each time you get three in a row."
+
+[[step]]
+kind = "timed"
+exercise = "lk555-cm"
+text = "C harmonic minor, hands together: B♮ in both hands."
+
+[[exercise]]
+id = "lake-5-8-ht"
+tempo = 54
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 80, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "lake-1-8"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 64, step = 4 }
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "lk555-cm"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

@@ -1,0 +1,38 @@
+day = 173
+title = "Take a part away"
+minutes = 30
+gate = "rw-subtract"
+
+[[step]]
+kind = "read"
+text = """
+Move 5: **take a part away.** Arrangers often build the fullest section first — the chorus with everything — and then subtract to make the others. A verse with three parts makes a chorus with five sound huge. A part that returns after sitting out hits harder than a brand-new one.
+
+Most sections are clearest with about four things going on at once. More than that, and the parts start to fight the melody for attention.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-subtract"
+tool = "song"
+minutes = 12
+text = "In the old song, switch parts off until every verse has three or fewer (keeping the melody), the chorus has more than the verse, and one part sits out a section and returns."
+targets = ["parts:verse:3", "more-parts:hook:verse", "energy:hook:verse", "drop-out"]
+
+[[step]]
+kind = "read"
+text = """
+Play the verse into the chorus after each switch. Listen for the moment the chorus starts to feel like an arrival. Often it comes when the verse loses a part, not when the chorus gains one.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-why5"
+tool = "notebook"
+minutes = 3
+text = "One line: which part you took away, from where, and what it did to the chorus."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *parts*."

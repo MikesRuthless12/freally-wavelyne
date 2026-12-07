@@ -1,0 +1,56 @@
+day = 21
+title = "Review: eight bars with multis"
+minutes = 25
+review = true
+gate = "multi-verse"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week rhymes grew longer: two- and three-syllable multis, vowels in order, stacks, density and the swap. First the drills, then eight bars with multis at their heart.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/two-step"
+text = "Two-syllable landings: *paper*, *later*."
+
+[[step]]
+kind = "review"
+item = "day-016/three-land"
+text = "Three syllables: *paper planes*, *later trains*."
+
+[[step]]
+kind = "review"
+item = "day-018/stack"
+text = "The stack of four."
+
+[[step]]
+kind = "review"
+item = "day-020/swap-pair"
+text = "*Ready to go*, *steady and slow*."
+
+[[step]]
+kind = "break"
+text = "A short rest before the verse."
+
+[[step]]
+kind = "make"
+id = "multi-verse"
+tool = "flow"
+text = "Finish an eight-bar verse with multis at its landings, from R20's swapped verse or a fresh subject, and tap it in one take."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:8", "multis:4", "on-four:6", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "multi-list"
+tool = "notebook"
+text = "List the verse's multis with their vowel runs underneath."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Save the verse as *Week 3*. Next week rhyme moves inside the bar, and you begin the first verse of your first full song.
+"""

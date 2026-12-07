@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "emo-rap-2010s-146-clean-guitar-warm-808-ii",
+  "type": "artist",
+  "name": "Emo Rap 2010s · 146 BPM · clean guitar, warm sub II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "emo-rap"
+  ],
+  "era": "2014-2019",
+  "genres": [
+    "rap",
+    "emo",
+    "trap"
+  ],
+  "relatedGenres": [
+    "emo-rap",
+    "dark-trap",
+    "cloud-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "keys": {
+      "values": [
+        "Fm",
+        "Dbm",
+        "Abm",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.18,
+      "tresilloBias": 0.15,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "ghost": {
+        "prob": 0.08,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.25,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.35,
+      "velocities": {
+        "main": [
+          0.6,
+          0.85
+        ],
+        "ghost": [
+          0.55,
+          0.78
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            2,
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.25,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.3,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        40,
+        80
+      ],
+      "slideProb": 0.5,
+      "slidesPer4Bars": [
+        1,
+        2
+      ],
+      "slidePositions": [
+        "bar_4",
+        "phrase_end"
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      52,
+      76
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "intervals": {
+      "step": 0.52,
+      "third": 0.28,
+      "leap": 0.2
+    },
+    "contour": {
+      "riff": 0.35,
+      "descend": 0.4,
+      "arch": 0.25
+    },
+    "chordToneBias": 0.75,
+    "octaveJumpProb": 0.22,
+    "timbreHint": "clean_guitar"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "borrowed": {
+      "V": 0
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.97,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.6,
+    "passingTones": [
+      "P5",
+      "m3"
+    ]
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        4,
+        8
+      ],
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.7,
+        "beats": 4
+      },
+      "switchUpProb": 0.05
+    }
+  }
+}

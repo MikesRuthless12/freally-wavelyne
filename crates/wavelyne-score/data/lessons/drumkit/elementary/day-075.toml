@@ -1,0 +1,91 @@
+day = 75
+title = "The cross-stick"
+minutes = 25
+gate = "crossstick-groove"
+
+[[step]]
+kind = "review"
+item = "day-074/heel-up"
+text = "Warm up: a verse heel-down and a chorus heel-up."
+
+[[step]]
+kind = "read"
+text = """
+For quiet songs, a full snare backbeat can be far too loud. The answer is the **cross-stick**: a woody "**tock**" from the stick against the snare's rim, the sound of ballads, soft verses and bossa nova.
+
+Lay the left stick flat across the snare. Your hand and the stick's near end rest on the head close to the rim nearest you, and the stick reaches across the drum so its other end lies over the rim on the far side. Keep your palm on the head and pivot the stick: its far end lifts and clicks down on the rim.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the stage the drummer's left hand lies flat on the snare for the whole verse, only the stick's far end lifting and falling. Try moving where the stick meets the rim: a little further along the stick and the tock gets fuller and lower.
+
+First the groove: eighths on the hats, the cross-stick on two and four, the kick on one and three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "crossstick-quarter"
+view = "top"
+text = "The cross-stick backbeat under the hats."
+
+[[step]]
+kind = "try"
+exercise = "crossstick-quarter"
+text = "In Wait mode: the palm stays down, the stick clicks on the rim."
+
+[[step]]
+kind = "timed"
+exercise = "crossstick-quarter"
+text = "With the click. A soft, even tock on two and four."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, turn your left palm up and down a few times, and shake both hands out."
+
+[[step]]
+kind = "read"
+text = """
+Many songs keep the cross-stick for the verse and switch to the full snare for the chorus. The switch is a quick one: on the "and" of four before the chorus, the left hand picks the stick up off the head and turns it back into your normal grip, ready for a full backbeat on two.
+
+Today: two bars of the cross-stick, then a crash on the 1 of bar three, and two bars with the full snare.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "crossstick-groove"
+text = "Two bars of cross-stick verse, two bars of snare chorus."
+
+[[step]]
+kind = "timed"
+exercise = "crossstick-groove"
+text = "Faster as you pass. Turn the stick back in time for beat two."
+
+[[step]]
+kind = "perform"
+exercise = "crossstick-groove"
+text = "One take, quiet verse into full chorus."
+
+[[step]]
+kind = "read"
+text = """
+That's the cross-stick. Tomorrow the hats get loud for a moment: the **open-hat bark**.
+"""
+
+[[exercise]]
+id = "crossstick-quarter"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx", crossstick = "..x...x. ..x...x.", kick = "x...x... x...x.x." }
+check = { window = 100 }
+
+[[exercise]]
+id = "crossstick-groove"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx .xxxxxxx xxxxxxxx", crash = "........ ........ x....... ........", crossstick = "..x...x. ..x...x. ........ ........", snare = "........ ........ ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x...x.x." }
+check = { window = 80 }

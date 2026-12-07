@@ -1,0 +1,77 @@
+day = 56
+title = "Review: three-time, rests and ties"
+minutes = 25
+review = true
+gate = "little-waltz"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the bass and melody came together: a question and answer, a fretted bass under Lightly Row, three beats in a bar, Amazing Grace with and without its bass, rests, and ties. Today each comes back once, then a new little waltz with all of it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/question-answer"
+text = "The question and answer, bass and treble."
+
+[[step]]
+kind = "review"
+item = "day-051/lightly-row-bass"
+text = "Lightly Row with a fretted bass."
+
+[[step]]
+kind = "review"
+item = "day-052/amazing-grace"
+text = "Amazing Grace, the melody in three."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-053/amazing-grace-bass"
+text = "Amazing Grace with its bass."
+
+[[step]]
+kind = "review"
+item = "day-054/rest-melody"
+text = "The melody with rests."
+
+[[step]]
+kind = "review"
+item = "day-055/tie-waltz"
+text = "The waltz with ties."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Little Waltz**, eight bars of our own in A minor. A bass on most first beats, the melody above; in bar four a pinch followed by a **rest**, both strings stopped together; in bar five a **tie** that carries the E over into bar six, where no bass comes, and the held E alone fills the strong beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "little-waltz"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "little-waltz"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "little-waltz"
+text = "One take, start to finish, swaying in three."
+
+[[exercise]]
+id = "little-waltz"
+tempo = 76
+meter = [3, 4]
+click = "all"
+key = "Am"
+ladder = { from = 68, to = 84, step = 4 }
+right = "A2+C4 h, E4 q | E2+B3 h, D4 q | A2+C4 q, B3 q, A3 q | E2+G#3 h, r q | A2+A3 q, C4 q, E4 q ~ | E4 h, D4 q | E2+C4 q, B3 q, G#3 q | A2+A3 h."
+check = { window = 100 }

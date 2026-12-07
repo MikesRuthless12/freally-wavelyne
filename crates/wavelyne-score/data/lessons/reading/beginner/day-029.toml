@@ -1,0 +1,90 @@
+day = 29
+title = "A longer piece"
+minutes = 30
+gate = "long-piece"
+
+[[step]]
+kind = "review"
+item = "day-028/four-week-piece"
+text = "Warm up: yesterday's performance piece."
+
+[[step]]
+kind = "read"
+text = """
+Longer pieces aren't harder to read than short ones — they usually repeat themselves. Today's piece has twelve bars in three phrases of four, and the last phrase begins exactly like the first.
+
+So in your look, hunt for bars you've seen before. Every repeat you find is a bar you've already read.
+"""
+
+[[step]]
+kind = "try"
+exercise = "long-piece"
+text = "Twelve bars, both hands, slowly. Find the returning phrase before you start."
+
+[[step]]
+kind = "timed"
+exercise = "long-piece"
+text = "In time with the click."
+
+[[step]]
+kind = "perform"
+exercise = "long-piece"
+text = "Perform it from beginning to end."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, a tune many people know, read from its own page. If you know how it goes, that's fine — but read it, don't play it from memory. Let your eyes lead.
+"""
+
+[[step]]
+kind = "try"
+exercise = "known-tune"
+text = "Right hand, C position. Read every note; the tune you know should come out of the page."
+
+[[step]]
+kind = "timed"
+exercise = "known-tune"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading for two hands. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more before tomorrow's checkpoint."
+
+[[exercise]]
+id = "long-piece"
+tempo = 63
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, E4 h 3 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | E4 w 3 | G4 q 5, F4 q 4, E4 q 3, F4 q 4 | G4 h 5, E4 h 3 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | D4 w 2 | C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, E4 h 3 | D4 q 2, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+left = "C3 w 5 | G3 h 1, C3 h 5 | G3 w 1 | C3 w 5 | E3 w 3 | C3 h 5, E3 h 3 | F3 h 2, G3 h 1 | G3 w 1 | C3 w 5 | G3 h 1, C3 h 5 | G3 w 1 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "known-tune"
+tempo = 72
+classic = "mary-had-a-little-lamb"
+bars = [1, 8]
+hands = "right"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 291 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 292 }
+check = { notes = 0.8, window = 150 }

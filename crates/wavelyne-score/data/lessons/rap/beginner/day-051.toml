@@ -1,0 +1,51 @@
+day = 51
+title = "Slow beat, quick words"
+minutes = 30
+gate = "song-three-v1-front"
+
+[[step]]
+kind = "review"
+item = "day-050/slow-hook"
+text = "Warm up: the slow hook."
+
+[[step]]
+kind = "read"
+text = """
+At 80 beats a minute a sixteenth lasts nearly 190 milliseconds: slow enough to say comfortably. So a slow beat gives you two speeds. Roomy eighths sound heavy and deliberate, every word weighed. Sixteenth runs sound quick against the lazy drums, almost like double time.
+
+Song 3's first verse can use both: roomy bars for the things that matter most, quick bars for the details around them. The contrast does the work that gear switches did in Song 2, more gently.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slow-and-quick"
+text = "A roomy bar, a long sixteenth run, a walking bar, then a run with a landing."
+
+[[step]]
+kind = "timed"
+exercise = "slow-and-quick"
+text = "Tap it with the click on two and four; let the runs stay relaxed."
+
+[[step]]
+kind = "make"
+id = "song-three-v1-front"
+tool = "flow"
+text = "Write bars 1 to 8 of Song 3's first verse, speaking to your person, mixing roomy bars for what matters with quick bars for the details; tap them in."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["lines:verse:8", "multis:2", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and breathe slowly for a few counts."
+
+[[step]]
+kind = "read"
+text = """
+Play the eight bars and listen only to the roomy ones. Are they the lines that matter most? If a quick bar holds the heart of the verse, swap the speeds: give that line room and let a detail run. Save a version called *Song 3, verse 1 front*.
+"""
+
+[[exercise]]
+id = "slow-and-quick"
+tempo = 80
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e h | s s s s s s s s s s s s q | e e e e e e q | s s s s s s s s e e q" }

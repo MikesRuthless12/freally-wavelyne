@@ -1,32 +1,34 @@
 /**
  * The first-run agreement — § F-27.
  *
- * ⛔ **Nothing works until the user chooses Agree.** No project opens, nothing
- * plays, nothing exports, nothing saves. This is full-window, above everything,
- * and it has **no dismiss and no `Esc`** — the two things every other modal in
- * Ronin has, deliberately absent here.
+ * ⛔⛔ **One EULA form: Freally File Manager's look** (TASK-679N; the owner, 2026-11-17: *"i want
+ * all the EULA forms to be uniform across my apps like in "Freally File Manager", not all
+ * different from one app to the other"*). The form is the fleet's kit (`src/eula-kit`, synced
+ * from `Freally Bugs/eula-kit` and never edited here): one panel on the window's ground, the
+ * title, the line under it, the agreement's Markdown in a box of its own, the hint, and Decline
+ * and I Agree. What is this app's: the text, what Agree and Decline do, the words in its
+ * locales, and the focus trap.
  *
- * ⛔ **The text is `EULA.md`'s text**, rendered from the file the repository
- * ships. Never a second copy in a component.
+ * ⛔ **Nothing works until the user chooses Agree.** No project opens, nothing plays, nothing
+ * exports, nothing saves. It is full-window, above everything, and it has **no dismiss and no
+ * `Esc`**: the two things every other modal in Wavelyne has, deliberately absent here.
  *
- * ⚠ *Decline* is not a penalty. It leaves the application inert with the
- * agreement reopenable, and accepting later makes it usable immediately —
- * nothing already saved is touched.
+ * ⛔ **The text is `EULA.md`'s text**, the file the repository ships. Never a second copy.
  *
- * ⚠ **Scroll to the end before *Agree* enables.** ⛔ And it enables immediately
- * when the text is shorter than the box: a button that can never be reached
- * because there is nothing to scroll is a dead application, and that is exactly
- * what a large window on a short agreement would produce.
+ * ⚠ *Decline* is not a penalty, so it is *Decline*, not *Decline & Quit*: the application stays
+ * open and inert with the agreement reopenable (the kit's notice), and accepting later makes it
+ * usable at once.
+ *
+ * ⚠ **I Agree waits for the end of the agreement**, and is pressable at once when the text is
+ * shorter than its box (the kit's `atEnd`).
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EulaForm, EulaNotice } from '../../eula-kit/react/eula-react.js';
 import { EULA_TEXT, acceptEula, declineEula } from '../../state/eula';
-import { useModalKeys } from '../motion/useModal';
-
-/** How close to the bottom counts as the end. ⚠ Sub-pixel scroll heights are real. */
-const BOTTOM_SLACK = 8;
+import { focusableIn, useModalKeys, useModalSound } from '../motion/useModal';
 
 export function Eula({
   review = false,
@@ -35,179 +37,66 @@ export function Eula({
   /**
    * Reading it again from Settings → About rather than being asked to agree.
    *
-   * ⚠ The same component, because the *text* must be the same text — a
-   * separate "view the agreement" screen is a second place the agreement can be
-   * rendered, and one of them will eventually be the stale one.
+   * ⚠ The same component, because the *text* must be the same text.
    */
   review?: boolean;
   onClose?: () => void;
 }) {
   const { t } = useTranslation();
-  const [reachedEnd, setReachedEnd] = useState(false);
   const [declined, setDeclined] = useState(false);
-  const body = useRef<HTMLDivElement>(null);
-  // ⛔ **`onClose` only in review mode.** `Esc` closes the agreement when it is
-  // being read again; § F-27's first-run gate deliberately has no way out, and
-  // passing `undefined` gives it the focus trap without giving it a dismissal.
+  // ⛔ **`onClose` only in review mode.** `Esc` closes the agreement when it is being read
+  // again; § F-27's first-run gate has the focus trap and no way out.
   const keys = useModalKeys<HTMLDivElement>(true, review ? onClose : undefined);
+  // ⛔ Its interface sounds: the review opens with `modal.open`; the first-run gate is there when
+  // the window opens and only closes with a sound, once agreed to.
+  useModalSound(true, review);
 
-  /** ⛔ Enables immediately when there is nothing to scroll. */
-  const checkEnd = useCallback(() => {
-    const element = body.current;
-    if (element === null) return;
-    const atEnd =
-      element.scrollTop + element.clientHeight >= element.scrollHeight - BOTTOM_SLACK ||
-      element.scrollHeight <= element.clientHeight;
-    if (atEnd) setReachedEnd(true);
-  }, []);
-
+  // ⛔⛔ CRB18: **the card changes, so focus has to be put back inside it** (Decline swaps the
+  // form for the notice, and Read it again swaps it back).
+  const dialog = keys.ref;
   useEffect(() => {
-    checkEnd();
-  }, [checkEnd, declined]);
+    const element = dialog.current;
+    if (element !== null) (focusableIn(element)[0] ?? element).focus();
+  }, [dialog, declined]);
 
-  if (review) {
+  if (declined && !review) {
     return (
-      <div className="ronin-modal-scrim ronin-eula-scrim" data-testid="eula-scrim">
-        <div
-          ref={keys.ref}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('eula.title')}
-          data-testid="eula"
-          className="ronin-modal ronin-eula"
-          onKeyDown={keys.onKeyDown}
-        >
-          <header className="ronin-modal-header" data-fluid-row>
-            <h2 className="ronin-modal-title">{t('eula.title')}</h2>
-            <span className="ronin-region-fill" aria-hidden="true" />
-            <button
-              type="button"
-              className="ronin-modal-close"
-              aria-label={t('settings.close')}
-              data-testid="eula-close"
-              onClick={onClose}
-            >
-              ✕
-            </button>
-          </header>
-          <div
-            tabIndex={0}
-            role="document"
-            aria-label={t('eula.title')}
-            data-testid="eula-text"
-            className="ronin-eula-body"
-          >
-            <pre className="ronin-eula-pre">{EULA_TEXT}</pre>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (declined) {
-    return (
-      <div className="ronin-modal-scrim ronin-eula-scrim" data-testid="eula-declined">
-        <div
-          // ⛔ The trap belongs here too. `App`'s `if (!accepted) return` gates
-          // the **shortcut dispatcher**, not focusable controls — so without
-          // this a keyboard user could Tab straight out of the declined card,
-          // through the opaque scrim, into the titlebar's panel buttons and the
-          // window controls, and press them. § F-27's "nothing works until
-          // Agree" held by mouse and not by keyboard, in this one state.
-          ref={keys.ref}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('eula.declinedTitle')}
-          className="ronin-modal ronin-eula ronin-eula-inert"
-          onKeyDown={keys.onKeyDown}
-        >
-          <h2 className="ronin-modal-title">{t('eula.declinedTitle')}</h2>
-          <p className="ronin-field-description">{t('eula.declinedBody')}</p>
-          {/* ⚠ A single button. The application is inert, not broken, and there
-              is exactly one thing to do from here. */}
-          <button
-            type="button"
-            className="ronin-eula-agree"
-            data-testid="eula-reopen"
-            onClick={() => {
-              setDeclined(false);
-              setReachedEnd(false);
-            }}
-          >
-            {t('eula.readAgain')}
-          </button>
-        </div>
-      </div>
+      <EulaNotice
+        title={t('eula.declinedTitle')}
+        body={t('eula.declinedBody')}
+        action={t('eula.readAgain')}
+        onAction={() => {
+          setDeclined(false);
+        }}
+        panelRef={keys.ref}
+        onKeyDown={keys.onKeyDown}
+      />
     );
   }
 
   return (
-    <div className="ronin-modal-scrim ronin-eula-scrim" data-testid="eula-scrim">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('eula.title')}
-        ref={keys.ref}
-        data-testid="eula"
-        className="ronin-modal ronin-eula"
-        // ⛔ The trap and the focus handling, but **no `Esc`** — `useModalKeys`
-        // was passed no `onClose`, so there is deliberately no way out. § F-27:
-        // a first-run gate a stray key press gets past is not a gate.
-        onKeyDown={keys.onKeyDown}
-      >
-        <header className="ronin-modal-header" data-fluid-row>
-          <h2 className="ronin-modal-title">{t('eula.title')}</h2>
-          <span className="ronin-region-fill" aria-hidden="true" />
-        </header>
-
-        {/* ⚠ `tabIndex={0}`: a scrollable region has to be reachable from the
-            keyboard, or *Agree* can never be enabled without a mouse — which
-            would make the whole application unusable for a keyboard user. */}
-        <div
-          ref={body}
-          tabIndex={0}
-          role="document"
-          aria-label={t('eula.title')}
-          data-testid="eula-text"
-          className="ronin-eula-body"
-          onScroll={checkEnd}
-        >
-          {/* ⛔ The file's text, verbatim. It is Markdown and it is shown as
-              plain text on purpose: rendering it would mean a Markdown renderer
-              deciding what a legal document looks like, and any renderer bug
-              becomes a clause nobody can read. */}
-          <pre className="ronin-eula-pre">{EULA_TEXT}</pre>
-        </div>
-
-        <footer className="ronin-eula-actions" data-fluid-row>
-          <span className="ronin-field-description" data-testid="eula-hint">
-            {reachedEnd ? t('eula.readIt') : t('eula.scrollToEnd')}
-          </span>
-          <span className="ronin-region-fill" aria-hidden="true" />
-          <button
-            type="button"
-            className="ronin-eula-decline"
-            data-testid="eula-decline"
-            onClick={() => {
-              declineEula();
-              setDeclined(true);
-            }}
-          >
-            {t('eula.decline')}
-          </button>
-          <button
-            type="button"
-            className="ronin-eula-agree"
-            data-testid="eula-agree"
-            disabled={!reachedEnd}
-            onClick={() => {
-              acceptEula();
-            }}
-          >
-            {t('eula.agree')}
-          </button>
-        </footer>
-      </div>
-    </div>
+    <EulaForm
+      words={{
+        title: t('eula.title'),
+        intro: t('eula.intro'),
+        scrollHint: t('eula.scrollToEnd'),
+        thanks: t('eula.readIt'),
+        agree: t('eula.agree'),
+        decline: t('eula.decline'),
+        close: t('settings.close'),
+      }}
+      text={EULA_TEXT}
+      review={review}
+      onClose={onClose}
+      onAgree={() => {
+        acceptEula();
+      }}
+      onDecline={() => {
+        declineEula();
+        setDeclined(true);
+      }}
+      panelRef={keys.ref}
+      onKeyDown={keys.onKeyDown}
+    />
   );
 }

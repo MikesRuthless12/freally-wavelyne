@@ -1,0 +1,88 @@
+day = 74
+title = "A blues in A"
+minutes = 25
+gate = "blues-in-a"
+
+[[step]]
+kind = "review"
+item = "day-073/riff-moves"
+text = "Warm up: the riff on A, D, A and E."
+
+[[step]]
+kind = "read"
+text = """
+A blues usually ends with a flourish, not just a stop. Ours: a bar of the riff on A, then two **stops** on E7 — strike the chord, let it ring a beat, and silence it — and a last A7, held for the whole bar.
+
+The stops are a moment of drama: the band holds back, and the last chord lands all the harder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turnaround"
+view = "front"
+text = "The ending: the riff, two stops on E7, and A7."
+
+[[step]]
+kind = "timed"
+exercise = "turnaround"
+text = "In time, swung. Make each stop truly silent."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now a whole blues. Eight bars of shuffle: four on A, two on D, two on A. Then the riff takes over: on E, on D and on A. And the ending: the stops on E7, and A7.
+
+Thirteen bars, swung from start to finish. Count the bars, and keep the swing loose.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-in-a"
+view = "front"
+text = "The whole blues: shuffle, riff and ending."
+
+[[step]]
+kind = "try"
+exercise = "blues-in-a"
+text = "Wait mode first, for the change from shuffle to riff."
+
+[[step]]
+kind = "timed"
+exercise = "blues-in-a"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "blues-in-a"
+text = "One take: a whole blues, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 74: a whole blues in A. Tomorrow is the checkpoint for the first half of the Elementary section.
+"""
+
+[[exercise]]
+id = "turnaround"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "pick"
+tab = "5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, r q, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, r q | 5:0+4:2+3:0+2:2+1:0 w 0+2+0+3+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "blues-in-a"
+tempo = 76
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "pick"
+ladder = { from = 68, to = 88, step = 4 }
+tab = "5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 5:0 e, 6:3 e 3 | 4:0 e, 4:0 e, 4:3 e 3, 4:0 e, 3:0 e, 3:2 e 2, 3:0 e, 4:3 e 3 | 5:0 e, 5:0 e, 5:3 e 3, 5:0 e, 4:0 e, 4:2 e 2, 4:0 e, 5:3 e 3 | 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, r q, 6:0+5:2+4:0+3:1+2:0+1:0 q 0+2+0+1+0+0, r q | 5:0+4:2+3:0+2:2+1:0 w 0+2+0+3+0"
+check = { window = 100 }

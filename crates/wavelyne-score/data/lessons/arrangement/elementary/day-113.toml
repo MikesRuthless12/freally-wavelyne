@@ -1,0 +1,55 @@
+day = 113
+title = "Study a house track"
+minutes = 30
+gate = "intro"
+
+[[step]]
+kind = "read"
+text = """
+A new unit begins: **builds, breakdowns and drops**. Club music is made for dancing for a long time, so its arrangements work on a bigger scale than a song's. The energy is taken away and given back in long stretches, and the moments of return are the ones a dance floor waits for.
+
+This week you arrange a house track. It starts, as every block does, with a Study Day.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the house track you'll arrange this week, and play it through once."
+start = { style = "house", seed = 113, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+Hold your notes up against the usual club form: an intro of 16 or 32 bars, a build, a drop of 16 or 32, a breakdown, another build, another drop, and an outro of 16 or 32. Everything moves in **8-bar phrases**, because DJs mix one track into the next phrase by phrase.
+
+The generated track is shaped more like a song: shorter intro, shorter sections. This week you reshape it into a club track, one move a Day.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and let your body find the beat for a minute."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write the form you're aiming for: one line per section, with its bars and an energy number from 1 to 5."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Start at the top: lengthen the intro to sixteen bars, paste the hook's Drums clip into it and let the drums play there alone. Check wants every intro sixteen bars, with one part playing."
+minutes = 6
+targets = ["bars:intro:16", "parts:intro:1"]

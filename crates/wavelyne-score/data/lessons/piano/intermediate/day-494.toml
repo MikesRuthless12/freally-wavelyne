@@ -1,0 +1,49 @@
+day = 494
+title = "Drum and Fife with both hands"
+minutes = 25
+gate = "df"
+
+[[step]]
+kind = "review"
+item = "day-493/df-rh"
+text = "Warm up: the fife alone."
+
+[[step]]
+kind = "read"
+text = "Hands together. The drum plays on every beat; the fife's quick sixteenths fall just before the beats, never on them. In a march the first beat of each bar is the strong one — the left foot coming down."
+
+[[step]]
+kind = "try"
+exercise = "df"
+text = "Both hands, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "df"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "df-494"
+text = "As a march: the first beat of every bar the strongest."
+
+[[exercise]]
+id = "df"
+tempo = 72
+meter = [2, 4]
+ladder = { from = 72, to = 96, step = 6 }
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { window = 70, touch = { left = "staccato" } }
+
+[[exercise]]
+id = "df-494"
+tempo = 88
+meter = [2, 4]
+right = "D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 q 3, D5 q 1 | D5 e. 1, E5 s 2, F#5 e. 3, G5 s 4 | A5 e. 5, G5 s 4, F#5 e. 3, E5 s 2 | F#5 e. 3, E5 s 2, D5 e. 1, E5 s 2 | E5 q 2, r q | D5 e. 1, D5 s 1, F#5 e. 3, F#5 s 3 | A5 q 5, F#5 q 3 | G5 e. 4, A5 s 5, G5 e. 4, F#5 s 3 | F#5 q 3, D5 q 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2 | F#5 e. 3, G5 s 4, A5 e. 5, F#5 s 3 | G5 e. 4, E5 s 2, F#5 e. 3, E5 s 2 | D5 q 1, r q"
+left = "D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2+E3 q 5+1, r q | D3 q 5, A3 q 1 | D3 q 5, F#3+A3 q 3+1 | G2 q 5, B2+D3 q 3+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, F#3+A3 q 3+1 | A2 q 5, C#3+G3 q 4+1 | D3 q 5, r q"
+check = { window = 60, accents = "one" }

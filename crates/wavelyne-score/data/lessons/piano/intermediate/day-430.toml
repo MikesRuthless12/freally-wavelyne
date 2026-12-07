@@ -1,0 +1,55 @@
+day = 430
+title = "We Three Kings, complete"
+minutes = 25
+gate = "wtk-whole"
+
+[[step]]
+kind = "review"
+item = "day-429/arp-g-inv1-rh"
+text = "Warm up: the G arpeggio from B."
+
+[[step]]
+kind = "read"
+text = "All twenty-eight bars today. In 3/8 the bar lines fly past, so think in phrases of four bars: seven of them, the first two alike, then the climb, then the bright G major part. Keep a picture of where you are in that map."
+
+[[step]]
+kind = "try"
+exercise = "wtk-mid"
+text = "Bars 9–16, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "wtk-mid"
+text = "Bars 9–16 in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "wtk-whole"
+text = "The whole carol, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "wtk-whole"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "wtk-mid"
+tempo = 66
+classic = "we-three-kings"
+bars = [9, 16]
+hands = "both"
+ladder = { from = 60, to = 84, step = 6 }
+check = { window = 70, spread = 60 }
+
+[[exercise]]
+id = "wtk-whole"
+tempo = 66
+classic = "we-three-kings"
+bars = [1, 28]
+hands = "both"
+ladder = { from = 60, to = 84, step = 6 }
+check = { window = 70, spread = 60 }

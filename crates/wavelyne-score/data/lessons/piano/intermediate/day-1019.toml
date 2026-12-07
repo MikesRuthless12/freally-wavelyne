@@ -1,0 +1,56 @@
+day = 1019
+title = "Cello Song: the first half together"
+minutes = 25
+gate = "cs-1"
+
+[[step]]
+kind = "review"
+item = "day-1018/cs-l1"
+text = "Warm up: the left-hand tune."
+
+[[step]]
+kind = "read"
+text = """
+Hands together now, with the balance reversed: the left hand clearly louder. The right hand's chords come after the beat, so keep them light, like a soft answer to each bass note.
+
+A good test: if the right hand stopped, the music should still make sense. If it would, the balance is right.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cs-1"
+slow = true
+text = "Bars 1–8 at half speed."
+
+[[step]]
+kind = "try"
+exercise = "cs-1"
+text = "Together, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "cs-1"
+text = "In time: the tune below, the chords above it and softer."
+
+[[step]]
+kind = "ask"
+exercise = "ear1019"
+text = "Ears: two notes, a sixth or a seventh apart. Play them back."
+
+[[exercise]]
+id = "cs-1"
+tempo = 72
+meter = [3, 4]
+ladder = { from = 56, to = 72, step = 8 }
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q"
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h."
+check = { window = 70, balance = -8 }
+
+[[exercise]]
+id = "ear1019"
+tempo = 66
+ear = { kind = "interval", seed = 10191, count = 6, intervals = ["m6", "M6", "m7", "M7"], direction = "both" }

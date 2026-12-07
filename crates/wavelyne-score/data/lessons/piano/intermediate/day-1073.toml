@@ -1,0 +1,44 @@
+day = 1073
+title = "Weak spots"
+minutes = 25
+gate = "cs1073"
+
+[[step]]
+kind = "read"
+text = """
+A Day for weak spots. The review picks the items you've found hardest. Give each a few slow, careful takes, then one at tempo — and move on while it's going well.
+"""
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The next."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one more."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "cs1073"
+text = "Cello Song, to finish."
+
+[[exercise]]
+id = "cs1073"
+tempo = 84
+meter = [3, 4]
+rit = 2
+breathe = [8]
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+Eb4 q, A3+C4+Eb4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 h"
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h. | F2 q, Bb2 q, D3 q | Eb3 h, C3 q | D3 q., C3 e, Bb2 q | A2 q, F#2 q, D2 q | G2 q, Bb2 q, D3 q | Eb3 q, D3 q, C3 q | Bb2 q, A2 q, F#2 q | G2 h."
+check = { balance = -8 }

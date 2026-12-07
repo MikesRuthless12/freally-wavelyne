@@ -1,0 +1,49 @@
+day = 76
+title = "Reading dotted rhythms"
+minutes = 25
+gate = "sight-dotted"
+
+[[step]]
+kind = "review"
+item = "day-075/sixth-piece"
+text = "Warm up: the piece from yesterday."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading with dotted quarters. In your look first, find every dot and the eighth that follows it; tap the rhythm on your knee before you play. If a rhythm catches you, keep the beat going and catch up — never stop to fix it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-dotted"
+text = "Four bars, right hand. Look first, tap the rhythm, then play."
+
+[[step]]
+kind = "try"
+exercise = "sight-dotted-lh"
+text = "Four bars, left hand."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-dotted-2"
+text = "A performance take: new music, keep going."
+
+[[exercise]]
+id = "sight-dotted"
+tempo = 60
+read = { hand = "right", position = "C", bars = 4, lengths = ["q.", "e", "q", "h"], seed = 761 }
+
+[[exercise]]
+id = "sight-dotted-lh"
+tempo = 60
+read = { hand = "left", position = "C", bars = 4, lengths = ["q.", "e", "q", "h"], seed = 762 }
+
+[[exercise]]
+id = "sight-dotted-2"
+tempo = 60
+read = { hand = "right", position = "G", bars = 4, lengths = ["q.", "e", "q", "h"], seed = 763 }

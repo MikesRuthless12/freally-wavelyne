@@ -1,0 +1,64 @@
+day = 734
+title = "Corridor at Midnight: the second half"
+minutes = 30
+gate = "clock734-b"
+
+[[step]]
+kind = "review"
+item = "day-733/clock733-a"
+text = "Warm up: bars 1–6, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The second half turns towards A major, the dominant, and back. Bar 8 drops the A of the chord to G for half a bar — C sharp–E–G, the leading note's triad — then lifts it again. Bar 10 has a new one: B–D–G sharp, which is the G sharp diminished triad standing on its third, leaning hard into A.
+
+Bar 11 brings back the E–G–B flat from the start, and this time it does resolve, into the last held D minor chord. Let that final chord ring for all four beats.
+"""
+
+[[step]]
+kind = "try"
+exercise = "clock734-rh"
+text = "Bars 7–12, right hand."
+
+[[step]]
+kind = "try"
+exercise = "clock734-lh"
+text = "Bars 7–12, left hand. The footsteps move to A and E, then home to D."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "clock734-b"
+text = "Bars 7–12, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "clock734-b"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "clock734-rh"
+tempo = 60
+meter = [4, 4]
+right = "C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "clock734-lh"
+tempo = 60
+meter = [4, 4]
+left = "A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 70 }
+
+[[exercise]]
+id = "clock734-b"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 69, step = 4 }
+right = "C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 60, spread = 40 }

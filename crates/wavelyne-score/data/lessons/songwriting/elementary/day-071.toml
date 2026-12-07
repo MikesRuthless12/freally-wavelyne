@@ -1,0 +1,48 @@
+day = 71
+title = "A story in three scenes"
+minutes = 30
+gate = "story-map"
+
+[[step]]
+kind = "make"
+id = "seeds"
+tool = "notebook"
+text = "Warm up: three story seeds, a line each — a person, a place and a problem in every line."
+minutes = 4
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Song 6 tells a story. A story song has the same parts as any story — someone who wants something, something in the way, and a change — but it tells them in very few words, so its shape has to be clear.
+
+Two shapes carry many story songs. **A problem, a turn, an outcome**: something goes wrong, something shifts, and we see what comes of it. **Then, now, next**: the past, the present, and what the future holds. Either way, each verse is a **scene** at a different time, and the chorus is what holds while the story moves around it.
+"""
+
+[[step]]
+kind = "make"
+id = "story-map"
+tool = "notebook"
+text = "Choose a seed and map it, a line each: who; where; when; what they want; what's in the way; what changes."
+minutes = 7
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch. Picture the first scene while you do."
+
+[[step]]
+kind = "make"
+id = "listen6"
+tool = "song"
+text = "Save your current song as a named version, then load today's example in a current pop style. Play it through, imagining each verse as a scene of your story."
+minutes = 4
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "scenes"
+tool = "notebook"
+text = "Three lines: the scene each verse will show, in order — when it is, where we are, what happens."
+targets = ["items:3"]

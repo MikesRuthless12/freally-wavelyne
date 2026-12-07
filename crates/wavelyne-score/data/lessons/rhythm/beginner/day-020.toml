@@ -1,0 +1,101 @@
+day = 20
+title = "Echoes in three"
+minutes = 20
+gate = "waltz-echo"
+
+[[step]]
+kind = "review"
+item = "day-015/dotted-half-three"
+text = "Warm up in three: dotted halves and quarters."
+
+[[step]]
+kind = "read"
+text = """
+Call and response again, this time in three, and now with eighths. Count "one, two, three" quietly while you listen, and notice two things: on which beat the eighths fall, and how long the last note lasts.
+
+If a call slips away from you, don't worry. Say the rhythm back in words first, "one, two-and, three", then play what you said.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-three-a"
+memory = true
+text = "Listen: one bar in three."
+
+[[step]]
+kind = "timed"
+exercise = "echo-three-a"
+memory = true
+text = "Play it back after the count-in."
+
+[[step]]
+kind = "watch"
+exercise = "echo-three-b"
+memory = true
+text = "Listen for the beat that splits in two."
+
+[[step]]
+kind = "timed"
+exercise = "echo-three-b"
+memory = true
+text = "Play it back, the eighths on the right beat."
+
+[[step]]
+kind = "break"
+text = "Stand, sway from side to side in three, and sit back down."
+
+[[step]]
+kind = "watch"
+exercise = "echo-three-c"
+memory = true
+text = "A busier bar: listen for how many eighths there are."
+
+[[step]]
+kind = "timed"
+exercise = "echo-three-c"
+memory = true
+text = "Play it back, the eighths even."
+
+[[step]]
+kind = "watch"
+exercise = "waltz-echo"
+memory = true
+text = "Two bars now. Count “one, two, three” twice as you listen."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-echo"
+memory = true
+text = "Answer both bars from memory, holding the last note all three beats."
+
+[[exercise]]
+id = "echo-three-a"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-three-b"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-three-c"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "waltz-echo"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q | h." }
+check = { window = 120, held = 0.8 }

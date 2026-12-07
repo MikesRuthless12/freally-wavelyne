@@ -1,0 +1,62 @@
+day = 412
+title = "Bell Tower"
+minutes = 25
+gate = "bell"
+
+[[step]]
+kind = "review"
+item = "day-409/arp-inv2-rh"
+text = "Warm up: the C arpeggio from G."
+
+[[step]]
+kind = "read"
+text = """
+**Bell Tower** is made of nothing but triads in their three positions. The right hand climbs and falls through them like a peal of bells while the left hand rings deep octaves underneath.
+
+Before each chord, glance at its bottom note: it tells you the position, and so the fingers. Let each chord ring as one sound — the weight of the arm drops into the keys, the wrist stays soft.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bell"
+text = "Listen to the bells climb in the first half and come home in the second."
+
+[[step]]
+kind = "try"
+exercise = "bell-rh"
+text = "The right hand's chords alone."
+
+[[step]]
+kind = "timed"
+exercise = "bell-rh"
+text = "In time: every chord together, no note early or late."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "bell"
+text = "Both hands. The left hand's octave lands with the first chord of each bar."
+
+[[step]]
+kind = "timed"
+exercise = "bell"
+text = "Both hands in time, up the ladder."
+
+[[exercise]]
+id = "bell-rh"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 q 1+3+5, E4+G4+C5 q 1+2+5, G4+C5+E5 h 1+3+5 | F4+A4+C5 q 1+3+5, A4+C5+F5 q 1+2+5, C5+F5+A5 h 1+3+5 | G4+B4+D5 q 1+3+5, B4+D5+G5 q 1+2+5, D5+G5+B5 h 1+3+5 | C5+E5+G5 w 1+3+5 | G4+C5+E5 q 1+3+5, E4+G4+C5 q 1+2+5, C4+E4+G4 h 1+3+5 | C5+F5+A5 q 1+3+5, A4+C5+F5 q 1+2+5, F4+A4+C5 h 1+3+5 | D5+G5+B5 q 1+3+5, B4+D5+G5 q 1+2+5, G4+B4+D5 h 1+3+5 | E4+G4+C5 w 1+2+5"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "bell"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "C4+E4+G4 q 1+3+5, E4+G4+C5 q 1+2+5, G4+C5+E5 h 1+3+5 | F4+A4+C5 q 1+3+5, A4+C5+F5 q 1+2+5, C5+F5+A5 h 1+3+5 | G4+B4+D5 q 1+3+5, B4+D5+G5 q 1+2+5, D5+G5+B5 h 1+3+5 | C5+E5+G5 w 1+3+5 | G4+C5+E5 q 1+3+5, E4+G4+C5 q 1+2+5, C4+E4+G4 h 1+3+5 | C5+F5+A5 q 1+3+5, A4+C5+F5 q 1+2+5, F4+A4+C5 h 1+3+5 | D5+G5+B5 q 1+3+5, B4+D5+G5 q 1+2+5, G4+B4+D5 h 1+3+5 | E4+G4+C5 w 1+2+5"
+left = "C2+C3 w 5+1 | F2+F3 w 5+1 | G2+G3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1 | F2+F3 w 5+1 | G2+G3 w 5+1 | C2+C3 w 5+1"
+check = { window = 70, spread = 50 }

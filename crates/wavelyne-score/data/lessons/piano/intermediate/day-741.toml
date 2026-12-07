@@ -1,0 +1,58 @@
+day = 741
+title = "A technique round"
+minutes = 25
+gate = "t741-e"
+
+[[step]]
+kind = "read"
+text = "A technique round: a legato scale, a staccato scale, broken diminished triads and staccato cadences, each in turn. Go up the ladder only after three clean takes in a row."
+
+[[step]]
+kind = "timed"
+exercise = "t741-e"
+text = "E major, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "t741-ab"
+text = "A flat major, hands together, staccato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-730/dim730-broken"
+text = "Diminished triads, broken."
+
+[[step]]
+kind = "review"
+item = "day-723/chst723"
+text = "The staccato cadences."
+
+[[step]]
+kind = "timed"
+exercise = "t741-fm"
+text = "F harmonic minor, hands together, legato."
+
+[[exercise]]
+id = "t741-e"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t741-ab"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "t741-fm"
+tempo = 80
+ladder = { from = 80, to = 88, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "legato" }

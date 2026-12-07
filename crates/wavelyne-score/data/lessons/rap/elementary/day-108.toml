@@ -1,0 +1,52 @@
+day = 108
+title = "A hook with its own flow"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "short-titles"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list eight titles of two or three words each. Say each one over a slow count of four and keep the ones that sit easily."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+The hook is the part the listener carries home, so its flow is usually the simplest in the song: fewer syllables, longer notes, more repetition. In trap the hook often rides the slow pulse — one or two words to a beat — while the verses ride the quick hats.
+
+A new check from the hit-readiness grade: **contrast**. It compares the hook with the verses in three ways: energy (how hard the parts play), register (how high the notes sit) and density (how busy the notes are). Two of the three different is a pass. In a rap song, density is the one your words control: a roomy hook against busy verses.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Write an 8-bar Hook around one of your titles, roomier than either flow in Verse 1, and tap it."
+start = { style = "trap", seed = 106, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up. Say your hook's title three times: once whispered, once spoken, once called across a room."
+
+[[step]]
+kind = "read"
+text = """
+Read the contrast note. It tells you which of the three differ and by how much. If density is the one missing, the hook is nearly as busy as the verse. The quickest fix is to cut: one fewer syllable in a bar, a word held longer, a line repeated instead of a new one.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-trim"
+tool = "flow"
+text = "Cut at least one syllable from every Hook bar that has more than eight, keeping the title whole. Tap it again."
+targets = ["title:hook", "grade:contrast", "fits"]
+
+[[step]]
+kind = "make"
+id = "hook-flow"
+tool = "notebook"
+text = "Save a version called 'hook'. Add the Hook's real flow to your song map in a few words."
+targets = ["items:1"]

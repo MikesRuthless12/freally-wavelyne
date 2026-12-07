@@ -1,0 +1,56 @@
+day = 1056
+title = "Ears: chords and cadences"
+minutes = 25
+gate = "ear1056b"
+
+[[step]]
+kind = "read"
+text = """
+A listening Day. First, chords by their sound — major, minor, diminished and the dominant seventh — now in any inversion. Then cadences: four chords, and you play their bass line back. Last, a short melody to echo.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear1056a"
+text = "Chords: the bass note, then the chord. Play both back."
+
+[[step]]
+kind = "ask"
+exercise = "ear1056b"
+text = "Progressions: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "A short break. Close your eyes and listen to the room for ten seconds."
+
+[[step]]
+kind = "ask"
+exercise = "ear1056c"
+text = "A two-bar melody in E♭. Play it back."
+
+[[step]]
+kind = "timed"
+exercise = "eb1056"
+text = "To finish: E♭ major, hands together."
+
+[[exercise]]
+id = "ear1056a"
+tempo = 66
+ear = { kind = "chord", seed = 10561, count = 6, qualities = ["major", "minor", "diminished", "dominant-7"], inversions = true, range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ear1056b"
+tempo = 72
+ear = { kind = "progression", seed = 10562, count = 4, key = "G", progressions = ["I IV V7 I", "I vi IV V", "I IV V7 vi", "I ii V7 I"], range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ear1056c"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 10563, count = 4, key = "Eb", bars = 2, span = 6, lengths = ["q", "h", "e"] }
+
+[[exercise]]
+id = "eb1056"
+tempo = 104
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

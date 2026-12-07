@@ -1,0 +1,77 @@
+day = 80
+title = "Even doubles"
+minutes = 25
+gate = "singles-doubles"
+
+[[step]]
+kind = "review"
+item = "day-079/doubles-sixteenths"
+text = "Warm up: double strokes in sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+A good double stroke sounds like single strokes: four even hits to the beat. A lopsided one sounds like “da-DUM, da-DUM”, a strong hit and a weak one, or a pair bunched together with a gap after it.
+
+Today's test puts them side by side: a bar of single strokes, then a bar of doubles. With your eyes closed, you shouldn't be able to hear which bar is which.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "singles-doubles"
+slow = true
+text = "At half speed: a bar of singles, a bar of doubles."
+
+[[step]]
+kind = "try"
+exercise = "singles-doubles"
+text = "In Wait mode, minding the change of sticking at each bar line."
+
+[[step]]
+kind = "timed"
+exercise = "singles-doubles"
+text = "In time, faster as you pass. Listen: do the bars sound the same?"
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now lead the doubles with the other hand: **L L R R**. Your weaker hand starts every beat, so its pairs are on show. Go slowly, and make its second hit as solid as its first.
+"""
+
+[[step]]
+kind = "try"
+exercise = "left-doubles"
+text = "In Wait mode: left left, right right."
+
+[[step]]
+kind = "timed"
+exercise = "left-doubles"
+text = "In time. Even pairs from both hands."
+
+[[step]]
+kind = "perform"
+exercise = "singles-doubles"
+text = "One take of singles and doubles, the bars sounding alike."
+
+[[exercise]]
+id = "singles-doubles"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "left-doubles"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "LLRR LLRR LLRR LLRR LLRR LLRR LLRR LLRR" }
+check = { window = 80 }

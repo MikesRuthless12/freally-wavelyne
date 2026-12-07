@@ -1,0 +1,50 @@
+day = 93
+title = "Tunes in three"
+minutes = 20
+gate = "tune-waltz"
+
+[[step]]
+kind = "review"
+item = "day-092/prog-minor"
+text = "Warm up: progressions in A minor."
+
+[[step]]
+kind = "read"
+text = """
+Tunes in **3/4** now: three beats a bar, with the swing of a waltz. The first beat of each bar is the strong one — *ONE two three* — and the tune leans on it.
+
+A dotted half note fills a whole bar of three, so you'll often hear one at the end of a phrase: a long note to rest on. Count the three beats while you listen, so your answer keeps the bar's shape.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-waltz"
+memory = true
+text = "Listen to a few tunes in three."
+
+[[step]]
+kind = "ask"
+exercise = "tune-waltz"
+text = "Play each tune back, feeling three beats a bar. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Sway gently from side to side, three beats each way, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "chord-sevenths-inv-b"
+text = "Seventh chords in every position, on a lit bass note."
+
+[[exercise]]
+id = "tune-waltz"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "melody", seed = 931, count = 5, bars = 2, span = 5, lengths = ["q", "h", "h."] }
+
+[[exercise]]
+id = "chord-sevenths-inv-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 932, count = 6, qualities = ["dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }

@@ -1,0 +1,53 @@
+day = 316
+title = "A memory map"
+minutes = 25
+gate = "garden-map"
+
+[[step]]
+kind = "review"
+item = "day-315/ent-315"
+text = "Warm up: The Entertainer."
+
+[[step]]
+kind = "read"
+text = """
+On Day 88 you learned that memory needs more than the fingers. Now you'll memorise longer pieces, so you need a **memory map** — a picture of the piece's structure in your head.
+
+For Garden Minuet: two halves of eight bars. The first half: bars 1–4 climb to a half cadence on A; bars 5–8 answer and close on G. The second half starts on the high D, comes down, and bars 13–14 are bars 1–2 again. Say it out loud with the music in front of you, then without.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "garden-map"
+text = "Watch with the music, following the map: half cadence in bar 4, home in bar 8, the high D in bar 9, the return in bar 13."
+
+[[step]]
+kind = "try"
+exercise = "garden-map"
+text = "Play it with the music, saying the landmarks as you reach them."
+
+[[step]]
+kind = "break"
+text = "A short break. Picture the four landmarks while you rest."
+
+[[step]]
+kind = "try"
+exercise = "garden-1-4"
+memory = true
+text = "Bars 1–4 from memory."
+
+[[exercise]]
+id = "garden-map"
+tempo = 88
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5 | D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "garden-1-4"
+tempo = 80
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4"
+check = { window = 80 }

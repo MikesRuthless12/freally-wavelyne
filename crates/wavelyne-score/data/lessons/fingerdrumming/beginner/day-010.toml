@@ -1,0 +1,90 @@
+day = 10
+title = "Kicks between the beats"
+minutes = 25
+gate = "kick-phrase"
+
+[[step]]
+kind = "review"
+item = "day-009/two-bar-kick"
+text = "Warm up with the two-bar phrase and its pickup kick."
+
+[[step]]
+kind = "read"
+text = """
+One more place for the kick: the "and" of two, just after the snare and just before beat three. It puts a skip in the middle of the bar: "one-and-two-*and*-three-and-four-and".
+
+It's the busiest moment yet for your left index finger: the snare on "two", a kick on its "and", another kick on "three". Let the finger travel low between the two pads, as if they were one wide pad.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-and-two"
+view = "top"
+text = "Snare, kick, kick: listen for the skip in the middle of the bar."
+
+[[step]]
+kind = "try"
+exercise = "kick-and-two"
+text = "Wait mode: follow the left finger from the snare to the kick."
+
+[[step]]
+kind = "timed"
+exercise = "kick-and-two"
+text = "In time now, saying every “and”."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands, then rest them palms down on your knees."
+
+[[step]]
+kind = "read"
+text = """
+This week the kick has found three new places: the "and" of three, the "and" of four and the "and" of two. Today's phrase uses all of them. The first bar is plain, then each bar moves one kick, while the hats and the snare stay exactly where they are.
+
+Look at the four bars before you play. Knowing where each kick goes before it comes is half the work.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-phrase"
+text = "Four bars: the plain beat, then the “and” of three, the “and” of two and the “and” of four."
+
+[[step]]
+kind = "timed"
+exercise = "kick-phrase"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "kick-phrase"
+text = "One take, the hats steady from start to finish."
+
+[[step]]
+kind = "free"
+text = "Play the basic beat and put the kick wherever you like: on the beats, on the “and”s, two in a row. Keep the hats and the snare steady."
+seconds = 90
+
+[[step]]
+kind = "read"
+text = """
+That's Day 10: the kick on any "and" you choose, with the hats and snare holding still. Tomorrow, the beats you don't play.
+"""
+
+[[exercise]]
+id = "kick-and-two"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x..xx... x..xx...", snare = "..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R LR LR LR R LR R  LR R LR LR LR R LR R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "kick-phrase"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x....x.. x..xx... x...x..x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R R LR LR R  LR R LR LR LR R LR R  LR R LR R LR R LR LR" }
+check = { window = 120 }

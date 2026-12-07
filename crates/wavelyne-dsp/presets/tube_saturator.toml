@@ -1,0 +1,161 @@
+# ⛔ Wavelyne Tube Saturator's factory library (TASK-653; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m13c-libraries.mjs from its table in scripts/presets/m13c/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "tube_saturator"
+category = "mix"
+
+[[preset]]
+name = "Vocal Warm Valve Channel"
+phrase = "vocal"
+tags = { type = ["vocal", "lead vocal"], genre = ["pop", "soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Treble", param = "treble" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 9.0
+bias = 0.15
+second_stage = 2.0
+bass = -1.5
+treble = 2.0
+output = -8.1
+
+[[preset]]
+name = "Vocal Mic Pre Glow"
+phrase = "vocal"
+tags = { type = ["vocal", "preamp"], genre = ["r&b", "jazz"], character = ["vintage", "airy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Treble", param = "treble" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+input_type = 1.0
+drive = 2.0
+second_stage = -2.0
+treble = 3.5
+circuit_noise = 1.0
+output = -7.4
+
+[[preset]]
+name = "Drum Bus Valve Push"
+phrase = "drums"
+tags = { type = ["drums", "drum bus"], genre = ["rock", "funk"], character = ["punchy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Sag", param = "sag" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 15.0
+second_stage = 4.0
+sag = 45.0
+bass = 2.5
+mix = 70.0
+output = -14.4
+
+[[preset]]
+name = "Snare Valve Crack"
+phrase = "drums"
+tags = { type = ["drums", "snare"], genre = ["rock", "indie"], character = ["cracking"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Bias", param = "bias" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 21.0
+bias = 0.35
+treble = 4.0
+bass = -3.0
+mix = 55.0
+output = -12.1
+
+[[preset]]
+name = "Bass Valve Weight"
+phrase = "bass"
+tags = { type = ["bass", "bass guitar"], genre = ["soul", "funk"], character = ["round"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Bass", param = "bass" }, { label = "Treble", param = "treble" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 13.0
+sag = 35.0
+bass = 4.0
+treble = -3.0
+second_stage = 3.0
+output = -12.4
+
+[[preset]]
+name = "Piano Valve Bloom"
+phrase = "keys"
+tags = { type = ["keys", "piano"], genre = ["jazz", "pop"], character = ["bloomy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Second Stage", param = "second_stage" }, { label = "Tone", param = "tone_tilt" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 10.0
+second_stage = 7.0
+treble = -2.0
+tone_tilt = -2.0
+sag = 30.0
+output = -13.6
+
+[[preset]]
+name = "Synth Lead Single Stage Bite"
+phrase = "keys"
+tags = { type = ["synth", "lead"], genre = ["edm", "synthwave"], character = ["biting"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Bias", param = "bias" }, { label = "Treble", param = "treble" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+stages = 0.0
+drive = 25.0
+bias = 0.45
+treble = 5.0
+bass = -2.0
+output = -17.8
+
+[[preset]]
+name = "Clean Guitar Valve Breakup"
+phrase = "guitar"
+tags = { type = ["guitar", "electric guitar"], genre = ["blues", "rock"], character = ["crunchy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Second Stage", param = "second_stage" }, { label = "Sag", param = "sag" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 24.0
+second_stage = 10.0
+output = -22.8
+sag = 65.0
+bass = -3.0
+treble = 3.0
+
+[[preset]]
+name = "Mix Bus Two Stage Heat"
+tags = { type = ["mix bus", "bus"], genre = ["pop", "hip-hop"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Second Stage", param = "second_stage" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+drive = 7.0
+second_stage = 3.0
+sag = 20.0
+mix = 60.0
+output = -7.5
+
+[[preset]]
+name = "Master Valve Sheen"
+phrase = "master"
+tags = { type = ["master", "mastering"], genre = ["pop", "edm"], character = ["polished"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Treble", param = "treble" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+stages = 0.0
+drive = 3.0
+treble = 1.5
+bass = 0.5
+mix = 50.0
+output = -1.1
+
+[[preset]]
+name = "Lo-Fi Hiss And Heat"
+phrase = "vocal"
+tags = { type = ["vocal", "lo-fi"], genre = ["lo-fi", "indie"], character = ["dusty", "hissy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Tone", param = "tone_tilt" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+input_type = 1.0
+circuit_noise = 1.0
+drive = 28.0
+second_stage = 6.0
+tone_tilt = -6.0
+bass = -5.0
+treble = -4.0
+sag = 70.0
+output = -16.4

@@ -1,0 +1,48 @@
+day = 97
+title = "Minor endings"
+minutes = 25
+gate = "cad-minor"
+
+[[step]]
+kind = "review"
+item = "day-096/tune-four-bars-am"
+text = "Warm up: four-bar tunes in A minor."
+
+[[step]]
+kind = "read"
+text = """
+The four cadences work in minor keys too. **Perfect**: V to i, E major to A minor. **Plagal**: iv to i, D minor to A minor. **Half**: a phrase that stops on V. **Interrupted**: V to VI — and in a minor key the surprise chord is major, F, so the swerve sounds warm rather than sad.
+
+As in major, the last two bass notes name the ending: E to A, D to A, a stop on E, or E up to F.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cad-minor"
+memory = true
+text = "Listen to the four endings in A minor."
+
+[[step]]
+kind = "ask"
+exercise = "cad-minor"
+text = "Four chords in A minor: play the bass line back, and name the ending to yourself."
+
+[[step]]
+kind = "break"
+text = "Rest your ears: a minute of quiet."
+
+[[step]]
+kind = "ask"
+exercise = "chord-sevenths-c"
+text = "The three seventh chords, on a lit note."
+
+[[exercise]]
+id = "cad-minor"
+tempo = 72
+ear = { kind = "progression", seed = 971, count = 4, key = "Am", progressions = ["i iv V i", "i VI iv i", "i iv i V", "i iv V VI"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "chord-sevenths-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 972, count = 6, qualities = ["dominant-7", "major-7", "minor-7"], range = ["G3", "C6"] }

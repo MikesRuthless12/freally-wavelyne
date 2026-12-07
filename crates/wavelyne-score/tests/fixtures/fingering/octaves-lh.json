@@ -1,0 +1,16 @@
+{
+  "about": "Octaves stepping up C–D–E–F, left hand",
+  "hand": "left",
+  "slices": [
+    [36, 48],
+    [38, 50],
+    [40, 52],
+    [41, 53]
+  ],
+  "fingers": [
+    [5, 1],
+    [5, 1],
+    [5, 1],
+    [5, 1]
+  ]
+}

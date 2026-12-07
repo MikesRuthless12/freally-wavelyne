@@ -1,0 +1,61 @@
+day = 79
+title = "Memphis rap: chant and roll"
+minutes = 25
+gate = "memphis-hook"
+
+[[step]]
+kind = "review"
+item = "day-078/drill-stab"
+text = "Warm up: the drill stabs."
+
+[[step]]
+kind = "read"
+text = """
+**Memphis rap** runs at around 140 with a half-time feel, and it is sparse: two or three kicks a bar, a snare standing alone on beat three, thin triplet hi-hats, a cowbell riding the bar, and a dark loop of one or two chords. There is a lot of empty space, and it sounds eerie because of it.
+
+Two habits suit it. A **chant hook**: one short phrase said again and again, so it becomes hypnotic. And **triplet rolls** in the verse: whole bars of three-to-a-beat, rolling over the sparse drums.
+
+Repetition is the point in a chant hook. A phrase said eight times stops being information and becomes a sound.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "memphis-roll"
+text = "A whole bar of triplets, twelve syllables, then three chanted words and a rest."
+
+[[step]]
+kind = "timed"
+exercise = "memphis-roll"
+text = "Tap it with the click; keep the triplets rolling evenly."
+
+[[step]]
+kind = "make"
+id = "memphis-hook"
+tool = "flow"
+text = "Ask for today's example, a generated Memphis rap song, and write a four-line chant hook in its first hook: one short phrase repeated, with at most one line that varies; tap it in."
+start = { style = "memphis-rap", seed = 79, song = true }
+targets = ["lines:hook:4", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands; the next part rolls."
+
+[[step]]
+kind = "make"
+id = "memphis-verse"
+tool = "flow"
+text = "Write four bars of triplet rolls in the first verse, on the same subject as the chant, and tap them in."
+targets = ["lines:verse:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Play the sketch. A chant can sound flat on the page and powerful over the right beat; this is one place where the beat makes the words. Save a version called *Memphis sketch*.
+"""
+
+[[exercise]]
+id = "memphis-roll"
+tempo = 140
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "t t t t t t t t t t t t | q q q rq" }
+check = { window = 60 }

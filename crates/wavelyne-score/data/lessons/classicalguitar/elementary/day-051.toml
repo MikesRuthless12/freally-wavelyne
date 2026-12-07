@@ -1,0 +1,90 @@
+day = 51
+title = "A melody with a fretted bass"
+minutes = 25
+gate = "lightly-row-bass"
+
+[[step]]
+kind = "review"
+item = "day-050/question-answer"
+text = "Warm up with yesterday's question and answer."
+
+[[step]]
+kind = "read"
+text = """
+Until now every bass under a melody was an open string. Now the left hand **holds two notes at once**: a bass at the third fret, C on the fifth string or G on the sixth, and a melody note on a treble string above it.
+
+Put the bass finger down first, then the melody finger, and press both just behind their frets. The thumb behind the neck sits a little lower to let the hand reach both. Keep each finger standing on its tip, so the bass finger doesn't touch the strings next to it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fretted-pinches"
+view = "front"
+text = "Pinches with a fretted bass: C under E and G, G under D and F, then C under C."
+
+[[step]]
+kind = "try"
+exercise = "fretted-pinches"
+text = "Now you, in Wait mode: both fingers down before the pinch."
+
+[[step]]
+kind = "timed"
+exercise = "fretted-pinches"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Shake out your left hand, then let it rest on your knee for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now an old friend: **Lightly Row**, which you played on Day 14, here with a thumb bass in our own arrangement. Under every first beat the thumb plays C or G, the two basses of the key of C, and in bar seven it plays both.
+
+The melody is the same as before. Let it sing over the bass, and let each bass ring for its whole beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lightly-row-bass"
+view = "front"
+text = "Listen once: Lightly Row over its basses."
+
+[[step]]
+kind = "try"
+exercise = "lightly-row-bass"
+text = "Wait mode: read both parts of every pinch."
+
+[[step]]
+kind = "timed"
+exercise = "lightly-row-bass"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "lightly-row-bass"
+text = "One take from start to finish, the melody singing over the bass."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 51: a melody with a fretted bass. Tomorrow a new meter: three beats in a bar.
+"""
+
+[[exercise]]
+id = "fretted-pinches"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "5:3+1:0 h, 5:3+1:3 h | 6:3+2:3 h, 6:3+1:1 h | 5:3+2:1 h, 5:3+1:0 h | 6:3+2:0 h, 6:3+2:3 h | 5:3+2:1 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "lightly-row-bass"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "C3+G4 q, E4 q, E4 h | G2+F4 q, D4 q, D4 h | C3+C4 q, D4 q, E4 q, F4 q | C3+G4 q, G4 q, G4 h | C3+G4 q, E4 q, E4 h | G2+F4 q, D4 q, D4 h | C3+C4 q, E4 q, G2+G4 q, G4 q | C3+C4 w"
+check = { window = 100 }

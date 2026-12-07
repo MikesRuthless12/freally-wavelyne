@@ -1,0 +1,57 @@
+day = 939
+title = "F sharp major: the black keys"
+minutes = 25
+gate = "fs-r-939"
+
+[[step]]
+kind = "review"
+item = "day-938/pre-938"
+text = "Warm up: the Prelude."
+
+[[step]]
+kind = "read"
+text = """
+**F sharp major** has six sharps, yet its five-note scale — F sharp, G sharp, A sharp, C sharp, D sharp — is exactly the five black keys. The full scale only adds two white keys: B, and E sharp, which you play on F.
+
+Today a round on the black keys first: the stage starts the tune and you come in two bars later, and every note fits with every other. Then the scale itself, with the thumbs on the two white keys.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "round-939"
+reps = 1
+text = "The round: the stage begins; wait two bars, then join in."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "watch"
+exercise = "fs-r-939"
+text = "F sharp major, right hand: thumbs on B and E sharp."
+
+[[step]]
+kind = "try"
+exercise = "fs-r-939"
+text = "Your turn, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "fs-r-939"
+text = "In time from ♩ = 66."
+
+[[exercise]]
+id = "round-939"
+tempo = 88
+meter = [4, 4]
+round = 2
+right = "Gb4 q 2, Ab4 q 3, Bb4 q 4, Gb4 q 2 | Bb4 q 2, Db5 q 3, Eb5 h 4 | Eb5 e 4, Db5 e 3, Bb4 q 2, Ab4 q 3, Gb4 q 2 | Ab4 q 3, Bb4 q 4, Ab4 h 3 | Db5 q 2, Eb5 q 3, Gb5 h 4 | Eb5 q 3, Db5 q 2, Bb4 h 4 | Ab4 q 3, Bb4 e 4, Ab4 e 3, Gb4 q 2, Eb4 q 1 | Gb4 w 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "fs-r-939"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }

@@ -1,0 +1,59 @@
+day = 64
+title = "The comma: ending on V"
+minutes = 25
+gate = "cad-half"
+
+[[step]]
+kind = "review"
+item = "day-062/cad-perfect-plagal"
+text = "Warm up: perfect and plagal cadences."
+
+[[step]]
+kind = "read"
+text = """
+Not every phrase ends with a full stop. A phrase that stops on V — the chord on G, in C — sounds unfinished. It hangs in the air like a comma or a question, waiting for an answer. This is a **half cadence**, also called an imperfect cadence.
+
+Today, listen to the last chord. Does the phrase come home to C, or stop short on G? The bass line tells you: its last note is C or G. Before you play, ask yourself whether the phrase felt finished.
+"""
+
+[[step]]
+kind = "try"
+exercise = "comma-feel"
+text = "Two phrases with the left hand: one that comes home, one that stops on G. Feel the question at the end of the second."
+
+[[step]]
+kind = "watch"
+exercise = "cad-half"
+memory = true
+text = "Listen: does each phrase finish, or wait?"
+
+[[step]]
+kind = "ask"
+exercise = "cad-half"
+text = "Four chords: play the bass line back. Finished on C, or waiting on G?"
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back slowly, three times."
+
+[[step]]
+kind = "ask"
+exercise = "int-both-b"
+text = "Seconds, thirds, the fourth and the fifth, rising or falling."
+
+[[exercise]]
+id = "comma-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "I IV V I I IV I V", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "cad-half"
+tempo = 72
+ear = { kind = "progression", seed = 641, count = 4, progressions = ["I IV V I", "I IV I V", "I vi ii V"] }
+
+[[exercise]]
+id = "int-both-b"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 642, count = 8, intervals = ["m2", "M2", "m3", "M3", "P4", "P5"], direction = "both", range = ["C3", "C5"] }

@@ -1,8 +1,8 @@
 /*
  * The shell's own classes — the handful of things a utility cannot say.
  *
- * ⛔ Everything here is namespaced `ronin-`, and `classes.defined.test.ts`
- * enforces that in both directions: a `ronin-` class used but not declared is
+ * ⛔ Everything here is namespaced `wavelyne-`, and `classes.defined.test.ts`
+ * enforces that in both directions: a `wavelyne-` class used but not declared is
  * an orphan, and one declared but not used is dead CSS. The namespace is what
  * makes both checks possible at all — without it there is no way to tell a
  * typo'd Tailwind utility (silent, no styles) from one of ours.
@@ -15,11 +15,11 @@
  * The titlebar's drag region.
  *
  * ⚠ The dragging itself is a Tauri command, not CSS — `data-tauri-drag-region`
- * is a core permission Ronin does not grant, and `-webkit-app-region` is
+ * is a core permission Wavelyne does not grant, and `-webkit-app-region` is
  * Electron's, not the webview's. What is left for CSS is the two things that
  * make a bar *feel* like chrome rather than like a paragraph.
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-drag-region {
+.wavelyne-drag-region {
   /* ⛔ A drag that selects the wordmark on the way past leaves the text
    * highlighted and the window where it was. */
   user-select: none;
@@ -35,7 +35,7 @@
  * inset from the edge cannot be hit that way at all (Fitts's law is the whole
  * reason the OS draws them flush).
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-window-button {
+.wavelyne-window-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -49,7 +49,7 @@
     color var(--duration-fast) var(--ease-standard);
 }
 
-.ronin-window-button:hover {
+.wavelyne-window-button:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
@@ -57,7 +57,7 @@
 /* ⛔ The one filled hover in the shell. It is also not colour-only meaning: the
  * glyph is an ✕ whether or not the fill is there, and the button carries an
  * `aria-label`. */
-.ronin-window-button[data-danger='true']:hover {
+.wavelyne-window-button[data-danger='true']:hover:not(:disabled) {
   background: var(--color-error);
   color: var(--color-bg);
 }
@@ -67,75 +67,23 @@
  * window's edge, where the top and trailing halves of it are clipped away — so
  * the one control that most needs a visible focus state would show three
  * quarters of one. */
-.ronin-window-button:focus-visible {
+.wavelyne-window-button:focus-visible {
   outline-offset: calc(-1 * var(--space-1));
 }
 
 /* ──────────────────────────────────────────────────────────────────────
- * The panel-glyph row — § F-34's five states.
+ * The panel-glyph row — § F-34's states, since THE LAYOUT PASS (TASK-437I)
+ * the kit's icon toggles (the cap and LED pip of kit.css, in the dense size).
  *
- * ⛔ **On and off differ in background and ring as well as in glyph colour.**
- * Colour alone would leave the row unreadable for anybody who cannot separate
- * purple from grey, which is a large share of the people who cannot see a
- * difference at all — and § F-34 says so explicitly.
- *
- * ⚠ The row is `repeat(auto-fit, minmax(...))` rather than a flex line, which
- * is § F-35's fluid distribution: the buttons share the leftover width instead
- * of leaving it in a gutter at the end.
+ * ⛔ **On and off differ in the pip's shape and the cap's floor as well as in
+ * the glyph's colour** — a hollow ring off, a lit dot on — so the row still
+ * reads for anybody who cannot separate green from grey.
  * ───────────────────────────────────────────────────────────────────── */
-.ronin-panel-row {
+.wavelyne-panel-row {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
-
-.ronin-panel-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* ⛔ § F-35: hit targets never go below 24 × 24 CSS px, whatever the scale
-   * factor says. This is the floor, written as a floor. */
-  min-width: var(--hit-target-min);
-  min-height: var(--hit-target-min);
-  width: calc(var(--space-6) - var(--space-1));
-  height: calc(var(--titlebar-height) - var(--space-1));
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  background: transparent;
-  /* OFF — the dim state. */
-  color: var(--color-text-3);
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
-}
-
-/* HOVER — the glyph steps to full text colour and the surface appears. */
-.ronin-panel-button:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-/* ON — lit. Glyph in the brand colour, a raised surface, an inset ring, and
- * the glow at 40 %. Four signals, only one of which is hue. */
-.ronin-panel-button[aria-pressed='true'] {
-  background: var(--color-surface-2);
-  border-color: var(--color-primary);
-  box-shadow: var(--glow-primary);
-  color: var(--color-primary);
-}
-
-/* DISABLED — § F-34 says the tooltip must say *why*, which is the component's
- * job; this is only the appearance. */
-.ronin-panel-button:disabled {
-  opacity: 0.4;
-}
-
-/* FOCUS — the standard ring, outside the button. ⚠ Unlike the window controls
- * these are not flush with the window's edge, so the ring is not clipped and
- * the default offset is right. */
 
 /* ─────────────────────────────────────────────────────────────────────────
  * THE IDENTITY — name, version and tagline, on the titlebar.
@@ -147,56 +95,18 @@
  * the case the locale sweep is pointed at. The `flex-1` spacer beside it cannot
  * help: there is nothing left for it to give up.
  * ──────────────────────────────────────────────────────────────────────── */
-.ronin-identity {
+.wavelyne-identity {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* ⚠ `--color-text`, not `--color-text-2`. This is the product's name and it is
- * the brightest thing on the bar; the tagline beside it is the secondary tier,
- * and the difference between them is what makes the pair read as one line with
- * an emphasis rather than as two labels. */
-.ronin-app-name {
-  flex: none;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-small);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/*
- * ⚠ **The separator is a pseudo-element, not a character in the markup.** A
- * `·` typed between two spans is text: it can be selected, it is read aloud by
- * a screen reader as "middle dot", and it survives into the string the locale
- * sweep compares. As `::before` it is decoration, which is what it is.
- *
- * ⛔ `flex: 0 1 auto` with `min-width: 0` — the one child allowed to give up
- * space. Everything else on the titlebar has a job that needs its width.
- */
-.ronin-tagline {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-text-2);
-  font-size: var(--text-small);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.ronin-tagline::before {
-  content: '·';
-  margin-inline-end: var(--space-2);
-  color: var(--color-text-3);
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
  * THE STATUS BAR — one thin strip, edge to edge, across the bottom.
  *
  * ⛔ **It spans the whole window and it is the last thing in the column.** It
- * sits outside `.ronin-frame`, so the frame's `flex: 1` takes every pixel above
+ * sits outside `.wavelyne-frame`, so the frame's `flex: 1` takes every pixel above
  * it and this takes a fixed `--statusbar-height` below — which is what makes it
  * a *chrome* strip rather than a panel. A status bar inside the frame would be
  * squeezed by a splitter drag, and a status bar that stopped short of either
@@ -206,16 +116,21 @@
  * in eighteen languages and a long German sentence must **truncate**, not grow
  * the strip and shove the arrangement upward — the layout must not depend on
  * which control the pointer happens to be over.
+ *
+ * ⛔ **Chrome stands on the ground** (the Freally UI kit, owner, 2026-10-06):
+ * the regions above are the raised chassis and this strip, like the titlebar,
+ * is the room they are raised off — a surface here would read as one more
+ * panel, flush under the others.
  * ───────────────────────────────────────────────────────────────────────── */
-.ronin-statusbar {
+.wavelyne-statusbar {
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--space-3);
   height: var(--statusbar-height);
   padding-inline: var(--space-3);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-top: 1px solid var(--chassis-edge);
+  background: var(--color-bg);
   /* ⛔ A drag that crosses the strip must not leave a line of text selected
    * behind it, exactly as on the titlebar. This is chrome, not content. */
   user-select: none;
@@ -235,7 +150,7 @@
  * strip pushes the window wider — which the locale sweep finds as a horizontal
  * scrollbar in German at 1280 px rather than as a truncated sentence.
  */
-.ronin-status-line {
+.wavelyne-status-line {
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -253,7 +168,7 @@
  * these is what gives up space when the window narrows; a device name that
  * pushed the layout would make the whole strip reflow as the device changed.
  */
-.ronin-status-engine {
+.wavelyne-status-engine {
   display: flex;
   flex: none;
   align-items: center;
@@ -264,34 +179,141 @@
   white-space: nowrap;
 }
 
+/* ⛔⛔ **THE ENGINE IN A DISPLAY WINDOW** — THE LAYOUT PASS, TASK-437I (the
+ * owner's pick, direction C): while the device runs, its figures sit in a
+ * recessed window, the counts in the display's ink — 18 px, inside the 22 px
+ * strip. ⚠ A non-zero dropout count keeps its warning tone. */
+.wavelyne-status-engine[data-display='true'] {
+  box-sizing: border-box;
+  block-size: 18px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-display-bg);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 55%),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-status-engine[data-display='true'] .wavelyne-status-number:not([data-hot='true']) {
+  color: var(--color-display-ink);
+}
+
 /* ⛔ Monospace for anything that counts. A proportional face changes width as
  * the digits change and the whole line shuffles sideways — the same reason the
  * preview player's time readout is specified as mono. */
-.ronin-status-number {
-  color: var(--color-text-3);
+.wavelyne-status-number {
+  color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
+  /* ⛔⛔ **IT IS A BUTTON NOW, AND IT MUST NOT LOOK LIKE ONE.**
+
+     ▶ The dropout count became pressable on 2026-09-17, because
+     `audio_clear_xruns` was registered and called by nothing — the readout
+     showed a number a producer could not reset. ⚠ What it must NOT do is grow
+     a border and a background in a 22 px strip: it is a readout that happens to
+     answer a press, not a control competing with the transport for attention.
+     The hint line and the tooltip are what say it can be pressed. */
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  line-height: inherit;
+  cursor: pointer;
 }
 
 /* ⚠ A non-zero xrun count is the warning tone AND it is still a number, so it
  * is not colour-only meaning: the count itself is the information. */
-.ronin-status-number[data-hot='true'] {
+.wavelyne-status-number[data-hot='true'] {
   color: var(--color-warning);
 }
 
 /* ⛔ § F-35's floor still applies to a control in a 22 px strip: the button
  * overhangs the strip rather than shrinking below a hittable size, exactly as
  * the panel buttons do in a 32 px titlebar. */
-.ronin-status-resume {
-  min-height: var(--hit-target-min);
+/* ⚠ THE LAYOUT PASS (TASK-437I): *Resume* is the pass's text button
+ * (`controls.css`), held to the hit-target floor rather than its 28 px. */
+.wavelyne-statusbar .wavelyne-status-resume {
+  min-block-size: var(--hit-target-min);
+  padding-block: 0;
   padding-inline: var(--space-2);
-  border: 1px solid var(--color-warning);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-warning);
   font-size: var(--text-micro);
 }
 
-.ronin-status-resume:hover {
-  background: var(--color-surface-2);
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔⛔ THE NAME IN THE TITLE BAR, PLAIN TEXT — TASK-1341 (the owner, 2026-12-04:
+ * *"keep the name inside the titlebar"*, *"Plain text"*, *"like Desktop apps"*).
+ *
+ * The app's font and the theme's colours, still: no extrusion, no glow, nothing
+ * that could turn. It replaces the carved wordmark (2026-09-16, standing still
+ * since TASK-679O). The build sits beside the name, smaller and muted, as the
+ * wordmark carried it.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+.wavelyne-title-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.wavelyne-title-name__name {
+  font-family: var(--font-ui);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wavelyne-title-name__version {
+  font-family: var(--font-ui);
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+}
+
+/*
+ * ⛔⛔ **THE MARK IN THE STATUS STRIP.**
+ *
+ * ▶ Owner, 2026-09-17: bottom left, replaying for the whole session, and
+ * *"not at full size, make the gif a smaller size"*.
+ *
+ * ⚠ **16 px in a 22 px strip.** The artwork is 300 x 300; this draws it at
+ * about a twentieth, which is what "smaller in length and width" means here.
+ * The strip is fixed-height chrome and a taller logo would push it open.
+ *
+ * ⛔ **`flex: none`.** The status line beside it truncates at narrow widths;
+ * a logo that shrank with it would be a smear rather than a mark.
+ */
+.wavelyne-status-logo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  /* ⚠ The GIF is square and already matted, so nothing is cropped. `contain`
+   * rather than `cover` so a future non-square artwork letterboxes instead of
+   * being cut. */
+  object-fit: contain;
+  /* ⚠ Chrome, not content -- it must never take a click meant for the strip
+   * or start a drag of its own. */
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * ⛔⛔ **A PERPETUAL ANIMATION, AND THE ONE QUERY THAT MUST STOP IT.**
+ *
+ * ⚠ CSS cannot pause a GIF: `animation-play-state` does not reach an image's
+ * own timeline. ▶ So the only honest answer under reduced motion is to not
+ * show the moving image at all -- the strip keeps its layout and loses a
+ * decoration, which is exactly the trade `prefers-reduced-motion` asks for.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .wavelyne-status-logo {
+    display: none;
+  }
+}
+
+/* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
+html[data-motion='reduce'] .wavelyne-status-logo {
+  display: none;
 }

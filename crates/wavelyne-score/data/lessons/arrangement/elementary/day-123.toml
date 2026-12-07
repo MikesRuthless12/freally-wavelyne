@@ -1,0 +1,46 @@
+day = 123
+title = "Silence before the drop"
+minutes = 25
+gate = "build"
+
+[[step]]
+kind = "read"
+text = """
+Silence is the strongest build tool there is. After a moment of nothing, the ear resets, and the next beat sounds bigger than it really is.
+
+The length matters. One beat of silence is a hiccup. Two beats is a held breath. A whole bar is a cliff edge: the listener waits, and the drop that follows carries all that waiting.
+"""
+
+[[step]]
+kind = "make"
+id = "build"
+tool = "song"
+text = "Carry on with your garage track: before the second hook, insert an 8-bar Pre-Chorus named 'Build' with the drums and chords but no bass, so the low end returns with the hook. Check wants a part sitting out between two sections it plays in, and the first hook above the build in energy."
+start = { style = "uk-garage", seed = 120, song = true }
+minutes = 10
+targets = ["drop-out", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms out wide."
+
+[[step]]
+kind = "make"
+id = "lengths"
+tool = "song"
+text = "Set the Build's Drop-out to one beat, then two, then four, playing into the hook each time, and keep the one you prefer."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Notice that two silences are working together now: the bass sitting out the whole build, and every part stopping for the last beats. The bass's absence makes the listener lean in; the full stop makes them wait.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line for each length you tried, one, two and four beats: what it did to the hook's arrival."
+targets = ["items:3"]

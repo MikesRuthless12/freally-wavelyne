@@ -1,0 +1,49 @@
+day = 153
+title = "A fourth verse"
+minutes = 30
+gate = "verse-four"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a deck of cards with one missing. The soft corners, the rubber band, the game you can't play now, where the lost card might be."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Story ballads often run longer than other songs: four verses, five, more. A story needs room, and the refrain gives the listener a place to rest between scenes.
+
+After the reveal comes the **aftermath**: what is left. The narrator alone in the house, the trophy back on its shelf, the jacket on someone else's chair. It is usually the quietest verse, with the fewest words and the longest notes.
+
+Between verses, a few bars with no words let a story breathe before the next scene.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-four"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and add a fourth Verse: the aftermath, after the reveal, ending on the refrain word for word."
+targets = ["sections:4", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Sit still for thirty seconds and listen to whatever the room sounds like when nothing is happening."
+
+[[step]]
+kind = "make"
+id = "breath"
+tool = "lyrics"
+text = "Try a short section with no words between verses 3 and 4, and keep it if the aftermath lands harder after the pause. Check the words still sit under the right bars."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Four verses*. One line: what is left in the aftermath."
+targets = ["words:12"]

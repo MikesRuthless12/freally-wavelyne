@@ -1,0 +1,74 @@
+day = 12
+title = "One sound, four bars"
+minutes = 25
+gate = "chain-four"
+
+[[step]]
+kind = "make"
+id = "chain-list"
+tool = "notebook"
+text = "A rhyme chain: pick one vowel sound (the *ay* of *late*, say) and list every word and short phrase you can find with it, perfect or bent, until the timer ends."
+minutes = 5
+targets = ["items:15", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **rhyme chain** holds one sound across several bars: AAAA. Each new bar raises the question *can they keep it going?*, and the listener leans in to hear the next link. Chains build pressure; they suit a verse that is gathering speed or making a point.
+
+A chain does not need perfect rhymes all the way. Keep the vowel and let the consonants bend:
+
+*MOR-ning SHIFT and I'm OUT the GATE*
+*TWO trains DOWN and the THIRD is LATE*
+*COF-fee's COLD but I CAN'T com-PLAIN*
+*FOURTH one's HERE and I'm ON my WAY*
+
+*Gate* and *late* are perfect; *complain* bends to assonance; *way* drops the last consonant altogether. The vowel holds the chain together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chain"
+text = "Four bars on one sound: listen for the *ay* landing on every fourth beat."
+
+[[step]]
+kind = "timed"
+exercise = "chain"
+text = "Tap the chain and say it, keeping each link on four."
+
+[[step]]
+kind = "read"
+text = """
+The check today is *scheme AAAA*: every line of the first verse is heard as the same rhyme sound. If one link bends too far for the dictionary but sounds right to you, mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "chain-four"
+tool = "flow"
+text = "Clear the verse and write four bars about a job or chore you know well, every bar ending on your chain's sound on beat four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["scheme:verse:AAAA", "on-four:4", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand up, take three slow breaths, and sit back down."
+
+[[step]]
+kind = "make"
+id = "chain-six"
+tool = "flow"
+text = "If your list still has words left, stretch the chain to six bars on the same sound and tap it in; listen for where it starts to feel forced."
+targets = ["lines:verse:6", "on-four:6", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Every chain runs out somewhere. The point where it starts to strain, where a word is there for its sound rather than its sense, is worth hearing: that is the moment to change sound. Save a version called *R12*.
+"""
+
+[[exercise]]
+id = "chain"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e q | e e e s s e e q | e e e s s e e q | e e e s s e e q" }

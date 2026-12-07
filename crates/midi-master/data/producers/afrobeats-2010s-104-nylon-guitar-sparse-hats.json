@@ -1,0 +1,179 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-nylon-guitar-sparse-hats",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · nylon guitar, sparse hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afropop",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 110,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "dorian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "velocityVar": 0.16
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "tresilloBias": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft"
+    },
+    "hihat": {
+      "fillDensity": 0.4,
+      "velocities": {
+        "main": [
+          0.34,
+          0.54
+        ],
+        "ghost": [
+          0.14,
+          0.28
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "bongo",
+        "woodblock",
+        "rim"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -8
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      82
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "nylon_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.3,
+      0.5
+    ]
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.54,
+      "ninth": 0.36
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        53,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "glideProb": 0.05,
+    "anticipationProb": 0.2
+  }
+}

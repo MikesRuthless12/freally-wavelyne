@@ -1,0 +1,86 @@
+day = 70
+title = "Review: sevenths and the blues"
+minutes = 25
+review = true
+gate = "boogie-twelve"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the dominant, minor and major sevenths, the twelve-bar blues, the shuffle, the walking boogie and the minor blues. Each comes back once; then the boogie moves up the neck for a whole blues in A.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/dom7-groove"
+text = "The dominant-seventh groove."
+
+[[step]]
+kind = "review"
+item = "day-066/shuffle-r56"
+text = "The shuffle."
+
+[[step]]
+kind = "review"
+item = "day-067/seventh-groove"
+text = "The two–five–one groove."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up, stretch, and walk around."
+
+[[step]]
+kind = "review"
+item = "day-068/blues-in-e"
+text = "The walking boogie in E."
+
+[[step]]
+kind = "review"
+item = "day-069/minor-blues"
+text = "The minor blues."
+
+[[step]]
+kind = "read"
+text = """
+The new exercise: the boogie, **root, third, fifth, sixth, seventh, sixth, fifth, third**, in the fourth position, with no open strings, through a twelve-bar blues in **A**. It's the shape from Day 60 with the seventh added: A with the middle finger, C# with the index, E with the little finger, F# with the index, G with the middle.
+
+Because it has no open strings, this shape works in any key: move it and the whole blues moves with it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "boogie-twelve"
+view = "front"
+text = "The boogie in A, up the neck."
+
+[[step]]
+kind = "try"
+exercise = "boogie-twelve"
+text = "Wait mode once, for the shapes on D and E."
+
+[[step]]
+kind = "timed"
+exercise = "boogie-twelve"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "boogie-twelve"
+text = "One time round, and the last A."
+
+[[step]]
+kind = "read"
+text = """
+Ten weeks. Next week: the **pentatonic scales**, fills, and in the middle of the section a **checkpoint**.
+"""
+
+[[exercise]]
+id = "boogie-twelve"
+tempo = 88
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 120, step = 4 }
+bass = "4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 3:5 e 2, 2:4 e 1, 2:7 e 4, 1:4 e 1, 1:5 e 2, 1:4 e 1, 2:7 e 4, 2:4 e 1 | 3:5 e 2, 2:4 e 1, 2:7 e 4, 1:4 e 1, 1:5 e 2, 1:4 e 1, 2:7 e 4, 2:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 3:7 e 2, 2:6 e 1, 2:9 e 4, 1:6 e 1, 1:7 e 2, 1:6 e 1, 2:9 e 4, 2:6 e 1 | 3:5 e 2, 2:4 e 1, 2:7 e 4, 1:4 e 1, 1:5 e 2, 1:4 e 1, 2:7 e 4, 2:4 e 1 | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:4 e 1 | 3:7 e 2, 2:6 e 1, 2:9 e 4, 1:6 e 1, 1:7 e 2, 1:6 e 1, 2:9 e 4, 2:6 e 1 | 4:5 w 2"
+check = { window = 100 }

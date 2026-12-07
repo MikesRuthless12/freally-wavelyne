@@ -1,0 +1,54 @@
+day = 1021
+title = "Danny Boy, as a duet"
+minutes = 25
+gate = "db-acc"
+
+[[step]]
+kind = "review"
+item = "day-1020/cs-2"
+text = "Warm up: Cello Song, bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+**Danny Boy** is one of the great slow songs, with a long, rising last phrase. As a duet it trains your listening: when you accompany, breathe with the tune; when you play the tune, trust the chords to be there.
+
+The stage takes the tune first.
+"""
+
+[[step]]
+kind = "try"
+exercise = "db-acc"
+text = "You play the harmony, the stage the tune."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "db-acc"
+text = "In time, breathing with the tune."
+
+[[step]]
+kind = "timed"
+exercise = "db-tune"
+text = "Swap: the tune is yours."
+
+[[exercise]]
+id = "db-acc"
+tempo = 66
+along = "right"
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+check = { window = 70 }
+
+[[exercise]]
+id = "db-tune"
+tempo = 66
+along = "left"
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+check = { window = 70 }

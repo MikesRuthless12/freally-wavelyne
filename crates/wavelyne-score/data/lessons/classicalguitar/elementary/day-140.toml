@@ -1,0 +1,72 @@
+day = 140
+title = "Review: slurred scales, turns and the slur study"
+minutes = 30
+review = true
+gate = "shepherd-song"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week: slurred scales, slurs over a bass, triplet turns, slurs in 6/8, slurs inside arpeggios, and your study in slurs. Each comes back now, then a shepherd's song in 6/8, two voices with a slur in every half-bar.
+"""
+
+[[step]]
+kind = "review"
+item = "day-134/slur-scale"
+text = "The slurred C major scale."
+
+[[step]]
+kind = "review"
+item = "day-135/two-voice-slurs"
+text = "Slurs over a bass."
+
+[[step]]
+kind = "review"
+item = "day-136/triplet-turns"
+text = "The triplet turns."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-137/six-eight-slurs"
+text = "The 6/8 tune."
+
+[[step]]
+kind = "review"
+item = "day-139/slur-study"
+text = "The study in slurs."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The shepherd's song is eight bars in **G**, in the 6/8 lilt: on each big beat a bass and a melody note plucked together, long, then a short melody note slurred from it, a hammer-on or a pull-off. The bass moves through **G, C, D, E minor** and home, and the last bar is a held G chord.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "shepherd-song"
+text = "The click on “one”, faster as you pass. Long-short, long-short."
+
+[[step]]
+kind = "perform"
+exercise = "shepherd-song"
+text = "One take, as a song."
+
+[[exercise]]
+id = "shepherd-song"
+tempo = 72
+meter = [6, 8]
+click = "one"
+picking = "fingers"
+key = "G"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "6:3+2:3 q, 2:1 e P, 4:0+2:0 q, 2:1 e H | 6:3+2:3 q, 1:0 e, 4:0+2:3 q, 2:1 e P | 5:3+2:1 q, 2:0 e P, 4:2+2:1 q, 2:3 e H | 4:0+2:3 q, 1:0 e, 5:0+1:2 q. | 6:3+2:3 q, 2:1 e P, 4:0+2:0 q, 2:1 e H | 6:0+1:0 q, 1:2 e H, 4:2+1:3 q, 1:2 e P | 4:0+1:0 q, 2:3 e, 5:0+2:1 q, 2:0 e P | 6:3+3:0+2:0 h."
+check = { window = 100 }

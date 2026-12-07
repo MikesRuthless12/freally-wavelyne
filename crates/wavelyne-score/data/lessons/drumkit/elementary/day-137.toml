@@ -1,0 +1,100 @@
+day = 137
+title = "The double ratamacue"
+minutes = 25
+gate = "double-ratamacue-fill"
+
+[[step]]
+kind = "review"
+item = "day-136/train-groove"
+text = "Warm up: the train beat."
+
+[[step]]
+kind = "read"
+text = """
+Words first. The **double ratamacue** is the single one with a second drag in front: (l l) R, (l l) R, L, R, **L**. The left hand plays both pairs of grace notes; the right hand plays both drag strokes; then the left, the right, and the accent with the left.
+
+Say it: “ra, **ra**-ta-ma-**CUE**”. The first drag sits on the “and” before the beat, the second on the beat itself; from there it's the single ratamacue you know, the accent on the next “and”. Then it turns round: (r r) L, (r r) L, R, L, **R**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "double-ratamacue"
+view = "front"
+slow = true
+text = "At half speed: two drags, two more strokes, the accent. From the right, then from the left."
+
+[[step]]
+kind = "try"
+exercise = "double-ratamacue"
+text = "In Wait mode. Both pairs of grace notes soft and close to their strokes."
+
+[[step]]
+kind = "timed"
+exercise = "double-ratamacue"
+text = "In time, the click on every beat. Ra, ra-ta-ma-CUE."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+In a fill, as with the single ratamacue, the accents move to the toms: the high tom with the left hand, then the floor tom with the right. A bar of groove, then the fill bar: one hat on beat one, the two double ratamacues, and the crash on the next beat one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "double-ratamacue-fill"
+view = "top"
+slow = true
+text = "At half speed: the groove, the two double ratamacues, the crash."
+
+[[step]]
+kind = "timed"
+exercise = "double-ratamacue-fill"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "double-ratamacue-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Two ratamacues, single and double, and the rudiment list of this section is complete. Tomorrow, a ballad in six-eight.
+"""
+
+[[exercise]]
+id = "double-ratamacue"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 54, to = 66, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 96
+snare    = "..........ggx.........gg x...x...x...X........... ..........ggx.........gg x...x...x...X........... | ..........ggx.........gg x...x...x...X........... ..........ggx.........gg x...x...x...X..........."
+kick     = "x....................... ........................ x....................... ........................ | x....................... ........................ x....................... ........................"
+pedalhat = "........................ x....................... ........................ x....................... | ........................ x....................... ........................ x......................."
+sticking = "LLR LLR LRL  RRL RRL RLR  LLR LLR LRL  RRL RRL RLR"
+
+[[exercise]]
+id = "double-ratamacue-fill"
+tempo = 70
+meter = [4, 4]
+click = "one"
+ladder = { from = 58, to = 70, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 96
+crash    = "x....................... ........................ ........................ ........................ | ........................ ........................ ........................ ........................ | ........................ ........................ ........................ ........................ | X....................... ........................ ........................ ........................"
+hat      = "............x........... x...........x........... x...........x........... x...........x........... | x...........x........... x...........x........... x...........x........... x...........x........... | x....................... ........................ ........................ ........................ | ........................ ........................ ........................ ........................"
+tom1     = "........................ ........................ ........................ ........................ | ........................ ........................ ........................ ........................ | ........................ ............X........... ........................ ........................ | ........................ ........................ ........................ ........................"
+tom3     = "........................ ........................ ........................ ........................ | ........................ ........................ ........................ ........................ | ........................ ........................ ........................ ............X........... | ........................ ........................ ........................ ........................"
+snare    = "........................ x....................... ........................ x....................... | ........................ x....................... ........................ x....................... | ..........ggx.........gg x...x...x............... ..........ggx.........gg x...x...x............... | ........................ ........................ ........................ ........................"
+kick     = "x....................... ........................ x...........x........... ........................ | x....................... ........................ x...........x........... ........................ | x....................... ........................ x....................... ........................ | x....................... ........................ ........................ ........................"
+sticking = "----------  ----------  R  LLR LLR LRL  RRL RRL RLR  R"

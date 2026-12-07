@@ -1,0 +1,110 @@
+day = 121
+title = "Rock: the driving eighths"
+minutes = 25
+gate = "rock-phrase"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up with one of your earlier grooves."
+
+[[step]]
+kind = "read"
+text = """
+For the next thirty Days: **styles**. Each kind of music places the same few pieces — the kick, the snare, the hats, the cymbals — in its own way, and each has fills that suit it. Between the styles come the rolls, five, seven and nine strokes, and the ratamacues.
+
+First, **rock**. The hats play eighths with an accent on every beat, so the bar drives forward: **one** and **two** and. The kick plays on one, the “and” of two and three.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The rock backbeat is a **rimshot**: the stick strikes the head and the rim at the same moment, for a loud crack that cuts through guitars. On the stage, watch the drummer's left hand on two and four: the stick lies across the rim, its tip in the middle of the head. On an electronic kit, hit the head and the rim together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-groove"
+view = "front"
+text = "The crash to start, then accented eighths on the hats and the rimshot on two and four."
+
+[[step]]
+kind = "try"
+exercise = "rock-groove"
+text = "In Wait mode first. Feel the accents fall with the kick and the snare."
+
+[[step]]
+kind = "timed"
+exercise = "rock-groove"
+text = "In time, the click on two and four. The accents clearly louder than the notes between."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+A rock fill is loud and plain: sixteenths with an accent on every beat, from the snare to the high tom to the floor toms, with the kick on every beat underneath. Today's fill goes snare, high tom, floor tom, low floor tom.
+
+The phrase is eight bars: the verse on the hats, a one-beat fill on the snare to close bar four; the chorus on the ride, opened by the right crash; the full fill in bar eight, and both crashes with the kick to land.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-phrase"
+view = "top"
+text = "Verse, chorus, the fill and the ending."
+
+[[step]]
+kind = "timed"
+exercise = "rock-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rock-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's rock: strong eighths, a cracking backbeat, fills that say what they mean. Tomorrow, the first of the rolls: the five-stroke roll.
+"""
+
+[[exercise]]
+id = "rock-groove"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 88, to = 104, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+hat     = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x."
+rimshot = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... X..."
+kick    = "x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... ...."
+
+[[exercise]]
+id = "rock-phrase"
+tempo = 104
+meter = [4, 4]
+click = "one"
+ladder = { from = 88, to = 104, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+hat      = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... Xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ...."
+snare    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | Xxxx .... .... .... | .... .... .... ...."
+rimshot  = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... .... | .... X... .... X... | .... X... .... X... | .... X... .... X... | .... .... .... .... | .... .... .... ...."
+kick     = "x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... x... x... x... | x... .... .... ...."
+sticking = "----------  ----------  ----------  -----------  ----------  ----------  ----------  RLRL RLRL RLRL RLRL  LR"

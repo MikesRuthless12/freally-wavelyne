@@ -1,0 +1,41 @@
+day = 176
+title = "R&B: the groove and the voice"
+minutes = 30
+gate = "rnb-start"
+
+[[step]]
+kind = "make"
+id = "rnb-close"
+tool = "notebook"
+minutes = 5
+text = "Eight things you'd only say to someone close: half-sentences, teasing, an apology, a plan."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+**R&B** puts the voice and the groove first. The form is usually verse, pre-chorus, chorus, twice over, then a **bridge** that is often stripped down, a **last chorus** that lifts — more voices, answers, sometimes a key change — and an outro that **vamps**: a short phrase repeated while the singer improvises over it.
+
+The words are often a conversation with one person, in the second person, close and specific. The chords are richer than pop's — sevenths and ninths — and the melody takes its time, sometimes holding one syllable across several notes.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-start"
+tool = "song"
+minutes = 8
+start = { style = "rnb-2000s", seed = 176, song = true }
+text = "Start a new song from today's R&B example and play it twice, listening to the chords. Shape it: an intro of four bars, a pre-chorus before each chorus, and the first chorus inside a minute."
+targets = ["intro:4", "has:pre-chorus", "grade:chorusEarly"]
+
+[[step]]
+kind = "make"
+id = "rnb-who"
+tool = "notebook"
+minutes = 3
+text = "Two lines: who the singer is talking to, and what they haven't said yet."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *groove*. Tomorrow the singer starts talking."

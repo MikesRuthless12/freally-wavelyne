@@ -1,0 +1,105 @@
+day = 32
+title = "F position and the flat"
+minutes = 25
+gate = "f-tune"
+
+[[step]]
+kind = "review"
+item = "day-031/eighth-read"
+text = "Warm up: yesterday's line with eighths."
+
+[[step]]
+kind = "read"
+text = """
+A new home for the right hand: thumb on the F in the first space of the treble staff, fingers on G, A, and then — not B, but the black key just to its left. Listen for that darker note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-tune"
+memory = true
+text = "Listen. One note in this tune is a black key: hear how it softens the line."
+
+[[step]]
+kind = "try"
+exercise = "f-tune"
+memory = true
+text = "Play it back by ear. Thumb on F; your fourth finger plays the black key."
+
+[[step]]
+kind = "read"
+text = """
+That black key is **B flat**, written B♭. A **flat** sign lowers a note to the very next key on its left. In F position the hand covers F, G, A, B♭ and C.
+
+Music that lives in F would need a ♭ in front of nearly every B, so it's written once instead, at the start of each line, on the B line. That's a **key signature**: every B in the piece is B♭ unless you're told otherwise. Tomorrow we'll look at it closely.
+"""
+
+[[step]]
+kind = "try"
+exercise = "f-five"
+text = "F position up and down: F, G, A, B♭, C, and back."
+
+[[step]]
+kind = "watch"
+exercise = "f-tune"
+text = "The tune again, now with its music."
+
+[[step]]
+kind = "timed"
+exercise = "f-tune"
+text = "In time, the fourth finger always on B♭."
+
+[[step]]
+kind = "break"
+text = "Let your right hand hang and shake it gently."
+
+[[step]]
+kind = "try"
+exercise = "f-drill"
+text = "Single notes in F position, plus the D above. Every B is B♭."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reading now lives in F position, with eighths. Sometimes a line goes one note beyond your five fingers, up to D: let the hand shift, and follow the finger numbers.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Look first: the flat, the first note, the beamed eighths. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in F."
+
+[[exercise]]
+id = "f-tune"
+tempo = 63
+meter = [4, 4]
+right = "F4 q 1, A4 q 3, C5 h 5 | Bb4 q 4, A4 q 3, G4 h 2 | A4 e 3, Bb4 e 4, C5 q 5, Bb4 q 4, A4 q 3 | G4 q 2, A4 q 3, F4 h 1"
+
+[[exercise]]
+id = "f-five"
+tempo = 66
+five = { key = "F", mode = "major", hand = "right", pattern = "up-down" }
+
+[[exercise]]
+id = "f-drill"
+tempo = 54
+meter = [4, 4]
+drill = { find = ["F4", "G4", "A4", "Bb4", "C5", "D5"], hand = "right", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 321 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 322 }
+check = { notes = 0.85, window = 120 }

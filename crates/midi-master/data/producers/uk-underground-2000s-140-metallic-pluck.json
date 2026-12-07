@@ -1,0 +1,104 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-140-metallic-pluck",
+  "type": "producer",
+  "name": "UK Underground 2000s · 140 BPM · metallic pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2003-2010",
+  "genres": [
+    "grime"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "uk-garage",
+    "ny-drill"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.45
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.35,
+      "register": [
+        24,
+        43
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      76,
+      96
+    ],
+    "chordToneBias": 0.94,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        8
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "metallic_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

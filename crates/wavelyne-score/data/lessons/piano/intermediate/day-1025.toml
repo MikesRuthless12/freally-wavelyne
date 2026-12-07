@@ -1,0 +1,55 @@
+day = 1025
+title = "Loudness with a shape"
+minutes = 25
+gate = "sw1025"
+
+[[step]]
+kind = "review"
+item = "day-1013/es-swell"
+text = "Warm up: Evening Song with its swell."
+
+[[step]]
+kind = "read"
+text = """
+Today a short **Swell Study** in B♭, to practise shaping loudness on purpose. It grows from soft to its high point in bar 5 and falls away again.
+
+Grow in small steps, each bar a little more than the last, never a sudden jump. Falling away is harder than growing: keep the sound warm even as it gets softer.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sw1025"
+text = "Listen to the shape: up to bar 5, then down."
+
+[[step]]
+kind = "try"
+exercise = "sw1025"
+text = "The study, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sw1025"
+text = "In time, with the swell, the pedal changing with every left-hand chord."
+
+[[step]]
+kind = "timed"
+exercise = "bbsw1025"
+text = "B♭ major, hands together, growing all the way up and softening all the way down."
+
+[[exercise]]
+id = "sw1025"
+tempo = 72
+meter = [4, 4]
+right = "D5 q, C5 q, Bb4 q, C5 q | D5 q, Eb5 q, F5 h | G5 q, F5 q, Eb5 q, G5 q | F5 q, Bb5 q, A5 q, C6 q | Bb5 h., F5 q | Eb5 q, D5 q, C5 q, Eb5 q | D5 q, C5 q, A4 q, C5 q | Bb4 w"
+left = "Bb2+F3 w | Bb2+F3 h, D3+F3 h | Eb3+G3 w | F2+C3+Eb3 h, F2+A2+Eb3 h | Bb2+D3+F3 w | Eb3+G3+C4 h, C3+Eb3+G3 h | F2+C3+Eb3 w | Bb2+F3 w"
+check = { window = 60, balance = 8, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "bbsw1025"
+tempo = 92
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, dynamics = "swell" }

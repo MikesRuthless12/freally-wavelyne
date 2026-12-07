@@ -1,0 +1,52 @@
+day = 185
+title = "Verse one, every tool"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "read"
+text = """
+Verse 1 today, built with the toolkit and your plan. Four blocks with their jobs. A flow switch at bar 9. A chain that thickens through block four and closes on a perfect rhyme. A pocket plan — perhaps laid back for the first half, on or pushing for the second.
+
+After a sung hook, a rapped verse has a natural contrast built in: the melody stops, the voice speaks. Let the first bar of Verse 1 make the most of it — plain, spoken, close.
+"""
+
+[[step]]
+kind = "make"
+id = "chain-words"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list ten words and phrases on the chain sound from your plan, at least four of them multis."
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+text = "Write and tap Verse 1 with your plan's tools: block jobs, a switch at bar 9, a chain through block four, and your pocket plan."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["lines:verse:16", "fits", "multis:6", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then play from Verse 1 into the sung Hook."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the join between Verse 1 and the Hook. A rapped verse into a sung hook is a big change of colour. If the join feels abrupt, the last bar can lean towards the melody — fewer syllables, longer notes — so the verse slows into the song.
+"""
+
+[[step]]
+kind = "make"
+id = "lean-in"
+tool = "flow"
+text = "Rewrite bar 16 so the verse leans into the sung Hook: fewer syllables, longer notes, or the hook's first word as its last. Tap it."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "tools-used"
+tool = "notebook"
+text = "Save a version called 'verse one'. List the tools Verse 1 uses, with a bar number for each."
+targets = ["items:4"]

@@ -1,0 +1,53 @@
+day = 17
+title = "The pre-chorus ramp"
+minutes = 25
+gate = "ramp"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with this week's song. Play verse 1, the pre-chorus and the first hook three times, listening only to the moment the pre-chorus begins."
+start = { style = "pop-2020s", seed = 15, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+The pre-chorus is a **ramp**: it rises out of the verse and hands over to the hook. There are several ways to make it rise. Add one part, such as the counter's first notes or a bass that starts to move. Get busier, with a denser drum take. Climb, with the chords voiced higher. And leave a beat or two of silence at the very end.
+
+A ramp shouldn't reach the top. If the pre-chorus is as big as the hook, the hook has nowhere to go.
+"""
+
+[[step]]
+kind = "make"
+id = "ramp"
+tool = "song"
+text = "Lift the pre-chorus one step above the verse while keeping it under the hook: one added part, a busier take on a unique clip, or a drop-out at its end. Check compares the readouts: pre-chorus above verse, hook above pre-chorus."
+minutes = 10
+targets = ["energy:pre-chorus:verse", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists."
+
+[[step]]
+kind = "read"
+text = """
+The second time round, the listener already knows the ramp. Giving the second pre-chorus one small thing the first one lacked keeps the climb going across the whole song.
+"""
+
+[[step]]
+kind = "make"
+id = "second"
+tool = "song"
+text = "Make the second pre-chorus's clips unique and give it one small thing the first lacks, still under the hook."
+targets = ["energy:hook:pre-chorus"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Ramp', then write one line on the move that lifted the pre-chorus most."
+targets = ["items:1"]

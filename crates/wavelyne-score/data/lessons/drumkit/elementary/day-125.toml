@@ -1,0 +1,101 @@
+day = 125
+title = "Funk: the sixteenth groove"
+minutes = 30
+gate = "funk-phrase"
+
+[[step]]
+kind = "review"
+item = "day-124/seven-stroke"
+text = "Warm up: the seven-stroke roll."
+
+[[step]]
+kind = "read"
+text = """
+**Funk** lives in the sixteenths. Today the right hand plays every sixteenth on the hats, lightly and evenly; the left hand plays an accented backbeat and ghost notes between, so soft they're felt more than heard; and the kick dances round the beat: on one, the “and” of one, the “a” of two and the “and” of three. In the second bar it adds the “and” of four, pushing into the next bar.
+
+It's the ghost notes against the loud backbeat that make it funky. Keep them low: the stick barely lifts.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-groove"
+view = "front"
+slow = true
+text = "At half speed: sixteenths on the hats, the backbeat and its ghost notes, the kick round the beat."
+
+[[step]]
+kind = "try"
+exercise = "funk-groove"
+text = "In Wait mode, so you see where each ghost note sits."
+
+[[step]]
+kind = "timed"
+exercise = "funk-groove"
+text = "In time, the click on two and four. The backbeat loud, the ghost notes soft."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+The funk fill is short and talks: in the last two beats the right hand plays accents on the high tom, then the floor tom, and the left hand answers each one with a ghost note on the snare. R L R L, loud soft loud soft.
+
+The phrase: four bars of groove, the hat opening on the “and” of four at the end of bar four; the crash opening bar five; the fill closing bar eight, into the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-phrase"
+view = "top"
+text = "Eight bars of funk, the open hat in bar four, the fill in bar eight."
+
+[[step]]
+kind = "timed"
+exercise = "funk-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "funk-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Funk: busy hands that still leave space, and a groove that sits. Tomorrow is a review Day: rock, pop, funk and the two rolls.
+"""
+
+[[exercise]]
+id = "funk-groove"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+hat   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g"
+kick  = "x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. .... | x.x. ...x ..x. ..x."
+
+[[exercise]]
+id = "funk-phrase"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = ".xxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xx.. | .xxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx .... .... | .... .... .... ...."
+openhat  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... X.X. .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X.X. | .... .... .... ...."
+snare    = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.g .g.g | .... .... .... ...."
+kick     = "x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. .... | x.x. ...x .... .... | x... .... .... ...."
+sticking = "---------------------  ---------------------  ---------------------  --------------------  ---------------------  ---------------------  ---------------------  ---------- RLRL RLRL  R"

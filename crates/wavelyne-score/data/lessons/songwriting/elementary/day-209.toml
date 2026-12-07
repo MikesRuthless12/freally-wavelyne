@@ -1,0 +1,46 @@
+day = 209
+title = "Words for the floor"
+minutes = 30
+gate = "club-prosody"
+
+[[step]]
+kind = "make"
+id = "club-open"
+tool = "notebook"
+minutes = 4
+text = "Six words with open vowels you could hold over a loud beat: *high*, *go*, *stay*, *slow*…"
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+At dance tempos, words have to work fast and land clearly: fewer syllables, open vowels on the long notes, stresses on the kick. A phrase that is easy to say at 90 beats a minute can turn to mush at 124. Repeated words help; the second time round the listener knows what's coming and hears it more clearly.
+
+The stress target counts the kick as strong. The off-beat pushes that make a club hook move can be marked intended.
+"""
+
+[[step]]
+kind = "make"
+id = "club-prosody"
+tool = "lyrics"
+minutes = 10
+text = "Tune the drop's words for the floor: open vowels on the long notes, stresses on the kick or pushed on purpose, no bar over eight syllables."
+targets = ["stress:70", "syllables:1:8", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Say the hook along with the playback at full speed. Any word that blurs, swap for a shorter one or give it a longer note.
+"""
+
+[[step]]
+kind = "make"
+id = "club-last-repeat"
+tool = "lyrics"
+minutes = 5
+text = "Change one word in the hook's last repeat, so the final time round says something new."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *floor words*."

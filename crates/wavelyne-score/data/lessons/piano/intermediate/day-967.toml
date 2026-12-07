@@ -1,0 +1,74 @@
+day = 967
+title = "Arpeggios in the new keys"
+minutes = 25
+gate = "arpb-967"
+
+[[step]]
+kind = "review"
+item = "day-966/pre-966"
+text = "Warm up: the Prelude."
+
+[[step]]
+kind = "read"
+text = """
+Arpeggios hands together in the new keys. In B major the white-key fingering works as in C. In D flat major and G sharp minor the roots are black keys, and the thumbs move to white keys inside the chord — watch the stage, then keep its fingering every time.
+
+Slowly at first: the crossings are the whole exercise.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "arpb-967"
+text = "B major arpeggio, hands together, from ♩ = 66."
+
+[[step]]
+kind = "watch"
+exercise = "arpdb-967"
+text = "D flat major: watch where the thumbs go."
+
+[[step]]
+kind = "timed"
+exercise = "arpdb-967"
+text = "Your turn, in time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "arpgsm-967"
+text = "G sharp minor arpeggio, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "rd-967"
+text = "Sight-reading in G sharp minor."
+
+[[exercise]]
+id = "arpb-967"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "B", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpdb-967"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "Db", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpgsm-967"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "G#", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-967"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "G#m", bars = 6, lengths = ["q", "e", "h", "q."], range = 8, seed = 9671 }
+check = { window = 80 }

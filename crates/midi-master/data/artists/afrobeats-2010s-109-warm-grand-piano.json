@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-109-warm-grand-piano",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 109 BPM · warm grand piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "afrobeats",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "pop-2020s",
+    "neo-soul",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 118,
+      "mode": 109
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "Bb",
+        "Eb",
+        "D"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ]
+    },
+    "snare": {
+      "offSnare": {
+        "pos": [
+          "2",
+          "4"
+        ],
+        "prob": 0.55
+      }
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      79
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "chordToneBias": 0.66,
+    "timbreHint": "warm_grand_piano"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.45,
+      0.7
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.56,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        5
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.55,
+      0.75
+    ],
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3",
+      "M6"
+    ],
+    "anticipationProb": 0.4
+  }
+}

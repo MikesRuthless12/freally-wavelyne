@@ -1,0 +1,46 @@
+day = 75
+title = "First impressions"
+minutes = 25
+gate = "top-two"
+
+[[step]]
+kind = "read"
+text = """
+The first few seconds of a mix after a break are the most honest you will hear it. Your ears are rested and you have not yet started to excuse its faults. Mixers listen for that first impression on purpose, and write it down before it fades.
+
+The same goes for references: compare at the start of a session and during breaks, not after every move. Constant comparing wears your ears out and pulls you towards copying. Mix with your own ears, and check against the reference now and then.
+"""
+
+[[step]]
+kind = "make"
+id = "mix"
+tool = "mixer"
+text = "Mix the loop for ten minutes, then stop, wherever you are."
+minutes = 10
+start = { style = "country-pop", seed = 75, bars = 8 }
+targets = ["timer", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Five minutes away from all sound. No peeking."
+
+[[step]]
+kind = "make"
+id = "impression"
+tool = "notebook"
+text = "Press play, and in the first ten seconds write down the two things that strike you most, one a line."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "top-two"
+tool = "mixer"
+text = "Fix those two things and nothing else. The melody leads by at least 2 LU and the print peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 75, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "read"
+text = """
+Whatever your two things were, they were probably more important than anything you would have found by listening on without a break.
+"""

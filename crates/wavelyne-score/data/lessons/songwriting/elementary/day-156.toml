@@ -1,0 +1,46 @@
+day = 156
+title = "Details do the telling"
+minutes = 30
+gate = "cty-verse-one"
+
+[[step]]
+kind = "make"
+id = "cty-anchor"
+tool = "notebook"
+minutes = 6
+text = "Six minutes of writing anchored to a place, a person and a time: where are they, who is it, when is it? Use every sense you can."
+targets = ["words:80"]
+
+[[step]]
+kind = "read"
+text = """
+In a story song the details do the telling. *Her keys still on the hook by the door* says more than *she's gone*, and it lets the listener feel it instead of being told. Choose details only this story could have: a name, a road, the weather that day, what was on the radio.
+
+The **third person** — *he*, *she*, *they* — tells a story from outside, like a camera across the room. The first person tells it from inside. Today, try the camera.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-verse-one"
+tool = "lyrics"
+minutes = 10
+text = "Write verse 1 in the third person: four lines over its eight bars, each ending with a mark, with at least two details only this story could have."
+targets = ["lines:verse:4", "pov:verse:third", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Look at each line: is there a thing in it you could point at? A line with nothing to point at is telling, not showing. Keep at most one of those in a verse, and make it the line that matters most.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-v1-detail"
+tool = "lyrics"
+minutes = 5
+text = "Swap one general word in verse 1 for something you could point at."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse 1*."

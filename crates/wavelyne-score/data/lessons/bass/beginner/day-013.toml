@@ -1,0 +1,86 @@
+day = 13
+title = "Country two-beat: root and fifth taking turns"
+minutes = 20
+gate = "two-beat-song"
+
+[[step]]
+kind = "review"
+item = "day-012/staff-line"
+text = "Warm up: yesterday's reading line, from the staff."
+
+[[step]]
+kind = "read"
+text = """
+The fifth isn't only above the root. It is also **below** it: **one string down, at the same fret**. From C at the A string's fret 3, the G below is at the E string's fret 3. From the open D, the A below is the open A string.
+
+Having two fifths to choose from means the hand barely has to move. Roll the fingertip across from one string to the other, or let the next finger take the lower string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fifth-below"
+view = "side"
+text = "C with the G below it, then D with the A below it."
+
+[[step]]
+kind = "timed"
+exercise = "fifth-below"
+text = "In time: the root, then the fifth below, one string down."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your fingers back gently with the other hand."
+
+[[step]]
+kind = "read"
+text = """
+In country music the bass often plays the **two-beat**: the root on beat one, the fifth on beat three, each a half note, while the guitar strums on two and four. It sounds simple, and it is: its whole art is in **steadiness**. Every note full length, every note on its beat, the root and fifth like a pendulum.
+
+Today's song is in G: **G, G, C, C, G, D, G, G**. On G the fifth goes up to the A string's fret 5; on C and D it goes down a string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-beat-song"
+view = "front"
+text = "Eight bars of country two-beat in G."
+
+[[step]]
+kind = "try"
+exercise = "two-beat-song"
+text = "Wait mode first: learn where each fifth lies."
+
+[[step]]
+kind = "timed"
+exercise = "two-beat-song"
+text = "In time, a little faster each time you pass. Let every note ring its full two beats."
+
+[[step]]
+kind = "perform"
+exercise = "two-beat-song"
+text = "One take, steady as a pendulum."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 13: the fifth below, and the country two-beat. Tomorrow is a review Day for the second week, with a new song that puts the eighths and the fifths together.
+"""
+
+[[exercise]]
+id = "fifth-below"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:3 h, 4:3 h | 3:3 h, 4:3 h | 2:0 h, 3:0 h | 2:0 h, 3:0 h | 3:3 q, 4:3 q, 3:3 q, 4:3 q | 2:0 q, 3:0 q, 2:0 q, 3:0 q | 3:3 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "two-beat-song"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:3 h 1, 3:5 h 4 | 4:3 h 1, 3:5 h 4 | 3:3 h, 4:3 h | 3:3 h, 4:3 h | 4:3 h 1, 3:5 h 4 | 2:0 h, 3:0 h | 4:3 h 1, 3:5 h 4 | 4:3 w 1"
+check = { window = 150 }

@@ -1,0 +1,58 @@
+day = 415
+title = "Lamplight Minuet: the lower voice"
+minutes = 25
+gate = "lm-a-lh"
+
+[[step]]
+kind = "review"
+item = "day-414/lm-a-rh"
+text = "Warm up: bars 1–8, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand's part is a tune too. In bar 1 it climbs D, E, F while the right hand falls A, F, E, D. Voices moving in opposite directions — **contrary motion** — is one of the pleasures of counterpoint: listen for the space between the hands opening and closing.
+
+Play the lower voice as a melody, legato and shaped, not as a row of bass notes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lm-a-lh"
+text = "Bars 1–8, left hand alone."
+
+[[step]]
+kind = "timed"
+exercise = "lm-a-lh"
+text = "In time, up the ladder, holding each long note its full length."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lm-a"
+text = "Both voices together, slowly. Listen to the left hand as much as the right."
+
+[[step]]
+kind = "timed"
+exercise = "lm-a"
+text = "Together in time, up the ladder."
+
+[[exercise]]
+id = "lm-a-lh"
+tempo = 76
+meter = [3, 4]
+ladder = { from = 72, to = 96, step = 6 }
+left = "D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1"
+check = { window = 80, held = 0.8 }
+
+[[exercise]]
+id = "lm-a"
+tempo = 66
+meter = [3, 4]
+ladder = { from = 60, to = 84, step = 6 }
+right = "A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1"
+left = "D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1"
+check = { window = 80, held = 0.8 }

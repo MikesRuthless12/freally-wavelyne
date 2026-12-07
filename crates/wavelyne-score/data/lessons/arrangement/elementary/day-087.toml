@@ -1,0 +1,48 @@
+day = 87
+title = "The riff is the hook"
+minutes = 25
+gate = "riff"
+
+[[step]]
+kind = "read"
+text = """
+In trap the hook is often carried by an instrumental **riff**: a figure of one or two bars repeated so many times that it becomes the song's signature. Long after the words fade, the listener still hums the riff.
+
+A clip's loop length makes the repetition exact. Set the Counter clip to loop every two bars, and whatever you write in those two bars plays again and again across the section.
+"""
+
+[[step]]
+kind = "make"
+id = "riff"
+tool = "song"
+text = "Carry on with your trap beat: make the hook's Counter unique, shape a figure in its first two bars and set the clip's loop length to two bars so it repeats. Check wants the hook above verse 1 in energy, and the grade's Section contrast."
+start = { style = "trap", seed = 85, song = true }
+minutes = 12
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+A signature belongs at the front too. If the riff opens the song, the listener meets it before the voice and recognises it when the hook arrives. Paste it into the intro's Counter row.
+
+If the riff and the answers from Day 86 now fight, choose: the riff can carry the hook on its own.
+"""
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Paste the riff into the intro's Counter row and play the first thirty seconds of the song."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Riff'. One line: describe the riff's shape in words, such as 'two high notes, a fall, a held low note'."
+targets = ["items:1"]

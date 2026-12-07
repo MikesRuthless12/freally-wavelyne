@@ -1,0 +1,83 @@
+day = 84
+title = "Review: sixteenths and funk"
+minutes = 25
+review = true
+gate = "week-twelve-funk"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the gallop and the reverse gallop, ghost notes, the one, disco-funk octaves, sixteenths on the staff, and R&B's dotted eighth. Each comes back once; then a new funk groove in G uses nearly all of it.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/reverse-gallop"
+text = "Reverse gallops."
+
+[[step]]
+kind = "review"
+item = "day-079/ghost-groove"
+text = "The ghost-note groove."
+
+[[step]]
+kind = "review"
+item = "day-080/funk-one"
+text = "Funk in E: the one."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up, stretch and walk around."
+
+[[step]]
+kind = "review"
+item = "day-081/octave-sixteenths"
+text = "Disco-funk octaves."
+
+[[step]]
+kind = "review"
+item = "day-083/rnb-line"
+text = "The R&B line."
+
+[[step]]
+kind = "read"
+text = """
+The new groove is a funk in **G7**, low on the neck, with **C7** and **D7**: the accented one, a ghost, the root, the octave and the seventh as a quick figure, a rest, then the root, a ghost, and a run down from the fifth through the flat third. The same shape moves to C7 a string higher and to D7 two frets up from that.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-twelve-funk"
+view = "front"
+text = "Funk in G: G7, C7, D7."
+
+[[step]]
+kind = "try"
+exercise = "week-twelve-funk"
+text = "Wait mode first, for the notes and the ghosts."
+
+[[step]]
+kind = "timed"
+exercise = "week-twelve-funk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-twelve-funk"
+text = "One take: the one solid, everything else dancing round it."
+
+[[step]]
+kind = "read"
+text = """
+Twelve weeks. Next week the fretting hand learns to play notes on its own: **hammer-ons, pull-offs** and **slides**, including the long glides of hip-hop.
+"""
+
+[[exercise]]
+id = "week-twelve-funk"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:3 e >, 4:3 s x, 4:3 s, 2:5 e, 2:3 s, 2:5 s, r s, 4:3 s, 4:3 s x, 4:3 s, 3:5 s, 4:6 s, 4:5 s, 4:3 s | 4:3 e >, 4:3 s x, 4:3 s, 2:5 e, 2:3 s, 2:5 s, r s, 4:3 s, 4:3 s x, 4:3 s, 3:5 s, 4:6 s, 4:5 s, 4:3 s | 3:3 e >, 3:3 s x, 3:3 s, 1:5 e, 1:3 s, 1:5 s, r s, 3:3 s, 3:3 s x, 3:3 s, 2:5 s, 3:6 s, 3:5 s, 3:3 s | 4:3 e >, 4:3 s x, 4:3 s, 2:5 e, 2:3 s, 2:5 s, r s, 4:3 s, 4:3 s x, 4:3 s, 3:5 s, 4:6 s, 4:5 s, 4:3 s | 3:5 e >, 3:5 s x, 3:5 s, 1:7 e, 1:5 s, 1:7 s, r s, 3:5 s, 3:5 s x, 3:5 s, 2:7 s, 3:8 s, 3:7 s, 3:5 s | 3:3 e >, 3:3 s x, 3:3 s, 1:5 e, 1:3 s, 1:5 s, r s, 3:3 s, 3:3 s x, 3:3 s, 2:5 s, 3:6 s, 3:5 s, 3:3 s | 4:3 e >, 4:3 s x, 4:3 s, 2:5 e, 2:3 s, 2:5 s, r s, 4:3 s, 4:3 s x, 4:3 s, 3:5 s, 4:6 s, 4:5 s, 4:3 s | 4:3 e >, 4:3 s x, 4:3 s, 2:5 e, 2:3 s, 2:5 s, r s, 4:3 s, 4:3 s x, 4:3 s, 3:5 s, 4:6 s, 4:5 s, 4:3 s | 4:3 w"
+check = { window = 100 }

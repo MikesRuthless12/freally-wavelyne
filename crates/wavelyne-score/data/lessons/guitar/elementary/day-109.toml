@@ -1,0 +1,81 @@
+day = 109
+title = "Legato with the open strings, in E"
+minutes = 25
+gate = "e-riff"
+
+[[step]]
+kind = "review"
+item = "day-108/blues-lick"
+text = "Warm up: the blues lick, swung."
+
+[[step]]
+kind = "read"
+text = """
+The **E minor pentatonic** in open position is the A minor box's shape moved down to the nut, with the open strings doing the index finger's job: on every string, the open string and one fretted note, at the second or third fret. So every pair is a ready-made hammer-on (open, then the fret) or pull-off (the fret, then open).
+
+Today first the scale down with pull-offs and back up with hammer-ons. Open-string legato rings brightly, because the open strings keep sounding until something stops them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-legato"
+view = "side"
+text = "Down the E minor pentatonic with pull-offs, back up with hammer-ons."
+
+[[step]]
+kind = "try"
+exercise = "open-legato"
+text = "Your turn. On the way down, flick each finger off toward the floor so the open string rings."
+
+[[step]]
+kind = "timed"
+exercise = "open-legato"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and loosen your fretting hand with a gentle shake."
+
+[[step]]
+kind = "read"
+text = """
+Now a riff on the low strings, the kind rock and blues players build songs on. Hammer-ons from open E, A and D climb in bar one, with a pull-off on string 5 to turn round; bar two pulls off on string 6, hammers straight back on, and holds the hammered note on string 5. Then again, with a new ending on the open E.
+
+Keep the picked notes even and let the open strings ring under the fretted ones.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "e-riff"
+text = "The E riff, four bars."
+
+[[step]]
+kind = "perform"
+exercise = "e-riff"
+text = "One take, steady and ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's open-string legato. Tomorrow a second pentatonic box, higher up the neck, and slides to travel between the two.
+"""
+
+[[exercise]]
+id = "open-legato"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "1:3 e 3, 1:0 e 0 P, 2:3 e 3, 2:0 e 0 P, 3:2 e 2, 3:0 e 0 P, 4:2 e 2, 4:0 e 0 P | 5:2 e 2, 5:0 e 0 P, 6:3 e 3, 6:0 e 0 P, 6:0 h 0 | 6:0 e 0, 6:3 e 3 H, 5:0 e 0, 5:2 e 2 H, 4:0 e 0, 4:2 e 2 H, 3:0 e 0, 3:2 e 2 H | 2:0 e 0, 2:3 e 3 H, 1:0 e 0, 1:3 e 3 H, 1:0 h 0 P"
+check = { window = 100 }
+
+[[exercise]]
+id = "e-riff"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "pick"
+ladder = { from = 64, to = 84, step = 4 }
+tab = "6:0 e 0, 6:3 e 3 H, 5:0 e 0, 5:2 e 2 H, 4:0 e 0, 4:2 e 2 H, 5:2 e 2, 5:0 e 0 P | 6:3 e 3, 6:0 e 0 P, 6:3 e 3 H, 5:0 e 0, 5:2 q 2 H, r q | 6:0 e 0, 6:3 e 3 H, 5:0 e 0, 5:2 e 2 H, 4:0 e 0, 4:2 e 2 H, 5:2 e 2, 5:0 e 0 P | 6:3 e 3, 6:0 e 0 P, 4:0 e 0, 4:2 e 2 H, 6:0 h 0"
+check = { window = 100 }

@@ -13,17 +13,28 @@
  */
 
 @import './tokens.css';
+/* ⛔ The fleet's pen (TASK-679I): its `--plot-*` properties and `plot-` classes, synced byte
+   for byte from `Freally Bugs/plot-kit` (`check-plot-kit.mjs`). After the tokens it reads. */
+@import '../plot-kit/css/plot.css';
+/* ⛔ The fleet's EULA form (TASK-679N): Freally File Manager's look, its `eula-` classes, synced
+   byte for byte from `Freally Bugs/eula-kit` (`check-eula-kit.mjs`). After the tokens it reads. */
+@import '../eula-kit/css/eula.css';
 @import 'tailwindcss';
 @import './motion.css';
 @import './shell.css';
 @import './layout.css';
 @import './controls.css';
+@import './kit.css';
 @import './arrangement.css';
+@import './editor.css';
 @import './devices.css';
 @import './explorer.css';
 @import './modal.css';
 @import './menus.css';
 @import './preview.css';
+@import './patterns.css';
+@import './room.css';
+@import './prompter.css';
 
 /*
  * ⛔ `@theme inline` rather than `@theme`.
@@ -44,6 +55,11 @@
   --color-border: var(--color-border);
   --color-primary: var(--color-primary);
   --color-primary-hot: var(--color-primary-hot);
+  /* ⛔ The Freally UI kit's green for words, lines and rings, the ink on a
+   * lime fill, and the focus ring: the lime itself is never ink. */
+  --color-primary-ink: var(--color-primary-ink);
+  --color-on-primary: var(--color-on-primary);
+  --color-focus: var(--color-focus);
   --color-signal: var(--color-signal);
   --color-text: var(--color-text);
   --color-text-2: var(--color-text-2);
@@ -79,16 +95,19 @@
     overflow: hidden;
   }
 
-  /* ⛔ Focus is visible everywhere: 2px of --color-primary at 2px offset.
+  /* ⛔ Focus is visible everywhere: 2px of --color-focus at 2px offset.
    * Never `outline: none` without a replacement — full keyboard operation is a
-   * WCAG 2.1 AA commitment, not a preference. */
+   * WCAG 2.1 AA commitment, not a preference. ⚠ `--color-focus`, never the
+   * lime: the Freally UI kit's ring is the icon's shadow green in daylight,
+   * where the lime is 1.6:1 against the ground. */
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
+  /* A selection is a lime fill, so the ink on it is the kit's on-lime ink. */
   ::selection {
     background: var(--color-primary);
-    color: var(--color-bg);
+    color: var(--color-on-primary);
   }
 }

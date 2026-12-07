@@ -1,0 +1,126 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-96-tonewheel-organ-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Dancehall 1990s · 96 BPM · tonewheel organ, 8th-note hats II",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1990-2000",
+  "genres": [
+    "dancehall",
+    "reggae"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "dominican-dembow"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 105,
+      "mode": 96
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.7,
+      "velocityVar": 0.28
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "offbeat8thShare": 0.6,
+      "tresilloBias": 0.78
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.45,
+        "pos": [
+          "2&",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.28,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.4
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "timbale",
+        "shaker"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.55,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      44
+    ],
+    "glideProb": 0.03,
+    "anticipationProb": 0.25
+  },
+  "melody": {
+    "register": [
+      58,
+      76
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "hammond_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+day = 278
+title = "Shaping an improvisation"
+minutes = 25
+gate = "shape-backing"
+
+[[step]]
+kind = "review"
+item = "day-277/penta-cm"
+text = "Warm up: C minor pentatonic."
+
+[[step]]
+kind = "read"
+text = """
+An improvisation is better with a shape, like any piece: begin simply and low, build to a high point, then come back down. Think in phrases of two or four bars, with breaths between.
+
+Over this backing, try three rounds: the first using only two notes; the second adding more and climbing; the third settling back.
+"""
+
+[[step]]
+kind = "free"
+exercise = "shape-backing"
+seconds = 40
+text = "Round one: two notes only."
+
+[[step]]
+kind = "free"
+exercise = "shape-backing"
+seconds = 40
+text = "Round two: climb and build."
+
+[[step]]
+kind = "free"
+exercise = "shape-backing"
+seconds = 40
+text = "Round three: settle and end on C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "shape-backing"
+seconds = 120
+text = "All three in one go."
+
+[[exercise]]
+id = "shape-backing"
+tempo = 84
+chords = { key = "C", progression = "I vi IV V7", hand = "left", pattern = "broken" }

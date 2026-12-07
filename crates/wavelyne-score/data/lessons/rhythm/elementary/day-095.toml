@@ -1,0 +1,75 @@
+day = 95
+title = "Two against three in six-eight"
+minutes = 25
+gate = "two-three-six-eight"
+
+[[step]]
+kind = "review"
+item = "day-064/six-eight-pulse"
+text = "Warm up: six-eight felt in two big beats."
+
+[[step]]
+kind = "read"
+text = """
+In six-eight the bar already has two big beats, the dotted quarters on "one" and "four". Now play three quarter notes across the same bar, on "one", "three" and "five", and the bar is cut in three as well. It's two against three again, but this time the *two* is the bar's own pulse and the three is the stranger.
+
+The left hand keeps the home pulse: "one" and "four". The right hand plays "one", "three", "five". Together: one, three, four, five. Cold cup of tea, once more.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-threes"
+text = "The right hand alone: three even quarter notes across a bar of six-eight."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-threes"
+text = "Count all six eighths aloud and press on “one”, “three” and “five”."
+
+[[step]]
+kind = "watch"
+exercise = "two-three-six-eight"
+slow = true
+text = "Both hands: the left on the two big beats, the right in three across them."
+
+[[step]]
+kind = "timed"
+exercise = "cross-all"
+text = "With the click on every eighth. The left hand should feel at home; the right hand crosses over it."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway from foot to foot in two, while you clap three. Then sit down."
+
+[[step]]
+kind = "timed"
+exercise = "two-three-six-eight"
+text = "Now the click leaves out the first eighth of every bar. Supply “one” together, both hands."
+
+[[step]]
+kind = "perform"
+exercise = "two-three-six-eight"
+text = "One take without stopping: two below, three above, one bar line."
+
+[[exercise]]
+id = "six-eight-threes"
+tempo = 90
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h." }
+
+[[exercise]]
+id = "cross-all"
+tempo = 90
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "two-three-six-eight"
+tempo = 90
+meter = [6, 8]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

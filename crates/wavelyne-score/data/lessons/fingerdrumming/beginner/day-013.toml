@@ -1,0 +1,110 @@
+day = 13
+title = "The clap and the side stick"
+minutes = 25
+gate = "backbeat-colours"
+
+[[step]]
+kind = "review"
+item = "day-012/feel-switch"
+text = "Warm up: in and out of half-time."
+
+[[step]]
+kind = "read"
+text = """
+The backbeat doesn't have to be the snare. Two other sounds often take its place.
+
+The **clap** is bright and wide: the backbeat of house, disco, pop and a great deal of hip-hop, on its own or together with a snare. The **side stick** is the drummer laying the stick across the snare and clicking it against the rim: a dry, woody *tock* for ballads, bossa nova and reggae, or anywhere a full snare would be too loud.
+"""
+
+[[step]]
+kind = "read"
+text = """
+In the Default layout both sit on the bottom row, the side stick on the second pad and the clap on the fourth. In Performance they're at the two ends of the snare's row, the clap on the left and the side stick on the right.
+
+Because they sit in different places in each layout, the finger that reaches them changes too. Follow the hands on the stage today: they show which finger takes each pad in yours.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-beat"
+view = "top"
+text = "The basic beat with the clap on two and four."
+
+[[step]]
+kind = "try"
+exercise = "clap-beat"
+text = "Wait mode: find the clap, and watch which finger the stage gives it."
+
+[[step]]
+kind = "timed"
+exercise = "clap-beat"
+text = "In time, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely by your sides, then rest them on your knees."
+
+[[step]]
+kind = "watch"
+exercise = "sidestick-beat"
+text = "A gentler groove: quarter-note hats, the side stick on two and four, a kick on the “and” of three."
+
+[[step]]
+kind = "timed"
+exercise = "sidestick-beat"
+text = "Your turn. Keep it light; this one is meant to sit back."
+
+[[step]]
+kind = "read"
+text = """
+Now all three in one phrase: a bar with the snare, a bar with the clap, a bar with the side stick, and the snare again. The kick and the hats stay the same throughout; only the colour of the backbeat changes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "backbeat-colours"
+text = "Snare, clap, side stick, snare: one bar each."
+
+[[step]]
+kind = "timed"
+exercise = "backbeat-colours"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "backbeat-colours"
+text = "One take, each backbeat right on two and four."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 13: three colours for the backbeat. Tomorrow is a review Day: the second week's grooves, then a longer performance.
+"""
+
+[[exercise]]
+id = "clap-beat"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x...", clap = "..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx" }
+check = { window = 150 }
+
+[[exercise]]
+id = "sidestick-beat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x....x.. x....x..", sidestick = "..x...x. ..x...x.", hat = "x.x.x.x. x.x.x.x." }
+check = { window = 150 }
+
+[[exercise]]
+id = "backbeat-colours"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ........ ........ ..x...x.", clap = "........ ..x...x. ........ ........", sidestick = "........ ........ ..x...x. ........", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx" }
+check = { window = 120 }

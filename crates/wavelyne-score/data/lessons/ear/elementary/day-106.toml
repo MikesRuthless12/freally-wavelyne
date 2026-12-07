@@ -1,0 +1,60 @@
+day = 106
+title = "Syncopated sixteenths"
+minutes = 20
+gate = "clap-sync-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-105/prog-em"
+text = "Warm up: progressions in E minor."
+
+[[step]]
+kind = "read"
+text = """
+Syncopation can happen inside a single beat. The pattern sixteenth, eighth, sixteenth — short, long, short — puts the longer note in the middle of the beat, so it lands just after the beat rather than on it. It is a tiny push, the heartbeat of funk and Latin grooves.
+
+Count *one-e-and-a*: the notes fall on *one*, *e* and *a*, and nothing starts on the *and*. Keep the beat steady; let the middle note lean against it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "push-taps"
+text = "Tap these bars slowly, counting one-e-and-a. Nothing starts on the and."
+
+[[step]]
+kind = "watch"
+exercise = "clap-sync-sixteenths"
+memory = true
+text = "Listen for the little pushes inside the beat."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sync-sixteenths"
+text = "Tap each rhythm back."
+
+[[step]]
+kind = "break"
+text = "Shake your hands loose, then let them hang."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-bars-em"
+text = "Four-bar tunes in E minor. The first note of each bar is lit."
+
+[[exercise]]
+id = "push-taps"
+tempo = 60
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "s e s q h | q s e s q q | s e s s e s h | e s s s e s h" }
+
+[[exercise]]
+id = "clap-sync-sixteenths"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1061, count = 6, rhythms = ["s e s q h", "q s e s q q", "s e s s e s h", "h s e s q", "e s s s e s q q", "q q s e s q"] }
+
+[[exercise]]
+id = "tune-four-bars-em"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 1062, count = 3, bars = 4, span = 5, lengths = ["q", "h"], key = "Em" }

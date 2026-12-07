@@ -1,0 +1,73 @@
+day = 1172
+title = "Accidentals that come and go"
+minutes = 30
+gate = "card5"
+
+[[step]]
+kind = "review"
+item = "day-1171/ab-ht"
+text = "A flat major."
+
+[[step]]
+kind = "read"
+text = """
+An **accidental** — a sharp, flat or natural written beside a note — lasts to the end of its bar, then it is gone. In minor keys they are everywhere: the raised seventh (G sharp in A minor, D sharp in E minor) is written as an accidental every time it appears.
+
+When the same accidental comes back bar after bar, the music has probably **changed key**. Today's first card does exactly that.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card5"
+text = "Eight bars in three: thirds in the right hand in D, then a move to A major. Where do the G sharps start?"
+
+[[step]]
+kind = "perform"
+exercise = "card6"
+text = "E minor in six-eight: feel two beats a bar, and watch for the D sharp."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "db-ht"
+text = "D flat major, hands together, from ♩ = 96."
+
+[[step]]
+kind = "timed"
+exercise = "q18"
+text = "Quicksilver bars 1 to 8, from ♩ = 56."
+
+[[exercise]]
+id = "card5"
+tempo = 72
+meter = [3, 4]
+right = "F#4+A4 q, G4+B4 q, A4+C#5 q | B4+D5 h, A4+C#5 q | G4+B4 q, F#4+A4 q, E4+G4 q | F#4+A4 h. | C#5 q, E5 q, A5 q | G#5 q, F#5 q, E5 q | D#5 q, E5 q, B4 q | C#5 h."
+left = "D3 h. | G2 h, A2 q | E2 h, A2 q | D3 h. | A2+E3 h. | C#3+E3 h. | E2+B2 h. | A2+E3 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "card6"
+tempo = 66
+meter = [6, 8]
+right = "E4 e, G4 e, B4 e, E5 q, D5 e | C5 e, B4 e, A4 e, B4 q. | G4 e, A4 e, B4 e, C5 q, A4 e | F#4 e, D#4 e, F#4 e, E4 q."
+left = "E3+B3 q., E3+G3 q. | A2+E3 q., B2+F#3 q. | C3+G3 q., A2+E3 q. | B2+F#3 q., E2+B2 q."
+check = { window = 90 }
+
+[[exercise]]
+id = "db-ht"
+tempo = 96
+ladder = { from = 96, to = 104, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "q18"
+tempo = 56
+meter = [2, 4]
+ladder = { from = 56, to = 64, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }

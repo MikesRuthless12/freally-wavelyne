@@ -1,0 +1,72 @@
+day = 30
+title = "Checkpoint, part two: a whole song"
+minutes = 30
+checkpoint = true
+gate = "checkpoint-song"
+
+[[step]]
+kind = "read"
+text = """
+The second half of the checkpoint: two grooves you know, then a whole song with an **intro**, a **verse**, a **chorus** and an **ending**.
+"""
+
+[[step]]
+kind = "review"
+item = "day-025/backbeat-groove"
+text = "The backbeat groove, the click on two and four."
+
+[[step]]
+kind = "review"
+item = "day-028/week-four-line"
+text = "Dotted roots and walking steps."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out both hands and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+The song is in A minor, twelve bars:
+
+- **Intro**, two bars: octaves in eighths on Am and F.
+- **Verse**, four bars: driving eighths on the roots of Am, F, C and G, with a stop at the end.
+- **Chorus**, four bars: root, fifth and octave through C, G, Am and F, with an F# leading into the last G.
+- **Ending**: a bar of G, then a long A minor, left to ring.
+
+Look it over on the sheet, then play it from start to finish without stopping.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "checkpoint-song"
+view = "front"
+text = "Listen once, following the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "checkpoint-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-song"
+text = "The whole song, start to finish. Whatever happens, keep going."
+
+[[step]]
+kind = "read"
+text = """
+That's the Beginner section. On Day 1 you held the bass and plucked the open strings; now you play roots, fifths and octaves through any chord in the first positions, three scales, eighth notes, dotted rhythms and stops, approach notes, and you read the bass clef.
+
+Next comes the Elementary section: the whole neck, one finger a fret, scale shapes you can move anywhere, syncopated grooves, arpeggios, the blues, walking bass, and styles from funk to reggae.
+"""
+
+[[exercise]]
+id = "checkpoint-song"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 64, to = 88, step = 4 }
+bass = "3:0 e, 1:2 e, 3:0 e, 1:2 e, 3:0 e, 1:2 e, 3:0 e, 1:2 e | 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4, 4:1 e 1, 2:3 e 4 | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1 | 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4, 3:3 e 4 | 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, 4:3 e 4, r q | 3:3 q 1, 2:5 q 3, 1:5 q 4, 2:5 q 3 | 4:3 q 1, 3:5 q 3, 2:5 q 4, 3:5 q 3 | 3:0 q, 2:2 q, 1:2 q, 2:2 q | 4:1 q 1, 3:3 q 3, 2:3 q 4, 4:2 q 2 | 4:3 q 1, 3:5 q 3, 2:5 q 4, 3:5 q 3 | 3:0 w"
+check = { window = 150 }

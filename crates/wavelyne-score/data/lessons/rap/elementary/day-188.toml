@@ -1,0 +1,46 @@
+day = 188
+title = "Reading the whole grade"
+minutes = 30
+gate = "grade-pass"
+
+[[step]]
+kind = "read"
+text = """
+Beside the timeline sits the **hit-readiness grade**: twelve craft checks on the song's form, parts and words. You've met most of them one at a time. Today you read them all at once.
+
+It is never a prediction, and never a chance of anything. It describes craft facts — does the hook return three times, does it arrive within a minute, is the intro short, do the hook and verses differ, does a line come back word for word. Some checks are about melody and won't apply to rapped sections at all; a sung hook brings a few of them to life, such as **hook strength**: a figure the hook repeats, and a top note at least as high as anything else in the song.
+"""
+
+[[step]]
+kind = "make"
+id = "grade-read"
+tool = "notebook"
+minutes = 6
+text = "Read the grade's twelve checks for your song. Write down each one that misses or half-passes, with the reason its note gives."
+targets = ["items:1", "timer"]
+
+[[step]]
+kind = "make"
+id = "grade-pass"
+tool = "flow"
+text = "Fill the last Hook, give the Outro a line or leave it bare, and work through your list: fix each miss you agree with, and mark intended any you chose."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["grade:hookReturns", "grade:chorusEarly", "grade:contrast", "grade:hookStrength", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break before the full take."
+
+[[step]]
+kind = "make"
+id = "full-take"
+tool = "flow"
+text = "Tap and play the whole song from the top in one take."
+targets = ["form:verse-chorus-bridge", "pocket:50", "fits"]
+
+[[step]]
+kind = "make"
+id = "grade-note"
+tool = "notebook"
+text = "Save a version called 'finished'. Write each check you marked intended, and why."
+targets = ["items:1"]

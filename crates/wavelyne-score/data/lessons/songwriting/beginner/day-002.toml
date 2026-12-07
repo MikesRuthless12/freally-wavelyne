@@ -1,0 +1,58 @@
+day = 2
+title = "The title has a rhythm"
+minutes = 30
+gate = "title-rhythm"
+
+[[step]]
+kind = "make"
+id = "more-titles"
+tool = "notebook"
+text = "Warm up: add five titles to your list. Make one from something you overheard today, and one that joins two things that don't belong together."
+minutes = 3
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+Say "tomorrow" out loud. One syllable is heavier than the others: to-**MOR**-row. That heavy syllable is **stressed**; the others are **unstressed**. Every word and every phrase has this pattern, and a melody sits best when its strong beats carry the stressed syllables.
+
+In a bar of four beats, beat one is the strongest and beat three the next. Beats two and four are lighter, and the halves between the beats are lighter still. So "I left the door unlocked" wants LEFT, DOOR and LOCKED on beats one and three, or on long notes.
+
+Choose one title from your list. Say it a few times at the speed you'd speak it, and clap on its stressed syllables.
+"""
+
+[[step]]
+kind = "read"
+text = """
+In the lyric lane, the words box takes a line per bar. Put a hyphen between the syllables of a word — to-mor-row, un-locked — so each syllable can sit on its own note. Under the Melody row you'll see each syllable under its note, with its stress marked. The song's title goes in the title field at the top of the box.
+
+Today Check looks for two things: the title in the Hook's words, and at least three-quarters of the stressed syllables on strong positions — a strong beat, or a long note.
+"""
+
+[[step]]
+kind = "make"
+id = "title-rhythm"
+tool = "lyrics"
+text = "Type your title in the title field and as the first line of the Hook's words, then record its rhythm into the Hook's Melody cell: one key, a tap for each syllable. Try three different rhythms and keep the one whose stresses land on beats one and three."
+minutes = 10
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["title:hook", "stress:75"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a moment and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Read Check's notes. It names each stressed syllable and where it fell — "MOR on beat two", say. If one landed on a weak beat, move that tap in the part editor, or record the take again with the syllable on the beat.
+
+Sometimes a stress just before the beat is exactly the feel you want: a push. Then mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "three-ways"
+tool = "notebook"
+text = "Write the three rhythms you tried, a line each, with the stressed syllables in capitals: I LEFT the DOOR un-LOCKED. Put a * by the one you kept."
+targets = ["items:3"]

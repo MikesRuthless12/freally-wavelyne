@@ -1,0 +1,99 @@
+day = 115
+title = "Drum & bass: the two-step"
+minutes = 25
+gate = "two-step-phrase"
+
+[[step]]
+kind = "read"
+text = """
+**Drum & bass** is fast: around 170 beats a minute. Its basic groove is the **two-step**: the kick on one, the snare on two, the kick again just after three, the snare on four. Two kicks and two snares a bar, racing past.
+
+At 170 nobody counts every beat. Drummers count it **in half**, at about 85: one count for every two of the fast beats. Then the groove fits on the sixteenths you already know, and the slow count is where the bass line and the chords move.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Counted at 85, every count holds a kick and a snare. The kick lands on one, the snare on its “and”; then the next kick slips onto the “e” of two and the snare comes on its “and”. Three and four are the same again. Hats on the eighths keep it all running.
+
+Say it slowly: “**one** and, two **e** and, **three** and, four **e** and”: the kicks on the words in bold, the snares on every “and”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-step"
+view = "top"
+slow = true
+text = "Slowly: hear how the kick on the “e” tumbles straight into the snare."
+
+[[step]]
+kind = "try"
+exercise = "two-step"
+text = "Wait mode: find the kick on the “e”."
+
+[[step]]
+kind = "timed"
+exercise = "two-step"
+text = "In time, the click on every count. Keep the snares crisp."
+
+[[step]]
+kind = "break"
+text = "Stand up and nod your head on the slow count: that's how this music is danced to."
+
+[[step]]
+kind = "read"
+text = """
+A two-step rarely stays still. In the phrase, a crash marks bar one, and bar four moves its third kick one sixteenth later, onto the “e” of three, so the groove trips forward into the next phrase. Three bars the same, then the change, twice through.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-step-phrase"
+view = "top"
+text = "Eight bars: a crash, three bars of the groove, then the kick slips."
+
+[[step]]
+kind = "timed"
+exercise = "two-step-phrase"
+text = "The click on one. A little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-step-phrase"
+text = "One take: light hands, steady thumbs, the slow count in your head."
+
+[[step]]
+kind = "read"
+text = """
+Felt at 85, played at 170: the same notes at two speeds at once. That's the drum & bass feel. Tomorrow, reggaeton.
+"""
+
+[[exercise]]
+id = "two-step"
+tempo = 85
+meter = [4, 4]
+click = "all"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.."
+snare = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+hat   = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+
+[[exercise]]
+id = "two-step-phrase"
+tempo = 85
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 77, to = 85, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.."
+snare = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."

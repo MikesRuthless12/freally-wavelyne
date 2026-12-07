@@ -1,0 +1,57 @@
+day = 942
+title = "Snowfall Waltz: oom-pah-pah"
+minutes = 25
+gate = "wal-942"
+
+[[step]]
+kind = "review"
+item = "day-941/wal-r-941"
+text = "Warm up: the waltz tune."
+
+[[step]]
+kind = "read"
+text = """
+The waltz's left hand: a low note on beat one, then a chord on beats two and three — oom-pah-pah. The leap from the bass up to the chord is the skill: look at the chord, let the hand fall into its shape.
+
+Keep the chords lighter than the bass, and the whole left hand lighter than the tune.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wal-l-942"
+text = "Left hand, bars 1–8."
+
+[[step]]
+kind = "timed"
+exercise = "wal-l-942"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "wal-942"
+text = "Hands together, bars 1–8."
+
+[[step]]
+kind = "timed"
+exercise = "wal-942"
+text = "In time from ♩ = 108."
+
+[[exercise]]
+id = "wal-l-942"
+tempo = 108
+meter = [3, 4]
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 70 }
+
+[[exercise]]
+id = "wal-942"
+tempo = 108
+meter = [3, 4]
+ladder = { from = 108, to = 120, step = 4 }
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 70, balance = 8 }

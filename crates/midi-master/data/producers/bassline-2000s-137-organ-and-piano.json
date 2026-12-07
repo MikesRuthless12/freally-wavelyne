@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2000s-137-organ-and-piano",
+  "type": "producer",
+  "name": "Bassline 2000s · 137 BPM · organ and piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2005–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 140,
+      "mode": 137
+    },
+    "keys": {
+      "values": [
+        "A",
+        "B",
+        "Ab",
+        "G",
+        "F"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 1
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.42,
+        "pos": [
+          "2e",
+          "2a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.28,
+          0.5
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "snap",
+        "shaker"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "lane": "clap"
+    }
+  },
+  "bassline": {
+    "glideProb": 0.03,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7"
+    ]
+  },
+  "melody": {
+    "timbreHint": "organ_and_piano",
+    "structure": "call_response",
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ]
+  }
+}

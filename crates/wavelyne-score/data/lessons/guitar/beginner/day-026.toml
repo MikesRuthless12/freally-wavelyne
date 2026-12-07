@@ -1,0 +1,113 @@
+day = 26
+title = "F, the eighth chord"
+minutes = 25
+gate = "four-in-c"
+
+[[step]]
+kind = "review"
+item = "day-025/four-in-g"
+text = "Warm up: I–V–vi–IV in G."
+
+[[step]]
+kind = "read"
+text = """
+In the key of C, I–V–vi–IV is C, G, Am and **F**. F is your eighth open chord, and the hardest so far, because one finger presses two strings at once.
+
+Build it in two steps. First the easy F, called **Fmaj7**: the **third finger** on the D string (4) at fret 3, the **second** on the G string (3) at fret 2, the **first** on the B string (2) at fret 1, and the high E open. Four strings, strummed from the D string. It's a lovely chord of its own.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Now lay the first finger flat so it presses **both** the B string and the high E at fret 1. That's F. Roll the finger a little onto its side, toward the thumb, where it is bony and firm, and keep it close to the fret.
+
+A finger pressing more than one string is a **barre**. This one is small, two strings, and it takes a while: most people need a couple of weeks before the high E rings every time. Use Fmaj7 whenever F won't come.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-strings"
+view = "side"
+slow = true
+text = "Fmaj7 picked string by string; then F, the first finger lying across two strings, strummed and picked."
+
+[[step]]
+kind = "try"
+exercise = "f-strings"
+text = "Wait mode: listen to the high E, open in the first bar, under the first finger after that."
+
+[[step]]
+kind = "read"
+text = """
+From C to F, the shape moves across one string. The third finger goes from the A string to the D string at the same fret 3, the second from the D string to the G string at fret 2, and the first stays on the B string at fret 1 and lies down across the high E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-f-bars"
+view = "front"
+text = "C to F and back, a bar each."
+
+[[step]]
+kind = "timed"
+exercise = "c-f-bars"
+text = "In time. The first finger stays on the B string throughout."
+
+[[step]]
+kind = "break"
+text = "Let go, shake out your fretting hand, and give the first finger a rest."
+
+[[step]]
+kind = "watch"
+exercise = "four-in-c"
+view = "front"
+text = "I–V–vi–IV in C: C, G, Am, F, twice round."
+
+[[step]]
+kind = "try"
+exercise = "four-in-c"
+text = "Wait mode first, to learn the changes."
+
+[[step]]
+kind = "timed"
+exercise = "four-in-c"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "four-in-c"
+text = "One take: twice round the loop, and a last C."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 26: F, your first small barre, and all eight open chords: Em, E, Am, A, D, C, G and F. Tomorrow, a riff and chords together in a whole piece.
+"""
+
+[[exercise]]
+id = "f-strings"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "4:3 q 3, 3:2 q 2, 2:1 q 1, 1:0 q | 4:3+3:2+2:1+1:1 w 3+2+1+1 | 4:3 q 3, 3:2 q 2, 2:1 q 1, 1:1 q 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "c-f-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1"
+check = { window = 120 }
+
+[[exercise]]
+id = "four-in-c"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1 | 5:3+4:2+3:0+2:1+1:0 w 3+2+0+1+0"
+check = { window = 120 }

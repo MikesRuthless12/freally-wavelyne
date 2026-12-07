@@ -1,0 +1,90 @@
+# guitar-chords — six plucked strings in standard tuning, strumming one bar of
+# each chord at 100 BPM (PRD FR-166): major, minor, 7, maj7, m7, sus4, power,
+# diminished and augmented. Rendered by `tools/listensynth` (`src/pluck.rs`).
+#
+# `[[chord]]`: its `name` (a root and a quality: none for major, `m`, `7`,
+# `maj7`, `m7`, `dim`, `aug`, `sus2`, `sus4`, `5`), its `shape` low string to
+# high (a fret, or `x` unplayed — its notes must be exactly the chord's) and
+# its bar's eight eighths of `strums`: `D` down (low string first), `U` up
+# (high string first), `.` none. One string follows the one before by
+# `spread` (`[least, most]` seconds, seeded); a string rings until it is
+# plucked again, is damped when the next strum leaves it out, or at `end`.
+#
+# `tuning` is the open strings, low to high; `body` the guitar's resonances
+# (`[hz, q, gain]`); `rt60` and `wet` its room (`wet` dB against the direct
+# sound's energy). `level` is the loudest sample (dBFS), `noise` a pink floor
+# under it (dBFS RMS). `[string]` as in `bass-line.toml`. Times in seconds.
+
+seed = 5
+length = 26.0
+level = -6.0
+noise = -66.0
+tempo = 100.0
+start = 0.5
+spread = [0.008, 0.015]
+tuning = [40, 45, 50, 55, 59, 64]
+body = [[98.0, 6.0, 1.2], [205.0, 5.0, 0.8], [410.0, 3.0, 0.4]]
+rt60 = 0.5
+wet = -10.0
+end = 25.0
+
+[string]
+inharmonicity = 0.00006
+position = 0.17
+decay = 4.0
+tilt = 0.25
+damp = 0.06
+top = 8000.0
+rolloff = 1.3
+noise = -24.0
+noise_hz = 2500.0
+
+[[chord]]
+name = "C"
+shape = "x32010"
+strums = "D.DU.UDU"
+
+[[chord]]
+name = "Am"
+shape = "x02210"
+strums = "D.DU.UDU"
+
+[[chord]]
+name = "Dm7"
+shape = "xx0211"
+strums = "D...D.DU"
+
+[[chord]]
+name = "G7"
+shape = "320001"
+strums = "D.D.D.D."
+
+[[chord]]
+name = "Cmaj7"
+shape = "x32000"
+strums = "D.DU.UDU"
+
+[[chord]]
+name = "A7"
+shape = "x02020"
+strums = "D..UDUDU"
+
+[[chord]]
+name = "Dsus4"
+shape = "xx0233"
+strums = "D.DU.UDU"
+
+[[chord]]
+name = "E5"
+shape = "022xxx"
+strums = "D.D.DUDU"
+
+[[chord]]
+name = "Bdim"
+shape = "x2343x"
+strums = "D..UD.D."
+
+[[chord]]
+name = "Caug"
+shape = "x32110"
+strums = "D.DU.UD."

@@ -16,7 +16,7 @@ places: Array<PlaceRow>,
  */
 roots: Array<Root>, 
 /**
- * ⛔ **The drum packs Ronin ships**, in name order.
+ * ⛔ **The drum packs Wavelyne ships**, in name order.
  *
  * ⚠ **Answered here rather than by `browser_place`**, because a pack is a
  * *folder* and that command answers devices. Clicking one navigates into

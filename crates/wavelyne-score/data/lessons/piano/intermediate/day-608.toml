@@ -1,0 +1,38 @@
+day = 608
+title = "Ears: minor tunes and leaps"
+minutes = 25
+gate = "ear608-mel"
+
+[[step]]
+kind = "review"
+item = "day-607/read607c"
+text = "Warm up: a new reading in A major."
+
+[[step]]
+kind = "read"
+text = "Today's tunes are in a minor key, and the intervals are leaps: thirds, fourths, fifths and octaves. For a leap, sing the two notes in your head and feel how far apart they are before you play."
+
+[[step]]
+kind = "ask"
+exercise = "ear608-mel"
+text = "Two-bar tunes in A minor: play each back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear608-int"
+text = "Two notes: play them back."
+
+[[exercise]]
+id = "ear608-mel"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 6081, count = 4, key = "Am", bars = 2, span = 5, lengths = ["q", "h", "e"] }
+
+[[exercise]]
+id = "ear608-int"
+tempo = 66
+ear = { kind = "interval", seed = 6082, count = 6, intervals = ["m3", "M3", "P4", "P5", "P8"], direction = "both" }

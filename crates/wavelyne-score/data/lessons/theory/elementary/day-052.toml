@@ -1,0 +1,82 @@
+day = 52
+title = "Mixolydian: major with a flat 7"
+minutes = 25
+gate = "mixo-loop"
+
+[[step]]
+kind = "review"
+item = "day-051/dorian-vamp"
+text = "Warm up: the Dorian vamp."
+
+[[step]]
+kind = "read"
+text = """
+**Mixolydian** is the white keys from G: G A B C D E F G. Beside G major (which has F♯), one note differs: Mixolydian has **F** — a lowered 7th.
+
+It's major, but looser and bluesier, because there's no leading note tugging at home. Rock, funk, folk-rock and a lot of jam-band and festival music sit right here.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mixo-scale"
+text = "G Mixolydian, up and down: G major with F instead of F♯. Hear how the top doesn't pull home."
+
+[[step]]
+kind = "read"
+text = """
+In chords, Mixolydian's home is major (G — the 5 of C) and the chord a whole step *below* home is major too (F — the 4 of C). That chord is its signature. Charted in C, a Mixolydian loop on G reads **5 4 1 5**: G, F, C, G.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mixo-loop"
+text = "G Mixolydian, charted in C: 5 4 1 5, twice. G is home; the F chord is its flat-7 chord."
+
+[[step]]
+kind = "timed"
+exercise = "mixo-loop"
+text = "In time. Lean back into it — this is a rock groove, not a march."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your wrists."
+
+[[step]]
+kind = "read"
+text = """
+Heard from home, a chart writer who calls G the 1 would write that loop **1 ♭7 4 1**. The ♭7 chord — a major chord a whole step below home — is the Mixolydian sound. You'll meet it again soon, borrowed into plain major songs.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mixo-hear"
+text = "D Mixolydian: D, C, G, D — 1 ♭7 4 1 from D. Left hand the roots, right hand the chords."
+
+[[step]]
+kind = "chart"
+style = "rock"
+seed = 52
+text = "Rock charts often show the Mixolydian sound as a ♭7. Look for a flat sign before a number, or a 4 that keeps leading back to 1."
+
+[[step]]
+kind = "timed"
+exercise = "mixo-hear"
+text = "The D Mixolydian loop in time, both hands."
+
+[[exercise]]
+id = "mixo-scale"
+tempo = 72
+meter = [4, 4]
+right = "G3 q, A3 q, B3 q, C4 q | D4 q, E4 q, F4 q, G4 q | F4 q, E4 q, D4 q, C4 q | B3 q, A3 q, G3 h"
+
+[[exercise]]
+id = "mixo-loop"
+tempo = 96
+chords = { key = "C", numbers = "5 4 1 5 5 4 1 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "mixo-hear"
+tempo = 96
+meter = [4, 4]
+right = "D4+F#4+A4 w | C4+E4+G4 w | B3+D4+G4 w | D4+F#4+A4 w"
+left = "D3 w | C3 w | G2 w | D3 w"

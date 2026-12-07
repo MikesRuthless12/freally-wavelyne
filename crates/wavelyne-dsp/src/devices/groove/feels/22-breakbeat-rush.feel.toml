@@ -1,0 +1,30 @@
+format_version = 1
+
+[meta]
+id = "breakbeat-rush"
+name = "Breakbeat Rush"
+genre = ["breaks"]
+reference_bpm = 135
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "A rushing break: the snare ahead, ghosts behind it, the second kick early."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.3
+
+[lane.kick]
+offset_ms = [0, 0, 0, 0, 0, 0, -3, 0, 0, 0, -5, 0, 0, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.snare]
+offset_ms = [0, 5, 0, 5, -6, 5, 0, 5, 0, 5, 0, 5, -6, 5, 0, 5]
+vel_ratio = [1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45, 1, 0.45]

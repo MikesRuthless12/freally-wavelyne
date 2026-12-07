@@ -1,0 +1,81 @@
+day = 147
+title = "Review: twenty-one weeks"
+minutes = 25
+review = true
+gate = "last-review-piece"
+
+[[step]]
+kind = "read"
+text = """
+The last review Day of the section. This week: three-eight, twenty bars in E minor, keeping your own beat with less click and none, a long tune at sight, and every key at once. Today, one more new piece — read with no click after the count.
+"""
+
+[[step]]
+kind = "review"
+item = "day-141/three-eight-read"
+text = "Three-eight in E minor."
+
+[[step]]
+kind = "review"
+item = "day-142/e-minor-long"
+text = "The long piece, from its map."
+
+[[step]]
+kind = "review"
+item = "day-144/own-beat"
+text = "Your own beat, no click."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one item the spaced review has chosen for you."
+
+[[step]]
+kind = "try"
+exercise = "last-review-piece"
+text = "A new piece in E minor. The full look — key, time, places, map, the hardest bar."
+
+[[step]]
+kind = "timed"
+exercise = "last-review-piece"
+text = "In time: the count-in, then the beat is yours."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "last-review-piece"
+text = "Perform it, steady to the end."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in E minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "last-review-piece"
+tempo = 76
+meter = [3, 4]
+click = "first"
+right = "B4 q, A4 e, G4 e, F#4 q | G4 q., A4 e, B4 q | C5 h, A4 q | B4 h. | E5 q, D5 e, C5 e, B4 q | A4 q., G4 e, F#4 q | G4 q, F#4 q, D#4 q | E4 h."
+left = "E3+G3+B3 h. 5+3+1 | E3+G3+B3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | B2+D#3+F#3 h. 5+3+1 | C3+E3+G3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | B2+D#3+F#3 h. 5+3+1 | E3+G3+B3 h. 5+3+1"
+check = { balance = 5, spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { seed = 1471 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 80
+sight = { seed = 1472 }
+check = { notes = 0.85 }

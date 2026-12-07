@@ -1,0 +1,72 @@
+day = 22
+title = "The 2- and the 3-"
+minutes = 25
+gate = "two-minus-five"
+
+[[step]]
+kind = "review"
+item = "day-021/seven-triads-g"
+text = "Warm up: the seven triads of G."
+
+[[step]]
+kind = "read"
+text = """
+The **2-** chord — D minor, in C — is the key's busiest helper. It sits between home and the 5: **1 2- 5 1** is one of the most common roads home there is. Its root, D, is a fifth above G, so 2- to 5 has the same strong fall as 5 to 1.
+
+Play it and listen to the order: home, a gentle step away, tension, home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-minus-five"
+text = "In C: 1 2- 5 1, then 6- 2- 5 1. The 2- is D minor: D, F, A."
+
+[[step]]
+kind = "timed"
+exercise = "two-minus-five"
+text = "In time. Feel how the 2- sets up the 5."
+
+[[step]]
+kind = "break"
+text = "Shake your hands loose and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+The **3-** chord — E minor, in C — is the softest chord in the key. It shares two notes with the 1 chord (E and G) and two with the 5 (G and B), so it slips in almost unnoticed.
+
+In **1 3- 4 5** the chord roots climb C, E, F, G: a line rising under the chords, lifting towards the 5.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-minus"
+text = "1 3- 4 5, then 6- 3- 4 5. Listen for the rising roots."
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 22
+text = "Find a 2- or a 3- in this chart, and the chord straight after it. Is it the one you'd expect?"
+
+[[step]]
+kind = "try"
+exercise = "three-minus"
+memory = true
+text = "Sheet hidden, in C: 1 3- 4 5, then 6- 3- 4 5."
+
+[[step]]
+kind = "read"
+text = """
+Now you have six of the seven: 1, 2-, 3-, 4, 5 and 6-. Next, the odd one out.
+"""
+
+[[exercise]]
+id = "two-minus-five"
+tempo = 72
+chords = { key = "C", numbers = "1 2- 5 1 6- 2- 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "three-minus"
+tempo = 72
+chords = { key = "C", numbers = "1 3- 4 5 6- 3- 4 5", hand = "left", pattern = "blocked" }

@@ -1,0 +1,46 @@
+day = 197
+title = "Hit the beat"
+minutes = 30
+gate = "rock-stress"
+
+[[step]]
+kind = "make"
+id = "rock-caps"
+tool = "notebook"
+minutes = 4
+text = "Four lines from your rock song, written with their stressed syllables in capitals."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Rock singing lands hard on the beat, so prosody matters even more than usual. Short words with their stress right on beats 1 and 3, hard consonants on the strong beats, open vowels on the long notes. A stressed syllable on a weak beat, sung loud, is impossible to miss.
+
+Aim higher than before: eight in ten stressed syllables on strong positions. What is left should be pushes you meant.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-stress"
+tool = "lyrics"
+minutes = 10
+text = "Work through the verse and the chorus, changing words or moving notes, until at least eight in ten stressed syllables land on strong positions."
+targets = ["stress:80", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Read the lane's stress marks with the drums playing. A stress on the snare sounds aggressive; one on the kick sounds solid. Both are strong. A stress that falls between them is the one to move.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-title-beat"
+tool = "lyrics"
+minutes = 5
+text = "Make sure the title opens the chorus with its stressed syllable on the first beat of the bar."
+targets = ["title:first", "stress:80"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *on the beat*."

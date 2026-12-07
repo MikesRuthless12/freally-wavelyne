@@ -1,0 +1,46 @@
+day = 206
+title = "The build"
+minutes = 30
+gate = "club-build"
+
+[[step]]
+kind = "make"
+id = "club-adds"
+tool = "notebook"
+minutes = 4
+text = "Four things that could be added, one at a time, over sixteen bars to raise the energy."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+The **build** raises the energy towards the drop. Parts come in one at a time; the drums get busier; the vocal phrase may shorten and repeat faster. Right before the drop many tracks cut almost everything for a beat or two — a drop-out — so the drop lands harder, and Handscore's generated songs already do this before a hook.
+
+Producers also use rising sounds, sweeps and drum rolls that speed up. Those are production moves; in the Song view a build is made with parts and density.
+"""
+
+[[step]]
+kind = "make"
+id = "club-build"
+tool = "song"
+minutes = 10
+text = "Make the Verse your build: sixteen bars with fewer parts than the drop, its energy rising into it."
+targets = ["bars:verse:16", "more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = """
+A build with every part playing from its first bar has nowhere to go. Start it thin — the drums and one other part — and let the drop bring in the rest.
+"""
+
+[[step]]
+kind = "make"
+id = "club-build-words"
+tool = "lyrics"
+minutes = 6
+text = "Give the build a short phrase for the drop to answer: a question, a countdown, half of the hook."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *build*."

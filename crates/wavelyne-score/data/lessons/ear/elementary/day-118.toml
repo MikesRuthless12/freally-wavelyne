@@ -1,0 +1,48 @@
+day = 118
+title = "Long tunes, nothing lit"
+minutes = 25
+gate = "tune-four-unlit"
+
+[[step]]
+kind = "review"
+item = "day-117/prog-dm"
+text = "Warm up: progressions in D minor."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes with nothing lit. No signposts now — only home, which you know is C, and your own memory of the tune.
+
+This is real playing by ear. Hear the tune whole, sing it back silently, and then play it as one piece, keeping the rhythm going. Every note you place correctly gives you the next one, because you know how far it is from where you are.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-unlit"
+memory = true
+text = "Listen to a few four-bar tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-unlit"
+text = "Thumb on home C. Play each tune back, all four bars."
+
+[[step]]
+kind = "break"
+text = "Sing the last tune you heard, softly, from start to finish. Then rest."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-c"
+text = "Seven kinds of chord, on a lit note."
+
+[[exercise]]
+id = "tune-four-unlit"
+tempo = 80
+ear = { kind = "melody", seed = 1181, count = 3, bars = 4, span = 6, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "chord-all-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1182, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], range = ["G3", "C6"] }

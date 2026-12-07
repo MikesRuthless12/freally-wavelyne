@@ -2,7 +2,7 @@
  * Bars, beats and the snap grid — **tick arithmetic, and no tempo anywhere in
  * it.**
  *
- * ⛔ **This is not a second copy of `ronin_project::timeline`.** That module
+ * ⛔ **This is not a second copy of `wavelyne_project::timeline`.** That module
  * answers *how many seconds is this tick*, which needs the tempo map. This one
  * answers *which bar is this tick*, which needs only the time-signature map: a
  * bar is `numerator × (4 / denominator) × ppq` ticks whatever the tempo is
@@ -16,8 +16,11 @@
 
 import type { TimeSigMark } from '../bindings/TimeSigMark';
 
-/** What a time signature is worth, when a project carries none at all. */
-const FOUR_FOUR: TimeSigMark = { tick: 0, numerator: 4, denominator: 4 };
+/**
+ * What a time signature is worth, when a project carries none at all — and
+ * what the piano roll snaps against, because a pattern has no metre of its own.
+ */
+export const FOUR_FOUR: TimeSigMark = { tick: 0, numerator: 4, denominator: 4 };
 
 /** The signature in force at a tick. */
 export function signatureAt(tick: number, map: readonly TimeSigMark[]): TimeSigMark {
@@ -175,6 +178,13 @@ export const SNAP_MODES = [
   'eighth',
   'sixteenth',
   'triplet',
+  // ⛔ TASK-437S, FL Studio's finer snaps by function: a thirty-second, and the sixth of a step
+  // (a sixteenth in six); and *events* — the other clips' edges (`state/arrangement.ts`'s
+  // `snapTick`), which counts as the adaptive grid wherever a regular step is wanted. ⚠ One
+  // table for the arrangement and the roll; appended, so a saved token keeps its meaning.
+  'thirtysecond',
+  'sixthStep',
+  'events',
   'off',
 ] as const;
 
@@ -213,6 +223,11 @@ export function snapTicks(
       return Math.max(1, Math.round(beat / 4));
     case 'triplet':
       return Math.max(1, Math.round(beat / 3));
+    case 'thirtysecond':
+      return Math.max(1, Math.round(beat / 8));
+    case 'sixthStep':
+      return Math.max(1, Math.round(beat / 24));
+    case 'events':
     case 'adaptive':
     default: {
       // ⚠ Coarsest first: the loop takes the FIRST division that is still wide

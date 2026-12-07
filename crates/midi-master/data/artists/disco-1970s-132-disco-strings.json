@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-132-disco-strings",
+  "type": "artist",
+  "name": "Disco 1970s · 132 BPM · disco strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1977-1982",
+  "genres": [
+    "disco",
+    "hi-nrg"
+  ],
+  "relatedGenres": [
+    "disco",
+    "house",
+    "dance-pop"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 129,
+      "max": 132,
+      "mode": 132
+    },
+    "keys": {
+      "values": [
+        "Dm",
+        "F",
+        "Ab"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.02,
+      "offbeat8thShare": 0
+    },
+    "snare": {
+      "placement": "backbeat_24"
+    },
+    "hihat": {
+      "base": "8th",
+      "openHat": {
+        "prob": 0.95,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.2,
+    "rhythm": "independent_riff",
+    "glideProb": 0,
+    "passingTones": [
+      "P8",
+      "P5"
+    ]
+  },
+  "melody": {
+    "chordToneBias": 0.4,
+    "halfStepDissonance": 0.18
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "arp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.6,
+      "ninth": 0.28
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "bVII",
+          "bIII"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 1
+      }
+    ]
+  }
+}

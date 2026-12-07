@@ -1,0 +1,183 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "future-bass-2010s-152-supersaw-lead",
+  "type": "artist",
+  "name": "Future Bass 2010s · 152 BPM · supersaw lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "future-bass"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "future-bass",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "future-bass",
+    "dance-pop",
+    "pop-2020s",
+    "edm-rage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 145,
+      "max": 160,
+      "mode": 152
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.65,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16"
+          ],
+          "weights": [
+            4,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.55,
+        "velocityRamp": true
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true,
+      "snareRollLadder": true
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32nd",
+        "16th",
+        "32t"
+      ],
+      "velocityRampRange": [
+        40,
+        120
+      ],
+      "rampJitter": 14,
+      "descendProb": 0.3,
+      "gapProb": 0.35,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 4
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.05,
+    "anticipationProb": 0.22,
+    "passingTones": [
+      "P5",
+      "M2"
+    ]
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "intervals": {
+      "step": 0.5,
+      "third": 0.22,
+      "leap": 0.28
+    },
+    "contour": {
+      "riff": 0.22,
+      "descend": 0.28,
+      "arch": 0.5
+    },
+    "octaveJumpProb": [
+      0.14,
+      0.28
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "endVariation": true,
+    "timbreHint": "supersaw_lead"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "arp",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "IV",
+          "V",
+          "vi",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

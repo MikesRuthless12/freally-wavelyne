@@ -1,0 +1,57 @@
+day = 122
+title = "Slurs and the drop–lift"
+minutes = 25
+gate = "two-note-slurs"
+
+[[step]]
+kind = "review"
+item = "day-121/touches-swapped"
+text = "Warm up: the swapped touches."
+
+[[step]]
+kind = "read"
+text = """
+A **slur** is a curved line over or under a group of notes: play them legato, joined, as one gesture. At the end of a slur the hand lifts, leaving a tiny breath before the next group.
+
+The shortest slur joins just two notes. It has a famous motion: **drop–lift**. Drop the arm's weight into the first note — it's the stronger one — then roll the wrist up as you play the second, which is lighter and a little short. Down, up. Like saying "sigh-ing".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-note-slurs"
+view = "side"
+slow = true
+text = "From the side: the wrist drops into the first note and floats up off the second."
+
+[[step]]
+kind = "try"
+exercise = "two-note-slurs"
+text = "Two-note slurs down the C position: drop, lift."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "slurs-lh"
+text = "The same in the left hand."
+
+[[step]]
+kind = "timed"
+exercise = "two-note-slurs"
+text = "In time: every pair strong–light."
+
+[[exercise]]
+id = "two-note-slurs"
+tempo = 66
+meter = [4, 4]
+right = "(G4 q 5, F4 q 4), (F4 q 4, E4 q 3) | (E4 q 3, D4 q 2), (D4 q 2, C4 q 1) | (C4 q 1, D4 q 2), (E4 q 3, F4 q 4) | G4 h 5, r h"
+check = { window = 80, dynamics = "swell" }
+
+[[exercise]]
+id = "slurs-lh"
+tempo = 66
+meter = [4, 4]
+left = "(C3 q 5, D3 q 4), (D3 q 4, E3 q 3) | (E3 q 3, F3 q 2), (F3 q 2, G3 q 1) | (G3 q 1, F3 q 2), (E3 q 3, D3 q 4) | C3 h 5, r h"
+check = { window = 80 }

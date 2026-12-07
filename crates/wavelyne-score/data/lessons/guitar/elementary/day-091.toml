@@ -1,0 +1,89 @@
+day = 91
+title = "Review: sevenths, stabs, pushes and sus chords"
+minutes = 25
+review = true
+gate = "review-pushes"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the barre chords learned new tricks: sevenths from both shapes and the ii, V, I; short stabs on the off-beat; power chords growing into barres; every chord in two places; pushes ahead of the bar; and the sus4 on the A shape. Each comes back now, then a piece that uses the sus4 and the pushes together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/seven-shapes"
+text = "A7, Am7, D7 and Dm7, all at the fifth fret."
+
+[[step]]
+kind = "review"
+item = "day-086/offbeat-stabs"
+text = "Short stabs on the “and”s."
+
+[[step]]
+kind = "review"
+item = "day-087/verse-mute"
+text = "The palm-muted power-chord verse."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms over your head, and shake out your hands."
+
+[[step]]
+kind = "review"
+item = "day-088/two-places"
+text = "C and G, each in its two places."
+
+[[step]]
+kind = "review"
+item = "day-089/bm-pushes"
+text = "Bm, G, D, A, the changes pushed."
+
+[[step]]
+kind = "review"
+item = "day-090/d-dsus4"
+text = "D to Dsus4, the little finger moving."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars in D. Bar one is **D with its sus4**; bars two and three push from **Bm** into **G** and from G into **A**; bar four holds A with the full strum. Then the same again, but the last push lands on **D** to finish.
+
+The click is on beats two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-pushes"
+text = "Listen once, following the chords and the pushes on the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "review-pushes"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-pushes"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next: the root on its own, then the chord, a strum with a bass line in it.
+"""
+
+[[exercise]]
+id = "review-pushes"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "strum"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "5:5+4:7+3:7+2:7+1:5 q 1+2+3+4+1, 5:5+4:7+3:7+2:7+1:5 e 1+2+3+4+1, 5:5+4:7+3:7+2:8+1:5 e 1+2+3+4+1, 5:5+4:7+3:7+2:8+1:5 q 1+2+3+4+1, 5:5+4:7+3:7+2:7+1:5 q 1+2+3+4+1 | 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1 ~ | 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1 ~ | 6:5+5:7+4:7+3:6+2:5+1:5 q 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 q 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1 | 5:5+4:7+3:7+2:7+1:5 q 1+2+3+4+1, 5:5+4:7+3:7+2:7+1:5 e 1+2+3+4+1, 5:5+4:7+3:7+2:8+1:5 e 1+2+3+4+1, 5:5+4:7+3:7+2:8+1:5 q 1+2+3+4+1, 5:5+4:7+3:7+2:7+1:5 q 1+2+3+4+1 | 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1 ~ | 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 q 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:3+5:5+4:5+3:4+2:3+1:3 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1 ~ | 6:5+5:7+4:7+3:6+2:5+1:5 q 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 q 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1, 6:5+5:7+4:7+3:6+2:5+1:5 e 1+3+4+2+1+1, 5:5+4:7+3:7+2:7+1:5 e 1+2+3+4+1 ~ | 5:5+4:7+3:7+2:7+1:5 w 1+2+3+4+1"
+check = { window = 100 }

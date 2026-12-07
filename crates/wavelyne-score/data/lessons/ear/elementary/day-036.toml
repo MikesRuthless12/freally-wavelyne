@@ -1,0 +1,55 @@
+day = 36
+title = "Seconds and thirds"
+minutes = 20
+gate = "int-step-third"
+
+[[step]]
+kind = "review"
+item = "day-035/tune-f-bar"
+text = "Warm up: tunes in F position."
+
+[[step]]
+kind = "read"
+text = """
+The major second comes back today, alongside both thirds. Three sizes, each one key apart: two keys for the major second, three for the minor third, four for the major third.
+
+Here is a way to tell a second from a third. A second sounds like two neighbours — the next note of a scale. A third sounds like two notes of a chord, with a gap between them where another note could sit. First decide: neighbours or chord? Then, if it's a third, decide bright or dark.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-step-third"
+memory = true
+text = "Listen to the three sizes, mixed."
+
+[[step]]
+kind = "ask"
+exercise = "int-step-third"
+text = "Play the lit note, then a second or a third above it."
+
+[[step]]
+kind = "break"
+text = "Look away from the keys and let your hands rest in your lap."
+
+[[step]]
+kind = "read"
+text = """
+Tunes now use eighth notes too: quick pairs between the longer notes. Listen for where the tune hurries and where it rests.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "tune-eighths"
+text = "Five-finger tunes in C with eighths. Home is lit."
+
+[[exercise]]
+id = "int-step-third"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 361, count = 8, intervals = ["M2", "m3", "M3"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-eighths"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 362, count = 6, bars = 1, span = 5, lengths = ["q", "e", "h"] }

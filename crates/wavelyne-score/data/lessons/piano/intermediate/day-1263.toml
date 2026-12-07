@@ -1,0 +1,62 @@
+day = 1263
+title = "After the second mock"
+minutes = 30
+gate = "lamp-b"
+
+[[step]]
+kind = "review"
+item = "day-1262/mock-lamp"
+text = "Night Window."
+
+[[step]]
+kind = "read"
+text = """
+Two mocks now: compare their summaries. Whatever improved, the practice worked — keep doing it. Whatever didn't improve needs a different approach, not just more of the same: slower, smaller chunks, hands separately for a minute, or a click on fewer beats.
+
+Today, Night Window's second half and the toccata's ending, then the scale that wobbled most.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "lamp-b"
+text = "Night Window bars 9 to 16: the borrowed chord in bar 12, the push into bar 13."
+
+[[step]]
+kind = "timed"
+exercise = "end-quick"
+text = "Quicksilver bars 21 to 24: the run growing into the chords."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t-csm"
+text = "C sharp harmonic minor, hands together, in eighths."
+
+[[exercise]]
+id = "lamp-b"
+tempo = 63
+meter = [4, 4]
+swing = true
+ladder = { from = 63, to = 66, step = 3 }
+right = "A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "end-quick"
+tempo = 84
+meter = [2, 4]
+ladder = { from = 84, to = 88, step = 4 }
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "t-csm"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

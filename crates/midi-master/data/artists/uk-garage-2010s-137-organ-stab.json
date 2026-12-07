@@ -1,0 +1,239 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-2010s-137-organ-stab",
+  "type": "artist",
+  "name": "UK Garage 2010s · 137 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "house",
+    "bassline",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 131,
+      "max": 138,
+      "mode": 137
+    },
+    "keys": {
+      "values": [
+        "C",
+        "Am"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        108,
+        127
+      ],
+      "main": [
+        88,
+        106
+      ],
+      "ghost": [
+        40,
+        56
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.8,
+      "offbeat8thShare": 0.66
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        0,
+        4
+      ],
+      "offSnare": {
+        "pos": [
+          "3e",
+          "4e"
+        ],
+        "prob": 0.3
+      },
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.85,
+      "velocities": {
+        "main": [
+          0.7,
+          0.94
+        ],
+        "ghost": [
+          0.34,
+          0.54
+        ]
+      },
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "snap"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.6,
+      "third": 0.3,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.22,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.84,
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.28,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.53,
+      "ninth": 0.12
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        50,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "offbeat_8ths",
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.35,
+    "passingTones": [
+      "P5",
+      "m7",
+      "P8"
+    ],
+    "anticipationProb": 0.3
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 8,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 16
+    }
+  }
+}

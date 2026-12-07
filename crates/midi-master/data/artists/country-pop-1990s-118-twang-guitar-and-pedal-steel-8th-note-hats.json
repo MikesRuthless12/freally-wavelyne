@@ -1,0 +1,287 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-1990s-118-twang-guitar-and-pedal-steel-8th-note-hats",
+  "type": "artist",
+  "name": "Country Pop 1990s · 118 BPM · twang guitar and pedal steel, 8th-note hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "1990-2002",
+  "genres": [
+    "country-pop",
+    "country",
+    "neotraditional country"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "country-train",
+    "country-shuffle"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 150,
+      "mode": 118
+    },
+    "keys": {
+      "values": [
+        "G",
+        "A",
+        "D",
+        "E",
+        "Eb",
+        "F#"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "major_blues",
+        "mixolydian"
+      ],
+      "weights": [
+        6,
+        3,
+        2,
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.86,
+      "velocityVar": 0.16,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 3,
+        "closedHat": 3,
+        "perc": 4
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "syncopation": 0.1,
+      "offbeat8thShare": 0.08
+    },
+    "snare": {
+      "crossStickVerses": true,
+      "ghost": {
+        "prob": 0.09,
+        "pos": [
+          "3a"
+        ],
+        "vel": [
+          0.18,
+          0.3
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.16,
+      "openHat": {
+        "prob": 0.42,
+        "pos": [
+          "4"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "ride",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "gainOffsetDb": -6,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.78,
+      "seventh": 0.2,
+      "ninth": 0.02
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.4,
+      "arch": 0.4
+    },
+    "chordToneBias": 0.86,
+    "octaveJumpProb": 0.03,
+    "timbreHint": "tele_and_pedal_steel"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.62,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0,
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3",
+      "M6"
+    ],
+    "anticipationProb": 0.1
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        2,
+        4
+      ],
+      "verse": [
+        8,
+        16
+      ],
+      "chorus": 8,
+      "bridge": [
+        8,
+        16
+      ],
+      "outro": [
+        4,
+        8
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.1,
+        "beats": 2
+      },
+      "switchUpProb": 0.08
+    }
+  }
+}

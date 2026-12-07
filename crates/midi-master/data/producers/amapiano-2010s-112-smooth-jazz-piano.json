@@ -1,0 +1,264 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-112-smooth-jazz-piano",
+  "type": "producer",
+  "name": "Amapiano 2010s · 112 BPM · smooth jazz piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "amapiano",
+    "private school amapiano",
+    "jazz"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afro-house",
+    "house",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 108,
+      "max": 115,
+      "mode": 112
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        5,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.04,
+      "tresilloBias": 0.04,
+      "offbeat8thShare": 0.02
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.58,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "triangle"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "placement": "any",
+      "gainOffsetDb": -5
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.55,
+    "register": [
+      24,
+      40
+    ],
+    "glideProb": 0.62,
+    "anticipationProb": 0.16,
+    "cellShapes": [
+      [
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "5",
+        "1"
+      ]
+    ],
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "M3"
+    ]
+  },
+  "melody": {
+    "register": [
+      57,
+      81
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.66,
+      "third": 0.26,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.4,
+      "arch": 0.4
+    },
+    "chordToneBias": 0.66,
+    "endVariation": true,
+    "phraseBars": {
+      "values": [
+        8,
+        4
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "timbreHint": "smooth_jazz_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.62,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "iv",
+          "VII",
+          "III",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.4,
+      "ninth": 0.58
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        50,
+        78
+      ],
+      "adjacentSecondProb": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        4
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        16,
+        32
+      ],
+      "verse": [
+        16,
+        32
+      ],
+      "hook": 16,
+      "bridge": [
+        8,
+        16
+      ],
+      "outro": [
+        8,
+        16
+      ]
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "bridge",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.6,
+        "beats": 4
+      }
+    }
+  }
+}

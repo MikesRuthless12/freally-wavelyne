@@ -1,0 +1,84 @@
+day = 62
+title = "A waltz for two"
+minutes = 25
+gate = "waltz-duet"
+
+[[step]]
+kind = "review"
+item = "day-061/ode-duet"
+text = "Warm up: yesterday's duet with the stage."
+
+[[step]]
+kind = "read"
+text = """
+Today's duet is a waltz of our own, **Waltz for Two**. You play the melody; the stage plays the waltz's accompaniment: a bass on one, then a chord on two and on three, “oom-pah-pah”.
+
+First learn the melody on its own. It's sixteen bars in C, in four phrases, and every phrase ends on a long note: let those ring while you count “one, two, three”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-melody"
+view = "front"
+text = "The melody alone."
+
+[[step]]
+kind = "try"
+exercise = "waltz-melody"
+text = "Wait mode: read the whole melody."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-melody"
+text = "With the click, counting in three."
+
+[[step]]
+kind = "break"
+text = "Stand up, sway gently from foot to foot in three, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now with your partner. The stage's bass on every first beat is your anchor: land with it. Its two chords fill the bar while your long notes ring, so you never have to count alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-duet"
+view = "front"
+text = "Listen once: your melody over the stage's oom-pah-pah."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-duet"
+text = "With the stage, a little faster each time you pass: land on every one with its bass."
+
+[[step]]
+kind = "perform"
+exercise = "waltz-duet"
+text = "One take with your partner, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 62: a waltz for two. Tomorrow is a review Day for the songs in three and six-eight.
+"""
+
+[[exercise]]
+id = "waltz-melody"
+tempo = 80
+meter = [3, 4]
+click = "all"
+right = "E4 h, G4 q | F4 h, D4 q | E4 q, C4 q, D4 q | E4 h. | D4 h, F4 q | E4 h, C4 q | D4 q, B3 q, C4 q | D4 h. | E4 h, G4 q | F4 h, D4 q | E4 q, C4 q, A3 q | B3 h, G3 q | C4 q, D4 q, E4 q | F4 q, E4 q, D4 q | D4 h, B3 q | C4 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "waltz-duet"
+tempo = 84
+meter = [3, 4]
+click = "all"
+along = "left"
+ladder = { from = 72, to = 92, step = 4 }
+right = "E4 h, G4 q | F4 h, D4 q | E4 q, C4 q, D4 q | E4 h. | D4 h, F4 q | E4 h, C4 q | D4 q, B3 q, C4 q | D4 h. | E4 h, G4 q | F4 h, D4 q | E4 q, C4 q, A3 q | B3 h, G3 q | C4 q, D4 q, E4 q | F4 q, E4 q, D4 q | D4 h, B3 q | C4 h."
+left = "C3 q, E3+G3 q, E3+G3 q | G2 q, D3+F3 q, D3+F3 q | C3 q, E3+G3 q, E3+G3 q | C3 q, E3+G3 q, E3+G3 q | G2 q, D3+F3 q, D3+F3 q | C3 q, E3+G3 q, E3+G3 q | G2 q, D3+F3 q, D3+F3 q | G2 q, D3+F3 q, D3+F3 q | C3 q, E3+G3 q, E3+G3 q | G2 q, D3+F3 q, D3+F3 q | A2 q, C3+E3 q, C3+E3 q | G2 q, B2+D3 q, B2+D3 q | C3 q, E3+G3 q, E3+G3 q | F2 q, A2+C3 q, A2+C3 q | G2 q, D3+F3 q, D3+F3 q | C3 h."
+check = { window = 100, hand = "right" }

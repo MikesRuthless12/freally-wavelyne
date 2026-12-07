@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-tine-e-piano",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afropop",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "neo-soul",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 112,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "major",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "tresilloBias": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft"
+    },
+    "hihat": {
+      "fillDensity": 0.45,
+      "velocities": {
+        "main": [
+          0.4,
+          0.58
+        ],
+        "ghost": [
+          0.16,
+          0.3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "gainOffsetDb": -7
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "emptyBarBias": 0.18,
+    "chordToneBias": 0.6,
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.4,
+      0.65
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.5,
+      "ninth": 0.44
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        53,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.62,
+    "passingTones": [
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "M7"
+    ],
+    "anticipationProb": 0.3
+  }
+}

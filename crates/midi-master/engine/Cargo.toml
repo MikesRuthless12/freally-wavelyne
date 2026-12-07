@@ -1,0 +1,27 @@
+[package]
+name = "engine"
+description = "Pure procedural music-generation engine for Freally MIDI Master. No Tauri types, no network, no AI/ML."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rand = { version = "0.9", default-features = false }
+midly = "0.5"
+rand_chacha = "0.9"
+ts-rs = "11"
+
+[dev-dependencies]
+serde_json = "1"
+# ⛔ Test-only, and it is here to make the roster sweeps parallel rather than
+# serial — see `modes.rs`. Not reachable from the shipped engine: `dev-dependencies`
+# are not linked into the library, so the AI/network denylist is unaffected.
+rayon = "1"

@@ -1,0 +1,38 @@
+day = 56
+title = "Review: timing and shape"
+minutes = 25
+review = true
+gate = "song1-shape"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week song 1 got a quicker road to its chorus, a short intro, an energy curve, an ending, and a read of its whole grade; and all four songs had their contrast audited. Today you play song 1 from first second to last silence, as a stranger would hear it.
+"""
+
+[[step]]
+kind = "make"
+id = "song1-shape"
+tool = "lyrics"
+text = "Play song 1 through without stopping, then Check it. Fix the first note Check gives, if there is one."
+minutes = 10
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["grade:chorusEarly", "grade:introLength", "grade:contrast", "grade:hookReturns"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and rest your ears for a minute."
+
+[[step]]
+kind = "make"
+id = "first-minute"
+tool = "notebook"
+text = "Write down, a line each, everything a listener has heard by the end of song 1's first minute: sections, the title, the hooks."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "rewrite-plan"
+tool = "notebook"
+text = "The coming week is rewrite week. Look back at Day 54's audit and write one line per song: the change it needs most."
+targets = ["items:4"]

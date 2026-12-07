@@ -1,0 +1,281 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-140-supersaw-guitar-hybrid",
+  "type": "artist",
+  "name": "UK Underground 2000s · 140 BPM · supersaw guitar hybrid",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2001-present",
+  "genres": [
+    "rap",
+    "grime"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.5,
+      "tresilloBias": 0.1,
+      "offbeat8thShare": 0.28
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "offGridMs": [
+        0,
+        3
+      ],
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.35,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.12,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.22,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tom",
+        "tomLow",
+        "crash"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "placement": "any",
+      "gainOffsetDb": -6
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": true
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "8th"
+      ],
+      "velocityRampRange": [
+        50,
+        118
+      ],
+      "rampJitter": 12,
+      "descendProb": 0.2,
+      "gapProb": 0.15,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 3
+    },
+    "bass808": {
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.6,
+      "portamentoMs": [
+        40,
+        70
+      ],
+      "register": [
+        24,
+        36
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "register": [
+      67,
+      90
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.68,
+      "third": 0.24,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.36,
+      "arch": 0.44
+    },
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.08,
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        8,
+        16
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "supersaw_guitar_hybrid"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.55,
+      "seventh": 0.36,
+      "ninth": 0.09
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        55,
+        82
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.75,
+    "register": [
+      24,
+      36
+    ],
+    "glideProb": 0.6,
+    "passingTones": [
+      "m3",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.2
+  },
+  "kit": {
+    "preview": "club-default"
+  }
+}

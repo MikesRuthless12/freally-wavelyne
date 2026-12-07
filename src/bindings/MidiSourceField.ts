@@ -3,4 +3,4 @@
 /**
  * One scalar field of a pattern.
  */
-export type MidiSourceField = "name" | "lengthTicks";
+export type MidiSourceField = "name" | "lengthTicks" | "swing";

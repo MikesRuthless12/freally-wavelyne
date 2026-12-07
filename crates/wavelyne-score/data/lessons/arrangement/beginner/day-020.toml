@@ -1,0 +1,46 @@
+day = 20
+title = "The bridge and the last hook"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "read"
+text = """
+Late in a pop song, two sections do opposite jobs. The **bridge** takes the energy down and offers something new: fewer parts, a different feel, perhaps one chord held for longer. Then the **last hook** comes back bigger than ever, and the dip before it is what makes it feel that way.
+
+The last hook is often played twice in a row, with something new on top the second time.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "song"
+text = "Carry on with this week's song and strip the bridge to three parts or fewer, such as the chords, the melody and perhaps the bass, so its readout dips. Check allows at most three parts in each bridge, and wants the first hook above the first bridge."
+start = { style = "pop-2020s", seed = 15, song = true }
+minutes = 8
+targets = ["parts:bridge:3", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and take three slow breaths."
+
+[[step]]
+kind = "make"
+id = "last"
+tool = "song"
+text = "Double the last hook with Duplicate, make the copy's clips unique, and add one new thing to it, such as the counter an octave up or a busier drum take. Play from the bridge to the end."
+minutes = 10
+targets = ["grade:hookReturns", "fours"]
+
+[[step]]
+kind = "read"
+text = """
+Listen to the last minute again. The bridge dips, the last hook returns, and the doubled hook adds one more thing on top. That's the end of the energy curve: the highest point, reached late.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what did you add to the doubled hook, and how many parts play there now?"
+targets = ["items:1"]

@@ -1,0 +1,101 @@
+day = 114
+title = "A linear fill round the toms"
+minutes = 25
+gate = "linear-phrase"
+
+[[step]]
+kind = "read"
+text = """
+A linear idea works for fills too. Today's fill walks round the kit in groups of three sixteenths: a kick, then two hits with the hands. Kick, snare, snare; kick, high tom, high tom; kick, mid tom, mid tom; kick, low tom, low tom; kick, floor tom, floor tom; and one last kick at the very end of the bar.
+
+Groups of three across a bar of sixteenths don't line up with the beat, and that's the fun of it: the fill seems to tumble across the beats, then lands squarely on the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-fill"
+view = "top"
+slow = true
+text = "Slowly: a kick, then two with the hands, round and down the kit."
+
+[[step]]
+kind = "try"
+exercise = "linear-fill"
+text = "Wait mode: say “one two three, one two three” as you go, starting again at each kick."
+
+[[step]]
+kind = "timed"
+exercise = "linear-fill"
+text = "In time, the click on two and four. Keep the groups even and land on the crash."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap. Roll your wrists slowly, both ways."
+
+[[step]]
+kind = "read"
+text = """
+Now put the fill where it belongs: at the end of a phrase. Three bars of yesterday's linear groove with its ghost notes, then the fill, then the crash and the kick together on the next one.
+
+That landing is the only moment in the phrase where two pieces sound at once. Make it a clean one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-phrase"
+view = "top"
+text = "The whole phrase once through."
+
+[[step]]
+kind = "timed"
+exercise = "linear-phrase"
+text = "In time, a little faster each time you pass. Ghosts soft, fill even."
+
+[[step]]
+kind = "perform"
+exercise = "linear-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's linear playing, in grooves and in fills: one line of sound round the kit. Next come four grooves from four styles, starting tomorrow with drum & bass.
+"""
+
+[[exercise]]
+id = "linear-fill"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. .x.. x..x | x... .... .... .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".xx. .... .... .... | .... .... .... .... | .xx. .... .... .... | .... .... .... ...."
+tom1  = ".... xx.. .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... ...x x... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... ..xx .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .xx. | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "linear-phrase"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 68, to = 80, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. .x.. x..x | x... .... .... ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .xx. .... .... .... | .... .... .... ...."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... ...x x... .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .xx. | .... .... .... ...."
+crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

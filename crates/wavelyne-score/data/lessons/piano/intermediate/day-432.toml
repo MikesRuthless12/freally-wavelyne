@@ -1,0 +1,65 @@
+day = 432
+title = "Reading in three-eight"
+minutes = 25
+gate = "read432b"
+
+[[step]]
+kind = "review"
+item = "day-431/bb-two-ht-q"
+text = "Warm up: B♭ major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Reading in 3/8: before you start, find the whole-bar notes (dotted quarters), and the quarter-and-eighth pairs. Count in eighths, "one two three", and let your eyes run a bar ahead of your hands.
+
+If a note goes wrong, keep going. In sight-reading the beat matters more than any single note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read432a"
+text = "Eight bars, right hand, in G."
+
+[[step]]
+kind = "perform"
+exercise = "read432b"
+text = "Eight bars, both hands, in E minor. Keep going."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = "Now feel 3/8 as one beat a bar. The click sounds only on the first eighth of each bar; the other two you carry inside."
+
+[[step]]
+kind = "timed"
+exercise = "wv-432"
+text = "Weathervane with one click a bar."
+
+[[exercise]]
+id = "read432a"
+tempo = 60
+meter = [3, 8]
+read = { hand = "right", position = "G", bars = 8, lengths = ["e", "q", "q."], range = 6, seed = 4321 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read432b"
+tempo = 60
+meter = [3, 8]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["e", "q", "q."], range = 6, seed = 4322 }
+check = { window = 90 }
+
+[[exercise]]
+id = "wv-432"
+tempo = 66
+meter = [3, 8]
+pickup = 1
+click = "one"
+ladder = { from = 66, to = 78, step = 4 }
+right = "D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 q 3, G4 e 1 | A4 q. 2 | B4 e 3, C5 e 4, D5 e 5 | C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 e 2 | A4 s 2, B4 s 3, A4 s 2, G4 s 1, F#4 e 3 | G4 q 1, D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 s 3, C5 s 4, B4 s 3, A4 s 2, G4 e 1 | C5 q 4, A4 e 2 | B4 e 3, D5 e 5, B4 e 3 | C5 s 4, B4 s 3, A4 s 2, G4 s 1, A4 e 2 | A4 e 2, G4 e 1, F#4 e 3 | G4 q 1"
+left = "r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | G2 q 5, B2 e 3 | A2 q. 4 | G2 q 5, B2 e 3 | C3 q. 2 | D3 q 1, C3 e 2 | B2 q 3, r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | E2 q 5, B2 e 2 | C3 q 1, A2 e 3 | D3 q 1, B2 e 3 | C3 q 2, A2 e 4 | D3 q 1, A2 e 3 | G2 q 5"
+check = { window = 70 }

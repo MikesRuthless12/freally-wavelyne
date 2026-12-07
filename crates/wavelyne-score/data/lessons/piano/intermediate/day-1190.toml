@@ -1,0 +1,48 @@
+day = 1190
+title = "Review: the toccata whole"
+minutes = 25
+review = true
+gate = "quick-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: a week of new technique, then Quicksilver as a performance.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1186/quick-all"
+text = "Quicksilver, whole."
+
+[[step]]
+kind = "review"
+item = "day-1189/chrom-ht"
+text = "The chromatic scale, hands together."
+
+[[step]]
+kind = "review"
+item = "day-1188/e-contrary"
+text = "E major in contrary motion."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One from the review."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "quick-take"
+text = "Quicksilver at ♩ = 64, start to finish."
+
+[[exercise]]
+id = "quick-take"
+tempo = 64
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e | r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e | C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }

@@ -1,0 +1,56 @@
+day = 72
+title = "Record the bass"
+minutes = 30
+gate = "take"
+
+[[step]]
+kind = "read"
+text = """
+Today you play the bass yourself. Playing a part in, instead of drawing it, gives it a human feel: tiny differences in timing and touch that a drawn part doesn't have. In neo-soul that feel is half the style.
+
+Keep the line simple. Play the root of each chord on beat one, with the kick, and add the **fifth**, the note five letter names up from the root (from C: C, D, E, F, G), somewhere in the bar. Roots and fifths make a bass line that always fits.
+"""
+
+[[step]]
+kind = "make"
+id = "practise"
+tool = "song"
+text = "Carry on with your neo-soul song. Loop verse 1 and play along on your keyboard's low notes until a simple roots-and-fifths line feels comfortable."
+start = { style = "neo-soul", seed = 71, song = true }
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+In verse 1's menu, choose Bass under 'Record into' and press Record a take. After the count-in, play your line through the verse. You can take it again as often as you like.
+
+If the take wanders from the beat, Quantise pulls its notes onto the grid. In neo-soul you may prefer to keep a little looseness: try it both ways.
+"""
+
+[[step]]
+kind = "make"
+id = "take"
+tool = "song"
+text = "Record a take of your bass line into verse 1, then tidy any stray note in the part editor. Check wants the first hook above the first verse in energy."
+minutes = 10
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out after playing."
+
+[[step]]
+kind = "make"
+id = "with-band"
+tool = "song"
+text = "Play verse 1 with everything, and listen to your bass against the kick: tight where it needs to be, loose where it can be."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'My bass'. One line: quantised or loose, and what you heard in each."
+targets = ["items:1"]

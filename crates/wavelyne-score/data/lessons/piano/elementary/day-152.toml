@@ -1,0 +1,44 @@
+day = 152
+title = "Shaping a phrase"
+minutes = 25
+gate = "son-a-shaped"
+
+[[step]]
+kind = "review"
+item = "day-151/son-a"
+text = "Warm up: the sonatina, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+A phrase is like a sentence: it goes somewhere and arrives. Most Classical phrases grow a little towards their middle and relax at the end — a gentle swell. The last note of a phrase is almost never the loudest.
+
+Play bars 1–8 with two swells: one over the question, one over the answer. And a tiny breath — lift the right hand — between bar 4 and bar 5.
+"""
+
+[[step]]
+kind = "try"
+exercise = "son-a-shaped"
+text = "Bars 1–8 with two swells and a breath between them."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "son-a-shaped"
+text = "In time, shaped."
+
+[[step]]
+kind = "review"
+item = "day-113/arp-g-lh"
+text = "And the G arpeggio."
+
+[[exercise]]
+id = "son-a-shaped"
+tempo = 84
+meter = [4, 4]
+right = "E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 h 5"
+check = { window = 80, balance = 10, dynamics = "swell" }

@@ -1,0 +1,54 @@
+day = 86
+title = "Call and response with the voice"
+minutes = 25
+gate = "answer"
+
+[[step]]
+kind = "make"
+id = "gaps"
+tool = "song"
+text = "Carry on with your trap beat. Solo the Melody in the first hook and note the bars where it stops before the bar ends."
+start = { style = "trap", seed = 85, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Rap phrases often finish before the bar does, leaving beats three and four open. A counter can answer there: a short figure in the gap, then silence as the next line begins. The voice calls, the beat answers.
+
+The answers work best when they wait for the voice to finish. Start one a little after the last word, not on top of it.
+"""
+
+[[step]]
+kind = "make"
+id = "answer"
+tool = "song"
+text = "Make the hook's Counter unique, keep only its notes on beats three and four of the bars where the melody rests, and draw short answers where there are none. Check wants the first hook fuller than verse 1."
+minutes = 10
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands and look away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+Play the hook with only the Melody and Counter soloed. An answer that starts after the voice stops sounds like a reply. An answer that overlaps it sounds like an interruption. Move or shorten any that crowd the voice.
+"""
+
+[[step]]
+kind = "make"
+id = "tidy"
+tool = "song"
+text = "Tidy the answers until each one starts after the melody stops and ends before it starts again."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Answers'. One line: in how many of the hook's bars does the counter answer?"
+targets = ["items:1"]

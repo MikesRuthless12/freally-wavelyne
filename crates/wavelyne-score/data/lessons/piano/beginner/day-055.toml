@@ -1,0 +1,44 @@
+day = 55
+title = "Reading beyond five notes"
+minutes = 25
+gate = "sight-scale"
+
+[[step]]
+kind = "review"
+item = "day-054/scale-piece"
+text = "Warm up: the scale piece."
+
+[[step]]
+kind = "read"
+text = """
+Now that your thumb can pass under, music can wander beyond five notes. In your look before sight-reading, find the highest and lowest notes and decide where the hand will cross. Mark it in your mind: "thumb under here".
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-scale"
+text = "Six bars that run beyond the position. Look first."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "try"
+exercise = "sight-scale-lh"
+text = "Left hand, the same."
+
+[[step]]
+kind = "perform"
+exercise = "sight-scale"
+text = "A performance take: keep going."
+
+[[exercise]]
+id = "sight-scale"
+tempo = 60
+read = { hand = "right", position = "C", bars = 6, lengths = ["q", "h", "e"], range = 8, seed = 551 }
+
+[[exercise]]
+id = "sight-scale-lh"
+tempo = 60
+read = { hand = "left", position = "C", bars = 6, lengths = ["q", "h"], range = 8, seed = 552 }

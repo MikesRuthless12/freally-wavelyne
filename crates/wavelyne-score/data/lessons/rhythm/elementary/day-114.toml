@@ -1,0 +1,62 @@
+day = 114
+title = "A two-hand groove"
+minutes = 25
+gate = "two-hand-groove"
+
+[[step]]
+kind = "review"
+item = "day-113/sixteenth-syncopation"
+text = "Warm up: yesterday's syncopated sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+A **groove** is a short rhythm repeated until it seems to play itself. Think of the two keys as a drum kit: the low key is the kick drum, the high key the snare and the off-beats. Today's groove is one bar long. The left hand plays on "one", "three" and the "and" of three; the right hand plays the "and" of one, beat two, the "and" of three, and beat four.
+
+Every fourth bar the right hand plays a **fill**: a short burst of sixteenths that leads into the next phrase. Then the groove comes straight back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "groove-slow"
+view = "front"
+text = "Two bars of the groove, slowly: the low key like a kick drum, the high key on the backbeat and the “ands”."
+
+[[step]]
+kind = "timed"
+exercise = "groove-slow"
+text = "Count “one and two and” aloud. Both hands play together only on the “and” of three."
+
+[[step]]
+kind = "break"
+text = "Stand up, nod your head to an imaginary beat, and sit down again."
+
+[[step]]
+kind = "watch"
+exercise = "two-hand-groove"
+text = "Eight bars at full tempo, with a fill in bar four and a small change in bar six."
+
+[[step]]
+kind = "timed"
+exercise = "two-hand-groove"
+text = "The click on beat one only. Let the groove repeat without rushing into the fills."
+
+[[step]]
+kind = "perform"
+exercise = "two-hand-groove"
+text = "One take without stopping. Make it feel like music you could dance to."
+
+[[exercise]]
+id = "groove-slow"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "re e q re e q | re e q re e q", left = "q rq e e rq | q rq e e rq", left_key = "C3" }
+
+[[exercise]]
+id = "two-hand-groove"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+rhythm = { key = "C4", pattern = "re e q re e q | re e q re e q | re e q re e q | re e q s s s s s s e | re e q re e q | re e q re e q | re e q re e q | re e q s s e q", left = "q rq e e rq | q rq e e rq | q rq e e rq | q rq rh | q rq e e rq | q rq q rq | q rq e e rq | q rq rh", left_key = "C3" }

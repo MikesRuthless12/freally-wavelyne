@@ -1,0 +1,44 @@
+day = 97
+title = "Read it cold"
+minutes = 25
+gate = "cold-read"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whichever drill your review list says is due."
+
+[[step]]
+kind = "read"
+text = """
+After a day away, read the concept song's words **cold**: without the beat, as if a stranger had written them. Words you were proud of yesterday may now look padded, and words you rushed may turn out to be the best in the song.
+
+Mark four things as you read. **Filler** that only fills a cell. **Stock phrases**: run the cliché scan. The **weakest bar**: the one you would cut if you had to cut one. And any **stress that fights the beat** without meaning to: the stress check counts how many stressed syllables land on strong spots.
+
+Fix the weakest bar first. It is usually the one that has been bothering you all along.
+"""
+
+[[step]]
+kind = "make"
+id = "edit-log"
+tool = "notebook"
+text = "Read the words cold and list your four marks: a filler word, a stock phrase if any, the weakest bar, and a stress that fights the beat."
+targets = ["items:4"]
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room, and come back fresh."
+
+[[step]]
+kind = "make"
+id = "cold-read"
+tool = "flow"
+text = "Fix the weakest bar first, then the rest of your list, and retake every bar you changed."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["cliches:1", "stress:60", "fits", "pocket:35"]
+
+[[step]]
+kind = "read"
+text = """
+Open the diff between *Concept, whole* and now. Fewer words, sharper verbs, one bar rebuilt: that is what an edit pass usually looks like. Save a version called *Concept, edited*.
+"""

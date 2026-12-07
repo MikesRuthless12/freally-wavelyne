@@ -1,0 +1,216 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-trap-2010s-140-glass-bell",
+  "type": "artist",
+  "name": "Dark Trap 2010s · 140 BPM · glass bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dark-trap"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "rap",
+    "underground",
+    "cloud rap",
+    "memphis"
+  ],
+  "relatedGenres": [
+    "dark-trap",
+    "memphis-rap",
+    "cloud-rap",
+    "lofi-hiphop",
+    "phonk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": false,
+      "transient": "medium",
+      "ghost": {
+        "prob": 0.14,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.26,
+          0.42
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.4,
+      "velocities": {
+        "main": [
+          0.7,
+          0.9
+        ],
+        "ghost": [
+          0.3,
+          0.5
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.35,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "reverse",
+        "crash"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -8
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.08,
+      "distortion": "heavy",
+      "distortionWet": [
+        0.3,
+        0.5
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      74,
+      98
+    ],
+    "structure": "riff_loop",
+    "halfStepDissonance": 0.28,
+    "chordToneBias": 0.52,
+    "endVariation": false,
+    "timbreHint": "glass_bell"
+  },
+  "countermelody": {
+    "registerOffset": -14,
+    "densityRatio": 0.6
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.09,
+      "ninth": 0.01
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        46,
+        72
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.7,
+        "beats": 4
+      },
+      "switchUpProb": 0.15
+    }
+  },
+  "modes": [
+    {
+      "name": "half-time",
+      "weight": 4,
+      "session": {
+        "halfTime": true
+      },
+      "drums": {
+        "snare": {
+          "placement": "halftime_3"
+        }
+      }
+    },
+    {
+      "name": "straight",
+      "weight": 3,
+      "session": {
+        "halfTime": false
+      },
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24"
+        },
+        "hihat": {
+          "fillDensity": 0.5
+        },
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

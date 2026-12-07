@@ -1,0 +1,61 @@
+day = 70
+title = "Review: the marks of a chart"
+minutes = 25
+review = true
+gate = "review-70"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was the fine print of a chart: uneven bars and hash marks, short bars, stops and holds, key changes, walk-ups and the map of a song, and reharmonising. Each comes back once, then a new chart with splits.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/waltz-chart"
+text = "The waltz chart in F."
+
+[[step]]
+kind = "review"
+item = "day-065/two-four-bar"
+text = "The short bar."
+
+[[step]]
+kind = "review"
+item = "day-066/half-step-lift"
+text = "The half-step lift."
+
+[[step]]
+kind = "review"
+item = "day-067/map-chart"
+text = "The sixteen-bar map in A."
+
+[[step]]
+kind = "review"
+item = "day-068/reharm-c"
+text = "The tune over 1 2-7 57 1."
+
+[[step]]
+kind = "break"
+text = "A short rest before the last chart."
+
+[[step]]
+kind = "read"
+text = """
+In B♭: **1 4_5 6- 4 | 1 2-7_57 1 1**. Two split bars: the 4 and 5 share bar two; the 2-7 and 57 share bar six.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-70"
+text = "The chart in B♭. Two beats each in the split bars."
+
+[[step]]
+kind = "timed"
+exercise = "review-70"
+text = "In time, then once more if you like with your eyes on the numbers, not your hands."
+
+[[exercise]]
+id = "review-70"
+tempo = 76
+chords = { key = "Bb", numbers = "1 4_5 6- 4 1 2-7_57 1 1", hand = "left", pattern = "blocked" }

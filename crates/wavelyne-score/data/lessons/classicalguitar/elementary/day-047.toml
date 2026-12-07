@@ -1,0 +1,80 @@
+day = 47
+title = "A song for the thumb alone"
+minutes = 20
+gate = "low-song"
+
+[[step]]
+kind = "review"
+item = "day-046/g-reading-piece"
+text = "Warm up with yesterday's piece in G."
+
+[[step]]
+kind = "read"
+text = """
+Today the thumb gets a whole song to itself, low on the bass strings. A melody down there needs a **singing thumb**: a full rest stroke, the thumb pushing through the string from its base joint rather than flicking from the tip, so every note is round and deep.
+
+First some reading at sight in **E minor**, with its one sharp in the key signature. Look first, then play without stopping.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "sight-em"
+text = "E minor: the key signature, the first note, the highest and lowest. Then play in time."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down and shake your right hand out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now **Low Song**, a melody of our own in E minor on the three bass strings, every note for the thumb. It climbs the E minor chord from the low E, reaches its D sharp on the fourth string, and falls back. In bar four the F sharp on the sixth string is at the second fret.
+
+Let the fingers rest lightly on the treble strings while the thumb plays: it steadies the hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "low-song"
+view = "front"
+text = "Listen once: a deep, singing melody for the thumb."
+
+[[step]]
+kind = "try"
+exercise = "low-song"
+text = "Wait mode: read every low note by its ledger lines."
+
+[[step]]
+kind = "timed"
+exercise = "low-song"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "low-song"
+text = "One take from start to finish, every note round and deep."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 47: a singing thumb. Tomorrow one melody that uses all six strings, high and low.
+"""
+
+[[exercise]]
+id = "sight-em"
+tempo = 60
+meter = [4, 4]
+click = "all"
+shift = -12
+read = { hand = "right", position = "Em", bars = 4, lengths = ["q", "h"], range = 8, seed = 10 }
+check = { window = 100 }
+
+[[exercise]]
+id = "low-song"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "Em"
+ladder = { from = 56, to = 72, step = 4 }
+right = "E2 q, G2 q, B2 q, E3 q | D#3 q, E3 q, B2 h | C3 q, B2 q, A2 q, G2 q | F#2 h, B2 h | E2 q, F#2 q, G2 q, A2 q | B2 q, C3 q, B2 q, A2 q | G2 q, A2 q, B2 q, D#3 q | E3 w"
+check = { window = 100 }

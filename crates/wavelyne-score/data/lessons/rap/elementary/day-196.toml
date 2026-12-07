@@ -1,0 +1,44 @@
+day = 196
+title = "Review: a finished portfolio"
+minutes = 25
+review = true
+gate = "portfolio-update"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and the last before the checkpoint week. This week you counted your songs, rewrote your very first one with everything you know, finished what was open, gave songs their endings, and listened back across the section. Today: drills from across the section, and the portfolio list brought up to date.
+"""
+
+[[step]]
+kind = "review"
+item = "day-102/density-climb"
+text = "The density climb, from the first week of this half."
+
+[[step]]
+kind = "review"
+item = "day-120/pocket-taps"
+text = "The pocket drill: on, behind, ahead."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whichever drill is due."
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "portfolio-update"
+tool = "notebook"
+text = "Bring your portfolio list up to date: every finished song with its title, style and form, the concept songs marked, and the feature verse on its own line."
+targets = ["items:11"]
+
+[[step]]
+kind = "make"
+id = "section-versions"
+tool = "flow"
+text = "Open any song you changed this week and save a version called 'section end', so the checkpoint has a clear snapshot."
+targets = ["song"]

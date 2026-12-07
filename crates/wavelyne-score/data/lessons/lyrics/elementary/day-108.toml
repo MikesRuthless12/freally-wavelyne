@@ -1,0 +1,53 @@
+day = 108
+title = "A step closer"
+minutes = 30
+gate = "second-a"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a hairbrush on a dressing table. The hairs caught in it, the worn handle, the mirror behind it, the morning it's used in a hurry."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+In close third, the second A can move the camera instead of the clock. The first A showed the character in her room; the second comes nearer: her hands, the thing she is holding, the word she nearly says.
+
+Moving closer raises the feeling without naming it. The listener leans in because the narrator did.
+
+The shape stays the same as the first A: four lines, the title in the same line, the same rhyme scheme. The pattern settles the ear, and the Bridge will soon unsettle it.
+"""
+
+[[step]]
+kind = "make"
+id = "second-a"
+tool = "lyrics"
+minutes = 12
+start = { style = "jazz", seed = 107, song = true }
+text = "Open Lyric twelve and write the second A to the same tune: four lines, the title in the same place, the camera one step closer to the character."
+targets = ["grade:refrain", "lines:verse:4", "pov:verse:third", "fits"]
+
+[[step]]
+kind = "break"
+text = "Pick up the nearest small object and look at it closely for twenty seconds, then put it down and stretch."
+
+[[step]]
+kind = "read"
+text = "Compare the scheme labels on the two As. They should match, AABB with AABB or ABAB with ABAB, so the listener settles into the pattern before the Bridge breaks it."
+
+[[step]]
+kind = "make"
+id = "match-scheme"
+tool = "lyrics"
+text = "Change line ends only until both As carry the same scheme label. Play them back to back."
+targets = ["grade:rhyme", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two As*. One line: how much closer the second A stands, and what it sees from there."
+targets = ["words:12"]

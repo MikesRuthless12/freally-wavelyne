@@ -1,0 +1,47 @@
+day = 183
+title = "Neo-soul: room to breathe"
+minutes = 30
+gate = "ns-sketch"
+
+[[step]]
+kind = "read"
+text = """
+**Neo-soul** is R&B's slower, warmer relative: lush chords that hang in the air, drums that sit back, melodies that take their time and leave long silences. The craft is the same — verse, pre-chorus, chorus, bridge — with more space in every part.
+
+Today is a listening sketch. Start a new song from the neo-soul example and use the part switches as a microscope: take each part away in turn and hear what it was doing. Then borrow one idea for your R&B song's bridge.
+"""
+
+[[step]]
+kind = "make"
+id = "ns-sketch"
+tool = "song"
+minutes = 10
+start = { style = "neo-soul", seed = 183, song = true }
+text = "Start a new song from today's neo-soul example and solo each part of its chorus in turn. Then strip its bridge to two parts or fewer, inserting a Bridge if it has none."
+targets = ["has:bridge", "parts:bridge:2"]
+
+[[step]]
+kind = "make"
+id = "ns-notes"
+tool = "notebook"
+minutes = 6
+text = "Four lines, one for each part you soloed: what it was doing, in plain words."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Which part carried the feeling when everything else was gone? That is often the one to keep in a stripped bridge. Notice too how long the silences are, and how the chords change less often than in pop.
+"""
+
+[[step]]
+kind = "make"
+id = "ns-borrow"
+tool = "notebook"
+minutes = 2
+text = "One line: the idea you'll borrow for your R&B song's bridge."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "The neo-soul sketch stays in your portfolio; you might finish it in the finishing weeks."

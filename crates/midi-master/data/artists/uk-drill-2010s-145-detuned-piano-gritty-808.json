@@ -1,0 +1,167 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-145-detuned-piano-gritty-808",
+  "type": "artist",
+  "name": "UK Drill 2010s · 145 BPM · detuned piano, gritty sub",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "afroswing",
+    "ny-drill"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 151,
+      "mode": 145
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Fm"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5
+    },
+    "snare": {
+      "placement": "drill_3_4"
+    },
+    "hihat": {
+      "fillDensity": 0.4,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.22,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.85,
+      "slidesPer4Bars": [
+        3,
+        5
+      ],
+      "portamentoMs": [
+        30,
+        60
+      ],
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "upwardWhoopProb": 0.45,
+      "longDownGlideProb": 0.55
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.4,
+      "arch": 0.1
+    }
+  },
+  "countermelody": {
+    "densityRatio": 0.2,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

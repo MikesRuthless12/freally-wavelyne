@@ -1,0 +1,8 @@
+{
+  "about": "A low 808 line on the 5-string, at its own pitch: C1 and D1 on the low B (index on the 1st fret, little on the 3rd), the open E, F1 and G1 on the E string — 1st position, 1-2-4",
+  "instrument": "pluckBass",
+  "style": "open",
+  "strings": 5,
+  "slices": "24 24 31 24 26 28 29 31",
+  "want": "0:1:1 0:1:1 1:3:4 0:1:1 0:3:4 1:0:0 1:1:1 1:3:4"
+}

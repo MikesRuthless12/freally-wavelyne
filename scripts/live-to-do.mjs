@@ -4,7 +4,7 @@
 // ▶ **This project has found six defects that only the shipped application
 // could show**, every one of them with a green suite behind it. `ci:local`
 // proves the code; this proves the product — it launches
-// `target/release/freally-ronin.exe`, drives it over the Chrome DevTools
+// `target/release/freally-wavelyne.exe`, drives it over the Chrome DevTools
 // Protocol, and writes an annotated walkthrough a person can follow by hand.
 //
 // ▶ **The red box is the point.** A screenshot with a caption is a screenshot;
@@ -17,24 +17,26 @@
 //
 // Usage: node scripts/live-to-do.mjs
 
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { chromium } from 'playwright';
-
+import { ROOT } from './lib/files.mjs';
 import { decodePng, encodePng } from './lib/png.mjs';
+import { driveShippedApp, replaceSection } from './lib/shipped-app.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
-const shots = join(root, 'private', 'live-to-do');
+// ⛔⛔ **THE VERSION IS READ, NOT TYPED.**
+//
+// ▶ **It was spelled out in three places here and bumped in two other files.**
+// Worse, the heading this script searches for carried the version too — so a
+// bump made the search miss the previous walkthrough, prepend a new one, and
+// leave the old section in the document. ⚠ The reader was then given two
+// contradictory walkthroughs, the stale one insisting the correct build is
+// stale. Found by `/code-review` on the v0.3.0 → v0.4.0 bump.
+const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+const shots = join(ROOT, 'private', 'live-to-do');
 
 /** ⛔ The port WebView2 is told to listen on. */
 const PORT = 9223;
-
-/** How long to wait for the window to answer. */
-const READY_MS = 40_000;
 
 /**
  * ⛔ **Draw a red rectangle on a PNG**, in place, four pixels thick.
@@ -70,24 +72,6 @@ function box(image, { x, y, width, height }, thickness = 4) {
       paint(left + t, py);
       paint(right - 1 - t, py);
     }
-  }
-}
-
-/** Wait until the debugger answers, or give up loudly. */
-async function waitForDebugger() {
-  const deadline = Date.now() + READY_MS;
-  for (;;) {
-    try {
-      const response = await fetch(`http://127.0.0.1:${PORT}/json/version`);
-      if (response.ok) return;
-    } catch {
-      // ⚠ Not yet. A connection refused here is the ordinary case for the
-      // first second or two, not a failure.
-    }
-    if (Date.now() > deadline) {
-      throw new Error(`the window never opened a debugger on ${PORT} within ${READY_MS} ms`);
-    }
-    await new Promise((done) => setTimeout(done, 250));
   }
 }
 
@@ -149,39 +133,18 @@ async function figure(page, name, selector, { optional = false } = {}) {
 }
 
 async function main() {
-  const exe = join(root, 'target', 'release', 'freally-ronin.exe');
-  if (!existsSync(exe)) {
-    throw new Error(`${exe} does not exist — run \`npm run tauri:build\` first`);
-  }
   mkdirSync(shots, { recursive: true });
 
-  console.log(`▶ launching ${exe}`);
-  const app = spawn(exe, [], {
-    env: {
-      ...process.env,
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}`,
-    },
-    stdio: 'ignore',
-    detached: false,
-  });
+  // ⚠ The launch, the attach and the wait for the transport are
+  // `scripts/lib/shipped-app.mjs`'s — see its header for why there is one copy.
+  const { page, kill } = await driveShippedApp(PORT);
 
   const steps = [];
   try {
-    await waitForDebugger();
-    const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
-    const context = browser.contexts()[0];
-    const page = context.pages()[0] ?? (await context.waitForEvent('page'));
-    await page.waitForLoadState('domcontentloaded');
-    // ⚠ The splash has its own time; the transport is the first thing that is
-    // definitely the application.
-    await page.waitForSelector('[data-testid="transport-play"]', {
-      timeout: READY_MS,
-    });
-
     steps.push({
       title: 'The window opens',
       figure: await figure(page, '01-window', '[data-testid="app-identity"]'),
-      look: 'The title bar reads **Freally Ronin v0.3.0**. If it says any other version, the build is stale.',
+      look: `The title bar reads **Freally Wavelyne v${VERSION}**. If it says any other version, the build is stale.`,
     });
 
     steps.push({
@@ -217,15 +180,15 @@ async function main() {
     // reachable, and it is the gesture no test performed until this one.
     const filter = page.locator('[data-testid="plugins-filter"]').first();
     if ((await filter.count()) > 0) {
-      await filter.fill('vise');
+      await filter.fill('compressor');
       await page.waitForTimeout(400);
     }
     steps.push({
-      title: 'The File Explorer finds Ronin’s own devices',
+      title: 'The File Explorer finds Wavelyne’s own devices',
       figure: await figure(page, '06-explorer', '[data-testid="plugins-filter"]', {
         optional: true,
       }),
-      look: '⛔ The list under the boxed filter must show **Vise · Ronin · Add**. If it is empty, the sixty-nine stock devices are unreachable again — that is the defect this build fixed, and it has shipped six times. ⚠ **You will also see a `Set aside` list of old `os error 2` failures.** Those are remembered from the scan cache written before this build; they clear the first time you press **Rescan** (the next step). They are history, not a live failure.',
+      look: '⛔ The list under the boxed filter must show **Vise · Wavelyne · Add**. If it is empty, the sixty-nine stock devices are unreachable again — that is the defect this build fixed, and it has shipped six times. ⚠ **You will also see a `Set aside` list of old `os error 2` failures.** Those are remembered from the scan cache written before this build; they clear the first time you press **Rescan** (the next step). They are history, not a live failure.',
     });
 
     if ((await filter.count()) > 0) {
@@ -237,7 +200,7 @@ async function main() {
       figure: await figure(page, '06b-roster', '[data-testid="plugins-filter"]', {
         optional: true,
       }),
-      look: 'Scroll the list. **Sixty-nine** devices say `Ronin`, and six more appear greyed with no controls — `Quarry`, `Herald`, `Bevel`, `Outpost`, `Ember` and `Salvage`. Each has a written reason in the changelog.',
+      look: 'Scroll the list. **Sixty-nine** devices say `Wavelyne`, and six more appear greyed with no controls — `Quarry`, `Herald`, `Bevel`, `Outpost`, `Ember` and `Salvage`. Each has a written reason in the changelog.',
     });
 
     // ⛔ The owner's own bug: the rescan that could not find the sandbox.
@@ -272,7 +235,7 @@ async function main() {
       figure: await figure(page, '06c-rescan', '[data-testid="plugins-rescan"]', {
         optional: true,
       }),
-      look: '⛔⛔ **THE ONE TO WATCH.** Before this build the scan stopped with *"plugin not found: …ronin-hostproc.exe: The system cannot find the file specified. (os error 2)"* for every plugin you own, because the sandbox binary was never built into the release and never packaged into an installer. It should now find your VST3 and CLAP plugins. **If any red error text appears, copy it.**',
+      look: '⛔⛔ **THE ONE TO WATCH.** Before this build the scan stopped with *"plugin not found: …wavelyne-hostproc.exe: The system cannot find the file specified. (os error 2)"* for every plugin you own, because the sandbox binary was never built into the release and never packaged into an installer. It should now find your VST3 and CLAP plugins. **If any red error text appears, copy it.**',
     });
 
     steps.push({
@@ -299,7 +262,7 @@ async function main() {
       look: 'The **status bar** now explains it: *the project’s time signature — how many beats a bar has, and what a beat is worth.* That sentence belongs down there and nowhere else.',
     });
 
-    // ⛔ Add one of Ronin's own devices to a track, which is the other half of
+    // ⛔ Add one of Wavelyne's own devices to a track, which is the other half of
     // "reachable": it has to be in the list AND it has to load.
     // ⚠ **A track has to be selected first**, and the product says so: the
     // button's own tooltip reads "Select a track first." A walkthrough that
@@ -344,14 +307,14 @@ async function main() {
       figure: await figure(page, '14-browser-place', '[data-testid="browser-devices"]', {
         optional: true,
       }),
-      look: 'Every instrument Ronin has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.',
+      look: 'Every instrument Wavelyne has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.',
     });
 
     // ⛔ **One that can actually be heard**, not merely the first ▶.
     //
-    // ⚠ Most of Ronin's instruments are samplers: their ▶ answers *"load a
+    // ⚠ Most of Wavelyne's instruments are samplers: their ▶ answers *"load a
     // sample into it"*, which is a true answer and a useless screenshot under a
-    // caption promising a waveform. This step drove `Armory` for one build and
+    // caption promising a waveform. This step drove `Wavelyne Multisampler` for one build and
     // pictured the refusal. Six devices sound unaided; take one of those.
     const hear = page.locator('[data-testid^="plugin-preview-"][data-can-hear="true"]').first();
     if ((await hear.count()) === 0) {
@@ -414,17 +377,15 @@ async function main() {
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
     }
-
-    await browser.close();
   } finally {
-    app.kill();
+    kill();
   }
 
   const lines = [
-    '## ▶▶▶ HOW TO TEST `v0.3.0` BY HAND — driven, boxed and captioned',
+    `## ▶▶▶ HOW TO TEST \`v${VERSION}\` BY HAND — driven, boxed and captioned`,
     '',
     `⚠ Written by \`scripts/live-to-do.mjs\` on ${new Date().toISOString()}, by`,
-    'launching `target/release/freally-ronin.exe` and driving it. Every figure is a',
+    'launching `target/release/freally-wavelyne.exe` and driving it. Every figure is a',
     'real screenshot of that binary, and **every red box is drawn from the**',
     "**element's own bounding box** — so a box cannot point at the wrong thing.",
     '',
@@ -440,17 +401,10 @@ async function main() {
     lines.push('');
   });
 
-  const doc = join(root, 'Live-To-Do.md');
-  const existing = readFileSync(doc, 'utf8');
-  const marker = '## ▶▶▶ HOW TO TEST `v0.3.0` BY HAND';
-  const at = existing.indexOf(marker);
-  const next = at === -1 ? -1 : existing.indexOf('\n## ', at + marker.length);
-  const section = `${lines.join('\n')}\n`;
-  const updated =
-    at === -1
-      ? `${section}\n${existing}`
-      : existing.slice(0, at) + section + (next === -1 ? '' : existing.slice(next + 1));
-  writeFileSync(doc, updated);
+  // ⛔ **Matches ANY previous walkthrough, whatever version it names**, so the
+  // section is replaced rather than accumulated. A version-specific search is
+  // how the v0.3.0 section would have survived the bump.
+  replaceSection(/^## ▶▶▶ HOW TO TEST `v[^`]+` BY HAND/m, `${lines.join('\n')}\n`);
   console.log(`✔ ${steps.length} steps written into Live-To-Do.md`);
 }
 

@@ -1,0 +1,45 @@
+day = 39
+title = "A/B: the original and the re-arrangement"
+minutes = 25
+gate = "ab"
+
+[[step]]
+kind = "read"
+text = """
+Two arrangements of one song, side by side. The melody and chords haven't changed, yet you have two different listening experiences. Today you compare them carefully, one question at a time, and make the last fixes.
+"""
+
+[[step]]
+kind = "make"
+id = "diff"
+tool = "song"
+text = "Carry on with your re-arrangement: save it as 'Re-arranged', then compare it with 'Country — finished' and read through the diff."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "ab"
+tool = "song"
+text = "Play the first hook of each version back to back, then the last hook of each, and make one last fix to the re-arrangement so it follows its plan. Check wants the first hook fuller and higher in energy than the first verse."
+minutes = 8
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the re-arrangement's plan against its result: one line per section, the plan's number beside the readout's."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Write a short paragraph: what changed between the two versions, why you made each change, and how close each came to its own plan."
+targets = ["words:50"]

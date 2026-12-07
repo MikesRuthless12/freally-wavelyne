@@ -1,0 +1,53 @@
+day = 64
+title = "Study a rock song"
+minutes = 30
+gate = "riff"
+
+[[step]]
+kind = "read"
+text = """
+A new song, a new genre: rock. Rock songs are often built on a **riff**, a short, catchy instrumental figure that repeats. The riff is the seed: it opens the song, drives the verses and comes back between sections.
+
+The rock rhythm section plays hard and straight. The drums drive in steady eighths on the hats or the ride cymbal. The bass locks to the kick and often follows the riff. The chords play the guitar's part: thick, simple chords, often just the root and the note five steps above it.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the rock song you'll arrange this week, and play it through once."
+start = { style = "rock", seed = 64, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing, the readout, and what the rhythm section does there."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up and shake out your arms."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your energy plan for this song: one line per section with a number and the reason for it."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Find the riff: the short figure in the Chords or the Counter that repeats and that you'd hum after one listen. A rock intro very often plays it straight away, without the voice, for four to eight bars.
+"""
+
+[[step]]
+kind = "make"
+id = "riff"
+tool = "song"
+text = "Make the intro a riff intro: paste in the clips that carry the riff, the Chords and the Counter or the Bass, switch the Melody off, and keep it to eight bars or fewer. Check wants an intro of eight bars or fewer, with at most three parts."
+minutes = 6
+targets = ["intro:8", "parts:intro:3"]

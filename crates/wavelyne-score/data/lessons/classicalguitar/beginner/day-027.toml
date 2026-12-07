@@ -1,0 +1,84 @@
+day = 27
+title = "Valley Song: two voices, forte and piano"
+minutes = 25
+gate = "valley-song"
+
+[[step]]
+kind = "review"
+item = "day-026/melody-on-top"
+text = "Warm up: the melody in front of the bass."
+
+[[step]]
+kind = "read"
+text = """
+Today a whole piece of our own in two voices: **Valley Song**, sixteen bars in A minor. It has two halves. The first eight bars are the tune, played **forte**. The last eight are the same tune again with eighth notes woven into it, played **piano**, like a memory of the first.
+
+First learn the tune on its own. Every bar starts with a pinch on an open bass.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "valley-tune"
+view = "front"
+text = "The first eight bars: the tune over its basses."
+
+[[step]]
+kind = "try"
+exercise = "valley-tune"
+text = "Wait mode: read both parts of each pinch."
+
+[[step]]
+kind = "timed"
+exercise = "valley-tune"
+text = "With the click, forte: full and firm, the melody in front."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall, the guitar resting on your left thigh."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole piece. At bar nine the music turns piano: lighter strokes in both hands, the eighth notes soft and even, and the tempo just the same as before.
+
+A change of dynamics is a change of colour, not of speed. If the soft half starts to slow down, count out loud through it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "valley-song"
+view = "front"
+text = "Listen once: the tune forte, then its piano variation."
+
+[[step]]
+kind = "timed"
+exercise = "valley-song"
+text = "The whole piece, a little faster each time you pass: eight bars forte, eight piano."
+
+[[step]]
+kind = "perform"
+exercise = "valley-song"
+text = "One take from start to finish, the two halves clearly different."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 27: a whole piece with two voices and two dynamics. Tomorrow is a review Day, and then the checkpoint that closes the Beginner section.
+"""
+
+[[exercise]]
+id = "valley-tune"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "A2+E4 q, E4 q, D4 q, C4 q | D3+D4 q, F4 q, E4 h | A2+C4 q, B3 q, A3 q, C4 q | E2+B3 w | A2+E4 q, E4 q, D4 q, C4 q | D3+F4 q, E4 q, D4 h | E2+C4 q, B3 q, D4 q, B3 q | A2+A3 w"
+check = { window = 120, soft_loud = "loud" }
+
+[[exercise]]
+id = "valley-song"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "A2+E4 q, E4 q, D4 q, C4 q | D3+D4 q, F4 q, E4 h | A2+C4 q, B3 q, A3 q, C4 q | E2+B3 w | A2+E4 q, E4 q, D4 q, C4 q | D3+F4 q, E4 q, D4 h | E2+C4 q, B3 q, D4 q, B3 q | A2+A3 w | A2+E4 q, D4 e, C4 e, B3 q, C4 q | D3+D4 q, E4 e, F4 e, E4 h | A2+C4 q, B3 e, A3 e, B3 q, C4 q | E2+B3 w | A2+E4 q, D4 e, C4 e, B3 q, C4 q | D3+F4 q, E4 e, D4 e, C4 q, D4 q | E2+B3 q, C4 e, B3 e, D4 q, B3 q | A2+A3 w"
+check = { window = 120, dynamics = "echo" }

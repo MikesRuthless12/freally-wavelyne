@@ -1,0 +1,69 @@
+day = 367
+title = "Ears: how did it end?"
+minutes = 25
+gate = "ending367"
+
+[[step]]
+kind = "review"
+item = "day-366/echo366"
+text = "Warm up: an echo in minor."
+
+[[step]]
+kind = "read"
+text = "A short piece plays; listen to its end. Major or minor? Play its last chord back. Then: did it end finished (on I) or unfinished (on V)? Play its last bass note."
+
+[[step]]
+kind = "watch"
+exercise = "end367-listen"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "ending367"
+memory = true
+text = "Play the last chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "end367b-listen"
+memory = true
+text = "Another: listen to how it stops."
+
+[[step]]
+kind = "try"
+exercise = "ending367b"
+memory = true
+text = "Play its last bass note: was it home, or the dominant?"
+
+[[exercise]]
+id = "end367-listen"
+tempo = 72
+meter = [4, 4]
+chords = { key = "A", mode = "minor", progression = "i iv V7 i", hand = "left", pattern = "blocked" }
+right = "E4 q 3, D4 q 2, C4 q 1, D4 q 2 | C4 q 1, D4 q 2, F4 h 4 | E4 q 4, D4 q 3, B3 h 2 | A3 w 1"
+
+[[exercise]]
+id = "ending367"
+tempo = 72
+meter = [4, 4]
+right = "A3+C4+E4 w 1+2+4"
+check = { spread = 80 }
+
+[[exercise]]
+id = "end367b-listen"
+tempo = 72
+meter = [4, 4]
+chords = { key = "G", progression = "I IV I V", hand = "left", pattern = "blocked" }
+right = "B4 q 3, A4 q 2, G4 h 1 | C5 q 4, B4 q 3, A4 h 2 | B4 q 3, D5 q 5, B4 h 3 | A4 w 2"
+
+[[exercise]]
+id = "ending367b"
+tempo = 72
+meter = [4, 4]
+left = "D3 w 1"
+check = { window = 300 }

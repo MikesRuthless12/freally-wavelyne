@@ -1,0 +1,92 @@
+day = 4
+title = "Skips"
+minutes = 20
+gate = "skip-tune"
+
+[[step]]
+kind = "review"
+item = "day-003/beat-tune"
+text = "Warm up: yesterday's tune of long and short notes, in time."
+
+[[step]]
+kind = "read"
+text = """
+A tune can also jump. A **skip** leaps over one key — from C to E, leaving D out. Steps make a tune smooth; skips make it lively.
+
+Listen for the jumps before you see them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "skip-tune"
+memory = true
+text = "Listen: where does the tune leap, and where does it walk?"
+
+[[step]]
+kind = "try"
+exercise = "skip-tune"
+memory = true
+text = "Play it back by ear, starting on Middle C."
+
+[[step]]
+kind = "read"
+text = """
+On the page a skip is easy to spot. From a line it jumps to the next line up or down, over the space between. From a space it jumps to the next space.
+
+A step, remember, goes from a line to a space. So: line to space is a step, line to line is a skip.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "skip-tune"
+text = "Now with the music. Watch the skips jump from line to line."
+
+[[step]]
+kind = "try"
+exercise = "skip-tune"
+text = "Read it yourself. Line to line, or space to space, means leave a key out."
+
+[[step]]
+kind = "try"
+exercise = "step-or-skip"
+text = "A new line mixing steps, skips and repeats. Name each move to yourself before you play it."
+
+[[step]]
+kind = "break"
+text = "Open and close your hands slowly five times."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: in your short look, find one skip before you start. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And another. The click won't wait, so let your eyes move on to the next note early."
+
+[[exercise]]
+id = "skip-tune"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 h 5 | E4 q 3, G4 q 5, E4 h 3 | F4 q 4, D4 q 2, E4 q 3, C4 q 1 | D4 h 2, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "step-or-skip"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, E4 q 3 | C4 q 1, C4 q 1, D4 h 2 | D4 q 2, F4 q 4, E4 q 3, D4 q 2 | E4 h 3, C4 h 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 41 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 42 }
+check = { notes = 0.8, window = 150 }

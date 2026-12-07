@@ -1,0 +1,54 @@
+day = 115
+title = "Eight-bar phrases"
+minutes = 25
+gate = "split"
+
+[[step]]
+kind = "read"
+text = """
+In club music something changes every eight bars: a part comes in, a part drops out, the hi-hats get busier. Even without words, the listener feels the phrase turning, and the turn keeps the body moving. Sixteen bars with nothing new can feel long on a dance floor.
+
+One change is enough. Two changes at once blur the turn; one marks it clearly.
+"""
+
+[[step]]
+kind = "make"
+id = "bar-nine"
+tool = "song"
+text = "Carry on with your house track. Play verse 1 and listen at its ninth bar: does anything change there?"
+start = { style = "house", seed = 113, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "split"
+tool = "song"
+text = "Split each 16-bar verse in two: resize it to eight bars, Duplicate it, and give the second half one thing the first lacks, such as the counter or a busier hi-hat take on a unique clip. Check wants every verse eight bars, and fours."
+minutes = 10
+targets = ["bars:verse:8", "fours"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+Now give each verse its own turn. If verse 1 adds the counter at its ninth bar, let verse 2 add something else: a part an octave higher, or a busier drum take. The track keeps finding a new detail without ever leaving its groove.
+"""
+
+[[step]]
+kind = "make"
+id = "second"
+tool = "song"
+text = "In verse 2's second half, change a different thing from verse 1's, still only one."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line per verse: what changes at its ninth bar."
+targets = ["items:2"]

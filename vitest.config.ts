@@ -20,9 +20,24 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
+    // ⛔ **Node 25 and later bring their own `localStorage`**, and without
+    // `--localstorage-file` it is a getter that answers `undefined`. jsdom's
+    // storage never replaces it, so on a Node newer than `.nvmrc` every test of
+    // a storage path read nothing: `splash.reduce.test.tsx` was red on this
+    // machine's Node 26 and green on CI's Node 22. Switched off here, Node's
+    // global is not defined at all, so jsdom's shows through. (Node 22 accepts
+    // the flag and already behaves this way.)
+    execArgv: ['--no-experimental-webstorage'],
     // ⛔ e2e is Playwright's job and it is a separate gate. A Playwright spec
     // picked up by vitest fails in a way that reads like a broken component.
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    //
+    // ⛔⛔ **`scripts/` IS IN THE SET FROM TASK-129, AND IT HAD TO BE.** The
+    // build scripts are as much a part of the product as `src/` — one of them
+    // decides whether an installed application can ever be updated again — and
+    // `src/**` alone meant a test written beside a script was **collected by
+    // nothing**: green, never run, and indistinguishable from a passing one.
+    // ⚠ That is this project's signature defect pointed at its own test suite.
+    include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.{test,spec}.mjs'],
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     css: true,
   },

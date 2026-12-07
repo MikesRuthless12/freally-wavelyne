@@ -1,0 +1,218 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2000s-110-pluck-synth",
+  "type": "artist",
+  "name": "Afrobeats 2000s · 110 BPM · pluck synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "afrobeats",
+    "rap",
+    "hiplife"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "trap",
+    "afroswing",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 120,
+      "mode": 110
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Gm",
+        "Cm",
+        "Fm",
+        "C",
+        "G"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.55
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "chordToneBias": 0.78,
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.25,
+      "arch": 0.15
+    },
+    "timbreHint": "pluck_synth"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.35,
+      0.55
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "pop",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 120,
+          "mode": 110
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "name": "rap",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 118,
+          "mode": 108
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "hihat": {
+          "base": {
+            "values": [
+              "16th",
+              "16T"
+            ],
+            "weights": [
+              4,
+              2
+            ]
+          },
+          "continuous": true,
+          "fillDensity": 0.6,
+          "rolls": {
+            "vocab": {
+              "values": [
+                "16T",
+                "32"
+              ],
+              "weights": [
+                3,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "bar_4"
+            ],
+            "freqPerBar": 0.5,
+            "velocityRamp": true
+          }
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.6,
+          "slidesPer4Bars": [
+            2,
+            3
+          ],
+          "slideIntervals": {
+            "values": [
+              "P5",
+              "m3",
+              "P8"
+            ],
+            "weights": [
+              3,
+              3,
+              2
+            ]
+          },
+          "register": [
+            24,
+            40
+          ],
+          "distortion": "medium"
+        }
+      },
+      "chords": {
+        "harmonicRhythm": {
+          "values": [
+            "vamp"
+          ],
+          "weights": [
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

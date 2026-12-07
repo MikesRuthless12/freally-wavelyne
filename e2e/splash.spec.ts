@@ -2,131 +2,80 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /**
- * The splash — § F-21, **as amended by the owner on 2026-08-25**.
+ * The splash — § F-21, **as amended by the owner on 2026-09-17**.
  *
- * ⛔ **It is its own window and its own page now**, so this file drives
+ * ▶ *"just play this gif here for like 3.5-4 seconds"*, *"have it center
+ * screen"*, *"nothing else around it, no form, no exit button, nothing"*.
+ *
+ * ⛔ **It is its own window and its own page**, so this file drives
  * `/splash.html` directly rather than looking for an overlay inside the
  * application. The overlay it replaced could never be bigger than the
- * application's window and always had the theme's ground painted behind the
- * cut-out figure; the owner asked for the figure and nothing else, at a size
- * taken from the monitor.
+ * application's window and always had the theme's ground painted behind it.
  *
- * ⚠ **What Playwright can and cannot see here.** It can drive the page: the
- * jump, its shape, the transparency, the schedule, and the hand-off call. It
- * cannot see the *window* — transparent, undecorated, always-on-top, sized from
- * the display — because that is Rust's, and a browser has no window manager.
- * Those rows are in `Live-To-Do.md`.
+ * # ⛔⛔ THIS FILE USED TO MEASURE A JUMP THAT NO LONGER EXISTS
+ *
+ * ▶ Until 2026-09-17 the splash was a hand-authored leap: a figure carried
+ * along `arc(u) = 51 − 17u − 78·sin(πu)`, scaled by `0.1333 × 15^u`, sampled
+ * every 5 % into twenty-one keyframes. Half of this file was a Web Animations
+ * harness that paused the document, seeked to an exact millisecond and compared
+ * poses — *"enters from below, rises, then falls"*, *"stands still before it
+ * leaps"*, *"ends far larger than the screen"*.
+ *
+ * ⛔ **A GIF animates itself, and `document.getAnimations()` cannot see inside
+ * one.** Every one of those cases was measuring an element that no longer
+ * moves; they were not failing, they were **passing over nothing**, which is
+ * worse. ⚠ The one that made it visible was `loads the downscaled artwork`,
+ * which asserted no request contained `FreallyWavelyneSplashScreenLogo` — a
+ * filename deleted in the same change, so the loop was a tautology that would
+ * report green whatever the splash loaded.
+ *
+ * ▶ So the poses are gone, not ported, and what is left is every claim that is
+ * still about something: what is drawn, what is not, that nothing skips it,
+ * that it hands back exactly once, and that reduced motion gets a still frame.
+ *
+ * # ⚠ WHAT PLAYWRIGHT CAN AND CANNOT SEE HERE
+ *
+ * It can drive the page. It cannot see the *window* — transparent, undecorated,
+ * always-on-top, sized from the display — because that is Rust's, and a browser
+ * has no window manager. Those rows are in `Live-To-Do.md`.
  */
 
-/** The jump plus its fade, with room for a slow CI runner. */
-const GENEROUS_MS = 6000;
+/** The logo's hold plus its fade, with room for a slow CI runner. */
+const GENEROUS_MS = 8000;
 
 const figure = '[data-testid="splash-figure"]';
 
 /**
- * Waits for the jump to actually begin.
+ * Waits for the logo to actually be playing.
  *
- * ⛔ **Not the same as the page having loaded.** A CSS animation does not start
- * until the document produces its first frame, and the first frame waits on the
- * artwork decoding — about a second and a half in a cold browser. `Leap.tsx`
- * gates the whole sequence on that for exactly this reason, and a test that
- * timed from `goto` instead would sample the first pose three times and call it
- * a jump.
+ * ⛔ **Not the same as the page having loaded.** `Splash.tsx` gates the whole
+ * schedule on `decode()` — about a second and a half in a cold browser — and a
+ * test that timed from `goto` would be measuring the decode.
  */
-async function jumpStarts(page: Page): Promise<void> {
-  await page.waitForSelector(`${figure}[data-playing="true"]`, { timeout: 10000 });
-}
-
-/**
- * Pauses the jump and reads the figure's box at an exact point in it.
- *
- * ⛔ **Seeked, not waited for.** Sampling an animation with `waitForTimeout`
- * measures the machine as much as the animation: under two workers on a loaded
- * runner the samples slide, and this file's whole job is comparing poses. The
- * Web Animations API can be told where to be, so it is.
- */
-interface Pose {
-  readonly height: number;
-  /** The vertical centre of the figure, in viewport pixels. */
-  readonly centre: number;
-  /** The leading edge, so a sideways drift is measurable and not only a guess. */
-  readonly left: number;
-}
-
-/**
- * Pauses everything and reads the figure's box at an exact **millisecond** on
- * the animation's own clock.
- *
- * ⚠ `currentTime` counts from the start of the delay, so `0` is the first
- * frame of the hold and `delay` is the first frame of the jump. That is what
- * makes this the right tool for measuring the hold and `poseAt` the wrong one —
- * `poseAt` takes a fraction of the *active* phase and can never address a
- * moment before it.
- */
-async function poseAtMs(page: Page, milliseconds: number): Promise<Pose> {
-  return page.evaluate((at) => {
-    const element = document.querySelector('[data-testid="splash-figure"]');
-    if (element === null) return { height: 0, centre: 0, left: 0 };
-    for (const animation of document.getAnimations()) {
-      animation.pause();
-      animation.currentTime = at;
-    }
-    const box = element.getBoundingClientRect();
-    return { height: box.height, centre: box.y + box.height / 2, left: box.x };
-  }, milliseconds);
-}
-
-async function poseAt(page: Page, fraction: number): Promise<{ height: number; centre: number }> {
-  return page.evaluate((where) => {
-    const element = document.querySelector('[data-testid="splash-figure"]');
-    if (element === null) return { height: 0, centre: 0 };
-    // ⚠ **Every animation in the document, not just the figure's.** The arc and
-    // the approach run on two different elements — see `window.css` — so seeking
-    // only the one on the image would move the scale and leave the figure's
-    // position at whatever the arc happened to be showing.
-    for (const animation of document.getAnimations()) {
-      animation.pause();
-      // ⚠ A fraction of this animation's own duration, not a millisecond mark.
-      // The jump has been retimed four times; seeking to fixed times meant every
-      // change silently pushed the later samples past the end, where they all
-      // read the same final pose and the comparisons stopped meaning anything.
-      const timing = animation.effect?.getTiming();
-      const total = Number(timing?.duration ?? 0);
-      // ⛔ **`currentTime` is measured from the start of the DELAY, not from the
-      // first keyframe**, and `getTiming().duration` is the iteration on its own.
-      // So the delay has to be added back or every sample lands that much early.
-      // The 320 ms hold added on 2026-08-25 — the figure standing still before it
-      // leaps — put `where: 0` inside the hold and `where: 1` at 85 % of the
-      // jump, and this file went red on both ends of it. ⚠ That is the gate
-      // working: a timeline change it could not see would have been a splash
-      // nobody was measuring any more.
-      const delay = Number(timing?.delay ?? 0);
-      animation.currentTime = delay + total * where;
-    }
-    const box = element.getBoundingClientRect();
-    return { height: box.height, centre: box.y + box.height / 2 };
-  }, fraction);
+async function playing(page: Page): Promise<void> {
+  await page.waitForSelector(`.wavelyne-splash-stage[data-playing="true"]`, { timeout: 10_000 });
 }
 
 test.describe('the splash page', () => {
-  test('draws the figure, and nothing else', async ({ page }) => {
+  test('draws the logo, and nothing else', async ({ page }) => {
     await page.goto('/splash.html');
     await expect(page.locator(figure)).toBeVisible();
     // ⛔ One image and no words. A wordmark, a version string, a progress line
-    // or a skip button would each be something drawn beside the cut-out — and
-    // this window is the figure over the desktop, nothing more.
+    // or a skip button would each be something drawn beside the logo — and this
+    // window is the logo over the desktop, nothing more.
     expect(await page.locator('#splash-root img').count()).toBe(1);
     expect((await page.locator('#splash-root').innerText()).trim()).toBe('');
-    // ⚠ The only other elements are the two layers the animation runs on — the
-    // fade and the arc — neither of which paints anything. The transparency test
-    // below is what holds that.
-    expect(await page.locator('#splash-root *').count()).toBe(3);
+    // ⚠ **The stage and the image, and that is all.** It was three elements
+    // when the animation needed a separate arc layer so its scale would not
+    // multiply with its translate. A GIF needs no such layer, and a count that
+    // was not lowered with it would have let one back in unnoticed.
+    expect(await page.locator('#splash-root *').count()).toBe(2);
   });
 
   test('⛔ paints no background of any colour, anywhere', async ({ page }) => {
     // ⛔ THE test for this window. It sits over the desktop; a background on
-    // `html`, on `body`, or on either layer inside is a rectangle of colour
-    // around the Ronin — exactly what it was rejected for having.
+    // `html`, on `body`, or on either element inside is a rectangle of colour
+    // around the logo — exactly what the overlay was rejected for having.
     await page.goto('/splash.html');
     const backgrounds = await page.evaluate(() => {
       const of = (node: Element | null) =>
@@ -135,8 +84,7 @@ test.describe('the splash page', () => {
         of(document.documentElement),
         of(document.body),
         of(document.getElementById('splash-root')),
-        of(document.querySelector('.ronin-leap-stage')),
-        of(document.querySelector('.ronin-leap-arc')),
+        of(document.querySelector('.wavelyne-splash-stage')),
         of(document.querySelector('[data-testid="splash-figure"]')),
       ];
     });
@@ -145,148 +93,46 @@ test.describe('the splash page', () => {
     }
   });
 
-  test('⛔ jumps: enters from below, rises, then falls — closing the whole time', async ({
-    page,
-  }) => {
-    // ⛔ The owner's own description, measured. *"Coming in as it's jumping up
-    // and moving closer, and coming down as it's moving closer from the jump."*
-    // So: it must ENTER from under the bottom edge, RISE, FALL again — and grow
-    // at every single step, because the distance between you and it may never
-    // increase. A zoom, a rise, or a fall alone passes none of this.
+  /**
+   * ⛔⛔ **CENTRED, WHICH THE OWNER ASKED FOR IN SO MANY WORDS.**
+   *
+   * ⚠ **Within a pixel of the window's own centre, on both axes.** The old
+   * positioning was `inset-*-start: 50%` pulled back by `translate(-50%, -50%)`,
+   * which centres the element's CORNER first and corrects it — so the artwork
+   * sat off to one side for as long as the decode took. `place-items: center`
+   * has no such intermediate state, and this is what says so.
+   */
+  test('⛔⛔ sits in the middle of the window, on both axes', async ({ page }) => {
     await page.goto('/splash.html');
-    await jumpStarts(page);
-    const view = page.viewportSize() ?? { width: 0, height: 0 };
+    await playing(page);
+    const box = await page.locator(figure).boundingBox();
+    const view = page.viewportSize();
+    expect(box, 'the logo has no box').not.toBeNull();
+    expect(view, 'the page has no viewport').not.toBeNull();
 
-    // ⚠ The apex sits at 59 % of the timeline — the climb and the fall are
-    // deliberately not the same length. These are either side of it.
-    const entering = await poseAt(page, 0);
-    const rising = await poseAt(page, 0.3);
-    const apex = await poseAt(page, 0.59);
-    const falling = await poseAt(page, 0.82);
-    const landing = await poseAt(page, 1);
-
-    // It comes in from off the bottom.
-    expect(entering.centre, 'it did not enter from below the frame').toBeGreaterThan(
-      view.height * 0.8,
-    );
-    // Up…
-    expect(rising.centre, 'it never rose').toBeLessThan(entering.centre);
-    expect(apex.centre, 'it never reached an apex above the middle').toBeLessThan(
-      view.height * 0.4,
-    );
-    // …and back down, past where it turned.
-    expect(falling.centre, 'it never came back down').toBeGreaterThan(apex.centre);
-    expect(landing.centre, 'the descent stopped short').toBeGreaterThan(falling.centre);
-
-    // ⛔ And closing at every step, through the rise and the fall alike. This is
-    // the half that makes it a jump toward you rather than a jump on a stage.
-    for (const [before, after, when] of [
-      [entering, rising, 'on the way up'],
-      [rising, apex, 'into the apex'],
-      [apex, falling, 'over the top'],
-      [falling, landing, 'on the way down'],
-    ] as const) {
-      expect(after.height, `it stopped closing ${when}`).toBeGreaterThan(before.height);
-    }
+    const centre = { x: (view?.width ?? 0) / 2, y: (view?.height ?? 0) / 2 };
+    expect((box?.x ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo(centre.x, 0);
+    expect((box?.y ?? 0) + (box?.height ?? 0) / 2).toBeCloseTo(centre.y, 0);
   });
 
-  test('⛔ stands still before it leaps — it does not drift into the jump', async ({ page }) => {
-    // ⛔ Owner's report, 2026-08-25: *"the very beginning of it the Ronin kind
-    // of jitters from left to right before jumping"*, and the instruction:
-    // *"ensure that it is just in one spot before jumping into the air"*. The
-    // hold is what makes that true, and this is what proves the hold is real
-    // rather than a token nothing reads.
+  /**
+   * ⛔ **Drawn at its own size**, because the artwork is a raster the owner
+   * supplied. ⚠ Scaling a 300 × 300 mark up softens the edges it is made of,
+   * and the window is sized from the monitor so there is always room for it 1:1.
+   */
+  test('⛔ draws the artwork at 1:1 and does not resample it', async ({ page }) => {
     await page.goto('/splash.html');
-    await jumpStarts(page);
-
-    const delay = await page.evaluate(() => {
-      const animations = document.getAnimations();
-      return Math.min(...animations.map((a) => Number(a.effect?.getTiming().delay ?? 0)));
+    await playing(page);
+    const drawn = await page.evaluate(() => {
+      const image = document.querySelector('[data-testid="splash-figure"]');
+      if (!(image instanceof HTMLImageElement)) return null;
+      const box = image.getBoundingClientRect();
+      return { width: box.width, height: box.height, natural: image.naturalWidth };
     });
-    expect(delay, 'nothing holds the figure before the jump').toBeGreaterThan(0);
-
-    // Three samples inside the hold. ⚠ Absolute milliseconds here, not
-    // fractions: `poseAt` measures fractions of the *active* phase, and the
-    // whole point of these is that they are before it.
-    const held = await Promise.all([0, delay * 0.5, delay * 0.98].map((at) => poseAtMs(page, at)));
-    const [first] = held;
-    for (const pose of held) {
-      // ⚠ Sub-pixel, not exact. A rounded layout can differ in the last
-      // fraction of a pixel between two reads of a *static* box; a figure that
-      // is actually moving covers tens of pixels over 320 ms.
-      expect(Math.abs(pose.centre - (first?.centre ?? 0)), 'it moved during the hold').toBeLessThan(
-        1,
-      );
-      expect(Math.abs(pose.height - (first?.height ?? 0)), 'it grew during the hold').toBeLessThan(
-        1,
-      );
-      expect(
-        Math.abs(pose.left - (first?.left ?? 0)),
-        'it drifted sideways during the hold',
-      ).toBeLessThan(1);
-    }
-
-    // …and it does leap afterwards. ⛔ Without this the test passes on an
-    // animation that never runs at all, which is the cheapest way to hold still.
-    const moving = await poseAt(page, 0.3);
-    expect(moving.centre, 'it held still and then never jumped').toBeLessThan(
-      (first?.centre ?? 0) - 10,
-    );
-  });
-
-  test('⛔ is already in its opening pose before the animation attaches', async ({ page }) => {
-    // ⛔ **The other half of the jitter, and the half that was actually
-    // visible.** `Leap.tsx` waits for `decode()` before setting `data-playing`,
-    // so the figure is on screen *before* the animation exists. With no static
-    // transform it laid out at `height: 117%` with its top-left corner on the
-    // window centre — huge, off to one side — and snapped to tiny-and-centred
-    // the moment the animation attached.
-    //
-    // ⚠ The artwork is held back so that window is long enough to measure. That
-    // is not a contrivance: it is a cold start on a slow disk, which is exactly
-    // the case `Live-To-Do.md` asks a human to look at.
-    await page.route('**/splash-*.png', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      await route.continue();
-    });
-    await page.goto('/splash.html');
-
-    const resting = await page.evaluate(() => {
-      const element = document.querySelector('[data-testid="splash-figure"]');
-      if (element === null) return { height: 0, playing: 'missing' };
-      return {
-        height: element.getBoundingClientRect().height,
-        playing: element.getAttribute('data-playing') ?? 'missing',
-      };
-    });
-    expect(resting.playing, 'the animation had already started — nothing was measured').toBe(
-      'false',
-    );
-
-    await jumpStarts(page);
-    const opening = await poseAtMs(page, 0);
-
-    // ⛔ The resting height and the opening height are the same thing. Before
-    // the fix they differed by more than seven times.
-    expect(
-      Math.abs(resting.height - opening.height),
-      `it snapped from ${resting.height.toFixed(0)}px to ${opening.height.toFixed(0)}px when the jump attached`,
-    ).toBeLessThan(2);
-  });
-
-  test('⛔ ends far larger than the screen — it arrives past the camera', async ({ page }) => {
-    // The owner asked for it to finish about three times the size it used to,
-    // and to look like it is coming out of the screen. Measuring the finish
-    // against the viewport is the honest way to hold that: it must overflow.
-    await page.goto('/splash.html');
-    await jumpStarts(page);
-    const start = await poseAt(page, 0);
-    const end = await poseAt(page, 1);
-    const view = page.viewportSize() ?? { width: 0, height: 1 };
-
-    expect(end.height / view.height, 'it never outgrew the window').toBeGreaterThan(1.5);
-    const growth = end.height / (start.height || 1);
-    expect(growth, `only grew ${growth.toFixed(1)}×`).toBeGreaterThan(8);
+    expect(drawn, 'no image element').not.toBeNull();
+    expect(drawn?.natural, 'the artwork never decoded').toBeGreaterThan(0);
+    expect(drawn?.width).toBeCloseTo(drawn?.natural ?? 0, 0);
+    expect(drawn?.height).toBeCloseTo(drawn?.natural ?? 0, 0);
   });
 
   test('⛔ nothing skips it — no key, no click, no button', async ({ page }) => {
@@ -298,6 +144,19 @@ test.describe('the splash page', () => {
     await page.waitForTimeout(400);
     await expect(page.locator(figure), 'something skipped it').toBeVisible();
     expect(await page.locator('button').count()).toBe(0);
+    expect(await page.locator('form, input, a').count()).toBe(0);
+  });
+
+  /**
+   * ⚠ **And it takes no pointer events**, which is the other half of *"nothing
+   * around it"*. The window has no frame, so a click that landed on it would be
+   * a press meant for whatever the producer was looking at.
+   */
+  test('⚠ lets a press through to the desktop', async ({ page }) => {
+    await page.goto('/splash.html');
+    await playing(page);
+    const events = await page.evaluate(() => getComputedStyle(document.body).pointerEvents);
+    expect(events).toBe('none');
   });
 
   test('hands back to the application when it is done, exactly once', async ({ page }) => {
@@ -333,31 +192,125 @@ test.describe('the splash page', () => {
     expect(calls).toBe(1);
   });
 
-  test('under reduced motion: a still frame, no jump, and it still ends', async ({ page }) => {
-    // ⛔ A different path, not a faster one. The figure is simply there, at the
-    // size it would have ended at.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/splash.html');
-    await jumpStarts(page);
-    const first = await page.locator(figure).boundingBox();
-    await page.waitForTimeout(500);
-    const later = await page.locator(figure).boundingBox();
-    expect(later?.height, 'it animated under reduced motion').toBeCloseTo(first?.height ?? 0, 0);
-    await expect(page.locator(figure)).toHaveAttribute('data-reduced', 'true');
-  });
-
-  test('loads the downscaled artwork, never the 2 MB source', async ({ page }) => {
-    // ⛔ § F-21: the source PNG is never on the cold-start path.
-    const images: string[] = [];
-    page.on('request', (request) => {
-      if (request.resourceType() === 'image') images.push(request.url());
+  /**
+   * ⛔⛔ **IT HOLDS FOR THE LENGTH THE OWNER ASKED FOR.**
+   *
+   * ▶ *"like 3.5-4 seconds"*. ⚠ Measured from the moment the logo starts
+   * playing — not from `goto` — because the decode is not part of what was
+   * asked for. A generous lower bound of 3 s, because the browser's timers are
+   * not a stopwatch and a loaded runner drifts; a splash that finished in under
+   * three seconds would be one nobody had seen.
+   */
+  test('⛔⛔ plays for the seconds it was asked to, not a moment', async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __at: number | null }).__at = null;
+      Object.defineProperty(window, '__TAURI_INTERNALS__', {
+        value: {
+          // ⛔ The hand-off only. The splash asks `preferences_read` first, for
+          // the producer's Reduce, so stamping the first call of any kind timed
+          // that read and reported a splash "over" before it had begun.
+          invoke: (command: string) => {
+            if (command === 'splash_finished') {
+              (window as unknown as { __at: number | null }).__at ??= performance.now();
+            }
+            return Promise.resolve(undefined);
+          },
+        },
+      });
     });
     await page.goto('/splash.html');
-    await expect(page.locator(figure)).toBeVisible();
-    expect(images.length, 'no artwork was requested at all').toBeGreaterThan(0);
-    for (const url of images) {
-      expect(url, 'the source artwork reached the startup path').not.toContain(
-        'FreallyRoninSplashScreenLogo',
+    await playing(page);
+    const began = await page.evaluate(() => performance.now());
+
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __at: number | null }).__at), {
+        timeout: GENEROUS_MS,
+      })
+      .not.toBeNull();
+
+    const ended = await page.evaluate(() => (window as unknown as { __at: number }).__at);
+    const held = ended - began;
+    expect(held, `the splash was over in ${Math.round(held)} ms`).toBeGreaterThan(3_000);
+    expect(held, `the splash held for ${Math.round(held)} ms`).toBeLessThan(6_000);
+  });
+
+  /**
+   * ⛔ **Reduced motion is a different picture, not a faster one.**
+   *
+   * ⚠ CSS cannot pause a GIF — `animation-play-state` does not reach an image's
+   * own timeline — so the only honest answer is to swap the moving image for a
+   * still. ▶ A stylesheet that merely shortened something would leave the logo
+   * animating at somebody who asked for it not to.
+   */
+  test('⛔ under reduced motion: a still frame, and it still ends', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/splash.html');
+    await playing(page);
+    await expect(page.locator('.wavelyne-splash-stage')).toHaveAttribute('data-reduced', 'true');
+
+    // ⛔ **The rendered image is the still**, which is the claim. `content: url()`
+    // replaces what the element draws without changing its `src`, so asking the
+    // element for its source would report the GIF and pass over the defect.
+    const drawn = await page.evaluate(
+      () => getComputedStyle(document.querySelector('[data-testid="splash-figure"]')!).content,
+    );
+    expect(drawn, `reduced motion still draws ${drawn}`).toContain('logo');
+  });
+
+  /**
+   * ⛔ **The producer's own Reduce gets the still too** — Settings ▸ Appearance
+   * ▸ Reduced motion (TASK-F01; the DoD review of 2026-10-09 found the splash
+   * window still played the moving logo at somebody who had chosen it, because
+   * it never read the preferences). The system asks for nothing here.
+   */
+  test("⛔ under the producer's Reduce: a still frame, though the system asks for nothing", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(
+      ({ key }) => {
+        localStorage.setItem(key, JSON.stringify({ motion: { reduce: 'reduce' } }));
+      },
+      { key: 'freally-wavelyne.preferences' },
+    );
+    await page.goto('/splash.html');
+    await playing(page);
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduce');
+    const drawn = await page.evaluate(
+      () => getComputedStyle(document.querySelector('[data-testid="splash-figure"]')!).content,
+    );
+    expect(drawn, `the producer's Reduce still draws ${drawn}`).toContain('logo');
+  });
+
+  /**
+   * ⛔⛔ **THE BUNDLED ARTWORK, NEVER THE SOURCE IN `images/`.**
+   *
+   * ▶ § F-21: the source is never on the cold-start path. ⚠ **Asserted as a
+   * SIZE, not as a filename.** The old version of this listed a filename that
+   * had been deleted in the same change, so its loop could never fail — a
+   * tautology reporting green whatever the splash loaded. A budget cannot go
+   * stale the same way: `images/freally-logo-gif-2.gif` is 1.4 MB and the
+   * bundled splash is 770 KB, so anything over a megabyte on this path is the
+   * wrong file whatever it happens to be called.
+   */
+  test('⛔⛔ loads no artwork larger than the cold-start budget allows', async ({ page }) => {
+    const seen: { url: string; bytes: number }[] = [];
+    page.on('response', (response) => {
+      if (response.request().resourceType() !== 'image') return;
+      const length = Number(response.headers()['content-length'] ?? 0);
+      seen.push({ url: response.url(), bytes: length });
+    });
+    await page.goto('/splash.html');
+    await playing(page);
+
+    expect(seen.length, 'no artwork was requested at all').toBeGreaterThan(0);
+    for (const { url, bytes } of seen) {
+      // ⚠ A dev server that sends no `content-length` reports 0, which is not a
+      // failure — it is the one thing this cannot measure, and saying so beats
+      // asserting on a zero.
+      if (bytes === 0) continue;
+      expect(bytes, `${url} is ${Math.round(bytes / 1024)} KB on the startup path`).toBeLessThan(
+        1_000_000,
       );
     }
   });

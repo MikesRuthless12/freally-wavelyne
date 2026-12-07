@@ -1,0 +1,84 @@
+day = 87
+title = "Paradiddles, singles and doubles"
+minutes = 25
+gate = "three-rudiments"
+
+[[step]]
+kind = "review"
+item = "day-086/paradiddle-sixteenths"
+text = "Warm up: paradiddles in sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+Today the three rudiments meet. Switching from one to another in time, without a hiccup, is exactly what fills ask of you.
+
+First, paradiddles and singles, a bar each. A bar of paradiddles ends with the left hand's double, so the right hand leads the singles, just as it always has.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "para-singles"
+slow = true
+text = "At half speed: a bar of paradiddles, a bar of singles."
+
+[[step]]
+kind = "try"
+exercise = "para-singles"
+text = "In Wait mode. Accent the paradiddles; play the singles even."
+
+[[step]]
+kind = "timed"
+exercise = "para-singles"
+text = "In time. The bar line is the change."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now all three in a row: a bar of singles, a bar of doubles, a bar of paradiddles, and one hit to finish. Every bar starts with the right hand.
+
+Just before each bar line, think of the next sticking: “singles … doubles … paradiddles”. Your hands follow what your head has ready.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-rudiments"
+text = "Singles, doubles, paradiddles, and land."
+
+[[step]]
+kind = "try"
+exercise = "three-rudiments"
+text = "In Wait mode, saying each rudiment's name as its bar begins."
+
+[[step]]
+kind = "timed"
+exercise = "three-rudiments"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-rudiments"
+text = "One take of all three."
+
+[[exercise]]
+id = "para-singles"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | xxxx xxxx xxxx xxxx | Xxxx Xxxx Xxxx Xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRR LRLL RLRR LRLL RLRL RLRL RLRL RLRL RLRR LRLL RLRR LRLL RLRL RLRL RLRL RLRL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "three-rudiments"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | Xxxx Xxxx Xxxx Xxxx | x... .... .... ....", sticking = "RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RLRR LRLL RLRR LRLL R" }
+check = { window = 80, accents = "written" }

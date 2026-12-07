@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-125-whistle-lead",
+  "type": "producer",
+  "name": "House 1990s · 125 BPM · whistle lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "1990-2004",
+  "genres": [
+    "house",
+    "garage house",
+    "gospel house"
+  ],
+  "relatedGenres": [
+    "house",
+    "neo-soul",
+    "dance-pop",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 121,
+      "max": 127,
+      "mode": 125
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        6
+      ],
+      "ghost": {
+        "prob": 0.16,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.34
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3,
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker",
+        "tom",
+        "crash"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -4,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": true
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      3,
+      8
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.58,
+      "third": 0.3,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.24,
+      "arch": 0.46
+    },
+    "chordToneBias": 0.78,
+    "endVariation": true,
+    "octaveJumpProb": 0.1,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "whistle_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "V",
+          "iii",
+          "vi"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.52,
+      "ninth": 0.38
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        52,
+        84
+      ],
+      "topVoiceStepwise": true,
+      "adjacentSecondProb": 0.24
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.18
+  },
+  "bassline": {
+    "followRootsProb": 0.94,
+    "register": [
+      30,
+      48
+    ],
+    "glideProb": 0.05,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.1
+  }
+}

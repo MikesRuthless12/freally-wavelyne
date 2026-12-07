@@ -1,0 +1,56 @@
+day = 31
+title = "The perfect fourth"
+minutes = 20
+gate = "int-fourth-fifth"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary Days. From here you meet every interval in turn, whole chords and their colours, the ways music ends a phrase, the chord patterns songs are built on, and longer tunes and rhythms to play back by ear.
+
+Today: the **perfect fourth**. Count four notes up the scale — C, D, E, F — and you have it. A fourth sounds firm and announcing, like a call to attention: a confident leap that seems to say *here we go*.
+
+The fourth is the fifth's close partner. From C, a fourth reaches F and a fifth reaches G, one step further. The fifth sounds open and complete on its own; the fourth sounds a little more expectant, as if something should follow.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fourths-fifths"
+text = "A fourth, then a fifth, from the same note. Listen to the fourth's lean forward and the fifth's calm."
+
+[[step]]
+kind = "watch"
+exercise = "int-fourth-fifth"
+memory = true
+text = "Listen to a few fourths and fifths."
+
+[[step]]
+kind = "ask"
+exercise = "int-fourth-fifth"
+text = "Play the lit note, then the fourth or fifth above it."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders and take a few slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "tune-c-bar"
+text = "Five-finger tunes in C, nothing lit. Thumb on home."
+
+[[exercise]]
+id = "fourths-fifths"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, F4 h | C4 h, G4 h | D4 h, G4 h | D4 h, A4 h"
+
+[[exercise]]
+id = "int-fourth-fifth"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 311, count = 8, intervals = ["P5", "P4"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-c-bar"
+tempo = 80
+ear = { kind = "melody", seed = 312, count = 6, bars = 1, span = 5, lengths = ["q", "h"] }

@@ -1,0 +1,46 @@
+day = 98
+title = "Review: the country song's lines"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the counter got a story: an entrance, oblique and contrary motion, swells behind the verse, a lick that ties the song together, and rests in the right places. Today: one listen, the last fixes, and the plan against the result.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your country song and play it from the top without stopping, following the counter's story."
+start = { style = "country-pop", seed = 92, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes, then save the song as 'Country lines — finished'. Check wants a part sitting out between two sections it plays in, the hook above verse 1 and the bridge, and the grade's Section contrast."
+minutes = 10
+targets = ["drop-out", "energy:hook:verse", "energy:hook:bridge", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, the counter's planned role beside what it does now."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "motions"
+tool = "notebook"
+text = "Two or three sentences: which of the four motions, parallel, similar, oblique and contrary, does your counter use most, and where?"
+targets = ["words:30"]

@@ -1,0 +1,231 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-trap-2010s-140-murky-bell",
+  "type": "artist",
+  "name": "Dark Trap 2010s · 140 BPM · murky bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dark-trap"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "rap",
+    "underground",
+    "cloud rap",
+    "memphis"
+  ],
+  "relatedGenres": [
+    "dark-trap",
+    "memphis-rap",
+    "cloud-rap",
+    "phonk",
+    "emo-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": false,
+      "transient": "hard",
+      "ghost": {
+        "prob": 0.14,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.28,
+          0.44
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.44,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.4,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "crash",
+        "reverse"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -6
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.08,
+      "distortion": "heavy",
+      "distortionWet": [
+        0.35,
+        0.55
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      70,
+      92
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "riff_loop",
+    "twoBarCellRepeat": true,
+    "halfStepDissonance": 0.36,
+    "chordToneBias": 0.48,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "murky_bell"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.09,
+      "ninth": 0.01
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        70
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "modes": [
+    {
+      "name": "half-time",
+      "weight": 4,
+      "session": {
+        "halfTime": true
+      },
+      "drums": {
+        "snare": {
+          "placement": "halftime_3"
+        }
+      }
+    },
+    {
+      "name": "straight",
+      "weight": 3,
+      "session": {
+        "halfTime": false
+      },
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24"
+        },
+        "hihat": {
+          "fillDensity": 0.52,
+          "rolls": {
+            "freqPerBar": 0.5
+          }
+        },
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          5
+        ]
+      }
+    }
+  ]
+}

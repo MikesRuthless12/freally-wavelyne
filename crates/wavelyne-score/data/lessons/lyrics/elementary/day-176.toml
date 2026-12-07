@@ -1,0 +1,58 @@
+day = 176
+title = "Speak it, then play it"
+minutes = 30
+gate = "rhythm-take"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a wind chime by a back door. The tubes knocking, the note each one makes, the wind you can hear but not see, who hung it there."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric eighteen gets words and a melody, both yours. The natural place to start a melody is the words themselves, spoken.
+
+Say a line out loud and listen. It already has a **rhythm**: some syllables long, some short. It has **stresses**: some syllables louder. It even has a **pitch**: a question rises at the end, a statement falls. A melody that follows the speech sounds natural; then you can stretch it, lift it, hold it.
+
+Today is rhythm only. Pitch comes tomorrow.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Write the Hook's words first. Then record a take into the first Hook's Melody cell from your MIDI keyboard: play one key, one note for each syllable, with the stressed syllables on the beats and a little longer. If you have no keyboard, draw the notes in the part editor instead.
+
+A new target: **melody:hook** checks the first Hook has melody notes, and today they are yours.
+"""
+
+[[step]]
+kind = "make"
+id = "words"
+tool = "lyrics"
+minutes = 8
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Start a new song from today's example. Write the first Hook as four lines, two bars each, with the title as its first line, saying each line aloud as you write it."
+targets = ["lines:hook:4", "title:first"]
+
+[[step]]
+kind = "break"
+text = "Say the Hook's first line five times, a little more musically each time."
+
+[[step]]
+kind = "make"
+id = "rhythm-take"
+tool = "lyrics"
+minutes = 12
+text = "Record a take into the first Hook's Melody cell: one key, one note a syllable, stressed syllables on the beats, all four lines. Play it back with the words lit and fix any bar that doesn't fit."
+targets = ["melody:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric eighteen, rhythm*. One line: the syllable you made longest, and why it wanted to be long."
+targets = ["words:12"]

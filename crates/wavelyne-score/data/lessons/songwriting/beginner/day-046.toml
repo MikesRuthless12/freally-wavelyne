@@ -1,0 +1,59 @@
+day = 46
+title = "A rhythmic hook"
+minutes = 30
+gate = "rhythm-hook"
+
+[[step]]
+kind = "free"
+exercise = "four-chords"
+seconds = 90
+text = "Over the loop, tap a rhythm on one key that you could repeat all day. Then move one tap a little earlier, just before a beat, and repeat that."
+
+[[step]]
+kind = "read"
+text = """
+A rhythm alone can be a hook. The ones that catch usually have **syncopation**: a note that lands between the beats, or just before one, instead of on it. The ear expects the beat and gets something a fraction early — a small jolt, and the body wants to move.
+
+Dance-pop hooks often ride the off-beats and save the strong beats for the kick drum. One syncopated rhythm, repeated bar after bar, can carry a post-chorus on its own.
+
+Syncopation moves stresses off the strong beats on purpose, so Check's stress count may flag it. If the push is the point, mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "rhythm-hook"
+tool = "lyrics"
+text = "Give song 2's post-chorus chant a syncopated rhythm: at least one syllable just before a beat, the same rhythm in every bar."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:hookStrength", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and tap the new rhythm on your knee a few times."
+
+[[step]]
+kind = "read"
+text = """
+Check the stresses now. A stressed syllable just before a strong beat is a push; one that lands on a weak beat for no reason is a stumble. Keep the pushes, mark them intended, and fix the stumbles.
+"""
+
+[[step]]
+kind = "make"
+id = "rhythm-hook-2"
+tool = "lyrics"
+text = "Check the song's stresses. Mark the pushes you meant as intended, and move any stumbles onto the beat."
+targets = ["stress:75", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – rhythm hook'. One line: write your chant's rhythm with the pushed syllable in capitals."
+targets = ["items:1"]
+
+[[exercise]]
+id = "four-chords"
+tempo = 116
+meter = [4, 4]
+chords = { key = "C", progression = "vi IV I V", hand = "left", pattern = "blocked" }

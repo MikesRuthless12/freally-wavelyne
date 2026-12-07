@@ -1,0 +1,40 @@
+day = 233
+title = "The oldest song, rewritten"
+minutes = 30
+gate = "rw-oldest"
+
+[[step]]
+kind = "read"
+text = """
+The oldest song in your portfolio was written by someone who knew less than you do now. Today, bring everything since to it: a sense detail for a general word, the title in its strongest place, a cut, a rhyme loosened or tightened, a part taken away, stresses on the strong beats.
+
+Save a version first, so the diff can show how far you have come.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-oldest"
+tool = "lyrics"
+minutes = 14
+text = "Save a named version of your oldest song called *before*, then rewrite it with at least three of the moves."
+targets = ["cliches:0", "stress:75", "fits"]
+
+[[step]]
+kind = "make"
+id = "rw-oldest-parts"
+tool = "song"
+minutes = 6
+text = "One arrangement move: let the chorus arrive with more than the verse has."
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "rw-oldest-diff"
+tool = "notebook"
+minutes = 5
+text = "Open the diff against *before*: three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *rewritten*."

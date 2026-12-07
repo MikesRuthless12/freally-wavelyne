@@ -1,0 +1,81 @@
+day = 126
+title = "Review: dynamics"
+minutes = 25
+review = true
+gate = "review-dynamics"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the grooves got light and shade: accents and ghost notes together, fills that grow, hats with a shape, and a groove played soft then loud. Today they come back, then a phrase that uses most of them.
+"""
+
+[[step]]
+kind = "review"
+item = "day-121/accent-ghost-groove"
+text = "Accents and ghost notes in one groove."
+
+[[step]]
+kind = "review"
+item = "day-122/crescendo-phrase"
+text = "The fill that grows down the toms."
+
+[[step]]
+kind = "review"
+item = "day-123/hat-shape-groove"
+text = "The shaped sixteenth hats."
+
+[[step]]
+kind = "review"
+item = "day-124/soft-loud"
+text = "Soft, then loud."
+
+[[step]]
+kind = "review"
+item = "day-125/singles-crescendo"
+text = "Single strokes, growing to the crash."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+The phrase is eight bars and a landing. Bars one to three are the accent-and-ghost groove, a crash on bar one. Bar four is the snare crescendo: ghosts, ordinary, accents. Bars five to seven are the shaped hats. Bar eight is the fill down the toms, growing to the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-dynamics"
+view = "top"
+text = "Watch it once through."
+
+[[step]]
+kind = "timed"
+exercise = "review-dynamics"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-dynamics"
+text = "One take without stopping."
+
+[[exercise]]
+id = "review-dynamics"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 76, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | .... .... .... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | .... .... .... .... | x... .... .... ...."
+snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | gggg xxxx xxxx XXXX | .... x... .... x... | .... x... .... x... | .... x... .... x... | gggg .... .... .... | .... .... .... ...."
+hat   = "..x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | X.x. X.x. X.x. X.x. | .... .... .... .... | Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg | Xgxg Xgxg Xgxg Xgxg | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

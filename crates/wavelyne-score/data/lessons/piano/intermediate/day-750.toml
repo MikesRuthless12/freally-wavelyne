@@ -1,0 +1,56 @@
+day = 750
+title = "Moorings at Dusk, joined"
+minutes = 25
+gate = "harb750"
+
+[[step]]
+kind = "review"
+item = "day-749/harb749"
+text = "Warm up: Moorings at Dusk, as you performed it."
+
+[[step]]
+kind = "read"
+text = "Today the piece climbs to its proper tempo, ♩ = 72. First the join between the two phrases, bars 7–10, where the tune leaps from B flat up to the high A flat. Let the leap feel like a fresh breath, not a scramble: the left hand's new chord and the pedal change arrive with it."
+
+[[step]]
+kind = "try"
+exercise = "harb750-seam"
+text = "Bars 7–10, the join."
+
+[[step]]
+kind = "timed"
+exercise = "harb750"
+text = "The whole piece in time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read750"
+text = "Sight-reading: eight bars in E flat major, in six-eight."
+
+[[exercise]]
+id = "harb750-seam"
+tempo = 60
+meter = [3, 4]
+right = "F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q"
+left = "Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "harb750"
+tempo = 60
+meter = [3, 4]
+ladder = { from = 60, to = 72, step = 4 }
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 55, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "read750"
+tempo = 96
+meter = [6, 8]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q.", "q", "e"], range = 7, seed = 7501 }
+check = { window = 90 }

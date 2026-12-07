@@ -1,0 +1,64 @@
+day = 19
+title = "Runs of eighths"
+minutes = 25
+gate = "eighth-runs"
+
+[[step]]
+kind = "review"
+item = "day-017/tie-in-bar"
+text = "Warm up: ties inside the bar, held through the tied beats."
+
+[[step]]
+kind = "read"
+text = """
+Today the eighths run for whole bars at a time, eight in a row. Even eighths are a small skill that every musician practises for years.
+
+You'll start slower than the goal and climb. Each time you play three good takes in a row, the tempo rises a step. Slow practice is not a punishment: at a slow tempo you can hear whether every "and" is exactly halfway, and that evenness stays with you as the tempo climbs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-runs"
+slow = true
+text = "Slowly: whole bars of eighths between longer notes. Listen for the evenness."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-runs"
+text = "Count “one-and-two-and” out loud. The tempo climbs as you pass; keep every eighth the same length."
+
+[[step]]
+kind = "break"
+text = "Open your hands wide, then make soft fists, three times."
+
+[[step]]
+kind = "timed"
+exercise = "walk-two-four"
+text = "Day 13's rhythm with the click on two and four. Count every “and”."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Make up runs of eighths of your own on Middle C, with quarters and halves between them. Keep counting aloud; nothing is checked."
+
+[[step]]
+kind = "perform"
+exercise = "eighth-runs"
+text = "One take at the tempo you reached: even eighths, all eight bars."
+
+[[exercise]]
+id = "eighth-runs"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 76, step = 4 }
+rhythm = { key = "C4", pattern = "e e e e e e e e | q q h | e e e e e e e e | w | e e e e q q | e e e e e e q | e e e e e e e e | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "walk-two-four"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e q q | h e e q | q e e rq q | e e q h | q e e e e q | h rq q | e e e e e e q | w" }
+check = { window = 120, held = 0.8 }

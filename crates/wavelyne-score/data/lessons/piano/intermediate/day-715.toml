@@ -1,0 +1,63 @@
+day = 715
+title = "Staccato scales"
+minutes = 25
+gate = "stac715-rh"
+
+[[step]]
+kind = "review"
+item = "day-714/rag714"
+text = "Warm up: Tram Stop Rag, once through."
+
+[[step]]
+kind = "read"
+text = """
+You have played staccato notes for a long time. A **staccato scale** is a different animal: sixteen or more short notes in a row, quickly, every one the same length and the same loudness.
+
+At speed, the finger alone can't do it. Let the hand make a small, light bounce from the wrist, the fingertip close to the key and leaving it as fast as it arrived. Think of a ball bouncing low on the floor, not high. The thumb still passes under — but quickly, between two bounces.
+
+What good sounds like: crisp, even, and soft enough that the hand never tires.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stac715-rh"
+view = "side"
+text = "From the side: a small bounce from the wrist, fingertips close to the keys."
+
+[[step]]
+kind = "try"
+exercise = "stac715-rh"
+text = "E major, two octaves, right hand, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "stac715-rh"
+text = "In time, up the ladder. Every note short — especially where the thumb passes under."
+
+[[step]]
+kind = "break"
+text = "A short break. Let both wrists go loose and shake them gently."
+
+[[step]]
+kind = "try"
+exercise = "stac715-lh"
+text = "The same scale, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "stac715-lh"
+text = "In time. Listen for evenness: no note louder than its neighbours."
+
+[[exercise]]
+id = "stac715-rh"
+tempo = 66
+ladder = { from = 60, to = 76, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "stac715-lh"
+tempo = 66
+ladder = { from = 60, to = 76, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 70, touch = "staccato" }

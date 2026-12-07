@@ -38,7 +38,7 @@ export function ChainDropTarget({ index, group, active, refusal }: ChainDropTarg
 
   return (
     <div
-      className="ronin-chain-gap"
+      className="wavelyne-chain-gap"
       data-testid={`chain-gap-${index}`}
       data-active={active ? 'true' : 'false'}
       data-refused={refused ? 'true' : 'false'}
@@ -52,7 +52,7 @@ export function ChainDropTarget({ index, group, active, refusal }: ChainDropTarg
       title={refused ? refusal : t('devices.dropHere')}
       role="presentation"
     >
-      {active && refused ? <span className="ronin-chain-gap-why">{refusal}</span> : null}
+      {active && refused ? <span className="wavelyne-chain-gap-why">{refusal}</span> : null}
     </div>
   );
 }

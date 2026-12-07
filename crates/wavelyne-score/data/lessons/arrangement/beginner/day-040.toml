@@ -1,0 +1,61 @@
+day = 40
+title = "Checkpoint: the Beginner portfolio"
+minutes = 30
+checkpoint = true
+gate = "portfolio"
+
+[[step]]
+kind = "read"
+text = """
+Day 40: the end of the Beginner section. Your portfolio holds four arrangements: a pop song, a hip-hop beat, a country song, and a re-arrangement. Each one had an energy plan, and each has a result to set against it.
+
+A portfolio review counts and describes. It never grades taste. Today you gather the facts, look at what you can now do, and choose what to grow next.
+"""
+
+[[step]]
+kind = "make"
+id = "portfolio"
+tool = "notebook"
+text = "List your four arrangements, one line each: the genre, the form in bars, and how many of its sections ended within one step of the plan."
+minutes = 8
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Now a self-assessment. Here are six things this section has practised:
+
+I can map a song's sections and bars, and read its energy. I can give each part a job and a register of its own. I can make a hook bigger than its verse by adding, removing or busying parts. I can choose an intro, an ending and a transition to suit a genre. I can plan an energy curve and make an arrangement follow it. I can re-arrange a song into a new shape.
+"""
+
+[[step]]
+kind = "make"
+id = "self"
+tool = "notebook"
+text = "Write each of the six statements on its own line, with 'yes', 'mostly' or 'not yet' beside it."
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch. Well worked: forty Days of arranging."
+
+[[step]]
+kind = "make"
+id = "next"
+tool = "notebook"
+text = "Two sentences: the skill you'd most like to grow next, and one thing you'll listen for in every song you hear this week."
+targets = ["words:25"]
+
+[[step]]
+kind = "make"
+id = "play"
+tool = "song"
+text = "Play your re-arrangement once more from start to finish: the last thing you made in this section."
+start = { style = "country-pop", seed = 29, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "read"
+text = """
+Next comes the Elementary section. You'll arrange the rhythm section, drums, bass and chords, section by section; write doubled lines, harmony lines and counter-melodies; build breakdowns, builds and drops; and use the Mixer to give every part its place, near or far, left or right.
+"""

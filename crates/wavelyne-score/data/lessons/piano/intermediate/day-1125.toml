@@ -1,0 +1,48 @@
+day = 1125
+title = "Sixths apart at ♩ = 80"
+minutes = 25
+gate = "a6-1125"
+
+[[step]]
+kind = "read"
+text = "Scales a sixth apart at ♩ = 80, in E major, A major and C♯ minor — sharp keys, with plenty of black keys to keep the hands forward on the keyboard."
+
+[[step]]
+kind = "timed"
+exercise = "e6-1125"
+text = "E major a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "a6-1125"
+text = "A major a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "csm6-1125"
+text = "C♯ harmonic minor a sixth apart."
+
+[[exercise]]
+id = "e6-1125"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "a6-1125"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csm6-1125"
+tempo = 80
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 60, spread = 40, touch = "legato" }

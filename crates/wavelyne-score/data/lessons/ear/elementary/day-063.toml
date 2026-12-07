@@ -1,0 +1,58 @@
+day = 63
+title = "Review: together, and the first cadences"
+minutes = 25
+review = true
+gate = "tune-em"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought minor tunes, intervals up or down, every interval together, and the first cadences. Visit each, then play minor tunes from a new home.
+"""
+
+[[step]]
+kind = "review"
+item = "day-058/int-both"
+text = "Intervals, up or down."
+
+[[step]]
+kind = "review"
+item = "day-060/int-together-sweet"
+text = "Thirds and sixths, together."
+
+[[step]]
+kind = "review"
+item = "day-061/int-together-sharp"
+text = "Seconds, sevenths and tritones, together."
+
+[[step]]
+kind = "review"
+item = "day-062/cad-perfect-plagal"
+text = "Perfect and plagal cadences: the bass line."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new home."
+
+[[step]]
+kind = "read"
+text = """
+Thumb on the E above Middle C, with F sharp, G, A and B under fingers 2 to 5. Home is E, and the tunes are in **E minor**. The F sharp is the one black key in this position; it keeps the step from home a full major second.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-em"
+memory = true
+text = "Listen to a few tunes in E minor."
+
+[[step]]
+kind = "ask"
+exercise = "tune-em"
+text = "Two-bar tunes from home E. The first note of each bar is lit."
+
+[[exercise]]
+id = "tune-em"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 631, count = 5, bars = 2, span = 5, lengths = ["q", "h"], key = "Em" }

@@ -1,0 +1,97 @@
+day = 2
+title = "The fretting hand: F and G on the E string"
+minutes = 20
+gate = "e-steps"
+
+[[step]]
+kind = "review"
+item = "day-001/open-strings"
+text = "Warm up with yesterday's open strings: four plucks on each, index and middle taking turns."
+
+[[step]]
+kind = "read"
+text = """
+Today the **fretting hand** goes to work. Pressing a string down behind a fret shortens the part that vibrates, and the note rises: every fret is one step higher.
+
+Let your left hand hang loose, then bring it to the neck. The **thumb rests behind the neck**, about opposite your middle finger, its pad flat on the wood. The fingers curve over the top and come down on their **tips**, the knuckles rounded, never collapsing flat.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The frets near the nut are far apart on a bass, so here the hand does not try to give every finger its own fret. It uses three: the **index** on one fret, the **middle** on the next, and the **little finger** on the one after that, with the ring finger resting beside it and helping it press. Bassists call it **1-2-4**, after the fingers it uses.
+
+Today, the E string. Open, it is **E**. Fret 1, with the index, is **F**. Fret 3, with the little finger, is **G**: the index stays hovering over fret 1 while the little finger reaches. Press just behind the fret, not on top of it. In TAB they are 0, 1 and 3 on the bottom line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-notes"
+view = "side"
+text = "Watch the fretting hand: the index on fret 1, the little finger on fret 3, the ring finger beside it."
+
+[[step]]
+kind = "try"
+exercise = "e-notes"
+text = "Now you, in Wait mode: four of each note. If a note buzzes, move the fingertip a little closer to the fret."
+
+[[step]]
+kind = "timed"
+exercise = "e-notes"
+text = "With the click: one pluck on every click, i m i m, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Let go of the neck, shake your left hand out, and spread its fingers wide a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now a short line with the three notes. Follow the TAB: when the number changes, so does the finger. Keep the fingers close to the string when they lift, so they are ready to come down again, and keep the plucking fingers taking turns.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-steps"
+view = "front"
+text = "E, F and G, up and back down."
+
+[[step]]
+kind = "try"
+exercise = "e-steps"
+text = "Wait mode first: find each fret before you pluck."
+
+[[step]]
+kind = "timed"
+exercise = "e-steps"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-steps"
+text = "One take: the thumb behind the neck, the fingertips just behind the frets."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 2: the fretting hand's shape, the 1-2-4 fingering, and your first fretted notes. Tomorrow, the next string up: the A string.
+"""
+
+[[exercise]]
+id = "e-notes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q i, 4:0 q m, 4:0 q i, 4:0 q m | 4:1 q 1 i, 4:1 q 1 m, 4:1 q 1 i, 4:1 q 1 m | 4:3 q 4 i, 4:3 q 4 m, 4:3 q 4 i, 4:3 q 4 m | 4:1 q 1 i, 4:1 q 1 m, 4:0 h i"
+check = { window = 150 }
+
+[[exercise]]
+id = "e-steps"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 72, step = 4 }
+bass = "4:0 q i, 4:1 q 1 m, 4:3 h 4 i | 4:3 q 4 m, 4:1 q 1 i, 4:0 h m | 4:0 q i, 4:1 q 1 m, 4:3 q 4 i, 4:1 q 1 m | 4:0 w i"
+check = { window = 150 }

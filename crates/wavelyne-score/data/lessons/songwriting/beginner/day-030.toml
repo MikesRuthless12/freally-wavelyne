@@ -1,0 +1,55 @@
+day = 30
+title = "The refrain line"
+minutes = 30
+gate = "a1"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Choose song 3's title from yesterday's list. Object writing, five minutes, on the scene it comes from."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+In an AABA the title line comes back, word for word, in every A. The grade's **refrain** check looks for exactly that: a line that returns unchanged, the one a listener sings along to.
+
+Each A today has four lines, a line every two bars, laid out as song 1's chorus was: the words in the first bar, the held note and a breath in the second. The title is the last line.
+
+All three A sections sing the same tune, so write the tune once with care.
+"""
+
+[[step]]
+kind = "make"
+id = "a1"
+tool = "lyrics"
+text = "Set the title, then write the first A — four lines with the title last — and record its 8-bar tune. Give the second and last A the same tune and the same last line."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["lines:verse:4", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and shoulders."
+
+[[step]]
+kind = "read"
+text = """
+A refrain lands hardest on a strong beat and a long note. If its main stress falls on a short note in the middle of a bar, the title slips past. Look at where the title's stressed syllable sits in the A's last line.
+"""
+
+[[step]]
+kind = "make"
+id = "a1-2"
+tool = "lyrics"
+text = "Put the title's main stress on beat one of the A's seventh bar, on the longest note of the line."
+targets = ["stress:75", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 3 – A'. One line: the title, and the beat its main stress lands on."
+targets = ["items:1"]

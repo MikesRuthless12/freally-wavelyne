@@ -1,0 +1,73 @@
+day = 1243
+title = "Quicksilver: the middle, polished"
+minutes = 30
+gate = "q916-fast"
+
+[[step]]
+kind = "review"
+item = "day-1242/q18-pulse"
+text = "Quicksilver bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+The middle section is where the toccata most often drifts — faster when it feels exciting, slower when the sixths get awkward.
+
+Two remedies. Practise it a little **faster** than performance speed: if ♩ = 92 is clean, ♩ = 88 will feel roomy. And practise with the click only on the second beat of each bar, so you must place every first beat yourself.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "q916-fast"
+text = "Bars 9 to 16, from ♩ = 84 to 92."
+
+[[step]]
+kind = "timed"
+exercise = "q916-pulse"
+text = "Bars 9 to 16, the click on the second beat only."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t-gm6"
+text = "G harmonic minor a sixth apart: the left hand from B flat, the right from G."
+
+[[step]]
+kind = "perform"
+exercise = "read1243"
+text = "Sight-reading: eight bars in A flat major."
+
+[[exercise]]
+id = "q916-fast"
+tempo = 84
+meter = [2, 4]
+ladder = { from = 84, to = 92, step = 4 }
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "q916-pulse"
+tempo = 88
+meter = [2, 4]
+click = "two-four"
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "t-gm6"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1243"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12431, marks = true }
+check = { window = 90 }

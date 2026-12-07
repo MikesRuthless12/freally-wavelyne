@@ -1,0 +1,43 @@
+day = 900
+title = "Day 900"
+minutes = 25
+gate = "rd-900"
+
+[[step]]
+kind = "read"
+text = """
+Nine hundred Days. Five hundred Days ago you were playing a Gavotte in D and a swing tune called Sunday Swing. Today, play them again and listen to how easy they have become — that ease is what the last five hundred Days built.
+
+Then a free choice: the piece of the three you like best, just for pleasure, nothing checked.
+"""
+
+[[step]]
+kind = "review"
+item = "day-394/p394-a"
+text = "An old friend: the Gavotte in D."
+
+[[step]]
+kind = "review"
+item = "day-395/p395"
+text = "Another: Sunday Swing."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "free"
+text = "Your favourite of the three checkpoint pieces, played for its own sake."
+seconds = 180
+
+[[step]]
+kind = "perform"
+exercise = "rd-900"
+text = "And a reading, in A flat."
+
+[[exercise]]
+id = "rd-900"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9001, marks = true }
+check = { window = 80 }

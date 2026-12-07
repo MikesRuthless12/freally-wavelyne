@@ -1,0 +1,56 @@
+day = 131
+title = "A tune in the left hand"
+minutes = 25
+gate = "low-song-lh"
+
+[[step]]
+kind = "review"
+item = "day-130/lullaby"
+text = "Warm up: the Lullaby."
+
+[[step]]
+kind = "read"
+text = """
+In **Low Song** the tune is in the bass. The left hand sings, low and dark, in A minor; the right hand plays soft chords above it. It's the voicing of Day 127 turned upside down.
+
+Today the left hand learns its tune, legato and singing, with the arm's weight in each note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "low-song"
+text = "Listen: the tune is underneath."
+
+[[step]]
+kind = "try"
+exercise = "low-song-lh"
+text = "The left hand's tune alone."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "low-song-lh"
+text = "In time, singing."
+
+[[step]]
+kind = "review"
+item = "day-114/arp-am-lh"
+text = "And the A minor arpeggio, left hand."
+
+[[exercise]]
+id = "low-song-lh"
+tempo = 66
+meter = [4, 4]
+left = "E3 h 1, C3 h 3 | D3 q 2, C3 q 3, B2 h 4 | C3 q 3, D3 q 2, E3 q 1, C3 q 3 | B2 w 4 | E3 h 1, A2 h 5 | D3 q 2, C3 q 3, B2 q 4, C3 q 3 | D3 q 2, B2 q 4, C3 q 3, B2 q 4 | A2 w 5"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "low-song"
+tempo = 66
+meter = [4, 4]
+right = "C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | B3+E4+G#4 h 1+3+5, B3+E4+G#4 h 1+3+5 | C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | B3+E4+G#4 w 1+3+5 | C4+E4+A4 h 1+2+5, C4+E4+A4 h 1+2+5 | D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | B3+E4+G#4 h 1+3+5, B3+E4+G#4 h 1+3+5 | C4+E4+A4 w 1+2+5"
+left = "E3 h 1, C3 h 3 | D3 q 2, C3 q 3, B2 h 4 | C3 q 3, D3 q 2, E3 q 1, C3 q 3 | B2 w 4 | E3 h 1, A2 h 5 | D3 q 2, C3 q 3, B2 q 4, C3 q 3 | D3 q 2, B2 q 4, C3 q 3, B2 q 4 | A2 w 5"
+check = { window = 80, balance = -10, spread = 50 }

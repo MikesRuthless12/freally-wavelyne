@@ -1,0 +1,89 @@
+day = 6
+title = "Onto the staff"
+minutes = 25
+gate = "landmark-steps-rh"
+
+[[step]]
+kind = "review"
+item = "day-005/turns"
+text = "Warm up with yesterday's question-and-answer tune."
+
+[[step]]
+kind = "read"
+text = """
+Written music sits on a **staff**: five lines with four spaces between them. A note on a higher line or space is a higher note. A note can sit *on* a line — the line runs through its middle — or *in* a space between two lines.
+
+Piano music uses two staves joined together, the **grand staff**. The top one is usually for the right hand, the bottom one for the left.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Each staff starts with a sign that tells you which notes its lines stand for.
+
+The **treble clef**, on the top staff, curls around the second line from the bottom — that line is **G4**, the G just above Middle C. The **bass clef**, on the bottom staff, has two dots either side of the second line from the top — that line is **F3**, the F just below Middle C.
+
+**Middle C** sits between the two staves, on a little line of its own called a ledger line.
+"""
+
+[[step]]
+kind = "try"
+exercise = "landmarks"
+text = "Landmark reading: play the note you see — Middle C, treble G or bass F."
+
+[[step]]
+kind = "read"
+text = """
+From a landmark you can read anything nearby by counting. From a line to the very next space — up or down — is one **step**: the next key, the next finger.
+
+A **rest** is a silence that still counts. A quarter rest is one beat of silence: lift the hand slightly, keep counting, and come back in on time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "landmark-steps-rh"
+text = "Read this four-bar line from the treble staff with your right hand in C position."
+
+[[step]]
+kind = "try"
+exercise = "landmark-steps-lh"
+text = "And this one from the bass staff with your left hand."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few seconds and roll your neck gently."
+
+[[step]]
+kind = "try"
+exercise = "rests-rhythm"
+text = "Tap this rhythm on Middle C — rests are silent beats, but you still count them."
+
+[[step]]
+kind = "timed"
+exercise = "landmark-steps-rh"
+text = "Now read the treble line again, in time with the click."
+
+[[exercise]]
+id = "landmarks"
+tempo = 40
+drill = { find = ["C4", "G4", "F3"], hand = "any", count = 9 }
+
+[[exercise]]
+id = "landmark-steps-rh"
+tempo = 66
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, E4 q 3, F4 q 4 | G4 q 5, r q, G4 h 5 | E4 q 3, D4 q 2, C4 q 1, D4 q 2 | E4 h 3, C4 h 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "landmark-steps-lh"
+tempo = 66
+meter = [4, 4]
+left = "F3 q 2, E3 q 3, D3 q 4, E3 q 3 | F3 q 2, r q, F3 h 2 | G3 q 1, F3 q 2, E3 q 3, D3 q 4 | C3 w 5"
+check = { window = 120 }
+
+[[exercise]]
+id = "rests-rhythm"
+tempo = 66
+rhythm = { key = "C4", pattern = "q q rq q | q rq h | q q q rq | h h" }
+check = { window = 120 }

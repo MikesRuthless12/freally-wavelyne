@@ -1,5 +1,28 @@
+import { readFileSync } from 'node:fs';
+
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+
+/**
+ * ⛔ The style every raw screenshot takes (`page.screenshot({ style: NO_CURSOR })`):
+ * the fleet's cursor hidden (`screenshot.css`, TASK-339). ESLint refuses a
+ * `.screenshot(` call in `e2e/` whose options have no `style`.
+ */
+export const NO_CURSOR = readFileSync(new URL('./screenshot.css', import.meta.url), 'utf8');
+
+/**
+ * ⚠ The fallback when Playwright hands a test no `baseURL` — the same port
+ * `playwright.config.ts` pins. Written once here rather than in every spot a
+ * spec compares an origin.
+ */
+export const PREVIEW_ORIGIN = 'http://127.0.0.1:4173';
+
+/**
+ * ⚠ The key `loadPreferences` falls back to outside Tauri — `BROWSER_KEY` in
+ * `src/state/preferences.ts`, which does not export it. Written once here rather
+ * than in every spec that plants or reads the document.
+ */
+const PREFERENCES_KEY = 'freally-wavelyne.preferences';
 
 /**
  * Opening the application, the way every spec needs it.
@@ -30,7 +53,7 @@ export async function openApp(page: Page): Promise<void> {
   // roughly two seconds each, on every one of them. Seeding the setting is the
   // honest way past it: it is a real preference a real user can set, and
   // `splash.spec.ts` is where the splash itself is tested, without the seed.
-  await seedPreferences(page, { skipSplash: true, splashSeen: true });
+  await seedPreferences(page, { splashSeen: true });
   await page.goto('/');
   await enterApp(page);
 }
@@ -47,17 +70,35 @@ export async function openApp(page: Page): Promise<void> {
  * falls back to exactly this key outside Tauri.
  */
 export async function seedPreferences(page: Page, patch: Record<string, unknown>): Promise<void> {
-  await page.addInitScript((seed: Record<string, unknown>) => {
-    const KEY = 'freally-ronin.preferences';
-    let document: Record<string, unknown> = {};
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw !== null) document = JSON.parse(raw) as Record<string, unknown>;
-    } catch {
-      document = {};
-    }
-    localStorage.setItem(KEY, JSON.stringify({ ...document, ...seed }));
-  }, patch);
+  await page.addInitScript(
+    ({ key, seed }: { key: string; seed: Record<string, unknown> }) => {
+      let document: Record<string, unknown> = {};
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) document = JSON.parse(raw) as Record<string, unknown>;
+      } catch {
+        document = {};
+      }
+      localStorage.setItem(key, JSON.stringify({ ...document, ...seed }));
+    },
+    { key: PREFERENCES_KEY, seed: patch },
+  );
+}
+
+/**
+ * What the application has saved, read back from the key `seedPreferences`
+ * plants — `null` until anything has been written.
+ *
+ * ⚠ The application's write is debounced, so a caller polls this
+ * (`expect.poll`) rather than reading it once.
+ */
+export function storedPreferences<T extends object = Record<string, unknown>>(
+  page: Page,
+): Promise<T | null> {
+  return page.evaluate((key) => {
+    const raw = localStorage.getItem(key);
+    return raw === null ? null : (JSON.parse(raw) as T);
+  }, PREFERENCES_KEY);
 }
 
 /** Waits out the whole splash, for the tests that want a real first run. */
@@ -72,21 +113,48 @@ export async function watchSplashThrough(page: Page): Promise<void> {
 export async function enterApp(page: Page): Promise<void> {
   await dismissSplash(page);
   await acceptAgreement(page);
+  await answerUpdateConsent(page);
   await expect(page.getByTestId('app-frame')).toBeVisible();
 }
 
 /**
- * Skips the splash and waits for it to finish leaving.
+ * ⛔⛔ **THE THIRD GATE, AND IT ARRIVED ON 2026-09-17.**
  *
- * ⚠ `Escape` rather than a click: a click lands somewhere, and "somewhere" is a
- * control in half the tests that call this.
+ * ▶ `UpdateConsent` asks once, on a first run, whether Wavelyne may check for
+ * updates when it starts — the one thing in this product that opens a socket
+ * without being asked to. ⚠ **Playwright gives every test a fresh context, so
+ * every test is a first run**, exactly as the note on the agreement says.
+ *
+ * ⛔ It went in without this helper, and its scrim is `wavelyne-modal-scrim`:
+ * it intercepts every pointer event in the window. Three cases in
+ * `patterns.spec.ts` sat retrying a click for two and a half minutes against a
+ * dialog nothing was answering. ⚠ And because Playwright no longer runs in
+ * GitHub CI, the only place that could say so was the owner's own `ci:local`.
+ *
+ * ⛔ **Answered, not seeded.** The dialog is the § F-27-shaped gate on a real
+ * capability; a helper that planted `updateCheckAsked` would be testing a build
+ * no first-time user ever runs, which is the thing least worth faking. ⚠ *No*
+ * is the answer, so a spec can never reach the network.
  */
+export async function answerUpdateConsent(page: Page): Promise<void> {
+  const gate = page.getByTestId('update-consent');
+  // ⚠ Bounded, and the catch is for the specs that seed `updateCheckAsked`
+  // themselves — see `updateconsent.test.tsx` for what the setting means.
+  await gate.waitFor({ state: 'visible', timeout: 5000 }).catch(() => undefined);
+  if ((await gate.count()) === 0) return;
+
+  await page.getByTestId('update-consent-no').click();
+  // ⚠ The **scrim**, not just the dialog: the scrim is what intercepts
+  // clicks, and it outlives the dialog by the length of the cut.
+  await expect(page.getByTestId('update-consent-scrim')).toHaveCount(0);
+}
+
 /**
  * Waits until the splash is gone, however it got there.
  *
  * ⛔ **It is no longer dismissed — nothing dismisses it.** This used to press
  * `Escape`; there is no skip any more, so the only thing to do is wait. Callers
- * that seeded `skipSplash` never see one, and this returns immediately.
+ * that seeded `splashSeen` never see one, and this returns immediately.
  *
  * ⚠ The wait is still *for the element*, not a sampled `count()`. `goto`
  * resolves before React mounts, so a bare count returns 0 in that gap and this
@@ -124,13 +192,13 @@ export async function acceptAgreement(page: Page): Promise<void> {
   await page.getByTestId('eula-agree').click();
   // ⚠ The **scrim**, not just the dialog: the scrim is what intercepts clicks,
   // and it outlives the dialog by the length of the cut.
-  await expect(page.getByTestId('eula-scrim')).toHaveCount(0);
+  await expect(page.getByTestId('eula-gate')).toHaveCount(0);
 }
 
 /**
  * Is anything actually **painted** inside this box that was not there before?
  *
- * ⛔ The assertion the rest of the suite could not make. Ronin's modals and
+ * ⛔ The assertion the rest of the suite could not make. Wavelyne's modals and
  * regions appear through a CSS **mask**, and a mask does not affect hit
  * testing — so an element wiped to fully transparent stays `visible` to
  * Playwright, stays clickable, and passes every attribute assertion, while the
@@ -143,7 +211,7 @@ export async function paintsSomethingNew(
   clip: { x: number; y: number; width: number; height: number },
   before: Buffer,
 ): Promise<boolean> {
-  const after = await page.screenshot({ clip });
+  const after = await page.screenshot({ clip, style: NO_CURSOR });
   return !after.equals(before);
 }
 
@@ -181,6 +249,15 @@ export async function closeSettings(page: Page): Promise<void> {
 }
 
 /**
+ * Saves what was changed in Settings and closes it: OK. ⚠ Closing (the ✕, Escape, the scrim) is
+ * Cancel since Settings' bar (2026-11-17): a change shown live goes back as it was.
+ */
+export async function saveSettings(page: Page): Promise<void> {
+  await page.getByTestId('settings-ok').click();
+  await expect(page.getByTestId('settings-scrim')).toHaveCount(0);
+}
+
+/**
  * Switches the interface language, through the only picker there is.
  *
  * ⚠ It leaves Settings **closed**, because that is the state every caller wants
@@ -191,7 +268,7 @@ export async function chooseLanguage(page: Page, locale: string): Promise<void> 
   await openSettings(page, 'language');
   await page.getByTestId('settings-language').selectOption(locale);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
-  await closeSettings(page);
+  await saveSettings(page);
 }
 
 /**
@@ -212,5 +289,44 @@ export async function chooseTheme(page: Page, theme: 'system' | 'dark' | 'light'
   const root = page.locator('html');
   if (theme === 'system') await expect(root).not.toHaveAttribute('data-theme', /.*/);
   else await expect(root).toHaveAttribute('data-theme', theme);
-  await closeSettings(page);
+  await saveSettings(page);
+}
+
+/**
+ * ⛔⛔ **EVERY URL THIS PAGE ASKS FOR, FROM BEFORE THE FIRST NAVIGATION.**
+ *
+ * ▶ This is the primitive behind the strongest claims this product makes — *"no
+ * telemetry"*, *"no broker"*, *"no connection you did not ask for"* — and it was
+ * written out by hand in three specs (`room_no_broker`, `updater_optin`,
+ * `smoke`), which is three copies of the thing those claims rest on.
+ *
+ * ⚠ **Call it before `openApp`.** A dependency pulled in by a module's top level
+ * lands before any listener attached inside a test body, so a recorder installed
+ * after the navigation is a recorder that cannot see the requests that matter.
+ */
+export function recordRequests(page: Page): string[] {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    asked.push(request.url());
+  });
+  page.on('websocket', (socket) => {
+    asked.push(socket.url());
+  });
+  return asked;
+}
+
+/**
+ * The recorded requests that left the page's own origin.
+ *
+ * ⛔ **An allowlist of one — this origin — rather than a denylist of hosts.**
+ * The front end has no business contacting *anything* off its own origin, so the
+ * strictest rule is also the correct one, and it catches a mirror, a CDN or a
+ * shortener that no list of names would have.
+ *
+ * ⚠ `data:` URIs are not requests. Vite inlines small assets as one, and
+ * counting them would make the assertion fail over a build detail.
+ */
+export function offOrigin(asked: readonly string[], origin: string | undefined): string[] {
+  const here = origin ?? PREVIEW_ORIGIN;
+  return asked.filter((url) => !url.startsWith(here) && !url.startsWith('data:'));
 }

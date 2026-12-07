@@ -1,0 +1,89 @@
+day = 11
+title = "The kick in a phrase"
+minutes = 25
+gate = "kick-phrase"
+
+[[step]]
+kind = "review"
+item = "day-010/rock-beat"
+text = "Warm up with the rock beat: boom, crack, boom-boom, crack."
+
+[[step]]
+kind = "read"
+text = """
+Drummers think in **phrases**: two or four bars that belong together, the way a sentence holds several words. A small change in the last bar of a phrase, often in the kick, tells the band and the listener where the phrase ends.
+
+Today's two-bar phrase is a plain bar, then the rock beat: "boom, crack, boom, crack", then "boom, crack, boom-boom, crack". Count the bars as well as the beats if it helps: "*one*-and-two-and…" in the first bar, "*two*-and-two-and…" in the second.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-bar-rock"
+view = "front"
+text = "A plain bar, then the rock beat."
+
+[[step]]
+kind = "try"
+exercise = "two-bar-rock"
+text = "Wait mode: notice where the second bar's extra kick comes."
+
+[[step]]
+kind = "timed"
+exercise = "two-bar-rock"
+text = "In time, counting the bars out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk once round the room, and sit back down with both feet on the pedals."
+
+[[step]]
+kind = "read"
+text = """
+The four-bar phrase uses every kick you know. Bar one is the plain beat; bar two moves the kick to the "and" of three; bar three is plain again; and bar four is the rock beat, with kicks on "three" and its "and", leading back to the top.
+
+Look at the four bars before you play. Knowing where each kick goes before it comes is half the work. The hands never change: hats in eighths, the snare on two and four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-phrase"
+view = "top"
+text = "Four bars: plain, the “and” of three, plain, the rock beat."
+
+[[step]]
+kind = "timed"
+exercise = "kick-phrase"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "kick-phrase"
+text = "One take, the hats steady from start to finish."
+
+[[step]]
+kind = "free"
+text = "Play the beat and put the kick where you like: on one, on three, on the “and” of three, two in a row. Keep the hats and the snare steady."
+seconds = 90
+
+[[step]]
+kind = "read"
+text = """
+That's Day 11: the kick moving through a four-bar phrase while the hands hold still. Tomorrow the click steps back to two and four.
+"""
+
+[[exercise]]
+id = "two-bar-rock"
+tempo = 76
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...xx.. x...x... x...xx.." }
+check = { window = 150 }
+
+[[exercise]]
+id = "kick-phrase"
+tempo = 84
+meter = [4, 4]
+click = "all"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x....x.. x...x... x...xx.." }
+check = { window = 120 }

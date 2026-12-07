@@ -1,0 +1,85 @@
+day = 45
+title = "The push: arriving early"
+minutes = 25
+gate = "push-groove"
+
+[[step]]
+kind = "review"
+item = "day-044/staccato-pop"
+text = "Warm up: the short-note pop groove."
+
+[[step]]
+kind = "read"
+text = """
+Sometimes the next chord arrives an eighth note **early**, on the last “and” of the bar before, and is held over the bar line. It's called a **push**, or an anticipation, and it's everywhere in rock, pop and soul: it makes the music lean forward.
+
+On the sheet it's written as an eighth note **tied** to the first note of the next bar: a curved line joins them, and you play the note once and hold it through. Count “four **and** (one)”: pluck on the “and”, and let the note ring through “one”, without plucking again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "push-roots"
+view = "front"
+text = "Roots on A, D and E, each change pushed an eighth early."
+
+[[step]]
+kind = "try"
+exercise = "push-roots"
+text = "Wait mode, for the feel of the tie."
+
+[[step]]
+kind = "timed"
+exercise = "push-roots"
+text = "In time. Don't pluck on “one” after a push: hold it."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Count a few bars out loud, clapping on every “four-and”."
+
+[[step]]
+kind = "read"
+text = """
+Now a rock groove in eighths with the pushes. Each bar after a push starts with a held quarter, the pushed note ringing over the bar line, then the eighths carry on. The drummer would hit a cymbal right on your push: aim for it to land exactly on the “and”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "push-groove"
+view = "front"
+text = "Driving eighths, every chord pushed."
+
+[[step]]
+kind = "timed"
+exercise = "push-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "push-groove"
+text = "One take, every push on the “and”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 45: the push. Tomorrow, reading in the fifth position.
+"""
+
+[[exercise]]
+id = "push-roots"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 90, step = 4 }
+bass = "4:5 q, 4:5 q, 4:5 q, 4:5 e, 3:5 e ~ | 3:5 q, 3:5 q, 3:5 q, 3:5 e, 3:7 e ~ | 3:7 q, 3:7 q, 3:7 q, 3:7 e, 4:5 e ~ | 4:5 q, 4:5 q, 4:5 q, 4:5 e, 3:5 e ~ | 3:5 q, 3:5 q, 3:5 q, 3:5 e, 3:7 e ~ | 3:7 q, 3:7 q, 3:7 q, 3:7 e, 4:5 e ~ | 4:5 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "push-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 3:5 e ~ | 3:5 q, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:7 e ~ | 3:7 q, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:5 e ~ | 3:5 q, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 4:5 e ~ | 4:5 q, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 3:5 e ~ | 3:5 q, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:5 e, 3:7 e ~ | 3:7 q, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 3:7 e, 4:5 e ~ | 4:5 w"
+check = { window = 120 }

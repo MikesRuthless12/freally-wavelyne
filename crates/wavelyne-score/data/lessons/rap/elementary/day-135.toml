@@ -1,0 +1,58 @@
+day = 135
+title = "Verse one in bursts"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "chant-list"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list ten short phrases — two to four syllables each — that you could say three times in a row and mean more each time."
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Rage verses run on short bursts and repetition. A burst is three to six quick syllables, then a rest. Repetition turns a phrase into a chant: say it twice and the listener notices; say it three times and they start saying it with you.
+
+*Still here, still here,*
+
+*every door said no and I'm wide awake —*
+
+*still here, still here.*
+
+Fewer words, said harder. The space between bursts is where the synth gets to roar.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+text = "Write and tap Verse 1: sixteen bars in bursts, with at least one phrase from your list repeated as a chant."
+start = { style = "rage", seed = 134, song = true }
+targets = ["lines:verse:16", "fits", "pocket:50", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "Stand up. Say your chant three times, quieter each time."
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid for empty cells. In a rage verse whole beats should be empty. If a bar is full from cell 1 to cell 16, it's a verse from another style that wandered in. That can be a deliberate contrast — but if it isn't, open some space.
+"""
+
+[[step]]
+kind = "make"
+id = "open-space"
+tool = "flow"
+text = "Find two bars with no rests and open a beat of silence in each. Tap them again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "chant-note"
+tool = "notebook"
+text = "Save a version called 'verse one'. Write your chant and the bars it appears in."
+targets = ["items:1"]

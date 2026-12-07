@@ -1,0 +1,55 @@
+day = 193
+title = "Rhythm echoes"
+minutes = 25
+gate = "echo-rhythm"
+
+[[step]]
+kind = "review"
+item = "day-192/echo-tunes"
+text = "Warm up: a tune by ear."
+
+[[step]]
+kind = "read"
+text = "Ears: **rhythm**. The stage taps a two-bar rhythm on one key, with the music hidden. Tap it back on the same key. Long notes are as important as short ones — hold them their full length."
+
+[[step]]
+kind = "watch"
+exercise = "echo-rhythm"
+memory = true
+text = "Listen to the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "echo-rhythm"
+memory = true
+text = "Tap it back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo-rhythm-3"
+memory = true
+text = "In three: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-rhythm-3"
+memory = true
+text = "Tap it back."
+
+[[exercise]]
+id = "echo-rhythm"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q e e q | h q q" }
+check = { window = 120 }
+
+[[exercise]]
+id = "echo-rhythm-3"
+tempo = 72
+meter = [3, 4]
+rhythm = { key = "C4", pattern = "q. e q | h q" }
+check = { window = 120 }

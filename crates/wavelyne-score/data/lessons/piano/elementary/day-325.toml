@@ -1,0 +1,50 @@
+day = 325
+title = "Ornaments: grace notes and the short trill"
+minutes = 25
+gate = "grace"
+
+[[step]]
+kind = "review"
+item = "day-324/turn"
+text = "Warm up: turns."
+
+[[step]]
+kind = "read"
+text = """
+A **grace note** (a tiny note with a slash, the *acciaccatura*) is "crushed" into the main note: as short as possible, right on the beat or just before it, so the main note seems to slip into place.
+
+A **short trill** (*tr*) in music of this time starts on the note *above*: E–D–E–D on a D, then settling on the D. Light fingers, close to the keys.
+"""
+
+[[step]]
+kind = "try"
+exercise = "grace"
+text = "Grace notes: crush them into the main note."
+
+[[step]]
+kind = "try"
+exercise = "trill"
+text = "Short trills, starting from the upper note."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "trill"
+text = "Trills in time."
+
+[[exercise]]
+id = "grace"
+tempo = 60
+meter = [4, 4]
+right = "C#5 s 2, D5 e. 3, A4 q 1, B4 h 2 | F#4 s 1, G4 e. 2, B4 q 4, A4 h 3 | D5 w 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "trill"
+tempo = 60
+meter = [4, 4]
+right = "E5 s 4, D5 s 3, E5 s 4, D5 s 3 ~, D5 h. 3 | B4 s 3, A4 s 2, B4 s 3, A4 s 2 ~, A4 h. 2 | D5 w 3"
+check = { window = 60 }

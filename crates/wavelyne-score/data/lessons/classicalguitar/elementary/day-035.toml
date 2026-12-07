@@ -1,0 +1,73 @@
+day = 35
+title = "Review: the bass strings"
+minutes = 25
+review = true
+gate = "sailors-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the left hand went down to the bass strings: D, E and F on the fourth, A, B and C on the fifth, E, F and G on the sixth, ledger lines, and the whole first position in one ladder. Today each comes back once, then an old sea song that lives on the low strings.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/fourth-string-read"
+text = "D, E and F on the fourth string."
+
+[[step]]
+kind = "review"
+item = "day-032/fifth-string-read"
+text = "A, B and C on the fifth string."
+
+[[step]]
+kind = "review"
+item = "day-033/low-read"
+text = "E, F and G on the sixth string."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down tall with the guitar on your left thigh."
+
+[[step]]
+kind = "review"
+item = "day-034/ladder"
+text = "The whole first position, up and down."
+
+[[step]]
+kind = "review"
+item = "day-034/depths-to-top"
+text = "From the depths to the top."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Sailor's Song**, an old sea shanty, a song sailors sang to keep together as they hauled on the ropes. Our arrangement keeps it low, mostly on the G, D and A strings, and it has a strong, rolling beat: let every first beat land firmly.
+
+Its repeated notes come in eighths. On the G string the fingers play them, i and m taking turns; on the bass strings the thumb plays them all.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sailors-song"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "sailors-song"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sailors-song"
+text = "One take, start to finish, with a strong, rolling beat."
+
+[[exercise]]
+id = "sailors-song"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 80, step = 4 }
+right = "A3 q, A3 e, A3 e, A3 q, A3 e, A3 e | A3 q, D3 q, F3 q, A3 q | G3 q, G3 e, G3 e, G3 q, G3 e, G3 e | G3 q, C3 q, E3 q, G3 q | A3 q, A3 e, A3 e, A3 q, A3 e, A3 e | A3 q, B3 q, C4 q, D4 q | C4 q, A3 q, G3 q, E3 q | D3 h, D3 h"
+check = { window = 100 }

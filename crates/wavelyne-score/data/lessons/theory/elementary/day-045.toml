@@ -1,0 +1,76 @@
+day = 45
+title = "The minor key's major 3"
+minutes = 25
+gate = "harmonic-cadence"
+
+[[step]]
+kind = "review"
+item = "day-044/minor-numbers"
+text = "Warm up: A minor, charted in C."
+
+[[step]]
+kind = "read"
+text = """
+In A minor, the chord on its own 5th note is E minor: E–G–B. It's soft. There's no leading note to pull home, because G is a whole step below A, not a half step.
+
+So musicians raise the G to **G♯**. That gives the **harmonic minor** scale, and it turns the E chord major: E–G♯–B, which pulls home the way a 5 chord should.
+
+Charted from C, an E major chord is a **3** — major, no minus — or **37** with its seventh (E–G♯–B–D). In a minor-key chart, a 3 or 37 going to 6- is the strong cadence.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harmonic-minor-scale"
+text = "A harmonic minor: A natural minor with G♯. Listen for the wide gap between F and G♯ near the top."
+
+[[step]]
+kind = "try"
+exercise = "harmonic-cadence"
+text = "A minor, charted in C: 6- 2- 3 6-, then 6- 4 37 6-. The 3 and 37 are E major and E seven."
+
+[[step]]
+kind = "timed"
+exercise = "harmonic-cadence"
+text = "In time. Hear the G♯ in each 3 chord rise to A as it comes home."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Hear the difference side by side: 3- to 6- (soft, a shrug) and 3 to 6- (strong, a full stop). One key — G or G♯ — changes the whole ending.
+"""
+
+[[step]]
+kind = "try"
+exercise = "soft-strong"
+text = "3- to 6-, then 3 to 6-, twice. Listen to the G♯ rise to A."
+
+[[step]]
+kind = "chart"
+style = "rnb-2000s"
+seed = 45
+text = "If this chart is in a minor key, look for a 3 or 37 before a 6-: the minor key's strong cadence. If it's in major, find its 6- chords and what comes before them."
+
+[[step]]
+kind = "timed"
+exercise = "soft-strong"
+text = "The pair in time, two beats each chord."
+
+[[exercise]]
+id = "harmonic-minor-scale"
+tempo = 66
+scale = { key = "A", mode = "harmonic-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "harmonic-cadence"
+tempo = 72
+chords = { key = "C", numbers = "6- 2- 3 6- 6- 4 37 6-", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "soft-strong"
+tempo = 66
+meter = [4, 4]
+right = "E4+G4+B4 h, E4+A4+C5 h | E4+G#4+B4 h, E4+A4+C5 h | B3+E4+G4 h, C4+E4+A4 h | B3+E4+G#4 h, C4+E4+A4 h"

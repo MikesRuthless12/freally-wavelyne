@@ -1,0 +1,78 @@
+day = 38
+title = "Sixteenths over a pulse"
+minutes = 25
+gate = "sixteenths-over-pulse"
+
+[[step]]
+kind = "review"
+item = "day-037/eighth-two-sixteenths"
+text = "Warm up: the two gallops, mixed."
+
+[[step]]
+kind = "read"
+text = """
+Today the left hand keeps the beat while the right hand plays sixteenths. The left hand on its C plays a quarter note on every beat, like a bass drum. The right hand fits its figures in on top.
+
+Every beat, the two hands meet: the left hand's note and the right hand's first sixteenth sound exactly together. Listen for that meeting. If the two land as one sound, the sixteenths in between are almost certainly in place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pulse-and-fours"
+view = "front"
+text = "The left hand on every beat; the right hand's sixteenths starting with it each time."
+
+[[step]]
+kind = "timed"
+exercise = "pulse-and-fours"
+text = "Count “1 e & a” out loud. Both hands together on every number."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap. Let your shoulders drop and breathe out."
+
+[[step]]
+kind = "watch"
+exercise = "sixteenths-over-pulse"
+slow = true
+text = "Gallops and groups of four over the left hand's steady quarters."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenths-over-pulse"
+text = "Keep the left hand steady as a clock. The right hand's figures meet it on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenths-two-four"
+text = "Day 36's sixteenths, right hand alone, with the click on two and four."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenths-over-pulse"
+text = "One take with both hands: a steady pulse below, even sixteenths above."
+
+[[exercise]]
+id = "pulse-and-fours"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "s s s s s s s s s s s s s s s s | q q q q | s s s s s s s s h | w", left = "q q q q | q q q q | q q q q | w", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "sixteenths-over-pulse"
+tempo = 63
+meter = [4, 4]
+click = "all"
+ladder = { from = 51, to = 63, step = 4 }
+rhythm = { key = "C4", pattern = "s s s s q e s s q | s s e q h | e s s s s s s q q | w | s s s s e s s s s e q | q e s s q q | s s e e s s s s s s q | w", left = "q q q q | q q h | q q q q | w | q q q q | q q q q | q q q q | w", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "sixteenths-two-four"
+tempo = 60
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s q q q | s s s s s s s s h | q s s s s q q | w | s s s s q s s s s q | e e s s s s h | s s s s s s s s s s s s q | w" }
+check = { held = 0.8 }

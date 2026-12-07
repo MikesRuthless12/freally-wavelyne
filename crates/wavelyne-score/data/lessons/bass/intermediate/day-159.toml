@@ -1,0 +1,79 @@
+day = 159
+title = "Hammer-ons in slap"
+minutes = 25
+gate = "hammer-groove-slap"
+
+[[step]]
+kind = "review"
+item = "day-158/sixteenth-slap"
+text = "Warm up: the sixteenth-note slap groove."
+
+[[step]]
+kind = "read"
+text = """
+Slap players love the **hammer-on**: slap a note, then hammer a finger onto a higher fret of the same string, so two notes sound from one slap. It doubles the notes without doubling the work, and gives slap its rolling, liquid sound.
+
+The classic one: slap the open E and hammer the little finger onto fret 3, E to G. On the A string, A to C. Then from fretted notes: G at the E string's fret 3 hammered to A at fret 5, and C on the A string hammered to D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-hammer-drill"
+view = "side"
+text = "Slap, hammer: open strings, then fretted."
+
+[[step]]
+kind = "timed"
+exercise = "slap-hammer-drill"
+text = "In time. The hammered note as loud as the slapped one."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now hammers inside a sixteenth groove: on **E**, the slap and hammer E–G, a pop, ghosts, then A to B hammered on the A string and a pop pair; on **A**, the same a string higher, with G hammered to A on the E string. **E, E, A, E**, twice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hammer-groove-slap"
+view = "front"
+text = "A slap groove with hammer-ons."
+
+[[step]]
+kind = "timed"
+exercise = "hammer-groove-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "hammer-groove-slap"
+text = "One take, rolling."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 159: hammer-ons in slap. Tomorrow, pull-offs after the pop.
+"""
+
+[[exercise]]
+id = "slap-hammer-drill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "slap"
+bass = "4:0 e T, 4:3 e 4 H, 4:0 e T, 4:3 e 4 H, 3:0 e T, 3:3 e 4 H, 3:0 e T, 3:3 e 4 H | 4:0 e T, 4:3 e 4 H, 4:0 e T, 4:3 e 4 H, 3:0 e T, 3:3 e 4 H, 3:0 e T, 3:3 e 4 H | 4:3 e 1 T, 4:5 e 3 H, 4:3 e 1 T, 4:5 e 3 H, 3:3 e 1 T, 3:5 e 3 H, 3:3 e 1 T, 3:5 e 3 H | 4:3 e 1 T, 4:5 e 3 H, 4:3 e 1 T, 4:5 e 3 H, 3:3 e 1 T, 3:5 e 3 H, 3:3 e 1 T, 3:5 e 3 H | 4:0 w T"
+check = { window = 90 }
+
+[[exercise]]
+id = "hammer-groove-slap"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:0 s T, 4:3 s H, r s, 4:0 s T, 2:2 s pop, r s, 4:0 s x T, 4:0 s T, 3:0 s T, 3:2 s H, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 4:3 s T, 4:0 s T | 4:0 s T, 4:3 s H, r s, 4:0 s T, 2:2 s pop, r s, 4:0 s x T, 4:0 s T, 3:0 s T, 3:2 s H, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 4:3 s T, 4:0 s T | 3:0 s T, 3:3 s H, r s, 3:0 s T, 1:2 s pop, r s, 3:0 s x T, 3:0 s T, 4:3 s T, 4:5 s H, r s, 3:0 s T, 1:2 s pop, 1:0 s pop, 3:3 s T, 3:0 s T | 4:0 s T, 4:3 s H, r s, 4:0 s T, 2:2 s pop, r s, 4:0 s x T, 4:0 s T, 3:0 s T, 3:2 s H, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 4:3 s T, 4:0 s T | 4:0 s T, 4:3 s H, r s, 4:0 s T, 2:2 s pop, r s, 4:0 s x T, 4:0 s T, 3:0 s T, 3:2 s H, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 4:3 s T, 4:0 s T | 4:0 s T, 4:3 s H, r s, 4:0 s T, 2:2 s pop, r s, 4:0 s x T, 4:0 s T, 3:0 s T, 3:2 s H, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 4:3 s T, 4:0 s T | 3:0 s T, 3:3 s H, r s, 3:0 s T, 1:2 s pop, r s, 3:0 s x T, 3:0 s T, 4:3 s T, 4:5 s H, r s, 3:0 s T, 1:2 s pop, 1:0 s pop, 3:3 s T, 3:0 s T | 4:0 s T, 4:3 s H, r s, 4:0 s T, 2:2 s pop, r s, 4:0 s x T, 4:0 s T, 3:0 s T, 3:2 s H, r s, 4:0 s T, 2:2 s pop, 2:0 s pop, 4:3 s T, 4:0 s T | 4:0 q T, r q, r h"
+check = { window = 90 }

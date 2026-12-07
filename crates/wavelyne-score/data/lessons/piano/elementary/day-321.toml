@@ -1,0 +1,46 @@
+day = 321
+title = "Two pieces from memory"
+minutes = 25
+gate = "memory-pair"
+
+[[step]]
+kind = "review"
+item = "day-320/swing-memory"
+text = "Warm up: Sunday Swing from memory."
+
+[[step]]
+kind = "read"
+text = "A short performance: two pieces from memory, one after the other. Before each, hear its first bar in your head; then begin."
+
+[[step]]
+kind = "perform"
+exercise = "memory-garden"
+memory = true
+text = "Garden Minuet, from memory."
+
+[[step]]
+kind = "break"
+text = "A short pause between pieces."
+
+[[step]]
+kind = "perform"
+exercise = "memory-pair"
+memory = true
+text = "Sunday Swing, from memory."
+
+[[exercise]]
+id = "memory-garden"
+tempo = 96
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5 | D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "memory-pair"
+tempo = 108
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }

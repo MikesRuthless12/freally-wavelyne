@@ -1,0 +1,67 @@
+day = 667
+title = "The Barcarolle by heart"
+minutes = 25
+gate = "barc-mem-all"
+
+[[step]]
+kind = "review"
+item = "day-666/barc-ladder666"
+text = "Warm up: the Barcarolle, with the music."
+
+[[step]]
+kind = "read"
+text = """
+The map. Bars 1–8: the rocking tune twice, the climb to A♭ in bar 6, the landing in bar 8. Bars 9–12: F minor, rising to B♭ in bar 11, then the C major chord. Bars 13–16: the tune once more, up to D♭, ending softly on C.
+
+Say it aloud once before you play.
+"""
+
+[[step]]
+kind = "try"
+exercise = "barc-mem-1-8"
+memory = true
+text = "Bars 1–8 from memory, the first note of each bar lit."
+
+[[step]]
+kind = "try"
+exercise = "barc-mem-9-16"
+memory = true
+text = "Bars 9–16 from memory, the first note of each bar lit."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "barc-mem-all"
+memory = true
+text = "The whole Barcarolle, from memory."
+
+[[exercise]]
+id = "barc-mem-1-8"
+tempo = 62
+meter = [6, 8]
+given = "first"
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "barc-mem-9-16"
+tempo = 62
+meter = [6, 8]
+given = "first"
+right = "C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "barc-mem-all"
+tempo = 68
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 65, balance = 10, pedal = "legato" }

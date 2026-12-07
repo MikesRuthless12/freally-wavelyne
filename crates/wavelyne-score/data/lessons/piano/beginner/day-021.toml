@@ -1,0 +1,55 @@
+day = 21
+title = "Review: three weeks"
+minutes = 25
+review = true
+gate = "mary-hands"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. We'll revisit this week's new positions and pieces, then put the hands together on a tune you know.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/middle-c-lh"
+text = "Middle C position, left hand."
+
+[[step]]
+kind = "review"
+item = "day-017/intervals-up"
+text = "The intervals from C."
+
+[[step]]
+kind = "review"
+item = "day-018/tied-tune"
+text = "The tied notes."
+
+[[step]]
+kind = "review"
+item = "day-012/triads-blocked"
+text = "And an older one: the C and G triads."
+
+[[step]]
+kind = "read"
+text = """
+Now Mary Had a Little Lamb with both hands: the tune in your right hand, and the left hand playing the chord under each bar — the same C chord you learned on Day 12, and its partner for the bars that lean away from home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mary-hands"
+text = "Mary Had a Little Lamb, hands together, slowly."
+
+[[step]]
+kind = "perform"
+exercise = "mary-hands"
+text = "And as a performance, start to finish."
+
+[[exercise]]
+id = "mary-hands"
+tempo = 72
+classic = "mary-had-a-little-lamb"
+bars = [1, 8]
+hands = "both"
+check = { window = 120, spread = 60 }

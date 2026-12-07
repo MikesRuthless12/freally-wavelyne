@@ -1,0 +1,37 @@
+day = 192
+title = "The first song: hook and shape"
+minutes = 30
+gate = "first-shape"
+
+[[step]]
+kind = "read"
+text = """
+Now the first song's hook and shape. You know far more about hooks than when you wrote this one: a flow of its own, contrast with the verses, calls and answers, a sung melody, a title placed to greet, spotlight or hide.
+
+Keep the title and the refrain line, as on R174, and choose one hook tool to add. Then look at the song from above: does the hook come early enough, is the intro short, does Verse 2 need all its bars?
+"""
+
+[[step]]
+kind = "make"
+id = "first-hook"
+tool = "flow"
+text = "Rewrite the first song's Hook with one new tool — an answer, a new flow or a melody — keeping its title and refrain line, and type it into every Hook."
+targets = ["title:hook", "grade:refrain", "grade:contrast", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch. Then play the song through from the top."
+
+[[step]]
+kind = "make"
+id = "first-shape"
+tool = "flow"
+text = "Give the first song a shape pass — intro, first hook, verse lengths — and tap anything changed."
+targets = ["grade:hookReturns", "grade:chorusEarly", "grade:introLength", "fits"]
+
+[[step]]
+kind = "make"
+id = "first-note"
+tool = "notebook"
+text = "Save a version called 'again'. Write one line to the writer who made the original: what you'd tell them now."
+targets = ["items:1"]

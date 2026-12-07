@@ -1,0 +1,117 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2010s-102-tine-e-piano-16th-note-hats-ii",
+  "type": "producer",
+  "name": "Funk 2010s · 102 BPM · tine e-piano, 16th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "funk",
+    "instrumental"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "boom-bap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 118,
+      "mode": 102
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "humanize": {
+      "quantizeStrength": 0.62,
+      "velocityVar": 0.28,
+      "timingJitterMs": {
+        "kick": 7,
+        "snare": 8,
+        "closedHat": 9,
+        "openHat": 9,
+        "perc": 10
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.92,
+        "vel": [
+          0.14,
+          0.32
+        ]
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    },
+    "percs": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      79
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "articulation": "staccato",
+    "timbreHint": "rhodes"
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.52,
+      "ninth": 0.18
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "voicing": {
+      "register": [
+        59,
+        84
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      58
+    ],
+    "anticipationProb": 0.45,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "P8"
+    ]
+  }
+}

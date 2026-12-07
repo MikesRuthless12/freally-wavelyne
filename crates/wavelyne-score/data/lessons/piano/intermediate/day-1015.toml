@@ -1,0 +1,51 @@
+day = 1015
+title = "Review: a performance of Evening Song"
+minutes = 25
+review = true
+gate = "rev1015"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Two weeks ago Evening Song was a page of notes; today it's a performance. Three reviews to warm up, then the whole song from beginning to end — breaths, pedal, swell and all.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1009/es-l2"
+text = "The left hand of bars 9–16."
+
+[[step]]
+kind = "review"
+item = "day-1014/lw-s1"
+text = "The secondo, with the stage."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause. Hear the opening in your head before you begin."
+
+[[step]]
+kind = "perform"
+exercise = "rev1015"
+text = "Evening Song: a performance."
+
+[[step]]
+kind = "read"
+text = """
+Two questions to ask yourself afterwards. Did the melody sing over the chords? Did the pedal change cleanly at every chord? Whatever the answers, they're next week's targets.
+"""
+
+[[exercise]]
+id = "rev1015"
+tempo = 64
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 60, balance = 10, pedal = "legato", dynamics = "swell" }

@@ -1,0 +1,124 @@
+[package]
+name = "freally-drag"
+description = "Dragging files out of a plugin window and into a DAW: the native drag source on Windows (OLE), macOS (NSDraggingSession) and Linux (GTK text/uri-list), with the spool, the drag image and the never-delete-audio rule."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# ⛔ **Why this crate exists: Freally Unloop (Unloop TASK-059, tag `shared-v2`).**
+# Unloop drags printed stems into a DAW exactly as MIDI Master drags a part, and
+# the drag source is the most expensive code in this repo to get right — five
+# recorded defects between them, every one of which looked like the DAW's
+# fault. A second copy would re-learn all five. So the OS half of
+# `plugin/src/drag.rs` moved here unchanged; what is *dragged* (MIDI Master's
+# patterns and songs) stayed in `plugin/`, which hands this crate a closure that
+# renders the files.
+#
+# ⚠ **`unsafe` lives here** — COM on Windows, Cocoa on macOS — exactly where it
+# lived in `plugin/`, each block with its reason. The types that make it sound
+# (`Preview`'s private fields, the length check in `Preview::new`) moved with it.
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# The drag's own diagnostics ("no drag image", "could not swap the payload").
+# `nih_plug::nih_log!` is `log::info!`, so these land in the same log a plugin's
+# host-side logger already collects, without this crate naming a plugin
+# framework.
+log = "0.4"
+
+# The Windows half of the drag-out (TASK-063C / FMM-S03). See `src/windows.rs`.
+#
+# ⛔ **Not a new crate in any build that has a webview.** `wry` already pulls
+# `windows` 0.61 through `webview2-com`, so this unifies with the copy that is
+# there rather than adding one.
+#
+# ⚠ **`windows::core::implement` is why this is the `windows` crate and not two
+# more `extern "system"` declarations.** `IDropSource` has to be a real COM
+# object, and hand-rolled vtables with hand-rolled reference counting run
+# **inside Ableton's process** — a refcount slip there is a use-after-free in
+# somebody else's DAW. The generated implementation is the safe half of a job
+# whose unsafe half is unavoidable. (It needs no feature flag: the macro comes
+# through `windows-core`, which is always present.)
+#
+# MIT OR Apache-2.0, and it links no HTTP client.
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.61"
+features = [
+    "Win32_Foundation",
+    # The drag image is a 32-bit DIB section the shell's drag helper blends.
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    # ⛔ **`STGMEDIUM` and `STGMEDIUM_0` are gated on this**, and `windows.rs`
+    # constructs both by hand. Neither `Win32_System_Com` nor `Win32_System_Ole`
+    # implies it. It used to build without it only because `wry` happens to
+    # enable it and Cargo unifies features — so a `wry` bump that dropped it, or
+    # a consumer without `wry` in the graph, would have broken the one platform
+    # this feature shipped on, from an unrelated dependency change.
+    "Win32_System_Com_StructuredStorage",
+    # `RegisterClipboardFormatW`, for the shell's `DropDescription` (TASK-144).
+    # It has no `CF_` constant, so the format is looked up by name.
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_SystemServices",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    # ⛔ `GetAncestor`/`SetWindowPos`/`ShowWindow`, which put the editor back in
+    # front after the drop. Named here because in `plugin/` it arrived only
+    # through `wry` — the same unification trap `StructuredStorage` records,
+    # and the carve-out is what exposed it: this crate builds without `wry`.
+    "Win32_UI_WindowsAndMessaging",
+]
+
+# ⛔ **The standalone's own editor window** (`own_queue_editor_window`), which is
+# how a drag in the Windows standalone finds the window to raise after the drop:
+# `GetFocus()` answers `NULL` there, because WebView2 owns the focused window on
+# another thread's queue. Only the adapter's pump knows the handle. Same
+# repository and tag as a consumer's own `nih_plug_webview`, so cargo unifies the
+# two and the pump's static is the one the drag reads. `default-features = false`
+# adds nothing to a consumer's adapter (its `cdp` port stays the consumer's
+# choice).
+# ⚠ **Named, because `#[implement]` expands to absolute `::windows_core::`
+# paths** — the macro cannot be used without the crate being in scope under
+# that exact name, and a `use windows::core as windows_core` alias does not
+# satisfy an absolute path. ⛔ Keep the two in step: a `windows` bump that moves
+# `windows-core` with it will produce a second copy and the macro will fail on
+# a trait bound from "a different version of the same crate", which reads as
+# nonsense.
+[target.'cfg(windows)'.dependencies.windows-core]
+version = "0.61"
+
+# The Linux half. See `src/linux.rs`.
+#
+# ⛔ **Must stay the same minor as the webview adapter's `gtk`, which is 0.18,
+# which is in turn wry's.** Two gtk crates in one build are two sets of
+# `IS_MAIN_THREAD` thread-locals — so the `gtk::is_initialized()` this asks
+# would not be the initialisation the adapter's GTK thread performed, and every
+# call would fail an assert that reads as though GTK had never started.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+
+# ⛔ Freally Wavelyne's ask 12 (`/security-review`, 2026-10-30): the spool must
+# be a folder only this user owns. `geteuid` is the one call std does not
+# expose; `libc` is already in every Unix build's tree (gtk, cpal).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The macOS half. See `src/macos.rs`.
+#
+# ⚠ **Not new crates in a webview build.** wry already pulls all three on macOS,
+# so these unify with the copies that are there.
+#
+# ⛔ `objc2`'s `define_class!` is why this is the crate and not a pile of
+# `msg_send!`: `NSDraggingSource` is a real protocol AppKit calls back into, so
+# there has to be a real Objective-C class to receive `draggingSession:
+# endedAtPoint:operation:` — which is the callback that says whether anything
+# took the files.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-foundation = "0.3"

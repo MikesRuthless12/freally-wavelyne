@@ -1,0 +1,48 @@
+day = 23
+title = "Room for the voice"
+minutes = 25
+gate = "room"
+
+[[step]]
+kind = "read"
+text = """
+In a rap verse the voice is busy: many syllables, close together, carrying most of the rhythm. So the beat makes room. Verses carry fewer parts, and the parts that stay keep their notes short or their patterns simple.
+
+Three parts under a rap verse is often plenty: the drums, the bass and one more.
+"""
+
+[[step]]
+kind = "make"
+id = "room"
+tool = "song"
+text = "Carry on with your beat: in each verse, switch everything off except the drums, the bass and one more part. Check allows at most three parts in each verse, and wants more in the first hook."
+start = { style = "boom-bap", seed = 22, song = true }
+minutes = 8
+targets = ["parts:verse:3", "more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back three times."
+
+[[step]]
+kind = "read"
+text = """
+The voice lives in the middle of the range. Chords that sit there, playing busy patterns, crowd the words. Two fixes: thin the chords to fewer, longer notes, or move them up or down out of the voice's way.
+
+Make the verse's Chords clip unique before you edit it, so the hooks keep theirs.
+"""
+
+[[step]]
+kind = "make"
+id = "middle"
+tool = "song"
+text = "Make the verse's Chords clip unique and thin it: fewer notes, longer notes, or the whole clip an octave away from the melody. Play the verse into the hook."
+minutes = 6
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which part did you keep as the verse's third, and what does it give the voice?"
+targets = ["items:1"]

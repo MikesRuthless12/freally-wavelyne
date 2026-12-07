@@ -1,0 +1,43 @@
+day = 763
+title = "Review: the Baroque weeks"
+minutes = 25
+review = true
+gate = "sara763"
+
+[[step]]
+kind = "read"
+text = "Review Day: the minuet, a turn or two, Moorings at Dusk to keep it warm, and then the Sarabande in G minor as a performance."
+
+[[step]]
+kind = "review"
+item = "day-762/min762"
+text = "Minuet in G: weight on beat one."
+
+[[step]]
+kind = "review"
+item = "day-753/orn753-turn"
+text = "Turns in G minor."
+
+[[step]]
+kind = "review"
+item = "day-752/harb752"
+text = "Moorings at Dusk."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "sara763"
+text = "Sarabande in G minor. Weight on beat two; ornaments light; a breath at the double bar."
+
+[[exercise]]
+id = "sara763"
+tempo = 63
+meter = [3, 4]
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 55 }

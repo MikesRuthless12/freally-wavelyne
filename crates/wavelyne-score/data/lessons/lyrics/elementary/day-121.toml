@@ -1,0 +1,53 @@
+day = 121
+title = "A Verse that sits still"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a sofa with a dip in one cushion. Whose shape it holds, the crumbs down the side, the throw over the arm, the spring you can feel."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The first step of the climb is the stillest. A Verse that sits still states things: who, where, when, what is in front of us. Its lines match in length, its rhyme scheme is ABAB, and it doesn't yet ask for anything.
+
+That stillness is what makes the climb work. If the Verse already pushes and pleads, the Pre-Chorus has nowhere higher to go.
+
+Save the pushing words, *but*, *if*, *why*, *until*, for the next step.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen, make the first Verse eight bars, and write four lines, two bars each, rhymed ABAB, in the first person: the scene, with no feeling named."
+targets = ["bars:verse:8", "lines:verse:4", "scheme:verse:ABAB", "pov:verse:first", "fits"]
+
+[[step]]
+kind = "break"
+text = "Sit back, let your shoulders drop, and keep completely still for thirty seconds."
+
+[[step]]
+kind = "read"
+text = "Read the Verse for any line that already leans: a question, a promise, a *but*. Each one spends some of the climb too early."
+
+[[step]]
+kind = "make"
+id = "no-push"
+tool = "lyrics"
+text = "Turn any leaning line in the Verse into a plain fact, and keep its push in your notebook for the Pre-Chorus."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Verse 1*. One line: the push you took out of the Verse, written down to use tomorrow."
+targets = ["words:12"]

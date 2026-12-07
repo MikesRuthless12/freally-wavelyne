@@ -1,0 +1,46 @@
+day = 187
+title = "The song assembled"
+minutes = 30
+gate = "assemble"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pier at night. The boards creaking over the water, the lights strung along it, the smell of salt and frying, the dark at the far end."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric eighteen has its parts: two Verses on one tune, a Hook with its own melody, a Bridge written melody first. Today they become one song: Verse, Hook, Verse, Hook, Bridge, Hook.
+
+Every Hook should play your Hook melody, not the example's. Duplicate your first Hook for the others, or record the same take into each. A clip shared by several sections changes in all of them when you edit it, which is what you want here.
+
+Words follow bars: after moving and duplicating, check every line sits under its section.
+"""
+
+[[step]]
+kind = "make"
+id = "assemble"
+tool = "lyrics"
+minutes = 14
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and shape it Verse, Hook, Verse, Hook, Bridge, Hook, with your melodies in every section and the words under the right bars."
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Stand up, and while the song plays, walk round the room in time with it."
+
+[[step]]
+kind = "read"
+text = "Play the whole song. Listen for the moment you hear your own Hook come back for the third time. If an old melody from the example is still playing anywhere, switch that part off in that section, or replace it."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Assembled*. One line: what you hear when your Hook returns the third time."
+targets = ["words:12"]

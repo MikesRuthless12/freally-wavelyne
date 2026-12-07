@@ -1,0 +1,50 @@
+day = 143
+title = "Slips and shifts"
+minutes = 30
+gate = "fix-slips"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a shoebox of old letters. The rubber band gone brittle, the different handwritings, the stamps, the one you've never reopened."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A song that moves through time has more chances to slip. A **slip** is a tense change nobody chose: *I walk into the kitchen and you were there*. The listener stumbles, unsure whether time has jumped.
+
+A **shift** is a change that marks something: a new section, a time signpost, a line that steps out of the story into now. *That was the summer. Now the house is sold.* The listener hears the jump and goes with it.
+
+The difference is often one word, and it is easy to miss when you wrote the lines yourself. Read the verbs, not the story.
+"""
+
+[[step]]
+kind = "make"
+id = "verbs"
+tool = "notebook"
+minutes = 6
+text = "Every verb in verse 3 and the Hook, one to a line, each with its time. Put a star beside any that changes time in the middle of a section."
+targets = ["timer", "items:6"]
+
+[[step]]
+kind = "make"
+id = "fix-slips"
+tool = "lyrics"
+minutes = 10
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and fix every starred verb: either bring it into its section's time, or give the change a signpost so it reads as a shift."
+targets = ["fits", "stress:85", "pov:verse:first"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk backwards three steps, then forwards three."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Slips fixed*. One line: the slip that was hardest to see, and how you found it."
+targets = ["words:12"]

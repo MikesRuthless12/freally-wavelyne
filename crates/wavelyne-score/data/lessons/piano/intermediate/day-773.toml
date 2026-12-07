@@ -1,0 +1,104 @@
+day = 773
+title = "A mock performance"
+minutes = 30
+gate = "mock773-moor"
+
+[[step]]
+kind = "read"
+text = """
+A practice run, start to finish, with nothing riding on it: two scales, three contrasting pieces, a reading and a listening task, in that order and without stopping to fix anything.
+
+The point is to learn what it's like to play everything in a row — where the nerves come, where the concentration dips. Afterwards you'll know exactly what to work on.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "mock773-e"
+text = "Technique: E major, two octaves, hands together, legato."
+
+[[step]]
+kind = "perform"
+exercise = "mock773-ab"
+text = "Technique: A flat major, hands together, staccato."
+
+[[step]]
+kind = "perform"
+exercise = "mock773-rag"
+text = "A lively piece: Tram Stop Rag."
+
+[[step]]
+kind = "perform"
+exercise = "mock773-moor"
+text = "A lyrical piece: Moorings at Dusk."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "mock773-sara"
+text = "A piece in another style: Sarabande in G minor."
+
+[[step]]
+kind = "perform"
+exercise = "mock773-read"
+text = "Sight-reading: eight bars you've never seen."
+
+[[step]]
+kind = "ask"
+exercise = "mock773-ear"
+text = "Listening: bass note, then chord — major, minor or diminished? Play both back."
+
+[[exercise]]
+id = "mock773-e"
+tempo = 88
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "mock773-ab"
+tempo = 80
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "mock773-rag"
+tempo = 76
+meter = [2, 4]
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1 | B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, D5 s 5 ~, D5 q 5 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | Eb5 s 5, C5 e 3, Eb5 s 5 ~, Eb5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | B4 s 2, D5 e 4, B4 s 2 ~, B4 e 2, G#4 e 1 | C#5 s 3, A4 e 1, C5 s 3 ~, C5 e 3, A4 e 1 | G4+B4+D5 q 1+3+5, r q"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 50, spread = 50, touch = { left = "staccato" } }
+
+[[exercise]]
+id = "mock773-moor"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 50, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "mock773-sara"
+tempo = 66
+meter = [3, 4]
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 50, held = 0.9 }
+
+[[exercise]]
+id = "mock773-read"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, marks = true, seed = 7731 }
+check = { window = 90 }
+
+[[exercise]]
+id = "mock773-ear"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "chord", qualities = ["major", "minor", "diminished"], seed = 7732, count = 4, range = ["C3", "C5"] }

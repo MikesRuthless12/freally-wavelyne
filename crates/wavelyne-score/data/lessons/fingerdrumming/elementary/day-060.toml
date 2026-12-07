@@ -1,0 +1,93 @@
+day = 60
+title = "Reggae: the one-drop"
+minutes = 25
+gate = "one-drop"
+
+[[step]]
+kind = "review"
+item = "day-059/hip-hop-swing"
+text = "Warm up: the swung hip-hop hat with its triplet roll."
+
+[[step]]
+kind = "read"
+text = """
+Every groove so far has had a kick on 1. **Reggae**'s best-known groove leaves 1 completely empty. The kick and the side stick land together on **3**, and nothing else marks the bar. It's called the **one-drop**: the one beat where the drums drop in.
+
+That empty 1 is the whole feel. It makes the groove float, half as busy as it looks, with all its weight on 3. The hat plays swung eighths over the top, as in boom-bap.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The hardest part is not playing on 1. Your hands have played a kick there since Day 1, and they'll want to again. Count "ONE, two, THREE, four" and play only on "THREE"; let the click carry the 1.
+
+The left thumb takes the kick. The side stick's pad sits in a different place in each layout, so follow the stage's hands for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-drop-slow"
+view = "top"
+text = "Two bars: swung hats, and the kick and the side stick together on 3. Nothing on 1."
+
+[[step]]
+kind = "try"
+exercise = "one-drop-slow"
+text = "At your own pace. Kick and side stick as one sound, on 3 only."
+
+[[step]]
+kind = "timed"
+exercise = "one-drop-slow"
+text = "With the click. Let the 1 go by with only the hat."
+
+[[step]]
+kind = "break"
+text = "Stand up, sway gently from side to side for a few breaths, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+In the full groove the second bar opens the hat on the last "and", a lift back round to the empty 1. The click moves to two and four, so 1 and 3 are both yours to feel.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-drop"
+text = "Four bars of the one-drop with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "one-drop"
+text = "A little faster each time you pass. Everything lands on 3."
+
+[[step]]
+kind = "perform"
+exercise = "one-drop"
+text = "One take, start to finish. Relaxed hands, heavy 3."
+
+[[step]]
+kind = "read"
+text = """
+That's the one-drop: an empty 1 and a heavy 3. Tomorrow, back to rock, with the hat swapped for the ride.
+"""
+
+[[exercise]]
+id = "one-drop-slow"
+tempo = 72
+meter = [4, 4]
+click = "all"
+swing = true
+fingers = "index-middle"
+pads = { steps = 8, kick = ".... x... | .... x...", sidestick = ".... x... | .... x...", hat = "xxxx xxxx | xxxx xxxx", sticking = "R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "one-drop"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+swing = true
+fingers = "index-middle"
+ladder = { from = 64, to = 76, step = 4 }
+pads = { steps = 8, kick = ".... x... | .... x... | .... x... | .... x...", sidestick = ".... x... | .... x... | .... x... | .... x...", hat = "xxxx xxxx | xxxx xxx. | xxxx xxxx | xxxx xxx.", openhat = ".... .... | .... ...x | .... .... | .... ...x", sticking = "R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2  R2 R2 R2 R2 L1-R2 R2 R2 R2" }
+check = { window = 80 }

@@ -1,0 +1,25 @@
+{
+  "about": "Fingerstyle: index and middle alternating with rest strokes, never one finger twice running — but where the line steps down to the next lower string, the finger that rests on it plays it (a rake)",
+  "picking": "fingerBass",
+  "strings": 4,
+  "events": [
+    "0 960 3:2",
+    "960 960 3:0",
+    "1920 960 2:2",
+    "2880 960 1:2",
+    "3840 960 1:0",
+    "4800 960 2:0",
+    "5760 960 2:2",
+    "6720 960 2:0"
+  ],
+  "want": [
+    "0 3 rest i",
+    "960 3 rest m",
+    "1920 2 rake m",
+    "2880 1 rake m",
+    "3840 1 rest i",
+    "4800 2 rest m",
+    "5760 2 rest i",
+    "6720 2 rest m"
+  ]
+}

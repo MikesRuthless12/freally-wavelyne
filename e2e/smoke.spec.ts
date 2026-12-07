@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 import { LOCALE_CODES, PICKER_ORDER } from '../src/i18n/locales';
-import { chooseLanguage, closeSettings, openApp, openSettings } from './support';
+import {
+  chooseLanguage,
+  closeSettings,
+  offOrigin,
+  openApp,
+  openSettings,
+  recordRequests,
+} from './support';
 
 /**
  * The first end-to-end test that has ever existed for this product.
@@ -25,13 +32,14 @@ test.describe('the window', () => {
     // A literal `0.0.1` here makes the release that bumps the version fail a
     // smoke test, and the obvious fix is to edit the number — which finds
     // nothing and teaches nobody anything.
-    await expect(page.getByTestId('app-name')).toHaveText(/^Freally Ronin v\d+\.\d+\.\d+$/);
+    // ▶ The name in the title bar is plain text since TASK-1341 (2026-12-04).
+    await expect(page.getByTestId('title-name')).toHaveText(
+      /^Freally Wavelyne(?:\s*)v\d+\.\d+\.\d+/,
+    );
     // ⛔ And it is a real version. Outside Tauri there is no `build_info` to
     // ask, so this is the one assertion that proves the build-time fallback
     // exists at all — without it the bar reads "vundefined" in the browser.
-    await expect(page.getByTestId('app-name')).not.toContainText('undefined');
-
-    await expect(page.getByTestId('app-tagline')).toHaveText(/\S/);
+    await expect(page.getByTestId('title-name')).not.toHaveText(/undefined/);
   });
 
   test('⛔ still says there are no downloads before 1.0.0', async ({ page }) => {
@@ -136,7 +144,7 @@ test.describe('the status bar', () => {
   test('follows the keyboard as well as the pointer', async ({ page }) => {
     await openApp(page);
     const line = page.getByTestId('status-hint');
-    // ⛔ Ronin's commitment is *full* keyboard operation. A status bar that only
+    // ⛔ Wavelyne's commitment is *full* keyboard operation. A status bar that only
     // answers to a mouse is blank for exactly the people who most need to be
     // told what the control they have landed on does.
     await page.getByTestId('window-close').focus();
@@ -145,15 +153,14 @@ test.describe('the status bar', () => {
 });
 
 test.describe('the theme', () => {
-  test('switches data-theme, and starts with the attribute absent', async ({ page }) => {
+  test('switches data-theme, and starts on the theme the OS prefers', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await openApp(page);
     const root = page.locator('html');
 
-    // ⛔ "system" is the ABSENCE of the attribute, not `data-theme="system"`.
-    // `tokens.css` resolves the OS preference through
-    // `:root:not([data-theme])`, so writing the word would silently disable the
-    // light theme for everyone who never opens this panel.
-    await expect(root).not.toHaveAttribute('data-theme', /.*/);
+    // ⛔ "system" is resolved and WRITTEN — the Freally UI kit has no
+    // colour-scheme media query, so the attribute is the only switch there is.
+    await expect(root).toHaveAttribute('data-theme', 'light');
 
     await openSettings(page, 'appearance');
     await page.getByTestId('settings-theme').selectOption('dark');
@@ -162,8 +169,15 @@ test.describe('the theme', () => {
     await page.getByTestId('settings-theme').selectOption('light');
     await expect(root).toHaveAttribute('data-theme', 'light');
 
+    await page.getByTestId('settings-theme').selectOption('dark');
+    // ⛔ **Dark first, and seen to land.** The swap writes `data-theme` at the
+    // cut's midpoint, and choosing `system` straight after cancels that write —
+    // so the attribute was still `light` from the step above, and the check
+    // below passed on its first poll whether `system` resolved or not (DoD
+    // review, 2026-10-09). From `dark`, `light` can only come from `system`.
+    await expect(root).toHaveAttribute('data-theme', 'dark');
     await page.getByTestId('settings-theme').selectOption('system');
-    await expect(root).not.toHaveAttribute('data-theme', /.*/);
+    await expect(root).toHaveAttribute('data-theme', 'light');
     await closeSettings(page);
   });
 
@@ -230,11 +244,16 @@ test.describe('the language picker', () => {
 
   test('changes the interface language, and the document with it', async ({ page }) => {
     await openApp(page);
-    const tagline = page.getByTestId('app-tagline');
-    const english = await tagline.textContent();
+    // ⛔⛔ **THE TAGLINE WAS THE PROBE HERE AND IT IS GONE** — removed from the
+    // titlebar on the owner's instruction, 2026-09-16. This needs some piece of
+    // translated prose that is always on screen, and the arrangement's empty
+    // state is one. ⚠ Deliberately NOT the wordmark: it is a brand and is not
+    // translated, so it would pass this test in every language by standing still.
+    const prose = page.getByTestId('arrangement-empty');
+    const english = await prose.textContent();
 
     await chooseLanguage(page, 'ja');
-    await expect(tagline).not.toHaveText(english ?? '');
+    await expect(prose).not.toHaveText(english ?? '');
 
     // ⚠ RTL is real. Arabic must flip the document's direction, not merely its
     // words — `lang` without `dir` is how an Arabic UI renders left to right.
@@ -247,18 +266,16 @@ test.describe('the language picker', () => {
 });
 
 test.describe('the charter, in the shipped page', () => {
-  test('loads nothing from anywhere but itself', async ({ page }) => {
+  test('loads nothing from anywhere but itself', async ({ page, baseURL }) => {
     // ⛔ Charter rule 3. A font CDN, an analytics beacon or a remote image
     // would each show up here as a request to a host that is not the preview
     // server — and each is the kind of thing that arrives with a dependency
     // rather than with a decision.
-    const foreign: string[] = [];
-    page.on('request', (request) => {
-      const url = new URL(request.url());
-      if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') {
-        foreign.push(request.url());
-      }
-    });
+    //
+    // ⚠ `recordRequests` + `offOrigin`, the suite's one copy: it records
+    // websockets too, and its allowlist is this ORIGIN rather than two
+    // hostnames — so another port on localhost is foreign here as well.
+    const asked = recordRequests(page);
 
     await openApp(page);
     await openSettings(page, 'appearance');
@@ -268,6 +285,7 @@ test.describe('the charter, in the shipped page', () => {
     await closeSettings(page);
     await page.waitForLoadState('networkidle');
 
+    const foreign = offOrigin(asked, baseURL);
     expect(foreign, `the page reached outside itself:\n${foreign.join('\n')}`).toEqual([]);
   });
 });

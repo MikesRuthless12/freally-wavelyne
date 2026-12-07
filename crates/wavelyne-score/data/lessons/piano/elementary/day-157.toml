@@ -1,0 +1,51 @@
+day = 157
+title = "Sonatina in C: the middle section"
+minutes = 25
+gate = "son-b-rh"
+
+[[step]]
+kind = "review"
+item = "day-156/chromatic-lh"
+text = "Warm up: the chromatic scale."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–16 move to a new key — **G major**, the key of the sonatina's V chord. Classical pieces love this journey: away from home to the dominant, then back again.
+
+The right hand moves down to G position: thumb on the G above Middle C. The F♯ never appears in the tune, but you'll hear it in the left hand's D7 chords tomorrow. In bar 16 the hand climbs back up to get ready for the return.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "son-b"
+
+[[step]]
+kind = "try"
+exercise = "son-b-rh"
+text = "Bars 9–16, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "son-b-rh"
+text = "In time."
+
+[[exercise]]
+id = "son-b-rh"
+tempo = 84
+ladder = { from = 76, to = 108, step = 8 }
+meter = [4, 4]
+right = "B4 q 3, D5 q 5, B4 q 3, G4 q 1 | A4 q 2, C5 q 4, A4 h 2 | B4 e 3, C5 e 4, D5 e 5, C5 e 4, B4 q 3, G4 q 1 | A4 w 2 | B4 q 3, D5 q 5, C5 q 4, A4 q 2 | A4 q 2, D5 q 5, C5 q 4, A4 q 2 | B4 q 3, C5 q 4, D5 h 5 | D5 h 2, F5 h 4"
+check = { window = 80 }
+
+[[exercise]]
+id = "son-b"
+tempo = 100
+meter = [4, 4]
+right = "B4 q 3, D5 q 5, B4 q 3, G4 q 1 | A4 q 2, C5 q 4, A4 h 2 | B4 e 3, C5 e 4, D5 e 5, C5 e 4, B4 q 3, G4 q 1 | A4 w 2 | B4 q 3, D5 q 5, C5 q 4, A4 q 2 | A4 q 2, D5 q 5, C5 q 4, A4 q 2 | B4 q 3, C5 q 4, D5 h 5 | D5 h 2, F5 h 4"
+left = "B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | A2 e 5, F#3 e 1, D3 e 3, F#3 e 1, A2 e 5, F#3 e 1, D3 e 3, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, F#3 e 1, D3 e 4, F#3 e 1, C3 e 5, F#3 e 1, D3 e 4, F#3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1"
+check = { window = 80, balance = 10 }

@@ -11,14 +11,20 @@
  */
 export type OpenedClip = { 
 /**
- * Its identity.
+ * Its identity — ⚠ a PART's source id when `content` is `part`.
  */
 id: string, 
 /**
- * `audio` or `midi`.
+ * `audio` or `midi` — ⛔ or `part`, a Pattern Rack row's notes with no
+ * clip (TASK-387B), which `routing.ts` opens on [`Self::track`].
  */
 content: string, 
 /**
  * Whether the track it sits on is a drum kit.
  */
-drumKit: boolean, };
+drumKit: boolean, 
+/**
+ * ⛔ **The track a part plays on** — TASK-387B; `None` for a clip, whose
+ * track is its own. ⚠ `serde(default)`: an older window's message has none.
+ */
+track?: string, };

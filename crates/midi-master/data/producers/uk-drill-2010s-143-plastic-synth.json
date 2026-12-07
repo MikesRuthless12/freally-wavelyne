@@ -1,0 +1,266 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-plastic-synth",
+  "type": "producer",
+  "name": "UK Drill 2010s · 143 BPM · plastic synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "afroswing",
+    "uk-underground"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 146,
+      "mode": 143
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "plastic_synth"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "modes": [
+    {
+      "name": "drill",
+      "weight": 3
+    },
+    {
+      "name": "melodic",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 101,
+          "max": 128,
+          "mode": 115
+        },
+        "halfTime": false,
+        "scales": {
+          "values": [
+            "natural_minor",
+            "mixolydian"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.57
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "anchors": [
+            "1"
+          ],
+          "offbeat8thShare": 0.2,
+          "syncopation": 0.3,
+          "tresilloBias": 0.1,
+          "lockTo808": 0.3,
+          "grammarVariants": [
+            [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "1",
+                "3&"
+              ]
+            ]
+          ]
+        },
+        "snare": {
+          "placement": "backbeat_24",
+          "layered": false,
+          "offSnare": {
+            "pos": [
+              "4"
+            ],
+            "prob": 0
+          }
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": 0.3,
+          "tripletBarAlternationProb": 0,
+          "rolls": {
+            "vocab": {
+              "values": [
+                "16"
+              ],
+              "weights": [
+                1
+              ]
+            },
+            "positions": [
+              "phrase_end"
+            ],
+            "freqPerBar": 0.2,
+            "velocityRamp": false
+          }
+        },
+        "percs": {
+          "lanes": [
+            "shaker",
+            "tambourine"
+          ],
+          "densityPerBar": [
+            2,
+            5
+          ],
+          "placement": "offbeat",
+          "gainOffsetDb": -11
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.08,
+          "distortion": "light",
+          "melodicallyIndependent": false
+        }
+      },
+      "bassline": {
+        "followRootsProb": 0.9,
+        "register": [
+          28,
+          45
+        ],
+        "glideProb": 0.08,
+        "passingTones": [
+          "P5",
+          "M2"
+        ],
+        "anticipationProb": 0.3
+      },
+      "melody": {
+        "register": [
+          60,
+          84
+        ],
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "chordToneBias": 0.8,
+        "halfStepDissonance": 0.05,
+        "mirrorSnareDisplacement": false
+      },
+      "countermelody": {
+        "registerOffset": 12,
+        "densityRatio": 0.45,
+        "styles": {
+          "values": [
+            "answer_lick",
+            "sustain_pad"
+          ],
+          "weights": [
+            2,
+            2
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "i",
+              "VI",
+              "III",
+              "VII"
+            ],
+            "weight": 4
+          }
+        ],
+        "maxChords": 4,
+        "harmonicRhythm": {
+          "values": [
+            "1_per_bar"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "arrangement": {
+        "melodic808SlideAtLoopEnd": false
+      }
+    }
+  ]
+}

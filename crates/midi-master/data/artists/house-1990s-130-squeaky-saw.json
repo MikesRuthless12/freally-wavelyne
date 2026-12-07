@@ -1,0 +1,133 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-130-squeaky-saw",
+  "type": "artist",
+  "name": "House 1990s · 130 BPM · squeaky saw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1995-2010",
+  "genres": [
+    "house",
+    "acid house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 135,
+      "mode": 130
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.4,
+      "velocities": {
+        "main": [
+          0.7,
+          0.92
+        ],
+        "ghost": [
+          0.3,
+          0.48
+        ]
+      },
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "cowbell",
+        "shaker"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.65,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": 0.45,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m3",
+      "m7"
+    ],
+    "anticipationProb": 0.2
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.82,
+      "descend": 0.1,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.7,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "squeaky_saw",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "densityRatio": 0.1
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.6,
+      "seventh": 0.34,
+      "ninth": 0.06
+    },
+    "voicing": {
+      "style": "close",
+      "topVoiceStepwise": false
+    },
+    "susSubstitutionProb": 0.06
+  }
+}

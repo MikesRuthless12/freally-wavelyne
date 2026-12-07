@@ -1,0 +1,166 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-127-horn-riff",
+  "type": "artist",
+  "name": "House 1990s · 127 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1997-2010",
+  "genres": [
+    "house",
+    "dance",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "funk",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 116,
+      "max": 132,
+      "mode": 127
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "minor_pentatonic",
+        "natural_minor",
+        "blues",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.84,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 2,
+        "snare": 4,
+        "clap": 5,
+        "closedHat": 5,
+        "openHat": 5,
+        "perc": 7
+      }
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "tambourine",
+        "shaker",
+        "bongo"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      31,
+      52
+    ],
+    "glideProb": 0.14,
+    "passingTones": [
+      "m3",
+      "P4",
+      "P5",
+      "m7",
+      "P8"
+    ],
+    "anticipationProb": 0.26
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.18,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.72,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "horn_riff"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.25,
+      0.5
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.55,
+      "ninth": 0.25
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+day = 46
+title = "Verse three, matched"
+minutes = 30
+gate = "verse-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a hallway mirror. What it has seen leave and come back, the smudge at hand height, the cold of the glass."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+In AAA every verse is sung to the same tune, so each new verse should match the first line for line: the same number of syllables, the stresses in the same places. Then the tune carries it without a stumble, and the listener's ear, which learnt the shape in verse 1, settles in.
+
+Lay Verse 1 and the new verse side by side and count. *I KEPT the PORCH light ON* — six syllables, three stresses — matches *you SAID you'd CALL by TEN*: the same shape, new words. *I left a light on in the hall for you* would be long by four.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-three"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Insert a third Verse after the second and give it the Verse tune by recording it from the keyboard into its Melody cell (or let this verse's tune vary). Write it to match Verse 1 line for line, refrain last; the check also looks for a refrain, a line that comes back word for word."
+targets = ["fits", "stress:85", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = "Play all three Verses. Where a line in the new one stumbles, count it against the same line in Verse 1: usually it's one syllable too many, or a stress one note off."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: which line of Verse 3 was hardest to match, and what you changed to make it fit."
+targets = ["words:12"]

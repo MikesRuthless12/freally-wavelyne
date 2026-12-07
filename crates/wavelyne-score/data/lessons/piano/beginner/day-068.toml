@@ -1,0 +1,53 @@
+day = 68
+title = "A waltz in F"
+minutes = 25
+gate = "f-waltz"
+
+[[step]]
+kind = "review"
+item = "day-067/alberti-lh"
+text = "Warm up: the Alberti bass."
+
+[[step]]
+kind = "read"
+text = """
+A waltz in F position. The right hand's finger 4 plays B♭ — the one black key in the key of F. The left hand plays oom-pah-pah through F, B♭, C7 and F.
+"""
+
+[[step]]
+kind = "try"
+exercise = "f-waltz-lh"
+text = "The left hand alone."
+
+[[step]]
+kind = "watch"
+exercise = "f-waltz"
+
+[[step]]
+kind = "try"
+exercise = "f-waltz"
+text = "Together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f-waltz"
+text = "In time: lean on each \"one\"."
+
+[[exercise]]
+id = "f-waltz-lh"
+tempo = 72
+meter = [3, 4]
+chords = { key = "F", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "waltz" }
+check = { window = 120, spread = 40 }
+
+[[exercise]]
+id = "f-waltz"
+tempo = 72
+meter = [3, 4]
+right = "A4 h 3, C5 q 5 | Bb4 h 4, F4 q 1 | G4 h 2, Bb4 q 4 | A4 h. 3 | F4 q 1, A4 q 3, C5 q 5 | Bb4 h 4, A4 q 3 | G4 q 2, Bb4 q 4, G4 q 2 | F4 h. 1"
+chords = { key = "F", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "waltz" }
+check = { window = 120, spread = 40, balance = 8 }

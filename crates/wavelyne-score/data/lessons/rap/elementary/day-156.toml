@@ -1,0 +1,52 @@
+day = 156
+title = "Your angle on their theme"
+minutes = 30
+gate = "feature-open"
+
+[[step]]
+kind = "make"
+id = "corner-writing"
+tool = "notebook"
+minutes = 6
+text = "Warm-up: six minutes of object writing on a street corner at night under a streetlight. Every sense; no rhyme."
+targets = ["words:80", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+A feature lives inside the host's theme, but it shouldn't repeat the host. The host has already said *I came back*. If your verse says *I came back* too, it is an echo, and the listener wonders why you're there.
+
+So find your own window onto the same street. You could be the one who **stayed** while the host was away. A **younger kid** on that wall, looking up at the one who left. The **shopkeeper** who watched both of them grow up. Even the **streetlight** itself. Each angle sees the same corner and says something the host can't.
+"""
+
+[[step]]
+kind = "make"
+id = "angles"
+tool = "notebook"
+text = "List four angles you could take on the host's theme, each in one line. Star the one you'll write."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "feature-open"
+tool = "flow"
+text = "Write bars 1 to 8 of Verse 2 — your feature — from your starred angle, and tap them."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Then play the Hook into your eight bars."
+
+[[step]]
+kind = "read"
+text = """
+Read your eight bars against the host's four. Count the words you share with the host: *same*, *streetlights*, *corner*, *back*. A few shared words tie your verse to the song. Too many and you're retelling the host's verse; none at all and you may have wandered into another song.
+"""
+
+[[step]]
+kind = "make"
+id = "shared-words"
+tool = "notebook"
+text = "Save a version called 'feature, first half'. Write the words your eight bars share with the host, and whether you want more or fewer."
+targets = ["items:1"]

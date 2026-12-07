@@ -1,0 +1,53 @@
+day = 36
+title = "Twelve bars"
+minutes = 30
+gate = "blues-start"
+
+[[step]]
+kind = "read"
+text = """
+Song 4 is a **12-bar blues**: one of the oldest forms in popular music, and the root of a great deal of rock, soul and pop. Its chords fit in three lines of four bars:
+
+- bars 1–4: the home chord (I), four bars;
+- bars 5–8: the chord on the fourth note (IV) for two, then home for two;
+- bars 9–12: the chord on the fifth note (V), then IV, then home for two.
+
+In C that's C, C, C, C | F, F, C, C | G, F, C, C. Each chord carries a flattened seventh on top, which gives the blues its gritty colour.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues"
+text = "The twelve bars, on stage. Count the lines as they pass: one, two, three."
+
+[[step]]
+kind = "make"
+id = "blues-start"
+tool = "song"
+text = "Save song 3 as a named version. Start song 4 from an empty song: delete every section, add one Verse of 12 bars, and fill its Chords cell from the twelve bars on stage."
+minutes = 8
+targets = ["bars:verse:12"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms and back."
+
+[[step]]
+kind = "free"
+exercise = "blues"
+seconds = 120
+text = "Hum or play a short line in the first two bars of each four, then stop and let the chords answer in the other two. Call, then space."
+
+[[step]]
+kind = "make"
+id = "blues-lines"
+tool = "notebook"
+text = "Write three possible first lines for a blues: a complaint, a plain fact, a promise. Everyday speech, one line each."
+minutes = 5
+targets = ["items:3"]
+
+[[exercise]]
+id = "blues"
+tempo = 80
+meter = [4, 4]
+chords = { key = "C", progression = "I7 I7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 I7", hand = "left", pattern = "blocked" }

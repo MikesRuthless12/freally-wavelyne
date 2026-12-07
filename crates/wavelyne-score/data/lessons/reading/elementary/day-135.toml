@@ -1,0 +1,84 @@
+day = 135
+title = "A third day of reading"
+minutes = 30
+gate = "sight-6"
+
+[[step]]
+kind = "read"
+text = """
+A whole Day of fresh music again: six pieces, one after another, ending at today's level in D minor. Tomorrow brings the last new key of this section.
+
+The look, an honest tempo, a bar counted in — and never stop.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Both hands in G, in three."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Right hand, high, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "Both hands in D, a dynamic to find."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "sight-4"
+text = "Along with the stage: it plays the left hand in D minor; you read the right."
+
+[[step]]
+kind = "perform"
+exercise = "sight-5"
+text = "Along again: now it plays the right; you read the bass."
+
+[[step]]
+kind = "perform"
+exercise = "sight-6"
+text = "Both hands, D minor, eight bars — on your own."
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { level = 6, seed = 1351 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { level = 10, seed = 1352 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 80
+sight = { level = 9, seed = 1353 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-4"
+tempo = 76
+along = "left"
+sight = { seed = 1354 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-5"
+tempo = 76
+along = "right"
+sight = { seed = 1355 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-6"
+tempo = 76
+sight = { seed = 1356 }
+check = { notes = 0.85 }

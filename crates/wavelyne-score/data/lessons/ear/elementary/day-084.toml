@@ -1,0 +1,51 @@
+day = 84
+title = "Review: sevenths and loops"
+minutes = 25
+review = true
+gate = "prog-mix-c"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the major and minor seventh chords, syncopation, and two famous loops. Visit each, then hear every progression you know in one drill.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/chord-maj7"
+text = "Major seventh or dominant seventh."
+
+[[step]]
+kind = "review"
+item = "day-079/clap-sync"
+text = "Syncopated rhythms."
+
+[[step]]
+kind = "review"
+item = "day-082/chord-sevenths"
+text = "The three seventh chords."
+
+[[step]]
+kind = "review"
+item = "day-083/prog-pop"
+text = "The pop loop and the fifties loop."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+Four progressions in one drill: the backbone (I–IV–V–I), the rock order (I–V–IV–I), the fifties loop and the pop loop. Each starts on C. Listen to the second chord first; it narrows the choice to one or two.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "prog-mix-c"
+text = "Four chords: play the bass line back."
+
+[[exercise]]
+id = "prog-mix-c"
+tempo = 72
+ear = { kind = "progression", seed = 841, count = 5, progressions = ["I IV V I", "I V IV I", "I vi IV V", "I V vi IV"] }

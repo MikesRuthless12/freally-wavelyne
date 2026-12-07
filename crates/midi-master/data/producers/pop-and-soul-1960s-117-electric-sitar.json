@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-117-electric-sitar",
+  "type": "producer",
+  "name": "Pop and Soul 1960s · 117 BPM · electric sitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1967–1971",
+  "genres": [
+    "soul",
+    "pop",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 81,
+      "max": 133,
+      "mode": 117
+    },
+    "keys": {
+      "values": [
+        "E",
+        "Bb",
+        "C",
+        "D",
+        "G",
+        "A",
+        "B",
+        "Ab"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        0,
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 1
+      }
+    ],
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.5,
+      "ninth": 0.2
+    },
+    "maxChords": 4
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "electric_sitar"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "switchUpProb": 0.12
+    }
+  }
+}

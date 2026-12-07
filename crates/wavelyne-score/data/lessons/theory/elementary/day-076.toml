@@ -1,0 +1,73 @@
+day = 76
+title = "A jazz chart"
+minutes = 30
+gate = "jazz-turnaround"
+
+[[step]]
+kind = "review"
+item = "day-075/trap-loop"
+text = "Warm up: the trap loop in A minor."
+
+[[step]]
+kind = "read"
+text = """
+Jazz charts are the densest of all: a seventh on nearly every chord, two-five-ones into every key, secondary dominants, borrowed chords, and changes every two beats. The numbers work exactly the same — there are just more of them, closer together.
+
+The trick is to read in shapes, not single chords. Spot a 2-7 followed by a 57 and you already know where it's going.
+"""
+
+[[step]]
+kind = "chart"
+style = "jazz"
+seed = 76
+text = "Read the chart and mark every two-five you can find in your head: a minor seventh, then a seventh a fifth below it."
+
+[[step]]
+kind = "try"
+exercise = "jazz-turnaround"
+text = "Eight bars in F: 1 67 2-7 57, then 3-7 67, a split 2-7_57, and home. The 67 is D seven, five of two."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-turnaround"
+text = "In time. Relaxed, each chord exactly on its beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Jazz players often reduce a chord to its two most important notes: the **third** and the **seventh**, the **guide tones**. They say major or minor, and which kind of seventh. Played in a line, each seventh falls by a half step to the next chord's third — the hidden melody of a two-five-one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "guide-tones"
+text = "In B♭, 2-7 57 1 1 as guide tones only, right hand, while the stage plays the roots. B♭ falls to A; E♭ falls to D."
+
+[[step]]
+kind = "chart"
+style = "boom-bap"
+seed = 76
+text = "Boom-bap is built on jazz-flavoured loops. Find any seventh chords in this chart, and say which two notes are their guide tones."
+
+[[step]]
+kind = "timed"
+exercise = "guide-tones"
+text = "The guide tones in time over the roots."
+
+[[exercise]]
+id = "jazz-turnaround"
+tempo = 88
+chords = { key = "F", numbers = "1 67 2-7 57 3-7 67 2-7_57 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "guide-tones"
+tempo = 72
+meter = [4, 4]
+along = "left"
+right = "Eb4+Bb4 w | Eb4+A4 w | D4+A4 w | D4+A4 w"
+left = "C3 w | F2 w | Bb2 w | Bb2 w"
+check = { hand = "right" }

@@ -1,0 +1,83 @@
+day = 42
+title = "Review: the scale shapes"
+minutes = 25
+review = true
+gate = "week-six-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the major and minor scale shapes and how they move, key signatures, lines that walk down the scale, and octaves at dance tempo. Each comes back once; then a new line draws on both shapes.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/c-major-line"
+text = "The line in C from the major shape."
+
+[[step]]
+kind = "review"
+item = "day-037/major-shapes-moving"
+text = "A, D and E major."
+
+[[step]]
+kind = "review"
+item = "day-038/minor-shapes-moving"
+text = "A, D and E minor."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the bass down, stand, and stretch."
+
+[[step]]
+kind = "review"
+item = "day-039/read-in-g"
+text = "Reading in G."
+
+[[step]]
+kind = "review"
+item = "day-041/disco-octaves"
+text = "Octaves on the dance floor."
+
+[[step]]
+kind = "read"
+text = """
+The new line stays in the fifth position, in **A minor**, and uses the minor shape for every note: **Am, G, F, E**, the descent you met on Day 20, now up the neck. Each bar climbs from its root through the shape, in a rhythm of quarters and eighths, and the last bar leads home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-six-line"
+view = "front"
+text = "Am, G, F, E in the fifth position."
+
+[[step]]
+kind = "try"
+exercise = "week-six-line"
+text = "Wait mode first: every note is in the shape."
+
+[[step]]
+kind = "timed"
+exercise = "week-six-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-six-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Next week: grooves in eighth notes with **passing notes**, short notes and pushes across the bar line, and rock and pop lines that use them.
+"""
+
+[[exercise]]
+id = "week-six-line"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:5 q 1, 4:5 e 1, 4:7 e 3, 4:8 q 4, 3:7 q 3 | 3:5 q 1, 3:5 e 1, 3:7 e 3, 2:5 q 1, 3:7 q 3 | 3:8 q 4, 3:8 e 4, 2:5 e 1, 2:7 q 3, 2:5 q 1 | 3:7 q 3, 3:7 e 3, 3:8 e 4, 2:5 q 1, 4:7 q 3 | 4:5 q 1, 4:5 e 1, 4:7 e 3, 4:8 q 4, 3:7 q 3 | 3:5 q 1, 3:5 e 1, 3:7 e 3, 2:5 q 1, 3:7 q 3 | 3:8 q 4, 3:8 e 4, 2:5 e 1, 2:7 q 3, 2:5 q 1 | 3:7 q 3, 2:6 q, 3:7 q 3, 4:7 q 3 | 4:5 w 1"
+check = { window = 120 }

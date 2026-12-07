@@ -1,0 +1,91 @@
+day = 1
+title = "Your pads and the pulse"
+minutes = 20
+gate = "kick-pulse"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to finger drumming. A pad controller is sixteen square pads in a grid of four by four; each pad plays one drum. The stage has one on it now, lit by every hit, and the hands on it show you which finger plays each pad.
+
+You can play along on your own pad controller over MIDI, by clicking the pads on screen, or on the computer's keys with *Keys play pads* switched on in the Drums tab: 1 2 3 4, Q W E R, A S D F and Z X C V are the four rows, the top row first.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Before the first hit, the posture. Sit so your forearms are level with the pads, wrists **up** and loose, not resting on the controller's edge. Curve your fingers a little and strike with the **fingertip pad**, the soft part just behind the nail.
+
+The movement is small: the finger drops onto the pad from about a centimetre and springs straight back up, like tapping a table to get someone's attention. Let the pad do the work. A hard jab from the arm is louder for a moment and tires you within a minute.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Which pad is which depends on the **layout**. The Drums tab shows yours: *Default* puts the kick on the bottom-left pad and climbs a drum a pad from there; *Performance* doubles the kick, the snare and the hats onto pairs of pads so two fingers can share them. Today only the **kick** plays, and you'll find it lit on the stage.
+
+Use one finger, the **index finger of your right hand**, for every hit today.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-quarters"
+view = "top"
+text = "Watch and listen: one kick on every click, the same finger each time, the same small drop."
+
+[[step]]
+kind = "try"
+exercise = "kick-quarters"
+text = "Now you: hit the kick when it lights. The music waits for you, so take your time and feel the fingertip land."
+
+[[step]]
+kind = "timed"
+exercise = "kick-quarters"
+text = "With the click now: one kick exactly on each click. Count “one, two, three, four” out loud."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out loosely by your sides, then rest them on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The steady beat under all music is the **pulse**. When the click and your kick sound as one, you're on it. If you hear your kick just before the click you're rushing; just after, you're dragging. Both happen to everyone: listen, and nudge the next hit into place.
+
+After each take the summary tells you how far your hits sat from the grid on average, and how much they spread. A small spread matters more than a small average: steady first.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "kick-pulse"
+text = "Four bars of kicks, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "kick-pulse"
+text = "One take from start to finish, wrists up, fingertip down, counting out loud."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: your pads, your posture, and the pulse on one finger. Tomorrow the snare joins the kick.
+"""
+
+[[exercise]]
+id = "kick-quarters"
+tempo = 66
+meter = [4, 4]
+click = "all"
+fingers = "one-index"
+pads = { steps = 4, kick = "xxxx xxxx" }
+check = { window = 150 }
+
+[[exercise]]
+id = "kick-pulse"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "one-index"
+ladder = { from = 66, to = 80, step = 4 }
+pads = { steps = 4, kick = "xxxx xxxx xxxx xxxx" }
+check = { window = 120 }

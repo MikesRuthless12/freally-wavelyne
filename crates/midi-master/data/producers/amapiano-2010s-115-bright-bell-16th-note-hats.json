@@ -1,0 +1,163 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-115-bright-bell-16th-note-hats",
+  "type": "producer",
+  "name": "Amapiano 2010s · 115 BPM · bright bell, 16th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "amapiano",
+    "sgija",
+    "dance"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "house",
+    "afro-house",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 113,
+      "max": 118,
+      "mode": 115
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.12,
+      "tresilloBias": 0.06,
+      "offbeat8thShare": 0.08
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.66,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "perc2",
+        "cowbell",
+        "snap"
+      ],
+      "densityPerBar": [
+        8,
+        12
+      ],
+      "placement": "any",
+      "gainOffsetDb": -1
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.45,
+    "register": [
+      24,
+      39
+    ],
+    "glideProb": 0.66,
+    "anticipationProb": 0.36,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "b7",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "4",
+        "5",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      55,
+      76
+    ],
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.76,
+      "descend": 0.16,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.84,
+    "timbreHint": "bright_bell",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "loopVerbatim": true
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.52,
+      "ninth": 0.18
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        46,
+        70
+      ]
+    }
+  }
+}

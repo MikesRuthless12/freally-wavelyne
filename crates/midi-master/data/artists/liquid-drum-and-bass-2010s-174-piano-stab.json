@@ -1,0 +1,166 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-2010s-174-piano-stab",
+  "type": "artist",
+  "name": "Liquid Drum & Bass 2010s · 174 BPM · piano stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "2010-2013",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "neo-soul",
+    "disco"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.55
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.35,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 4,
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "1a",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.45
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.05,
+      "register": [
+        17,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.55,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "piano_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85
+  }
+}

@@ -1,0 +1,46 @@
+day = 83
+title = "The last hook, doubled up"
+minutes = 30
+gate = "stack"
+
+[[step]]
+kind = "read"
+text = """
+The last hook is where the lines can stack up. The harmony stays in the Counter row, and the melody itself grows thicker: the octave below added to each of its notes, inside its own clip.
+
+Doubling inside one clip makes the lead fuller without adding a part. The song ends with the same tune, sung by more voices.
+"""
+
+[[step]]
+kind = "make"
+id = "stack"
+tool = "song"
+text = "Carry on with your pop song: make the last hook's Melody unique and add the octave below each of its notes in the part editor, keeping the harmony in its Counter; if the song has fewer than three hooks, Duplicate the last one first. Check counts the hooks and wants the hook above verse 1 in energy."
+start = { style = "pop-2020s", seed = 78, song = true }
+minutes = 12
+targets = ["grade:hookReturns", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and let your arms swing loosely."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the last hook against the first. It should sound like the same tune, larger. If it sounds muddy, the octave below may be crowding the chords: try the octave above instead, or keep the doubling only for the hook's last line.
+"""
+
+[[step]]
+kind = "make"
+id = "refine"
+tool = "song"
+text = "Play the first hook and then the last, and adjust the last hook's doubling until it is bigger and still clear."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Last hook stacked'. One line: how many lines play in the last hook, counting a doubled line once?"
+targets = ["items:1"]

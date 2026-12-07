@@ -1,0 +1,66 @@
+day = 207
+title = "Molly Malone"
+minutes = 25
+gate = "molly-rh"
+
+[[step]]
+kind = "review"
+item = "day-206/over"
+text = "Warm up: Over the Bar."
+
+[[step]]
+kind = "read"
+text = """
+**Molly Malone** is a song about a Dublin fishmonger, first published in the 1880s. It's in three, and its tune has a little hitch in it: in many bars the longest note comes *after* the beat — a quarter, a quick eighth, then a dotted quarter that starts halfway through beat two. That's a first taste of **syncopation**: a strong, long note where you'd expect a weak one.
+
+Count "one, two-and, three-and" and feel the long note land on "and".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "molly"
+text = "Listen for the long notes landing between beats."
+
+[[step]]
+kind = "try"
+exercise = "molly-a"
+text = "Bars 1–8, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "molly-rh"
+text = "All sixteen bars, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "molly-rh"
+text = "In time."
+
+[[exercise]]
+id = "molly-a"
+tempo = 96
+classic = "molly-malone"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "molly-rh"
+tempo = 96
+classic = "molly-malone"
+bars = [1, 16]
+hands = "right"
+ladder = { from = 88, to = 120, step = 8 }
+check = { window = 80 }
+
+[[exercise]]
+id = "molly"
+tempo = 112
+classic = "molly-malone"
+bars = [1, 16]
+hands = "both"
+check = { window = 80, balance = 10 }

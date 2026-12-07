@@ -1,0 +1,48 @@
+day = 973
+title = "Review: the waltz once more"
+minutes = 25
+review = true
+gate = "wal-973"
+
+[[step]]
+kind = "read"
+text = "Review Day. Items from the fortnight, then a take of Snowfall Waltz."
+
+[[step]]
+kind = "review"
+item = "day-967/arpgsm-967"
+text = "The G sharp minor arpeggio."
+
+[[step]]
+kind = "review"
+item = "day-968/db3-968"
+text = "D flat a third apart."
+
+[[step]]
+kind = "review"
+item = "day-971/cadm-971"
+text = "Minor endings."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "wal-973"
+text = "Snowfall Waltz: one take."
+
+[[exercise]]
+id = "wal-973"
+tempo = 124
+meter = [3, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }

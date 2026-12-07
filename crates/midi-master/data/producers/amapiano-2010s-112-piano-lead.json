@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-112-piano-lead",
+  "type": "producer",
+  "name": "Amapiano 2010s · 112 BPM · piano lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "amapiano"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afro-house",
+    "afrobeats"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 108,
+      "max": 115,
+      "mode": 112
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.0,
+      "lockTo808": 0.2,
+      "velocityRange": [
+        0.7,
+        0.76
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.85,
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "none",
+      "portamentoMs": 105,
+      "longDownGlideProb": 0.45
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "phraseBars": {
+      "values": [
+        8,
+        16
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "piano_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.45,
+      "ninth": 0.5
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2000s-95-dark-strings",
+  "type": "producer",
+  "name": "Trap 2000s · 95 BPM · dark strings",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "rap",
+    "pop"
+  ],
+  "relatedGenres": [
+    "trap",
+    "dancehall",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 78,
+      "max": 105,
+      "mode": 95
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.55
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        8
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.4
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.15,
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "light"
+    }
+  },
+  "modes": [
+    {
+      "name": "island",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 90,
+          "max": 105,
+          "mode": 98
+        },
+        "halfTime": false
+      },
+      "drums": {
+        "kick": {
+          "syncopation": 0.75
+        }
+      }
+    },
+    {
+      "name": "trap",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 145,
+          "mode": 140
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.6
+        }
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "dark_strings"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

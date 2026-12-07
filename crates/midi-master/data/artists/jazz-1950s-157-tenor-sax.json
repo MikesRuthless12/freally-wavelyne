@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-157-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1950s · 157 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1955–1967",
+  "genres": [
+    "jazz",
+    "modal jazz",
+    "post-bop"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 165,
+      "mode": 157
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "absent"
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.65
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride"
+      ],
+      "densityPerBar": [
+        6,
+        8
+      ],
+      "placement": "offbeat"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "ii"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "chordDurationBeats": [
+      8,
+      64
+    ]
+  },
+  "bassline": {
+    "rhythm": "pedal_vamp"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "bridge",
+          "verse"
+        ],
+        "weight": 4
+      }
+    ]
+  }
+}

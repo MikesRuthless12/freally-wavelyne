@@ -1,0 +1,54 @@
+day = 69
+title = "The rock ending"
+minutes = 25
+gate = "last-hit"
+
+[[step]]
+kind = "read"
+text = """
+Rock songs like to end with a statement. Two endings come up again and again. The **riff outro**: the riff comes back after the last chorus and plays the song out, sometimes stopping dead on its last note. And the **last hit**: the band plays one final chord all together, on beat one, with a crash cymbal, and lets it ring.
+
+Either way, the melody, or the riff, lands on the song's home note.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your rock song. Play the last hook and what follows it; if there's no outro, insert a 4-bar one after the last hook."
+start = { style = "rock", seed = 64, song = true }
+minutes = 4
+targets = ["has:outro"]
+
+[[step]]
+kind = "make"
+id = "last-hit"
+tool = "song"
+text = "Make the outro's clips unique and end the song on a last hit: every part on one chord on the final beat one, the melody on the home note. Check looks for an outro whose melody ends on the home note."
+minutes = 10
+targets = ["has:outro", "ends-home:outro"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+Now try the riff outro: paste the intro's riff clips into the outro before its last bar, so the riff plays the song out and then hits the final chord. Listen to how the song now ends where it began.
+"""
+
+[[step]]
+kind = "make"
+id = "riff-out"
+tool = "song"
+text = "Save a version called 'Last hit', then try the riff outro, and keep the ending you prefer."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which ending does your rock song keep, and why?"
+targets = ["items:1"]

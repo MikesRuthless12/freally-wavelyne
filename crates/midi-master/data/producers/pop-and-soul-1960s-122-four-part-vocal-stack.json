@@ -1,0 +1,204 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-122-four-part-vocal-stack",
+  "type": "producer",
+  "name": "Pop and Soul 1960s · 122 BPM · four part vocal stack",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1962–1967",
+  "genres": [
+    "pop",
+    "rock",
+    "surf"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "rock"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 115,
+      "max": 153,
+      "mode": 122
+    },
+    "keys": {
+      "values": [
+        "A",
+        "F",
+        "D",
+        "E",
+        "Eb",
+        "Bb",
+        "Ab",
+        "Ebm"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "lydian",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "8th",
+      "amount": 0.6
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "bongo",
+        "woodblock",
+        "tomLow"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 6,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.5,
+      "ninth": 0.3
+    },
+    "susOrDimProb": 0.3,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "voicing": {
+      "register": [
+        63,
+        87
+      ]
+    }
+  },
+  "melody": {
+    "articulation": "legato",
+    "timbreHint": "four_part_vocal_stack"
+  },
+  "countermelody": {
+    "densityRatio": 0.9,
+    "fillGapsOnly": false
+  },
+  "bassline": {
+    "followRootsProb": 0.2,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      62
+    ],
+    "cellShapes": [
+      "1,5"
+    ],
+    "passingTones": [
+      "m2",
+      "M2"
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "chorus",
+          "verse",
+          "chorus",
+          "bridge",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "verse",
+          "bridge",
+          "chorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": false,
+      "switchUpProb": 0.45
+    }
+  }
+}

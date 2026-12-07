@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1970s-100-clav",
+  "type": "artist",
+  "name": "Pop and Soul 1970s · 100 BPM · clav",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1972–1976",
+  "genres": [
+    "soul",
+    "funk",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 99,
+      "max": 126,
+      "mode": 100
+    },
+    "keys": {
+      "values": [
+        "Ebm",
+        "F#",
+        "B",
+        "Bbm"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "minor_pentatonic",
+        "major"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    }
+  },
+  "drums": {
+    "snare": {
+      "transient": "hard",
+      "stack": [
+        "snare",
+        "clap"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "conga"
+      ],
+      "placement": "any"
+    }
+  },
+  "chords": {
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.45,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "syncopated_cell"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "clavinet"
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff"
+  },
+  "arrangement": {
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "drums"
+        ],
+        "density": 0.5
+      }
+    }
+  }
+}

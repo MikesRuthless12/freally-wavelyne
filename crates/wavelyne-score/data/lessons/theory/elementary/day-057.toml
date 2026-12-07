@@ -1,0 +1,63 @@
+day = 57
+title = "One home, many colours"
+minutes = 25
+gate = "modal-vamps-c"
+
+[[step]]
+kind = "review"
+item = "day-055/brightness-ladder"
+text = "Warm up: the brightness ladder on C."
+
+[[step]]
+kind = "read"
+text = """
+Producers often choose a mode for one note. Keep the home and the groove; change one note; the whole colour changes. Over a C in the bass:
+
+C, then **D major** — its F♯ is the ♯4 of C **Lydian**. C, then **B♭ major** — the ♭7 of C **Mixolydian**. C minor, then **F major** — its A is the natural 6 of C **Dorian**. C minor, then **D♭ major** — the ♭2 of C **Phrygian**.
+
+Each pair is a two-chord vamp you could build a whole track on.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "modal-vamps-c"
+text = "Four two-bar vamps over one C bass: Lydian, Mixolydian, Dorian, Phrygian. Listen for the one new note in each."
+
+[[step]]
+kind = "try"
+exercise = "modal-vamps-c"
+text = "Your turn. Left hand holds C octaves throughout; the right hand plays each pair."
+
+[[step]]
+kind = "timed"
+exercise = "modal-vamps-c"
+text = "In time. Same floor, four colours."
+
+[[step]]
+kind = "break"
+text = "Stand up and loosen your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+On a chart, those colours show up as chords from *outside* the key: a 2 where you'd expect 2-, a ♭7, a major 4 in a minor home. A chord taken from a neighbouring mode or key has a name: a **borrowed chord**. They're the subject of the next few Days.
+"""
+
+[[step]]
+kind = "chart"
+style = "afrobeats"
+seed = 57
+text = "Find the chord this song keeps coming back to: that's its home, whatever number it carries. Then find any chord that doesn't belong to the key."
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "modal-vamps-c"
+text = "Play along with the stage's vamps, adding a right-hand note on top of each chord. Find each pair's new note — F♯, B♭, A, D♭ — and lean on it."
+
+[[exercise]]
+id = "modal-vamps-c"
+tempo = 80
+meter = [4, 4]
+right = "C4+E4+G4 w | D4+F#4+A4 w | C4+E4+G4 w | Bb3+D4+F4 w | C4+Eb4+G4 w | C4+F4+A4 w | C4+Eb4+G4 w | Db4+F4+Ab4 w"
+left = "C2+C3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1 | C2+C3 w 5+1"

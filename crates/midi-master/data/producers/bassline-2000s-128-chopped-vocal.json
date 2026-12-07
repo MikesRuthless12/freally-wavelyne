@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2000s-128-chopped-vocal",
+  "type": "producer",
+  "name": "Bassline 2000s · 128 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2008–present",
+  "genres": [
+    "bassline",
+    "house",
+    "garage"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "house",
+    "uk-garage",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 132,
+      "mode": 128
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "bongo",
+        "conga",
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "placement": "any"
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "glideProb": 0.06,
+    "register": [
+      33,
+      54
+    ]
+  },
+  "melody": {
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.82,
+      "seventh": 0.16,
+      "ninth": 0.02
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "transitions": {
+      "switchUpProb": 0.05
+    }
+  }
+}

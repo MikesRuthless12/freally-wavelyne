@@ -1,0 +1,84 @@
+day = 47
+title = "Rock riffs"
+minutes = 25
+gate = "rock-riff"
+
+[[step]]
+kind = "review"
+item = "day-046/read-fifth-eighths"
+text = "Warm up: the groove in A minor, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+A **riff** is a short, catchy pattern that repeats, and in rock it is often the bass and the guitar playing it together. Today's riff lives in the fifth position: the root A, its octave, and C and D from the minor shape.
+
+Play it with weight: firm plucks, close to the bridge pickup for a little growl, the thumb resting on the pickup for the E string notes and on the E string for the rest. Every note full length unless there's a rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "riff-cell"
+view = "side"
+text = "The riff's first two bars, slowly."
+
+[[step]]
+kind = "try"
+exercise = "riff-cell"
+text = "Wait mode: learn the shape of the riff."
+
+[[step]]
+kind = "timed"
+exercise = "riff-cell"
+text = "In time, until it plays itself."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+The whole riff is eight bars: the two-bar cell, a bar of C and D, a bar of A with a stop, all twice. The second time, the last bar walks down E, D, C, B, two eighths each, and lands home on A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-riff"
+view = "front"
+text = "The whole riff, eight bars."
+
+[[step]]
+kind = "timed"
+exercise = "rock-riff"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rock-riff"
+text = "One take, heavy and tight."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 47: a rock riff. Tomorrow, syncopation in pop: notes on the “and”.
+"""
+
+[[exercise]]
+id = "riff-cell"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 4:5 e 1, 3:5 e 1, 4:8 e 4 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:5 e 1 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 4:5 e 1, 3:5 e 1, 4:8 e 4 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:5 e 1 | 4:5 w 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "rock-riff"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 112, step = 4 }
+bass = "4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 4:5 e 1, 3:5 e 1, 4:8 e 4 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:5 e 1 | 4:8 e 4, 4:8 e 4, 4:8 e 4, 4:8 e 4, 3:5 e 1, 3:5 e 1, 3:5 e 1, 3:5 e 1 | 4:5 e 1, 4:5 e 1, 4:5 e 1, 4:5 e 1, 4:5 e 1, 4:5 e 1, r q | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 4:5 e 1, 3:5 e 1, 4:8 e 4 | 4:5 e 1, 4:5 e 1, 2:7 e 4, 4:5 e 1, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:5 e 1 | 4:8 e 4, 4:8 e 4, 4:8 e 4, 4:8 e 4, 3:5 e 1, 3:5 e 1, 3:5 e 1, 3:5 e 1 | 3:7 e 3, 3:7 e 3, 3:5 e 1, 3:5 e 1, 4:8 e 4, 4:8 e 4, 4:7 e 3, 4:7 e 3 | 4:5 w 1"
+check = { window = 120 }

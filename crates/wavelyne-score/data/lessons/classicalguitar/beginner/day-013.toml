@@ -1,0 +1,102 @@
+day = 13
+title = "Reading at sight, and the left hand's shape"
+minutes = 25
+gate = "jingle-bells"
+
+[[step]]
+kind = "review"
+item = "day-012/ode-to-joy"
+text = "Warm up with yesterday's melody."
+
+[[step]]
+kind = "read"
+text = """
+First, a check on the left hand. The **thumb stays behind the neck**, its pad on the back, not peeking over the top. The wrist is fairly straight, neither bent sharply nor pushed out. The fingers are curved, standing on their tips, so each touches only its own string.
+
+If a note buzzes, move the fingertip closer to the fret before you press any harder. If an open string next to it sounds dull, a finger is leaning on it: curve the finger more.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Now **sight-reading**: playing music you have never seen. Before you play, take a few seconds to look. Find the first note, the highest and lowest notes, and any long ones. Then play, and keep going: a wrong note matters far less than a stopped beat.
+
+These lines use five notes, C and D on the second string and E, F and G on the first. They are new each time you come back to this Day.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-one"
+text = "Look first, then play in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "sight-one"
+text = "Now in time, with the click. Keep your eyes on the staff, a note ahead."
+
+[[step]]
+kind = "timed"
+exercise = "sight-two"
+text = "A second line, straight in time: look for a few seconds, then play."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen at something far off for a few breaths, and rest both hands."
+
+[[step]]
+kind = "read"
+text = """
+To finish, a tune everyone knows: the chorus of **Jingle Bells**, its first half. It has the same dotted rhythm as Ode to Joy, in its third bar: the C covers one and a half beats and the D falls on the “and” of three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jingle-bells"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "try"
+exercise = "jingle-bells"
+text = "Wait mode: read each note."
+
+[[step]]
+kind = "timed"
+exercise = "jingle-bells"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "jingle-bells"
+text = "One take, start to finish, the left thumb behind the neck."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 13: reading at sight, and the left hand's shape. Tomorrow is a review Day: the second week's notes and tunes once more.
+"""
+
+[[exercise]]
+id = "sight-one"
+tempo = 60
+meter = [4, 4]
+click = "all"
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 1 }
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-two"
+tempo = 60
+meter = [4, 4]
+click = "all"
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 2 }
+check = { window = 150 }
+
+[[exercise]]
+id = "jingle-bells"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+right = "E4 q, E4 q, E4 h | E4 q, E4 q, E4 h | E4 q, G4 q, C4 q., D4 e | E4 w | F4 q, F4 q, F4 q., F4 e | F4 q, E4 q, E4 q, E4 e, E4 e | E4 q, D4 q, D4 q, E4 q | D4 h, G4 h"
+check = { window = 150 }

@@ -1,0 +1,45 @@
+day = 1008
+title = "Review: the first half sings"
+minutes = 25
+review = true
+gate = "rev1008"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you learned the first half of Evening Song: the melody, the chords with the pedal, the breath after the half-close, and the balance between the hands. Three reviews, then a performance of bars 1–8 from start to finish.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1003/es-l1"
+text = "The left hand with the pedal."
+
+[[step]]
+kind = "review"
+item = "day-1007/es-r2"
+text = "The right hand of bars 9–16."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "rev1008"
+text = "Evening Song, bars 1–8. Breathe after bar 4 and sing to the end."
+
+[[exercise]]
+id = "rev1008"
+tempo = 63
+meter = [4, 4]
+rit = 1
+breathe = [4]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 60, balance = 10, pedal = "legato" }

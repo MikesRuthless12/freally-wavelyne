@@ -1,0 +1,78 @@
+day = 126
+title = "Review: rock, pop, funk and two rolls"
+minutes = 25
+review = true
+gate = "review-styles"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The first styles week: rock with its rimshot backbeat, pop with the cross-stick verse and the lifting chorus, funk in sixteenths with ghost notes; and two rolls, the five-stroke and the seven-stroke. Each comes back once, then a piece that runs from rock into funk.
+"""
+
+[[step]]
+kind = "review"
+item = "day-121/rock-groove"
+text = "The rock groove."
+
+[[step]]
+kind = "review"
+item = "day-122/five-stroke-fast"
+text = "The five-stroke roll in thirty-seconds."
+
+[[step]]
+kind = "review"
+item = "day-123/pop-chorus"
+text = "The pop chorus with the open hat."
+
+[[step]]
+kind = "review"
+item = "day-124/seven-stroke"
+text = "The seven-stroke roll."
+
+[[step]]
+kind = "review"
+item = "day-125/funk-groove"
+text = "The funk groove."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars. Four of rock on the hats, the last beat of bar four a five-stroke roll into the crash; then four of funk, its ghost notes soft, and a seven-stroke roll from the “and” of three in bar eight into the last crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-styles"
+view = "top"
+text = "Rock, the roll, funk, the roll."
+
+[[step]]
+kind = "timed"
+exercise = "review-styles"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-styles"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "review-styles"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .xxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xx.. .... | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g ..xx xxxx | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. .... | x.x. ...x .... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  ------- RRLL  ---------------------  ---------------------  ---------------------  ------------ LLRRLL  R"

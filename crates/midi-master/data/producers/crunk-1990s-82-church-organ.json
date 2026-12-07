@@ -1,0 +1,415 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "crunk-1990s-82-church-organ",
+  "type": "producer",
+  "name": "Crunk 1990s · 82 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "crunk"
+  ],
+  "era": "1993-2002",
+  "genres": [
+    "rap",
+    "southern rap",
+    "soul rap",
+    "houston",
+    "producer"
+  ],
+  "relatedGenres": [
+    "crunk",
+    "houston-screw",
+    "neo-soul",
+    "funk",
+    "g-funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 76,
+      "max": 94,
+      "mode": 82
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Gm",
+        "Bm",
+        "Cm",
+        "Em",
+        "Am",
+        "Dm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "blues",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        1
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.54
+    },
+    "humanize": {
+      "quantizeStrength": 0.76,
+      "velocityVar": 0.2,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 5,
+        "perc": 7
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        94,
+        112
+      ],
+      "main": [
+        70,
+        86
+      ],
+      "ghost": [
+        28,
+        44
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.5,
+      "tresilloBias": 0.16,
+      "offbeat8thShare": 0.22,
+      "lockTo808": 0.47
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layerClapOffsetMs": [
+        0,
+        0
+      ],
+      "ghost": {
+        "prob": 0.42,
+        "pos": [
+          "1e",
+          "1a",
+          "2e",
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.18,
+          0.34
+        ]
+      },
+      "offGridMs": 5
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": [
+        0.52,
+        0.72
+      ],
+      "velocities": {
+        "main": [
+          0.58,
+          0.78
+        ],
+        "ghost": [
+          0.22,
+          0.38
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "32T"
+          ],
+          "weights": [
+            2,
+            5
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.55,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.16,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "tambourine",
+        "clave"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "placement": "any",
+      "gainOffsetDb": -12
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 4,
+      "snareRollLadder": false
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32nd"
+      ],
+      "grouping": [
+        "strong_weak_weak_weak"
+      ],
+      "velocityRampRange": [
+        58,
+        101
+      ],
+      "rampJitter": 22,
+      "descendProb": 0.55,
+      "gapProb": 0.52
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "legato",
+      "slideProb": 0.02,
+      "register": [
+        16,
+        29
+      ],
+      "distortion": "none"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "iv",
+          "i"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.54,
+      "ninth": 0.16
+    },
+    "borrowed": {
+      "V": 0.35
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        45,
+        71
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "syncopated_cell",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      11
+    ]
+  },
+  "melody": {
+    "register": [
+      50,
+      74
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.58,
+      "third": 0.3,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.46,
+      "arch": 0.3
+    },
+    "chordToneBias": 0.72,
+    "halfStepDissonance": 0.14,
+    "emptyBarBias": 0.03,
+    "octaveJumpProb": 0.09,
+    "timbreHint": "church_organ"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.62,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.5,
+    "register": [
+      26,
+      44
+    ],
+    "glideProb": 0.07,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3",
+      "M6"
+    ],
+    "anticipationProb": 0.36
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        8,
+        16
+      ],
+      "verse": [
+        16,
+        24
+      ],
+      "hook": 8,
+      "bridge": 8,
+      "outro": [
+        12,
+        16
+      ]
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.25,
+        "beats": 2
+      },
+      "switchUpProb": 0.08
+    }
+  }
+}

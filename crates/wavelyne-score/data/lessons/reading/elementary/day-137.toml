@@ -1,0 +1,81 @@
+day = 137
+title = "D sharp in E minor"
+minutes = 25
+gate = "d-sharp-read"
+
+[[step]]
+kind = "review"
+item = "day-136/e-minor-tune"
+text = "Warm up: the first tune in E minor."
+
+[[step]]
+kind = "read"
+text = """
+You can probably guess this one. E minor borrows **D♯**, the note just below home, to lean on E — as A minor borrows G♯ and D minor borrows C♯. Listen for it in the scale.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "harmonic-e"
+memory = true
+text = "The harmonic minor scale of E. Hear D♯ pulling hard up to E."
+
+[[step]]
+kind = "try"
+exercise = "harmonic-e"
+text = "Your turn: F♯ from the key signature, D♯ from the accidental."
+
+[[step]]
+kind = "read"
+text = """
+D♯ also makes the chord on B major — **B, D♯, F♯** — the chord that leads home in E minor. In the left hand it's a snowman on B with a sharp on its middle note.
+"""
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "d-sharp-read"
+text = "Eight bars in E minor with D♯ in both hands. Find each one in your look."
+
+[[step]]
+kind = "timed"
+exercise = "d-sharp-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in E minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "harmonic-e"
+tempo = 66
+scale = { key = "E", mode = "harmonic-minor", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "d-sharp-read"
+tempo = 76
+meter = [3, 4]
+right = "E4 q, G4 q, B4 q | C5 q, B4 q, A4 q | G4 q, F#4 q, D#4 q | E4 h. | G4 q, A4 e, B4 e, C5 q | B4 h, A4 q | G4 q, F#4 q, D#4 q | E4 h."
+left = "E3+G3+B3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | B2+D#3+F#3 h. 5+3+1 | E3+G3+B3 h. 5+3+1 | E3+G3+B3 h. 5+3+1 | D#3+F#3+B3 h. 5+3+1 | B2+D#3+F#3 h. 5+3+1 | E3+G3+B3 h. 5+3+1"
+check = { balance = 5, spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1371 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1372 }
+check = { notes = 0.85 }

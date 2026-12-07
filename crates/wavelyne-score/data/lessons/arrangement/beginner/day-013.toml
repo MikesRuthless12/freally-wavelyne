@@ -1,0 +1,47 @@
+day = 13
+title = "Genre templates"
+minutes = 30
+gate = "hiphop-form"
+
+[[step]]
+kind = "read"
+text = """
+Each genre has a usual shape, counted in bars. These are habits to start from, never rules.
+
+**Pop**: a short intro, verses of 8 or 16 bars, a pre-chorus of 4 or 8, hooks of 8, a bridge, and often the last hook twice. **Hip-hop**: four to eight bars of beat, then 16-bar verses and 8-bar hooks, and usually no bridge. **Club**: long intros and outros of 16 or 32 bars, with breakdowns and drops built from 8-bar phrases. **Country**: an intro that plays the hook's lick, a short turnaround after the hook, an instrumental solo. **R&B**: a stripped-back bridge and a long repeating ending. **Rock**: a riff to start, a solo, the last chorus doubled, a sudden stop.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-form"
+tool = "song"
+text = "Load the first example, a pop song, and double its last hook: Duplicate it, so the song ends on two hooks in a row. Check looks for the grade's *The hook returns*, which passes when the hook comes three times or more."
+start = { style = "pop-2020s", seed = 13, song = true }
+targets = ["grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "pop-note"
+tool = "notebook"
+text = "Write the pop song's form on one line, kinds and bars, such as 'Intro 4, Verse 16 …'. On a second line, what the doubled last hook did."
+targets = ["items:2"]
+
+[[step]]
+kind = "break"
+text = "Stretch, breathe, and rest your ears before the second song."
+
+[[step]]
+kind = "make"
+id = "hiphop-form"
+tool = "song"
+text = "Now load the second example, a boom-bap beat. Shorten its intro to four bars or fewer, and make sure every verse runs 16 bars."
+start = { style = "boom-bap", seed = 13, song = true }
+minutes = 8
+targets = ["intro:4", "bars:verse:16"]
+
+[[step]]
+kind = "make"
+id = "hiphop-note"
+tool = "notebook"
+text = "Write the hip-hop song's form on one line too. Then one line on where the two shapes differ most."
+targets = ["items:2"]

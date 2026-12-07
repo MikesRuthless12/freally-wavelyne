@@ -1,0 +1,84 @@
+day = 141
+title = "The bass strings and the ledger lines"
+minutes = 25
+gate = "bass-riff-read"
+
+[[step]]
+kind = "review"
+item = "day-140/review-reading"
+text = "Warm up: the eight-bar melody in C."
+
+[[step]]
+kind = "read"
+text = """
+The two lowest strings live **below the staff**, on ledger lines: short lines drawn just for the note that needs them, counted from the staff downward.
+
+**String 5**: **C**, third fret, sits on the **first** ledger line below the staff; **B**, second fret, just under it; open **A** on the **second** ledger line.
+
+**String 6**: **G**, third fret, just under the second ledger line; **F**, first fret, on the **third** ledger line; open **E** just under that, the lowest note on the guitar.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Don't count ledger lines one by one each time; learn a few landmarks instead. **One ledger line is C** (string 5, third fret). **Two ledger lines is A** (string 5 open). **Three is F** (string 6, first fret). Everything else is a step from one of those.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bass-notes"
+view = "front"
+text = "E, F and G on string 6, A, B and C on string 5, read from the ledger lines."
+
+[[step]]
+kind = "try"
+exercise = "bass-notes"
+text = "Your turn. Find each note from its landmark: one ledger line C, two A, three F."
+
+[[step]]
+kind = "timed"
+exercise = "bass-notes"
+text = "With the click."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a moment and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Riffs live down here, so read one: a riff in E minor on the low strings, in eighths, using E, G, A and B on strings 6 and 5, and the open D just below the staff. It's written out in full, the way a riff appears in a written guitar part.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "bass-riff-read"
+text = "The riff, read from the staff."
+
+[[step]]
+kind = "perform"
+exercise = "bass-riff-read"
+text = "One take, your eyes on the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's the bass strings and their ledger lines: now you can read every natural note of first position. Tomorrow, the fastest notes yet on the staff: sixteenths.
+"""
+
+[[exercise]]
+id = "bass-notes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "E2 q, F2 q, G2 q, F2 q | E2 q, F2 q, G2 h | A2 q, B2 q, C3 q, B2 q | A2 q, B2 q, C3 h | E2 q, G2 q, A2 q, C3 q | D3 q, C3 q, A2 q, G2 q | F2 q, E2 q, F2 q, G2 q | E2 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "bass-riff-read"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 84, step = 4 }
+right = "E2 e, E2 e, G2 e, E2 e, A2 e, E2 e, B2 e, A2 e | E2 e, E2 e, G2 e, E2 e, D3 q, B2 q | E2 e, E2 e, G2 e, E2 e, A2 e, E2 e, B2 e, A2 e | G2 e, A2 e, G2 e, E2 e, E2 h"
+check = { window = 100 }

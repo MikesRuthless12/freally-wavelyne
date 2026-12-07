@@ -1,0 +1,84 @@
+day = 19
+title = "The pattern through the changes"
+minutes = 20
+gate = "pattern-em-am"
+
+[[step]]
+kind = "review"
+item = "day-018/pattern-em"
+text = "Warm up: the pattern on Em."
+
+[[step]]
+kind = "read"
+text = """
+Now the chord changes while the pattern keeps going. The moment to move is the **last up-strum** of the bar, the "and" after four. Strum it lightly as the fingers begin to lift, and have the new chord ready for "one".
+
+The strumming hand doesn't wait for the fretting hand. Ever. If the new chord isn't quite there, the strum still comes on time, and the fingers catch up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pattern-em-am"
+view = "front"
+text = "Em to Am in the pattern: the fingers move on the last up-strum."
+
+[[step]]
+kind = "try"
+exercise = "pattern-em-am"
+text = "Wait mode: practise the change at the end of each bar."
+
+[[step]]
+kind = "timed"
+exercise = "pattern-em-am"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake your hands out. Take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now A to D in the pattern. The third finger guides the change along the B string, as it did on Day 12, so this one can be quick.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pattern-a-d"
+view = "front"
+text = "A to D in the pattern, the third finger sliding."
+
+[[step]]
+kind = "timed"
+exercise = "pattern-a-d"
+text = "In time. Let the guide finger lead."
+
+[[step]]
+kind = "perform"
+exercise = "pattern-em-am"
+text = "One take: Em to Am, the pattern never stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 19: changing chords inside the pattern. Tomorrow, a whole song with it.
+"""
+
+[[exercise]]
+id = "pattern-em-am"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 68, step = 4 }
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0"
+check = { window = 120 }
+
+[[exercise]]
+id = "pattern-a-d"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2"
+check = { window = 120 }

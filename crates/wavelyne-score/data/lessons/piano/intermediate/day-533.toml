@@ -1,0 +1,72 @@
+day = 533
+title = "The weakest bars"
+minutes = 25
+gate = "w533-ts"
+
+[[step]]
+kind = "review"
+item = "day-532/pc-532"
+text = "Warm up: Pachelbel's Canon."
+
+[[step]]
+kind = "read"
+text = """
+Every piece has a few bars that trip you more than the rest — and playing the whole piece again and again mostly practises the bars that are already fine. Find the weak ones, practise only them, slowly, until they are right three times in a row; then a step faster; then stitch them back in.
+
+Today, two known trouble spots: the Sonatina's way into its development (bars 12–14), and the swap in Tiptoe Serenade (bars 7–10).
+"""
+
+[[step]]
+kind = "try"
+exercise = "w533-so"
+text = "The Sonatina, bars 12–14, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "w533-so"
+text = "Up the ladder: three right in a row at each step."
+
+[[step]]
+kind = "try"
+exercise = "w533-ts"
+text = "Tiptoe Serenade, bars 7–10: the touches swap at bar 9."
+
+[[step]]
+kind = "timed"
+exercise = "w533-ts"
+text = "Up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "so-533"
+text = "Now the whole Sonatina: do bars 12–14 feel different inside it?"
+
+[[exercise]]
+id = "w533-so"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 84, step = 4 }
+right = "E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1"
+left = "C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1 | G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1"
+check = { window = 60 }
+
+[[exercise]]
+id = "w533-ts"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 72, to = 92, step = 4 }
+right = "F4 q 1, G4 q 2, A4 q 3, G4 q 2 | F4 w 1 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5"
+left = "C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, r q | A3 h 3, G3 q 4, F3 q 5 | G3 q 4, A3 q 3, Bb3 h 2"
+check = { window = 60 }
+
+[[exercise]]
+id = "so-533"
+tempo = 76
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2 | F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1 | D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | B4 q. 3, A4 e 2, G4 h 1 | A4 e. 2, B4 s 3, C5 e. 4, A4 s 2, F#4 h 1 | G4 e. 2, A4 s 3, B4 e. 4, C5 s 5, B4 q 4, G4 q 2 | A4 s 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1, G4 s 2, A4 s 3, F#4 s 1, G4 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1 | G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, G2+B2+D3 h 5+3+1"
+check = { window = 60 }

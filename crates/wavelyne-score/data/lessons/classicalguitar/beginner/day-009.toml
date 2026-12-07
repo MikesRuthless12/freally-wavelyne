@@ -1,0 +1,90 @@
+day = 9
+title = "G, and one finger for each fret"
+minutes = 20
+gate = "efg-read"
+
+[[step]]
+kind = "review"
+item = "day-008/e-f-read"
+text = "Warm up: E and F, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+In the first frets of the neck the left hand works by a simple rule: **one finger for each fret**. Finger 1 plays the first fret, finger 2 the second, finger 3 the third and finger 4 the fourth. This place on the neck is called the **first position**.
+
+So today's new note, **G** on the first string at the third fret, is played with **finger 3**. On the staff it sits in the space just above the top line.
+"""
+
+[[step]]
+kind = "read"
+text = """
+When you go up from F to G, leave finger 1 where it is: it does no harm behind finger 3, and it is ready for the way back. When you go to the open E, lift both.
+
+Keep the fingers close to the strings when they lift, hovering rather than flying away. A finger that stays near is a finger that's ready.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "efg-tab"
+view = "front"
+text = "E, F and G on the first string: fingers 0, 1 and 3."
+
+[[step]]
+kind = "try"
+exercise = "efg-tab"
+text = "Now you, in Wait mode. Finger 1 stays down while finger 3 plays G."
+
+[[step]]
+kind = "timed"
+exercise = "efg-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Rest both hands on your knees, breathe out slowly, and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+Now three notes on the staff: E in the top space, F on the top line, G in the space above it. The line moves by step, from a space to the line next to it, and by skip, from the E straight to the G.
+"""
+
+[[step]]
+kind = "try"
+exercise = "efg-read"
+text = "Wait mode: read each note before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "efg-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "efg-read"
+text = "One take, reading from the staff: one finger for each fret, the right hand taking turns."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 9: G, and one finger for each fret in the first position. Tomorrow the second string's first two notes, B and C.
+"""
+
+[[exercise]]
+id = "efg-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "1:0 q 0 i, 1:1 q 1 m, 1:3 q 3 i, 1:1 q 1 m | 1:0 q 0 i, 1:1 q 1 m, 1:3 h 3 i | 1:3 q 3 m, 1:1 q 1 i, 1:0 q 0 m, 1:1 q 1 i | 1:3 q 3 m, 1:1 q 1 i, 1:0 h 0 m"
+check = { window = 150 }
+
+[[exercise]]
+id = "efg-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "E4 q, F4 q, G4 h | G4 q, F4 q, E4 h | E4 q, G4 q, F4 q, E4 q | F4 h, G4 h | G4 q, G4 q, F4 q, F4 q | E4 q, F4 q, G4 q, F4 q | E4 w"
+check = { window = 150 }

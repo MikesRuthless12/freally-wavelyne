@@ -1,0 +1,42 @@
+day = 177
+title = "The same bars over trap"
+minutes = 30
+gate = "trap-sketch"
+
+[[step]]
+kind = "read"
+text = """
+The second beat is **trap**: 140 beats a minute with the snare on beat three, so it feels half as fast. Your lo-fi flow won't simply transfer. You have two roads.
+
+**Ride the slow pulse.** Stretch the words over the half-time feel: fewer, longer syllables, rests between phrases. The bars may need trimming — a word or two each.
+
+**Ride the hats.** Fit the words into triplets or quick sixteenths over the fast hats. The bars may need *more* syllables to fill the rolls, or rests where the hats run alone.
+
+Either road means changing words. Change as few as you can; the point is to hear what the beat asks for.
+"""
+
+[[step]]
+kind = "make"
+id = "trap-sketch"
+tool = "flow"
+text = "Start a new sketch from today's 8-bar trap loop, type yesterday's eight bars over it, and re-flow them down one of the two roads. Tap them."
+start = { style = "trap", seed = 177, bars = 8 }
+targets = ["fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then try the other road on just two bars."
+
+[[step]]
+kind = "make"
+id = "other-road"
+tool = "flow"
+text = "Re-flow two of the bars down the other road and tap them, so you've heard both."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "trap-note"
+tool = "notebook"
+text = "Save a version called 'trap'. Write which road you took, how many words changed, and how the two roads felt."
+targets = ["items:3"]

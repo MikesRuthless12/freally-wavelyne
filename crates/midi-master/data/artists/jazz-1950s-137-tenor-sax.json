@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-137-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1950s · 137 BPM · tenor sax",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1951–2020",
+  "genres": [
+    "jazz",
+    "modal jazz",
+    "hard bop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 137,
+      "max": 142,
+      "mode": 137
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "blues",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.3
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride"
+      ],
+      "densityPerBar": [
+        4,
+        5
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      4,
+      64
+    ]
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "pedal_vamp"
+      ],
+      "weights": [
+        6,
+        2
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "verse": [
+        16,
+        40
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "modal blues ostinato",
+      "weight": 2,
+      "session": {
+        "keys": {
+          "values": [
+            "G"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "mixolydian",
+            "blues"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      },
+      "chords": {
+        "chordDurationBeats": [
+          8,
+          16
+        ]
+      },
+      "bassline": {
+        "rhythm": "pedal_vamp"
+      }
+    }
+  ]
+}

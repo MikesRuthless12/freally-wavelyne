@@ -1,0 +1,80 @@
+day = 92
+title = "A study in A minor: the first half"
+minutes = 25
+gate = "study-a-first"
+
+[[step]]
+kind = "review"
+item = "day-091/night-song"
+text = "Warm up: the night song in 6/8."
+
+[[step]]
+kind = "read"
+text = """
+A **study** is a piece written to practise one thing, and the best ones are music too. Over the next days you learn two of your own, both built from the arpeggios of these weeks.
+
+The first is in **A minor**, in 3/4, sixteen bars long. Today the first eight: **p i m a m i** through **A minor, D minor, E, A minor, F major 7, D minor, E, E**. In the last bar the **4th finger** reaches the G♯ on the first string at the 4th fret, the top of the phrase, before the music turns back to begin again.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Practise the reach on its own first: hold E major, and let the 4th finger drop onto the first string at the 4th fret while the other three stay down. Arch the finger so it doesn't touch the second string.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g-sharp-reach"
+text = "E with the G♯ on top, then plain E. The 4th finger arched."
+
+[[step]]
+kind = "break"
+text = "Let your left hand hang by your side and shake it out gently."
+
+[[step]]
+kind = "watch"
+exercise = "study-a-first"
+view = "front"
+text = "The first eight bars: follow the chords, a bar each."
+
+[[step]]
+kind = "try"
+exercise = "study-a-first"
+text = "In Wait mode, every change unhurried."
+
+[[step]]
+kind = "timed"
+exercise = "study-a-first"
+text = "With the click, faster as you pass. Lean on each “one”."
+
+[[step]]
+kind = "perform"
+exercise = "study-a-first"
+text = "One take of the first half."
+
+[[step]]
+kind = "read"
+text = """
+That's the first half of the study. Tomorrow the second half, where the pinch brings a melody out over the same chords.
+"""
+
+[[exercise]]
+id = "g-sharp-reach"
+tempo = 66
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+tab = "6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:4 e 4 a free, 2:0 e m free, 3:1 e 1 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:4 e 4 a free, 2:0 e m free, 3:1 e 1 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free"
+check = { window = 100 }
+
+[[exercise]]
+id = "study-a-first"
+tempo = 84
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 68, to = 84, step = 4 }
+tab = "5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 2 i free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:4 e 4 a free, 2:0 e m free, 3:1 e 1 i free"
+check = { window = 100 }

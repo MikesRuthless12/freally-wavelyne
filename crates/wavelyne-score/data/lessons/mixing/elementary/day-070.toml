@@ -1,0 +1,44 @@
+day = 70
+title = "A loop, delivered"
+minutes = 30
+review = true
+gate = "deliver-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. A fresh rock loop, mixed and delivered the way you learned this week: a mix print with headroom, then a reference print at the streaming reference, with a short note that says what each is.
+"""
+
+[[step]]
+kind = "make"
+id = "deliver-mix"
+tool = "mixer"
+text = "The mix print: a full mix with the Master at 0 dB, the melody leading by at least 1 LU, the chords wide, peaks at −6 dBFS or under."
+start = { style = "rock", seed = 70, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:1", "pan:chords:wide"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "deliver-reference"
+tool = "mixer"
+text = "The reference print: the same mix at about −14 LUFS within 1 LU, true peak at −1 dBTP or under."
+start = { style = "rock", seed = 70, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "delivery-note"
+tool = "notebook"
+text = "A delivery note: each print's peak, true peak and loudness, and one line on the mix's character."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Next week you compare your mixes with finished music on purpose: referencing, by ear and at matched loudness.
+"""

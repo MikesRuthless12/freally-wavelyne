@@ -1,0 +1,86 @@
+day = 46
+title = "Ghosts under sixteenth hats"
+minutes = 25
+gate = "sixteenth-ghosts"
+
+[[step]]
+kind = "review"
+item = "day-045/ghost-between"
+text = "Warm up: ghosts either side of the kick on 3."
+
+[[step]]
+kind = "read"
+text = """
+Today both hands are busy all the time. The right hand plays sixteenths on the hat, index and middle taking turns. The left hand plays everything else: the kick with the thumb, and the backbeats and the ghosts with the index.
+
+Now every ghost lands together with a hat. That makes them harder to hear, and easier to play too loudly. The hats are plain and the ghosts are softer still, so the right hand has to stay light for the ghosts to sit under it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghosts-sixteenths-slow"
+slow = true
+view = "top"
+text = "Slowly: sixteenth hats, with yesterday's ghosts and the kick on 3 underneath."
+
+[[step]]
+kind = "try"
+exercise = "ghosts-sixteenths-slow"
+text = "At your own pace. Right hand light and even, left hand doing all the shaping."
+
+[[step]]
+kind = "timed"
+exercise = "ghosts-sixteenths-slow"
+text = "With the click. If the hats get loud, the ghosts disappear: keep the right hand low."
+
+[[step]]
+kind = "break"
+text = "Rest both hands in your lap, palms up, and breathe slowly for a few moments."
+
+[[step]]
+kind = "read"
+text = """
+The full groove is two bars: the first as you've just played it, the second with the bounce after 2, the ghost on the "a" of 4, and a kick on the "and" of 3.
+
+A busy groove like this is where slow practice pays most. Use the slow rungs of the ladder; a clean take at a low tempo is worth more than a scrambled one at the top.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-ghosts"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-ghosts"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-ghosts"
+text = "One take, start to finish. Light hats, soft ghosts, strong backbeats."
+
+[[step]]
+kind = "read"
+text = """
+That's ghosts under sixteenths, the busiest groove so far. Tomorrow the open hat moves to new places.
+"""
+
+[[exercise]]
+id = "ghosts-sixteenths-slow"
+tempo = 68
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... ....", snare = ".... X..g .g.. X... | .... X..g .g.. X...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L2R3 L1R2 L2R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L2R3 L1R2 L2R3 R2 R3 L2R2 R3 R2 R3" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "sixteenth-ghosts"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 60, to = 76, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. ....", snare = ".... X..g .g.. X... | .... Xg.. .... X..g | .... X..g .g.. X... | .... Xg.. .... X..g", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L2R3 L1R2 L2R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 L2R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 L2R3  L1R2 R3 R2 R3 L2R2 R3 R2 L2R3 L1R2 L2R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 L2R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 L2R3" }
+check = { window = 100, accents = "written" }

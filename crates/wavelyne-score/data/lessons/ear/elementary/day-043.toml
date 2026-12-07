@@ -1,0 +1,60 @@
+day = 43
+title = "The minor sixth"
+minutes = 20
+gate = "int-sixths"
+
+[[step]]
+kind = "review"
+item = "day-042/int-eight-up"
+text = "Warm up: eight intervals, upwards."
+
+[[step]]
+kind = "read"
+text = """
+Make a major sixth one key smaller and you have a **minor sixth**: C to A flat, E to C. It is wide and bittersweet, a yearning leap that seems to want to sink back down one key, onto the fifth.
+
+Side by side: the major sixth is open and hopeful; the minor sixth is wistful and a little heavy. Same width, nearly — but a very different mood.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sixths-pair"
+text = "A major sixth, then a minor sixth, from C and from E. Listen to the mood darken."
+
+[[step]]
+kind = "watch"
+exercise = "int-sixths"
+memory = true
+text = "Listen to sixths of both kinds."
+
+[[step]]
+kind = "ask"
+exercise = "int-sixths"
+text = "Play the lit note, then the sixth above it: major or minor."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes: close them and count five slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "chord-maj-min-wide"
+text = "Whole chords, major or minor, now anywhere from the low notes to the middle."
+
+[[exercise]]
+id = "sixths-pair"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, A4 h | C4 h, Ab4 h | E4 h, C#5 h | E4 h, C5 h"
+
+[[exercise]]
+id = "int-sixths"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 431, count = 8, intervals = ["M6", "m6"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-maj-min-wide"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 432, count = 6, qualities = ["major", "minor"], range = ["C3", "C6"] }

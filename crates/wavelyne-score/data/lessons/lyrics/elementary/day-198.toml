@@ -1,0 +1,43 @@
+day = 198
+title = "One last rewrite"
+minutes = 35
+gate = "rewrite"
+
+[[step]]
+kind = "read"
+text = """
+One of your ten gets a last full rewrite before the checkpoint. Choose the one that fills yesterday's gap, or the one you chose with a doubt, or the oldest, written before you knew most of what you know now.
+
+Work in passes, one kind at a time, with a named version before you start: cut, swap, move, sound. Read the diff at the end and give every change a reason.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+minutes = 5
+text = "The lyric you chose, then the passes you will make, one to a line, in the order you'll make them."
+targets = ["timer", "items:4"]
+
+[[step]]
+kind = "make"
+id = "rewrite"
+tool = "lyrics"
+minutes = 18
+text = "Open the lyric you chose and save a version called *Before the checkpoint*. Make your passes one at a time, then run the check over the whole song."
+targets = ["fits", "stress:85", "cliches:0", "grade:rhyme"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Leave the diff until you're back."
+
+[[step]]
+kind = "read"
+text = "Open the diff between *Before the checkpoint* and now. Read every change and say its reason. Put back anything with no reason you can name."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *For the checkpoint*. A few sentences: the passes you made and what each one changed."
+targets = ["words:30"]

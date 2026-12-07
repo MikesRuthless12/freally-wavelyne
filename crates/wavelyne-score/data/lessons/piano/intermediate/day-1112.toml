@@ -1,0 +1,52 @@
+day = 1112
+title = "An inner voice"
+minutes = 25
+gate = "tvi-r"
+
+[[step]]
+kind = "review"
+item = "day-1089/am6-1089"
+text = "Warm up: A minor a sixth apart."
+
+[[step]]
+kind = "read"
+text = """
+**Inner Voice Song** has two voices in the right hand that don't simply move together. In the first bar the melody stays on E while the inner voice walks down beneath it — C, B, A, G♯ — like a slow sigh. Later they move in opposite directions, and then in thirds.
+
+The top note of every pair sings; the inner voice is half as loud. The left hand plays a simple bass.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tvi-r"
+text = "The right hand's two voices, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "tvi-r"
+text = "In time, the top voice singing."
+
+[[step]]
+kind = "try"
+exercise = "tvi"
+text = "With the bass."
+
+[[exercise]]
+id = "tvi-r"
+tempo = 66
+meter = [4, 4]
+right = "C5+E5 q, B4+E5 q, A4+E5 q, G#4+E5 q | A4+F5 q, A4+E5 q, B4+D5 h | C5+E5 q, C5+A5 q, D5+B5 q, E5+C6 q | E5+B5 h, D5+B5 q, C5+A5 q | B4+G#5 q, A4+A5 q, B4+F5 q, C5+E5 q | D5+F5 q, C5+E5 q, B4+D5 q, G#4+B4 q | A4+C5 q, B4+D5 q, C5+E5 q, B4+D5 q | A4+C5 w"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "tvi"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "C5+E5 q, B4+E5 q, A4+E5 q, G#4+E5 q | A4+F5 q, A4+E5 q, B4+D5 h | C5+E5 q, C5+A5 q, D5+B5 q, E5+C6 q | E5+B5 h, D5+B5 q, C5+A5 q | B4+G#5 q, A4+A5 q, B4+F5 q, C5+E5 q | D5+F5 q, C5+E5 q, B4+D5 q, G#4+B4 q | A4+C5 q, B4+D5 q, C5+E5 q, B4+D5 q | A4+C5 w"
+left = "A2 h, E2 h | D3 h, E3 h | A2 h, G2 h | E2 h, A2 h | E2 h, F2 h | D2 h, E2 h | A2 h, E2 h | A2 w"
+check = { window = 70, top = 10, balance = 8 }

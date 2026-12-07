@@ -1,0 +1,40 @@
+day = 189
+title = "Review: the toolkit song"
+minutes = 25
+review = true
+gate = "toolkit-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week's song used the whole toolkit: a plan from the start, a sung hook on the Melody part, verses built from every flow and pocket you know, a breakdown and its bridge, and the full grade read and answered. Today: older drills, a last take, and a list of the tools as they ended up in the song.
+"""
+
+[[step]]
+kind = "review"
+item = "day-186/mixed-bag"
+text = "Four flows in four bars."
+
+[[step]]
+kind = "review"
+item = "day-134/bursts"
+text = "Bursts and space, from the rage song."
+
+[[step]]
+kind = "make"
+id = "toolkit-take"
+tool = "flow"
+text = "Play the toolkit song from the top, tap any section that needs it, and run the Check once more."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["form:verse-chorus-bridge", "melody:hook", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "toolkit-list"
+tool = "notebook"
+text = "List every tool the song uses, each with the section and bar where a listener would hear it."
+targets = ["items:8"]

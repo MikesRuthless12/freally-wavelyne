@@ -1,0 +1,46 @@
+day = 210
+title = "Review: ties and two hands"
+minutes = 25
+review = true
+gate = "over-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. G major two octaves hands together, ties across the bar, Molly Malone, and both-hands reading."
+
+[[step]]
+kind = "review"
+item = "day-204/g-two-ht"
+text = "G major, two octaves, hands together."
+
+[[step]]
+kind = "review"
+item = "day-208/molly"
+text = "Molly Malone."
+
+[[step]]
+kind = "review"
+item = "day-203/g1-danny"
+text = "Danny Boy, from the checkpoint."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "over-review"
+text = "Perform Over the Bar."
+
+[[exercise]]
+id = "over-review"
+tempo = 92
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 h 3 ~ | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 ~ | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 ~ | D5 q 5, C5 q 4, B4 h 3 | A4 q 2, B4 q 3, A4 h 2 ~ | A4 q 2, G4 h. 1"
+left = "G2 w 5 ~ | G2 h 5, B2 h 3 | C3 w 2 ~ | C3 h 2, D3 h 1 | G2 w 5 ~ | G2 h 5, B2 h 3 | C3 h 2, D3 h 1 ~ | D3 q 1, G2 h. 5"
+check = { window = 80, held = 0.9 }

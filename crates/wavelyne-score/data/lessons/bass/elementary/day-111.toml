@@ -1,0 +1,59 @@
+day = 111
+title = "Hip-hop: the boom-bap loop"
+minutes = 25
+gate = "boombap-line"
+
+[[step]]
+kind = "review"
+item = "day-110/gospel-walkdown"
+text = "Warm up: the gospel walk-down."
+
+[[step]]
+kind = "read"
+text = """
+Classic **boom-bap** hip-hop is built on a loop: a couple of bars that repeat under the rapper, with a kick, a snare on two and four, and a bass line that's short, swung and full of space. The bass plays only a few notes, but where it places them is everything.
+
+Today's loop is two bars in **D minor**: D, a rest, a late D, F, a long rest, then A and a little F–E; then B♭ held, and A repeated into the next loop. The eighths swing; the rests are as important as the notes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "boombap-line"
+view = "front"
+text = "The boom-bap loop, four times round."
+
+[[step]]
+kind = "try"
+exercise = "boombap-line"
+text = "Wait mode first: where each note falls."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and nod along to the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "boombap-line"
+text = "In time, a little faster each time you pass. Lay back: never early."
+
+[[step]]
+kind = "perform"
+exercise = "boombap-line"
+text = "One take, deep in the pocket."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 111: boom-bap. Tomorrow is the review Day for the styles week, with one more style: an Afro-pop groove.
+"""
+
+[[exercise]]
+id = "boombap-line"
+tempo = 88
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 96, step = 2 }
+bass = "3:5 e, r e, r s, 3:5 s, 3:8 e, r q, 2:7 e, 3:8 s, 3:7 s | 4:6 q., 4:6 e, r e, 4:5 s, 4:5 s, 4:5 q | 3:5 e, r e, r s, 3:5 s, 3:8 e, r q, 2:7 e, 3:8 s, 3:7 s | 4:6 q., 4:6 e, r e, 4:5 s, 4:5 s, 4:5 q | 3:5 e, r e, r s, 3:5 s, 3:8 e, r q, 2:7 e, 3:8 s, 3:7 s | 4:6 q., 4:6 e, r e, 4:5 s, 4:5 s, 4:5 q | 3:5 e, r e, r s, 3:5 s, 3:8 e, r q, 2:7 e, 3:8 s, 3:7 s | 4:6 q., 4:6 e, r e, 4:5 s, 4:5 s, 4:5 q | 3:5 w"
+check = { window = 90 }

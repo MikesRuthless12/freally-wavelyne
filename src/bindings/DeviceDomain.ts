@@ -3,7 +3,7 @@
 /**
  * What a device consumes and produces.
  *
- * ⚠ **The same three `ronin_project::track::Domain` has**, deliberately not
+ * ⚠ **The same three `wavelyne_project::track::Domain` has**, deliberately not
  * shared: this crate does not depend on the project model, and the project
  * does not depend on the DSP. `tests/domains_agree.rs` asserts the two walk in
  * step, which is cheaper than a dependency in either direction.
@@ -14,8 +14,8 @@
  * whichever crate finished last — the file flipped between two doc comments
  * from one `cargo test` to the next and left the working tree dirty for no
  * reason anybody could see. The two types are structurally identical, so one
- * emitted file serves every binding that names either; `ronin_project` owns it
- * because the project model is what a `.ronin` file is written from.
+ * emitted file serves every binding that names either; `wavelyne_project` owns it
+ * because the project model is what a `.wavelyne` file is written from.
  *
  * ## ⛔⛔ IT IS CALLED `DeviceDomain` IN TYPESCRIPT, AND THAT IS NOT COSMETIC
  *
@@ -29,7 +29,7 @@
  *
  * ⚠ **Removing the word `export` was the first attempt and it did not work.**
  * It looked like it had, because the ordering happened to favour the project;
- * it came back the next time a `ronin-dsp` test ran last. The fix is a name of
+ * it came back the next time a `wavelyne-dsp` test ran last. The fix is a name of
  * its own, and `scripts/check-bindings.mjs` now refuses any two exported types
  * that would land on one path — watched failing against exactly this defect.
  */

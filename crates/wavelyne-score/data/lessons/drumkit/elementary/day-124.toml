@@ -1,0 +1,129 @@
+day = 124
+title = "The seven-stroke roll"
+minutes = 25
+gate = "seven-stroke-fill"
+
+[[step]]
+kind = "review"
+item = "day-123/pop-verse"
+text = "Warm up: the pop verse with the cross-stick."
+
+[[step]]
+kind = "read"
+text = """
+Words first again. The **seven-stroke roll** is three doubles and an accent: L L R R L L **R**. It starts with the left hand so that the accent falls on the right.
+
+Counted in sixteenths, the doubles start on an “and” and run for six strokes: “and-a **two**-e-and-a”, and the accent lands on the next beat, **three**. The accent is the point the roll is aiming at; the doubles are the run-up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seven-stroke"
+view = "front"
+slow = true
+text = "At half speed: the doubles from the “and” of one, the accent on three."
+
+[[step]]
+kind = "try"
+exercise = "seven-stroke"
+text = "In Wait mode: L L R R L L, then the accent with the right."
+
+[[step]]
+kind = "timed"
+exercise = "seven-stroke"
+text = "In time, the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+In thirty-seconds the seven-stroke roll fits into three quarters of a beat: from the “e” of one to the accent on two, and again from the “e” of three to the accent on four. Smooth doubles, then the crack of the accent on the backbeat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seven-stroke-fast"
+view = "front"
+text = "Thirty-second doubles into the accents on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "seven-stroke-fast"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your wrists round a few times."
+
+[[step]]
+kind = "read"
+text = """
+As a fill, the seven-stroke roll starts on the “and” of three in the fourth bar and rolls into the crash on the next beat one. The hats stop on beat three: the right hand comes down from the hats while the left hand starts the roll.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seven-stroke-fill"
+view = "top"
+text = "Three bars of rock, the roll from the “and” of three, the crash."
+
+[[step]]
+kind = "timed"
+exercise = "seven-stroke-fill"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "seven-stroke-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Seven strokes: three doubles and an accent. Tomorrow, funk, and its sixteenth-note groove.
+"""
+
+[[exercise]]
+id = "seven-stroke"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+snare    = "..xx xxxx X... .... | ..xx xxxx X... .... | ..xx xxxx X... .... | ..xx xxxx X... ...."
+kick     = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+pedalhat = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+sticking = "LLRRLLR  LLRRLLR  LLRRLLR  LLRRLLR"
+
+[[exercise]]
+id = "seven-stroke-fast"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 60, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 32
+snare    = "..xxxxxx X....... ..xxxxxx X....... | ..xxxxxx X....... ..xxxxxx X......."
+kick     = "x....... ........ x....... ........ | x....... ........ x....... ........"
+pedalhat = "........ x....... ........ x....... | ........ x....... ........ x......."
+sticking = "LLRRLLR LLRRLLR  LLRRLLR LLRRLLR"
+
+[[exercise]]
+id = "seven-stroke-fill"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x... .... | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... ..xx xxxx | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  ------ LLRRLL  R"

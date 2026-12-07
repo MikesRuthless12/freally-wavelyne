@@ -1,0 +1,56 @@
+day = 1034
+title = "Still Water, bars 5–8: the left hand"
+minutes = 25
+gate = "no-l2"
+
+[[step]]
+kind = "timed"
+exercise = "bbm1034"
+text = "Warm up: B♭ harmonic minor, two octaves, hands together — D♭ major's relative minor."
+
+[[step]]
+kind = "read"
+text = """
+In bars 5–8 the harmony changes every half bar, so the waves change shape twice in each bar and the pedal changes with them. In bars 6 and 8 the second wave starts on a low A♭ — a long reach down. Look at it before you need it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "no-b2"
+text = "The skeleton, bars 5–8."
+
+[[step]]
+kind = "try"
+exercise = "no-l2"
+text = "The waves, bars 5–8."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "no-l2"
+text = "In time, the hand light on the long reaches."
+
+[[exercise]]
+id = "bbm1034"
+tempo = 96
+ladder = { from = 84, to = 100, step = 4 }
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "no-b2"
+tempo = 56
+meter = [12, 8]
+left = "Db2 h., Bb1 h. | Gb2 h., Ab1 h. | F2 h., Bb1 h. | Eb2 h., Ab1 h."
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "no-l2"
+tempo = 56
+meter = [12, 8]
+ladder = { from = 44, to = 56, step = 4 }
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e"
+check = { window = 70, soft_loud = "soft" }

@@ -1,0 +1,60 @@
+day = 44
+title = "Diminished: the squeezed chord"
+minutes = 20
+gate = "chord-dim"
+
+[[step]]
+kind = "review"
+item = "day-043/int-sixths"
+text = "Warm up: major and minor sixths."
+
+[[step]]
+kind = "read"
+text = """
+Take a minor chord and lower its top note by one key: C, E flat, G flat. That is a **diminished chord** — two minor thirds stacked, squeezed tighter than any chord you have played. It sounds tense and uneasy, like a held breath; it is a chord that can't stay where it is.
+
+Major is bright and settled. Minor is dark but settled. Diminished is dark and restless. Today the stage plays all three, and you build each one on the lit note: three keys then three more for diminished.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-kinds"
+text = "C major, C minor, C diminished, then B diminished. Listen to the chord tighten."
+
+[[step]]
+kind = "watch"
+exercise = "chord-dim"
+memory = true
+text = "Listen to the three kinds of chord."
+
+[[step]]
+kind = "ask"
+exercise = "chord-dim"
+text = "Play the lit note, then its chord: major, minor or diminished."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let your shoulders drop."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-f"
+text = "Two-bar tunes in F position, from home F."
+
+[[exercise]]
+id = "three-kinds"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | C4+Eb4+G4 w 1+3+5 | C4+Eb4+Gb4 w 1+3+5 | B3+D4+F4 w 1+3+5"
+
+[[exercise]]
+id = "chord-dim"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 441, count = 8, qualities = ["major", "minor", "diminished"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "tune-two-f"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 442, count = 5, bars = 2, span = 5, lengths = ["q", "h"], key = "F" }

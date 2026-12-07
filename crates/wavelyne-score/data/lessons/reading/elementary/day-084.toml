@@ -1,0 +1,80 @@
+day = 84
+title = "Review: twelve weeks"
+minutes = 25
+review = true
+gate = "twelve-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: ledger lines above and below the bass staff, a walking bass line, two flats, and the first dynamics. Today's piece asks you to read the volume as carefully as the notes.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/ledger-bass-read"
+text = "The tune above the bass staff."
+
+[[step]]
+kind = "review"
+item = "day-079/bass-line-2"
+text = "The bass line in eighths."
+
+[[step]]
+kind = "review"
+item = "day-080/b-flat-scale"
+text = "The scale of B♭."
+
+[[step]]
+kind = "review"
+item = "day-081/low-bass-read"
+text = "The deep bass tune."
+
+[[step]]
+kind = "try"
+exercise = "twelve-week-piece"
+text = "A new piece in G: it opens f, and the second half answers p. Read the notes slowly first."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-week-piece"
+text = "In time, loud then soft."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "twelve-week-piece"
+text = "Perform it: the first half strong, the second half gentle."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "twelve-week-piece"
+tempo = 72
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | E5 q 5, D5 q 4, B4 q 2 | C5 q. 3, B4 e 2, A4 q 1 | B4 h. 2 | D5 q 5, C5 q 4, B4 q 3 | A4 q 2, B4 e 3, A4 e 2, G4 q 1 | A4 q 2, F#4 q 1, A4 q 2 | G4 h. 1"
+left = "G2+D3 h. 5+1 | C3+E3 h. 3+1 | D3 h. 1 | G2+D3 h. 5+1 | G2+B2 h. 5+3 | C3+E3 h. 3+1 | D3 h. 1 | G2 h. 5"
+check = { dynamics = "echo" }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 841 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 842 }
+check = { notes = 0.85, window = 100 }

@@ -1,0 +1,46 @@
+day = 152
+title = "In and out over the beat"
+minutes = 30
+gate = "hh-ends"
+
+[[step]]
+kind = "make"
+id = "hh-tag-list"
+tool = "notebook"
+minutes = 3
+text = "Three short tags, a word or two each, that the singer could say over the intro or the outro."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Hip-hop intros are usually four to eight bars of beat alone, sometimes with the hook's first line over them, sometimes with a spoken word or two. Outros thin the beat out bar by bar, repeat the hook's last line, or stop dead.
+
+The **intro length** check reads the intro in seconds. At a boom-bap tempo four bars is about ten seconds, which passes; eight bars is over twenty, which doesn't. A long intro can be right — for a DJ, for a film — and then you mark it intended.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-ends"
+tool = "song"
+minutes = 10
+text = "Shape the ends: an intro of four bars with the beat alone, and an outro after the last hook in which parts drop away."
+targets = ["intro:4", "grade:introLength", "has:outro", "energy:hook:outro"]
+
+[[step]]
+kind = "read"
+text = """
+Play the last hook into the outro. If the outro feels like another hook, switch off one more part. If it vanishes too fast, let the drums carry it a little longer.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-tag"
+tool = "lyrics"
+minutes = 5
+text = "Put one tag from your list over the outro, or leave it bare and mark this intended."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *ends* and play the song from the last hook to the end."

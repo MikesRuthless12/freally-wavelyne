@@ -1,0 +1,64 @@
+day = 19
+title = "Sparse and dense"
+minutes = 25
+gate = "dense"
+
+[[step]]
+kind = "review"
+item = "day-017/vowels-in-order"
+text = "Warm up: *heavy weather*, *every letter*."
+
+[[step]]
+kind = "read"
+text = """
+**Rhyme density** is how much of a verse rhymes: the rhyming syllables against all the syllables. A verse that rhymes only at the ends of its bars is **sparse**. One with multis, chains and rhymes all through its bars is **dense**.
+
+Density is a description of style, not a score. Sparse verses sound conversational: the story leads, and each end rhyme stands out. Dense verses sound dazzling and packed: the sound leads, and the listener rides it. The grid's colours show your density at a glance.
+
+Sparse: *I walked home slow when the rain had stopped*
+Dense: *STROLLED home SLOW when the RAIN had STOPPED / COLD ROAD, LOW GLOW, the SHUT-ters DROPPED*
+
+The dense version fills the bar with *oh* sounds and still ends on *stopped* and *dropped*.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dense-bar"
+text = "The dense couplet: listen to the *oh* vowels crowding the second bar."
+
+[[step]]
+kind = "timed"
+exercise = "dense-bar"
+text = "Tap it and say it; *cold road, low glow* is four even eighths."
+
+[[step]]
+kind = "make"
+id = "sparse"
+tool = "flow"
+text = "Clear the verse and write four plain-spoken bars about walking home, rhyming only at the ends of the bars, on four; tap them in and save a version called *Sparse*."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and say your four bars once aloud while standing."
+
+[[step]]
+kind = "make"
+id = "dense"
+tool = "flow"
+text = "Now rewrite the same four bars as densely as you can without losing what they say: multis at the ends, rhymes inside the bars; tap them in."
+targets = ["lines:verse:4", "multis:3", "on-four:4", "fits"]
+
+[[step]]
+kind = "make"
+id = "density-note"
+tool = "notebook"
+text = "Play *Sparse*, then the dense version, and write a line on each: what does the listener notice first?"
+targets = ["words:20"]
+
+[[exercise]]
+id = "dense-bar"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e q | e e e e e s s q" }

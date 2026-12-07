@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-2000s-174-ragga-vocal-stab",
+  "type": "artist",
+  "name": "Jungle 2000s · 174 BPM · ragga vocal stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jungle"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 6,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1a",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.55
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.15,
+      "register": [
+        17,
+        40
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "modes": [
+    {
+      "name": "jungle",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 172,
+          "max": 176,
+          "mode": 174
+        }
+      }
+    },
+    {
+      "name": "dubstep",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 138,
+          "max": 142,
+          "mode": 140
+        },
+        "halfTime": true
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.75,
+    "timbreHint": "ragga_vocal_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "maxChords": 3,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

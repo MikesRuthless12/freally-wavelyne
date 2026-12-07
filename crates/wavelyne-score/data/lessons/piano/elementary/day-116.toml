@@ -1,0 +1,63 @@
+day = 116
+title = "Harp Song: arpeggios in the left hand"
+minutes = 25
+gate = "harp-lh"
+
+[[step]]
+kind = "review"
+item = "day-115/arps-four"
+text = "Warm up: four arpeggios in a row."
+
+[[step]]
+kind = "read"
+text = """
+In **Harp Song**, the left hand rolls each bar's chord up and back like a harp — six eighth notes in a bar of three. The shapes are your arpeggio shapes, turned so the hand barely moves: the little finger finds each bar's lowest note, and the other fingers spread over the chord above it.
+
+Today, the left hand alone, with the legato pedal changing at every bar line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "harp"
+text = "The whole piece."
+
+[[step]]
+kind = "try"
+exercise = "harp-lh"
+text = "The left hand alone, without the pedal first."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "harp-lh-pedal"
+text = "Now with the pedal: change it just after each bar's first note."
+
+[[step]]
+kind = "timed"
+exercise = "harp-lh"
+text = "The left hand in time, smooth and even."
+
+[[exercise]]
+id = "harp-lh"
+tempo = 66
+meter = [3, 4]
+left = "C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | A2 e 5, C3 e 4, E3 e 2, A3 e 1, E3 e 2, C3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, G3 e 2, C4 h 1"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "harp-lh-pedal"
+tempo = 66
+meter = [3, 4]
+left = "C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | A2 e 5, C3 e 4, E3 e 2, A3 e 1, E3 e 2, C3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, G3 e 2, C4 h 1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "harp"
+tempo = 66
+meter = [3, 4]
+right = "E4 h 2, G4 q 4 | A4 h 5, F4 q 3 | D4 h 2, F4 q 4 | E4 h. 3 | C4 q 1, E4 q 2, A4 q 5 | F4 h 4, G4 q 5 | F4 q 4, E4 q 3, D4 q 2 | C4 h. 1"
+left = "C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | A2 e 5, C3 e 4, E3 e 2, A3 e 1, E3 e 2, C3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, G3 e 2, C4 h 1"
+check = { window = 80, balance = 10, pedal = "legato" }

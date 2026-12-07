@@ -1,0 +1,53 @@
+day = 29
+title = "Study a country-pop song"
+minutes = 30
+gate = "lick"
+
+[[step]]
+kind = "read"
+text = """
+Your third arrangement is country. Country arrangements keep the band playing nearly all the way through, and the contrast comes from what each player does rather than who plays.
+
+Listen for the genre's signposts: an intro that plays a **lick**, a short instrumental figure from the hook; a **turnaround** after the hook; an instrumental **solo**; and a **tag** to finish.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the country-pop song you'll arrange this week, and play it through once."
+start = { style = "country-pop", seed = 29, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your energy plan for this song: one line per section with a number and the reason for it."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+A lick in the intro is a calling card. The listener hears it first, then hears it again inside the hook, and the song feels joined up. The easiest lick to use is the hook's own counter line.
+"""
+
+[[step]]
+kind = "make"
+id = "lick"
+tool = "song"
+text = "Give the intro a lick: paste the hook's Counter clip into the intro, so the song opens on the line the hook will bring back. Check wants an intro of eight bars or fewer, with fewer parts than the hook."
+minutes = 6
+targets = ["intro:8", "more-parts:hook:intro"]

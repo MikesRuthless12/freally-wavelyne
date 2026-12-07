@@ -1,0 +1,45 @@
+day = 1036
+title = "Review: the first half of the night"
+minutes = 25
+review = true
+gate = "rev1036"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. A week of Still Water: the 12/8 rhythms, the waves, the melody and its turn. Three reviews, then bars 1–8 as a performance, with a breath after bar 4.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1031/no-l1"
+text = "The waves of bars 1–4."
+
+[[step]]
+kind = "review"
+item = "day-1035/no-r2"
+text = "The melody of bars 5–8."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "rev1036"
+text = "Still Water, bars 1–8."
+
+[[exercise]]
+id = "rev1036"
+tempo = 56
+meter = [12, 8]
+rit = 1
+breathe = [4]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e | F5 q., Ab5 q, F5 e, Bb5 q., Ab5 q. | Bb5 q, Ab5 e, Gb5 q, F5 e, Eb5 q., C5 q. | Ab5 q., C6 q, Ab5 e, F5 q., Db5 q. | Gb5 q., F5 q, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, Ab5 q."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e"
+check = { window = 60, balance = 10 }

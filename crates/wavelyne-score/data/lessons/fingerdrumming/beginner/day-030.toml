@@ -1,0 +1,125 @@
+day = 30
+title = "Checkpoint: the end of the Beginner section"
+minutes = 40
+checkpoint = true
+gate = "checkpoint-groove"
+
+[[step]]
+kind = "read"
+text = """
+Thirty Days. Today is the Beginner section's checkpoint: a look back over everything, in six parts. The basic beat on two fingers; kicks between the beats on the thumb; strong beats and light "and"s; a groove in three; four on the floor; and a nine-bar performance with fills.
+
+For the first five parts the click sounds only on beat one, and for the performance only on every other bar, so the beat is yours. Take your time between the parts, look at each groove before you play, and count out loud all the way through.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-basic"
+text = "The basic beat on your two index fingers, the click on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-kicks"
+text = "Kicks between the beats on the thumb, the crash on top, the click on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-accents"
+text = "Strong beats and light “and”s, if your pads feel how hard you strike. The click on “one”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-three"
+text = "Three in a bar, the click on “one”. Lean on every first beat."
+
+[[step]]
+kind = "timed"
+exercise = "cp-house"
+text = "Four on the floor, the click on “one”."
+
+[[step]]
+kind = "break"
+text = "A last short rest before the performance. Shake your hands out, wrists loose."
+
+[[step]]
+kind = "read"
+text = """
+The performance: two four-bar phrases and a landing, the click on every other bar. The first phrase has an open hat and closes with a quarter-note fill; the second goes into half-time and closes with a fill in eighths; then the crash and the kick to land. Look through it first, then play it start to finish without stopping.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "checkpoint-groove"
+view = "top"
+text = "Listen once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-groove"
+text = "Nine bars, the click on every other bar. The beat is yours."
+
+[[step]]
+kind = "read"
+text = """
+That's the Beginner section. On Day 1 you found the pulse with one finger; now you play full grooves with three, put the kick anywhere in the bar, shape them with accents and open hats, mark the phrase with fills and the crash, and hold the tempo with the click on every other bar.
+
+Next comes the Elementary section: the middle fingers join for sixteenth-note hats, ghost notes, the rudiments that build speed and control, longer fills, and the click going quiet altogether.
+"""
+
+[[exercise]]
+id = "cp-basic"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "index"
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x..x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR R  LR R LR R LR R LR LR" }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-kicks"
+tempo = 88
+meter = [4, 4]
+click = "one"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x....x.. x..xx... x...x..x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = ".xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", crash = "x....... ........ ........ ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-accents"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "thumbs"
+pads = { steps = 8, kick = "X...X... X...X... X...X... X...X...", snare = "..X...X. ..X...X. ..X...X. ..X...X.", hat = "XxXxXxXx XxXxXxXx XxXxXxXx XxXxXxXx", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120, accents = "written" }
+
+[[exercise]]
+id = "cp-three"
+tempo = 88
+meter = [3, 4]
+click = "one"
+fingers = "thumbs"
+pads = { steps = 6, kick = "x..... x..... x..... x..x..", snare = "..x.x. ..x.x. ....x. ....x.", hat = "xxxxxx xxxxxx xxxxxx xxxxxx", sticking = "L1R2 R2 L2R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2R2 R2  L1R2 R2 R2 R2 L2R2 R2  L1R2 R2 R2 L1R2 L2R2 R2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-house"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", clap = "..x...x. ..x...x. ..x...x. ..x...x.", hat = ".x.x.x.x .x.x.x.x .x.x.x.x .x.x.x.x" }
+check = { window = 120 }
+
+[[exercise]]
+id = "checkpoint-groove"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x...x..x x....x.. ........ x....... x......x x...x... ........ x.......", snare = "..x...x. ..x...x. ..x...x. x....... ....x... ....x... ..x...x. xx...... ........", hat = ".xxxxxxx xxxxxxx. xxxxxxxx ........ .xxxxxxx xxxxxxxx xxxxxxxx ........ ........", openhat = "........ .......x ........ ........ ........ ........ ........ ........ ........", crash = "x....... ........ ........ ........ x....... ........ ........ ........ x.......", tom1 = "........ ........ ........ ..x..... ........ ........ ........ ..xx.... ........", tom2 = "........ ........ ........ ....x... ........ ........ ........ ....xx.. ........", floor = "........ ........ ........ ......x. ........ ........ ........ ......xx ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  - - - -  L1R2 R2 R2 R2 L2R2 R2 R2 R2  L1R2 R2 R2 R2 L2R2 R2 R2 L1R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  - - - - - - - -  L1R2" }
+check = { window = 120 }

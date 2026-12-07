@@ -1,0 +1,54 @@
+day = 149
+title = "Final project: the rhythm section"
+minutes = 30
+gate = "rhythm"
+
+[[step]]
+kind = "read"
+text = """
+First the engine. Go through the song section by section and decide what the drums, the bass and the chords each do there: thinner or fuller, held or moving, sitting out or returning. One part busy at a time, the others simpler.
+
+Write it as a chart first, the way a band would read it, and then make the song follow the chart.
+"""
+
+[[step]]
+kind = "make"
+id = "chart"
+tool = "notebook"
+text = "Write the rhythm-section chart: one line per section, with what the drums, the bass and the chords each do there."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "rhythm"
+tool = "song"
+text = "Carry on with your final song and make it follow the chart, with unique clips wherever a section needs its own drums, bass or chords. Check wants the first hook above the first verse in energy, and the grade's Section contrast."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 12
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now play every boundary in turn: the last bars of one section into the first bars of the next. At each one, the rhythm section should tell the listener that something new has begun, even before the melody does. Find the boundary where it says least.
+"""
+
+[[step]]
+kind = "make"
+id = "boundary"
+tool = "song"
+text = "Fix the boundary where the rhythm section changes least: a new pattern, a part that sits out, or a fill into it."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Final — rhythm'. One line: which boundary you fixed, and how."
+targets = ["items:1"]

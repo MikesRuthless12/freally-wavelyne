@@ -1,0 +1,57 @@
+day = 190
+title = "Sight-reading at Grade 1 level"
+minutes = 25
+gate = "sight-g1"
+
+[[step]]
+kind = "review"
+item = "day-189/evening-rit"
+text = "Warm up: Evening Song."
+
+[[step]]
+kind = "read"
+text = """
+The next two weeks get you ready for the first big checkpoint of Elementary, at about the level of a **Grade 1** exam. Its sight-reading is about six bars in a five-finger position, often in three, one hand at a time.
+
+The routine is the one you know, now done in 30 seconds: key and time signature; the starting note and finger; the rhythms (tap them); the highest and lowest notes. Then play at a steady tempo you can keep — and keep going.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-g1"
+text = "Six bars in three, right hand."
+
+[[step]]
+kind = "try"
+exercise = "sight-g1-lh"
+text = "Six bars in three, left hand."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-g1-3"
+text = "A performance take: six new bars."
+
+[[exercise]]
+id = "sight-g1"
+tempo = 63
+meter = [3, 4]
+read = { hand = "right", position = "G", bars = 6, lengths = ["q", "h", "h."], seed = 1901 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-g1-lh"
+tempo = 63
+meter = [3, 4]
+read = { hand = "left", position = "F", bars = 6, lengths = ["q", "h", "h."], seed = 1902 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-g1-3"
+tempo = 63
+meter = [3, 4]
+read = { hand = "right", position = "Am", bars = 6, lengths = ["q", "h", "h."], seed = 1903 }
+check = { window = 100 }

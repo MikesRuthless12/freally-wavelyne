@@ -1,0 +1,84 @@
+day = 53
+title = "A bar-long fill, every fourth bar"
+minutes = 25
+gate = "four-bar-phrase"
+
+[[step]]
+kind = "review"
+item = "day-052/two-beat-fill"
+text = "Warm up: the two-beat fill from the snare onto the toms."
+
+[[step]]
+kind = "read"
+text = """
+Music falls into **phrases**, usually four bars long, and fills mark where one phrase ends and the next begins. So a drummer doesn't fill every bar or two: they play the groove for three bars and fill the fourth.
+
+To know when the fourth bar comes, count the bar number on each 1 instead of "one": "ONE-e-and-a … TWO-e-and-a … THREE-e-and-a … FOUR-e-and-a". When you hear yourself say "four", the fill is coming at the end of that bar.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's fill takes the whole fourth bar: a beat each on the snare, the high tom, the mid tom and the floor tom, sixteenths all the way down, then the crash. The kick plays on its 1 to start it off.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "whole-bar-fill"
+slow = true
+view = "top"
+text = "Slowly: the bar-long fill, high to low, and the landing."
+
+[[step]]
+kind = "try"
+exercise = "whole-bar-fill"
+text = "At your own pace. Snare, high tom, mid tom, floor tom, a beat each."
+
+[[step]]
+kind = "timed"
+exercise = "whole-bar-fill"
+text = "With the click. Each drum takes exactly one beat."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands, then rest them palms down on your knees for a few breaths."
+
+[[step]]
+kind = "watch"
+exercise = "four-bar-phrase"
+text = "The four-bar phrase: a crash and three bars of groove, then the fill, with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "four-bar-phrase"
+text = "A little faster each time you pass. Say the bar numbers out loud."
+
+[[step]]
+kind = "perform"
+exercise = "four-bar-phrase"
+text = "One take, start to finish, landing the fill on the crash."
+
+[[step]]
+kind = "read"
+text = """
+That's a four-bar phrase with a bar-long fill. Tomorrow a fill with space in it: not every sixteenth needs to be played.
+"""
+
+[[exercise]]
+id = "whole-bar-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... .... .... | x... .... .... ....", snare = "xxxx .... .... .... | .... .... .... ....", tom1 = ".... xxxx .... .... | .... .... .... ....", tom2 = ".... .... xxxx .... | .... .... .... ....", floor = ".... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ....", sticking = "L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 100 }
+
+[[exercise]]
+id = "four-bar-phrase"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 100 }

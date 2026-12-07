@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-125-organ-stab",
+  "type": "producer",
+  "name": "House 1990s · 125 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1993-2006",
+  "genres": [
+    "house",
+    "ragga house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "dancehall",
+    "dance-pop",
+    "uk-garage"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 122,
+      "max": 130,
+      "mode": 125
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "mixolydian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.54
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.45,
+      "velocities": {
+        "main": [
+          0.72,
+          0.94
+        ],
+        "ghost": [
+          0.34,
+          0.54
+        ]
+      },
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "timbale",
+        "cowbell",
+        "tambourine",
+        "shaker",
+        "tom"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -1,
+      "tambourine": true
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.6,
+      "third": 0.3,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.18,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.82,
+    "endVariation": true,
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.48,
+      "ninth": 0.12
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "susSubstitutionProb": 0.08
+  },
+  "bassline": {
+    "followRootsProb": 0.94,
+    "register": [
+      30,
+      50
+    ],
+    "glideProb": 0.05,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.12
+  }
+}

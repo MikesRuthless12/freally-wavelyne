@@ -21,23 +21,30 @@ if [[ ! -f .runner ]]; then
   ./config.sh \
     --url "$RUNNER_URL" \
     --token "$RUNNER_TOKEN" \
-    --name "${RUNNER_NAME:-ronin-linux}" \
-    --labels "${RUNNER_LABELS:-ronin}" \
+    --name "${RUNNER_NAME:-wavelyne-linux}" \
+    --labels "${RUNNER_LABELS:-wavelyne}" \
     --work _work \
     --unattended \
     --replace
 fi
 
-# ⛔ **Deregister on the way out.** Without this a `docker stop` leaves a runner
-# GitHub still believes is online, and the next job targeting these labels queues
-# against a machine that is not there — a job that hangs rather than fails, which
-# is the worst of the two.
-cleanup() {
-  ./config.sh remove --token "${RUNNER_TOKEN:-}" > /dev/null 2>&1 || true
-}
-trap 'cleanup; exit 130' INT
-trap 'cleanup; exit 143' TERM
-
-# ⚠ `exec` so the listener is PID 1 and receives the signals above directly,
-# rather than sitting behind a shell that swallows them.
+# ⛔⛔ **THE RUNNER STAYS REGISTERED WHEN THE CONTAINER STOPS, AND THAT IS THE
+# DESIGN — NOT A MISSING CLEANUP.**
+#
+# ▶ There used to be a `trap` here that ran `config.sh remove` on INT and TERM.
+# It never ran: `exec` below REPLACES this shell with `run.sh`, and a trap does
+# not survive the process that set it (CRH15, 2026-09-24). And had it worked it
+# would have been wrong — deregistering on every `docker stop` means the next
+# start finds no `.runner`, needs a fresh `RUNNER_TOKEN` (they expire after an
+# hour), and re-registers from scratch, which is exactly what "register once"
+# above exists to avoid.
+#
+# ⚠ **What that costs, stated plainly:** while the container is stopped GitHub
+# shows the runner OFFLINE, and a job targeting its labels QUEUES rather than
+# failing until it returns. That is the accepted trade. To retire the runner for
+# good, remove it deliberately: `./config.sh remove --token <removal token>`
+# inside the container, or from the repository's Settings → Actions → Runners.
+#
+# ⚠ `exec` so the listener is PID 1 and receives `docker stop`'s SIGTERM
+# directly, rather than sitting behind a shell that swallows it.
 exec ./run.sh "$@"

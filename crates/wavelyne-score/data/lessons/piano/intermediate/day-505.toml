@@ -1,0 +1,74 @@
+day = 505
+title = "Lantern Procession"
+minutes = 25
+gate = "lp"
+
+[[step]]
+kind = "review"
+item = "day-504/pc-504"
+text = "Warm up: Pachelbel's Canon."
+
+[[step]]
+kind = "review"
+item = "day-486/cm-two-ht-e"
+text = "C minor in eighths — the key of today's piece."
+
+[[step]]
+kind = "read"
+text = """
+**Lantern Procession** is a slow piece in C minor: a line of people walking at night, lanterns swaying. In the left hand the bass walks down step by step — C, B♭, A♭, G — a falling line that music has used for centuries to sound solemn.
+
+Above it, the right hand's tune moves with a slow dotted rhythm: a long note, a short one leaning into the next beat. Even when slow, the short note must stay short.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lp"
+text = "Listen to the bass falling and the tune stepping slowly above it."
+
+[[step]]
+kind = "try"
+exercise = "lp-rh"
+text = "The right hand alone. Watch for B natural in bars 4 and 7."
+
+[[step]]
+kind = "try"
+exercise = "lp-lh"
+text = "The left hand alone: one note at a time, each held its full length."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lp"
+text = "Both hands, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "lp"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "lp-rh"
+tempo = 60
+meter = [4, 4]
+right = "G5 q 5, Eb5 q 3, C5 h 1 | D5 e. 2, Eb5 s 3, F5 q 4, D5 h 2 | Eb5 e. 3, F5 s 4, G5 q 5, Eb5 q 3, C5 q 2 | B4 h 1, D5 h 3 | G5 q 5, Eb5 q 3, C5 h 1 | C5 e. 1, D5 s 2, Eb5 q 3, F5 h 4 | Eb5 q 3, D5 q 2, B4 h 1 | C5 w 2"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "lp-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3 h 1, Bb2 h 2 | Ab2 h 3, G2 h 5 | C3 h 1, Ab2 h 3 | G2 w 5 | C3 h 1, Bb2 h 2 | Ab2 h 3, F2 h 5 | G2 w 4 | C3 w 1"
+check = { window = 70, held = 0.85 }
+
+[[exercise]]
+id = "lp"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "G5 q 5, Eb5 q 3, C5 h 1 | D5 e. 2, Eb5 s 3, F5 q 4, D5 h 2 | Eb5 e. 3, F5 s 4, G5 q 5, Eb5 q 3, C5 q 2 | B4 h 1, D5 h 3 | G5 q 5, Eb5 q 3, C5 h 1 | C5 e. 1, D5 s 2, Eb5 q 3, F5 h 4 | Eb5 q 3, D5 q 2, B4 h 1 | C5 w 2"
+left = "C3 h 1, Bb2 h 2 | Ab2 h 3, G2 h 5 | C3 h 1, Ab2 h 3 | G2 w 5 | C3 h 1, Bb2 h 2 | Ab2 h 3, F2 h 5 | G2 w 4 | C3 w 1"
+check = { window = 70, held = 0.8 }

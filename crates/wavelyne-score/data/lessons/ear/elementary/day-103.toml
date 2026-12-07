@@ -1,0 +1,49 @@
+day = 103
+title = "Minor progressions, mixed"
+minutes = 25
+gate = "prog-minor-mix"
+
+[[step]]
+kind = "review"
+item = "day-102/prog-f"
+text = "Warm up: progressions in F."
+
+[[step]]
+kind = "read"
+text = """
+Every minor progression you know, plus one more: **i–iv–VI–V**. Its bass line climbs from A to D, rises again to F, then slips down a step to E — a slow build that ends in suspense.
+
+With four progressions in the mix, take them chord by chord. The second chord tells you a lot: iv (dark) or VI (warm)? Then the third. By the fourth, you'll often know the answer before it sounds.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-minor-mix"
+memory = true
+text = "Listen to a few minor progressions."
+
+[[step]]
+kind = "ask"
+exercise = "prog-minor-mix"
+text = "Four chords in A minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and breathe slowly for a few seconds."
+
+[[step]]
+kind = "ask"
+exercise = "clap-six-eight-b"
+text = "Rhythms in six-eight."
+
+[[exercise]]
+id = "prog-minor-mix"
+tempo = 72
+ear = { kind = "progression", seed = 1031, count = 5, key = "Am", progressions = ["i iv V i", "i VI iv V", "i iv VI V", "i VI iv i"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "clap-six-eight-b"
+tempo = 96
+meter = [6, 8]
+given = "first"
+ear = { kind = "rhythm", seed = 1032, count = 6, rhythms = ["q e q e", "q. q.", "e e e q e", "q e e e e", "q. e e e", "q e q."] }

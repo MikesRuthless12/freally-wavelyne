@@ -1,0 +1,89 @@
+day = 70
+title = "Review: new colours and the shuffle"
+minutes = 25
+review = true
+gate = "e-shuffle"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week your chords took on colours: sus2 and sus4, D minor, and the seventh chords E7, A7 and D7. Then came the twelve-bar blues and the shuffle. Today each comes back once, then the shuffle moved to the low E.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/d-sus-pattern"
+text = "D with its sus colours."
+
+[[step]]
+kind = "review"
+item = "day-065/sus-song"
+text = "The sus song."
+
+[[step]]
+kind = "review"
+item = "day-066/am-dm-e"
+text = "Am, Dm, E, Am."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-067/e7-a7"
+text = "E7 and A7."
+
+[[step]]
+kind = "review"
+item = "day-068/twelve-bar"
+text = "The twelve-bar blues."
+
+[[step]]
+kind = "review"
+item = "day-069/a-shuffle"
+text = "The shuffle on A."
+
+[[step]]
+kind = "read"
+text = """
+The shuffle is the same shape on any root string. On the low E: the open E with the first finger at the A string's fret 2, and the third finger reaching to fret 4. Four bars, swung, with a last E5 held.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-shuffle"
+view = "side"
+text = "The shuffle on the low E."
+
+[[step]]
+kind = "try"
+exercise = "e-shuffle"
+text = "Wait mode: the same reach, one string lower."
+
+[[step]]
+kind = "timed"
+exercise = "e-shuffle"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-shuffle"
+text = "One take: four bars of the low E shuffle."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next week the shuffle travels through the twelve bars, the box meets the blues, and you'll play a whole blues in A.
+"""
+
+[[exercise]]
+id = "e-shuffle"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "strum"
+ladder = { from = 64, to = 88, step = 4 }
+tab = "6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 h 0+1"
+check = { window = 100 }

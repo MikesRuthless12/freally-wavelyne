@@ -1,0 +1,94 @@
+day = 534
+title = "The technique set"
+minutes = 30
+gate = "t534-fsm"
+
+[[step]]
+kind = "review"
+item = "day-533/w533-so"
+text = "Warm up: the Sonatina, bars 12–14."
+
+[[step]]
+kind = "read"
+text = "This part's technique in one sitting: the four newest keys at ♩ = 72, two arpeggios with both hands, and the chromatic scale. Treat it like an exam: each item once, after a moment to think of its key and its landmarks."
+
+[[step]]
+kind = "timed"
+exercise = "t534-a"
+text = "A major."
+
+[[step]]
+kind = "timed"
+exercise = "t534-eb"
+text = "E♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "t534-cm"
+text = "C minor."
+
+[[step]]
+kind = "timed"
+exercise = "t534-fsm"
+text = "F♯ minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t534-arp-f"
+text = "The F major arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t534-arp-em"
+text = "The E minor arpeggio."
+
+[[step]]
+kind = "timed"
+exercise = "t534-chr"
+text = "The chromatic scale from C."
+
+[[exercise]]
+id = "t534-a"
+tempo = 72
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t534-eb"
+tempo = 72
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t534-cm"
+tempo = 72
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t534-fsm"
+tempo = 69
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t534-arp-f"
+tempo = 69
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t534-arp-em"
+tempo = 69
+arpeggio = { key = "E", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t534-chr"
+tempo = 66
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { spread = 50, touch = "legato" }

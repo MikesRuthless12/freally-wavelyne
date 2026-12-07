@@ -1,0 +1,46 @@
+day = 25
+title = "The sample drops out"
+minutes = 25
+gate = "sample-out"
+
+[[step]]
+kind = "read"
+text = """
+In a boom-bap beat the chords often play the role of a **sample**, a short musical loop the beat is built around. One of the genre's classic moves is to take the sample away for a verse, leaving just the drums and bass under the voice. When it returns in the hook, that return is the lift.
+
+A smaller version of the same move: the whole beat stops for a beat or two under the last word of a verse.
+"""
+
+[[step]]
+kind = "make"
+id = "sample-out"
+tool = "song"
+text = "Carry on with your beat and switch the Chords off in verse 2, so only the drums and bass carry it until the next hook. Check looks for a part sitting out between two sections it plays in, and every verse still 16 bars."
+start = { style = "boom-bap", seed = 22, song = true }
+minutes = 8
+targets = ["drop-out", "bars:verse:16"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms out wide."
+
+[[step]]
+kind = "make"
+id = "stop"
+tool = "song"
+text = "Set a one- or two-beat Drop-out at the end of each verse, then play into each hook and listen to the beat catch its breath."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+If verse 2 feels too bare without the chords, keep the drop-out but soften it. Switch the Chords back on, make verse 2's Chords clip unique, and keep just one long note from the sample. The space stays; the thread stays too.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what does the hook gain from the sample's return after verse 2?"
+targets = ["items:1"]

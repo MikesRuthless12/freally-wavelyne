@@ -1,0 +1,48 @@
+day = 77
+title = "Review: eleven weeks"
+minutes = 25
+review = true
+gate = "sixth-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the legato pedal, sixths and the dotted quarter. A little of each, then a performance of this week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/pedal-legato"
+text = "The legato pedal."
+
+[[step]]
+kind = "review"
+item = "day-073/sixths-moving"
+text = "Sixths moving up the keys."
+
+[[step]]
+kind = "review"
+item = "day-074/dotted-rhythm"
+text = "The dotted rhythm."
+
+[[step]]
+kind = "review"
+item = "day-067/alberti-tune"
+text = "And the Alberti bass from two weeks ago."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "sixth-piece"
+text = "Perform the piece, start to finish."
+
+[[exercise]]
+id = "sixth-piece"
+tempo = 66
+meter = [4, 4]
+right = "C4 q. 1, E4 e 3, G4 q 5, E4 q 3 | A4 h 5, F4 h 3 | G4 q. 5, E4 e 3, C4 q 1, E4 q 3 | D4 w 2 | C4 q 1, A4 h 5, F4 q 4 | E4 q. 3, D4 e 2, E4 h 3 | D4 q. 2, E4 e 3, F4 q 4, D4 q 2 | C4 w 1"
+chords = { key = "C", progression = "I IV I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+check = { window = 100, balance = 8, pedal = "legato" }

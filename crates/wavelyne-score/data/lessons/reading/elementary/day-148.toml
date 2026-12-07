@@ -1,0 +1,73 @@
+day = 148
+title = "A reading recital"
+minutes = 30
+gate = "molly-along"
+
+[[step]]
+kind = "read"
+text = """
+A second recital, fifty Days after the first. Three parts again: a prepared piece, a tune read at sight, and fresh music played straight through. This time every part is longer, and the last is in E minor for both hands.
+"""
+
+[[step]]
+kind = "review"
+item = "day-142/e-minor-long"
+text = "Part one, the prepared piece: the twenty bars in E minor. Play it as a performance."
+
+[[step]]
+kind = "read"
+text = """
+Part two is a song in G, in three, at sight. Look out for a rhythm you haven't met in a song before: an eighth on the beat, then a dotted quarter on the "and" — short-long, tipping over beat two.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "molly-sight"
+text = "At sight, right hand, all sixteen bars. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "molly-along"
+text = "Now with the stage's chords: the same sixteen bars, as a performance."
+
+[[step]]
+kind = "break"
+text = "A short break before the last part."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Part three: fresh music in E minor for both hands. The look, the count, no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "An encore: one more."
+
+[[exercise]]
+id = "molly-sight"
+tempo = 80
+classic = "molly-malone"
+bars = [1, 16]
+hands = "right"
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "molly-along"
+tempo = 84
+classic = "molly-malone"
+bars = [1, 16]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { seed = 1481 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 80
+sight = { seed = 1482 }
+check = { notes = 0.85 }

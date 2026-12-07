@@ -1,0 +1,46 @@
+day = 136
+title = "Used to"
+minutes = 30
+gate = "habit"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a frying pan on a Sunday morning. The spit of the fat, the smell through the house, whose job it always was, the plate kept warm."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The past tense has two settings. One tells a single event: *that night you drove me home*. The other folds many evenings into one: *you used to drive me home*, *you'd leave the radio on*. That second setting, the **habitual**, sounds like a whole stretch of life rather than a scene.
+
+The present has a habitual too: *every Sunday she rings at six*. It turns a moment into a ritual.
+
+A single event is vivid and specific. A habit is warm and wide. Neither is better; they tell different kinds of memory.
+"""
+
+[[step]]
+kind = "make"
+id = "habit"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and save a version. Rewrite verse 1 in the habitual, with used to or would, so one moment becomes many, and save again."
+targets = ["lines:verse:4", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Think of one thing you did every week as a child. Stand up and stretch while you picture it."
+
+[[step]]
+kind = "read"
+text = "Play both versions of verse 1 and open the diff. The single event puts us in one room on one night; the habit puts us in a life. Keep the one that serves the jump to verse 2."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Keep the version you mean. One line: what the other version could do that yours can't."
+targets = ["words:12"]

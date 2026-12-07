@@ -1,0 +1,63 @@
+day = 21
+title = "Review: long notes, ties and runs"
+minutes = 25
+review = true
+gate = "week-three-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the dotted half, ties over and inside the bar, runs of eighths, echoes in three, and the click on beat one only. Today's performance is in three, with the click on "one".
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/dotted-half"
+text = "Dotted halves in four."
+
+[[step]]
+kind = "review"
+item = "day-016/tie-over-bar"
+text = "Ties over the bar line."
+
+[[step]]
+kind = "review"
+item = "day-017/tie-in-bar"
+text = "Ties across the middle of the bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your hands and take a few slow breaths."
+
+[[step]]
+kind = "review"
+item = "day-019/eighth-runs"
+text = "Runs of eighths, even and light."
+
+[[step]]
+kind = "review"
+item = "day-018/march-on-one"
+text = "The march with the click on “one”."
+
+[[step]]
+kind = "review"
+item = "day-020/waltz-echo"
+text = "An echo in three, from memory."
+
+[[step]]
+kind = "watch"
+exercise = "week-three-piece"
+text = "Eight bars in three: eighths, dotted halves and two ties. Find the ties before you play."
+
+[[step]]
+kind = "perform"
+exercise = "week-three-piece"
+text = "One take with the click on “one” only. Count every beat aloud and hold each tie through."
+
+[[exercise]]
+id = "week-three-piece"
+tempo = 80
+meter = [3, 4]
+click = "one"
+right = "C4 q, C4 e, C4 e, C4 q | C4 h. | C4 e, C4 e, C4 e, C4 e, C4 q | C4 h, C4 q ~ | C4 q, C4 q, C4 q | C4 e, C4 e, C4 q, C4 q | C4 q, C4 h ~ | C4 h."
+check = { window = 120, held = 0.8 }

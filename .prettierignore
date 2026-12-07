@@ -10,11 +10,48 @@ package-lock.json
 
 # ⛔ Generated — regenerating them is the only way they may change.
 src/assets/credits.generated.json
+# Wavelyne Wavetable's factory library (TASK-673): the control map, the measured levels,
+# the levelling and the manifest, written by `scripts/presets/wavetable-library.mjs` and
+# `devices::wavetable::library_tests` — byte for byte what they write.
+scripts/presets/wavetable/*.json
+# The last release's stock controls, one per line (`scripts/freeze-control-specs.mjs`), held
+# against the registry by `wavelyne-dsp`'s `widened.rs`.
+crates/wavelyne-dsp/data/released-control-specs.json
+# The lessons' baked starts and their index, written by `tools/bake-starts`
+# (TASK-401A); `--check` there holds them byte for byte to the bake.
+crates/wavelyne-score/data/lesson-starts/
 THIRD-PARTY-NOTICES.md
+# ⛔ Written by `wavelyne-dsp`'s `the_faces_column_is_the_one_a_voice_is_solved_with` and held
+# by it byte for byte (TASK-465): formatting it would turn that gate red on a tree nobody changed.
+src/components/devices/grainlayers/section.fixture.json
+# ⛔ Written by `wavelyne-app`'s `write_the_faces_fixture` (TASK-635: the flagship faces' panels at
+# their defaults) and held to the roster by `the_faces_fixture_is_the_rosters`.
+src/components/devices/m12faces/panels.fixture.json
+# ⛔ Written by `wavelyne-app`'s `m13bview::write_the_faces_fixture` (TASK-654: Wavelyne Voice
+# Changer's, Reverb's, Plate's and Room's controls and readings' places) and held to the roster by
+# `the_faces_fixture_is_the_rosters`.
+src/components/devices/m13b/controls.fixture.json
+# ⛔ Written by `wavelyne-app`'s `the_faces_controls_fixture_is_the_rosters` and held by it byte for
+# byte (TASK-674): Wavelyne Wavetable's controls as the panel hands them.
+src/components/devices/wavetable/controls.fixture.json
+# ⛔ Written by `wavelyne-app`'s `echoreverbview::write_the_faces_fixture` (TASK-654: Wavelyne
+# Echo Reverb's controls, its readings' places and its default network) and held to the roster by
+# `the_faces_fixture_is_the_rosters`.
+src/components/devices/echoreverb/controls.fixture.json
 # ts-rs writes these from the Rust structs on every `cargo test export_bindings`.
 # Formatting them would make `check-bindings.mjs` report drift on a tree nobody
 # changed, every time — the gate would cry wolf until somebody turned it off.
 src/bindings
+# ⛔ The same for MIDI Master's engine (TASK-1340.9): its ts-rs types for the panel.
+src/midi-master/ipc-types.ts
+
+# ⛔ MIDI Master's style models (TASK-1340.4, folded 2026-12-05), kept as its own repository kept them
+# (its .prettierignore: "Hand-formatted style models; the grouping carries meaning"); the fold wrote
+# them with the same layout its tests read.
+crates/midi-master/data/
+# ⛔ Its golden snapshots are compared byte for byte: formatting them would rewrite the thing under
+# test (MIDI Master's own rule, the same words).
+crates/midi-master/engine/tests/snapshots/
 
 # ⛔ Hand-authored prose and legal text. Prettier rewrites Markdown tables,
 # list markers and emphasis, and a formatter silently restyling a licence, an
@@ -22,3 +59,70 @@ src/bindings
 # nobody reviewed. `docs/` is also where every private planning document lives.
 *.md
 docs/
+
+# ⛔ Claude Code's per-project folder: settings and skills installed on this machine and kept
+# out of git (`.git/info/exclude` holds `/.claude/skills/`), e.g. the UI/UX Pro Max skill's
+# catalogues. Not the product's files, so never the product's formatting (488.4, 2026-11-09:
+# the skill, installed after the last green run, turned this gate red with 15 of its files).
+.claude/
+
+# ⛔ Reticle's own directory — machine-written runtime state: session journals and
+# per-machine counters, rewritten by the daemon on every run. Formatting them is a
+# change that survives until the next session and then reports as a dirty tree.
+.reticle/
+
+# ⛔ Held byte for byte to their sources (`sync-fader-art.mjs --check`,
+# `check-ui-kit.mjs`, `check-cursor-kit.mjs`, `sync-ui-sfx.mjs`): never
+# reformatted here.
+public/ui/fader/
+public/ui/meters/
+public/ui/sfx/
+src/ui-kit/
+src/cursor-kit/
+src/plot-kit/
+src/intro-kit/
+src/eula-kit/
+# ⚠ The cursor kit's gate is the kit's file too (its `sync-kit.mjs` writes it
+# here), formatted at the fleet's 96 columns: at this repository's 100,
+# Prettier joins one of its lines, and the next sync would undo the edit.
+scripts/check-cursor-kit.mjs
+# ⚠ The plot kit's gate, the same (TASK-679I).
+scripts/check-plot-kit.mjs
+scripts/check-intro-kit.mjs
+scripts/check-eula-kit.mjs
+src/components/motion/motion.json
+
+# ⛔ `wavelyne-score`'s data and goldens (Phase M1, TASK-315, from Freally
+# Handscore): the classics are compiled in as they were written, a note an array
+# of four on one line, and Prettier would put every number on a line of its own;
+# the goldens are compared byte for byte with what the crate writes
+# (`UPDATE_GOLDENS=1`), so a reformat is a red test on a tree nobody changed.
+crates/wavelyne-score/src/classics/
+crates/wavelyne-score/tests/golden_plans/
+crates/wavelyne-score/tests/page/
+
+# ⛔ Freally Handscore's stage, carried in Phase M3 (TASK-371), byte for byte:
+# - the models' manifest, as `JSON.stringify` writes it (Handscore's
+#   `scripts/build-models.mjs`, which its `art:models:check` compares with what it
+#   would write) — and `wavelyne-score`'s `tests/page/models-manifest.json` is the
+#   same bytes, read by `fretted_models.rs`;
+# - Handscore's mock records (`src/lib/ipc-generations.json`, written compact by
+#   its `core/tests/golden_generations.rs`), which the stage's tests play.
+# A reformat would make either differ from the file it is a copy of.
+public/models/manifest.json
+src/score/test/ipc-generations.json
+# ⛔ Handscore's mock song (`src/lib/ipc-song.json` at `7949472`), byte for byte: the sheets' song
+# across pages (Phase M4, TASK-391), its sections and its stage — read by `src/sheets/*.test.ts`
+# and the stage's page-turn case.
+src/sheets/test/ipc-song.json
+# ⛔ A cut of Handscore's lesson golden (`src/lib/ipc-lessons.json` at `7949472`), written compact as
+# the plugin's own test wrote it: the lessons page's tests read its maps and Days (Phase M5).
+src/score/test/ipc-lessons.json
+# ⛔ Written by `wavelyne-app`'s `lookview::write_the_look_fixture` (TASK-679C: the look samples'
+# controls and pictures, as the engine answers them), and held to the roster by
+# `the_look_fixture_is_the_rosters`.
+src/components/devices/look/look.fixture.json
+# ⛔ Written by `wavelyne-app`'s `lookview::write_the_look_roster` (TASK-679C: every stock device as
+# the page's tests meet it, 90 devices and every control of each on ONE line) and held to the
+# registry by `the_look_roster_is_the_registrys`. Formatted, it is 134,000 lines.
+src/components/devices/look/roster.json

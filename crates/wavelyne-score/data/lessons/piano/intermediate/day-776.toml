@@ -1,0 +1,71 @@
+day = 776
+title = "A recording session"
+minutes = 30
+gate = "rec776-corr"
+
+[[step]]
+kind = "read"
+text = """
+Today each piece is played once, as if a microphone were on. One take each, no second chances — that's what makes a recording feel real.
+
+If you can, record yourself on a phone as well. Listening back from a little distance, you hear things you never notice while playing: a tempo that crept up, a left hand louder than you thought, an ending that came too soon. Afterwards, write down one thing you liked and one thing to change for each piece.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rec776-rag"
+text = "Take one: Tram Stop Rag."
+
+[[step]]
+kind = "perform"
+exercise = "rec776-hail"
+text = "Take two: Hailstones."
+
+[[step]]
+kind = "break"
+text = "A short break. Listen back to the first two if you recorded them."
+
+[[step]]
+kind = "perform"
+exercise = "rec776-sara"
+text = "Take three: Sarabande in G minor."
+
+[[step]]
+kind = "perform"
+exercise = "rec776-corr"
+text = "Take four: Corridor at Midnight."
+
+[[exercise]]
+id = "rec776-rag"
+tempo = 80
+meter = [2, 4]
+right = "B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, A4 s 2, G4 q 1 | C5 s 4, A4 e 2, C5 s 4 ~, C5 e 4, A4 e 2 | B4 s 3, G4 e 1, B4 s 3 ~, B4 q 3 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | C#5 s 3, E5 e 5, C#5 s 3 ~, C#5 e 3, A4 e 1 | C5 s 3, B4 e 2, A4 s 1 ~, A4 q 1 | B4 s 3, D5 e 5, B4 s 3 ~, B4 e 3, G4 e 1 | A4 s 2, B4 e 3, D5 s 5 ~, D5 q 5 | E5 s 5, C5 e 3, E5 s 5 ~, E5 e 5, C5 e 3 | Eb5 s 5, C5 e 3, Eb5 s 5 ~, Eb5 e 5, C5 e 3 | D5 s 4, B4 e 2, D5 s 4 ~, D5 e 4, B4 e 2 | B4 s 2, D5 e 4, B4 s 2 ~, B4 e 2, G#4 e 1 | C#5 s 3, A4 e 1, C5 s 3 ~, C5 e 3, A4 e 1 | G4+B4+D5 q 1+3+5, r q"
+left = "G2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | A2 q 5, C#3+E3+G3 q 3+2+1 | D2 q 5, A2+C3+F#3 q 3+2+1 | G2 q 5, B2+D3+G3 q 3+2+1 | G2 q 5, B2+D3+F3 q 3+2+1 | C3 q 5, E3+G3+C4 q 3+2+1 | C3 q 5, Eb3+G3+C4 q 3+2+1 | D2 q 5, B2+D3+G3 q 3+2+1 | E2 q 5, G#2+B2+D3 q 3+2+1 | A2+G3 q 5+1, D3+C4 q 5+1 | G2+G3 q 5+1, r q"
+check = { window = 50, spread = 50, touch = { left = "staccato" } }
+
+[[exercise]]
+id = "rec776-hail"
+tempo = 84
+meter = [2, 4]
+right = "E4 e 1, G4 e 3, B4 e 5, G4 e 3 | F#4 e 2, A4 e 4, B4 q 5 | G4 e 3, B4 e 5, A4 e 4, F#4 e 2 | G4 e 3, F#4 e 2, E4 q 1 | B4 e 5, B4 e 5, A4 e 4, A4 e 4 | G4 e 3, G4 e 3, F#4 e 2, F#4 e 2 | F#4 e 2, A4 e 4, G4 e 3, F#4 e 2 | E4 q 1 >, r q"
+left = "B3 e 1, G3 e 3, E3 e 5, G3 e 3 | A3 e 2, F#3 e 4, E3 q 5 | G3 e 3, E3 e 5, F#3 e 4, A3 e 2 | G3 e 3, A3 e 2, B3 q 1 | E3 e 5, E3 e 5, F#3 e 4, F#3 e 4 | G3 e 3, G3 e 3, A3 e 2, A3 e 2 | A3 e 2, F#3 e 4, G3 e 3, A3 e 2 | E3 q 5 >, r q"
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "rec776-sara"
+tempo = 66
+meter = [3, 4]
+breathe = [8]
+rit = 1
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h | D5 q, F5 s, G5 s, F5 q. | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 s, F5 s, Eb5 q. | Eb5 q, G5 s, Ab5 s, G5 q. | D5 q, C5 h | Bb4 q ~, Bb4 s, A4 s, Bb4 s, A4 s ~, A4 q | G4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h. | Bb2 h, A2 q | F2 h. | Bb2 h, D3 q | G3 h, Eb3 q | C3 h. | D3 h, D2 q | G2 q, D3 h | G2 h."
+check = { window = 50, held = 0.9 }
+
+[[exercise]]
+id = "rec776-corr"
+tempo = 69
+meter = [4, 4]
+rit = 1
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 50, spread = 40, dynamics = "swell" }

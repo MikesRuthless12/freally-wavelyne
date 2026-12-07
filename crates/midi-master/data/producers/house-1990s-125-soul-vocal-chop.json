@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-125-soul-vocal-chop",
+  "type": "producer",
+  "name": "House 1990s · 125 BPM · soul vocal chop",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "1990-2000",
+  "genres": [
+    "house",
+    "dance"
+  ],
+  "relatedGenres": [
+    "house",
+    "techno",
+    "disco"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 122,
+      "max": 129,
+      "mode": 125
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.7,
+      "openHat": {
+        "prob": 0.9,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "soul_vocal_chop"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      }
+    ],
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.7,
+      "ninth": 0.1
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "anticipationProb": 0.6,
+    "followRootsProb": 0.8
+  }
+}

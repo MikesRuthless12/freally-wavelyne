@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-124-chopped-vocal",
+  "type": "producer",
+  "name": "House 1990s · 124 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "house",
+    "deep house",
+    "garage house"
+  ],
+  "relatedGenres": [
+    "house",
+    "uk-garage",
+    "dance-pop",
+    "pop-2020s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 130,
+      "mode": 124
+    },
+    "keys": {
+      "values": [
+        "C",
+        "Fm",
+        "F#m",
+        "Db",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.54
+    },
+    "humanize": {
+      "quantizeStrength": 0.96,
+      "velocityVar": 0.12
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "rimshotLayer": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.35,
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      6,
+      12
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.5,
+      "third": 0.34,
+      "leap": 0.16
+    },
+    "contour": {
+      "riff": 0.62,
+      "descend": 0.2,
+      "arch": 0.18
+    },
+    "chordToneBias": 0.92,
+    "halfStepDissonance": 0.02,
+    "endVariation": true,
+    "octaveJumpProb": 0.16,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "timbreHint": "chopped_vocal"
+  },
+  "countermelody": {
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "bell_echo"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.54,
+      "ninth": 0.36
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.12
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "register": [
+      30,
+      50
+    ],
+    "glideProb": 0.1,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.18
+  }
+}

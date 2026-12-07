@@ -1,0 +1,79 @@
+day = 164
+title = "Slides in slap"
+minutes = 25
+gate = "slap-slides"
+
+[[step]]
+kind = "review"
+item = "day-163/e-funk-slap"
+text = "Warm up: the open-E funk."
+
+[[step]]
+kind = "read"
+text = """
+A slide gives slap a vocal swagger: slap a note two frets below the root and slide up into it, so the groove seems to swoop in. Pops can slide too: pop a note and carry it up the string.
+
+Today's figure, on **A** at the fifth fret: slap G and slide into A, pop the octave, slap the root, a ghost, the root, pop the octave, pop G and slide up into the octave again. Only the first note of each slide is struck.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slide-cell"
+view = "side"
+text = "Slap, slide, pop: the figure on A."
+
+[[step]]
+kind = "timed"
+exercise = "slide-cell"
+text = "In time. Each slide lands right on its beat."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now through **Am, Dm, Em, Am**, twice: the same figure on D at the A string's fifth fret and on E at the seventh. The slides make every chord change sound like an arrival.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-slides"
+view = "front"
+text = "The sliding slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "slap-slides"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-slides"
+text = "One take, swooping into every chord."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 164: slides in slap. Tomorrow, dead notes from the fretting hand.
+"""
+
+[[exercise]]
+id = "slide-cell"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "slap"
+bass = "4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 4:5 w 1 T"
+check = { window = 90 }
+
+[[exercise]]
+id = "slap-slides"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 72, to = 100, step = 4 }
+bass = "4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 3:3 e 1 T, 3:5 e 1 S, 1:7 e 3 pop, 3:5 e 1 T, 3:5 s x T, 3:5 s 1 T, 1:7 e 3 pop, 1:5 e 1 pop, 1:7 e 1 S | 3:5 e 1 T, 3:7 e 1 S, 1:9 e 3 pop, 3:7 e 1 T, 3:7 s x T, 3:7 s 1 T, 1:9 e 3 pop, 1:7 e 1 pop, 1:9 e 1 S | 4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 3:3 e 1 T, 3:5 e 1 S, 1:7 e 3 pop, 3:5 e 1 T, 3:5 s x T, 3:5 s 1 T, 1:7 e 3 pop, 1:5 e 1 pop, 1:7 e 1 S | 3:5 e 1 T, 3:7 e 1 S, 1:9 e 3 pop, 3:7 e 1 T, 3:7 s x T, 3:7 s 1 T, 1:9 e 3 pop, 1:7 e 1 pop, 1:9 e 1 S | 4:3 e 1 T, 4:5 e 1 S, 2:7 e 3 pop, 4:5 e 1 T, 4:5 s x T, 4:5 s 1 T, 2:7 e 3 pop, 2:5 e 1 pop, 2:7 e 1 S | 4:5 w 1 T"
+check = { window = 90 }

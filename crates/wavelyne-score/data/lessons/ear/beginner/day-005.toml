@@ -1,0 +1,59 @@
+day = 5
+title = "A new home: G"
+minutes = 20
+gate = "echo-g"
+
+[[step]]
+kind = "review"
+item = "day-004/echo-c"
+text = "Warm up: echoes from home in C."
+
+[[step]]
+kind = "read"
+text = """
+Move your right hand up so the thumb sits on the G above Middle C. Fingers 2 to 5 fall on A, B, C and D. This is **G position**, and its home is G.
+
+Everything works as before, only from a new home. The trips feel the same — one step, two steps, up to the top of the hand — because the pattern is the same, just moved. Listen for how the whole set of notes sits a little higher and brighter than C position.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-five"
+text = "Walk up G position and back to find your new five keys."
+
+[[step]]
+kind = "watch"
+exercise = "echo-g-lit"
+memory = true
+text = "Listen: home is now G."
+
+[[step]]
+kind = "ask"
+exercise = "echo-g-lit"
+text = "Home G, then one more note: play both back. Home is lit."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and breathe out slowly."
+
+[[step]]
+kind = "ask"
+exercise = "echo-g"
+text = "The same, with nothing lit. Your thumb on G is home."
+
+[[exercise]]
+id = "g-five"
+tempo = 60
+five = { key = "G", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 150 }
+
+[[exercise]]
+id = "echo-g-lit"
+tempo = 72
+given = "first"
+ear = { kind = "echo", seed = 51, count = 6, key = "G", range = ["G4", "D5"] }
+
+[[exercise]]
+id = "echo-g"
+tempo = 72
+ear = { kind = "echo", seed = 52, count = 8, key = "G", range = ["G4", "D5"] }

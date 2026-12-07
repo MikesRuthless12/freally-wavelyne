@@ -1,0 +1,40 @@
+day = 86
+title = "Country-pop: clear and natural"
+minutes = 30
+gate = "country-mix"
+
+[[step]]
+kind = "read"
+text = """
+Country-pop asks for clarity above everything. The story is in the lead, so it sits clearly in front and every word or note of it can be followed. The instruments around it should sound like instruments: natural tone, modest effects, nothing that draws attention to the mixing.
+
+That makes it a test of restraint. Acoustic-sounding chords spread wide, a solid centred bass and kick, a little room for a sense of space, and EQ used mostly to cut. If a move makes the mix sound "produced", ask whether the song needs it.
+"""
+
+[[step]]
+kind = "make"
+id = "country-mix"
+tool = "mixer"
+text = "Mix the loop with a light hand: the melody leading by at least 2 LU, the chords wide with Low turned down and a little Room, the bass centred, peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 86, bars = 8 }
+targets = ["lead:melody:2", "pan:chords:wide", "eq:chords:low-cut", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "remove-one"
+tool = "mixer"
+text = "Find one effect or EQ move you could undo without missing it, and undo it."
+start = { style = "country-pop", seed = 86, bars = 8 }
+targets = ["lead:melody:2", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "country-reference"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, and compare with a country-pop reference."
+start = { style = "country-pop", seed = 86, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]

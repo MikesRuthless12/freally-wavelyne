@@ -1,0 +1,69 @@
+day = 80
+title = "Seven: two, two, three"
+minutes = 25
+gate = "seven-eight-two-two-three"
+
+[[step]]
+kind = "review"
+item = "day-079/five-four-two-three"
+text = "Warm up: five beats grouped two and three."
+
+[[step]]
+kind = "read"
+text = """
+**7/8** has seven eighths in a bar, grouped in twos and threes. Today it's two, two, three: "ONE two ONE two ONE two three". Three leans, and the last group is half a beat longer than the others. It sounds like a dance with a skip in it, and it's at home in Balkan folk music and progressive rock.
+
+The eighths are the steady part; keep them even. The groups are what you lean on.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seven-count"
+slow = true
+text = "Seven even eighths a bar, with the leans on the start of each group."
+
+[[step]]
+kind = "timed"
+exercise = "seven-count"
+text = "Count “one two, one two, one two three” out loud and play the accents."
+
+[[step]]
+kind = "read"
+text = """
+Each group can also be one note: a quarter for each two and a dotted quarter for the three. Short, short, long. Once you hear that shape, 7/8 stops feeling odd and starts to feel like it has its own swing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seven-eight-two-two-three"
+text = "Eight bars of 7/8: groups as eighths, as single notes, and mixed."
+
+[[step]]
+kind = "timed"
+exercise = "seven-eight-two-two-three"
+text = "With the full click. The last group of every bar is the long one."
+
+[[step]]
+kind = "break"
+text = "Stand up and step it: left-right, left-right, left-right-pause. Then sit down."
+
+[[step]]
+kind = "perform"
+exercise = "seven-eight-two-two-three"
+text = "One take without stopping: short, short, long in every bar."
+
+[[exercise]]
+id = "seven-count"
+tempo = 72
+meter = [7, 8]
+click = "all"
+right = "C4 e >, C4 e, C4 e >, C4 e, C4 e >, C4 e, C4 e | C4 e >, C4 e, C4 e >, C4 e, C4 e >, C4 e, C4 e | C4 e >, C4 e, C4 e >, C4 e, C4 e >, C4 e, C4 e | C4 e >, C4 e, C4 e >, C4 e, C4 e >, C4 e, C4 e"
+check = { window = 100 }
+
+[[exercise]]
+id = "seven-eight-two-two-three"
+tempo = 72
+meter = [7, 8]
+click = "all"
+right = "C4 q, C4 q, C4 q. | C4 e >, C4 e, C4 e >, C4 e, C4 e >, C4 e, C4 e | C4 q >, C4 q >, C4 e >, C4 e, C4 e | C4 e >, C4 e, C4 q >, C4 q. > | C4 q >, C4 e >, C4 e, C4 q. > | C4 e >, C4 e, C4 e >, C4 e, C4 q. > | C4 q >, C4 q >, C4 e >, C4 e, C4 e | C4 q, C4 q, C4 q."
+check = { window = 100, held = 0.8 }

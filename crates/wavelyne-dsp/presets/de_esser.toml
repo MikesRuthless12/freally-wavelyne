@@ -1,0 +1,124 @@
+# ⛔ Wavelyne De-Esser's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "de_esser"
+category = "vocal"
+
+[[preset]]
+name = "Lead Vocal Natural S"
+tags = { type = ["vocal"], genre = ["pop"], character = ["natural"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Range", param = "range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 1.0
+threshold = -30.0
+range = 8.0
+frequency = 6500.0
+width = 1.5
+
+[[preset]]
+name = "Bright Voice Hiss Tamed"
+tags = { type = ["vocal"], genre = ["r&b"], character = ["smooth"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Frequency", param = "frequency" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 1.0
+threshold = -34.0
+range = 10.0
+frequency = 8000.0
+width = 1.2
+shape_sense = 75.0
+
+[[preset]]
+name = "Deep Voice Sh Softened"
+tags = { type = ["vocal"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Frequency", param = "frequency" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 1.0
+threshold = -32.0
+range = 8.0
+frequency = 4500.0
+width = 1.8
+
+[[preset]]
+name = "Rap Vocal Hard S"
+tags = { type = ["vocal"], genre = ["hip-hop"], character = ["controlled"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Range", param = "range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 0.0
+threshold = -38.0
+range = 14.0
+frequency = 6000.0
+width = 1.4
+attack = 0.5
+release = 40.0
+
+[[preset]]
+name = "Whole Voice Ducked"
+tags = { type = ["vocal"], genre = ["folk"], character = ["gentle"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Range", param = "range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 1.0
+mode = 1.0
+threshold = -32.0
+range = 6.0
+frequency = 6500.0
+
+[[preset]]
+name = "Air Band Tamer"
+tags = { type = ["vocal"], genre = ["pop"], character = ["silky"] }
+macros = [{ label = "Frequency", param = "frequency" }, { label = "Range", param = "range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 0.0
+mode = 2.0
+detect_shape = 1.0
+threshold = -42.0
+range = 7.0
+frequency = 10000.0
+release = 90.0
+
+[[preset]]
+name = "Clean Lookahead Split"
+tags = { type = ["vocal"], genre = ["jazz"], character = ["transparent"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Voice Sense", param = "shape_sense" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 1.0
+threshold = -30.0
+range = 9.0
+frequency = 7000.0
+lookahead = 5.0
+split_phase = 1.0
+oversampling = 1.0
+
+[[preset]]
+name = "Backing Stack Heavy"
+tags = { type = ["backing vocals"], genre = ["pop"], character = ["tucked"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Range", param = "range" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 0.0
+threshold = -42.0
+range = 16.0
+frequency = 7000.0
+width = 2.2
+release = 80.0
+
+[[preset]]
+name = "Spoken Voice Gentle Esses"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["gentle"] }
+macros = [{ label = "Range", param = "range" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+detection = 1.0
+threshold = -28.0
+range = 5.0
+frequency = 5500.0
+width = 1.6
+full_band = 30.0
+release = 100.0

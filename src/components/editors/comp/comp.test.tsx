@@ -12,14 +12,18 @@ import '../../../i18n';
 
 import type { ArrangementClip } from '../../../bindings/ArrangementClip';
 import type { ArrangementTrack } from '../../../bindings/ArrangementTrack';
+import { spanBetween } from '../ticks';
 import { CompLanes } from './CompLanes';
-import { chosenAt, clipsOn, lanesOf, spanBetween } from './layout';
+import { chosenAt, clipsOn, lanesOf } from './layout';
 import { resetArrangementForTest, useArrangement } from '../../../state/arrangement';
 import { useMixer } from '../../../state/mixer';
 
 const sent: unknown[] = [];
 
 vi.mock('../../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   // ⚠ A window telling the other windows where the producer is looking —
   // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -93,10 +97,13 @@ function open(clips: ArrangementClip[], over: Partial<ArrangementTrack> = {}): v
       loopSpan: { start: 0, end: 3840, enabled: false },
       markers: [],
       settings: {
-        snapTicks: 0,
+        snap: 'off',
         metronome: false,
+        scaleLock: false,
         scale: { root: 0, kind: 'chromatic' },
         seed: 0,
+        mixerView: 'full',
+        masterEffectsOff: false,
       },
     },
     clips,

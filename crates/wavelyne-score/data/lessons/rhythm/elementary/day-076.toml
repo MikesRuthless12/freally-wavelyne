@@ -1,0 +1,98 @@
+day = 76
+title = "Compound echoes"
+minutes = 20
+gate = "compound-echo"
+
+[[step]]
+kind = "review"
+item = "day-074/compound-hands"
+text = "Warm up: the slow blues for two hands."
+
+[[step]]
+kind = "read"
+text = """
+Call and response in 9/8 and 12/8. The bars are longer, so there's more to hold in your head. The trick is to listen in big beats, not eighths. Every big beat is one of only three shapes: three eighths, quarter–eighth, or one long note.
+
+Name the shapes to yourself as they go by, "long, lilt, three", and play the names back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-nine-a"
+memory = true
+text = "A bar of 9/8: three big beats. Listen to each one's shape."
+
+[[step]]
+kind = "timed"
+exercise = "echo-nine-a"
+memory = true
+text = "Play it back: lilt, lilt, long."
+
+[[step]]
+kind = "watch"
+exercise = "echo-nine-b"
+memory = true
+text = "Another bar of 9/8. Which big beat is long?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-nine-b"
+memory = true
+text = "Play it back, the long note held for its whole big beat."
+
+[[step]]
+kind = "watch"
+exercise = "echo-twelve-a"
+memory = true
+text = "Now a bar of 12/8: four big beats."
+
+[[step]]
+kind = "timed"
+exercise = "echo-twelve-a"
+memory = true
+text = "Play it back, counting the big beats in your head."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths and let your hands rest."
+
+[[step]]
+kind = "watch"
+exercise = "compound-echo"
+memory = true
+text = "Two bars of 12/8, the second one long. Listen for all four shapes in the first bar."
+
+[[step]]
+kind = "timed"
+exercise = "compound-echo"
+memory = true
+text = "Both bars back from memory, and hold the last note to the end."
+
+[[exercise]]
+id = "echo-nine-a"
+tempo = 84
+meter = [9, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e q e q." }
+
+[[exercise]]
+id = "echo-nine-b"
+tempo = 84
+meter = [9, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e q. q e" }
+
+[[exercise]]
+id = "echo-twelve-a"
+tempo = 75
+meter = [12, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e e e q e q." }
+
+[[exercise]]
+id = "compound-echo"
+tempo = 75
+meter = [12, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e e e q. q e | w." }
+check = { held = 0.8 }

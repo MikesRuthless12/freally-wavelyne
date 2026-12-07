@@ -1,0 +1,199 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-145-piano-and-string-pad",
+  "type": "artist",
+  "name": "Chicago Drill 2010s · 145 BPM · piano and string pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2017-2020",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "trap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 162,
+      "mode": 145
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Bbm",
+        "Dm"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.7
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.3,
+        "pos": [
+          "3&"
+        ],
+        "vel": [
+          0.45,
+          0.6
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.45,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.45,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "slideProb": 0.55,
+      "slidesPer4Bars": [
+        2,
+        3
+      ],
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "m3",
+          "P8"
+        ],
+        "weights": [
+          3,
+          2,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ]
+    }
+  },
+  "melody": {
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.3,
+      "arch": 0.1
+    },
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "piano_and_string_pad"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "voicing": {
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "sectionBars": {
+      "verse": [
+        12,
+        24
+      ],
+      "hook": 8
+    },
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "bass808"
+        ],
+        "density": 0.7
+      },
+      "hook": {
+        "parts": [
+          "drums",
+          "bass808",
+          "melody",
+          "countermelody"
+        ],
+        "density": 1
+      }
+    }
+  }
+}

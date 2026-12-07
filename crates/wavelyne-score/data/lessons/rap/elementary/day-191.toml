@@ -1,0 +1,44 @@
+day = 191
+title = "The first song, again"
+minutes = 30
+gate = "first-verse"
+
+[[step]]
+kind = "read"
+text = """
+Your first finished rap song was written with a few tools: bars, syllables on the grid, rhymes on beat four, a hook. You revisited it once at the end of Beginner, with gears and filler. Now you go back again, with a whole section's tools.
+
+Today you rewrite its first verse. Keep what it says — the subject, the speaker, the best line — and change how it says it: block jobs, a switch at bar 9, a chain that thickens to the end, a pocket plan. The 'original' version keeps the old verse safe, and the diff will show exactly how far you've come.
+"""
+
+[[step]]
+kind = "make"
+id = "keep-list"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: read the old Verse 1 and write what must stay — the subject, the speaker and its best line — then three tools it could use."
+targets = ["items:4", "timer"]
+
+[[step]]
+kind = "make"
+id = "first-verse"
+tool = "flow"
+text = "Rewrite Verse 1 of your first song with the tools you listed, keeping its subject, speaker and best line. Tap it."
+targets = ["fits", "multis:6", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Then open the diff."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff against 'original' and read Verse 1 old and new, line by line. This isn't about which is better. It's a picture of what changed in your writing: where the rhyme sits now, how many syllables you trust a bar to hold, how the verse ends.
+"""
+
+[[step]]
+kind = "make"
+id = "then-now"
+tool = "notebook"
+text = "Save a version called 'verse one again'. Write three differences the diff shows between the old verse and the new."
+targets = ["items:3"]

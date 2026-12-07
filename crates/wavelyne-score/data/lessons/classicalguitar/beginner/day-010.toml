@@ -1,0 +1,82 @@
+day = 10
+title = "B and C on the second string"
+minutes = 20
+gate = "b-c-read"
+
+[[step]]
+kind = "review"
+item = "day-009/efg-read"
+text = "Warm up: E, F and G on the first string, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+Now the second string. Its open note, **B**, sits on the **middle line** of the staff. Its first fretted note is **C**, finger 1 at the first fret, in the **third space**, the space just above the middle line.
+
+The rule is the same as on the first string: finger 1 for the first fret, the fingertip just behind the fret, the thumb behind the neck. The rest stroke on the B string comes to rest on the G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "b-c-tab"
+view = "front"
+text = "B and C on the second string: open, then finger 1."
+
+[[step]]
+kind = "try"
+exercise = "b-c-tab"
+text = "Now you, in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "b-c-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stretch your fingers wide, then make a loose fist, three times."
+
+[[step]]
+kind = "read"
+text = """
+Now read B and C, and then the first string's notes with them. The second half of the line moves between the strings: C on the second string, then E and F on the first. Finger 1 plays both the C and the F, so it hops across from one string to the other.
+"""
+
+[[step]]
+kind = "try"
+exercise = "b-c-read"
+text = "Wait mode: read each note, and watch which string it is on."
+
+[[step]]
+kind = "timed"
+exercise = "b-c-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "b-c-read"
+text = "One take, reading from the staff, the fingers of the right hand taking turns across the strings."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 10: B and C on the second string. Tomorrow its third note, D, and a little tune on two strings.
+"""
+
+[[exercise]]
+id = "b-c-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "2:0 q 0 i, 2:1 q 1 m, 2:0 q 0 i, 2:1 q 1 m | 2:1 h 1 i, 2:0 h 0 m | 2:0 q 0 i, 2:1 q 1 m, 2:1 q 1 i, 2:0 q 0 m | 2:0 w 0 i"
+check = { window = 150 }
+
+[[exercise]]
+id = "b-c-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "B3 q, C4 q, B3 q, C4 q | C4 h, B3 h | B3 q, B3 q, C4 q, C4 q | B3 w | C4 q, B3 q, C4 q, E4 q | F4 q, E4 q, C4 h | B3 q, C4 q, E4 q, C4 q | B3 w"
+check = { window = 150 }

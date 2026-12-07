@@ -1,0 +1,47 @@
+day = 148
+title = "A story told from inside"
+minutes = 25
+gate = "two-stories"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a borrowed jacket that was never given back. Its smell, the things left in its pockets, how it fits you, whose shoulders it was cut for."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric nine was told from outside, by a narrator who wasn't in the story. Lyric sixteen is told by someone who was there.
+
+A narrator in the story tells it their way. They remember what flatters them and skip what doesn't. Sometimes the listener comes to see more than the narrator admits: that is an **unreliable narrator**, and it is one of the oldest pleasures in storytelling. The narrator says one thing; the details say another; the listener sits in the gap.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The form is an AAA **ballad**: verses that tell the story, each closed by a refrain. Here the refrain is the narrator's claim about themself, *I did right by him*, *nobody can say I didn't try*, and the verses slowly undermine it.
+
+Story ballads in this shape are as old as folk song and still common in country music. Plan the two stories before you write a line: the one the narrator tells, and the one that happened.
+"""
+
+[[step]]
+kind = "make"
+id = "two-stories"
+tool = "notebook"
+minutes = 6
+text = "Three lines of what your narrator says happened, then three lines of what really happened."
+targets = ["timer", "items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up and tell a small story about your morning, out loud, making yourself sound a little better than you were."
+
+[[step]]
+kind = "make"
+id = "claims"
+tool = "notebook"
+text = "Four refrains your narrator might keep repeating about themself: a claim, an excuse, a boast, a promise. Underline the one that will be the title."
+targets = ["items:4"]

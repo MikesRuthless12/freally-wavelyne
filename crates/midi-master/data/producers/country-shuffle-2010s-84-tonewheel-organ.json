@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-shuffle-2010s-84-tonewheel-organ",
+  "type": "producer",
+  "name": "Country Shuffle 2010s · 84 BPM · tonewheel organ",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "country-shuffle"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "country",
+    "rock"
+  ],
+  "relatedGenres": [
+    "country-shuffle",
+    "neo-soul",
+    "rock"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 60,
+      "max": 120,
+      "mode": 84
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "mixolydian",
+        "blues"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.25,
+      "lockTo808": 0
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 20
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.15
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      58,
+      82
+    ],
+    "chordToneBias": 0.6,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "b3_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "bVII",
+          "bVI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.45,
+      "seventh": 0.45,
+      "ninth": 0.1
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "passingTones": 0.6
+  }
+}

@@ -1,0 +1,54 @@
+day = 127
+title = "Voicing: the tune stands out"
+minutes = 25
+gate = "voicing-hands"
+
+[[step]]
+kind = "review"
+item = "day-126/clockwork"
+text = "Warm up: Clockwork."
+
+[[step]]
+kind = "read"
+text = """
+**Voicing** is choosing which notes are heard most. Almost always it's the tune. A pianist can make the right hand sing while the left hand, playing at the very same moment, is half as loud — that's what makes a piano sound like a voice with an accompaniment, not a wall of notes.
+
+The weight comes from the arm: let the right arm's weight sink into the tune's keys, while the left hand plays from the fingers only, as if touching something fragile.
+
+Today the gap is big on purpose. The course listens to both hands and tells you how far apart they are.
+"""
+
+[[step]]
+kind = "try"
+exercise = "voicing-hands"
+text = "The tune strong, the chords whisper-soft."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "voicing-flip"
+text = "Now the other way: the left hand strong, the right hand soft. It's harder."
+
+[[step]]
+kind = "timed"
+exercise = "voicing-hands"
+text = "Back to the tune on top, in time."
+
+[[exercise]]
+id = "voicing-hands"
+tempo = 66
+meter = [4, 4]
+right = "E4 h 3, G4 h 5 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 w 2 | E4 h 3, G4 h 5 | A4 q 5, G4 q 4, F4 h 3 | E4 q 3, D4 q 2, F4 q 4, D4 q 2 | C4 w 1"
+chords = { key = "C", progression = "I IV I V7 I IV V7 I", hand = "left", pattern = "blocked" }
+check = { window = 80, balance = 15 }
+
+[[exercise]]
+id = "voicing-flip"
+tempo = 66
+meter = [4, 4]
+right = "E4 h 3, G4 h 5 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 w 2"
+chords = { key = "C", progression = "I IV I V7", hand = "left", pattern = "blocked" }
+check = { window = 80, balance = -10 }

@@ -1,0 +1,60 @@
+day = 46
+title = "The minor seventh"
+minutes = 20
+gate = "int-sevenths"
+
+[[step]]
+kind = "review"
+item = "day-045/int-maj-seventh"
+text = "Warm up: major sevenths, octaves and sixths."
+
+[[step]]
+kind = "read"
+text = """
+Two keys short of the octave is the **minor seventh**: C up to B flat. It is wide and open-ended, a little bluesy — more a question than an answer.
+
+Major seventh: bright and sharp, almost at the octave, straining upwards. Minor seventh: softer and rounder, like a stretched sixth that leaves the door open. If the top note seems to ache for the octave, it is major; if it simply hangs there, unresolved and easy, it is minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sevenths-pair"
+text = "Minor seventh, major seventh, from C and from D. Listen to which one strains."
+
+[[step]]
+kind = "watch"
+exercise = "int-sevenths"
+memory = true
+text = "Listen to sevenths of both kinds."
+
+[[step]]
+kind = "ask"
+exercise = "int-sevenths"
+text = "Play the lit note, then the seventh above it: minor or major."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and breathe out slowly, twice."
+
+[[step]]
+kind = "ask"
+exercise = "chord-dim-b"
+text = "Chords on a lit note: major, minor or diminished."
+
+[[exercise]]
+id = "sevenths-pair"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, Bb4 h | C4 h, B4 h | D4 h, C5 h | D4 h, C#5 h"
+
+[[exercise]]
+id = "int-sevenths"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 461, count = 8, intervals = ["m7", "M7"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "chord-dim-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 462, count = 6, qualities = ["major", "minor", "diminished"], range = ["G3", "C6"] }

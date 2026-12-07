@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-131-chant-stab-8th-note-hats",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 131 BPM · chant stab, 8th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "funk carioca",
+    "funk ostentacao",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "reggaeton",
+    "dance-pop",
+    "dominican-dembow"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 134,
+      "mode": 131
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock",
+        "shaker",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        10,
+        12
+      ],
+      "placement": "any",
+      "gainOffsetDb": 0
+    }
+  },
+  "melody": {
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "endVariation": false,
+    "emptyBarBias": 0.06,
+    "timbreHint": "chant_stab"
+  },
+  "chords": {
+    "impliedByRiff": true
+  }
+}

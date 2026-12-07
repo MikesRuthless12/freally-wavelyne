@@ -1,0 +1,44 @@
+day = 6
+title = "The rhyme ladder"
+minutes = 30
+gate = "ladder"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: an umbrella. Open and closed, wet and dry, the sound of rain on it from underneath."
+targets = ["timer", "words:110"]
+
+[[step]]
+kind = "read"
+text = """
+Perfect rhyme is the top rung of a ladder. It clicks shut. Step down one rung at a time and the click loosens:
+
+- **Family rhyme**: the same vowel, with final consonants from the same family. *Time / line* (m and n are both hummed through the nose); *cup / cut* (p and t are both short puffs of air).
+- **Additive** and **subtractive rhyme**: the same vowel, with a consonant added or taken away at the end. *Sky / smile* adds an l; *seen / sea* takes the n away.
+- **Assonance**: the same vowel and nothing else. *Home / rope*, *late / same*.
+- **Consonance**: different vowels, the same final consonants. *Line / moon*, *sand / kind*.
+
+Each rung down leaves the line a little more open, as if the music hasn't quite finished. That openness isn't a fault. It's a tool, and you'll use it to keep a section moving.
+"""
+
+[[step]]
+kind = "make"
+id = "ladder"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 6, song = true }
+text = "Write one couplet, then keep its first line and rewrite the second so it rhymes on each lower rung — five couplets in all, the additive one adding a sound. Put four couplets under the first Verse and the fifth under the first two bars of the first Hook."
+targets = ["rhyme:perfect", "rhyme:family", "rhyme:additive", "rhyme:assonance", "rhyme:consonance"]
+
+[[step]]
+kind = "read"
+text = "Play it through and listen to each couplet's last word. Which one shuts like a door, and which leaves it ajar?"
+
+[[step]]
+kind = "make"
+id = "most-final"
+tool = "notebook"
+text = "Rank your five couplets from most final to most open, one to a line, with a word on why."
+targets = ["items:5"]

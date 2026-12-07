@@ -1,0 +1,87 @@
+day = 67
+title = "The minor seventh and the major seventh"
+minutes = 25
+gate = "seventh-groove"
+
+[[step]]
+kind = "review"
+item = "day-066/shuffle-r56"
+text = "Warm up: the twelve-bar shuffle."
+
+[[step]]
+kind = "read"
+text = """
+Two more seventh chords, the colours of jazz, soul and neo-soul:
+
+- The **minor seventh** (Am7, Dm7): the minor triad with the flat seventh on top. From the minor arpeggio, add the note **two frets below the octave**: with the index on the root, it's under the index again, two strings up.
+- The **major seventh** (Cmaj7, Fmaj7): the major triad with the seventh **one fret below the octave**. It sounds soft and dreamy.
+
+Today they go round a progression jazz players call a **two–five–one**: **Dm7, G7, Cmaj7**, and Am7 to turn it round.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seventh-arpeggios"
+view = "side"
+text = "Dm7, G7, Cmaj7, Am7: root, third, fifth, seventh."
+
+[[step]]
+kind = "try"
+exercise = "seventh-arpeggios"
+text = "Wait mode: find each shape."
+
+[[step]]
+kind = "timed"
+exercise = "seventh-arpeggios"
+text = "In time. Listen to each chord's colour."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your fingers gently."
+
+[[step]]
+kind = "read"
+text = """
+Now a smooth groove from the same notes: the root as a quarter, the third and fifth as eighths, then the **seventh** and the fifth. Play it softly and legato, each note joined to the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "seventh-groove"
+view = "front"
+text = "The seventh groove round the two–five–one."
+
+[[step]]
+kind = "timed"
+exercise = "seventh-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "seventh-groove"
+text = "One take, smooth and warm."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 67: minor and major sevenths, and your first two–five–one. Tomorrow, a whole blues in E with the walking boogie.
+"""
+
+[[exercise]]
+id = "seventh-arpeggios"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:5 q 1, 3:8 q 4, 2:7 q 3, 1:5 q 1 | 3:10 q 2, 2:9 q 1, 2:12 q 4, 1:10 q 2 | 4:8 q 2, 3:7 q 1, 3:10 q 4, 2:9 q 3 | 4:5 q 1, 4:8 q 4, 3:7 q 3, 2:5 q 1 | 3:5 q 1, 3:8 q 4, 2:7 q 3, 1:5 q 1 | 3:10 q 2, 2:9 q 1, 2:12 q 4, 1:10 q 2 | 4:8 q 2, 3:7 q 1, 3:10 q 4, 2:9 q 3 | 4:8 w 2"
+check = { window = 100 }
+
+[[exercise]]
+id = "seventh-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "3:5 q 1, 3:8 e 4, 2:7 e 3, 1:5 q 1, 2:7 q 3 | 3:10 q 2, 2:9 e 1, 2:12 e 4, 1:10 q 2, 2:12 q 4 | 4:8 q 2, 3:7 e 1, 3:10 e 4, 2:9 q 3, 3:10 q 4 | 4:5 q 1, 4:8 e 4, 3:7 e 3, 2:5 q 1, 3:7 q 3 | 3:5 q 1, 3:8 e 4, 2:7 e 3, 1:5 q 1, 2:7 q 3 | 3:10 q 2, 2:9 e 1, 2:12 e 4, 1:10 q 2, 2:12 q 4 | 4:8 q 2, 3:7 e 1, 3:10 e 4, 2:9 q 3, 3:10 q 4 | 4:8 w 2"
+check = { window = 100 }

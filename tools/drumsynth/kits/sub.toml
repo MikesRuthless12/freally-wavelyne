@@ -1,0 +1,270 @@
+# Sub — Handscore's own electronic kit in an 808-era character: deep, long,
+# boomy kicks; soft, round snares; a shimmering, fizzy set of hats.
+#
+# Rendered by `tools/drumsynth` (see `tools/drumsynth/src/recipe.rs` for what
+# every field means). Times in seconds, pitches in hertz.
+
+id = "sub"
+acoustic = false
+
+[[sound]]
+id = "kick"
+notes = [36]
+length = 2.6
+part = [
+  { kind = "tone", freq = 46, sweep = 92, sweep_time = 0.028, vel_sweep = 0.6, decay = 1.9, drive = 0.1, vel_gain = 0.6 },
+  { kind = "noise", bp = 1300, q = 0.7, lp = 5000, decay = 0.009, gain = 0.05, vel_gain = 1.6 },
+]
+
+[[sound]]
+id = "kick2"
+notes = [35]
+length = 1.2
+part = [
+  { kind = "tone", freq = 51, sweep = 135, sweep_time = 0.02, decay = 0.8, drive = 0.55, vel_gain = 0.6 },
+  { kind = "noise", bp = 1800, q = 0.8, decay = 0.008, gain = 0.08, vel_gain = 1.6 },
+]
+
+[[sound]]
+id = "snare"
+notes = [38, 34]
+length = 0.6
+part = [
+  { kind = "tone", freq = 238, sweep = 300, sweep_time = 0.012, decay = 0.16, gain = 0.55, vel_gain = 0.7 },
+  { kind = "tone", freq = 443, sweep = 520, sweep_time = 0.01, decay = 0.09, gain = 0.3, vel_gain = 0.8 },
+  { kind = "noise", hp = 1600, lp = 7000, decay = 0.22, gain = 0.6, vel_gain = 1.3, vel_bright = 0.8 },
+]
+
+[[sound]]
+id = "snare2"
+notes = [40]
+length = 0.5
+part = [
+  { kind = "tone", freq = 272, sweep = 340, sweep_time = 0.01, decay = 0.12, gain = 0.5, vel_gain = 0.7 },
+  { kind = "tone", freq = 517, sweep = 600, sweep_time = 0.008, decay = 0.07, gain = 0.25 },
+  { kind = "noise", hp = 2200, lp = 9500, decay = 0.18, gain = 0.8, vel_gain = 1.3 },
+]
+
+[[sound]]
+id = "rim"
+notes = [37]
+length = 0.25
+hp = 250
+part = [
+  { kind = "tone", wave = "triangle", freq = 1720, decay = 0.022, gain = 0.6 },
+  { kind = "tone", freq = 480, decay = 0.03, gain = 0.5 },
+  { kind = "noise", hp = 2500, decay = 0.006, gain = 0.3, vel_gain = 1.4 },
+]
+
+[[sound]]
+id = "clap"
+notes = [39]
+stereo = true
+length = 0.7
+hp = 500
+part = [
+  { kind = "noise", bp = 1100, q = 1.1, bursts = 4, spacing = 0.0105, burst_decay = 0.009, decay = 0.3, width = 0.55, vel_bright = 0.7 },
+]
+
+[[sound]]
+id = "hat_closed"
+notes = [42]
+choke = 1
+length = 0.35
+part = [
+  { kind = "metal", freqs = [228, 317, 383, 497, 561, 761], bp = 8200, q = 1.1, hp = 6200, decay = 0.055, vel_bright = 0.6 },
+  { kind = "noise", hp = 7500, lp = 14000, decay = 0.03, gain = 0.25 },
+]
+
+[[sound]]
+id = "hat_pedal"
+notes = [44]
+choke = 1
+length = 0.35
+part = [
+  { kind = "metal", freqs = [228, 317, 383, 497, 561, 761], bp = 7600, q = 1.0, hp = 5500, attack = 0.002, decay = 0.07, gain = 0.9, vel_bright = 0.6 },
+  { kind = "noise", bp = 1800, q = 0.8, attack = 0.001, decay = 0.02, gain = 0.25 },
+]
+
+[[sound]]
+id = "hat_open"
+notes = [46]
+choke = 1
+length = 1.2
+part = [
+  { kind = "metal", freqs = [228, 317, 383, 497, 561, 761], bp = 8200, q = 1.0, hp = 6000, decay = 0.65, vel_bright = 0.6 },
+  { kind = "noise", hp = 7500, lp = 14000, decay = 0.45, gain = 0.2 },
+]
+
+[[sound]]
+id = "tom_low"
+notes = [41, 43]
+length = 1.1
+part = [
+  { kind = "tone", freq = 92, sweep = 125, sweep_time = 0.06, decay = 0.75, vel_gain = 0.8 },
+  { kind = "noise", hp = 200, lp = 2500, decay = 0.02, gain = 0.15, vel_gain = 1.4 },
+]
+
+[[sound]]
+id = "tom_mid"
+notes = [45, 47]
+length = 0.95
+part = [
+  { kind = "tone", freq = 128, sweep = 170, sweep_time = 0.05, decay = 0.62, vel_gain = 0.8 },
+  { kind = "noise", hp = 250, lp = 3000, decay = 0.018, gain = 0.15, vel_gain = 1.4 },
+]
+
+[[sound]]
+id = "tom_high"
+notes = [48, 50]
+length = 0.8
+part = [
+  { kind = "tone", freq = 175, sweep = 232, sweep_time = 0.045, decay = 0.5, vel_gain = 0.8 },
+  { kind = "noise", hp = 300, lp = 3500, decay = 0.016, gain = 0.15, vel_gain = 1.4 },
+]
+
+[[sound]]
+id = "crash"
+notes = [49, 57, 52, 55]
+stereo = true
+length = 3.0
+part = [
+  { kind = "metal", freqs = [502, 697, 843, 1093, 1234, 1674], bp = 6500, q = 0.6, hp = 4200, decay = 2.0, width = 0.5, vel_bright = 0.8 },
+  { kind = "noise", hp = 5200, lp = 13000, decay = 1.6, gain = 0.6, width = 0.8 },
+]
+
+[[sound]]
+id = "ride"
+notes = [51, 59]
+stereo = true
+length = 3.4
+part = [
+  { kind = "metal", freqs = [410, 571, 689, 895, 1010, 1370], bp = 5200, q = 1.3, hp = 3500, decay = 2.4, width = 0.35 },
+  { kind = "metal", freqs = [1180, 1630, 2270], bp = 3000, q = 1.5, decay = 0.9, gain = 0.4 },
+  { kind = "noise", hp = 6000, decay = 1.6, gain = 0.12, width = 0.8 },
+]
+
+[[sound]]
+id = "ride_bell"
+notes = [53]
+length = 2.0
+part = [
+  { kind = "metal", freqs = [587, 871, 1301, 1737], bp = 2600, q = 1.4, hp = 900, decay = 1.4 },
+  { kind = "tone", freq = 1310, decay = 1.2, gain = 0.2 },
+]
+
+[[sound]]
+id = "tambourine"
+notes = [54]
+length = 0.6
+part = [
+  { kind = "noise", hp = 6500, bp = 9500, q = 0.8, bursts = 3, spacing = 0.018, burst_decay = 0.04, decay = 0.22 },
+  { kind = "metal", freqs = [1368, 1902, 2298, 2982, 3366, 4566], bp = 9000, q = 1.0, hp = 6000, decay = 0.2, gain = 0.5 },
+]
+
+[[sound]]
+id = "cowbell"
+notes = [56]
+length = 0.7
+part = [
+  { kind = "metal", freqs = [587, 871], bp = 2400, q = 1.0, decay = 0.08, tail = 0.42, tail_gain = 0.3 },
+]
+
+[[sound]]
+id = "bongo"
+notes = [60, 61]
+length = 0.4
+part = [
+  { kind = "tone", freq = 395, sweep = 470, sweep_time = 0.008, decay = 0.22 },
+  { kind = "noise", hp = 1500, decay = 0.004, gain = 0.12 },
+]
+
+[[sound]]
+id = "conga"
+notes = [62, 63, 64]
+length = 0.6
+part = [
+  { kind = "tone", freq = 262, sweep = 330, sweep_time = 0.01, decay = 0.36 },
+  { kind = "noise", hp = 1200, decay = 0.004, gain = 0.1 },
+]
+
+[[sound]]
+id = "timbale"
+notes = [65, 66]
+length = 0.6
+part = [
+  { kind = "tone", wave = "triangle", freq = 455, sweep = 520, sweep_time = 0.01, decay = 0.32 },
+  { kind = "tone", freq = 760, decay = 0.2, gain = 0.4 },
+  { kind = "noise", bp = 3500, decay = 0.04, gain = 0.25 },
+]
+
+[[sound]]
+id = "claves"
+notes = [75]
+length = 0.25
+part = [
+  { kind = "tone", freq = 2500, decay = 0.07 },
+  { kind = "tone", freq = 6900, decay = 0.02, gain = 0.15 },
+]
+
+[[sound]]
+id = "woodblock"
+notes = [76, 77]
+length = 0.25
+part = [
+  { kind = "tone", freq = 1050, decay = 0.06 },
+  { kind = "tone", freq = 2620, decay = 0.025, gain = 0.3 },
+]
+
+[[sound]]
+id = "triangle"
+notes = [80, 81]
+length = 2.2
+hp = 800
+part = [
+  { kind = "tone", freq = 1410, decay = 1.6, gain = 0.6 },
+  { kind = "tone", freq = 3830, decay = 1.3, gain = 0.5 },
+  { kind = "tone", freq = 7520, decay = 1.0, gain = 0.35 },
+  { kind = "noise", hp = 6000, decay = 0.004, gain = 0.1 },
+]
+
+[[sound]]
+id = "shaker"
+notes = [82, 69, 70]
+length = 0.3
+part = [
+  { kind = "noise", density = 3500, hp = 4800, lp = 11000, attack = 0.022, curve = 1.6, decay = 0.09 },
+]
+
+[[sound]]
+id = "riser"
+notes = [27]
+stereo = true
+length = 3.0
+part = [
+  { kind = "noise", bp = 260, q = 1.8, glide_to = 9500, glide_time = 2.6, attack = 2.6, curve = 2.2, decay = 0.08, width = 0.7, vel_bright = 0.5 },
+  { kind = "tone", wave = "saw", freq = 1600, sweep = 160, sweep_log = true, sweep_time = 2.6, attack = 2.6, curve = 2.5, decay = 0.08, gain = 0.15, lp = 4000 },
+]
+
+[[sound]]
+id = "impact"
+notes = [28]
+stereo = true
+length = 3.0
+part = [
+  { kind = "tone", freq = 38, sweep = 150, sweep_time = 0.07, decay = 2.2, drive = 0.35 },
+  { kind = "noise", lp = 4500, glide_to = 180, glide_time = 0.9, decay = 1.6, gain = 0.8, width = 0.8 },
+  { kind = "noise", bp = 900, q = 0.6, decay = 0.25, gain = 0.3, width = 0.6 },
+]
+
+[[sound]]
+id = "reverse"
+notes = [29]
+stereo = true
+length = 2.2
+reverse = true
+release = 0.05
+part = [
+  { kind = "metal", freqs = [502, 697, 843, 1093, 1234, 1674], bp = 6500, q = 0.6, hp = 4000, decay = 1.6, width = 0.5 },
+  { kind = "noise", hp = 4500, lp = 13000, decay = 1.4, gain = 0.7, width = 0.8 },
+]

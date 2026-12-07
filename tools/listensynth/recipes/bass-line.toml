@@ -1,0 +1,48 @@
+# bass-line — a plucked bass line from E1 to G2 at 100 BPM (PRD FR-166).
+# Rendered by `tools/listensynth` (`src/pluck.rs`).
+#
+# `notes`: each plucked at `at` (its attack's first sample) and damped at
+# `at + len`, `midi`, `vel` 1 to 127. `level` is the loudest sample (dBFS),
+# `noise` a pink floor under it (dBFS RMS).
+#
+# `[string]`: its `inharmonicity` (B), where it is plucked (`position`, a
+# fraction of its length), the lowest partial's `decay` at E2 (seconds to
+# fall 60 dB; a third shorter each octave up), how much shorter each partial
+# up decays (`tilt`), the `damp` once released (seconds to fall 60 dB), the
+# highest partial (`top`, Hz), the partials' `rolloff` (1 / n^rolloff), and
+# the pluck's `noise` (dB against the tone) around `noise_hz`. Times in
+# seconds.
+
+seed = 3
+length = 10.0
+level = -6.0
+noise = -72.0
+notes = [
+  { at = 0.50, len = 0.55, midi = 28, vel = 105 }, # E1
+  { at = 1.10, len = 0.27, midi = 28, vel = 80 },  # E1
+  { at = 1.40, len = 0.27, midi = 31, vel = 90 },  # G1
+  { at = 1.70, len = 0.55, midi = 33, vel = 100 }, # A1
+  { at = 2.30, len = 0.55, midi = 35, vel = 95 },  # B1
+  { at = 2.90, len = 0.27, midi = 36, vel = 85 },  # C2
+  { at = 3.20, len = 0.27, midi = 38, vel = 90 },  # D2
+  { at = 3.50, len = 0.55, midi = 40, vel = 100 }, # E2
+  { at = 4.10, len = 0.55, midi = 42, vel = 95 },  # F#2
+  { at = 4.70, len = 1.15, midi = 43, vel = 110 }, # G2
+  { at = 5.90, len = 0.55, midi = 38, vel = 95 },  # D2
+  { at = 6.50, len = 0.55, midi = 35, vel = 90 },  # B1
+  { at = 7.10, len = 0.27, midi = 33, vel = 85 },  # A1
+  { at = 7.40, len = 0.27, midi = 31, vel = 85 },  # G1
+  { at = 7.70, len = 0.55, midi = 30, vel = 95 },  # F#1
+  { at = 8.30, len = 1.10, midi = 28, vel = 110 }, # E1
+]
+
+[string]
+inharmonicity = 0.00012
+position = 0.21
+decay = 3.2
+tilt = 0.18
+damp = 0.08
+top = 4000.0
+rolloff = 1.4
+noise = -26.0
+noise_hz = 900.0

@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1920s-113-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1920s · 113 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1927–1973",
+  "genres": [
+    "jazz",
+    "swing",
+    "big band"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 180,
+      "mode": 113
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0,
+      "offbeat8thShare": 0
+    },
+    "snare": {
+      "placement": "quarters_1234",
+      "backbeat": true,
+      "ghost": {
+        "prob": 0
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tom",
+        "tomLow"
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 3
+      }
+    ]
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "bridge",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionBars": {
+      "bridge": [
+        8,
+        32
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "late career",
+      "weight": 2,
+      "drums": {
+        "percs": {
+          "lanes": [
+            "ride"
+          ]
+        }
+      }
+    }
+  ]
+}

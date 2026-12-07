@@ -1,0 +1,38 @@
+day = 84
+title = "Review: song 6, finished"
+minutes = 25
+review = true
+gate = "song6"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Song 6 is a story in three scenes, with a chorus that turns, a last chorus changed, an arrangement that follows the arc, and a documented rewrite. Today you finish it and set it beside the others.
+"""
+
+[[step]]
+kind = "make"
+id = "song6"
+tool = "lyrics"
+text = "Play song 6 through and Check it. Fix the first note Check gives."
+minutes = 10
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "title:hook", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "self6"
+tool = "notebook"
+text = "Three lines: does it suit what it's for; is it crafted; does it do what it set out to do. Then save 'Song 6 – finished'."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "story-habits"
+tool = "notebook"
+text = "One line: a storytelling habit you'll keep using in songs that aren't stories."
+targets = ["items:1"]

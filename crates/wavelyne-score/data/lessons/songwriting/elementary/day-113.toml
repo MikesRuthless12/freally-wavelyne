@@ -1,0 +1,44 @@
+day = 113
+title = "Rewrite week: song 5's melody"
+minutes = 30
+gate = "melody5"
+
+[[step]]
+kind = "read"
+text = """
+A second rewrite week: songs 5, 6 and 7, each with a pass on the craft it was built around. Song 5 first, the title-first song whose melody grew from a motif.
+
+Play it after a few weeks away and listen only to the tune. Three questions:
+
+- Can you hear the motif — and its fragment, its inversion, its lengthened form — or has the development hidden it?
+- Does each section end the way it should: verses open, the chorus on a full close?
+- Is the title on the strongest beat and the highest or longest note of its line?
+"""
+
+[[step]]
+kind = "make"
+id = "melody5"
+tool = "song"
+text = "Bring back song 5's latest version and rework its melody where the three questions point."
+minutes = 15
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["grade:hookStrength", "grade:melodyContour", "ends-home:hook", "chord-tones:80"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the keys."
+
+[[step]]
+kind = "make"
+id = "diff5"
+tool = "song"
+text = "Play the chorus before and after, with the diff open."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons5"
+tool = "notebook"
+text = "A line for each change, and why. Save 'Song 5 – v3'."
+targets = ["items:2"]

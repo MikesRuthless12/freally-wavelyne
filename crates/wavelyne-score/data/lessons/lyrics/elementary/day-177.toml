@@ -1,0 +1,46 @@
+day = 177
+title = "Giving the rhythm a shape"
+minutes = 30
+gate = "shape"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a tape measure. The snap as it rewinds, the metal edge that nicks your thumb, the numbers, the thing it was last used to measure."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's take is all on one note. Now give it a shape. Open it in the part editor and move notes up and down.
+
+Let the speech guide you: a question rises at its end, a statement settles down. Put the title's stressed syllable on the highest note, or the longest. Move mostly by **steps**, to the next note up or down, and save a **leap** for the one word you want to jump out.
+
+A new target: **peak:hook** checks that the song's highest melody note is in a Hook. If the example's Verses climb higher than your Hook, raise your peak, or lower theirs.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "lyrics"
+minutes = 14
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and the first Hook's melody in the part editor. Move notes up and down until the line follows its speech, with the title's stressed syllable on the Hook's highest note."
+targets = ["peak:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Ask a question out loud and listen to your voice rise. Then say a plain fact and hear it fall."
+
+[[step]]
+kind = "read"
+text = "Play the Hook with its words lit. If any syllable sounds strangled, its note may be too high or too low for its neighbours; a step is easier to sing than a leap."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Hook shaped*. One line: where your one leap is, and the word it lifts."
+targets = ["words:12"]

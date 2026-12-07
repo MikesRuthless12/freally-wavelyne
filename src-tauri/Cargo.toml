@@ -1,5 +1,5 @@
 [package]
-name = "freally-ronin"
+name = "freally-wavelyne"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,46 +9,86 @@ publish.workspace = true
 repository.workspace = true
 description = "A free, cross-platform DAW where four producers work in the same session at once. No subscription, no account, no server, no AI."
 
-# ⛔ The binary is named `freally-ronin` on every platform. The bundle's display
-# name is "Freally Ronin" (tauri.conf.json § productName) — they are different
+# ⛔ The binary is named `freally-wavelyne` on every platform. The bundle's display
+# name is "Freally Wavelyne" (tauri.conf.json § productName) — they are different
 # strings on purpose, because a space in an executable name is a shell-quoting
 # bug waiting on Linux.
 [[bin]]
-name = "freally-ronin"
+name = "freally-wavelyne"
 path = "src/main.rs"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-# ⚠ `macos-private-api` is what lets a window be transparent on macOS, and the
-# splash window is transparent on purpose — § F-21's amendment: the figure over
-# the desktop, with no ground of any colour behind it. Tauri notes that this
-# makes an application ineligible for the Mac App Store; Ronin is distributed
-# from GitHub and charter rule 5 forbids downloads before v1.0.0 anyway, so the
-# trade is a real one and it is being made deliberately.
-tauri = { version = "2", features = ["macos-private-api"] }
-ronin-app.workspace = true
+# ⛔⛔ **`macos-private-api` IS GONE — TASK-134A, 2026-09-11.**
+#
+# ▶ It was here because the splash window is transparent on purpose (§ F-21's
+# amendment: the figure over the desktop, with no ground of any colour behind
+# it) and Tauri needs a **private** call — `_setDrawsBackground` on `WKWebView`
+# — to stop a webview painting its own background.
+#
+# ⚠ **`NSWindow.isOpaque = false` was never the private part.** Only the webview
+# was. So the macOS splash stopped being a webview: `src/splash_macos.rs` opens a
+# transparent `NSWindow` with an `NSImageView` and a Core Animation leap, in
+# public AppKit throughout, and this feature came out with it.
+#
+# ⛔ **Why before the beta rather than after**, which is the owner's own argument
+# and it is a good one: a private call is a call Apple can remove in a point
+# release. If it went while the beta was in testers' hands, the splash would
+# paint an opaque rectangle over the desktop on every Mac — a support incident
+# nobody can fix remotely, during the one phase whose purpose is external
+# feedback.
+#
+# ⚠ **It was never an App Store task and pitching it as one would be a lie.**
+# Standing decision 0: the App Store sandbox forbids loading arbitrary
+# third-party dynamic libraries from user locations, which is exactly what VST3
+# and CLAP hosting is.
+#
+# ⛔⛔ **`tray-icon` — TASK-483, Wavelyne Retro Record's tray, OPT-IN and off by
+# default** (owner, 2026-11-04). ⚠ No new crate: `tray-icon` and its
+# `libappindicator` were already in `Cargo.lock` and in
+# `THIRD-PARTY-NOTICES.md` (MIT OR Apache-2.0). The icon exists only while its
+# Settings switch is on (`src/retro.rs`).
+tauri = { version = "2", features = ["tray-icon"] }
+wavelyne-app.workspace = true
 
 # ⚠ The engine, for the meter protocol and the transport commands.
-ronin-audio.workspace = true
+wavelyne-audio.workspace = true
 
-# The project model, for the file commands and the `.ronin` extension.
-ronin-project.workspace = true
+# ⛔ **The note and block types a hosted plugin has to be translated into and
+# out of** — see `src/hosting.rs`. ⚠ Already in the tree through `wavelyne-audio`;
+# naming it here is what makes `hosting.rs` able to say `wavelyne_dsp::device::
+# TimedNote` rather than reaching for a re-export that does not exist.
+wavelyne-dsp.workspace = true
+
+# The project model, for the file commands and the `.wavelyne` extension.
+wavelyne-project.workspace = true
 
 # ⚠ The waveform peak cache — TASK-047. It reads somebody else's `.wav` off a
 # disk, which is the one thing the audio thread may never do, so it is a file
 # concern rather than an audio one.
-ronin-explorer.workspace = true
+wavelyne-explorer.workspace = true
+
+# ⛔⛔ **THE AUTHORSHIP LEDGER — TASK-115A, AND THE LINE THAT GIVES IT A CALLER.**
+#
+# ▶ `crates/wavelyne-ledger` was a workspace member from the first commit with an
+# empty `[dependencies]` and no crate declaring it: nine phases of a mechanism
+# with no caller, the defect this project has recorded more often than any
+# other. ⚠ **This one line is what makes `split_sheet` fail to compile if the
+# crate goes away**, which is the type system doing the job the crate's old
+# `crate_is_reachable` test only pretended to do by comparing a string constant
+# against itself.
+wavelyne-ledger.workspace = true
 
 # ⛔ **The plugin scan, the sandbox supervisor and the parameter model** —
 # Phase 6. ⚠ **WITHOUT `hosting`**: this binary gets the supervisor and the
 # scan's results and does NOT link `clack-host` or `vst3`, so the application a
 # producer runs cannot open somebody else's shared library at all. Only
-# `ronin-hostproc` turns that feature on.
-ronin-host.workspace = true
+# `wavelyne-hostproc` turns that feature on.
+wavelyne-host.workspace = true
 
-# ⛔ **One instance of Ronin, not several** — TASK-036A. The first
+# ⛔ **One instance of Wavelyne, not several** — TASK-036A. The first
 # `tauri-plugin-*` in the tree, so it went through `cargo deny` and
 # `ATTRIBUTION.md` like any other dependency; it is Apache-2.0 / MIT, which is
 # already on the allowlist.
@@ -63,7 +103,7 @@ tauri-plugin-single-instance = "2"
 # The native Save As / Open picker — TASK-041. Apache-2.0 / MIT.
 #
 # ⛔ **Used from Rust, never from JavaScript.** The plugin has a JS bridge that
-# needs a capability grant; Ronin does not use it. `DialogExt` from inside a
+# needs a capability grant; Wavelyne does not use it. `DialogExt` from inside a
 # `#[tauri::command]` is the same picker with no new surface exposed to the
 # webview, which matters because a page that can open a native file dialog is a
 # page that can start a read of any path the user can be talked into choosing.
@@ -75,12 +115,182 @@ tauri-plugin-single-instance = "2"
 # anybody wants to argue.
 tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
 
+# ⛔⛔ **THE AUTO-UPDATER — TASK-128, § F-32, AND THE ONE EXCEPTION TO CHARTER
+# RULE 3.**
+#
+# ⚠ **This line adds an HTTP client to the graph, on purpose, for the first
+# time in eleven phases.** `scripts/check-denylist.mjs` fails on exactly that,
+# and it has an allowlist entry naming `tauri-plugin-updater` as the carrier —
+# so the exception is written down in the gate rather than argued around it. ⛔ A
+# `reqwest` that ever appears under any OTHER carrier is still a failure, which
+# is the whole reason the allowlist cuts one edge instead of a subtree.
+#
+# ⚠ **Default features, and each of the three is load-bearing.** This line was
+# `default-features = false, features = ["rustls-tls"]` for about an hour, and
+# that is a broken updater on every platform:
+#
+#   · `rustls-tls`   — ⛔ NOT `native-tls`. OpenSSL is not in this graph, and
+#                      pulling it in for one static GET would put a C toolchain
+#                      on the Linux runner and in every contributor's *Building
+#                      from source*. ⚠ It is also what brings `webpki-root-certs`
+#                      and its CDLA-Permissive-2.0 **data** licence; `deny.toml`
+#                      carries the reason that one is allowed.
+#   · `zip`          — ⛔⛔ **the updater cannot INSTALL without it.** Windows'
+#                      updater artifact is a `.zip` around the NSIS installer and
+#                      macOS's is a `.app.tar.gz`; with this off the download
+#                      succeeds, the signature verifies, and nothing can be
+#                      unpacked — a failure that appears only on a real release.
+#   · `system-proxy` — a producer behind a corporate proxy. ⚠ It reads the
+#                      machine's proxy settings and sends nothing extra; without
+#                      it, *Check for updates* times out for everybody on a
+#                      managed network with nothing on screen to explain why.
+#
+# ⛔ The policy — whether a request may be made at all — is NOT here. It is
+# `wavelyne_app::update`, which has no network and no window and can be tested
+# without either.
+tauri-plugin-updater = "2"
+
+# ⛔⛔ **RETRO RECORD'S GLOBAL HOTKEY — TASK-483, OPT-IN AND OFF BY DEFAULT**
+# (owner, 2026-11-04: *"a Settings switch"*). Apache-2.0 OR MIT, like every
+# `tauri-plugin-*` here; it brings `global-hotkey` (Apache-2.0 OR MIT) and, on
+# Linux, `x11rb`/`xkeysym` (MIT OR Apache-2.0). ⛔ **Used from Rust only, and not
+# even added to the application until the switch is first turned on**
+# (`src/retro.rs`'s `set_hotkey`): a producer who never asks has no system-wide
+# key hook at all. Its JavaScript bridge needs a capability this application
+# does not grant.
+tauri-plugin-global-shortcut = "2"
+
 # ⚠ **No longer test-only.** The plugin scan's folders and its cache are two
 # JSON documents beside the preferences — Phase 6 — and `Plugins::restored`
 # reads them at launch. The tests that read `tauri.conf.json` still use it too.
 serde_json.workspace = true
 
+# ⚠ **Already workspace dependencies and already in the graph** — named here so
+# `webview::Consent` can derive `Serialize` and `TS` like every other type that
+# crosses the seam. ▶ `check:bindings` is what makes the generated TypeScript and
+# the Rust unable to drift.
+serde.workspace = true
+ts-rs.workspace = true
+
+# ⛔⛔ **DRAGS OUT OF THE DAW — TASK-367.** A track, several tracks or the whole
+# arrangement dragged to the desktop or another program, as MIDI or as audio.
+# Freally MIDI Master's shared drag source, at the workspace's shared tag: the
+# native drag on all three platforms, the spool and the never-delete-audio rule.
+# ⚠ Here and not in `wavelyne-app`: what is dragged is rendered there, as plain
+# names and bytes, so that crate tests without this dependency's Windows half
+# (see the workspace manifest's note on it).
+freally-drag.workspace = true
+freally-window-picture.workspace = true
+
+# ⛔⛔ **MIXSIR'S ONE-SESSION SECRET — TASK-437.** 32 bytes from the operating
+# system's own random source (`ProcessPrng` on Windows, `getrandom(2)` on
+# Linux, `getentropy` on macOS), handed to the `wavelyne-mixsir` sidecar and
+# put in the QR (`build-mixsir-prompts.md` § 5). MIT OR Apache-2.0, and not new
+# to the graph: 0.3 is already in `Cargo.lock` through Tauri's own tree. ⚠ The
+# application decides what "random" means, in one place — the sidecar takes the
+# bytes it is given (`pair::Pairing::open`).
+getrandom = "0.3"
+
+# ── ⛔⛔ THE CAMERA AND MICROPHONE PERMISSION PLUMBING — TASK-109A ────────────
+#
+# ⚠ **NOT ONE OF THESE IS A NEW CRATE.** `wry` already pulls all three, and they
+# are already in `Cargo.lock` — naming them here adds **zero** nodes to the
+# dependency graph, so `deny.toml`, `THIRD-PARTY-NOTICES.md` and
+# `credits.generated.json` are untouched. ▶ That is what keeps the media
+# architecture decision's *"zero new licence exposure"* literally true.
+#
+# ⛔ **They are needed because an embedded webview denies in silence.** Measured
+# against the shipped binary on 2026-09-10: `getUserMedia` in
+# `target/release/freally-wavelyne.exe` never resolved, never rejected, and showed
+# no dialog. See `src/webview.rs`.
+
+[target.'cfg(windows)'.dependencies]
+# ⚠ Moved with Tauri 2.12 (2026-10-28, for the `zip` advisories). Pinned to what `wry` 0.57.1 already resolves, so cargo unifies rather than
+# adding a second copy of the Win32 bindings to the graph.
+# ⚠ `windows` itself is deliberately NOT here. The event-registration token in
+# this version of the interface is a bare `i64`, so `webview2-com`'s re-exports
+# are the whole surface the handler touches — and a declared dependency nothing
+# uses is a `-D warnings` build failure in this workspace, which is the right
+# answer.
+webview2-com = "0.39"
+# ⚠ **Also already in `Cargo.lock` at 0.62.2, via `webview2-com` itself** — so
+# this adds nothing to the graph either. It is here for one thing: the
+# `Interface::cast` that reaches `ICoreWebView2PermissionRequestedEventArgs3` to
+# turn OFF `SavesInProfile`. ⛔ Without that, WebView2 writes the first
+# permission decision into its profile and answers every later request from it
+# **without raising the event**, so Wavelyne's consent would be consulted once and
+# then never again, across restarts.
+windows-core = "0.62"
+
+# ── ⛔⛔ THE NATIVE macOS SPLASH — TASK-134A ─────────────────────────────────
+#
+# ⚠ **NOT ONE OF THESE IS A NEW CRATE.** `tauri` and `wry` already pull all
+# three on macOS and they are already in `Cargo.lock`, so naming them here adds
+# **zero** nodes to the dependency graph — `deny.toml`, `THIRD-PARTY-NOTICES.md`
+# and `credits.generated.json` are untouched. ▶ The same argument the Win32
+# bindings above carry.
+#
+# ⛔ **They are what let `macos-private-api` go.** See `src/splash_macos.rs`.
+#
+# ⚠ **Verified by `cargo check --target aarch64-apple-darwin`**, which
+# type-checks every AppKit call in that file from a Windows machine — the
+# bindings are pure Rust. ⛔ The rest of the workspace does NOT cross-check,
+# because `coreaudio-sys` wants the macOS SDK headers, so this is a check of the
+# splash and not of the build.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSWindow",
+  "NSView",
+  "NSResponder",
+  "NSImageView",
+  "NSImage",
+  "NSColor",
+  "NSScreen",
+  "NSGraphics",
+  "NSControl",
+  "NSCell",
+  "NSApplication",
+] }
+objc2-foundation = { version = "0.3", default-features = false, features = [
+  "std",
+  "NSArray",
+  "NSData",
+  "NSGeometry",
+  "NSString",
+  "NSValue",
+] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = [
+  "std",
+  "CALayer",
+  "CAAnimation",
+  "CAMediaTiming",
+  "CAMediaTimingFunction",
+  "CABase",
+] }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+# ⛔ WebKitGTK's media settings default to OFF in many distribution builds, and
+# its permission handler defaults to DENY.
+webkit2gtk = { version = "2.0", features = ["v2_40"] }
+
 [dev-dependencies]
+# ⛔ **The verifier the updater plugin itself uses**, named here so
+# `updater_signature.rs` can drive the real algorithm against the real shipped
+# public key rather than assert something about a mock.
+#
+# ⚠ **Zero new nodes in the graph.** `tauri-plugin-updater` already resolves it
+# — the same argument the Win32 bindings above carry — so `deny.toml`,
+# `THIRD-PARTY-NOTICES.md` and `credits.generated.json` are untouched by it.
+# ⚠ Pinned to the version the plugin links (C12, 488.2): `updater_signature.rs`
+# fails the moment the lock holds two.
+minisign-verify = "0.3"
+# ⛔ **The comparator the updater plugin itself uses**, so
+# `an_rc_install_is_offered_stable.rs` asks the real ordering whether an
+# installed `1.0.0-rc` is offered this build (TASK-155). ⚠ Zero new nodes, for
+# the reason above: `tauri-plugin-updater` already resolves it.
+semver = "1"
 
 [lints]
 workspace = true

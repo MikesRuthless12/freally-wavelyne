@@ -1,0 +1,66 @@
+day = 56
+title = "Review: a week of swing"
+minutes = 25
+review = true
+gate = "week-eight-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the eighths learned to swing: long–short pairs, the late "let" after a rest, swung syncopation, the backbeat click, and a left hand on two and four. Each comes back once, then the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/first-swing"
+text = "Swung eighths."
+
+[[step]]
+kind = "review"
+item = "day-051/swing-rests"
+text = "Swing after a rest."
+
+[[step]]
+kind = "review"
+item = "day-052/swing-syncopation"
+text = "Swung syncopation."
+
+[[step]]
+kind = "review"
+item = "day-054/swung-version"
+text = "The off-beat rhythm, swung."
+
+[[step]]
+kind = "review"
+item = "day-055/swing-two-hands"
+text = "Two hands: the backbeat and the swing."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight swung bars with rests, off-beats and late "lets". The click comes only on beat one of every other bar, so the swing has to come from you.
+
+A tip for swing without a click: nod your head on "one" and "three", or tap your foot. A body moving in time keeps the long–short honest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-eight-piece"
+text = "Follow the sheet and feel the swing as it plays."
+
+[[step]]
+kind = "perform"
+exercise = "week-eight-piece"
+text = "One take without stopping: relaxed, swung, steady."
+
+[[exercise]]
+id = "week-eight-piece"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+swing = true
+rhythm = { key = "C4", pattern = "e e q e e q | rq e e h | e q e q q | q re e e e q | e e e e e q e | q q rq e e | e q e re e q | w" }

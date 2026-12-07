@@ -1,0 +1,59 @@
+day = 90
+title = "Sevenths upside down"
+minutes = 25
+gate = "chord-sevenths-inv"
+
+[[step]]
+kind = "review"
+item = "day-089/tune-four-bars-g"
+text = "Warm up: four-bar tunes in G."
+
+[[step]]
+kind = "read"
+text = """
+A seventh chord has four notes, so it has four positions: root position and three inversions. The **third inversion** puts the seventh itself in the bass, a tense sound that wants to fall a step.
+
+Here is a clue that works for all three seventh chords. In every inversion, the seventh and the root sit right next to each other, one or two keys apart. Find that close pair: the root is its upper note. Pair at the bottom — third inversion. Pair at the top — first inversion. Pair in the middle — second. No close pair at all — root position.
+"""
+
+[[step]]
+kind = "try"
+exercise = "seventh-positions"
+text = "G seventh in all four positions. Find the close pair in each one."
+
+[[step]]
+kind = "watch"
+exercise = "chord-sevenths-inv"
+memory = true
+text = "Listen to seventh chords in every position."
+
+[[step]]
+kind = "ask"
+exercise = "chord-sevenths-inv"
+text = "Play the lit note, then the seventh chord above it, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and let your shoulders drop."
+
+[[step]]
+kind = "ask"
+exercise = "prog-pop-b"
+text = "The pop loop or the fifties loop: play the bass line back."
+
+[[exercise]]
+id = "seventh-positions"
+tempo = 60
+meter = [4, 4]
+right = "G3+B3+D4+F4 w | B3+D4+F4+G4 w | D4+F4+G4+B4 w | F4+G4+B4+D5 w"
+
+[[exercise]]
+id = "chord-sevenths-inv"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 901, count = 8, qualities = ["dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "prog-pop-b"
+tempo = 72
+ear = { kind = "progression", seed = 902, count = 4, progressions = ["I V vi IV", "I vi IV V"] }

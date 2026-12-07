@@ -1,0 +1,101 @@
+day = 32
+title = "Ghost notes"
+minutes = 25
+gate = "ghost-on-the-a"
+
+[[step]]
+kind = "review"
+item = "day-031/moving-accents"
+text = "Warm up with yesterday's moving accents."
+
+[[step]]
+kind = "read"
+text = """
+A **ghost note** is a snare note played so softly it's felt more than heard: a little "tk" between the big backbeats. Ghost notes fill the gaps in a groove and give it a murmur underneath. Without them a beat can sound stiff; with them it starts to breathe.
+
+The sheet marks which notes are ghosts, as it marks the accents. From today the check listens to both: every accent clearly louder than the plain notes, every ghost clearly softer. As with accents, that needs an electronic kit that feels how hard you strike.
+"""
+
+[[step]]
+kind = "read"
+text = """
+You now have three heights, and they all come from where the stick starts, not from pushing:
+
+- an **accent**: the stick high, nearly upright;
+- a **plain** stroke: about a hand's width up, as you've played all along;
+- a **ghost note**: two or three centimetres, barely lifting, the tip almost resting on the head.
+
+Ghost notes in a beat are the **left hand's**. Today's first exercise is the left hand alone on the snare: accent, ghost, plain, ghost.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-heights"
+view = "side"
+text = "From the side: high for the accents, middle for the plain notes, hardly a lift for the ghosts."
+
+[[step]]
+kind = "try"
+exercise = "three-heights"
+text = "Wait mode. Make the ghosts so soft you can barely hear them."
+
+[[step]]
+kind = "timed"
+exercise = "three-heights"
+text = "With the click: accent, ghost, plain, ghost, three clearly different levels."
+
+[[step]]
+kind = "break"
+text = "Rest your left hand on your knee and let the fingers go completely slack for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the ghosts go into a beat. The backbeat on "two" and "four" is accented, and a ghost note falls on the **"a" of two** and the **"a" of four**, the last sixteenth before "three" and before the next "one". The hats and the kick stay plain.
+
+The ghost is a whisper leading into the next beat. If it comes out as loud as the hats, it isn't a ghost yet: let the left stick fall from almost nothing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-on-the-a"
+view = "front"
+text = "Eighth hats, an accented backbeat, and a ghost on the “a” after it."
+
+[[step]]
+kind = "try"
+exercise = "ghost-on-the-a"
+text = "Wait mode: find the ghost between the hats."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-on-the-a"
+text = "Four bars, a little faster each time you pass. Three heights: the backbeat, the hats, the ghosts."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-on-the-a"
+text = "One take, start to finish, the ghosts soft all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 32: the ghost note, and three heights in one beat. Tomorrow the ghosts find more places between the backbeats.
+"""
+
+[[exercise]]
+id = "three-heights"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "XgxgXgxg XgxgXgxg", sticking = "LLLLLLLL LLLLLLLL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "ghost-on-the-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... X..g .... X..g | .... X..g .... X..g | .... X..g .... X..g | .... X..g .... X..g", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...." }
+check = { window = 100, accents = "written" }

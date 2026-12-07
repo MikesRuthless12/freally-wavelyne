@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-160-chopped-soul",
+  "type": "artist",
+  "name": "Jungle 1990s · 160 BPM · chopped soul",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1992-1998",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "liquid-dnb",
+    "jump-up-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 172,
+      "mode": 160
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "syncopation": 0.85
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.6
+      }
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.35,
+    "anticipationProb": 0.5,
+    "cellShapes": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "timbreHint": "chopped_soul"
+  },
+  "countermelody": {
+    "registerOffset": 12
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.45,
+      "ninth": 0.35
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

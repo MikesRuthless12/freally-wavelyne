@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-115-shout-chant",
+  "type": "artist",
+  "name": "Amapiano 2010s · 115 BPM · shout chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "amapiano",
+    "sgija",
+    "dance"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "house",
+    "afro-house",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 118,
+      "mode": 115
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.18,
+      "tresilloBias": 0.1,
+      "offbeat8thShare": 0.12
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.68,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "perc2",
+        "cowbell",
+        "snap"
+      ],
+      "densityPerBar": [
+        8,
+        11
+      ],
+      "placement": "any",
+      "gainOffsetDb": -1
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.45,
+    "register": [
+      24,
+      39
+    ],
+    "glideProb": 0.64,
+    "anticipationProb": 0.36,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "b7",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "4",
+        "5",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      7
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.8,
+      "descend": 0.12,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.86,
+    "twoBarCellRepeat": true,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "shout_chant",
+    "motifPitchCount": [
+      2,
+      4
+    ],
+    "loopVerbatim": true
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.34,
+      "seventh": 0.5,
+      "ninth": 0.16
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        46,
+        70
+      ]
+    }
+  }
+}

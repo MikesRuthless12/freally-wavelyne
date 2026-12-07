@@ -1,0 +1,41 @@
+day = 154
+title = "Review: the Classical style"
+minutes = 25
+review = true
+gate = "son-a"
+
+[[step]]
+kind = "read"
+text = "Review Day. The Classical style: the Alberti bass at speed, questions and answers, and the first eight bars of the Sonatina in C."
+
+[[step]]
+kind = "review"
+item = "day-148/alberti-speed"
+text = "The Alberti bass."
+
+[[step]]
+kind = "review"
+item = "day-126/clockwork"
+text = "Clockwork, for the staccato."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "son-a"
+text = "Perform the sonatina's opening, bars 1–8."
+
+[[exercise]]
+id = "son-a"
+tempo = 96
+meter = [4, 4]
+right = "E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 h 5"
+check = { window = 80, balance = 10, dynamics = "swell" }

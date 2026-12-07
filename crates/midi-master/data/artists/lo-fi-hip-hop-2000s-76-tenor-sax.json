@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-2000s-76-tenor-sax",
+  "type": "artist",
+  "name": "Lo-Fi Hip Hop 2000s · 76 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "2003-present",
+  "genres": [
+    "lofi hip hop",
+    "ambient jazz",
+    "instrumental hip hop"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "neo-soul",
+    "boom-bap",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 88,
+      "mode": 76
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.2
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rim",
+        "shaker",
+        "perc"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "placement": "any",
+      "gainOffsetDb": -10
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "P5",
+      "P8"
+    ],
+    "anticipationProb": 0.1
+  },
+  "melody": {
+    "register": [
+      55,
+      84
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "long_arc",
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "articulation": "legato",
+    "emptyBarBias": 0.12,
+    "timbreHint": "tenor_sax"
+  }
+}

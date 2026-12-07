@@ -1,0 +1,55 @@
+day = 52
+title = "Thirds, falling"
+minutes = 20
+gate = "int-down-thirds"
+
+[[step]]
+kind = "review"
+item = "day-051/int-down-fourth-fifth"
+text = "Warm up: falling fifths and fourths."
+
+[[step]]
+kind = "read"
+text = """
+Falling thirds today, both kinds. A falling minor third is the classic calling sound: the two notes many people use, without thinking, to call someone in from another room. A falling major third is brighter and rounder, like the two chimes of a doorbell.
+
+As with rising thirds, the major one is wider and sunnier, the minor one narrower and shaded. Listen for the colour of the landing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-down-thirds"
+memory = true
+text = "Listen to a few falling thirds."
+
+[[step]]
+kind = "ask"
+exercise = "int-down-thirds"
+text = "Play the lit note, then the third below it: major or minor."
+
+[[step]]
+kind = "break"
+text = "Call a name softly on two falling notes — then notice which third you sang."
+
+[[step]]
+kind = "read"
+text = """
+Tunes stretch a little today: six notes from home, C up to A. The extra note sits just above your little finger, so let the hand shift when the tune climbs.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-wide"
+text = "Two-bar tunes from C to A. The first note of each bar is lit."
+
+[[exercise]]
+id = "int-down-thirds"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 521, count = 8, intervals = ["M3", "m3"], direction = "down", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-two-wide"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 522, count = 5, bars = 2, span = 6, lengths = ["q", "h"] }

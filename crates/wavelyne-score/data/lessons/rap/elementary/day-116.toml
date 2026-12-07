@@ -1,0 +1,46 @@
+day = 116
+title = "Space between the rhymes"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "read"
+text = """
+After two days of thickening, today is about thinning. Dense verses need somewhere to rest, and the hook is that place. A hook with one rhyme a bar — or none — gives the ear a break from the crowd of colours, and the verses after it sound dense again.
+
+Space works inside a verse too. Strip one bar back to plain words, no inner rhymes, and it stands out against its busy neighbours like a spoken aside. Put that bar where you want the listener to hear exactly what you said.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "flow"
+text = "Write an 8-bar Hook with the title in it and at most one rhyme in each bar. Tap it."
+start = { style = "lofi-hiphop", seed = 113, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A short break. Say the hook's first line to yourself as if telling a friend something plainly."
+
+[[step]]
+kind = "read"
+text = """
+Read the contrast note. A lo-fi song's parts play softly everywhere, so energy may not separate the hook from the verse much. Density will — as long as the hook is truly sparer.
+
+Then pick your aside: the one bar in Verse 1 that most needs to be heard word for word.
+"""
+
+[[step]]
+kind = "make"
+id = "aside"
+tool = "flow"
+text = "Strip one bar of Verse 1 back to plain speech, with no inner rhymes, so its words stand out. Tap it again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "aside-note"
+tool = "notebook"
+text = "Save a version called 'hook and aside'. Write the stripped bar here, and why you chose that one."
+targets = ["items:1"]

@@ -1,0 +1,85 @@
+day = 134
+title = "A funk song"
+minutes = 30
+gate = "funk-song"
+
+[[step]]
+kind = "review"
+item = "day-133/week-nineteen-line"
+text = "Warm up with the accented line in E minor."
+
+[[step]]
+kind = "read"
+text = """
+For two weeks, a song a Day: whole pieces with a **verse** and a **chorus**, each in its own style, the way you'd play them in a band. Today, **funk**, fingerstyle.
+
+The verse sits on **E7**, in the seventh position: sixteenths with ghost notes and rests, the root, its octave, and a run at the end of the second bar. Learn it first on its own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-verse"
+view = "front"
+text = "The verse: two bars of E7, twice."
+
+[[step]]
+kind = "try"
+exercise = "funk-verse"
+text = "Wait mode: notes, ghosts and rests."
+
+[[step]]
+kind = "timed"
+exercise = "funk-verse"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+The chorus moves to **A7** and **B7** with octaves and sixteenth pickups. The song: verse, chorus, verse, chorus, then a last hit on E. Sixteen bars and the ending.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-song"
+view = "front"
+text = "The whole funk song."
+
+[[step]]
+kind = "timed"
+exercise = "funk-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "funk-song"
+text = "One take: verse, chorus, verse, chorus, and the hit."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 134: a funk song. Tomorrow, soul.
+"""
+
+[[exercise]]
+id = "funk-verse"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 100, step = 4 }
+bass = "3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 s, r s, 3:10 s, 3:7 s x, 2:7 s, 2:9 s, 3:10 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 e, r e, 2:9 s, 2:7 s, 2:5 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 s, r s, 3:10 s, 3:7 s x, 2:7 s, 2:9 s, 3:10 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 e, r e, 2:9 s, 2:7 s, 2:5 s, 3:9 s | 3:7 q, r q, r h"
+check = { window = 90 }
+
+[[exercise]]
+id = "funk-song"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 104, step = 4 }
+bass = "3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 s, r s, 3:10 s, 3:7 s x, 2:7 s, 2:9 s, 3:10 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 e, r e, 2:9 s, 2:7 s, 2:5 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 s, r s, 3:10 s, 3:7 s x, 2:7 s, 2:9 s, 3:10 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 e, r e, 2:9 s, 2:7 s, 2:5 s, 3:9 s | 4:5 e, 2:7 e, 4:5 s, 4:5 s, 2:7 e, 2:5 e, 2:7 e, 4:5 s x, 4:5 s, 3:7 e | 4:5 e, 2:7 e, 4:5 s, 4:5 s, 2:7 e, 2:5 e, 2:7 e, 4:5 s x, 4:5 s, 3:7 e | 4:7 e, 2:9 e, 4:7 s, 4:7 s, 2:9 e, 2:7 e, 2:9 e, 4:7 s x, 4:7 s, 3:9 e | 4:7 e, 2:9 e, 4:7 s, 4:7 s, 2:9 e, 2:7 e, 2:9 e, 4:7 s x, 4:7 s, 3:9 e | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 s, r s, 3:10 s, 3:7 s x, 2:7 s, 2:9 s, 3:10 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 e, r e, 2:9 s, 2:7 s, 2:5 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 s, r s, 3:10 s, 3:7 s x, 2:7 s, 2:9 s, 3:10 s, 3:9 s | 3:7 s, 3:7 s x, r s, 3:7 s, 1:7 s, 3:7 s x, 1:9 s, r s, 3:7 e, r e, 2:9 s, 2:7 s, 2:5 s, 3:9 s | 4:5 e, 2:7 e, 4:5 s, 4:5 s, 2:7 e, 2:5 e, 2:7 e, 4:5 s x, 4:5 s, 3:7 e | 4:5 e, 2:7 e, 4:5 s, 4:5 s, 2:7 e, 2:5 e, 2:7 e, 4:5 s x, 4:5 s, 3:7 e | 4:7 e, 2:9 e, 4:7 s, 4:7 s, 2:9 e, 2:7 e, 2:9 e, 4:7 s x, 4:7 s, 3:9 e | 4:7 e, 2:9 e, 4:7 s, 4:7 s, 2:9 e, 2:7 e, 2:9 e, 4:7 s x, 4:7 s, 3:9 e | 3:7 q >, r q, r h"
+check = { window = 90 }

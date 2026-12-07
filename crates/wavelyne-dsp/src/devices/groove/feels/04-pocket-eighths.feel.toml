@@ -1,0 +1,30 @@
+format_version = 1
+
+[meta]
+id = "pocket-eighths"
+name = "Pocket Eighths"
+genre = ["pop"]
+reference_bpm = 100
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Eighth-note hats with their offbeats sitting late and soft; the downbeats on the grid."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.5
+
+[lane.hat_closed]
+offset_ms = [0, 8, 7, 8, 0, 8, 6, 8, 0, 8, 8, 8, 0, 8, 5, 8]
+vel_ratio = [1, 0.7, 0.78, 0.7, 1, 0.7, 0.78, 0.7, 1, 0.7, 0.78, 0.7, 1, 0.7, 0.78, 0.7]
+
+[lane.hat_open]
+offset_ms = [0, 8, 7, 8, 0, 8, 6, 8, 0, 8, 8, 8, 0, 8, 5, 8]
+vel_ratio = [1, 0.7, 0.78, 0.7, 1, 0.7, 0.78, 0.7, 1, 0.7, 0.78, 0.7, 1, 0.7, 0.78, 0.7]

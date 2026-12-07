@@ -1,0 +1,69 @@
+day = 456
+title = "A reading Day"
+minutes = 25
+gate = "read456b"
+
+[[step]]
+kind = "review"
+item = "day-455/mk-455"
+text = "Warm up: the Mountain King."
+
+[[step]]
+kind = "read"
+text = """
+A Day of reading in the keys of these weeks. Before each piece, take ten seconds to look: the key signature and what it means, the time signature, the highest and lowest notes, and any bar that looks busy. Ten seconds of looking saves a lot of stumbling.
+
+Then keep going, whatever happens. A steady beat with a few wrong notes is good sight-reading; perfect notes with stops is not.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read456a"
+text = "D major, both hands, in four."
+
+[[step]]
+kind = "perform"
+exercise = "read456b"
+text = "G minor, both hands, in three."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a moment."
+
+[[step]]
+kind = "perform"
+exercise = "read456c"
+text = "E minor, both hands, in 3/8."
+
+[[step]]
+kind = "perform"
+exercise = "read456d"
+text = "B♭ major, right hand, moving out of position."
+
+[[exercise]]
+id = "read456a"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "e"], range = 7, seed = 4561 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read456b"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e", "h."], range = 7, seed = 4562 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read456c"
+tempo = 60
+meter = [3, 8]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["e", "q", "q."], range = 6, seed = 4563 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read456d"
+tempo = 63
+meter = [4, 4]
+read = { hand = "right", position = "Bb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 4564 }
+check = { window = 90 }

@@ -1,0 +1,39 @@
+day = 32
+title = "Nouns you can touch, verbs that move"
+minutes = 30
+gate = "verbs"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "A kitchen at seven in the morning: the light, the hum, the first sounds, the smell of whatever's on, the cold floor."
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+Verbs do the work in a line. *The light was on the wall* only reports. *The light climbs the wall* shows something happening. Weak verbs — *is*, *was*, *has*, *gets*, *goes*, *makes* — keep a place warm for a better one.
+
+Adjectives and adverbs tend to pile up. A sharper noun or verb usually does the job of two of them: *walked slowly and heavily* becomes *trudged*; *a small, cheap hotel room* becomes *a bedsit*. Fewer words also means more room on the notes.
+"""
+
+[[step]]
+kind = "make"
+id = "verbs"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Open Lyric three and save a named version. Find every *is*, *was*, *has* and *gets* in the Verse and the Hook, and swap at least three for verbs that move, keeping each line fitting its bar."
+targets = ["fits", "stress:80", "cliches:0"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Your three swaps, one to a line: the old verb, an arrow, the new one."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Play the old version and the new one in turn. Listen to the verbs: in the new one, something should be happening in nearly every line."

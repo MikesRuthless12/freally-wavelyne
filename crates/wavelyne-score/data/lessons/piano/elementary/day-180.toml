@@ -1,0 +1,35 @@
+day = 180
+title = "Danny Boy: the first half, together"
+minutes = 25
+gate = "danny-a-both"
+
+[[step]]
+kind = "review"
+item = "day-179/danny-lh"
+text = "Warm up: the chords and the pedal."
+
+[[step]]
+kind = "read"
+text = "Hands together for bars 1–9, with the pedal. The tune sings; the chords and the pedal make the room around it."
+
+[[step]]
+kind = "try"
+exercise = "danny-a-both"
+text = "Bars 1–9, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "danny-a-both"
+text = "In time."
+
+[[exercise]]
+id = "danny-a-both"
+tempo = 60
+classic = "danny-boy-londonderry-air"
+bars = [1, 9]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

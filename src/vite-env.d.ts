@@ -14,7 +14,7 @@
  * ⚠ It exists because the titlebar has to name the build in **three** places
  * that are not all Tauri: the packaged application, `vite dev` in a browser,
  * and Playwright's Chromium. Only the first has a Rust side to ask, and a
- * titlebar reading "Freally Ronin" with a hole where the version goes is what
+ * titlebar reading "Freally Wavelyne" with a hole where the version goes is what
  * every e2e screenshot would show.
  */
 declare const __APP_VERSION__: string;

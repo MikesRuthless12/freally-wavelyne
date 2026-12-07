@@ -1,0 +1,59 @@
+day = 78
+title = "The major seventh chord"
+minutes = 25
+gate = "chord-maj7"
+
+[[step]]
+kind = "review"
+item = "day-077/tune-three-bars-am"
+text = "Warm up: three-bar tunes in A minor."
+
+[[step]]
+kind = "read"
+text = """
+Raise the dominant seventh's top note by one key — C, E, G, B — and you have a **major seventh chord**. Where the dominant seventh pulls towards home, the major seventh simply glows: soft, dreamy and shimmering, a lazy-afternoon sound you'll hear all over jazz ballads and neo-soul.
+
+There is still a gentle sting inside it: the top note sits one key below the root's octave. Listen for that sweetness with an edge, against the dominant seventh's restless pull.
+"""
+
+[[step]]
+kind = "try"
+exercise = "maj7-feel"
+text = "C major seventh, then C seventh, then F major seventh. Hear the glow against the pull."
+
+[[step]]
+kind = "watch"
+exercise = "chord-maj7"
+memory = true
+text = "Listen to major sevenths and dominant sevenths."
+
+[[step]]
+kind = "ask"
+exercise = "chord-maj7"
+text = "Play the lit note, then the chord: major seventh or dominant seventh."
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "prog-backbone-b"
+text = "Three-chord progressions: play each bass line back."
+
+[[exercise]]
+id = "maj7-feel"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4+B4 w | C4+E4+G4+Bb4 w | F4+A4+C5+E5 w | C4+E4+G4+B4 w"
+
+[[exercise]]
+id = "chord-maj7"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 781, count = 8, qualities = ["major-7", "dominant-7"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "prog-backbone-b"
+tempo = 72
+ear = { kind = "progression", seed = 782, count = 4, progressions = ["I IV V I", "I V IV I", "I IV I V", "I I IV V"] }

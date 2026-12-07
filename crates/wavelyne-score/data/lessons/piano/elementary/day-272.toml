@@ -1,0 +1,37 @@
+day = 272
+title = "A moving left hand from symbols"
+minutes = 25
+gate = "river-broken"
+
+[[step]]
+kind = "review"
+item = "day-271/river-lead"
+text = "Warm up: Red River Valley."
+
+[[step]]
+kind = "read"
+text = "Held fifths are calm; broken ones move. Play each symbol as root – fifth – octave – fifth in eighths, the arpeggio shape you know. The pedal changes with each chord."
+
+[[step]]
+kind = "try"
+exercise = "river-broken"
+text = "Red River Valley with a broken left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "river-broken"
+text = "In time."
+
+[[exercise]]
+id = "river-broken"
+tempo = 88
+classic = "red-river-valley"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "broken"
+check = { window = 80, pedal = "legato" }

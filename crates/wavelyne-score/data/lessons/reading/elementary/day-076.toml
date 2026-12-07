@@ -1,0 +1,92 @@
+day = 76
+title = "The left hand in F"
+minutes = 25
+gate = "lh-f-read"
+
+[[step]]
+kind = "review"
+item = "day-033/f-five-lh"
+text = "Warm up: the left hand in F position, from Day 33."
+
+[[step]]
+kind = "read"
+text = """
+For the next two weeks the sight-reading belongs to the left hand, in F, and it climbs higher than the bass staff goes.
+
+Start with your little finger on bass F, line 4. Above it: G in the top space, A on the top line, B♭ just above the staff, then Middle C on its ledger line, D above it, and E on a second ledger line. In F, the key signature's flat sits on the bass staff's B line — line 2 — and it means every B, in every octave.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-lh-scale"
+view = "top"
+text = "The scale of F, left hand, from bass F up to the F above Middle C. Watch it climb onto the ledger lines."
+
+[[step]]
+kind = "try"
+exercise = "f-lh-scale"
+text = "Your turn. Read each note from the bass staff as it climbs."
+
+[[step]]
+kind = "try"
+exercise = "lh-f-drill"
+text = "Single notes for the left hand, high on and above the bass staff. Count ledger lines up from Middle C."
+
+[[step]]
+kind = "timed"
+exercise = "lh-f-drill"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Rest the left hand and shake it loose."
+
+[[step]]
+kind = "try"
+exercise = "lh-f-read"
+text = "Six bars for the left hand in F, with eighths, reaching up to the ledger lines. Read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "lh-f-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F: the look takes in key, time, first note and how high it climbs. Then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another for the left hand."
+
+[[exercise]]
+id = "f-lh-scale"
+tempo = 66
+scale = { key = "F", mode = "major", octaves = 1, hand = "left", length = "q" }
+
+[[exercise]]
+id = "lh-f-drill"
+tempo = 60
+meter = [4, 4]
+drill = { find = ["F3", "A3", "Bb3", "C4", "D4", "E4"], hand = "left", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "lh-f-read"
+tempo = 72
+meter = [4, 4]
+left = "F3 q, A3 q, C4 q, A3 q | Bb3 e, A3 e, G3 q, A3 h | C4 q, D4 e, C4 e, Bb3 q, A3 q | G3 w | A3 q, Bb3 q, C4 e, D4 e, E4 q | F3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 761 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 762 }
+check = { notes = 0.85, window = 100 }

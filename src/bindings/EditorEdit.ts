@@ -2,12 +2,20 @@
 import type { AutomationMode } from "./AutomationMode";
 import type { AutomationPoint } from "./AutomationPoint";
 import type { AutomationTarget } from "./AutomationTarget";
+import type { DrumMap } from "./DrumMap";
 import type { EditorCcPoint } from "./EditorCcPoint";
 import type { NewNote } from "./NewNote";
+import type { NoteChance } from "./NoteChance";
+import type { NoteCut } from "./NoteCut";
+import type { NoteDeviation } from "./NoteDeviation";
+import type { NoteLength } from "./NoteLength";
 import type { NoteMove } from "./NoteMove";
 import type { NotePitch } from "./NotePitch";
 import type { NoteTransform } from "./NoteTransform";
+import type { NoteValue } from "./NoteValue";
+import type { NoteValueField } from "./NoteValueField";
 import type { NoteVelocity } from "./NoteVelocity";
+import type { PlacedNote } from "./PlacedNote";
 import type { ScaleKind } from "./ScaleKind";
 import type { Stamp } from "./Stamp";
 
@@ -37,6 +45,24 @@ source: string,
 notes: Array<string>, 
 /**
  * What to do to them.
+ */
+transform: NoteTransform, } | { "do": "transformMany", 
+/**
+ * ⛔⛔ **CLIPS, NOT PATTERNS, AND THAT IS NOT A DETAIL.**
+ *
+ * ▶ The page used to map the selection to `sourceId`s itself — reading
+ * `useArrangement.clips`, which holds only the clips inside the VISIBLE
+ * tick window. So a producer who selected eight clips and then scrolled
+ * away got a transform that reached however many happened to still be
+ * on screen, silently, with the count on the toolbar agreeing with the
+ * wrong answer. ⚠ A selection is not windowed; the clip list is.
+ *
+ * ⛔ The model holds the whole project, so it is the only place that
+ * can turn a selection into patterns without being wrong about it.
+ */
+clips: Array<string>, 
+/**
+ * What to do to each of them.
  */
 transform: NoteTransform, } | { "do": "setRepeat", 
 /**
@@ -74,7 +100,39 @@ muted: boolean,
 /**
  * Which choke group, or none.
  */
-chokeGroup: number | null, } | { "do": "removeDrumLane", 
+chokeGroup: number | null, 
+/**
+ * ⛔ Soloed — TASK-380A: while any lane is, only the soloed play.
+ */
+soloed: boolean, } | { "do": "setSwing", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Whole percent past straight.
+ */
+swing: number, } | { "do": "setDrumMap", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * The map, or none.
+ */
+map: DrumMap | null, } | { "do": "setPadChoke", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * The row's pitch: the pad is `pitch − Root Note`.
+ */
+pitch: number, 
+/**
+ * The group, 1–15, or none.
+ */
+group: number | null, } | { "do": "removeDrumLane", 
 /**
  * Which track's kit.
  */
@@ -190,7 +248,55 @@ source: string,
 /**
  * What each one's velocity is now.
  */
-velocities: Array<NoteVelocity>, } | { "do": "setCcLane", 
+velocities: Array<NoteVelocity>, } | { "do": "setChances", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * What each one's chance is now.
+ */
+chances: Array<NoteChance>, } | { "do": "setVelocityDeviations", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * What each one's deviation is now.
+ */
+deviations: Array<NoteDeviation>, } | { "do": "duplicateNotes", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Which notes. ⚠ Empty is nothing, never *all of them*: a duplicate is
+ * aimed at a selection, and "everything" is a gesture nobody made.
+ */
+notes: Array<string>, 
+/**
+ * How far along to put the copies. ⚠ Zero is *in place*.
+ */
+offsetTicks: number, 
+/**
+ * ⛔⛔ **THE PITCH EACH COPY LANDS ON, BY THE NOTE IT IS A COPY OF** —
+ * CRA4.
+ *
+ * ▶ A diagonal `Ctrl`/`Alt`-drag was a duplicate and then a transpose
+ * of the copies: two operations, two presses of undo, and a first
+ * press that left the copies sitting on top of the originals. ⚠ Per
+ * note rather than one offset, because in a roll folded to a scale a
+ * row is not a semitone. A note with no entry keeps its pitch.
+ */
+pitches?: Array<NotePitch>, } | { "do": "setNoteLengths", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * What each one's length — and, from the left edge, start — is now.
+ */
+lengths: Array<NoteLength>, } | { "do": "setCcLane", 
 /**
  * Which pattern.
  */
@@ -202,7 +308,11 @@ controller: number,
 /**
  * Its points. ⚠ Empty removes the lane.
  */
-points: Array<EditorCcPoint>, } | { "do": "setScale", 
+points: Array<EditorCcPoint>, } | { "do": "setScaleLock", 
+/**
+ * Whether it is on.
+ */
+on: boolean, } | { "do": "setScale", 
 /**
  * The tonic, 0–11.
  */
@@ -210,4 +320,73 @@ root: number,
 /**
  * Which set of intervals.
  */
-kind: ScaleKind, };
+kind: ScaleKind, } | { "do": "placeNotes", 
+/**
+ * Which pattern they go in.
+ */
+source: string, 
+/**
+ * The notes, whole.
+ */
+notes: Array<PlacedNote>, } | { "do": "sliceNotes", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Where each note is cut. ⚠ A note named twice is cut at the first.
+ */
+cuts: Array<NoteCut>, } | { "do": "setNoteValues", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Which number.
+ */
+field: NoteValueField, 
+/**
+ * What each note's number is now.
+ */
+values: Array<NoteValue>, } | { "do": "insertSpace", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Where the space opens, in ticks from the start of the source.
+ */
+atTick: number, 
+/**
+ * How long it is. ⚠ At least one tick.
+ */
+lengthTicks: number, 
+/**
+ * ⛔ **Slice and insert** (FL Studio's): a note sounding across `at_tick` is cut
+ * there, and its back half moves with what follows. ⚠ Absent, it is left whole.
+ */
+slice?: boolean, } | { "do": "deleteSpace", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * Where the space starts.
+ */
+atTick: number, 
+/**
+ * How long it is.
+ */
+lengthTicks: number, } | { "do": "trimNotes", 
+/**
+ * Which pattern.
+ */
+source: string, 
+/**
+ * The selection's start.
+ */
+fromTick: number, 
+/**
+ * Its end. ⚠ After the start.
+ */
+toTick: number, };

@@ -1,0 +1,71 @@
+day = 15
+title = "The four-chord loop"
+minutes = 25
+gate = "loop-1564-c"
+
+[[step]]
+kind = "review"
+item = "day-014/d-major-numbers"
+text = "Warm up: 1 4 5 1, 1 6- 4 5 in D."
+
+[[step]]
+kind = "read"
+text = """
+Four chords, round and round: **1 5 6- 4**. In C, that's C, G, A minor, F. It's one of the most-used loops in pop; whole charts of hits sit on it. Each chord shares at least one note with the next, so the loop flows without effort.
+
+It also never quite lands. The 4 at the end leads back to the 1, and round it goes. That's what makes a loop a loop.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "loop-1564-c"
+text = "1 5 6- 4, twice round. Listen to how the hand hardly moves between chords."
+
+[[step]]
+kind = "try"
+exercise = "loop-1564-c"
+text = "Left hand: 1 5 6- 4, twice. Say each number as its chord goes down."
+
+[[step]]
+kind = "timed"
+exercise = "loop-1564-c"
+text = "In time, one chord a bar. Round twice without a break at the join."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before the hook."
+
+[[step]]
+kind = "read"
+text = """
+Put a **hook** on top: the short line people remember. This one is built only from the chords' own notes, with the highest note landing on the 6- chord — the emotional moment of the loop.
+"""
+
+[[step]]
+kind = "try"
+exercise = "loop-hook"
+text = "The stage plays the loop; you play the hook. Each bar starts on a note of its chord."
+
+[[step]]
+kind = "timed"
+exercise = "loop-hook"
+text = "The hook in time, with the loop under it."
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "loop-1564-c"
+text = "The stage loops 1 5 6- 4. Make up your own right-hand line: start each bar on a note of its chord, and do what you like after that."
+
+[[exercise]]
+id = "loop-1564-c"
+tempo = 76
+chords = { key = "C", numbers = "1 5 6- 4 1 5 6- 4", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "loop-hook"
+tempo = 76
+along = "left"
+right = "G4 q, E4 q, G4 q, C5 q | B4 h, G4 h | A4 q, C5 q, E5 q, C5 q | A4 h, F4 h"
+chords = { key = "C", numbers = "1 5 6- 4", hand = "left", pattern = "blocked" }
+check = { hand = "right" }

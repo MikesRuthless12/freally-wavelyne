@@ -1,0 +1,43 @@
+day = 45
+title = "The C major scale, left hand"
+minutes = 25
+gate = "c-scale-lh"
+
+[[step]]
+kind = "review"
+item = "day-044/c-scale-rh"
+text = "Warm up: the scale in the right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand's fingering for C major: going up, 5–4–3–2–1, then finger 3 crosses over the thumb onto A, then 2–1. Coming down: 1–2–3, the thumb passes under to F, then 1–2–3–4–5.
+
+It's the right hand's pattern mirrored. Where the right hand passes its thumb under going up, the left hand passes its thumb under coming down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-scale-lh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "c-scale-lh"
+text = "The C major scale, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "c-scale-lh"
+text = "In time, evenly."
+
+[[exercise]]
+id = "c-scale-lh"
+tempo = 50
+scale = { key = "C", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }

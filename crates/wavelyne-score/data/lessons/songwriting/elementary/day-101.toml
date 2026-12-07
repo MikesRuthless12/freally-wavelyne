@@ -1,0 +1,48 @@
+day = 101
+title = "Tone: making room with EQ"
+minutes = 30
+gate = "eq"
+
+[[step]]
+kind = "read"
+text = """
+Parts that are balanced and panned can still blur together when they fill the same range of sound. **EQ** shapes a part's tone so each has its own space. Each strip has three bands, measured in dB, with 0 meaning untouched:
+
+- a **low** shelf, at 120 Hz: the weight and boom;
+- a **mid** bell, at 1 kHz: the body and honk;
+- a **high** shelf, at 6 kHz: the brightness and air.
+
+Two common demo moves: **cut the lows of the Chords**, so they stop fighting the Bass for the bottom of the mix; and **lift the highs of the Melody** a little, so it sounds closer and clearer. Small moves — a few dB — go a long way.
+"""
+
+[[step]]
+kind = "make"
+id = "eq"
+tool = "mixer"
+text = "Cut the Chords' low band until the Bass sounds clearer, and lift the Melody's high band a few dB. Switch each change off and on to hear what it does."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["eq:chords:low-cut", "eq:melody:high-boost"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears: two minutes of quiet."
+
+[[step]]
+kind = "read"
+text = "EQ changes loudness as well as tone. A brighter Melody may now lead by more than it needs to, or a thinner Chords part may have slipped back too far. Check the balance again."
+
+[[step]]
+kind = "make"
+id = "eq-balance"
+tool = "mixer"
+text = "Re-check the balance and the peak after your EQ moves."
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line per move: the band, how many dB, and what you heard change."
+targets = ["items:2"]

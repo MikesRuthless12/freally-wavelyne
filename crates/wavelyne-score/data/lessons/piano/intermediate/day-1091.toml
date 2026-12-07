@@ -1,0 +1,47 @@
+day = 1091
+title = "The Winter Garden: A, hands together"
+minutes = 25
+gate = "wg-a"
+
+[[step]]
+kind = "review"
+item = "day-1090/wg-al"
+text = "Warm up: the A section's left hand."
+
+[[step]]
+kind = "read"
+text = """
+The A section with both hands. The left hand holds one chord a bar while the melody moves above it, and the pedal changes once a bar, catching each new chord.
+
+Bars 3 and 7 bring the dominant, A major with a C♯ — the note that makes D minor sound like home when it comes back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "wg-a"
+slow = true
+text = "The A section at half speed."
+
+[[step]]
+kind = "try"
+exercise = "wg-a"
+text = "Together, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "wg-a"
+text = "In time from ♩ = 56."
+
+[[exercise]]
+id = "wg-a"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 8 }
+rit = 1
+right = "A4 q, D5 q, F5 q., E5 e | D5 h, Bb4 h | A4 q, C#5 q, E5 q, G5 q | F5 h, D5 h | F5 q, D5 q, Bb4 q, D5 q | G5 q., F5 e, D5 q, Bb4 q | A4 q, C#5 q, E5 q, C#5 q | D5 w"
+left = "D3+F3+A3 w | D3+G3+Bb3 w | C#3+G3+A3 w | D3+F3+A3 w | D3+F3+Bb3 w | D3+G3+Bb3 w | A2+E3+G3 w | D2+A2+D3 w"
+check = { window = 70, balance = 10, pedal = "legato" }

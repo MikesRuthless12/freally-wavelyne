@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2020s-143-muted-pluck",
+  "type": "artist",
+  "name": "UK Drill 2020s · 143 BPM · muted pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 148,
+      "mode": 143
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Fm",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "drill_3_4"
+    },
+    "hihat": {
+      "fillDensity": 0.45,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "bar_2",
+          "phrase_end"
+        ],
+        "freqPerBar": 0.5,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.7,
+      "slidesPer4Bars": [
+        3,
+        4
+      ],
+      "portamentoMs": [
+        55,
+        95
+      ]
+    }
+  },
+  "melody": {
+    "monophonicBias": 1,
+    "timbreHint": "muted_pluck",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

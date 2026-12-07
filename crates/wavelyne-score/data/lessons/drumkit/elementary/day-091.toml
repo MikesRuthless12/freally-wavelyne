@@ -1,0 +1,71 @@
+day = 91
+title = "Review: splash, bell shuffle, brushes and rods"
+minutes = 25
+review = true
+gate = "review-bell-shuffle"
+
+[[step]]
+kind = "read"
+text = """
+Review day, the first after the checkpoint. Back come the foot splash, the shuffle on the bell, brushes up to tempo, the rods ballad with its fills, and the verse-fill-chorus song section, then a shuffle piece that brings back the triplet fills too.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/chick-splash"
+text = "The ride and the backbeat over the chick-splash feet."
+
+[[step]]
+kind = "review"
+item = "day-086/shuffle-chorus"
+text = "The shuffle verse, the fill, the chorus on bow and bell."
+
+[[step]]
+kind = "review"
+item = "day-087/brush-up"
+text = "Brushes at a medium swing."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and swap the brushes for rods."
+
+[[step]]
+kind = "review"
+item = "day-088/rods-song"
+text = "The rods ballad, fills and all."
+
+[[step]]
+kind = "review"
+item = "day-089/song-section"
+text = "Sticks again: verse, fill, chorus."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The piece is a shuffle, eight bars and a landing. Four bars of verse on the hats, opened by a crash, with the one-beat triplet fill, R L R on the snare, at the end of bar four. A crash on the 1 of bar five, and the chorus on bow and bell with the left foot on two and four. In bar eight, a two-beat triplet fill, two strokes each on the snare, the high tom and the floor tom, into the final crash.
+
+The click is on beat one only. Count the bars and keep the shuffle's short note late.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-bell-shuffle"
+text = "Follow the sheet once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "review-bell-shuffle"
+text = "One take, verse, chorus and both fills."
+
+[[exercise]]
+id = "review-bell-shuffle"
+tempo = 88
+meter = [4, 4]
+click = "one"
+kit = { steps = 12, hat = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ...", crash = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ...", ride = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. x.. | x.. x.. ... ... | ... ... ... ...", bell = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ..x ..x ..x ..x | ..x ..x ..x ..x | ..x ..x ..x ..x | ..x ..x ... ... | ... ... ... ...", pedalhat = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... ... | ... ... ... ...", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... xxx | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. xx. ... | ... ... ... ...", tom1 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ..x x.. | ... ... ... ...", tom3 = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... .xx | ... ... ... ...", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ... | x.. ... ... ...", sticking = "----------  ----------  ----------  -------RLR  ----------  ----------  ----------  -----RLRLRL  -" }
+check = { window = 80 }

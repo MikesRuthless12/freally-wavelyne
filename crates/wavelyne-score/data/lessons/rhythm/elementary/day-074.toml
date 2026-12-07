@@ -1,0 +1,70 @@
+day = 74
+title = "Compound time with two hands"
+minutes = 25
+gate = "compound-hands"
+
+[[step]]
+kind = "review"
+item = "day-073/twelve-eight-triplets"
+text = "Warm up: the same threes, spelt in 12/8."
+
+[[step]]
+kind = "read"
+text = """
+The left hand takes the four big beats of 12/8, a dotted quarter each on C3, while the right hand plays Day 72's blues rhythm above it. It's the shape of a slow blues: a steady walk underneath, the threes on top.
+
+Learn the left hand first. Each note lasts a whole big beat, three eighths, so the key stays down until the next one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "big-four"
+view = "front"
+text = "The left hand alone: four long presses to a bar, and one note for the whole last bar."
+
+[[step]]
+kind = "timed"
+exercise = "big-four"
+text = "Count “one two three, two two three …” and press on each big beat."
+
+[[step]]
+kind = "read"
+text = """
+Now together, with the click leaving out beat one of each bar. The left hand's big beats are steadier than any click. Lean on them, and let the right hand's eighths fit in between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "compound-hands"
+slow = true
+text = "Both hands: together on every big beat, the right hand filling the eighths."
+
+[[step]]
+kind = "timed"
+exercise = "compound-hands"
+text = "Hold the left hand's notes their full length while the right hand moves."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap, shoulders down. Two slow breaths."
+
+[[step]]
+kind = "perform"
+exercise = "compound-hands"
+text = "One take without stopping: a slow blues for two hands."
+
+[[exercise]]
+id = "big-four"
+tempo = 75
+meter = [12, 8]
+click = "all"
+left = "C3 q., C3 q., C3 q., C3 q. | C3 q., C3 q., C3 h. | C3 q., C3 q., C3 q., C3 q. | C3 w."
+check = { held = 0.8 }
+
+[[exercise]]
+id = "compound-hands"
+tempo = 75
+meter = [12, 8]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q. q. q. q. | q e q e q. q. | e e e q. e e e q. | q e q e q e q. | q. e e e q. e e e | q e q e h. | e e e e e e q e q e | w.", left = "q. q. q. q. | q. q. q. q. | q. q. q. q. | q. q. q. q. | q. q. q. q. | q. q. h. | q. q. q. q. | w.", left_key = "C3" }
+check = { held = 0.8 }

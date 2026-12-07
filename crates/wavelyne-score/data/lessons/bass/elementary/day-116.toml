@@ -1,0 +1,81 @@
+day = 116
+title = "The jazz waltz"
+minutes = 25
+gate = "jazz-waltz"
+
+[[step]]
+kind = "review"
+item = "day-115/funk-ghosts"
+text = "Warm up: the ghost-note funk."
+
+[[step]]
+kind = "read"
+text = """
+Jazz plays in three as well as four. In a **jazz waltz** the bass often starts **in one**: a single long note on each bar's first beat, held for the whole bar. Then it walks: **three quarter notes a bar**, the root on one, a chord note on two, and on three a half step into the next root.
+
+Three beats leave less room than four, so every note must count. Today in **F**, in the eighth position: **Fmaj7, Dm7, Gm7, C7**, round and round.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-in-one"
+view = "front"
+text = "The jazz waltz in one: a long root each bar."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-in-one"
+text = "In time, swung, counting “one, two, three”."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and sway in three, stepping on each “one”."
+
+[[step]]
+kind = "read"
+text = """
+Now walking in three, sixteen bars. The third beat of every bar leads: C# into D, F# into G, C# again, now from above, into C, and E into F. The second time round the second beats change, but the leading notes stay.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "jazz-waltz"
+view = "front"
+text = "Walking in three."
+
+[[step]]
+kind = "timed"
+exercise = "jazz-waltz"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "jazz-waltz"
+text = "One take, walking in three."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 116: the jazz waltz. Tomorrow, the bass as a melody: counter-lines up high.
+"""
+
+[[exercise]]
+id = "waltz-in-one"
+tempo = 120
+meter = [3, 4]
+swing = true
+click = "all"
+picking = "fingerBass"
+bass = "3:8 h. | 4:10 h. | 3:10 h. | 4:8 h. | 3:8 h. | 4:10 h. | 3:10 h. | 4:8 h. | 3:8 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "jazz-waltz"
+tempo = 120
+meter = [3, 4]
+swing = true
+click = "all"
+picking = "fingerBass"
+ladder = { from = 108, to = 152, step = 4 }
+bass = "3:8 q, 2:7 q, 4:9 q | 4:10 q, 3:8 q, 3:9 q | 3:10 q, 2:8 q, 4:9 q | 4:8 q, 3:10 q, 3:7 q | 3:8 q, 2:7 q, 4:9 q | 4:10 q, 3:8 q, 3:9 q | 3:10 q, 2:8 q, 4:9 q | 4:8 q, 3:10 q, 3:7 q | 3:8 q, 2:10 q, 4:9 q | 4:10 q, 2:7 q, 3:9 q | 3:10 q, 4:10 q, 4:9 q | 4:8 q, 2:8 q, 3:7 q | 3:8 q, 2:10 q, 4:9 q | 4:10 q, 2:7 q, 3:9 q | 3:10 q, 4:10 q, 4:9 q | 4:8 q, 2:8 q, 3:7 q | 3:8 h."
+check = { window = 90 }

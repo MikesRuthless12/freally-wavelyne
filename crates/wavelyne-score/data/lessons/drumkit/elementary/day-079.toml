@@ -1,0 +1,91 @@
+day = 79
+title = "Brushes with the feet"
+minutes = 25
+gate = "brush-time"
+
+[[step]]
+kind = "review"
+item = "day-078/brush-swing"
+text = "Warm up: the brush swing pattern over the hi-hat foot."
+
+[[step]]
+kind = "read"
+text = """
+Under the brushes the feet play just as they do under the ride in swing: the left foot chicks on two and four, and the right foot **feathers** the kick on every beat, so softly it's felt more than heard.
+
+With brushes everything is quieter, so the feet must be too. A feathered kick that would be fine under a ride can be too much under brushes. Heel down, the beater only just touching the head.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the feet alone, two bars: the right foot on every beat, the left foot on two and four. On two and four both feet go down together.
+
+On the stage the feet barely seem to move, while the hands above them glide and tap.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-feet"
+view = "side"
+text = "The feet alone: a feathered kick on every beat, the chick on two and four."
+
+[[step]]
+kind = "try"
+exercise = "brush-feet"
+text = "In Wait mode. Both feet soft and even."
+
+[[step]]
+kind = "timed"
+exercise = "brush-feet"
+text = "With the click on two and four, where both feet land."
+
+[[step]]
+kind = "break"
+text = "Take your feet off the pedals, stretch your legs and circle your ankles."
+
+[[step]]
+kind = "read"
+text = """
+Now the brushes on top: the right brush tapping, the left sweeping, the feet underneath. Four limbs again, but this time all of them soft.
+
+The tempo climbs a little higher today, towards a medium swing. As it gets faster, keep the sweep smooth and let it get a little shorter, rather than rushing it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-time"
+text = "Four bars of brushes and feet."
+
+[[step]]
+kind = "timed"
+exercise = "brush-time"
+text = "Faster as you pass. Everything soft, everything steady."
+
+[[step]]
+kind = "perform"
+exercise = "brush-time"
+text = "One take, four quiet limbs keeping time."
+
+[[step]]
+kind = "read"
+text = """
+That's swing with brushes, the whole kit at a whisper. Tomorrow the brushes play a slow ballad in straight eighths.
+"""
+
+[[exercise]]
+id = "brush-feet"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 4, kick = "gggg gggg", pedalhat = ".x.x .x.x" }
+check = { window = 100 }
+
+[[exercise]]
+id = "brush-time"
+tempo = 108
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 92, to = 108, step = 4 }
+kit = { steps = 12, snare = "x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", kick = "g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g.. | g.. g.. g.. g..", sticking = "RLRRLR RLRRLR RLRRLR RLRRLR", implement = "brushes" }
+check = { window = 100, accents = "written" }

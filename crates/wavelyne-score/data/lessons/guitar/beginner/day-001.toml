@@ -1,0 +1,97 @@
+day = 1
+title = "Your guitar, holding it, and the open strings"
+minutes = 20
+gate = "open-strings"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the guitar. The stage has a guitar on it now, and the guitarist's two hands show you exactly how every note is played: the **fretting hand** on the neck presses the strings down behind the frets, and the **picking hand** over the body strikes them.
+
+You can play along on your own guitar: turn on Listen and Handscore hears it through a microphone or an instrument cable. A MIDI guitar works too.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, how you hold it. Sit toward the front of a chair without arms, both feet flat on the floor. Rest the guitar's waist on your **right thigh**, its body against your chest, the neck rising a little toward your left so the headstock sits about level with your shoulder. Your right forearm rests on the top edge of the body, and your right hand falls over the strings near the sound hole. Your left hand holds nothing yet: the guitar balances on its own.
+
+Before you play, tune. Open Listen, choose the tuner, and play each open string: the needle shows how far you are from the note, and the string it is.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The six strings, from the thickest (nearest your chin) to the thinnest (nearest the floor), are **E A D G B E**. Say them: *Eddie Ate Dynamite, Good Bye Eddie*.
+
+Guitar music is often written as **TAB**: six lines, one for each string, with the **thinnest string on top**. A number on a line is the fret to press on that string; **0** is the open string, played without pressing anything. The sheet on the music stand shows the TAB under the notes.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Hold the pick between the pad of your thumb and the side of your first finger, its point sticking out a few millimetres, the other fingers curled loosely. Strike the string with a small movement from the wrist, **down** toward the floor, and let the pick come to rest just past it.
+
+Today: each open string, four times, from the thickest to the thinnest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-strings"
+view = "front"
+text = "Watch and listen: four down-strokes on each open string, low E to high E, the pick moving only a little."
+
+[[step]]
+kind = "try"
+exercise = "open-strings"
+text = "Now you: play each note when it is due. The music waits for you, so find each string before you strike it."
+
+[[step]]
+kind = "timed"
+exercise = "open-strings"
+text = "With the click now: one down-stroke on every click. Count “one, two, three, four” out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, open and close your hands a few times, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Now the other way: from the thinnest string back to the thickest. Keep your wrist loose and your strokes small — a big swing makes it hard to hit only the one string you mean.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "open-strings-back"
+text = "High E to low E, four strokes each, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "open-strings"
+text = "One take from start to finish: the guitar on your right thigh, a loose pick, small down-strokes."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: how to hold the guitar and the pick, the six open strings, and how TAB writes them. Tomorrow the fretting hand presses its first notes.
+"""
+
+[[exercise]]
+id = "open-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:0 q, 6:0 q, 6:0 q, 6:0 q | 5:0 q, 5:0 q, 5:0 q, 5:0 q | 4:0 q, 4:0 q, 4:0 q, 4:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 2:0 q, 2:0 q, 2:0 q, 2:0 q | 1:0 q, 1:0 q, 1:0 q, 1:0 q"
+check = { window = 150 }
+
+[[exercise]]
+id = "open-strings-back"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "1:0 q, 1:0 q, 1:0 q, 1:0 q | 2:0 q, 2:0 q, 2:0 q, 2:0 q | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 4:0 q, 4:0 q, 4:0 q, 4:0 q | 5:0 q, 5:0 q, 5:0 q, 5:0 q | 6:0 q, 6:0 q, 6:0 q, 6:0 q"
+check = { window = 140 }

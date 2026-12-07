@@ -1,0 +1,149 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2020s-115-piano-stab",
+  "type": "producer",
+  "name": "Amapiano 2020s · 115 BPM · piano stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "amapiano"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afro-house",
+    "afrobeats"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 118,
+      "mode": 115
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.05,
+      "lockTo808": 0.2,
+      "velocityRange": [
+        0.75,
+        0.81
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.65
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.65,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "none",
+      "portamentoMs": 80
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "perc",
+        "conga",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        5,
+        8
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.75,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "piano_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.5,
+      "ninth": 0.35
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

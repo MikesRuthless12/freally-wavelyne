@@ -1,0 +1,49 @@
+day = 38
+title = "Two-bar tunes"
+minutes = 20
+gate = "tune-two"
+
+[[step]]
+kind = "review"
+item = "day-037/int-seconds"
+text = "Warm up: minor and major seconds."
+
+[[step]]
+kind = "read"
+text = """
+Tunes now last two bars. The first bar usually travels away from home; the second finds its way back. Listen for that journey: out, and back again.
+
+The first note of each bar is lit — a signpost halfway through. Use it. If the second bar starts on E, you know where the tune had got to, and only the way home is left to find.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-two"
+memory = true
+text = "Listen to a few two-bar tunes: out and back."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two"
+text = "Play each tune back, both bars, in time."
+
+[[step]]
+kind = "break"
+text = "Sing the last tune you heard, quietly, then rest your voice and your hands."
+
+[[step]]
+kind = "ask"
+exercise = "int-six-up"
+text = "Seconds, thirds, the fourth and the fifth, all mixed, upwards from the lit note."
+
+[[exercise]]
+id = "tune-two"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 381, count = 5, bars = 2, span = 5, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "int-six-up"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 382, count = 8, intervals = ["m2", "M2", "m3", "M3", "P4", "P5"], direction = "up", range = ["C3", "C5"] }

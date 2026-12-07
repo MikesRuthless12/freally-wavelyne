@@ -1,0 +1,38 @@
+day = 314
+title = "Technique maintenance"
+minutes = 25
+gate = "tech-314"
+
+[[step]]
+kind = "read"
+text = "A technique Day: one scale, one arpeggio, the chromatic scale and contrary motion, all at ♩ = 63."
+
+[[step]]
+kind = "review"
+item = "day-253/f-63"
+text = "F major hands together."
+
+[[step]]
+kind = "review"
+item = "day-254/arp-g-63"
+text = "The G arpeggio, left hand."
+
+[[step]]
+kind = "review"
+item = "day-240/chromatic-d-rh"
+text = "The chromatic scale from D."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "tech-314"
+text = "C major contrary motion over two octaves."
+
+[[exercise]]
+id = "tech-314"
+tempo = 63
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }

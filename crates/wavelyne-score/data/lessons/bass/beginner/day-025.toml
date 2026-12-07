@@ -1,0 +1,93 @@
+day = 25
+title = "Locking in with the kick drum"
+minutes = 25
+gate = "backbeat-groove"
+
+[[step]]
+kind = "review"
+item = "day-024/e-minor-groove"
+text = "Warm up: the E minor rock line."
+
+[[step]]
+kind = "read"
+text = """
+In a band, the bass and the drums are one team: the **rhythm section**. The drummer's **kick drum** (the bass drum, played with the foot) and your notes sit in the same low space, so when they start together they sound like one big instrument. When they miss each other by a little, the whole band sounds loose.
+
+The simplest way to lock in: **play your notes where the kick plays**. A very common rock kick plays on **one**, on **three**, and on the **“and” of three**.
+"""
+
+[[step]]
+kind = "read"
+text = """
+From today the click often steps back to **beats two and four** only, where the drummer's **snare** plays the backbeat. Beats one and three are yours to supply, with your notes and your counting. If you drift from the click, don't stop: keep counting and nudge the next note back onto it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-lock"
+view = "front"
+text = "The kick drum's rhythm on the bass: one, three, and the “and” of three."
+
+[[step]]
+kind = "try"
+exercise = "kick-lock"
+text = "Wait mode first, for the rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "kick-lock"
+text = "In time, the click on two and four. Count all four beats out loud."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Tap your foot on one and three and clap on two and four, for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+Now a groove that fills a little more of the bar: the root on **one**, again on the **“and” of two**, again on **three**, then two eighths on **four** that climb to the octave or the fifth and lead into the next bar. The rest before the “and” of two is what makes it bounce: stop the note right on it.
+
+The chords: **A, D, E, A**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "backbeat-groove"
+view = "front"
+text = "The groove, with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "backbeat-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "backbeat-groove"
+text = "One take, locked in with the backbeat."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 25: the kick drum, the backbeat, and grooving with the click on two and four. Tomorrow: notes that lead from one chord into the next.
+"""
+
+[[exercise]]
+id = "kick-lock"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 64, to = 88, step = 4 }
+bass = "3:0 q, r q, 3:0 e, 3:0 e, r q | 2:0 q, r q, 2:0 e, 2:0 e, r q | 4:0 q, r q, 4:0 e, 4:0 e, r q | 3:0 q, r q, 3:0 e, 3:0 e, r q | 3:0 q, r q, 3:0 e, 3:0 e, r q | 2:0 q, r q, 2:0 e, 2:0 e, r q | 4:0 q, r q, 4:0 e, 4:0 e, r q | 3:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "backbeat-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 92, step = 4 }
+bass = "3:0 q, r e, 3:0 e, 3:0 q, 2:2 e, 1:2 e | 2:0 q, r e, 2:0 e, 2:0 q, 1:2 e, 2:0 e | 4:0 q, r e, 4:0 e, 4:0 q, 3:2 e, 2:2 e | 3:0 q, r e, 3:0 e, 3:0 q, 2:2 e, 1:2 e | 3:0 q, r e, 3:0 e, 3:0 q, 2:2 e, 1:2 e | 2:0 q, r e, 2:0 e, 2:0 q, 1:2 e, 2:0 e | 4:0 q, r e, 4:0 e, 4:0 q, 3:2 e, 2:2 e | 3:0 w"
+check = { window = 150 }

@@ -1,0 +1,41 @@
+/*
+ * ⛔⛔ A ladder of the set's LEDs (`LedLadder.tsx`, TASK-679K): each run of one zone an element
+ * its tiles repeat in, from the foot (or the left), the lit part over it. ⚠ A level runs low to
+ * high left to right in every language, as a frequency axis does (`direction: ltr`). The tiles
+ * are the set's (`--hw-art-meter_cell_*`): no colour is written here.
+ */
+
+.wavelyne-led {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  direction: ltr;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--color-display-bg);
+}
+
+.wavelyne-led-run {
+  position: absolute;
+  inset-inline: 0;
+  background-position: left bottom;
+  background-repeat: repeat-y;
+}
+
+.wavelyne-led[data-across='true'] .wavelyne-led-run {
+  inset-inline-end: auto;
+  inset-block: 0;
+  background-repeat: repeat-x;
+}
+
+.wavelyne-led-lit {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  overflow: hidden;
+}
+
+.wavelyne-led[data-across='true'] .wavelyne-led-lit {
+  inset-inline-end: auto;
+  inset-block: 0;
+}

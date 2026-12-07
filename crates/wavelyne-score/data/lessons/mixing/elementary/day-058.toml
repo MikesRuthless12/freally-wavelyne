@@ -1,0 +1,46 @@
+day = 58
+title = "Solo to find, mix to decide"
+minutes = 25
+gate = "found-fixed"
+
+[[step]]
+kind = "read"
+text = """
+Solo is a magnifying glass. It is the fastest way to find a problem, a boomy note, a harsh edge, a compressor pumping, because nothing else covers it. It is also a trap. A part that sounds thin alone often sits perfectly in the mix, and a part that sounds rich alone often crowds everything else.
+
+So mixers keep to a rule: solo to find, then decide with everything playing. Solo pairs help too. Ctrl-click (Cmd-click on a Mac) a second S to hear two parts together, such as the drums and the bass, the pair that must lock.
+"""
+
+[[step]]
+kind = "make"
+id = "search"
+tool = "mixer"
+text = "Balance the beat. Then solo each part, and the drums and bass as a pair, looking for one problem in each."
+minutes = 5
+start = { style = "boom-bap", seed = 58, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "problems"
+tool = "notebook"
+text = "List what you found, one line per problem, with the part it is in."
+targets = ["items:2"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "found-fixed"
+tool = "mixer"
+text = "Fix each problem with the full mix playing, unsoloing to judge every move. Keep the bass steady and centred under the drums and the print at −6 dBFS or under."
+start = { style = "boom-bap", seed = 58, bars = 8 }
+targets = ["comp:bass", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "read"
+text = """
+If a fix you made in solo sounded wrong once everything played, that is the trap at work, and noticing it is the skill. Tomorrow you build a balance in layers, using solo the right way round.
+"""

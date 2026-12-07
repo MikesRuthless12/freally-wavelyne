@@ -1,5 +1,5 @@
 /**
- * The keyboard contract every modal in Ronin owes its user.
+ * The keyboard contract every modal in Wavelyne owes its user.
  *
  * ⛔ **One implementation, three dialogs.** Settings solved this properly —
  * focus the first thing on the way in, trap `Tab` inside, restore focus on the
@@ -19,6 +19,8 @@
  */
 
 import { useCallback, useEffect, useRef } from 'react';
+
+import { playMove } from '../../lib/interfaceSounds';
 
 /**
  * Everything focusable inside an element, in tab order.
@@ -80,6 +82,44 @@ export function useModalKeys<T extends HTMLElement>(
     if (element !== null) focusableIn(element)[0]?.focus();
   }, [open]);
 
+  // ⛔⛔ **FOCUS LOST TO `<body>` COMES BACK IN** — M3's closeout probe
+  // (2026-10-31). ▶ A modal that stays open while its contents change can
+  // unmount the very control that holds focus — Settings ▸ MIDI's *Learn* did —
+  // and focus falls to `<body>`, where this dialog hears neither `Esc` nor
+  // `Tab` while it still covers the window. The agreement (CRB18) and the update
+  // prompt each patched that fall for themselves; this is the floor under all.
+  //
+  // ⚠ **Only a fall to nowhere** — `<body>`, or a control of this dialog that
+  // was switched off while it held focus, which takes no keys either (React
+  // reuses a button across two branches of one shape: Learn's Cancel became a
+  // disabled Forget). Focus a component moved on purpose — into a nested
+  // dialog, to the control that replaced the one it lost — is left where it
+  // is: this runs after the DOM change that caused it, so any such move has
+  // already landed. ⚠ No scroll, so a long panel stays where the producer had
+  // it.
+  useEffect(() => {
+    const element = ref.current;
+    if (!open || element === null) return undefined;
+    const watch = new MutationObserver(() => {
+      const active = document.activeElement;
+      const lost =
+        active === null ||
+        active === document.body ||
+        (element.contains(active) && active.matches(':disabled'));
+      if (!lost || !element.isConnected) return;
+      (focusableIn(element)[0] ?? element).focus({ preventScroll: true });
+    });
+    watch.observe(element, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'hidden', 'inert'],
+    });
+    return () => {
+      watch.disconnect();
+    };
+  }, [open]);
+
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent<T>) => {
       // ⛔ Stops the application's dispatcher seeing keys meant for the modal.
@@ -109,4 +149,48 @@ export function useModalKeys<T extends HTMLElement>(
   );
 
   return { ref, onKeyDown };
+}
+
+/**
+ * ⛔⛔ **A dialog's sounds: `modal.open` as it opens, `modal.close` as it
+ * closes** — the Freally family's interface sounds (`lib/interfaceSounds.ts`).
+ *
+ * ⚠ **A separate hook from [[useModalKeys]], on purpose**: the menus share the
+ * keyboard contract and are not dialogs, and a whoosh on every menu is a sound
+ * a producer turns off.
+ *
+ * - **A change of `open` sounds; the first render does not.** A dialog already
+ *   open when it mounts was not opened by a hand — the first-run agreement, the
+ *   update question. ⚠ Pass `opensOnMount` for a dialog its parent mounts ON a
+ *   press (the agreement's review, a crash report), which has no `false` to
+ *   change from.
+ * - **Unmounting while open is closing**: the agreement and the crash report
+ *   simply disappear when answered.
+ * - ⚠ **React's development double effects make no sound.** A mount's simulated
+ *   unmount is followed at once by the remount, so the close it would play is
+ *   deferred a microtask and dropped when the dialog turns out to be alive.
+ */
+export function useModalSound(open: boolean, opensOnMount = false): void {
+  const was = useRef<boolean | null>(null);
+  const alive = useRef(false);
+
+  useEffect(() => {
+    const before = was.current;
+    was.current = open;
+    if (before === null) {
+      if (open && opensOnMount) playMove('modal.open');
+      return;
+    }
+    if (before !== open) playMove(open ? 'modal.open' : 'modal.close');
+  }, [open, opensOnMount]);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      queueMicrotask(() => {
+        if (!alive.current && was.current === true) playMove('modal.close');
+      });
+    };
+  }, []);
 }

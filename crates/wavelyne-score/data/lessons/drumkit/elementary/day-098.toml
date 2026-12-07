@@ -1,0 +1,76 @@
+day = 98
+title = "Review: fills, colours and phrases"
+minutes = 25
+review = true
+gate = "review-fills"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week's fills went one, two and four beats long, round all four toms, in sixteenths and in triplets, landing on one crash or the other or both. The splash and the china added colour, the four-bar phrase gave the fills their place, and the click stepped back to every other bar. Each comes back now, then an eight-bar piece with a bit of everything.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/tom-fills-one"
+text = "One-beat fills, high and low."
+
+[[step]]
+kind = "review"
+item = "day-093/tom-fills-two"
+text = "Two-beat fills, one to each crash."
+
+[[step]]
+kind = "review"
+item = "day-094/bar-fill"
+text = "The bar-long fill and both crashes."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-095/straight-triplet-fills"
+text = "Triplet fills in a straight groove."
+
+[[step]]
+kind = "review"
+item = "day-096/colours"
+text = "The splash and the china."
+
+[[step]]
+kind = "review"
+item = "day-097/four-bar-form"
+text = "Two four-bar phrases."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars and a landing. A one-beat fill on the rack toms in bar two, onto the left crash. A two-beat fill down all four toms in bar four, onto the right crash. A splash with the kick on the "and" of four in bar six. A bar riding the china in bar seven. And the bar-long fill in bar eight, onto both crashes.
+
+The click is on the first beat of every other bar. Count the bars out loud.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-fills"
+text = "Follow the sheet once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "review-fills"
+text = "One take, every fill and every colour."
+
+[[exercise]]
+id = "review-fills"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | .... .... .... .... | .... .... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... .... | .... x... .... x... | .... x... .... .... | .... x... .... x... | .... x... .... x... | .... X... .... X... | xxxx .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... xx.. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", splash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..X. | .... .... .... .... | .... .... .... .... | .... .... .... ....", china = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... x... x... x... | .... .... .... .... | .... .... .... ....", kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ..x. | x... .... x.x. .... | x... x... x... x... | x... .... .... ....", sticking = "----------  -------RLRL  ----------  -----RLRLRLRL  ----------  ----------  ------  RLRLRLRLRLRLRLRL  LR" }
+check = { window = 80, accents = "written" }

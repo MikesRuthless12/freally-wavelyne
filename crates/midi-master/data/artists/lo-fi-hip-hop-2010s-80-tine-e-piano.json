@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-2010s-80-tine-e-piano",
+  "type": "artist",
+  "name": "Lo-Fi Hip Hop 2010s · 80 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "lofi hip hop",
+    "chillhop",
+    "instrumental hip hop"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "boom-bap",
+    "neo-soul",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 88,
+      "mode": 80
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "humanize": {
+      "quantizeStrength": 0.6,
+      "velocityVar": 0.26,
+      "timingJitterMs": {
+        "kick": 7,
+        "snare": 11,
+        "closedHat": 13,
+        "openHat": 13,
+        "rim": 10,
+        "ride": 8,
+        "perc": 12
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.24
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "rimshotLayer": true,
+      "transient": "medium",
+      "offGridMs": -47
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "independent_riff",
+    "register": [
+      30,
+      48
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "M2",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.2
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "octaveJumpProb": 0.02
+  },
+  "chords": {
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

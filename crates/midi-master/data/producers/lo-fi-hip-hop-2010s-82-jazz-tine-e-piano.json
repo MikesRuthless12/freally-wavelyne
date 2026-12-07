@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-2010s-82-jazz-tine-e-piano",
+  "type": "producer",
+  "name": "Lo-Fi Hip Hop 2010s · 82 BPM · jazz tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "lofi-hiphop"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "neo-soul",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 90,
+      "mode": 82
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.4,
+      "lockTo808": 0.05
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 10
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.15
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      64,
+      84
+    ],
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.1,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "jazz_rhodes"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.5,
+      "ninth": 0.45
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "passingTones": 0.4
+  }
+}

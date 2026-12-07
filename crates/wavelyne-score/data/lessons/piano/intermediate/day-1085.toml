@@ -1,0 +1,42 @@
+day = 1085
+title = "Review: sixths and two voices"
+minutes = 25
+review = true
+gate = "rev1085"
+
+[[step]]
+kind = "read"
+text = "Review Day. Two new skills this week: scales a sixth apart, and two voices in one hand. Three reviews, then Sixths Song as a performance."
+
+[[step]]
+kind = "review"
+item = "day-1081/c6-1081"
+text = "C major a sixth apart."
+
+[[step]]
+kind = "review"
+item = "day-1084/ch-l"
+text = "Evening Hymn's left hand."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Whatever is due."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "rev1085"
+text = "Sixths Song, both hands: the top voice singing."
+
+[[exercise]]
+id = "rev1085"
+tempo = 76
+meter = [4, 4]
+rit = 1
+right = "A4+F5 q, Bb4+G5 q, C5+A5 h | D5+Bb5 q, C5+A5 q, Bb4+G5 h | A4+F5 q, G4+E5 q, F4+D5 q, E4+C5 q | F4+D5 h, E4+C5 h | A4+F5 q, C5+A5 q, Bb4+G5 q, A4+F5 q | G4+E5 q, Bb4+G5 q, A4+F5 q, G4+E5 q | F4+D5 q, E4+C5 q, G4+E5 q, E4+C5 q | A4+F5 w"
+left = "F3 w | G3 h, C3 h | F3 h, Bb2 h | Bb2 h, C3 h | F3 h, E3 h | C3 h, F3 h | Bb2 h, C3 h | F3 w"
+check = { window = 60, top = 10, balance = 8 }

@@ -1,0 +1,58 @@
+day = 115
+title = "F major and D minor arpeggios"
+minutes = 25
+gate = "arps-four"
+
+[[step]]
+kind = "review"
+item = "day-114/arp-am-rh"
+text = "Warm up: the A minor arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+Two more: **F major** (F, A, C, F) and **D minor** (D, F, A, D) — same fingers, all white keys. Then a run of four in a row: C, G, A minor, F. Look at each new root before you move.
+"""
+
+[[step]]
+kind = "try"
+exercise = "arp-f-rh"
+text = "F major arpeggio, right hand, then the left."
+
+[[step]]
+kind = "try"
+exercise = "arp-dm-lh"
+text = "D minor arpeggio, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arps-four"
+text = "C, G, A minor, F — right hand, one after another."
+
+[[step]]
+kind = "timed"
+exercise = "arps-four"
+text = "In time, moving between them on the beat."
+
+[[exercise]]
+id = "arp-f-rh"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 1, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-dm-lh"
+tempo = 60
+arpeggio = { key = "D", mode = "minor", octaves = 1, hand = "left", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arps-four"
+tempo = 66
+meter = [4, 4]
+right = "C4 e 1, E4 e 2, G4 e 3, C5 e 5, G4 e 3, E4 e 2, C4 q 1 | G4 e 1, B4 e 2, D5 e 3, G5 e 5, D5 e 3, B4 e 2, G4 q 1 | A4 e 1, C5 e 2, E5 e 3, A5 e 5, E5 e 3, C5 e 2, A4 q 1 | F4 e 1, A4 e 2, C5 e 3, F5 e 5, C5 e 3, A4 e 2, F4 q 1"
+check = { window = 80 }

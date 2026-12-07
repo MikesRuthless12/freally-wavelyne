@@ -1,0 +1,54 @@
+day = 177
+title = "Danny Boy"
+minutes = 25
+gate = "danny-a"
+
+[[step]]
+kind = "review"
+item = "day-176/high-notes"
+text = "Warm up: the high tune."
+
+[[step]]
+kind = "read"
+text = """
+The **Londonderry Air** is an Irish melody first written down in the 1850s; with words added in 1913 it became the song **Danny Boy**. It's one of the most loved slow tunes there is.
+
+It starts with a three-note upbeat, and its right hand dips **below Middle C** — to B, A and even G♯ — so you'll read ledger lines *under* the treble staff. Count down from Middle C's ledger line: C on the line, B just below it, A on the next line down.
+
+Today, the first half of the tune.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "danny"
+text = "The whole song."
+
+[[step]]
+kind = "try"
+exercise = "danny-a"
+text = "Bars 1–9, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "danny-a"
+text = "Bars 1–9 in time, singing."
+
+[[exercise]]
+id = "danny-a"
+tempo = 60
+classic = "danny-boy-londonderry-air"
+bars = [1, 9]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "danny"
+tempo = 66
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

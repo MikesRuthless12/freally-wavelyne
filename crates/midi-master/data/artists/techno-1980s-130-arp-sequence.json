@@ -1,0 +1,152 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "techno-1980s-130-arp-sequence",
+  "type": "artist",
+  "name": "Techno 1980s · 130 BPM · arp sequence",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "techno"
+  ],
+  "era": "1981-present",
+  "genres": [
+    "techno",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "techno",
+    "house"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 135,
+      "mode": 130
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "C#m",
+        "Gm",
+        "Em",
+        "G#m"
+      ],
+      "weights": [
+        4,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "humanize": {
+      "timingJitterMs": {
+        "kick": 0,
+        "closedHat": 5,
+        "openHat": 5,
+        "perc": 12,
+        "cowbell": 8
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.02
+    },
+    "snare": {
+      "stack": [
+        "clap"
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.9,
+      "openHat": {
+        "prob": 0.92,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "cowbell",
+        "tom",
+        "crash"
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32,
+      "fillBeforeSection": false
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.2,
+    "glideProb": 0.04
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "monophonicBias": 1,
+    "emptyBarBias": 0.34,
+    "timbreHint": "arp_sequence"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 8,
+      "outro": 8
+    },
+    "sectionRules": {
+      "hook": {
+        "parts": [
+          "drums",
+          "melody",
+          "chords",
+          "countermelody"
+        ]
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": false
+    }
+  }
+}

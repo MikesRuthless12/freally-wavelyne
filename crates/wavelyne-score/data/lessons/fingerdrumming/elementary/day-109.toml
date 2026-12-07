@@ -1,0 +1,74 @@
+day = 109
+title = "No click at all"
+minutes = 25
+gate = "ghost-piece"
+
+[[step]]
+kind = "review"
+item = "day-108/ghost-phrase-first"
+text = "Warm up: the phrase with the count-in only."
+
+[[step]]
+kind = "read"
+text = """
+Today the click is switched off altogether. The count-in still shows you the tempo, and after it there's nothing to lean on but your own hands.
+
+The piece adds one more fill: a half-bar of doubles at the end of bar four, then the paradiddle fill at the end of bar eight. A short fill halfway, a long one at the end, the shape from Day 103.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-piece"
+view = "top"
+text = "Follow the pads, and count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-piece"
+text = "No click. Faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let them hang loose for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Before the last take, a few minutes of your own. The stage plays the hats; under them, play the kick, the snare and its ghost notes, and every fourth bar a fill you choose. Nothing is checked.
+"""
+
+[[step]]
+kind = "free"
+exercise = "backing-hats"
+seconds = 120
+text = "The ghost-note groove under the hats, a fill of your own every fourth bar."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-piece"
+text = "One take, no click, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint: the rudiments alone and around the kit, the grooves, and the ghost-note groove with its fills, the click on the count-in only. You've played all of it already.
+"""
+
+[[exercise]]
+id = "ghost-piece"
+tempo = 84
+meter = [4, 4]
+click = "none"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ....", snare = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g xxxx .... | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .xxx .xxx .xxx .xxx | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... X... .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... X... .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X... | .... .... .... ....", sticking = "-RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL -RR LRRL RRLL RRLL -RR LRRL -RL-R LRRL -RR LRRL -RLR LR-RL -RR LRRL -RL-R LRRL RLRR LRLL RLRR LRLL -R" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "backing-hats"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "RR RR RR RR RR RR RR RR RR RR RR RR RR RR RR RR" }
+check = { window = 80 }

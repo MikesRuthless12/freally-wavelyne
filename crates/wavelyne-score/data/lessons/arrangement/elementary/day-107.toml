@@ -1,0 +1,54 @@
+day = 107
+title = "The riff splits"
+minutes = 30
+gate = "split"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your rock song. Play verse 1 into the first hook and listen for the riff: which rows play it?"
+start = { style = "rock", seed = 106, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A rock riff often begins in **unison**: the guitars and the bass play the same figure together, and it hits like one big instrument. Then, at the hook, one guitar **splits off** and plays a harmony a third above the riff. The same figure, suddenly in two voices.
+
+It's doubling turning into harmony, and the listener feels the hook open up.
+"""
+
+[[step]]
+kind = "make"
+id = "split"
+tool = "song"
+text = "In verse 1, let the Counter double the riff in unison (copy the Chords' top line into a unique Counter clip); in the hook, move the counter's copy to a third above the riff, in the key. Check wants the grade's Section contrast."
+minutes = 12
+targets = ["grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the moment of the split. If the harmony sits too close to the melody, move it up an octave so it rings above the voice. If the verse unison sounds thin, let the bass join it an octave below.
+"""
+
+[[step]]
+kind = "make"
+id = "refine"
+tool = "song"
+text = "Play verse 1 into the hook twice, and adjust the octave of the unison or the harmony until the split is clear."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Riff split'. One line: what happens to the riff at the moment the hook begins?"
+targets = ["items:1"]

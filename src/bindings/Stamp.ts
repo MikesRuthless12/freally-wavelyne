@@ -32,4 +32,19 @@ variance: number,
 /**
  * ⛔ **Its own seed.** The same seed gives the same wander, for ever.
  */
-seed: number, };
+seed: number, 
+/**
+ * ⛔⛔ **The part of the lane's travel this stamp may reach**, when not all of it — the
+ * lane migration of 2026-11-14 (`Project::migrate_lanes`).
+ *
+ * ▶ A stamp on a control whose range then WIDENED is carried across by its own numbers —
+ * amount, offset and wander rescaled onto the new travel, the Kata itself untouched, so
+ * every other lane stamped with it is exactly as it was. ⚠ What the rescale cannot carry is
+ * the clamp: an offset and an amount that once ran into the top of the old range and held
+ * there would now run on past it. So the migration records the old range's ends here, in
+ * the new travel, and the stamp holds there as it always did.
+ *
+ * ⚠ `serde(default)` and left out when `None` — the whole travel — so every stamp written
+ * before it, and every one not migrated, reads and writes exactly as it did.
+ */
+reach?: [number, number], };

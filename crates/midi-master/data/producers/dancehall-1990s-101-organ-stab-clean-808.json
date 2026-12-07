@@ -1,0 +1,113 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-101-organ-stab-clean-808",
+  "type": "producer",
+  "name": "Dancehall 1990s · 101 BPM · organ stab, clean sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1997-2008",
+  "genres": [
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 108,
+      "mode": 101
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0,
+      "transient": 0.94,
+      "reverb": 0.24
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.25
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.94,
+    "endVariation": false,
+    "timbreHint": "organ_stab",
+    "loopVerbatim": true,
+    "motifPitchCount": [
+      1,
+      2
+    ]
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

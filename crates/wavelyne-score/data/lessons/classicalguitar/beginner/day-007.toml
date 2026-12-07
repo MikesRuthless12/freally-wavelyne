@@ -1,0 +1,79 @@
+day = 7
+title = "Review: the first week"
+minutes = 25
+review = true
+gate = "week-one-piece"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Coming back to what you learned a few days ago, after a little time away, is what makes it stick. Today: the week's exercises one by one, then a short new piece that puts them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-001/thumb-pattern"
+text = "The thumb on the bass strings."
+
+[[step]]
+kind = "review"
+item = "day-002/im-first-mixed"
+text = "i and m in turn on the first string."
+
+[[step]]
+kind = "review"
+item = "day-003/one-and-two"
+text = "Crossing between the first and second strings."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand, stretch, and sit back down with the guitar on your left thigh."
+
+[[step]]
+kind = "review"
+item = "day-004/three-strings"
+text = "The three treble strings."
+
+[[step]]
+kind = "review"
+item = "day-005/eighth-walk"
+text = "Eighths walking across the strings."
+
+[[step]]
+kind = "review"
+item = "day-006/open-study"
+text = "Your first study."
+
+[[step]]
+kind = "read"
+text = """
+In a performance you keep going, whatever happens. If a note comes out wrong, don't stop to fix it: keep counting and play the next one on its beat. A listener notices a stopped beat far more than one stray note.
+
+Today's piece has everything from the week: a bass note with the thumb at the start of each bar, the fingers taking turns above it, quarters, eighths, and a long note to finish.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-one-piece"
+view = "front"
+text = "Listen once and follow the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "week-one-piece"
+text = "Play it through, counting out loud."
+
+[[step]]
+kind = "perform"
+exercise = "week-one-piece"
+text = "Your first performance: start to finish, without stopping."
+
+[[exercise]]
+id = "week-one-piece"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "6:0 q, 2:0 q i, 1:0 q m, 2:0 q i | 5:0 q, 3:0 e i, 2:0 e m, 1:0 h i | 4:0 q, 3:0 q i, 2:0 q m, 3:0 q i | 5:0 h, 6:0 h | 6:0 q, 1:0 e i, 1:0 e m, 2:0 q i, 1:0 q m | 5:0 q, 2:0 e i, 2:0 e m, 3:0 q i, 2:0 q m | 4:0 q, 3:0 q i, 2:0 e m, 2:0 e i, 1:0 q m | 6:0 w"
+check = { window = 150 }

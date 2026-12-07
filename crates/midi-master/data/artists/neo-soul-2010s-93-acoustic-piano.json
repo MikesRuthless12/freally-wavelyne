@@ -1,0 +1,348 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-2010s-93-acoustic-piano",
+  "type": "artist",
+  "name": "Neo-Soul 2010s · 93 BPM · acoustic piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "soul",
+    "neo-soul",
+    "rnb",
+    "pop"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "pop-60s-70s",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 62,
+      "max": 132,
+      "mode": 93
+    },
+    "keys": {
+      "values": [
+        "C",
+        "Eb",
+        "B",
+        "G",
+        "Ab",
+        "Ebm",
+        "C#m"
+      ],
+      "weights": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.3,
+      "velocities": {
+        "main": [
+          0.5,
+          0.8
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "conga",
+        "perc"
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.55,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "syncopated_cell"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    },
+    "borrowed": {
+      "iv": 0.2
+    },
+    "timbreHint": "piano",
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "v",
+          "i"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "III",
+          "v",
+          "i",
+          "VI"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "iv",
+          "VII",
+          "III",
+          "VI"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "ii",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "melody": {
+    "register": [
+      55,
+      72
+    ],
+    "chordToneBias": 0.72,
+    "timbreHint": "acoustic_piano"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "horn_section"
+  },
+  "bassline": {
+    "followRootsProb": 0.8,
+    "timbreHint": "electric_bass"
+  },
+  "modes": [
+    {
+      "name": "jazz-soul",
+      "weight": 5
+    },
+    {
+      "name": "pop-soul",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 94,
+          "max": 119,
+          "mode": 104
+        },
+        "keys": {
+          "values": [
+            "C",
+            "Db",
+            "Ab"
+          ],
+          "weights": [
+            2,
+            1,
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "major"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "IV"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "ii",
+              "v",
+              "i"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "i",
+              "IV"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "III",
+              "v",
+              "i",
+              "VI"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "iv",
+              "VII",
+              "III",
+              "VI"
+            ],
+            "weight": 1
+          }
+        ],
+        "extensions": {
+          "triad": 0.8,
+          "seventh": 0.15,
+          "ninth": 0.05
+        }
+      },
+      "melody": {
+        "register": [
+          53,
+          70
+        ]
+      },
+      "bassline": {
+        "followRootsProb": 0.6,
+        "passingTones": [
+          "M2",
+          "P5"
+        ]
+      }
+    },
+    {
+      "name": "ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 62,
+          "max": 70,
+          "mode": 66
+        },
+        "keys": {
+          "values": [
+            "Eb"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "scales": {
+          "values": [
+            "major"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "ii",
+              "v",
+              "i"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "i",
+              "IV"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "III",
+              "v",
+              "i",
+              "VI"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "iv",
+              "VII",
+              "III",
+              "VI"
+            ],
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+day = 133
+title = "Review: phrases and form"
+minutes = 25
+review = true
+gate = "review-form"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the grooves grew into phrases: counted in fours, eights and sixteens, marked by crashes and fills, and kept alive by variations in the kick and the cymbals. Today they come back, then a sixteen-bar phrase that changes cymbals halfway.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/four-bar-phrases"
+text = "Four-bar phrases, crash and fill."
+
+[[step]]
+kind = "review"
+item = "day-128/eight-bar-phrase"
+text = "Eight bars: a small fill and a big one."
+
+[[step]]
+kind = "review"
+item = "day-129/kick-variations"
+text = "The answering kick."
+
+[[step]]
+kind = "review"
+item = "day-130/hat-ride-phrase"
+text = "The hats, then the ride."
+
+[[step]]
+kind = "review"
+item = "day-131/sixteen-bar-phrase"
+text = "Sixteen bars."
+
+[[step]]
+kind = "break"
+text = "A short rest. Hands in your lap, a slow breath out."
+
+[[step]]
+kind = "read"
+text = """
+The phrase: eight bars on the hats with the answering kick, a small fill at bar four and the hat opening at the end of bar eight; then a crash and eight bars on the ride, a small fill at bar twelve and the whole-bar fill at bar sixteen. Count in eights.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-form"
+view = "top"
+text = "Watch it once through."
+
+[[step]]
+kind = "timed"
+exercise = "review-form"
+reps = 2
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-form"
+text = "One take without stopping."
+
+[[exercise]]
+id = "review-form"
+tempo = 96
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 88, to = 96, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ...x ..x. ..x. | x... .... x.x. .... | .... .... .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+hat     = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

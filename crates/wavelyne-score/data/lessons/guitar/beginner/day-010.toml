@@ -1,0 +1,103 @@
+day = 10
+title = "Changing chords: E minor to A"
+minutes = 20
+gate = "em-a-bars"
+
+[[step]]
+kind = "review"
+item = "day-009/a-quarters"
+text = "Warm up: four bars of A."
+
+[[step]]
+kind = "read"
+text = """
+Changing from one chord to the next, in time, is most of what a rhythm guitarist does. Three ideas make it easier:
+
+**Move the fingers together**, as one shape, rather than one at a time. **Look ahead**: know the next shape before you need it. And **keep the strum going**: the beat never waits for the fingers. If a change isn't ready, strum on time anyway. A beat of open strings is far better than a gap.
+"""
+
+[[step]]
+kind = "read"
+text = """
+From Em to A, the second and third fingers leave strings 5 and 4, and all three fingers land across strings 4, 3 and 2. Try the move a few times without strumming: Em, A, Em, A, slowly, watching the fingers come down together.
+
+Then today's exercise: four strums of Em, four of A, and again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-a-bars"
+view = "front"
+text = "A bar of Em, a bar of A, twice: the change on every bar line."
+
+[[step]]
+kind = "try"
+exercise = "em-a-bars"
+text = "Wait mode: take the time you need to land each shape."
+
+[[step]]
+kind = "timed"
+exercise = "em-a-bars"
+text = "In time. Start moving on beat four, so the new chord is ready for “one”."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake both hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now the **one-minute change**. For a minute, change back and forth between two chords as many times as you can, strumming each chord once, and only counting a change when every string rings. Write the number down. Tomorrow, try to beat it. Fifteen in a minute is a fine start; thirty is a good goal for the end of the week.
+"""
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute: strum Em once, change to A, strum once, and back. Count every clean change."
+
+[[step]]
+kind = "read"
+text = """
+Now the change comes twice as often: two strums of Em, two of A, all through the bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-a-twos"
+view = "front"
+text = "Two strums of each chord."
+
+[[step]]
+kind = "timed"
+exercise = "em-a-twos"
+text = "In time. Keep the strums even, even while the fingers hurry."
+
+[[step]]
+kind = "perform"
+exercise = "em-a-bars"
+text = "One take: a bar of each, the strum never stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 10: your first chord changes, and the one-minute drill. Tomorrow, a third chord: D major.
+"""
+
+[[exercise]]
+id = "em-a-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 68, step = 4 }
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0"
+check = { window = 150 }
+
+[[exercise]]
+id = "em-a-twos"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 w 0+2+3+0+0+0"
+check = { window = 150 }

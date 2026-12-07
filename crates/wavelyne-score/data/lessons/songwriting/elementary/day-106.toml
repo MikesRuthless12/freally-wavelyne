@@ -1,0 +1,42 @@
+day = 106
+title = "A song in a week: the chorus"
+minutes = 30
+gate = "chorus8"
+
+[[step]]
+kind = "read"
+text = """
+Song 8 is written fast: five Days from nothing to a demo. Writing quickly is a skill of its own. It teaches you to decide, keep moving, and trust that rewriting comes later — and it fills a catalogue.
+
+Choose your way in. You've used four: a **title** (songs 1 and 5), a **track** (song 2), a **story** (song 6) and **chords** (song 7). Pick the one that felt most natural — or the one that felt hardest, for the practice.
+
+The rule this week: when you notice something to fix, write it in the notebook and move on.
+"""
+
+[[step]]
+kind = "make"
+id = "way-in"
+tool = "notebook"
+text = "Write your way in on the first line. Then five minutes of material for it: titles, groove words, a story seed, or progressions in numbers."
+minutes = 5
+targets = ["items:5", "timer"]
+
+[[step]]
+kind = "make"
+id = "chorus8"
+tool = "lyrics"
+text = "Save your current song as a named version, then load today's example in a dance-pop style. Write song 8's chorus in one go: the title set, four lines, a melody with a repeating figure."
+minutes = 14
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["title:hook", "lines:hook:4", "grade:hookStrength", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch. Don't go back to the chorus yet."
+
+[[step]]
+kind = "make"
+id = "fix-list"
+tool = "notebook"
+text = "Two lines: what you'd fix in the chorus if you had the time. Leave them for Day 109."
+targets = ["items:2"]

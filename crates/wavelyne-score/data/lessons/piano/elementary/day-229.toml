@@ -1,0 +1,73 @@
+day = 229
+title = "God Rest Ye Merry, Gentlemen"
+minutes = 25
+gate = "godrest-rh"
+
+[[step]]
+kind = "review"
+item = "day-228/gm-scale-rh"
+text = "Warm up: G minor."
+
+[[step]]
+kind = "read"
+text = """
+**God Rest Ye Merry, Gentlemen** is an English carol at least three hundred years old, in E minor. It has an upbeat, a strong, marching four, the key's F♯s, and a B7 chord whose D♯ you know from the E harmonic minor scale.
+
+Today the tune, in two halves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "godrest"
+
+[[step]]
+kind = "try"
+exercise = "godrest-a"
+text = "Bars 1–10, right hand."
+
+[[step]]
+kind = "try"
+exercise = "godrest-b"
+text = "Bars 10–20, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "godrest-rh"
+text = "The whole tune."
+
+[[exercise]]
+id = "godrest-a"
+tempo = 92
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 10]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "godrest-b"
+tempo = 92
+classic = "god-rest-ye-merry-gentlemen"
+bars = [10, 20]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "godrest-rh"
+tempo = 92
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 20]
+hands = "right"
+ladder = { from = 84, to = 108, step = 6 }
+check = { window = 80 }
+
+[[exercise]]
+id = "godrest"
+tempo = 104
+classic = "god-rest-ye-merry-gentlemen"
+bars = [1, 20]
+hands = "both"
+check = { window = 80, balance = 10 }

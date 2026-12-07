@@ -1,0 +1,39 @@
+day = 199
+title = "In your own words"
+minutes = 25
+gate = "can-do"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint. Today you look at your own work against ten plain statements — the skills of this half of the section. For each one, find the evidence: a song and a bar where you did it. If you can point to it, it's yours. If you can't yet, write that down too; it tells you what to take into the next section.
+
+The ten statements:
+
+I can build a verse to its end. I can vary flows across a song and switch inside a verse. I can run, stack and close a rhyme chain. I can choose a pocket, hold it, and switch it. I can write a call-and-response hook. I can break a song down for a bridge. I can carry one idea through every verse. I can write a verse to fit someone else's song. I can finish a song to a deadline. I can rewrite a song with versions and read the diff.
+"""
+
+[[step]]
+kind = "make"
+id = "can-do"
+tool = "notebook"
+minutes = 15
+text = "Write the ten statements, one per line, and beside each the song and bar that shows it — or 'not yet'."
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the list."
+
+[[step]]
+kind = "read"
+text = """
+Read the list back. The 'not yet' lines aren't failures; they're a plan. Most writers find one or two skills they reach for in every song and one they've barely touched. Both are worth knowing.
+"""
+
+[[step]]
+kind = "make"
+id = "next-plan"
+tool = "notebook"
+text = "Write the skill you use most, and the one you'd most like to grow next."
+targets = ["items:2"]

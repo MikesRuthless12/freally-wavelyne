@@ -1,0 +1,46 @@
+day = 185
+title = "A singer's range"
+minutes = 30
+gate = "range"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a rubber ball bouncing down a flight of steps. Each bounce lower, the slap on the concrete, the child running after it, where it finally stops."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A melody's **range** is the distance from its lowest note to its highest, counted in **semitones**: twelve semitones make an octave, from one C to the next.
+
+Most voices are comfortable across about an octave and a little more. Much wider and the top strains or the bottom disappears; much narrower and the song can feel as if it never leaves the room.
+
+A new target: **range:7:15** checks that the song's melody spans between seven and fifteen semitones. Every section counts, so check the Intro and Outro too, if the example gave them a tune.
+"""
+
+[[step]]
+kind = "make"
+id = "range"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and find the melody's lowest and highest notes. Bring the span within seven to fifteen semitones, moving the fewest notes you can."
+targets = ["range:7:15", "fits"]
+
+[[step]]
+kind = "break"
+text = "Sing your song's lowest note and its highest, gently, then shake out your shoulders."
+
+[[step]]
+kind = "read"
+text = "Sing the whole song quietly to yourself with it playing. If any note makes you reach, it will make another singer reach too; move it, or the whole section, a step or two."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *In range*. One line: your melody's span in semitones, and the note you moved to get there."
+targets = ["words:12"]

@@ -1,0 +1,46 @@
+day = 36
+title = "Release"
+minutes = 25
+gate = "breathing"
+
+[[step]]
+kind = "read"
+text = """
+**Release** is how quickly the compressor lets go once the sound falls back below the threshold. It matters most on parts that hold their notes, like chords.
+
+With a very fast release, the compressor jumps back up between and even within notes, and the sound can flutter or seem to swell after each hit. With a very slow release it never quite lets go: the part stays turned down, sounds smaller, and loses its life. Between them is a release that rises and falls with the music, so the compression seems to breathe in time with the beat.
+"""
+
+[[step]]
+kind = "make"
+id = "three-releases"
+tool = "mixer"
+text = "Compress the chords firmly, about 6 dB off at 4:1, and listen to Release at 20 ms, then 200 ms, then 1500 ms, matching Makeup each time."
+minutes = 6
+start = { style = "lofi-hiphop", seed = 36, bars = 8 }
+targets = ["comp:chords", "timer"]
+
+[[step]]
+kind = "make"
+id = "release-notes"
+tool = "notebook"
+text = "A line for each release: what the chords did between their hits."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "breathing"
+tool = "mixer"
+text = "Find the release where the light falls back just before the next chord arrives, then ease the compression to 2 to 4 dB and rebalance. Keep the print at −6 dBFS or under."
+start = { style = "lofi-hiphop", seed = 36, bars = 8 }
+targets = ["comp:chords", "peak-db:-6"]
+
+[[step]]
+kind = "read"
+text = """
+Watching the light is a fine guide for release: it should rise with each hit and settle before the next. If it never settles, the release is too slow for the tempo; if it flickers on every small change, it may be too fast.
+"""

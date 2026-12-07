@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Wavelyne DSP in a browser — TASK-098A</title>
+<body style="font: 14px system-ui; padding: 2rem">
+  <h1>Can Wavelyne's DSP run in a browser?</h1>
+  <p id="state">idle</p>
+  <pre id="out"></pre>
+  <script type="module">
+    const state = document.getElementById('state');
+    const out = document.getElementById('out');
+    const say = (line) => {
+      out.textContent += line + '\n';
+    };
+
+    async function run() {
+      // ⛔ Compiled on the MAIN thread — a worklet cannot fetch.
+      const bytes = await (
+        await fetch('./target/wasm32-unknown-unknown/release/wavelyne_web_spike.wasm')
+      ).arrayBuffer();
+      const module = await WebAssembly.compile(bytes);
+      say(`module         ${bytes.byteLength} bytes`);
+
+      const context = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
+      say(`sample rate    ${context.sampleRate}`);
+      say(`base latency   ${(context.baseLatency * 1000).toFixed(2)} ms`);
+      await context.audioWorklet.addModule('./worklet.js');
+
+      const node = new AudioWorkletNode(context, 'wavelyne', {
+        outputChannelCount: [2],
+        processorOptions: { module, voices: 12 },
+      });
+      let reports = 0;
+      const started = performance.now();
+      node.port.onmessage = (event) => {
+        reports += 1;
+        if (reports === 5) {
+          const elapsed = performance.now() - started;
+          const blocks = event.data.blocks;
+          say(`blocks         ${blocks}`);
+          say(`peak           ${event.data.peak.toFixed(4)}`);
+          // ⛔ **Setup, not load.** An AudioWorklet is paced by the audio
+          // clock, so elapsed can never be less than the audio duration — this
+          // line is the fetch, compile, addModule and resume, and reading it as
+          // a cost figure says the DSP is 2× too slow when it is 11.6 % of
+          // budget. The real figure is measured on the main thread.
+          say(`setup + wall   ${elapsed.toFixed(0)} ms (NOT a load measurement)`);
+          say(
+            event.data.peak > 1e-3
+              ? 'VERDICT: the DSP renders audible sound in an AudioWorklet.'
+              : 'VERDICT: it ran and produced silence.',
+          );
+          state.textContent = 'done';
+          window.__wavelyneSpike = { blocks, peak: event.data.peak, elapsed };
+        }
+      };
+      node.connect(context.destination);
+      await context.resume();
+      state.textContent = 'running';
+    }
+
+    document.body.addEventListener(
+      'click',
+      () => {
+        void run();
+      },
+      { once: true },
+    );
+    // ⚠ Autoplay policy needs a gesture; automation clicks the body.
+    window.__wavelyneStart = run;
+  </script>
+</body>

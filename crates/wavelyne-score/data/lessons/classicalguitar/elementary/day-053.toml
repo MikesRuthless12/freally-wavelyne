@@ -1,0 +1,86 @@
+day = 53
+title = "Amazing Grace with a thumb bass"
+minutes = 25
+gate = "amazing-grace-bass"
+
+[[step]]
+kind = "review"
+item = "day-052/amazing-grace"
+text = "Warm up: Amazing Grace, the melody alone."
+
+[[step]]
+kind = "read"
+text = """
+Today Amazing Grace gets a bass. First the thumb learns its own part: one long note in every bar, on the first beat, each held for all three beats. There are only three basses: **C** at the third fret of the fifth string, **F** at the third fret of the fourth, and **G** at the third fret of the sixth.
+
+The upbeat is a silent beat for the thumb: it waits, and comes in on the first strong beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "grace-basses"
+view = "front"
+text = "The thumb's part alone: C, F and G, a bass to every bar."
+
+[[step]]
+kind = "timed"
+exercise = "grace-basses"
+text = "With the click: one bass on every first beat, held for the whole bar."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, open and close your left hand slowly, and shake it out."
+
+[[step]]
+kind = "read"
+text = """
+Now both together. On every first beat the bass and the melody's long note sound as a pinch, and the melody's other notes follow on top. Where the bass is F, the left hand holds F on the fourth string with finger 3 and C on the second with finger 1, one of the hand's first real shapes.
+
+Keep the melody in front and the bass gentle beneath it, and keep swaying in three.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "amazing-grace-bass"
+view = "front"
+text = "Listen once: the melody over its basses."
+
+[[step]]
+kind = "try"
+exercise = "amazing-grace-bass"
+text = "Wait mode: both fingers down before each pinch."
+
+[[step]]
+kind = "timed"
+exercise = "amazing-grace-bass"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "amazing-grace-bass"
+text = "One take from start to finish: two voices in three."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 53: a whole tune in three with its bass. Tomorrow a new kind of sign on the staff: the rest, a written silence.
+"""
+
+[[exercise]]
+id = "grace-basses"
+tempo = 76
+meter = [3, 4]
+pickup = 1
+click = "all"
+right = "r q | C3 h. | C3 h. | F3 h. | C3 h. | C3 h. | C3 h. | G2 h. | G2 h. | C3 h. | C3 h. | F3 h. | C3 h. | C3 h. | G2 h. | C3 h"
+check = { window = 100 }
+
+[[exercise]]
+id = "amazing-grace-bass"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+click = "all"
+ladder = { from = 64, to = 80, step = 4 }
+right = "G3 q | C3+C4 h, E4 e, C4 e | C3+E4 h, D4 q | F3+C4 h, A3 q | C3+G3 h, G3 q | C3+C4 h, E4 e, C4 e | C3+E4 h, D4 q | G2+G4 h. | G2+G4 h, E4 q | C3+G4 h, E4 e, C4 e | C3+E4 h, D4 q | F3+C4 h, A3 q | C3+G3 h, G3 q | C3+C4 h, E4 e, C4 e | G2+E4 h, D4 q | C3+C4 h"
+check = { window = 100 }

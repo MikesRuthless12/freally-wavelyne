@@ -1,0 +1,59 @@
+day = 117
+title = "Recovering with two hands"
+minutes = 25
+gate = "recovery-two-hands"
+
+[[step]]
+kind = "review"
+item = "day-104/poly-drop"
+text = "Warm up: coming back in after a stop, in two against three."
+
+[[step]]
+kind = "read"
+text = """
+The last recovery practice of the section, with two hands that do different things. When the stage stops the music, both hands stop, and both come back together at the next bar line.
+
+The danger is that each hand wants to restart where *it* left off. Don't let them. Keep one count going, out loud under your breath if you like, and bring both hands back on "one". Whatever was happening in the bar you missed is gone; play the bar you come back to.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "drop-two-hands-all"
+text = "With the click on every beat. When the music stops, count on and come back with both hands on “one”."
+
+[[step]]
+kind = "break"
+text = "Stand up, take a slow breath in and out, and sit down tall."
+
+[[step]]
+kind = "watch"
+exercise = "recovery-two-hands"
+text = "Eight bars, each hand with its own job, the click on beat one only."
+
+[[step]]
+kind = "timed"
+exercise = "recovery-two-hands"
+text = "When the stage stops, keep the count going. Both hands back together at the next bar line."
+
+[[step]]
+kind = "perform"
+exercise = "recovery-two-hands"
+text = "One take. Stops and all, the beat never leaves you."
+
+[[exercise]]
+id = "drop-two-hands-all"
+tempo = 72
+meter = [4, 4]
+click = "all"
+drop = true
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | q q q q | e e e e h | q. e q. e | q q h | e e q e e q | w", left = "h h | w | h h | w | h h | q q h | h h | w", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "recovery-two-hands"
+tempo = 72
+meter = [4, 4]
+click = "one"
+drop = true
+rhythm = { key = "C4", pattern = "re e re e re e re e | q. e q q | e q e q q | s s e q h | q q q q | t t t q h | e. s q e. s q | q rh.", left = "q q q q | w | h h | q q h | e q e q q | h h | q q q q | q rh.", left_key = "C3" }
+check = { held = 0.8 }

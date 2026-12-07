@@ -1,0 +1,61 @@
+day = 63
+title = "Review: borrowed chords and pushes"
+minutes = 25
+review = true
+gate = "review-63"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: colours from one home, borrowed chords (4-, ♭7, ♭6, ♭3), secondary dominants, and the push. Each comes back once, then a progression that mixes a borrowed chord with secondary dominants.
+"""
+
+[[step]]
+kind = "review"
+item = "day-058/falling-line"
+text = "1 4 4- 1, with its falling top line."
+
+[[step]]
+kind = "review"
+item = "day-059/flat-six-seven"
+text = "1 ♭6 ♭7 1."
+
+[[step]]
+kind = "review"
+item = "day-060/secondary-tour"
+text = "The secondary-dominant tour."
+
+[[step]]
+kind = "review"
+item = "day-061/dominant-chain"
+text = "The chain of sevenths."
+
+[[step]]
+kind = "review"
+item = "day-062/push-bars"
+text = "Pushes over the bar line."
+
+[[step]]
+kind = "break"
+text = "A short rest before the last exercise."
+
+[[step]]
+kind = "read"
+text = """
+In G: **1 37 6- 17 4 4- 1 57**. That's G, B7 (five of six), E minor, G7 (five of four), C, C minor (borrowed), G, D7.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-63"
+text = "In G: 1 37 6- 17, then 4 4- 1 57. Spot each note from outside the key as it comes."
+
+[[step]]
+kind = "timed"
+exercise = "review-63"
+text = "In time. The last 57 turns you back to the start."
+
+[[exercise]]
+id = "review-63"
+tempo = 72
+chords = { key = "G", numbers = "1 37 6- 17 4 4- 1 57", hand = "left", pattern = "blocked" }

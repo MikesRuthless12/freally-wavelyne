@@ -1,0 +1,84 @@
+day = 51
+title = "Soul: melodic lines and chromatic steps"
+minutes = 25
+gate = "soul-line"
+
+[[step]]
+kind = "review"
+item = "day-050/one-drop-line"
+text = "Warm up: the reggae line in A minor."
+
+[[step]]
+kind = "read"
+text = """
+The great soul bass lines of the sixties and seventies are **melodic**: they move all the time, between roots, chord notes and passing notes, and they love the **chromatic step**: a note a half step (one fret) below the next root, sliding the ear into it.
+
+From below: E into F, F# into G, B into C. Each is one fret under its target, so the finger simply moves up one fret. Today, roots of **C, F** and **G** in the seventh position, each change led by its half step.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chromatic-steps"
+view = "side"
+text = "Three roots, then a half step into the next."
+
+[[step]]
+kind = "timed"
+exercise = "chromatic-steps"
+text = "In time. The half step leans into the next “one”."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now a soul line through **C, Am, Dm, G**, the most common turn in the style. Each bar: the root on one, a rest, the root again, then a little melody through the chord's notes that ends one step from the next root. Listen for the F# at the end of the Dm bar, pulling into G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "soul-line"
+view = "front"
+text = "The soul line, twice through."
+
+[[step]]
+kind = "try"
+exercise = "soul-line"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "soul-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "soul-line"
+text = "One take, singing through every bar."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 51: chromatic steps and a soul line. Tomorrow, country: walk-ups and walk-downs.
+"""
+
+[[exercise]]
+id = "chromatic-steps"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+bass = "4:8 q, 4:8 q, 4:8 q, 3:7 q | 3:8 q, 3:8 q, 3:8 q, 3:9 q | 3:10 q, 3:10 q, 3:10 q, 4:7 q | 4:8 q, 4:8 q, 4:8 q, 3:7 q | 3:8 q, 3:8 q, 3:8 q, 3:9 q | 3:10 q, 3:10 q, 3:10 q, 4:7 q | 4:8 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "soul-line"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 2:10 q | 2:7 q, r e, 2:7 e, 3:10 e, 3:8 e, 3:7 q | 4:10 q, r e, 4:10 e, 3:8 e, 2:7 e, 3:9 q | 3:10 q, r e, 3:10 e, 2:9 e, 2:7 e, 4:7 q | 4:8 q, r e, 4:8 e, 3:7 e, 3:10 e, 2:10 q | 2:7 q, r e, 2:7 e, 3:10 e, 3:8 e, 3:7 q | 4:10 q, r e, 4:10 e, 3:8 e, 2:7 e, 3:9 q | 3:10 q, r e, 3:10 e, 2:9 e, 2:7 e, 4:7 q | 4:8 w"
+check = { window = 120 }

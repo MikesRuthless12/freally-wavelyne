@@ -1,0 +1,48 @@
+day = 69
+title = "Three-bar tunes"
+minutes = 25
+gate = "tune-three-bars"
+
+[[step]]
+kind = "review"
+item = "day-068/cad-four"
+text = "Warm up: four kinds of ending."
+
+[[step]]
+kind = "read"
+text = """
+Three bars is long enough that you can't hold it all as one picture. So break it up. Remember the first bar's shape, then the second's, then hear how the third bar brings the tune home. Small pieces, held one at a time, add up to a long tune — musicians call this **chunking**.
+
+The first note of each bar is lit, one signpost per chunk. The tunes reach from C up to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-three-bars"
+memory = true
+text = "Listen to a few three-bar tunes, bar by bar."
+
+[[step]]
+kind = "ask"
+exercise = "tune-three-bars"
+text = "Play each tune back, all three bars, in time."
+
+[[step]]
+kind = "break"
+text = "Hum the last tune quietly, in its three pieces, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "cad-four-b"
+text = "Four kinds of ending, once more: play each bass line back."
+
+[[exercise]]
+id = "tune-three-bars"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 691, count = 4, bars = 3, span = 6, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "cad-four-b"
+tempo = 72
+ear = { kind = "progression", seed = 692, count = 4, progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi"] }

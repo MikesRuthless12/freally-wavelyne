@@ -1,0 +1,67 @@
+day = 66
+title = "The surprise: V to vi"
+minutes = 25
+gate = "cad-interrupted"
+
+[[step]]
+kind = "review"
+item = "day-065/chord-major-inv"
+text = "Warm up: major chords in every position."
+
+[[step]]
+kind = "read"
+text = """
+The most dramatic ending is the **interrupted cadence**. The music builds to V, and you expect home — then it swerves to vi, the minor chord on A. In C the bass moves G to A instead of G to C: one step up instead of down to home.
+
+It sounds like a surprise, a door that opens onto a different room. Composers use it to stretch a phrase, because after it the music has to try again to get home.
+
+Today the questions mix the perfect cadence with the interrupted one. Both pass through V; listen to where the last chord lands.
+"""
+
+[[step]]
+kind = "try"
+exercise = "surprise-feel"
+text = "Left hand: one phrase that comes home, one that swerves to A minor at the last moment."
+
+[[step]]
+kind = "watch"
+exercise = "cad-interrupted"
+memory = true
+text = "Listen for the surprise."
+
+[[step]]
+kind = "ask"
+exercise = "cad-interrupted"
+text = "Four chords: play the bass line back. Home on C, or the swerve to A?"
+
+[[step]]
+kind = "break"
+text = "Sit back and let your hands rest in your lap for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+New tunes in D minor: thumb on the D above Middle C, with E, F, G and A under fingers 2 to 5. Home is D, and the F gives the minor third.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "tune-dm"
+text = "Two-bar tunes in D minor. The first note of each bar is lit."
+
+[[exercise]]
+id = "surprise-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "I IV V I I IV V vi", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "cad-interrupted"
+tempo = 72
+ear = { kind = "progression", seed = 661, count = 4, progressions = ["I IV V I", "I IV V vi"] }
+
+[[exercise]]
+id = "tune-dm"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 662, count = 5, bars = 2, span = 5, lengths = ["q", "h"], key = "Dm" }

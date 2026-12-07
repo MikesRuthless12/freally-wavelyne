@@ -1,0 +1,80 @@
+day = 165
+title = "Dead notes: popped ghosts"
+minutes = 25
+gate = "dead-notes"
+
+[[step]]
+kind = "review"
+item = "day-164/slap-slides"
+text = "Warm up: the sliding slap groove."
+
+[[step]]
+kind = "read"
+text = """
+Ghost notes aren't only for the thumb. A **popped ghost** is a pop on a string the fretting hand only touches: a sharp, dry **clack**, like a rim shot on a snare. Thumb ghosts tick, popped ghosts clack, and between them the bass becomes a drum kit.
+
+The first drill on **A**: slap the root, pop a ghost, a thumb ghost, then pop the real octave. Keep the fretting hand on the strings the whole time: it presses for notes and relaxes for ghosts.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "popped-ghosts"
+view = "front"
+text = "Root, popped ghost, thumb ghost, popped octave."
+
+[[step]]
+kind = "timed"
+exercise = "popped-ghosts"
+text = "In time. Notes ring, ghosts click and clack."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a groove on **Dm** and **G**, sixteenths all the way: roots slapped, octaves popped, ghosts of both kinds between them, and little runs at the end of each half-bar. The more ghosts, the more the real notes jump out.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dead-notes"
+view = "front"
+text = "The dead-note groove."
+
+[[step]]
+kind = "timed"
+exercise = "dead-notes"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "dead-notes"
+text = "One take, percussive and tight."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 165: dead notes. Tomorrow, disco slap at full speed.
+"""
+
+[[exercise]]
+id = "popped-ghosts"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "slap"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop, 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop, 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop, 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop | 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop, 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop, 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop, 4:5 s T, 2:7 s x pop, 4:5 s x T, 2:7 s pop | 4:5 w T"
+check = { window = 90 }
+
+[[exercise]]
+id = "dead-notes"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "3:5 s T, 3:5 s x T, 1:7 s x pop, 3:5 s T, 1:7 s pop, 3:5 s x T, 1:7 s x pop, 1:5 s pop, 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:8 s T, 2:5 s pop, 2:7 s pop, 1:7 s x pop, 1:7 s pop | 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:5 s T, 1:7 s pop, 3:5 s x T, 1:7 s x pop, 1:5 s pop, 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:8 s T, 2:5 s pop, 2:7 s pop, 1:7 s x pop, 1:7 s pop | 4:3 s T, 4:3 s x T, 2:5 s x pop, 4:3 s T, 2:5 s pop, 4:3 s x T, 2:5 s x pop, 2:3 s pop, 4:3 s T, 4:3 s x T, 2:5 s x pop, 3:3 s T, 3:5 s T, 2:3 s pop, 2:5 s x pop, 2:5 s pop | 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:5 s T, 1:7 s pop, 3:5 s x T, 1:7 s x pop, 1:5 s pop, 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:8 s T, 2:5 s pop, 2:7 s pop, 1:7 s x pop, 1:7 s pop | 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:5 s T, 1:7 s pop, 3:5 s x T, 1:7 s x pop, 1:5 s pop, 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:8 s T, 2:5 s pop, 2:7 s pop, 1:7 s x pop, 1:7 s pop | 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:5 s T, 1:7 s pop, 3:5 s x T, 1:7 s x pop, 1:5 s pop, 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:8 s T, 2:5 s pop, 2:7 s pop, 1:7 s x pop, 1:7 s pop | 4:3 s T, 4:3 s x T, 2:5 s x pop, 4:3 s T, 2:5 s pop, 4:3 s x T, 2:5 s x pop, 2:3 s pop, 4:3 s T, 4:3 s x T, 2:5 s x pop, 3:3 s T, 3:5 s T, 2:3 s pop, 2:5 s x pop, 2:5 s pop | 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:5 s T, 1:7 s pop, 3:5 s x T, 1:7 s x pop, 1:5 s pop, 3:5 s T, 3:5 s x T, 1:7 s x pop, 3:8 s T, 2:5 s pop, 2:7 s pop, 1:7 s x pop, 1:7 s pop | 3:5 w T"
+check = { window = 90 }

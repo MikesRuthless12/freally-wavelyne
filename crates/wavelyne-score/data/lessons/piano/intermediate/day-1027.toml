@@ -1,0 +1,62 @@
+day = 1027
+title = "Reading with feeling"
+minutes = 25
+gate = "read1027c"
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading isn't only notes and rhythms. Today's readings have their dynamics written in: find the marking before you start and hold the whole passage at that level.
+
+Before each one: the key signature, the time signature, the first note of each hand. Count a bar in your head, then go, and keep going.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read1027a"
+text = "Eight bars in D♭."
+
+[[step]]
+kind = "perform"
+exercise = "read1027b"
+text = "Eight bars in B♭ minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1027c"
+text = "Eight bars in A major, in 6/8."
+
+[[step]]
+kind = "ask"
+exercise = "ear1027"
+text = "Ears: a short progression. Play its bass line back — and listen to the last two chords: home, or a surprise?"
+
+[[exercise]]
+id = "read1027a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Db", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10271, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1027b"
+tempo = 69
+meter = [3, 4]
+read = { hand = "both", position = "Bbm", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 10272, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "read1027c"
+tempo = 92
+meter = [6, 8]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 10273, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "ear1027"
+tempo = 72
+ear = { kind = "progression", seed = 10274, count = 4, key = "F", progressions = ["I IV V7 I", "I IV V7 vi", "I ii V7 I", "I IV I V"], range = ["C3", "C5"] }

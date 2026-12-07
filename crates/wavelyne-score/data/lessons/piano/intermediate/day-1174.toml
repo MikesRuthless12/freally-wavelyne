@@ -1,0 +1,75 @@
+day = 1174
+title = "Where the key changes"
+minutes = 30
+gate = "card10"
+
+[[step]]
+kind = "review"
+item = "day-1173/burst-ht"
+text = "The bursts, hands together."
+
+[[step]]
+kind = "read"
+text = """
+How do you see a key change coming? Look for three signs.
+
+A new accidental that **stays**: F sharps again and again mean G major or E minor. A **cadence** in the new key: its dominant chord going to its home chord. And the left hand **settling** on a new home note at the end of a phrase.
+
+Before sight-reading, scan the whole card for all three. You will often find the change before you play a note.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card10"
+text = "D minor that turns to F major. Find the last C sharp: after it, the music is in F."
+
+[[step]]
+kind = "perform"
+exercise = "card12"
+text = "G major moving to D, in three. Find the first C sharp."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "fs-ht"
+text = "F sharp major, hands together: the thumbs only on the white keys, E sharp and B."
+
+[[step]]
+kind = "timed"
+exercise = "q18"
+text = "Quicksilver bars 1 to 8, from ♩ = 60."
+
+[[exercise]]
+id = "card10"
+tempo = 66
+meter = [4, 4]
+right = "D5 q, A4 q, F4 q, A4 q | Bb4 q, G4 q, E4 q, C#5 q | D5 h, F5 h | E5 q, C5 q, Bb4 q, G4 q | A4 q, C5 q, F5 q, C5 q | D5 q, Bb4 q, F4 q, D5 q | C5 q, E5 q, G5 q, Bb4 q | A4 w"
+left = "D3+F3 w | G2+D3 h, A2+E3 h | D3+A3 w | C3+E3 h, C3+G3 h | F2+C3 w | Bb2+D3 w | C3+E3 h, C3+G3 h | F2+C3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "card12"
+tempo = 72
+meter = [3, 4]
+right = "D5 q, B4 q, G4 q | A4 q, B4 q, C5 q | B4 h, A4 q | G4 h. | A4 q, C#5 q, E5 q | D5 q, F#5 q, A5 q | G5 q, E5 q, C#5 q | D5 h."
+left = "G2+D3 h. | D2+A2 h. | G2+B2 h, D3+F#3 q | G2+D3 h. | A2+E3 h. | D3+A3 h. | A2+G3 h. | D3+F#3 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "fs-ht"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "q18"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 60, to = 68, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }

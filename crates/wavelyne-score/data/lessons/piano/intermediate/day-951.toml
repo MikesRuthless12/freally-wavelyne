@@ -1,0 +1,69 @@
+day = 951
+title = "Reading in the new keys"
+minutes = 25
+gate = "rd-951c"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+Reading with five or six sharps or flats: don't count accidentals note by note. Look at the key signature, put the hand in the key — thumbs on the white keys it uses — and trust the shape.
+
+Four short readings, each in a new key: B, D flat, G sharp minor and B flat minor.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-951a"
+text = "B major."
+
+[[step]]
+kind = "perform"
+exercise = "rd-951b"
+text = "D flat major."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-951c"
+text = "G sharp minor, in three."
+
+[[step]]
+kind = "perform"
+exercise = "rd-951d"
+text = "B flat minor, in six-eight."
+
+[[exercise]]
+id = "rd-951a"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "B", bars = 6, lengths = ["q", "e", "h", "q."], range = 8, seed = 9511 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-951b"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Db", bars = 6, lengths = ["q", "e", "h", "q."], range = 8, seed = 9512 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-951c"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "G#m", bars = 6, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9513 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-951d"
+tempo = 84
+meter = [6, 8]
+read = { hand = "both", position = "Bbm", bars = 6, lengths = ["q.", "q", "e"], range = 8, seed = 9514 }
+check = { window = 80 }

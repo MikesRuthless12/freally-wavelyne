@@ -1,0 +1,55 @@
+day = 142
+title = "Width: left and right"
+minutes = 25
+gate = "width"
+
+[[step]]
+kind = "read"
+text = """
+**Pan** places a part between the left and right speakers. Two parts in the same place, in the same register, cover each other up; pull them apart and both come clear.
+
+The centre usually belongs to the foundation and the lead: the bass, the kick and the melody. Parts that play in the middle register together, such as the chords and the counter, can sit apart, one to each side.
+"""
+
+[[step]]
+kind = "make"
+id = "centre"
+tool = "mixer"
+text = "Load today's loop, a pop groove, and listen with every strip panned to the centre. Which two parts are hardest to tell apart?"
+start = { style = "pop-2020s", seed = 142, bars = 8 }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "width"
+tool = "mixer"
+text = "Keep the Melody and Bass in the centre, pan the Chords to the left and the Counter to the right. Check reads each strip's pan."
+minutes = 8
+targets = ["pan:melody:centre", "pan:bass:centre", "pan:chords:left", "pan:counter:right"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back in a minute."
+
+[[step]]
+kind = "read"
+text = """
+Panned apart, the chords and the counter stop competing: each has its own side. Listen for the counter's answers now: they seem to come from somewhere, rather than out of the middle of everything.
+
+Try swapping the two sides. Neither is right; the room just feels a little different. A part counts as **wide** once it sits at least a third of the way to one side.
+"""
+
+[[step]]
+kind = "make"
+id = "swap"
+tool = "mixer"
+text = "Swap the sides, Chords right and Counter left, then keep whichever you prefer. Check only wants both of them wide."
+targets = ["pan:chords:wide", "pan:counter:wide"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which part became easier to hear once the chords and the counter moved apart?"
+targets = ["items:1"]

@@ -1,0 +1,58 @@
+day = 544
+title = "Ears and reading"
+minutes = 25
+gate = "read544"
+
+[[step]]
+kind = "review"
+item = "day-543/r543-ec"
+text = "Warm up: Evening Chorale."
+
+[[step]]
+kind = "read"
+text = "Ears and eyes: chords in any position, major or minor; a short tune in E♭ by ear; then a sight-reading in three with its dynamic marked."
+
+[[step]]
+kind = "ask"
+exercise = "ear544a"
+text = "Each chord: its lowest note, then the chord."
+
+[[step]]
+kind = "watch"
+exercise = "ear544b"
+memory = true
+text = "Listen to a few short tunes in E♭."
+
+[[step]]
+kind = "ask"
+exercise = "ear544b"
+text = "Play back each tune. Its first note is shown."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read544"
+text = "Eight bars in E minor, in three, at the marked dynamic."
+
+[[exercise]]
+id = "ear544a"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "chord", qualities = ["major", "minor"], inversions = true, count = 8, seed = 5441, range = ["C4", "C6"] }
+
+[[exercise]]
+id = "ear544b"
+tempo = 72
+meter = [4, 4]
+given = "first"
+ear = { kind = "melody", key = "Eb", bars = 2, span = 5, lengths = ["q", "h", "e"], count = 4, seed = 5442 }
+
+[[exercise]]
+id = "read544"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Em", bars = 8, lengths = ["q", "h", "e", "h."], range = 7, marks = true, seed = 5443 }
+check = { window = 90 }

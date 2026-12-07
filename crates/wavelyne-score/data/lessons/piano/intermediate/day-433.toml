@@ -1,0 +1,70 @@
+day = 433
+title = "Chords that hardly move"
+minutes = 25
+gate = "prog-c"
+
+[[step]]
+kind = "review"
+item = "day-432/wv-432"
+text = "Warm up: Weathervane."
+
+[[step]]
+kind = "read"
+text = """
+Inversions are not only for practising: they let a chord change while the hand barely moves. Play C major in root position, then F major as C–F–A: the C stays put and two fingers rise one step. Then G major as B–D–G: everything slides down a little. Then home.
+
+Moving from chord to chord by the smallest steps is called good **voice-leading**. It sounds smooth, and it is easy on the hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-c"
+view = "front"
+text = "Watch how little the right hand travels."
+
+[[step]]
+kind = "try"
+exercise = "prog-c"
+text = "C major: the right hand's chords over the left hand's roots."
+
+[[step]]
+kind = "timed"
+exercise = "prog-c"
+text = "In time, the chords firm and together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "prog-g"
+text = "The same journey in G major."
+
+[[step]]
+kind = "try"
+exercise = "prog-f-lh"
+text = "In F, the left hand does the moving: its chords too are inversions, chosen to stay close."
+
+[[exercise]]
+id = "prog-c"
+tempo = 66
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, C4+F4+A4 h 1+3+5 | B3+D4+G4 h 1+2+5, C4+E4+G4 h 1+3+5 | C4+E4+A4 h 1+2+5, C4+F4+A4 h 1+3+5 | B3+D4+G4 h 1+2+5, C4+E4+G4 h 1+3+5"
+left = "C3 h 1, F2 h 5 | G2 h 4, C3 h 1 | A2 h 3, F2 h 5 | G2 h 4, C3 h 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "prog-g"
+tempo = 66
+meter = [4, 4]
+right = "G3+B3+D4 h 1+3+5, G3+C4+E4 h 1+3+5 | F#3+A3+D4 h 1+2+5, G3+B3+D4 h 1+3+5 | G3+B3+E4 h 1+2+5, G3+C4+E4 h 1+3+5 | F#3+A3+D4 h 1+2+5, G3+B3+D4 h 1+3+5"
+left = "G2 h 1, C2 h 5 | D2 h 4, G2 h 1 | E2 h 3, C2 h 5 | D2 h 4, G2 h 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "prog-f-lh"
+tempo = 66
+meter = [4, 4]
+chords = { key = "F", progression = "I IV V7 I vi IV V7 I", hand = "left", pattern = "blocked" }
+check = { window = 70, spread = 50 }

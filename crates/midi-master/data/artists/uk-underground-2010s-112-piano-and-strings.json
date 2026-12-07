@@ -1,0 +1,279 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2010s-112-piano-and-strings",
+  "type": "artist",
+  "name": "UK Underground 2010s · 112 BPM · piano and strings",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "uk rap"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "uk-drill",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 91,
+      "max": 127,
+      "mode": 112
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Cm",
+        "Dm"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.35,
+      "tresilloBias": 0.2,
+      "offbeat8thShare": 0.2,
+      "lockTo808": 0.7
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "offGridMs": [
+        0,
+        3
+      ],
+      "ghost": {
+        "prob": 0.25,
+        "pos": [
+          "2e",
+          "4a"
+        ],
+        "vel": [
+          0.26,
+          0.44
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.2,
+      "velocities": {
+        "main": [
+          0.6,
+          0.84
+        ],
+        "ghost": [
+          0.28,
+          0.46
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            2,
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.08,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.2,
+        "pos": [
+          "3&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "melodicallyIndependent": false,
+      "slideProb": 0.08,
+      "register": [
+        24,
+        38
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.42,
+      "arch": 0.38
+    },
+    "chordToneBias": 0.68,
+    "halfStepDissonance": 0.12,
+    "octaveJumpProb": 0.05,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "piano_and_strings"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "v",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.34,
+      "seventh": 0.46,
+      "ninth": 0.2
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.34
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.85,
+    "register": [
+      24,
+      40
+    ],
+    "glideProb": 0.1,
+    "passingTones": [
+      "M2",
+      "P4",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.3
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

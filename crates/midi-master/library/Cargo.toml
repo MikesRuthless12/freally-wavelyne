@@ -1,0 +1,40 @@
+[package]
+name = "freally-library"
+description = "The factory instrument library and the style-to-sound mapping for Freally MIDI Master. Every preset is a pure function of its address, so this crate carries no files and reaches every surface."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+# ⛔⛔ **BOTH, AND THAT PAIR IS THE WHOLE REASON THIS CRATE EXISTS.** `synth` is
+# host-agnostic DSP and knows nothing about styles; `engine` is pure generation
+# and knows nothing about sound. Mapping *"what does G-Funk 1990s · 92 BPM · portamento worm lead, 8th-note hats's bass sound like"* to
+# a `Patch` needs both, and it lived in `plugin/` — which links nih-plug, wry,
+# symphonia and three OS toolkits, so nothing in it can reach a browser tab.
+#
+# ▶ Moved here for FMM-X01, so the tab plays the same 410,688 sounds the CLAP
+# does rather than an approximation. `docs/build-webapp-prompts.md` § 1: *a
+# trial may sound approximate; a product must sound like the product.*
+engine = { path = "../engine" }
+synth = { path = "../synth" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The WAV/AIFF writers and their reader, which `encoder` and `wav_probe`
+# re-export. ⛔ **No features**: this crate reaches the browser tab, and the
+# resampler and the FLAC/MP3 encoders are for the native products that ask for
+# them — the tab's dependency tree is unchanged by the move (Unloop TASK-059).
+freally-encode = { path = "../encode" }
+
+[features]
+# ⛔ Off by default: this crate reaches the browser tab and touches no files.
+# `instruments::{load, save}` read and write the shared instrument library for
+# the native products that ask for it (Flipcopy TASK-083L, `shared-v11`).
+fs = []
+
+[dev-dependencies]

@@ -1,0 +1,63 @@
+day = 68
+title = "Carry the picture"
+minutes = 30
+gate = "metaphor-block"
+
+[[step]]
+kind = "review"
+item = "day-067/like-a"
+text = "Warm up: *like me on a Monday*."
+
+[[step]]
+kind = "read"
+text = """
+A comparison can last longer than one line. In an **extended metaphor** one picture is held for a whole block, every bar adding a detail of the same picture, until the last bar lands what it meant all along.
+
+*THIS year's a LONG ROAD with the SAT-nav DOWN*
+*I TOOK the WRONG EX-its but I KNEW the TOWN*
+*EV-ery ROUND-a-bout a-NOTH-er CHANCE to CHOOSE*
+*and I'm STILL DRIV-ing, so I GUESS I didn't LOSE*
+
+Road, satnav, exits, roundabouts, driving: every detail belongs to the same journey. The rule is simple and hard to keep: once the picture starts, no bar may step outside it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "long-road"
+text = "The first two bars of the road: *down* and *town* landing on four."
+
+[[step]]
+kind = "timed"
+exercise = "long-road"
+text = "Tap it with the click on two and four."
+
+[[step]]
+kind = "make"
+id = "picture-list"
+tool = "notebook"
+text = "Choose one picture for the last block of Song 4's second verse, and list eight details that belong to it."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "metaphor-block"
+tool = "flow"
+text = "Write bars 13 to 16 of Song 4's second verse holding that one picture for all four bars, with its meaning landing at bar 16; tap the whole verse."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["bars:verse:16", "on-four:12", "fits"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes and picture the image you just wrote, for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Read the block and underline, in your head, every word that belongs to the picture. A word that does not belong (a sudden *heart* in the middle of a road) breaks the spell. Swap it for a word from your list. Save a version called *Song 4, two verses*.
+"""
+
+[[exercise]]
+id = "long-road"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e s s q | s s e s s e s s s s q" }

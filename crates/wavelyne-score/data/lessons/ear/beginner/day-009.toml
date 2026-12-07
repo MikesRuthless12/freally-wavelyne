@@ -1,0 +1,61 @@
+day = 9
+title = "Bright or dark"
+minutes = 20
+gate = "third-on-c"
+
+[[step]]
+kind = "review"
+item = "day-008/clap-rests"
+text = "Warm up: rhythms with rests, tapped back."
+
+[[step]]
+kind = "read"
+text = """
+Play C, E and G together and you hear a **major chord**: bright, settled, sunny. Now move the middle note down to the black key, E flat. That is a **minor chord**: the same frame, but darker and more serious.
+
+The note that moved is the chord's **third** — its middle note — and it is what makes a chord major or minor. Today every chord is built on Middle C. The stage plays a chord, and you answer with its third: E for major, E flat for minor.
+
+Listen to the colour first. Don't try to pick out notes; just ask, is it bright or dark?
+"""
+
+[[step]]
+kind = "try"
+exercise = "bright-dark"
+text = "Play C major, then C minor, and listen to the one key that changes the whole mood."
+
+[[step]]
+kind = "watch"
+exercise = "third-on-c"
+memory = true
+text = "Listen to a few chords and the thirds that answer them."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-c"
+text = "A chord on C: play E if it was bright and major, E flat if it was dark and minor."
+
+[[step]]
+kind = "break"
+text = "Hum a low note, then a high one. Then let your voice rest."
+
+[[step]]
+kind = "ask"
+exercise = "echo-c-again"
+text = "Echoes from home in C, nothing lit."
+
+[[exercise]]
+id = "bright-dark"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, C4+Eb4+G4 h 1+3+5 | C4+E4+G4 w 1+3+5 | C4+Eb4+G4 w 1+3+5 | E4 h 3, Eb4 h 3"
+check = { window = 150 }
+
+[[exercise]]
+id = "third-on-c"
+tempo = 72
+ear = { kind = "third", seed = 91, count = 8, qualities = ["major", "minor"], range = ["C4", "G5"] }
+
+[[exercise]]
+id = "echo-c-again"
+tempo = 72
+ear = { kind = "echo", seed = 92, count = 6, range = ["C4", "G4"] }

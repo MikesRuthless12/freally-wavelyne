@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dominican-dembow-2010s-118-horn-stab",
+  "type": "artist",
+  "name": "Dominican Dembow 2010s · 118 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dominican-dembow"
+  ],
+  "era": "2010–present",
+  "genres": [
+    "dembow",
+    "latin",
+    "urbano",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dominican-dembow",
+    "reggaeton",
+    "dancehall",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 113,
+      "max": 125,
+      "mode": 118
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 8
+      }
+    ],
+    "maxChords": 1
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "verse": 16
+    }
+  }
+}

@@ -1,0 +1,41 @@
+day = 591
+title = "Ears: finished or unfinished?"
+minutes = 25
+gate = "ear591-cad"
+
+[[step]]
+kind = "review"
+item = "day-590/ear590-third"
+text = "Warm up: major or minor?"
+
+[[step]]
+kind = "read"
+text = """
+A phrase that ends with the dominant chord going home, V to I, sounds finished: a **perfect cadence**. One that stops on V sounds like a question: an **imperfect cadence**.
+
+Today the stage plays four chords at a time. Play back their bass line, and notice which phrases ended at home and which were left hanging.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear591-cad"
+text = "Four chords: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear591-rhythm"
+text = "A rhythm on one note: tap it back in time."
+
+[[exercise]]
+id = "ear591-cad"
+tempo = 66
+ear = { kind = "progression", seed = 5911, count = 4, key = "C", progressions = ["I IV V I", "I IV I V", "I vi IV V", "I ii V I"] }
+
+[[exercise]]
+id = "ear591-rhythm"
+tempo = 72
+ear = { kind = "rhythm", seed = 5912, count = 6, rhythms = ["q q e e q", "q. e q q", "e e q h", "q e e h", "h q q"] }

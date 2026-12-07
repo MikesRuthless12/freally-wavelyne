@@ -1,0 +1,207 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "cloud-rap-2010s-138-supersaw",
+  "type": "artist",
+  "name": "Cloud Rap 2010s · 138 BPM · supersaw",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "cloud-rap"
+  ],
+  "era": "2014-2022",
+  "genres": [
+    "rap",
+    "cloud rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "cloud-rap",
+    "digicore",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 150,
+      "mode": 138
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "C#m",
+        "Em"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.2,
+      "tresilloBias": 0.14,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "ghost": {
+        "prob": 0.06,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.24,
+          0.38
+        ]
+      },
+      "offGridMs": 8
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.1,
+      "velocities": {
+        "main": [
+          0.5,
+          0.62
+        ],
+        "ghost": [
+          0.26,
+          0.4
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.1,
+        "velocityRamp": false,
+        "burstOnly": true
+      },
+      "openHat": {
+        "prob": 0.2,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.3,
+      "slidesPer4Bars": [
+        0,
+        1
+      ],
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "distortion": "none"
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "supersaw"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "voicing": {
+      "style": "open",
+      "register": [
+        55,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

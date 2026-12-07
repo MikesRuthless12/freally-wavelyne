@@ -1,0 +1,40 @@
+day = 59
+title = "The rhythm section first"
+minutes = 25
+gate = "layers"
+
+[[step]]
+kind = "read"
+text = """
+Another way to build a balance is in layers. First the **rhythm section**, the drums and bass, soloed together and balanced until they groove as one. Then the harmony on top, the chords. Then the melody, and last the decoration, the counter.
+
+Funk is built exactly this way: a tight drum and bass engine, chords that stab in the gaps, a melody riding over it. If the engine is right, everything above it is easy to place; if it is not, nothing above it can fix it.
+"""
+
+[[step]]
+kind = "make"
+id = "engine"
+tool = "mixer"
+text = "Solo the drums and bass together and balance them, both centred, until they feel like one instrument."
+minutes = 4
+start = { style = "funk", seed = 59, bars = 8 }
+targets = ["pan:drums:centre", "pan:bass:centre"]
+
+[[step]]
+kind = "make"
+id = "layers"
+tool = "mixer"
+text = "Add the layers one at a time: Ctrl-click the chords' S to add them, then the melody's, then the counter's, balancing each before the next. Unsolo, and check the melody leads by at least 1 LU."
+start = { style = "funk", seed = 59, bars = 8 }
+targets = ["lead:melody:1", "pan:drums:centre", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "layer-note"
+tool = "notebook"
+text = "One line: did any layer force you to go back and change the one below it?"
+targets = ["words:10"]

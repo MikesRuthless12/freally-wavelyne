@@ -1,0 +1,45 @@
+day = 61
+title = "Playing from chord symbols"
+minutes = 25
+gate = "lead-sheet"
+
+[[step]]
+kind = "review"
+item = "day-060/broken-under"
+text = "Warm up: the tune over broken chords."
+
+[[step]]
+kind = "read"
+text = """
+A **lead sheet** shows only the tune and the chord symbols. The rest is up to you: the player reads "F" and plays an F chord in whatever shape suits the hand.
+
+Today the left hand isn't written out. Read each bar's symbol and play its chord, blocked, on the first beat — C is C–E–G, F is C–F–A, G7 is B–F–G. Look ahead: the next symbol tells your hand where to go.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lead-sheet"
+text = "Melody and chord symbols only. Your left hand finds each chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lead-sheet"
+text = "In time, reading ahead."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Play C, F, G7, C over and over, and make up a tune on top with your right hand — any notes of C position. There are no wrong notes in this one."
+
+[[exercise]]
+id = "lead-sheet"
+tempo = 60
+meter = [4, 4]
+lead = true
+right = "G4 q 5, F4 q 4, E4 h 3 | F4 q 4, E4 q 3, D4 h 2 | D4 q 2, E4 q 3, F4 q 4, G4 q 5 | E4 w 3 | C4 q 1, E4 q 3, G4 h 5 | F4 q 4, C4 q 1, F4 h 4 | G4 q 5, F4 q 4, D4 h 2 | C4 w 1"
+chords = { key = "C", progression = "I IV V7 I I IV V7 I", hand = "left", pattern = "blocked" }
+check = { window = 120, spread = 60 }

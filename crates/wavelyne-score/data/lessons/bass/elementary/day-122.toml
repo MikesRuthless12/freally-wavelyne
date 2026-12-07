@@ -1,0 +1,79 @@
+day = 122
+title = "Six-eight: the soul ballad"
+minutes = 25
+gate = "soul-68"
+
+[[step]]
+kind = "review"
+item = "day-121/slow-blues-128"
+text = "Warm up: the slow blues in twelve-eight."
+
+[[step]]
+kind = "read"
+text = """
+**Six-eight** is half of twelve-eight: six eighth notes in two groups of three, two big beats a bar. It sways like a slow dance, and it's the meter of many soul and gospel ballads and of old folk songs.
+
+First the simplest bass for it: one long note on each big beat, a dotted quarter, the root then the fifth. **C** and **Am**, in the fifth and seventh positions.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-feel"
+view = "front"
+text = "Root and fifth on the two big beats."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-feel"
+text = "In time, counting “one-and-a, two-and-a”."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and sway in two, slowly."
+
+[[step]]
+kind = "read"
+text = """
+Now a fuller ballad line: on each chord, the root as a quarter, then the root, fifth, octave and fifth as eighths, rocking gently up and down. **C, Am, F, G**, twice, and a long C. Play it softly, every note joined to the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "soul-68"
+view = "front"
+text = "The six-eight soul ballad."
+
+[[step]]
+kind = "timed"
+exercise = "soul-68"
+text = "In time, a little faster each time you pass, but never rushed."
+
+[[step]]
+kind = "perform"
+exercise = "soul-68"
+text = "One take, swaying."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 122: six-eight. Tomorrow, triplets and six-eight on the staff.
+"""
+
+[[exercise]]
+id = "six-eight-feel"
+tempo = 96
+meter = [6, 8]
+click = "all"
+picking = "fingerBass"
+bass = "4:8 q., 3:10 q. | 4:8 q., 3:10 q. | 4:5 q., 3:7 q. | 4:5 q., 3:7 q. | 4:8 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "soul-68"
+tempo = 96
+meter = [6, 8]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 88, to = 112, step = 4 }
+bass = "4:8 q, 4:8 e, 3:10 e, 2:10 e, 3:10 e | 4:5 q, 4:5 e, 3:7 e, 2:7 e, 3:7 e | 3:8 q, 3:8 e, 2:10 e, 1:10 e, 2:10 e | 3:10 q, 3:10 e, 2:12 e, 1:12 e, 2:12 e | 4:8 q, 4:8 e, 3:10 e, 2:10 e, 3:10 e | 4:5 q, 4:5 e, 3:7 e, 2:7 e, 3:7 e | 3:8 q, 3:8 e, 2:10 e, 1:10 e, 2:10 e | 3:10 q, 3:10 e, 2:12 e, 1:12 e, 2:12 e | 4:8 h."
+check = { window = 90 }

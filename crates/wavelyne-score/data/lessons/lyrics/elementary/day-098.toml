@@ -1,0 +1,39 @@
+day = 98
+title = "Review: Lyric ten"
+minutes = 35
+review = true
+gate = "lyric-ten"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric ten is finished today: a song shaped so its structure carries its feeling. Play it from the top and listen to the shape before the words: where it's restless, where it holds its breath, where it lands.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-ten"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Put Lyric ten together — Verse, Pre-Chorus, Hook, Verse, Pre-Chorus, Hook, and a Bridge if you've written one — with the Hook's words under every Hook, and run the check."
+targets = ["title:hook", "fits", "stress:85", "cliches:1", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = """
+Questions for you. Does the shape of each section match what it says? Is there a line in the verses that settles too soon, or a line in the chorus that wobbles? Do the late-starting lines fall where the feeling is least sure?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric ten, draft*. Make one rewrite where the shape and the feeling disagree."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Lyric ten*. One line: what the rewrite changed, and why."
+targets = ["words:12"]

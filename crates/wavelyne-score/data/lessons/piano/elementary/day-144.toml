@@ -1,0 +1,66 @@
+day = 144
+title = "Bourrée in A minor: two voices"
+minutes = 25
+gate = "bourree-rh"
+
+[[step]]
+kind = "review"
+item = "day-143/tech-g-together"
+text = "Warm up: G major hands together."
+
+[[step]]
+kind = "read"
+text = """
+A **bourrée** is a quick French dance in two beats, and it always starts with an upbeat. **Bourrée in A minor** has two voices again: a busy top line in eighth notes and a bass that walks in quarters and halves.
+
+Today, each hand alone. The right hand moves inside the A position — A to E — except for the upbeat's high E, which the little finger takes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bourree"
+
+[[step]]
+kind = "try"
+exercise = "bourree-rh"
+text = "The top voice, right hand."
+
+[[step]]
+kind = "try"
+exercise = "bourree-lh"
+text = "The bass voice, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bourree-rh"
+text = "The top voice in time."
+
+[[exercise]]
+id = "bourree-rh"
+tempo = 76
+ladder = { from = 68, to = 96, step = 4 }
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-lh"
+tempo = 76
+meter = [4, 4]
+pickup = 1
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, held = 0.85 }
+
+[[exercise]]
+id = "bourree"
+tempo = 92
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, held = 0.85 }

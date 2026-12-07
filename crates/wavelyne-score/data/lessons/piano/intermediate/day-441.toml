@@ -1,0 +1,47 @@
+day = 441
+title = "Review: two dances"
+minutes = 25
+review = true
+gate = "hb-441"
+
+[[step]]
+kind = "read"
+text = "Review Day: the left hand's new sixteenths, chords and scales, and Harbour Bourrée as a performance."
+
+[[step]]
+kind = "review"
+item = "day-439/lh-alberti-s"
+text = "The Alberti bass in sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-431/bb-two-ht-q"
+text = "B♭ major, hands together."
+
+[[step]]
+kind = "review"
+item = "day-427/wv-427"
+text = "Weathervane."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more, chosen by the spaced review."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "hb-441"
+text = "Harbour Bourrée, from the upbeat to the last F: the bass walking, the tune running above it."
+
+[[exercise]]
+id = "hb-441"
+tempo = 76
+meter = [4, 4]
+pickup = 1
+right = "C5 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | G4 q 2, C5 q 5, Bb4 e 4, A4 e 3, G4 q 2 | A4 s 3, G4 s 2, A4 s 3, Bb4 s 4, C5 e 5, A4 e 3, Bb4 q 4, G4 q 2 | A4 q 3, G4 e 2, F4 e 1, G4 q 2, C5 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 s 2, A4 s 3, Bb4 s 4, G4 s 2, A4 q 3 | G4 e 2, Bb4 e 4, A4 e 3, G4 e 2, F4 s 1, G4 s 2, A4 s 3, F4 s 1, E4 q 3 | F4 h. 1, A4 q 5 | D4 e 1, F4 e 3, E4 e 2, G4 e 4, F4 e 3, A4 e 5, D4 q 1 | E4 q 2, A4 q 5, G4 e 4, F4 e 3, E4 q 2 | F4 s 3, E4 s 2, F4 s 3, G4 s 4, A4 e 5, F4 e 3, G4 q 4, E4 q 2 | F4 q 3, E4 e 2, D4 e 1, E4 q 2, A4 q 5 | F4 e 1, A4 e 3, G4 e 2, Bb4 e 4, A4 e 3, C5 e 5, F4 q 1 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 s 2, A4 s 3, Bb4 s 4, G4 s 2, A4 q 3 | G4 e 2, Bb4 e 4, A4 e 3, G4 e 2, F4 s 1, G4 s 2, A4 s 3, F4 s 1, E4 q 3 | F4 h. 1"
+left = "r q | F2 q 5, C3 q 1, A2 q 3, C3 q 1 | E2 q 5, G2 q 3, C3 q 1, Bb2 q 2 | A2 h 3, Bb2 q 2, C3 q 1 | F2 q 5, Bb2 q 2, C3 h 1 | F2 q 5, C3 q 1, A2 q 3, F2 q 5 | Bb2 h 2, G2 q 4, F2 q 5 | Bb2 h 2, C3 h 1 | F2 h. 5, r q | D2 q 5, F2 q 3, A2 q 1, F2 q 3 | A2 q 1, E2 q 4, C#2 q 5, E2 q 4 | D2 h 5, Bb2 q 1, A2 q 2 | D2 q 5, F2 q 3, A2 h 1 | F2 q 5, C3 q 1, A2 q 3, C3 q 1 | Bb2 h 2, G2 q 4, F2 q 5 | Bb2 h 2, C3 h 1 | F2 h. 5"
+check = { window = 60 }

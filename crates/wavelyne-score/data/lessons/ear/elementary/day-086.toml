@@ -1,0 +1,49 @@
+day = 86
+title = "Four-bar tunes"
+minutes = 25
+gate = "tune-four-bars"
+
+[[step]]
+kind = "review"
+item = "day-085/prog-two-five"
+text = "Warm up: ii–V–I and friends."
+
+[[step]]
+kind = "read"
+text = """
+Four bars make a whole musical sentence. Most four-bar tunes fall into two halves: two bars that travel out, and two that find their way back. So listen in halves, and inside each half, bar by bar.
+
+When the tune ends, replay it in your head once before you start, then play it straight through without stopping. If one bar goes wrong, keep going — the next bar's first note is lit to catch you.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-bars"
+memory = true
+text = "Listen to a few four-bar tunes, in two halves."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-bars"
+text = "Play each tune back, all four bars. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Sing the last tune's first half, softly, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-both"
+text = "Any interval, rising or falling, from the lit note."
+
+[[exercise]]
+id = "tune-four-bars"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 861, count = 3, bars = 4, span = 6, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "int-all-both"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 862, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }

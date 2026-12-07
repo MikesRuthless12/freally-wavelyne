@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-1990s-104-horn-section",
+  "type": "artist",
+  "name": "Funk 1990s · 104 BPM · horn section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "1992-present",
+  "genres": [
+    "funk",
+    "jam",
+    "jazz fusion"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 118,
+      "mode": 104
+    },
+    "humanize": {
+      "quantizeStrength": 0.86,
+      "velocityVar": 0.2
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.9,
+        "vel": [
+          0.16,
+          0.34
+        ]
+      }
+    },
+    "kick": {
+      "syncopation": 0.88,
+      "offbeat8thShare": 0.42
+    },
+    "percs": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      57,
+      81
+    ],
+    "timbreHint": "horn_section"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.5,
+      "ninth": 0.44
+    },
+    "susSubstitutionProb": 0.26,
+    "voicing": {
+      "style": "open",
+      "register": [
+        52,
+        82
+      ],
+      "topVoiceStepwise": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.62,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      50
+    ],
+    "anticipationProb": 0.3
+  }
+}

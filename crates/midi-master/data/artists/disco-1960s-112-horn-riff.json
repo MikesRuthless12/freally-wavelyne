@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1960s-112-horn-riff",
+  "type": "artist",
+  "name": "Disco 1960s · 112 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1964-present",
+  "genres": [
+    "disco",
+    "funk"
+  ],
+  "relatedGenres": [
+    "disco",
+    "funk",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 108,
+      "max": 122,
+      "mode": 112
+    },
+    "keys": {
+      "values": [
+        "F",
+        "Db",
+        "F#m",
+        "Bm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.96,
+      "velocityVar": 0.08,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 1,
+        "closedHat": 2,
+        "openHat": 2
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "reverb": "short"
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "conga",
+        "shaker",
+        "cowbell"
+      ]
+    },
+    "fills": {
+      "lane": "snare",
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "fillBeforeSection": false,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.22,
+    "rhythm": "mirror_kick"
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "horn_riff"
+  },
+  "countermelody": {
+    "registerOffset": 0,
+    "densityRatio": 1,
+    "styles": {
+      "values": [
+        "octave_echo"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 3,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "horn band",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 108,
+          "max": 114,
+          "mode": 112
+        }
+      }
+    },
+    {
+      "name": "70s orchestral jazz-funk",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 115,
+          "max": 122,
+          "mode": 122
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-126-organ-stab",
+  "type": "artist",
+  "name": "House 1990s · 126 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1991-2007",
+  "genres": [
+    "house",
+    "dance",
+    "vocal house"
+  ],
+  "relatedGenres": [
+    "house",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 130,
+      "mode": 126
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        110,
+        127
+      ],
+      "main": [
+        90,
+        109
+      ],
+      "ghost": [
+        34,
+        54
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "perc"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -2
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "register": [
+      31,
+      50
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.14
+  },
+  "melody": {
+    "register": [
+      57,
+      79
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.76,
+      "third": 0.18,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.2,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.82,
+    "octaveJumpProb": 0.03,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.2,
+      0.4
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.55,
+      "ninth": 0.35
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        74
+      ],
+      "topVoiceStepwise": true
+    }
+  }
+}

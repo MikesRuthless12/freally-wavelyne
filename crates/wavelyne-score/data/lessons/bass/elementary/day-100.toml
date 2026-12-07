@@ -1,0 +1,70 @@
+day = 100
+title = "Day 100: a walking blues in B♭"
+minutes = 25
+gate = "bb-blues-walk"
+
+[[step]]
+kind = "read"
+text = """
+A hundred Days. On Day 1 you plucked four open strings; today you walk a whole jazz blues, making the time for an imaginary band, a note on every beat.
+
+The jazz blues in **B♭** is the one jam sessions start with: **B♭7, E♭7, B♭7, B♭7; E♭7, E♭7, B♭7, G7; Cm7, F7**, then **B♭7 G7** and **Cm7 F7**, two beats each. Warm up with the walk you know in F, then take it to B♭.
+"""
+
+[[step]]
+kind = "review"
+item = "day-095/f-blues-walk"
+text = "The walking blues in F."
+
+[[step]]
+kind = "review"
+item = "day-099/two-five-one-keys"
+text = "Two–five–one in two keys."
+
+[[step]]
+kind = "read"
+text = """
+The walk in B♭ lies between the fifth and eighth frets: B♭ at the E string's fret 6, E♭ at the A string's fret 6, C at the E string's fret 8, F at the A string's fret 8. Every bar's fourth beat leads into the next root, by a half step wherever it can.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bb-blues-walk"
+view = "front"
+text = "Twelve bars of walking blues in B♭."
+
+[[step]]
+kind = "try"
+exercise = "bb-blues-walk"
+text = "Wait mode, to learn the line."
+
+[[step]]
+kind = "break"
+text = "A proper rest before the performance: put the bass down, stand, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "timed"
+exercise = "bb-blues-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "bb-blues-walk"
+text = "One chorus, and the last B♭. Play it as music: lean on two and four."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 100, and a whole walking chorus in a new key. Tomorrow: **enclosures**, approaching a note from both sides.
+"""
+
+[[exercise]]
+id = "bb-blues-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 140, step = 4 }
+bass = "4:6 q, 3:5 q, 3:8 q, 3:7 q | 3:6 q, 3:10 q, 3:8 q, 4:7 q | 4:6 q, 3:5 q, 3:8 q, 3:5 q | 4:6 q, 4:8 q, 3:5 q, 3:7 q | 3:6 q, 2:5 q, 2:8 q, 2:5 q | 3:6 q, 2:5 q, 3:8 q, 4:7 q | 4:6 q, 3:5 q, 3:8 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 3:4 q | 3:3 q, 3:6 q, 2:5 q, 3:7 q | 3:8 q, 2:7 q, 4:8 q, 4:7 q | 4:6 q, 3:5 q, 4:3 q, 3:2 q | 3:3 q, 3:6 q, 3:8 q, 4:5 q | 4:6 w"
+check = { window = 90 }

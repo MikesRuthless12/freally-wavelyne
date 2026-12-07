@@ -1,0 +1,48 @@
+day = 1
+title = "Object writing"
+minutes = 30
+gate = "object-two"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Lyric Writing. A lyric is words made to be sung, so it lives in the ear before it lives on the page. Over the coming Days you'll learn how words sit on a melody, how rhyme pulls a listener along, and how one clear picture can carry a whole song. By Day 40 you'll have four complete lyrics, each set to a melody and each rewritten at least once.
+
+Every lyric starts with material, and most Days start the same way: with ten minutes of **object writing**. You pick one ordinary thing and write about it through every sense, as fast as you can, for ten minutes. No rhyme, no full sentences, no going back to fix anything. You aren't writing a song yet; you're filling the cupboard you'll cook from.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Write through all seven senses, not just the eyes. **Sight**, **sound**, **smell**, **taste** and **touch** are the familiar five. Then come the body's own two: the **inner sense** (your pulse, your breath, a tight stomach, cold hands) and the sense of **movement** (leaning, climbing, the weight of a bag on one shoulder).
+
+Here is the start of one, on a kettle: *steel belly, my face bent in it — the click, then the low roar like weather coming — steam on the window — the smell of hot dust the first time it boils after summer — the handle warm, heavier when full — my shoulders drop when it clicks off.* There's no story and no rhyme. Just the thing, from every side.
+"""
+
+[[step]]
+kind = "make"
+id = "object-one"
+tool = "notebook"
+minutes = 10
+text = "Object writing: your front-door key. Ten minutes, every sense, and keep the words coming — if you get stuck, switch to a sense you haven't used yet."
+targets = ["timer", "words:100"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and look out of a window for a moment."
+
+[[step]]
+kind = "make"
+id = "object-two"
+tool = "notebook"
+minutes = 10
+text = "A second object: a slice of toast. Ten minutes again, and this time begin with the sense you used least in the first write."
+targets = ["timer", "words:100"]
+
+[[step]]
+kind = "read"
+text = """
+Read both pages back slowly. Put a letter beside each phrase for its sense — S for sight, H for hearing, Sm for smell, T for taste, Tc for touch, B for the body inside, M for movement — and notice which senses you lean on and which you leave out. Most writers lean on sight. The phrases that surprise you are usually in the senses you reach for least.
+
+Nothing you wrote today has to be good. It has to be there, so you have something to choose from. Tomorrow: the beat that every word carries inside it.
+"""

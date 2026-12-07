@@ -1,0 +1,60 @@
+day = 53
+title = "Seconds, falling"
+minutes = 20
+gate = "int-down-small"
+
+[[step]]
+kind = "review"
+item = "day-052/int-down-thirds"
+text = "Warm up: falling thirds."
+
+[[step]]
+kind = "read"
+text = """
+The smallest intervals, falling. A falling minor second is a sigh: a note drooping onto its neighbour, settling, often sad. A falling major second is a plain step down, the sound of a scale coming home.
+
+Today they are mixed with the falling thirds. Ask yourself first: did the second note slide to a neighbour, or skip down past one?
+"""
+
+[[step]]
+kind = "try"
+exercise = "sighs"
+text = "Falling seconds and thirds from the same notes. Listen to the sigh of the smallest one."
+
+[[step]]
+kind = "watch"
+exercise = "int-down-small"
+memory = true
+text = "Listen to falling seconds and thirds."
+
+[[step]]
+kind = "ask"
+exercise = "int-down-small"
+text = "Play the lit note, then the second or third below it."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back gently, then sit."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sixteenths-b"
+text = "Rhythms with runs of sixteenths."
+
+[[exercise]]
+id = "sighs"
+tempo = 60
+meter = [4, 4]
+right = "F4 h, E4 h | F4 h, Eb4 h | F4 h, D4 h | F4 h, Db4 h"
+
+[[exercise]]
+id = "int-down-small"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 531, count = 8, intervals = ["m2", "M2", "m3", "M3"], direction = "down", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "clap-sixteenths-b"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 532, count = 6, rhythms = ["s s s s q h", "q s s s s q q", "e e s s s s h", "s s s s s s s s h", "q q s s s s q", "s s s s e e q q"] }

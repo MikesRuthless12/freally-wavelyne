@@ -1,0 +1,35 @@
+day = 216
+title = "Syncopation in Molly Malone"
+minutes = 25
+gate = "molly-sync"
+
+[[step]]
+kind = "review"
+item = "day-208/molly"
+text = "Warm up: Molly Malone."
+
+[[step]]
+kind = "read"
+text = "Now you know the name for Molly Malone's hitch: the dotted quarter that starts on the \"and\" of two is a syncopation in three. Play it again, feeling the lift without forcing it."
+
+[[step]]
+kind = "perform"
+exercise = "molly-sync"
+text = "Molly Malone, both hands."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-099/f-two-rh"
+text = "And F major two octaves, right hand."
+
+[[exercise]]
+id = "molly-sync"
+tempo = 112
+classic = "molly-malone"
+bars = [1, 16]
+hands = "both"
+check = { window = 80, balance = 10 }

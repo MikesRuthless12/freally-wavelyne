@@ -1,0 +1,97 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "techno-1990s-134-warped-synth",
+  "type": "artist",
+  "name": "Techno 1990s · 134 BPM · warped synth",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "techno"
+  ],
+  "era": "1994-present",
+  "genres": [
+    "techno",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 138,
+      "mode": 134
+    },
+    "scales": {
+      "values": [
+        "chromatic",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.78,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 24,
+        "clap": 22,
+        "closedHat": 24,
+        "openHat": 24,
+        "perc": 28,
+        "bass808": 0
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 1
+    },
+    "snare": {
+      "stack": [
+        "clap",
+        "snare"
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32,
+      "fillBeforeSection": false
+    },
+    "bass808": {
+      "register": [
+        12,
+        30
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "mirror_kick",
+    "followRootsProb": 0.2,
+    "glideProb": 0
+  },
+  "melody": {
+    "monophonicBias": 1,
+    "chordToneBias": 0.25,
+    "timbreHint": "warped_synth"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "octave_echo"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "echoOffset": "1/4"
+  },
+  "arrangement": {
+    "transitions": {
+      "switchUpProb": 0
+    }
+  }
+}

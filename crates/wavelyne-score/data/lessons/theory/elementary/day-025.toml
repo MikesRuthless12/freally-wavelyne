@@ -1,0 +1,76 @@
+day = 25
+title = "Cadences: full stops and commas"
+minutes = 25
+gate = "cadence-full"
+
+[[step]]
+kind = "review"
+item = "day-024/families"
+text = "Warm up: the families, 1 4 5 1 and 6- 2- 5 1."
+
+[[step]]
+kind = "read"
+text = """
+A **cadence** is how a phrase ends: its last two chords. Think of it as punctuation.
+
+The **full cadence** (also called authentic) is 5 to 1: a full stop. The ear hears the end of a thought. The **half cadence** ends on the 5: a comma, or a question mark. Something more has to come.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cadence-full"
+text = "Two phrases in C: the first ends on 5, a half cadence (a question). The second ends 5 to 1, a full cadence (the answer)."
+
+[[step]]
+kind = "timed"
+exercise = "cadence-full"
+text = "In time. Hear the first phrase hang, and the second one close."
+
+[[step]]
+kind = "read"
+text = """
+Melodies punctuate too. At a full cadence a tune usually lands on 1. At a half cadence it stops on a note of the 5 chord — often 2 or 7 — and stays open.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cadence-melody"
+text = "The stage plays the chords; you play the tune. The first phrase stops on D (2); the second comes home to C (1)."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "cadence-ear"
+text = "Listen to each phrase and play back its bass line. Does it end on the 5, or come home to 1?"
+
+[[step]]
+kind = "timed"
+exercise = "cadence-melody"
+text = "The tune in time over the chords. Hold the last C its full four beats."
+
+[[step]]
+kind = "read"
+text = """
+Question, answer. Songwriters build whole verses from pairs of phrases like these, the first open, the second closed.
+"""
+
+[[exercise]]
+id = "cadence-full"
+tempo = 72
+chords = { key = "C", numbers = "1 4 2- 5 1 4 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "cadence-melody"
+tempo = 76
+along = "left"
+right = "E4 q, G4 q, C5 q, G4 q | A4 q, F4 q, C5 h | D5 q, A4 q, F4 q, A4 q | B4 h, D5 h | C5 q, G4 q, E4 q, G4 q | F4 q, A4 q, C5 h | B4 q, D5 q, G4 q, B4 q | C5 w"
+chords = { key = "C", numbers = "1 4 2- 5 1 4 5 1", hand = "left", pattern = "blocked" }
+check = { hand = "right" }
+
+[[exercise]]
+id = "cadence-ear"
+tempo = 72
+ear = { kind = "progression", progressions = ["I vi IV V", "I vi V I"], key = "C", seed = 25, count = 4 }

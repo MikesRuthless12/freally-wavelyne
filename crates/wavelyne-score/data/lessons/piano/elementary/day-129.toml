@@ -1,0 +1,73 @@
+day = 129
+title = "Brahms' Lullaby"
+minutes = 25
+gate = "lullaby-rh"
+
+[[step]]
+kind = "review"
+item = "day-128/top-voice"
+text = "Warm up: the top voice singing."
+
+[[step]]
+kind = "read"
+text = """
+Johannes Brahms wrote his **Lullaby** (*Wiegenlied*) in 1868 as a gift for a friend's new baby. It's in three, gentle and rocking, and it starts with two eighth notes as an upbeat.
+
+Everything about it is soft — but the tune is still the loudest thing. Today the right hand learns it, legato, with the two-note upbeats leading into each bar like a breath in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lullaby"
+
+[[step]]
+kind = "try"
+exercise = "lullaby-first"
+text = "Bars 1–9, right hand."
+
+[[step]]
+kind = "try"
+exercise = "lullaby-second"
+text = "Bars 9–17."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lullaby-rh"
+text = "The whole tune, in time."
+
+[[exercise]]
+id = "lullaby-first"
+tempo = 72
+classic = "brahms-lullaby"
+bars = [1, 9]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "lullaby-second"
+tempo = 72
+classic = "brahms-lullaby"
+bars = [9, 17]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "lullaby-rh"
+tempo = 72
+ladder = { from = 66, to = 84, step = 6 }
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "right"
+check = { window = 80, touch = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "lullaby"
+tempo = 72
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

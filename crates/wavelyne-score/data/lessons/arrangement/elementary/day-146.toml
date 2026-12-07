@@ -1,0 +1,47 @@
+day = 146
+title = "Arrange before you mix"
+minutes = 30
+gate = "finish-mix"
+
+[[step]]
+kind = "read"
+text = """
+When two parts fight, there are two kinds of fix. The **arranging** fixes come first: move one part an octave, put it in the other's gaps, or take it out of that section. The **mixing** fixes come second: pan them apart, cut a band, set a level.
+
+Arranging fixes change what is played, so they work everywhere the song is heard. Mixing fixes polish what's left.
+"""
+
+[[step]]
+kind = "make"
+id = "arrange"
+tool = "song"
+text = "Carry on with your dance-pop song: find the section where two parts crowd the same register most, make one of them unique there, and move it an octave or into the other's gaps."
+start = { style = "dance-pop", seed = 134, song = true }
+minutes = 10
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before the mixer."
+
+[[step]]
+kind = "read"
+text = """
+The chords and the counter are the pair that crowd each other most often: both live in the middle, both move. Today's loop is in the same style as your song, so the same pair will be there.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-mix"
+tool = "mixer"
+text = "Load today's loop and finish the job in the Mixer: pan the Chords and the Counter apart, and cut the Chords' High band a little. Check looks for both strips wide and the cut."
+start = { style = "dance-pop", seed = 146, bars = 8 }
+minutes = 8
+targets = ["pan:chords:wide", "pan:counter:wide", "eq:chords:high-cut"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Two lines: the arranging fix you made in the song, and the mixing fix you made in the loop."
+targets = ["items:2"]

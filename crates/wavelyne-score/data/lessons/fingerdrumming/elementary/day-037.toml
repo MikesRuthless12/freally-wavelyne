@@ -1,0 +1,86 @@
+day = 37
+title = "The kick on the \"e\""
+minutes = 25
+gate = "kick-on-the-e"
+
+[[step]]
+kind = "review"
+item = "day-036/kick-on-the-a"
+text = "Warm up: the kick on the “a”, pushing into the beat."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's "a" came just before a beat. Today's **"e"** comes just after one: the second sixteenth, a quarter of a beat late. A kick on the "e" of 3 sounds like the kick missed beat 3 and arrived a moment behind it, on purpose.
+
+That's what makes it hard. Your hands want to put the kick on 3 with the hat. Count "3-E-and-a" and let the hat on 3 go by alone, then drop the thumb.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "find-the-e"
+slow = true
+view = "top"
+text = "Slowly: the kick on 1 and on the “e” of 3. Hear the hat on 3 sound alone first."
+
+[[step]]
+kind = "try"
+exercise = "find-the-e"
+text = "At your own pace. Hat on 3, then the kick right behind it."
+
+[[step]]
+kind = "timed"
+exercise = "find-the-e"
+text = "With the click. Count out loud and put the kick on “E”."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and let them fall loosely to your sides."
+
+[[step]]
+kind = "read"
+text = """
+Now the full groove, two bars long. The snare is on 2 and 4 as always. The first bar has the kick on 1 and the "e" of 3; the second adds a kick on the "and" of 1.
+
+A groove with a kick on the "e" has a lopsided, rolling feel. It's meant to. Keep the hats and the snare perfectly steady, and the off-centre kick will sound deliberate rather than late.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-on-the-e"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "kick-on-the-e"
+text = "Four bars, a little faster each time you pass. The hat on 3 never waits for the kick."
+
+[[step]]
+kind = "perform"
+exercise = "kick-on-the-e"
+text = "One take, start to finish, counting all four syllables of every beat."
+
+[[step]]
+kind = "read"
+text = """
+That's the kick on the "e". You now have every sixteenth spot: the count, the "e", the "and" and the "a". Tomorrow two of them join up: two kicks in a row.
+"""
+
+[[exercise]]
+id = "find-the-e"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... .x.. .... | x... .... .x.. ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 R2 R2 R2 L1 R2 R2 R2  L1R2 R2 R2 R2 R2 L1 R2 R2 R2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "kick-on-the-e"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... .x.. .... | x.x. .... .x.. .... | x... .... .x.. .... | x.x. .... .x.. ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 R2  L1R2 L1R2 L2R2 R2 R2 L1 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 R2  L1R2 L1R2 L2R2 R2 R2 L1 R2 L2R2 R2" }
+check = { window = 100 }

@@ -1,0 +1,83 @@
+day = 91
+title = "Review: legato"
+minutes = 25
+review = true
+gate = "week-thirteen-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the fretting hand learned to play on its own: hammer-ons, pull-offs, slides, long glides, all three in one groove, and their marks on the staff. Each comes back once; then a new neo-soul line over D minor and G uses them all.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/hammer-groove"
+text = "The hammer-on groove."
+
+[[step]]
+kind = "review"
+item = "day-086/pull-groove"
+text = "The pull-off groove."
+
+[[step]]
+kind = "review"
+item = "day-087/slide-groove"
+text = "Sliding into the root."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-088/glide-line"
+text = "The hip-hop glides."
+
+[[step]]
+kind = "review"
+item = "day-089/legato-funk"
+text = "The legato funk groove."
+
+[[step]]
+kind = "read"
+text = """
+The new line swings between **Dm7** and **G7**, a vamp you'll hear in soul and jazz-funk. On Dm7, in the fifth position: D, then two hammer-ons climbing to F, G hammered to A, a long C, then A pulled to G. On G7, lower down: the arpeggio G, B, D, F and a pull-off from G to F. The last bar ends with a slide from C up to D, home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-thirteen-line"
+view = "front"
+text = "The Dm7–G7 vamp, legato."
+
+[[step]]
+kind = "try"
+exercise = "week-thirteen-line"
+text = "Wait mode first, for the legato marks."
+
+[[step]]
+kind = "timed"
+exercise = "week-thirteen-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-thirteen-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Thirteen weeks. Next week: jazz. The **two-feel**, and then **walking bass**: a note on every beat, made up as you go.
+"""
+
+[[exercise]]
+id = "week-thirteen-line"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 96, step = 4 }
+bass = "3:5 e 1, 3:7 s 3 H, 3:8 s 4 H, 2:5 e 1, 2:7 e 3 H, 1:5 q 1, 2:7 e 3, 2:5 e 1 P | 4:3 q, 3:2 e, 3:5 e, 2:3 q, 2:5 e, 2:3 e P | 3:5 e 1, 3:7 s 3 H, 3:8 s 4 H, 2:5 e 1, 2:7 e 3 H, 1:5 q 1, 2:7 e 3, 2:5 e 1 P | 4:3 q, 3:2 e, 3:5 e, 2:3 q, 2:5 e, 2:3 e P | 3:5 e 1, 3:7 s 3 H, 3:8 s 4 H, 2:5 e 1, 2:7 e 3 H, 1:5 q 1, 2:7 e 3, 2:5 e 1 P | 4:3 q, 3:2 e, 3:5 e, 2:3 q, 2:5 e, 2:3 e P | 3:5 e 1, 3:7 s 3 H, 3:8 s 4 H, 2:5 e 1, 2:7 e 3 H, 1:5 q 1, 2:7 e 3, 2:5 e 1 P | 4:3 q, 3:2 e, 3:5 e, 2:3 q, 3:3 e, 3:5 e S | 3:5 w"
+check = { window = 100 }

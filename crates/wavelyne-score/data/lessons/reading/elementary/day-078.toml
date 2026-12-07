@@ -1,0 +1,87 @@
+day = 78
+title = "Ledger lines above the bass"
+minutes = 25
+gate = "ledger-bass-read"
+
+[[step]]
+kind = "review"
+item = "day-077/eleven-week-piece"
+text = "Warm up: the tune in the bass."
+
+[[step]]
+kind = "read"
+text = """
+Ledger lines above the bass staff are read the same way as any lines: count in thirds. The top line is A. The first ledger line above is C — Middle C. The second is E. The third would be G.
+
+So the lines go A, C, E, G — every other letter — and the spaces between them hold B, D and F. Read from Middle C's line and you're never more than a step or a skip away.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ledger-bass-drill"
+text = "Notes above the bass staff, up to the F over the second ledger line. Think lines: A, C, E."
+
+[[step]]
+kind = "timed"
+exercise = "ledger-bass-drill"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stretch both arms above your head, then let them drop."
+
+[[step]]
+kind = "try"
+exercise = "ledger-bass-read"
+text = "A left-hand tune that lives mostly above the bass staff. Little finger on bass F; the thumb reaches the ledger lines."
+
+[[step]]
+kind = "timed"
+exercise = "ledger-bass-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand. In your look, count the highest note's ledger lines."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And a third, for volume."
+
+[[exercise]]
+id = "ledger-bass-drill"
+tempo = 60
+meter = [4, 4]
+drill = { find = ["A3", "B3", "C4", "D4", "E4", "F4"], hand = "left", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "ledger-bass-read"
+tempo = 72
+meter = [4, 4]
+left = "A3 q, C4 q, E4 q, D4 q | C4 h, Bb3 h | A3 e, Bb3 e, C4 e, D4 e, E4 h | D4 q, C4 q, Bb3 q, G3 q | A3 q, C4 e, D4 e, C4 q, Bb3 q | A3 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 781 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 782 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 76
+sight = { seed = 783 }
+check = { notes = 0.85, window = 100 }

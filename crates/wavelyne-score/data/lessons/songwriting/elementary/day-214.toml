@@ -1,0 +1,46 @@
+day = 214
+title = "The outro for the DJ"
+minutes = 30
+gate = "club-outro"
+
+[[step]]
+kind = "make"
+id = "club-leaving"
+tool = "notebook"
+minutes = 3
+text = "The parts of your track in the order they could leave during the outro, one to a line."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+A club outro is built for the next track. Sixteen or thirty-two bars, with parts leaving every eight — the vocal first, then the chords, then the bass — until only the drums are left for the DJ to mix out of. A radio edit cuts this short; the club version keeps it.
+
+Part switches work section by section, so build the outro from eight-bar pieces: two Outro sections, each with fewer parts than the one before.
+"""
+
+[[step]]
+kind = "make"
+id = "club-outro"
+tool = "song"
+minutes = 10
+text = "Build the outro from two eight-bar Outro sections after the last drop, following your list, the second with fewer parts than the first."
+targets = ["has:outro", "fours", "energy:hook:outro"]
+
+[[step]]
+kind = "read"
+text = """
+Play the last drop into the outro. Each eight should feel like a door closing quietly, not a power cut. If the first eight still feels like the drop, take one more part out of it.
+"""
+
+[[step]]
+kind = "make"
+id = "club-echo"
+tool = "lyrics"
+minutes = 4
+text = "Put the hook's last word over the first eight of the outro as a single echo, or leave it bare and mark this intended."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *outro*."

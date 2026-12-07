@@ -1,0 +1,74 @@
+day = 1179
+title = "Korobeiniki, faster"
+minutes = 30
+gate = "kor"
+
+[[step]]
+kind = "review"
+item = "day-1178/q916"
+text = "Quicksilver bars 9 to 16."
+
+[[step]]
+kind = "read"
+text = """
+Another speed game: **Korobeiniki**, a folk tune in A minor that loves to be played fast. The ladder starts at ♩ = 108 and climbs.
+
+Speed games are useful because they are fun, and because a tune you know well frees the mind to watch the hands: are the fingers close to the keys? Is the wrist loose? Is your breathing calm?
+"""
+
+[[step]]
+kind = "timed"
+exercise = "kor"
+text = "Both hands from ♩ = 108. Three clean takes and the ladder climbs."
+
+[[step]]
+kind = "timed"
+exercise = "q916"
+text = "The toccata's middle, from ♩ = 52."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card14"
+text = "Six-eight, beginning in F and ending in C. Find where the B flats stop and the B naturals start."
+
+[[step]]
+kind = "timed"
+exercise = "csm-ht"
+text = "C sharp harmonic minor, hands together, from ♩ = 92."
+
+[[exercise]]
+id = "kor"
+tempo = 108
+ladder = { from = 108, to = 132, step = 8 }
+classic = "korobeiniki-the-peddlers"
+bars = [1, 12]
+hands = "both"
+check = { window = 50 }
+
+[[exercise]]
+id = "q916"
+tempo = 52
+meter = [2, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "card14"
+tempo = 63
+meter = [6, 8]
+right = "C5 q, A4 e, F4 q, A4 e | Bb4 q, G4 e, E4 q. | F4 q, A4 e, C5 q, F5 e | E5 q, C5 e, G4 q. | G4 q, B4 e, D5 q, B4 e | C5 q, E5 e, G5 q. | F5 q, D5 e, B4 q, D5 e | C5 h."
+left = "F2+C3 q., A2+C3 q. | C3+G3 q., C3+E3 q. | F2+C3 q., A2+C3 q. | C3+G3 q., C3+E3 q. | G2+D3 q., G2+F3 q. | C3+G3 q., C3+E3 q. | G2+D3 q., G2+F3 q. | C3+G3 h."
+check = { window = 90 }
+
+[[exercise]]
+id = "csm-ht"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

@@ -1,0 +1,63 @@
+day = 484
+title = "Sonatina: the return"
+minutes = 25
+gate = "so-c2-rh"
+
+[[step]]
+kind = "review"
+item = "day-483/ts-483"
+text = "Warm up: Tiptoe Serenade."
+
+[[step]]
+kind = "read"
+text = """
+Bars 17–24 are the **recapitulation**, the return. Bars 17–20 are the opening again, note for note. Then the second theme comes back — but in G major this time, the home key, so that the piece can end at home.
+
+That means bars 21–24 are bars 9–12 moved down a fifth: the same shapes, lower and in the middle of the keyboard. Only these four bars are new today.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-c2-rh"
+text = "Bars 21–24, right hand. Compare them in your head with bars 9–12."
+
+[[step]]
+kind = "timed"
+exercise = "so-c2-rh"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "try"
+exercise = "so-c2-lh"
+text = "Bars 21–24, left hand: G, D7, G, and the final chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "so-c-rh"
+text = "Bars 17–24, right hand: the opening, then the second theme at home."
+
+[[exercise]]
+id = "so-c2-rh"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 52, to = 72, step = 4 }
+right = "B4 q. 3, A4 e 2, G4 h 1 | A4 e. 2, B4 s 3, C5 e. 4, A4 s 2, F#4 h 1 | G4 e. 2, A4 s 3, B4 e. 4, C5 s 5, B4 q 4, G4 q 2 | A4 s 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1, G4 s 2, A4 s 3, F#4 s 1, G4 h 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-c2-lh"
+tempo = 60
+meter = [4, 4]
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, G2+B2+D3 h 5+3+1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-c-rh"
+tempo = 60
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | B4 q. 3, A4 e 2, G4 h 1 | A4 e. 2, B4 s 3, C5 e. 4, A4 s 2, F#4 h 1 | G4 e. 2, A4 s 3, B4 e. 4, C5 s 5, B4 q 4, G4 q 2 | A4 s 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1, G4 s 2, A4 s 3, F#4 s 1, G4 h 2"
+check = { window = 70 }

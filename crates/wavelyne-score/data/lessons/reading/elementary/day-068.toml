@@ -1,0 +1,88 @@
+day = 68
+title = "Reading in phrases"
+minutes = 25
+gate = "phrase-read"
+
+[[step]]
+kind = "review"
+item = "day-067/korobeiniki-a"
+text = "Warm up: the eight bars in A minor."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reading lines are six bars long now. Six bars aren't read as six separate things: they're two or three **phrases**, like the clauses of a sentence.
+
+In your look, find where each phrase ends — a long note, a rest, the end of a slur. While you play the last note of one phrase, your eyes should already be on the first note of the next. That's where reading ahead earns its keep.
+"""
+
+[[step]]
+kind = "try"
+exercise = "phrase-read"
+text = "Three phrases of two bars each, shown by the slurs. Read each phrase as one thought."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-read"
+text = "In time. On each long note, look ahead to the next phrase."
+
+[[step]]
+kind = "try"
+exercise = "phrase-read-2"
+text = "Now two phrases of three bars. Find the turn halfway before you start."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-read-2"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: in your look, mark where the phrases turn. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another. Eyes on the next phrase before this one ends."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And a third."
+
+[[exercise]]
+id = "phrase-read"
+tempo = 72
+meter = [3, 4]
+right = "(A4 q 1, B4 q 2, C5 q 3 | E5 h. 5) | (D5 q 4, C5 q 3, B4 q 2 | C5 h. 3) | (B4 q. 2, C5 e 3, D5 q 4 | A4 h. 1)"
+left = "A2 h. | C3 h. | D3 h. | A2 h. | E3 h. | A2 h."
+
+[[exercise]]
+id = "phrase-read-2"
+tempo = 72
+meter = [3, 4]
+right = "(C5 q 3, D5 q 4, E5 q 5 | F5 q 5, E5 q 4, D5 q 3 | E5 h. 4) | (C5 q 2, B4 e 1, C5 e 2, D5 q 3 | B4 h 1, C5 q 2 | A4 h. 1)"
+left = "A2 h. | D3 h. | C3 h. | A2 h. | E3 h. | A2 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 681 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 682 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 72
+sight = { seed = 683 }
+check = { notes = 0.85, window = 100 }

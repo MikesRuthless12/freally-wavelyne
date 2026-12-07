@@ -1,0 +1,58 @@
+day = 98
+title = "Review: cold cup of tea"
+minutes = 25
+review = true
+gate = "week-fourteen-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you met your first polyrhythm, two against three: across a bar, swapped between the hands, squeezed into a single beat, inside six-eight, and on your own without the click. Today you play each again, then a piece that moves through them with the click every other bar.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/two-three-bar"
+text = "Two against three across a bar."
+
+[[step]]
+kind = "review"
+item = "day-093/three-two-swapped"
+text = "The same, the hands swapped."
+
+[[step]]
+kind = "review"
+item = "day-094/two-three-beat"
+text = "Two against three inside a beat, slowly."
+
+[[step]]
+kind = "review"
+item = "day-096/two-three-first"
+text = "On your own after the count-in."
+
+[[step]]
+kind = "review"
+item = "day-097/two-three-piece"
+text = "The piece in which it comes and goes."
+
+[[step]]
+kind = "break"
+text = "A short rest. Hands in your lap, a slow breath out."
+
+[[step]]
+kind = "timed"
+exercise = "week-fourteen-piece"
+text = "The click only on bars one, three, five and seven. Read ahead for each swap."
+
+[[step]]
+kind = "perform"
+exercise = "week-fourteen-piece"
+text = "One take without stopping: both hands even, every change on time."
+
+[[exercise]]
+id = "week-fourteen-piece"
+tempo = 66
+meter = [3, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q q q | q q q | q. q. | q. q. | q e e q | q q q | e e e e e e | h.", left = "q. q. | q. q. | q q q | q q q | h. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

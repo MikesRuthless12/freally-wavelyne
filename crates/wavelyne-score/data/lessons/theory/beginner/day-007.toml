@@ -1,0 +1,67 @@
+day = 7
+title = "Review: steps, degrees and intervals"
+minutes = 20
+review = true
+gate = "seven-numbers"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: lighter, and just as useful. Coming back to an idea a few days after you learned it is what makes it stay. This week you met half and whole steps, the major scale's recipe, scale degrees and intervals. Each one comes back today, and then one small new thing.
+"""
+
+[[step]]
+kind = "review"
+item = "day-001/half-steps"
+text = "Half steps: every key from C to C."
+
+[[step]]
+kind = "review"
+item = "day-002/g-major-rh"
+text = "The recipe from G: G major."
+
+[[step]]
+kind = "review"
+item = "day-003/question-answer"
+text = "A question ending on 2, an answer ending on 1."
+
+[[step]]
+kind = "review"
+item = "day-004/numbers-tune-f"
+text = "The number tune in F."
+
+[[step]]
+kind = "review"
+item = "day-006/intervals-up"
+text = "The intervals from C."
+
+[[step]]
+kind = "break"
+text = "A short rest before something new."
+
+[[step]]
+kind = "read"
+text = """
+One new idea: the numbers repeat in every octave. Every D is 1 in D major, low or high; every F♯ is its 3, every A its 5. When a chart says "play the 1", any D will do — you choose where it sits.
+"""
+
+[[step]]
+kind = "try"
+exercise = "find-d-chord"
+text = "Find 1, 3 and 5 of D major — D, F♯ and A — wherever the stage asks, high or low."
+
+[[step]]
+kind = "perform"
+exercise = "seven-numbers"
+text = "A performance: a new tune in D, from its numbers — 3 5 4 2 | 3 1 2 | 3 5 6 5 | 4 2 1. Play it through without stopping."
+
+[[exercise]]
+id = "find-d-chord"
+tempo = 60
+drill = { find = ["D", "F#", "A"], range = ["A1", "C7"], hand = "any", count = 9 }
+
+[[exercise]]
+id = "seven-numbers"
+tempo = 72
+meter = [4, 4]
+right = "F#4 q, A4 q, G4 q, E4 q | F#4 q, D4 q, E4 h | F#4 q, A4 q, B4 q, A4 q | G4 q, E4 q, D4 h"

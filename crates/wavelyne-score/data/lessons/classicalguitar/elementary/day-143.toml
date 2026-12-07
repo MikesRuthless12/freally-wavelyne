@@ -1,0 +1,66 @@
+day = 143
+title = "Greensleeves: the verse"
+minutes = 25
+gate = "green-verse"
+
+[[step]]
+kind = "review"
+item = "day-142/singing-bass"
+text = "Warm up: the singing bass."
+
+[[step]]
+kind = "read"
+text = """
+You learned *Greensleeves* on Day 59 and played it with the stage on Day 74. This English tune, more than four hundred years old, is just as often played in **6/8**, and that's how it comes back now, in **A minor**, in our own arrangement, with no partner: you play the melody on top, a bass under it on the big beats, and **slurs** where the tune turns. Tomorrow comes its second half, the refrain.
+
+It begins with an upbeat, a single A on the third string at the 2nd fret, before the first bar.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The tune has a **dotted rhythm**: a dotted eighth and a sixteenth, long and short, a little limp that gives it its character. The short notes are where the slurs go:
+
+- **E, F, E** on the first string: pluck E, hammer F, pull back to E.
+- **G, A** on the third string: pluck G, hammer A.
+- **A, G♯, A**: pluck A, pull off to G♯ (the 1st finger already on the 1st fret), and hammer back to A.
+
+In bar seven a new note, **F♯** on the fourth string at the 4th fret, with the 4th finger.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "green-verse"
+view = "front"
+text = "The verse: the melody, its basses and its slurs."
+
+[[step]]
+kind = "try"
+exercise = "green-verse"
+text = "In Wait mode, slowly, the slurs in place."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar and hum the tune once through."
+
+[[step]]
+kind = "timed"
+exercise = "green-verse"
+text = "With the click on every eighth, faster as you pass. Long-short in the dotted notes."
+
+[[step]]
+kind = "perform"
+exercise = "green-verse"
+text = "One take of the verse, singing."
+
+[[exercise]]
+id = "green-verse"
+tempo = 66
+meter = [6, 8]
+pickup = 1
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "3:2 e | 5:0+2:1 q, 2:3 e, 1:0 e., 1:1 s H, 1:0 e P | 6:3+2:3 q, 2:0 e, 3:0 e., 3:2 s H, 2:0 e | 5:0+2:1 q, 3:2 e, 3:2 e., 3:1 s P, 3:2 e H | 6:0+2:0 q, 3:1 e, 4:2 q, 3:2 e | 5:0+2:1 q, 2:3 e, 1:0 e., 1:1 s H, 1:0 e P | 6:3+2:3 q, 2:0 e, 3:0 e., 3:2 s H, 2:0 e | 5:0+2:1 e., 2:0 s P, 3:2 e, 6:0+3:1 e., 4:4 s, 3:1 e | 5:0+3:2 h."
+check = { window = 100 }

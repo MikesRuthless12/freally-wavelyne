@@ -1,0 +1,95 @@
+day = 25
+title = "Four chords in G"
+minutes = 20
+gate = "four-in-g"
+
+[[step]]
+kind = "review"
+item = "day-024/low-riff"
+text = "Warm up with yesterday's riff."
+
+[[step]]
+kind = "read"
+text = """
+Musicians number a key's chords from its home chord, in Roman numerals. In the key of G: G is **I** (one), C is **IV** (four), D is **V** (five), and Em is **vi** (six, in small letters because it is minor).
+
+**I–V–vi–IV** — in G, that's G, D, Em, C — is one of the most used orders of chords in pop music. Hundreds of songs are built on it. Learn it once and you can play along with a great many of them.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the one change you haven't practised: G to D. The third finger moves from the high E's fret 3 to the B string's fret 3, one string over, and the first and second fingers form the rest of D's triangle around it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-d-bars"
+view = "front"
+text = "G to D and back, a bar each."
+
+[[step]]
+kind = "timed"
+exercise = "g-d-bars"
+text = "In time. Let the third finger lead."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the four chords in the pattern, a chord a bar: G, D, Em, C, twice round, and G to finish. Say the numbers in your head as you go — one, five, six, four — and you'll start to hear the shape of the loop, not just the chords.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-in-g"
+view = "front"
+text = "I–V–vi–IV in G, twice round."
+
+[[step]]
+kind = "try"
+exercise = "four-in-g"
+text = "Wait mode first, to learn the changes."
+
+[[step]]
+kind = "timed"
+exercise = "four-in-g"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute: C to G and back, one strum each. Count your clean changes."
+
+[[step]]
+kind = "perform"
+exercise = "four-in-g"
+text = "One take: twice round the loop, and a last G."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 25: I–V–vi–IV in G. Tomorrow the same loop in C, and an eighth chord to play it with.
+"""
+
+[[exercise]]
+id = "g-d-bars"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2"
+check = { window = 120 }
+
+[[exercise]]
+id = "four-in-g"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 e 0+2+3+0+0+0 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 w 2+1+0+0+0+3"
+check = { window = 120 }

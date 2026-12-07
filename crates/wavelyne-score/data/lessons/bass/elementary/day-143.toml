@@ -1,0 +1,74 @@
+day = 143
+title = "A country song"
+minutes = 30
+gate = "country-song"
+
+[[step]]
+kind = "review"
+item = "day-142/gospel-song"
+text = "Warm up: the gospel song."
+
+[[step]]
+kind = "read"
+text = """
+Today, a whole **country** song in **G**, sixteen bars of two-beat with walks: **G, G, C, C, G, G, D, D**, then **G, G, C, C, D, D, G, G**. Root and fifth on most bars; walks up into C and D; walks down from C and D back to G. In bar 12 a chromatic C# leads up into D.
+
+Learn the first eight bars first, in the second position with the open strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "country-verse"
+view = "front"
+text = "The first eight bars."
+
+[[step]]
+kind = "timed"
+exercise = "country-verse"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "watch"
+exercise = "country-song"
+view = "front"
+text = "The whole country song."
+
+[[step]]
+kind = "timed"
+exercise = "country-song"
+text = "In time, a little faster each time you pass. Bright and steady."
+
+[[step]]
+kind = "perform"
+exercise = "country-song"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 143: a country song. Tomorrow, a slow blues in twelve-eight.
+"""
+
+[[exercise]]
+id = "country-verse"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 92, to = 128, step = 4 }
+bass = "4:3 h, 2:0 h | 4:3 h, 3:0 q, 3:2 q | 3:3 h, 4:3 h | 3:3 h, 3:2 q, 3:0 q | 4:3 h, 2:0 h | 4:3 q, 3:0 q, 3:2 q, 3:3 q | 2:0 h, 3:0 h | 2:0 q, 3:3 q, 3:2 q, 3:0 q | 4:3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "country-song"
+tempo = 104
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 132, step = 4 }
+bass = "4:3 h, 2:0 h | 4:3 h, 3:0 q, 3:2 q | 3:3 h, 4:3 h | 3:3 h, 3:2 q, 3:0 q | 4:3 h, 2:0 h | 4:3 q, 3:0 q, 3:2 q, 3:3 q | 2:0 h, 3:0 h | 2:0 q, 3:3 q, 3:2 q, 3:0 q | 4:3 h, 2:0 h | 4:3 h, 3:0 q, 3:2 q | 3:3 h, 4:3 h | 3:3 h, 3:3 q, 3:4 q | 2:0 h, 3:0 h | 2:0 q, 3:3 q, 3:2 q, 3:0 q | 4:3 h, 2:0 h | 4:3 q, 2:0 q, 4:3 h"
+check = { window = 90 }

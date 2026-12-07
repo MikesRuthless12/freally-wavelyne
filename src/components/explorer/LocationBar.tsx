@@ -17,10 +17,16 @@
  * ⚠ **This component owns no state.** § 2's closing rule is that the current
  * destination is the single source of truth for what the pane draws; a bar that
  * kept its own idea of "where" would be the second value that can disagree.
+ *
+ * ⛔ THE LAYOUT PASS (TASK-437I): the arrows are the kit's icons — the family's
+ * step back and step on, the walkthrough's own Back — named, with their names as
+ * tooltips; the name between them sits in a recessed window, the whole of it on
+ * the kit's tooltip where a long folder name is cut short.
  */
 
 import { useTranslation } from 'react-i18next';
 
+import { IconButton } from '../kit/IconButton';
 import { canGoBack, canGoForward, type History } from './navigation';
 
 export interface LocationBarProps {
@@ -38,43 +44,44 @@ export function LocationBar({ history, name, onBack, onForward }: LocationBarPro
   const ahead = canGoForward(history);
 
   return (
-    <div className="ronin-explorer-bar" data-testid="explorer-bar">
-      <button
-        type="button"
-        className="ronin-explorer-arrow"
+    <div className="wavelyne-explorer-bar" data-testid="explorer-bar">
+      <IconButton
+        glyph="stepLess"
+        size="sm"
+        label={t('explorer.back')}
         onClick={onBack}
         disabled={!back}
-        aria-label={t('explorer.back')}
-        title={t('explorer.back')}
-      >
-        ‹
-      </button>
+        // ⚠ Found by the walkthrough (TASK-361G): from inside a folder, it is
+        // the way back to the categories and Plugins.
+        testId="explorer-back"
+      />
 
       {/*
         ⚠ `aria-live` sits on the element whose TEXT changes, not on a wrapper.
         A live region announces its own subtree; putting it on the bar would
-        re-announce the arrows every move.
+        re-announce the arrows every move. ⚠ `role="status"` — a polite live
+        region by its own role — so the readout may carry its name (axe: a bare
+        `<span>` may not).
       */}
       <span
-        className="ronin-explorer-where"
+        className="wavelyne-explorer-where"
         data-testid="explorer-location"
+        role="status"
         aria-live="polite"
         aria-label={t('explorer.location')}
-        title={name}
+        data-tip={name}
       >
         {name}
       </span>
 
-      <button
-        type="button"
-        className="ronin-explorer-arrow"
+      <IconButton
+        glyph="stepMore"
+        size="sm"
+        label={t('explorer.forward')}
         onClick={onForward}
         disabled={!ahead}
-        aria-label={t('explorer.forward')}
-        title={t('explorer.forward')}
-      >
-        ›
-      </button>
+        testId="explorer-forward"
+      />
     </div>
   );
 }

@@ -1,0 +1,56 @@
+day = 52
+title = "Both hands at once: contrary motion"
+minutes = 25
+gate = "contrary-fifth"
+
+[[step]]
+kind = "review"
+item = "day-051/f-scale-rh"
+text = "Warm up: F major, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Hands-together scales are hard because the thumbs pass under at different moments. The kindest way in is **contrary motion**: both hands start on the same note and move apart — the right hand up, the left hand down — as mirror images. Then the fingers match: both thumbs together, both 2s together, and so on.
+
+Start over a fifth: both thumbs on Middle C, out to G and F, and back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "contrary-fifth"
+view = "top"
+text = "From above: the hands move apart and together like a mirror."
+
+[[step]]
+kind = "try"
+exercise = "contrary-fifth"
+text = "Contrary motion over five notes: thumbs on Middle C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "contrary-octave"
+text = "Now a whole octave apart and back: both thumbs pass under at the same time."
+
+[[step]]
+kind = "timed"
+exercise = "contrary-fifth"
+text = "Over the fifth, in time."
+
+[[exercise]]
+id = "contrary-fifth"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+left = "C4 q 1, B3 q 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, B3 q 2 | C4 w 1"
+check = { window = 120, spread = 60 }
+
+[[exercise]]
+id = "contrary-octave"
+tempo = 50
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", contrary = true, length = "e" }
+check = { window = 120, spread = 60 }

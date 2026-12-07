@@ -1,0 +1,53 @@
+day = 4
+title = "Echoes without the light"
+minutes = 20
+gate = "echo-c"
+
+[[step]]
+kind = "review"
+item = "day-003/echo-home"
+text = "Warm up with yesterday's echoes, home lit for you."
+
+[[step]]
+kind = "read"
+text = """
+Today nothing is lit. You don't need it: home is C, under your thumb, so the first half of every answer is already there. The second note is the real question.
+
+Before you play, let the two notes sound once more in your head. Then move straight to the key. If you miss, the stage waits while you find it, and the next one comes more easily.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-c"
+memory = true
+text = "Listen to a few echoes first."
+
+[[step]]
+kind = "ask"
+exercise = "echo-c"
+text = "Home, then one more note: play both back. Your thumb knows where home is."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now higher and lower over a wider space. The notes may reach past your little finger, up to the C above home — eight white keys in all. Let the hand move to the note; it doesn't have to stay in position.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "higher-octave"
+text = "Two notes between Middle C and the C above: play the higher one."
+
+[[exercise]]
+id = "echo-c"
+tempo = 72
+ear = { kind = "echo", seed = 41, count = 8, range = ["C4", "G4"] }
+
+[[exercise]]
+id = "higher-octave"
+tempo = 72
+ear = { kind = "higher", seed = 42, count = 8, range = ["C4", "C5"] }

@@ -1,0 +1,2550 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="no-js" data-page="documentation" data-product="wavelyne" data-name="Freally Wavelyne" data-title-key="kit.nav.documentation">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#090c09" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Documentation — Freally Wavelyne</title>
+    <meta name="description" content="A DAW where four producers work in the same session at once, peer to peer. Free, forever: no subscription, no account, no server, no ads and nothing generative. Windows, macOS and Linux." />
+    <meta property="og:title" content="Documentation — Freally Wavelyne" />
+    <meta property="og:description" content="A DAW where four producers work in the same session at once, peer to peer. Free, forever: no subscription, no account, no server, no ads and nothing generative. Windows, macOS and Linux." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="favicon.ico?v=2026-11-17" sizes="any" />
+    <link rel="icon" href="favicon-192.png?v=2026-11-17" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-11-17" />
+    <link rel="preload" href="kit/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="kit/kit.css" />
+    <script src="kit/kit.js"></script>
+    <link rel="stylesheet" href="kit/cursor.css" />
+    <script src="kit/cursor.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="kit.skip">Skip to the content</a>
+    <header class="nav">
+      <div class="wrap nav__inner">
+        <a class="nav__brand" href="index.html"><img src="wavelyne-icon.png" alt="" width="28" height="28" /><span>Freally Wavelyne</span></a>
+        <nav class="site-nav" aria-label="Site" data-i18n-attr="aria-label:kit.nav.site">
+          <a href="index.html" data-i18n="kit.nav.home">Home</a>
+          <a href="features.html" data-i18n="kit.nav.features">Features</a>
+          <a href="documentation.html" data-i18n="kit.nav.documentation">Documentation</a>
+          <a href="changelog.html" data-i18n="kit.nav.changelog">Changelog</a>
+        </nav>
+        <div class="nav__end">
+          <label class="locale-wrap">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <select class="locale" aria-label="Language" data-i18n-attr="aria-label:kit.nav.language"></select>
+          </label>
+          <a class="btn btn-primary btn-sm nav__cta" href="https://freallyproducts.com/" data-i18n="kit.nav.allApps">All Freally apps</a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+<section class="page-head">
+<div class="page-head__grid" aria-hidden="true"></div>
+<div class="orb" aria-hidden="true"></div>
+<div class="wrap">
+<img class="app-icon" src="wavelyne-icon.png" alt="" width="72" height="72" />
+<span class="label" data-i18n="kit.nav.documentation">Documentation</span>
+<h1 data-i18n-html="kit.head.documentation"><span class="hl-muted">How it works,</span> <span class="hl-bright">step by step.</span></h1>
+<p class="lead" data-i18n="docs.lede">The manual: every panel, every editor, the room, the plugins and the limits.</p>
+<div class="search">
+<div class="search__field">
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+<input type="search" placeholder="Search the documentation" aria-label="Search the documentation" data-i18n-attr="placeholder:kit.search.placeholder,aria-label:kit.search.placeholder" />
+</div>
+<ul class="search-results" aria-live="polite"></ul>
+</div>
+</div>
+</section>
+<section class="section section--tight">
+<div class="wrap manual">
+<nav class="manual-toc" data-spy aria-label="Contents" data-i18n-attr="aria-label:kit.docs.contents">
+<span class="label" data-i18n="kit.docs.contents">Contents</span>
+<ol><li><a href="#start" data-i18n="docs.831d0f72d242">Getting started</a></li><li><a href="#window" data-i18n="docs.365101815fb2">The window and its panels</a></li><li><a href="#arrangement" data-i18n="docs.2e5511855cbc">The arrangement</a></li><li><a href="#piano-roll" data-i18n="docs.dac11b27d868">The piano roll</a></li><li><a href="#drum-grid" data-i18n="docs.a232ac37bd92">The drum grid</a></li><li><a href="#waveform" data-i18n="docs.1a3a9fb87365">The waveform editor</a></li><li><a href="#pattern-rack" data-i18n="docs.a40e410cd4b9">The Pattern Rack</a></li><li><a href="#automation" data-i18n="docs.d909750b1bbb">Automation</a></li><li><a href="#recording" data-i18n="docs.a4592301df0c">Recording and comping</a></li><li><a href="#retro-record" data-i18n="docs.ef9aa7baabfc">Wavelyne Retro Record</a></li><li><a href="#live" data-i18n="docs.2f4a9c0d9ce6">Playing live</a></li><li><a href="#mixer" data-i18n="docs.bdb597b1232d">The mixer</a></li><li><a href="#stage" data-i18n="docs.529d3ce4c95e">The Stage</a></li><li><a href="#sheets" data-i18n="docs.10e78b267d72">Sheets</a></li><li><a href="#lessons" data-i18n="docs.cb4ad503e340">Lessons</a></li><li><a href="#plugins" data-i18n="docs.9514b7ff4860">Plugins</a></li><li><a href="#devices" data-i18n="docs.c80fbc216c04">The stock devices</a></li><li><a href="#explorer" data-i18n="docs.4854ad4c206c">The File Explorer</a></li><li><a href="#room" data-i18n="docs.542aa51c9ff9">The room</a></li><li><a href="#phone" data-i18n="docs.c3e61cb4f392">MixSir — the mix on your phone</a></li><li><a href="#kumite" data-i18n="docs.ba5e0c669f84">Kumite and the Split Sheet</a></li><li><a href="#lyrics" data-i18n="docs.787726eabc9d">The Lyric Lane</a></li><li><a href="#export" data-i18n="docs.3664895579f0">Export</a></li><li><a href="#final-check" data-i18n="docs.b04b9b7961b7">Final check</a></li><li><a href="#settings" data-i18n="docs.74a883a037bc">Settings</a></li><li><a href="#updates" data-i18n="docs.22e2bada8f1c">Updates</a></li><li><a href="#shortcuts" data-i18n="docs.46e978d0c193">Shortcuts</a></li><li><a href="#privacy" data-i18n="docs.69bd78234ffb">Privacy and the network</a></li><li><a href="#limits" data-i18n="docs.8e388ee7590d">The limits, stated plainly</a></li><li><a href="#troubleshooting" data-i18n="docs.c3af076f92c5">Troubleshooting</a></li></ol>
+</nav>
+<div class="manual-body"><section>
+    <h2 id="start" data-i18n-html="docs.831d0f72d242">Getting started</h2>
+    <p data-i18n-html="docs.1a1999aeecbd">
+      Wavelyne installs like any other desktop application and runs offline. The first time
+      you open it you are shown the agreement; you have to accept it before the application
+      opens, and you can reopen it at any time from
+      <strong>Settings ▸ About ▸ View the agreement</strong>.
+    </p>
+    <p data-i18n-html="docs.fb63caf27515">
+      After that you are in a session called <em>New Project</em>. Nothing is saved anywhere
+      until you save it, except the crash journal — which records every change as you make
+      it so that a crash costs you nothing rather than costing you the afternoon.
+    </p>
+    <figure class="shot">
+      <img
+        src="img/start-01-first-window.png"
+        data-i18n-attr="alt:docs.shot.start"
+        alt="The Wavelyne window on a first run, with the transport's Play, Stop and Record keys boxed in red at the top left, the Pattern Rack under them and the arrangement below it."
+        loading="lazy"
+      />
+      <figcaption data-i18n-html="docs.81a2f5639f44">
+        The window on a first run. The boxed keys are the transport: play, stop and record,
+        at the top left.
+      </figcaption>
+    </figure>
+    <p data-i18n-html="docs.a8522c985343">
+      Press <kbd>Space</kbd> to start and stop. Drag a sound from the File Explorer onto a
+      track, or double-click an empty part of a MIDI track to make a clip and start writing.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="window" data-i18n-html="docs.365101815fb2">The window and its panels</h2>
+    <p data-i18n-html="docs.0758cedee8b1">
+      The window is borderless and Wavelyne draws its own minimise, maximise and close. It
+      opens clean: the transport, the Pattern Rack docked above the arrangement, and the
+      arrangement. Every panel is shown and hidden by its key in the titlebar, by its item in
+      the <strong>View</strong> menu, or with a key:
+    </p>
+    <div class="table-wrap"><table>
+      <thead>
+        <tr>
+          <th data-i18n-html="docs.99a52df3ff3d">Key</th>
+          <th data-i18n-html="docs.d0d91173008b">Panel</th>
+          <th data-i18n-html="docs.1f36becc3aa7">What it is</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>1</kbd></td>
+          <td data-i18n-html="docs.d6f6a04891cc">File Explorer</td>
+          <td data-i18n-html="docs.92df4d7fddf9">Your sounds, your plugins and Wavelyne's own devices, with a preview.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>2</kbd></td>
+          <td data-i18n-html="docs.30330bf56a43">Pattern Rack</td>
+          <td data-i18n-html="docs.6d2af2be1078">Patterns you build row by row, docked above the arrangement with a splitter between them.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>3</kbd></td>
+          <td data-i18n-html="docs.936a161c3931">Editor</td>
+          <td data-i18n-html="docs.05db484cdeb8">The piano roll, the drum grid, automation and the waveform editor.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>4</kbd></td>
+          <td data-i18n-html="docs.8ae012d51747">Mixer</td>
+          <td data-i18n-html="docs.f1972360c8eb">Faders, meters, the Masking Radar and the loudness panel.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>5</kbd></td>
+          <td data-i18n-html="docs.911ea89c43d9">Room</td>
+          <td data-i18n-html="docs.b0ab31730a7d">Room codes, the roster, chat, voice, cameras and screen share, and your mix sent to your phone.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>6</kbd></td>
+          <td data-i18n-html="docs.de838855e4a6">Stage</td>
+          <td data-i18n-html="docs.5b84a6db221d">Hands that play your MIDI tracks on a 3D instrument, in time with the transport.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>7</kbd></td>
+          <td data-i18n-html="docs.10e78b267d72">Sheets</td>
+          <td data-i18n-html="docs.b696ffb49270">Any MIDI track as sheet music, following the playhead.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>8</kbd></td>
+          <td data-i18n-html="docs.cb4ad503e340">Lessons</td>
+          <td data-i18n-html="docs.7a7b5b9b8db5">Fifteen courses, learned a day at a time: each lesson shows you how, then listens as you play.</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>9</kbd></td>
+          <td data-i18n-html="docs.b04b9b7961b7">Final check</td>
+          <td data-i18n-html="docs.48e75eca2fe2">A master for each destination, checked as a phone and a car play it, section by section and against a delivery spec.</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p data-i18n-html="docs.f58d0e706b34">
+      On macOS every <kbd>Ctrl</kbd> below is <kbd>Cmd</kbd>.
+    </p>
+    <h3 data-i18n-html="docs.c06b71382c0f">Panels in windows of their own</h3>
+    <p data-i18n-html="docs.80fe13adbb5b">
+      The <strong>Mixer</strong>, the <strong>File Explorer</strong>, the
+      <strong>Editor</strong>, the <strong>Room</strong> and the <strong>Final check</strong>
+      live in windows of their own, hidden until you open them. A panel window's <strong>✕</strong> hides it; its
+      <strong>⇲</strong> docks the panel into the main window, showing; and a docked panel's
+      <strong>⇱</strong> pops it out into its window again. The Pattern Rack docks and pops
+      out the same way. Where each panel lives is remembered on this computer, and a panel
+      window keeps working on a second monitor. The Stage, the Sheets and the Lessons always
+      stay in the main window.
+    </p>
+    <p data-i18n-html="docs.966384c2cfde">
+      A panel window first opens beside the main window, cascaded, and after that where you
+      left it, or beside the main window again if that display is gone. The Editor's window
+      first opens 1360 × 928, room for the piano roll's toolbar, two octaves, the automation
+      lane and its take lanes; docked, the editor keeps 260 pixels and scrolls.
+    </p>
+    <p data-i18n-html="docs.a8c2eeccb59e">
+      A panel window that was open when Wavelyne closed opens again at the next launch, where
+      you left it, once the main window shows and the agreement has been accepted; one whose
+      display is gone comes back beside the main window. A window you closed stays closed.
+      What was open is noted as you open and close windows, not only when you quit, so a crash
+      keeps it too.
+    </p>
+    <p data-i18n-html="docs.771bc108d512">
+      An install from before 0.10.0 moves to this layout once, on its first launch, and keeps
+      its panel sizes. While the walkthrough (<strong>Help ▸ Tutorial</strong>) runs, the File
+      Explorer and the Editor come into the main window so it can point at them, and go back
+      to their windows when it ends.
+    </p>
+    <p data-i18n-html="docs.2ae2bf6b8884">
+      Drag the divider between two panels to resize them. Below 1280 pixels wide the side
+      panels collapse on their own, because the arrangement stops being usable before they
+      do.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="arrangement" data-i18n-html="docs.2e5511855cbc">The arrangement</h2>
+    <p data-i18n-html="docs.226516acde25">
+      A timeline with a bar-and-beat ruler, a grid that follows the zoom, track headers down
+      the side, and clips drawn from what they actually are — a real waveform for audio,
+      real notes for a pattern.
+    </p>
+    <h3 data-i18n-html="docs.78d11d4d5db9">Editing clips</h3>
+    <ul>
+      <li data-i18n-html="docs.0bfc00f5a7ca">Drag a clip to move it; hold <kbd>Alt</kbd> while dragging to copy it.</li>
+      <li data-i18n-html="docs.bb5fc5708305">Drag either end to trim; drag the top corner to fade.</li>
+      <li data-i18n-html="docs.c379e75c7075">Drag the loop handle on the right edge to repeat it.</li>
+      <li data-i18n-html="docs.196e45387bc2">
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes back the whole gesture — however many clips it
+        touched, one press.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.65ca08c3ec91">The Cut</h3>
+    <p data-i18n-html="docs.51e37ec2c2d8">
+      Press <kbd>C</kbd> for the blade and drag a stroke across the arrangement. Every clip
+      the stroke crosses is split where it crossed, and the angle of the stroke sets how
+      long the crossfade is: a vertical stroke is a hard cut, a shallow one is a long
+      blend. Press <kbd>V</kbd> to go back to the pointer.
+    </p>
+    <h3 data-i18n-html="docs.102bcc2b6fcb">Turning a clip into the other kind</h3>
+    <p data-i18n-html="docs.e6513c30872c">
+      Right-click a MIDI clip and choose <strong>Render to audio</strong>; right-click an
+      audio clip and choose <strong>Convert to MIDI</strong>. Either way the result lands
+      <em>beside</em> the original rather than over it, and one press of undo puts things
+      back.
+    </p>
+    <p data-i18n-html="docs.04d699e071c9">
+      A pattern is rendered through whatever is on that track: the instrument in its slot
+      and then every audio effect after it. A device you switched off is not in the render.
+      The track's own fader and pan deliberately are not either — the new clip plays through
+      them, so printing them would apply them twice.
+    </p>
+    <p data-i18n-html="docs.8d98a4cb90a8">
+      Converting audio to MIDI is imperfect and says so: it tells you how many hits it could
+      not read a pitch from. A drum loop converts to nothing at all, which is the honest
+      answer.
+    </p>
+    <h3 id="lock" data-i18n-html="docs.b64ff2ff46f9">Locking a track</h3>
+    <p data-i18n-html="docs.3badbc0f4fad">
+      The padlock on an audio or MIDI track's header, on its mixer strip and on its chip in
+      the Sheets tray locks the track. While it is locked, every change to its notes and
+      clips is refused with a sentence that names the track and says to unlock it,
+      wherever the change comes from: the piano roll, the drum grid, the Pattern Rack, the
+      arrangement, a dropped file, Record or undo. The track cannot be deleted while it is
+      locked either. A take that was already recording when the lock came still lands when
+      you stop. In a room the lock reaches everyone, and from then on each person's own
+      changes to the track are refused.
+    </p>
+    <p data-i18n-html="docs.364d70c63c7b">
+      Its mix stays free: its name, colour, fader, pan, mute, solo, devices and routing all
+      still change. The lock is saved with the project, takes one press of undo, and reaches
+      everyone in a room.
+    </p>
+    <h3 data-i18n-html="docs.a707a40e3f2b">The tools and their keys</h3>
+    <p data-i18n-html="docs.4696ab63ac11">
+      The arrangement's toolbar holds its tools, and each has a key. The keys answer while
+      the arrangement has the focus, so elsewhere the computer keyboard keeps its notes and
+      the Editor keeps its own keys. Every one can be changed in <strong>Settings ▸
+      Shortcuts</strong>.
+    </p>
+    <div class="table-wrap"><table>
+      <thead>
+        <tr>
+          <th data-i18n-html="docs.99a52df3ff3d">Key</th>
+          <th data-i18n-html="docs.c74ea9dc9cd2">What it does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>V</kbd></td>
+          <td data-i18n-html="docs.27a3afb9e655">Select: press a clip, drag a box, <kbd>Shift</kbd> adds</td>
+        </tr>
+        <tr>
+          <td><kbd>P</kbd></td>
+          <td data-i18n-html="docs.926996af2b7c">Draw: a new audio clip to record into</td>
+        </tr>
+        <tr>
+          <td><kbd>B</kbd></td>
+          <td data-i18n-html="docs.d268870bb66a">Paint: the picked pattern or clip, painted along a lane</td>
+        </tr>
+        <tr>
+          <td><kbd>D</kbd></td>
+          <td data-i18n-html="docs.cae171a2c418">Erase: every clip a click or a drag reaches</td>
+        </tr>
+        <tr>
+          <td><kbd>T</kbd></td>
+          <td data-i18n-html="docs.c6ff289d9370">Mute: every clip a stroke crosses, muted or unmuted</td>
+        </tr>
+        <tr>
+          <td><kbd>S</kbd></td>
+          <td data-i18n-html="docs.b750b8649775">Slip: what plays inside a clip slides; on an edge, the edge moves and what plays inside slides with it</td>
+        </tr>
+        <tr>
+          <td><kbd>C</kbd></td>
+          <td data-i18n-html="docs.36c14f300243">Cut: the blade, as in The Cut above</td>
+        </tr>
+        <tr>
+          <td><kbd>Y</kbd></td>
+          <td data-i18n-html="docs.e8cff43cb178">Audition: a pressed clip plays alone until you let go</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p data-i18n-html="docs.2d9590dbdef9">
+      With the paint or the erase tool, a right-click or a right-drag removes clips;
+      <kbd>Shift</kbd> and a right-click still opens the clip menu. A slip on an edge moves
+      only that clip; the clips around it stay where they are. An audition plays through the
+      preview, never the transport: an audio clip from where it starts in its file, a pattern
+      through its track's instrument. It is heard without the track's effects, and a
+      stretched clip at its file's own speed.
+    </p>
+    <h3 data-i18n-html="docs.3dd9a67f3b93">Painting patterns</h3>
+    <p data-i18n-html="docs.b1f731cac156">
+      The picker beside the tracks lists what can be painted: the Pattern Rack's patterns,
+      the MIDI patterns and the audio clips, the current one lit. Press one to pick it, and
+      the paint tool is chosen. A click on an empty lane drops it at the snap, and a drag
+      paints copies end to end along the lane, around the clips already there; each stroke is
+      one press of undo. The copies are linked to their pattern, as a placed pattern always
+      is: edit it and every copy changes, until you make one unique.
+    </p>
+    <p data-i18n-html="docs.9848f51e01bf">
+      Pressing a clip with the pointer, the draw or the paint tool makes its pattern the
+      current one. The picker's <strong>Show</strong> filters it by kind, <strong>Unused
+      only</strong> keeps the patterns no arrangement plays yet, <strong>Order</strong> sorts
+      it as made, by name, by length or by use, and <strong>Hear it</strong> plays the one the
+      arrow keys are on.
+    </p>
+    <h3 data-i18n-html="docs.cae463c6e49a">The zoom bar</h3>
+    <p data-i18n-html="docs.25f57d4fd0f6">
+      The bar above the ruler is the part of the song on screen. Drag its middle to scroll,
+      drag either end to zoom in or out about the other end, and double-click it to fit the
+      whole song. With the bar focused, the arrow keys, <kbd>Page Up</kbd>, <kbd>Page
+      Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> scroll it, and <kbd>Ctrl</kbd> with an
+      arrow zooms; the zoom keys and <kbd>Ctrl</kbd>+wheel move it too. Under it is a small
+      picture of the whole song, each track's clips in its colour. Over the bar, the wheel
+      zooms in and out while its left end stays put, and <kbd>Shift</kbd>+wheel scrolls.
+    </p>
+    <h3 data-i18n-html="docs.d01650cb106c">More from a clip</h3>
+    <ul>
+      <li data-i18n-html="docs.b69a3372dea1">
+        <kbd>Alt</kbd> and an audio clip's edge stretches it to a new length with its pitch
+        kept, from a quarter to four times as long. A reversed or repeating clip cannot be
+        stretched, and says so.
+      </li>
+      <li data-i18n-html="docs.67a47eb07dd6">
+        <strong>Name and colour…</strong> on the clip menu renames a clip and gives it one of
+        the track header's colours, or the track's own.
+      </li>
+      <li data-i18n-html="docs.722bad976090">
+        <kbd>Ctrl</kbd>+<kbd>C</kbd> copies the selected clips and <kbd>Ctrl</kbd>+<kbd>V</kbd>
+        pastes them at the playhead, their spacing kept.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.0e0083d2f7c1">The Arrange menu</h3>
+    <p data-i18n-html="docs.d052ab0af057">
+      The <strong>Arrange</strong> menu in the arrangement's toolbar works on the selected
+      clips or the selected track. Each entry that changes the song is one press of undo;
+      choosing clips, copying and zooming are not.
+    </p>
+    <ul>
+      <li data-i18n-html="docs.cdea6d45b927">
+        <strong>Chop at every snap line</strong>, <strong>at its transients</strong> (on
+        audio, by the audio editor's own detector), or <strong>at its file's regions</strong>
+        (the cue points and regions a WAV file carries).
+      </li>
+      <li data-i18n-html="docs.a81713b16dde">
+        <strong>Merge the selected patterns into one</strong>: a track's pattern clips become
+        one new pattern that plays every note they played.
+      </li>
+      <li data-i18n-html="docs.423bba8b62c0">
+        <strong>Group the selected clips</strong>: pressing one selects the group, so it
+        moves, mutes and deletes as one, until you ungroup it.
+      </li>
+      <li data-i18n-html="docs.0b4bedb80285">
+        <strong>Select every copy</strong> of a clip, <strong>the muted</strong>,
+        <strong>the overlapping</strong> or <strong>the stacked clips</strong>, or
+        <strong>Invert the selection</strong>.
+      </li>
+      <li data-i18n-html="docs.ed8f4699971e">
+        <strong>Mute</strong> and <strong>Unmute the selection</strong>, and <strong>Snap the
+        starts to the grid</strong>.
+      </li>
+      <li data-i18n-html="docs.09a71aaece1b">
+        <strong>Insert the loop's length of time</strong> moves every clip and marker after
+        the loop's start along by its length; <strong>Delete the loop's span of time</strong>
+        takes out what is inside it and closes the gap. A clip that crosses the span's edge
+        stays where it was.
+      </li>
+      <li data-i18n-html="docs.81acc44d9e0f">
+        <strong>Every track small</strong>, <strong>medium</strong> or <strong>large</strong>.
+      </li>
+      <li data-i18n-html="docs.4d5b9e912dcc">
+        <strong>Clone the selected track</strong>, with its devices, its automation and its
+        clips, right under it; <strong>Name the selected track after its first clip</strong>;
+        <strong>Move the selected track up</strong> or <strong>down</strong>.
+      </li>
+      <li data-i18n-html="docs.77c05e6e69ab">
+        <strong>Zoom to the selection</strong>, and the <strong>Previous</strong> and
+        <strong>Next marker</strong> (<kbd>Alt</kbd>+<kbd>←</kbd> and <kbd>Alt</kbd>+<kbd>→</kbd>).
+      </li>
+    </ul>
+    <p data-i18n-html="docs.7ba68fe8ebf8">
+      <strong>Snap</strong> also offers a thirty-second note, a sixth of a step, and
+      <strong>Clip edges</strong>, which lands a clip flush against another's edge when it is
+      close and on the grid elsewhere.
+    </p>
+    <h3 data-i18n-html="docs.87453fed8996">Markers that act</h3>
+    <p data-i18n-html="docs.262f0a5ac20a">
+      Right-click a marker in the ruler to choose what it does: nothing, <strong>the song
+      starts here</strong> (when you play from the top; the earliest such marker wins),
+      <strong>loop back here from the next marker</strong>, <strong>skip on to the next
+      marker</strong>, or <strong>stop here</strong>. The same right-click changes the time
+      signature from the bar under the pointer, or takes a change off where one starts.
+    </p>
+    <h3 data-i18n-html="docs.6feff1f9ed51">Several arrangements</h3>
+    <p data-i18n-html="docs.36f67f42cacb">
+      A project can hold several arrangements of the same song. The
+      <strong>Arrangement</strong> dropdown in the arrangement's toolbar switches between
+      them; the <strong>Arrangements</strong> menu beside it holds <strong>New
+      arrangement</strong>, <strong>Copy this arrangement</strong>, <strong>Rename this
+      arrangement</strong>, <strong>Delete this arrangement</strong> (not the only one), and
+      a <strong>Merge … into this one</strong> for each of the others. Each keeps its own
+      clips, markers and undo steps, over the tracks, the patterns and the mixer they share,
+      and play, bounce and export always play the one on screen. Switching, making and copying
+      one are never undo steps. A project made before this opens as one arrangement, as it
+      was.
+    </p>
+    <p data-i18n-html="docs.4b2647bad0e5">
+      In a room, a change of arrangement that would send more than 1,024 changes at once,
+      about 500 clips, is refused with a sentence saying so: a switch, a merge, a new one, a
+      copy or a delete. Close the room to change an arrangement that large.
+    </p>
+    <h3 data-i18n-html="docs.2f4a35fdf295">The clip launcher</h3>
+    <p data-i18n-html="docs.047aa27c23ee">
+      <strong>Show the clip launcher</strong>, in the arrangement's toolbar, opens a grid
+      above the timeline: a column for each audio and MIDI track, and a row for each scene.
+      Press a slot to launch its clip on its track, looping, in place of what that track was
+      playing; an empty slot stops the track. A scene's arrow launches its whole row.
+      <strong>Launch on</strong> chooses when a launch lands: <em>The next bar</em>, <em>The
+      next beat</em> or <em>At once</em> (a beat ahead while the song is playing). A launch
+      with the song stopped starts it.
+    </p>
+    <p data-i18n-html="docs.81be37a5a73c">
+      A slot says <em>Playing</em> while its clip plays and <em>Queued</em> while it waits.
+      Each column has <strong>Stop</strong> for its track, <strong>Stop every track</strong>
+      stops them all, and <strong>Back to the arrangement</strong> returns every track to the
+      arrangement. The arrow keys move between slots, and <kbd>Enter</kbd> or
+      <kbd>Space</kbd> presses one.
+    </p>
+    <p data-i18n-html="docs.c2c7a824e62c">
+      <strong>New scene from the clips under the playhead</strong> makes a row of what is
+      playing there, and <strong>New empty scene</strong> an empty one; a slot's menu puts
+      the selected clip in it, an audio clip under an audio track and a MIDI clip under a MIDI
+      track, or empties it. After 1 to 64 bars a scene can follow on by
+      itself: <em>Next scene</em>, <em>Previous scene</em>, <em>First scene</em>, <em>Any
+      scene</em> (another, at random), <em>Stop all</em>, or <em>No follow</em>.
+    </p>
+    <p data-i18n-html="docs.d0302eb0b177">
+      A launch is never an undo step. With <strong>Record the performance</strong> on, what
+      you launched is written into the arrangement where it played, in place of what those
+      tracks had there, as one press of undo; a locked track is left as it was, and says so.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="piano-roll" data-i18n-html="docs.dac11b27d868">The piano roll</h2>
+    <p data-i18n-html="docs.2b18129f93b9">
+      Double-click a MIDI clip to open it. A click on empty grid draws a note, and
+      <kbd>P</kbd> chooses Draw, which always does; see <a href="#roll-tools">The tools</a>
+      below. The keyboard down the left side plays the instrument on the track, and one key
+      can be set to play a whole chord.
+    </p>
+    <h3 data-i18n-html="docs.42a0052bf1b6">Scales</h3>
+    <p data-i18n-html="docs.ddbef0217d41">
+      Around ninety scales. Choosing one highlights its notes, and
+      <kbd>Ctrl</kbd>+<kbd>K</kbd> moves whatever is selected onto it. Folding hides every
+      row that is not in the scale, which turns a chromatic grid into one you can read.
+    </p>
+    <h3 data-i18n-html="docs.2cafc9e7c3b3">The note operations</h3>
+    <div class="table-wrap"><table>
+      <thead>
+        <tr>
+          <th data-i18n-html="docs.99a52df3ff3d">Key</th>
+          <th data-i18n-html="docs.c74ea9dc9cd2">What it does</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>U</kbd></td>
+          <td data-i18n-html="docs.0baf2bf51650">Quantize — snap the selected notes to the grid</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd></td>
+          <td data-i18n-html="docs.ea07e2f557fe">Humanize — push them back off it, by a little</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>L</kbd></td>
+          <td data-i18n-html="docs.0ab966bf90ea">Legato — stretch each note to meet the next</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>R</kbd></td>
+          <td data-i18n-html="docs.6a31f294ca42">Reverse the order of the selected notes</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>K</kbd></td>
+          <td data-i18n-html="docs.4cde53316a6e">Move them onto the clip's scale</td>
+        </tr>
+        <tr>
+          <td><kbd>Ctrl</kbd>+<kbd>D</kbd></td>
+          <td data-i18n-html="docs.16aac93d1c5b">Duplicate in place</td>
+        </tr>
+        <tr>
+          <td><kbd>Shift</kbd>+<kbd>D</kbd></td>
+          <td data-i18n-html="docs.6e14c1f152dd">Duplicate after — the usual way to build a part</td>
+        </tr>
+        <tr>
+          <td><kbd>←</kbd> <kbd>→</kbd></td>
+          <td data-i18n-html="docs.3acb04d66cdb">Nudge by one grid division</td>
+        </tr>
+        <tr>
+          <td><kbd>↑</kbd> <kbd>↓</kbd></td>
+          <td data-i18n-html="docs.22667e7b7cca">Move a semitone; with <kbd>Shift</kbd>, an octave</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p data-i18n-html="docs.af2e3ba89e9f">
+      The velocity lane under the grid has a handle per note. Ghost notes from any other
+      clip can be drawn behind the one you are editing, which is how you write a bassline
+      against a chord part without switching back and forth.
+    </p>
+    <h3 id="roll-tools" data-i18n-html="docs.1d72dc650e42">The tools</h3>
+    <p data-i18n-html="docs.b6bd035c8802">
+      The roll's <strong>Tool</strong> is <em>Select</em>, <em>Draw</em>, <em>Paint</em>,
+      <em>Erase</em>, <em>Mute</em> or <em>Slice</em>, and <kbd>P</kbd> flips between Draw
+      and Select. Whatever the tool, a right-click or a right-drag erases the notes it
+      crosses, and <kbd>Ctrl</kbd>+drag draws a box to choose notes, <kbd>Shift</kbd> adding
+      to it. A click on empty grid draws a note the snap's length, unless notes are chosen,
+      when it clears the choice; under Draw it always draws. A drag on a note moves it, and
+      its edges, where the pointer shows [ and ], lengthen and shorten it. While a note is
+      dragged, its bars in the lanes below move with it.
+    </p>
+    <p data-i18n-html="docs.7f660c0fd5ab">
+      The tool chooses what a plain drag on empty grid does. <em>Paint</em> lays a note in
+      every snap step the drag crosses where none is; <em>Erase</em> takes off what it
+      crosses; <em>Mute</em> mutes or unmutes notes, and a muted note is drawn hollow;
+      <em>Slice</em> cuts every note it crosses. Under Erase, Mute and Slice a press on a
+      note does that tool's work too, unless <kbd>Ctrl</kbd> is held.
+    </p>
+    <p data-i18n-html="docs.41b4d9d1f165">
+      The grid draws a line at every snap step that is far enough apart to read, triplets as
+      triplets, with alternate bars shaded, or alternate beats when zoomed in, and its bars
+      follow the song's time signatures. <strong>Snap</strong> also offers 1/32, a sixteenth
+      triplet, a sixth of a step, <em>Note edges</em> and <em>Markers</em>. A clip opens at
+      sixteenths, with Select chosen and its rows 18 px tall.
+    </p>
+    <h3 data-i18n-html="docs.083fa2e74b39">Chords and colours</h3>
+    <p data-i18n-html="docs.87929e0f6173">
+      <strong>Stamp</strong> draws a chord with every click instead of one note:
+      <em>Major</em>, <em>Minor</em>, <em>Diminished</em>, <em>Augmented</em>,
+      <em>Sus4</em>, <em>Dominant 7th</em>, <em>Minor 7th</em> or <em>Octave</em>, and
+      <em>One note</em> goes back. Sixteen colours mark notes: <strong>Give the chosen notes
+      this colour</strong>, or <strong>Choose the notes of this colour</strong>. Each note is
+      named on it where its name fits, and a key of the keyboard down the left chooses every
+      note of its pitch.
+    </p>
+    <h3 data-i18n-html="docs.8f42006d363d">The Edit, More tools and Zoom menus</h3>
+    <ul>
+      <li data-i18n-html="docs.3070984d94ad">
+        <strong>Edit</strong>: <strong>Cut</strong>, <strong>Copy</strong> and <strong>Paste
+        at the first bar on screen</strong> (<kbd>Ctrl</kbd>+<kbd>X</kbd>,
+        <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd>); mute or unmute the
+        chosen notes; rotate them a step left or right; choose every note, invert the choice,
+        or choose the muted notes or the notes off the beat; <strong>Note
+        properties…</strong>; group and ungroup the chosen notes, so a group moves and
+        deletes as one; and make them slide notes or glide in, or stop them.
+      </li>
+      <li data-i18n-html="docs.26835f506821">
+        <strong>More tools</strong>: <strong>Quantize halfway</strong> or <strong>with
+        swing</strong>; lengths to 25, 50, 75 or 150 %; <strong>Ends to the grid</strong>;
+        <strong>Every note one step long</strong>; velocities to 50, 80, 125 or 150 %; and
+        <strong>Limit</strong> the notes to two octaves, from C1–B2 to C5–B6.
+      </li>
+      <li data-i18n-html="docs.e1551223f247">
+        <strong>Zoom</strong>: in, out, <strong>Fit every note</strong> or <strong>Fit the
+        chosen notes</strong>.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.fe1be326be6b">Note properties, slides and glides</h3>
+    <p data-i18n-html="docs.28b425b7cc4f">
+      Double-click a note, or press <strong>Note properties</strong>, for every number of the
+      chosen notes: start, length, pitch, velocity, release velocity, chance, velocity range,
+      pan, fine pitch, Mod X, Mod Y and colour, each typed in, with <em>Mixed</em> where the
+      chosen notes differ. <strong>Slide note</strong> makes a note strike nothing and bend
+      the track to its own pitch. <strong>Glide in (portamento)</strong> strikes a note from
+      the note before it and glides home over a sixteenth, or over its own length if that is
+      shorter.
+    </p>
+    <p data-i18n-html="docs.dbcb2e907348">
+      A slide moves the track's pitch wheel, so every note sounding on that track bends with
+      it, and a plugin follows it exactly only within its own bend range.
+    </p>
+    <h3 data-i18n-html="docs.3d8c81644dbb">More lanes</h3>
+    <p data-i18n-html="docs.1cf2ef9dd876">
+      The lanes under the grid share one splitter you drag, remembered on this computer, and
+      <strong>Add a lane</strong> also shows <strong>Pan</strong>, <strong>Fine
+      pitch</strong>, <strong>Release velocity</strong>, <strong>Mod X</strong> (the mod
+      wheel) and <strong>Mod Y</strong> (pressure). The release velocity is how fast each
+      note lets go: the One-Shot Sampler, the Multisampler, the Drum Machine, Wavelyne Grain
+      Layers and Wavelyne Siren ring out longer for a slow release and shorter for a fast
+      one, and your plugins are told it.
+    </p>
+    <p data-i18n-html="docs.bd99c020ae55">
+      Pan and fine pitch are heard by Wavelyne's own sample-playing instruments, not by
+      plugins. Wavelyne Grain Layers hears Mod X and Mod Y note by note, and Wavelyne Siren
+      its Mod Y; every other instrument, and your plugins, hear them for the whole track as
+      each note is struck.
+    </p>
+    <p data-i18n-html="docs.db4c8113ce8e">
+      A CC lane can write an LFO: choose its <strong>LFO wave</strong> (sine, triangle,
+      square or saw), its <strong>LFO rate</strong> (a bar to a sixteenth note) and its
+      <strong>LFO depth</strong> (25 to 100 %), then <strong>Write the LFO across the
+      pattern</strong>, or across the chosen time, in one press of undo. A CC lane is still
+      drawn and saved but not played: no instrument reads it yet.
+    </p>
+    <h3 data-i18n-html="docs.caf0b843d7e7">The roll's ruler</h3>
+    <p data-i18n-html="docs.2b2fc69a8046">
+      The roll has a ruler of its own. Drag in it to hear the notes, and double-click it to
+      put down a marker; the song's markers show in the roll, and the playhead runs through
+      it. <kbd>Alt</kbd>+drag chooses a span of time and <kbd>Alt</kbd>+click clears it. The
+      <strong>Edit</strong> menu then inserts space over it, which makes the pattern longer;
+      slices the notes and inserts space; deletes the chosen time, which makes it shorter but
+      never past its last note; trims to it; clears it; or puts a marker at it.
+      <strong>Follow the playhead</strong> is the arrangement's own: on in one, it is on in
+      both.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="drum-grid" data-i18n-html="docs.a232ac37bd92">The drum grid</h2>
+    <p data-i18n-html="docs.e7b1751c9fce">
+      The same clip seen as one row per drum instead of one row per pitch, laid out as a step
+      sequencer. With <strong>Used voices only</strong> on, only the drums the clip plays get
+      a row. Everything in the piano roll's table above works here too — it is the same notes
+      underneath — and <strong>As a piano roll</strong> takes you back to the roll.
+    </p>
+    <h3 data-i18n-html="docs.1de3df70ddf4">Steps</h3>
+    <p data-i18n-html="docs.b94b8809bf80">
+      Click a step to set or clear a hit. Drag along a row to fill the steps, or to clear them
+      if the first one you pressed was set. Right-drag a box to take the hits inside it away,
+      and drag back to put them back; a right-click on its own takes away the hit under it.
+      Each drag is one press of undo.
+    </p>
+    <p data-i18n-html="docs.0203ffa34c13">
+      Each hit is drawn as a bar as tall as its velocity, and a hit played early or late of
+      its step is marked so. Click a row's name and its velocities appear in a lane under the
+      grid: drag across the bars to redraw them.
+    </p>
+    <p data-i18n-html="docs.5e9d430d1cc7">
+      <strong>Swing</strong>, from 50 to 75 %, pushes the off-beat sixteenths later. A hit
+      played off the grid stays where it was played.
+    </p>
+    <p data-i18n-html="docs.c4f07fe24936">
+      Each row has <strong>M</strong> to mute it and <strong>S</strong> to solo it while the
+      rest of the kit plays on, and a <strong>Choke group</strong>: a drum silences every other
+      drum in its group, the way a closed hi-hat cuts an open one. On a Drum Machine track the
+      rows are named by its pads, and a row's choke group is the pad's own.
+    </p>
+    <h3 data-i18n-html="docs.e890f4ead6fc">The Drum Map</h3>
+    <p data-i18n-html="docs.041ee2a55b4c">
+      Drums written for another kit's layout can play the right pieces of yours. Press
+      <strong>Drum Map</strong> and choose what the part is <strong>Read as</strong>: General
+      MIDI, Ableton Drum Rack, FL Studio FPC, Logic Drummer, EZdrummer / Superior Drummer or
+      Addictive Drums. Every note the part holds gets a row with its hits and what it
+      <strong>Plays</strong>: a piece of your kit, the 808 / bassline, or
+      <em>Not on the kit</em>. A row you change is marked, and <strong>Reset</strong> puts it
+      back.
+    </p>
+    <p data-i18n-html="docs.82482887ca62">
+      The notes themselves never change. Switch the map off and the part plays exactly as it
+      came; while it is on, playback, export, a clip dragged out and the stage all follow it.
+    </p>
+    <h3 data-i18n-html="docs.2b9c9a02b3e1">Your pad controller</h3>
+    <p data-i18n-html="docs.706ed9a82528">
+      In <strong>Settings ▸ MIDI ▸ Pad controller</strong>, press <strong>Learn</strong> and
+      hit each of the 16 pads when asked, counting from the bottom-left; <kbd>Esc</kbd>
+      cancels. From then on, while the armed track plays a Drum Machine, your controller's
+      pads play its pads. Until you teach it, the common layout is used: notes 36–51 from the
+      bottom-left, which <strong>Forget</strong> goes back to.
+    </p>
+    <p data-i18n-html="docs.ad0418c17aab">
+      <strong>Layout</strong> chooses which drum each pad plays, the default or a mirrored
+      <em>Performance</em> layout, and <strong>Fingers</strong> chooses the fingers the stage
+      plays a pad part with, from one index finger to every finger.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="waveform" data-i18n-html="docs.1a3a9fb87365">The waveform editor</h2>
+    <p data-i18n-html="docs.59321ef7fc8a">
+      Double-click an audio clip to open it in the Editor: its waveform, and under it what can
+      be done to the sound. None of it changes your file.
+    </p>
+    <h3 data-i18n-html="docs.887110a8f108">Moving the pitch</h3>
+    <p data-i18n-html="docs.d97419fdaf8a">
+      Drag across the waveform to choose a span, set <strong>Semitones</strong> (−12 to +12)
+      and <strong>Cents</strong> (−50 to +50), and press <strong>Move pitch</strong>. The span
+      moves with its formants kept, so a voice moved up a tone still sounds like the same
+      voice. The moves are drawn as a bar under the waveform, and <strong>Clear pitch
+      moves</strong> takes them all off in one press. Each move is one undo step.
+    </p>
+    <p data-i18n-html="docs.cc9855d492fa">
+      Wavelyne works the moved sound out away from the audio thread, with a progress bar,
+      and keeps it in its data folder; until it is ready the clip plays as it was. A trim
+      never slides a move, every export carries it, and in a room the others make the same
+      sound from the same numbers.
+    </p>
+    <h3 data-i18n-html="docs.c0a913f88834">Fitting a clip to the tempo</h3>
+    <p data-i18n-html="docs.4e3b3aca2bff">
+      <strong>Fit to tempo</strong> makes a clip follow the project's tempo once
+      <strong>Material is this many bars</strong> says how long it is. <strong>Repitch</strong>
+      plays it faster or slower, like tape, so its pitch moves with the tempo;
+      <strong>Stretch (keeps the pitch)</strong> changes its length and keeps its pitch, on
+      drums and chords as well as a single voice. The stretched sound is made the same way as
+      a pitch move. A reversed or repeating clip cannot follow the tempo yet, and says so.
+    </p>
+    <p data-i18n-html="docs.a904c7da9d0d">
+      A moved or stretched clip is still drawn as its file: the waveform shows the recording,
+      not the sound that plays.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="pattern-rack" data-i18n-html="docs.a40e410cd4b9">The Pattern Rack</h2>
+    <p data-i18n-html="docs.70fe02064a07">
+      The rack sits docked above the arrangement, with a splitter between them, from the first
+      time Wavelyne opens. <kbd>Ctrl</kbd>+<kbd>2</kbd>, its key in the titlebar or
+      <strong>View ▸ Pattern Rack</strong> shows and hides it. It works the way FL Studio's
+      does: build a part here, hear it on its own, and place it in the song when it is ready.
+    </p>
+    <h3 data-i18n-html="docs.d6b550dc23cd">Patterns and rows</h3>
+    <p data-i18n-html="docs.70d3e456e7e3">
+      Press <strong>New pattern</strong> to make one. The <strong>+</strong> at the bottom
+      left adds a row: choose an instrument from the browser's shelves, searching them by
+      name, and it makes a new MIDI track with that instrument and gives it a row, all in one
+      undo step. The same list adds a track already in the song.
+    </p>
+    <p data-i18n-html="docs.0d6fa14f3070">
+      A row is a track: its name and its <strong>Devices</strong> are the track's, so it
+      plays through that track's instrument and effects. Every MIDI row has a part of its own
+      from the start; the list beside it links it to another part instead, or starts a
+      <strong>New empty part</strong>.
+    </p>
+    <h3 data-i18n-html="docs.4c079b8f8d6a">A row on one line</h3>
+    <p data-i18n-html="docs.453ea9f5b586">
+      Each row reads across one line, the way a channel does in FL Studio's rack: its light,
+      lit while the track plays and dark while it is muted; its pan and volume knobs; where it
+      plays into, the master or a group; its name; and <strong>S</strong>, its solo
+      (<kbd>Ctrl</kbd>-click to solo it beside the others). The knobs are the track's own
+      mixer pan and fader, so turning one moves the mixer strip, and the mixer moves the knob.
+      <strong>Edit</strong>, <strong>Place</strong>, <strong>Move up</strong> and
+      <strong>Remove</strong> are small keys at the row's end.
+    </p>
+    <p data-i18n-html="docs.34700af9e0c1">
+      <strong>Edit</strong> opens a row's part in the piano roll, or in the drum grid for a
+      drum track. <strong>Place</strong> puts it on its track at the playhead.
+      <strong>Place pattern</strong> puts every row on its own track at the playhead in one
+      undo step, and every placement stays linked to its part: edit the pattern and each
+      placement changes with it.
+    </p>
+    <h3 data-i18n-html="docs.770d88831365">Steps in the rack</h3>
+    <p data-i18n-html="docs.26de49bf873c">
+      A row's steps are right there in the rack, in groups of four shaded in turn, each lit
+      step as bright as its velocity. A melodic row is one line of steps on a note you choose
+      beside it. A drum row opens out into a line of steps for each of its sounds, and
+      <strong>Sounds</strong> folds it shut. Click a step to set it, drag to paint a run, and
+      right-drag to erase one; each drag is one undo step, and <kbd>Enter</kbd> or
+      <kbd>Space</kbd> sets the step that has the focus. A step you switch on plays its sound
+      while the transport is stopped.
+    </p>
+    <p data-i18n-html="docs.09f96634c283">
+      A melody written in the piano roll off the step grid shows in its row as a small piano
+      roll across the steps. Double-click it, or press <kbd>Enter</kbd> on it, to open it in
+      the editor.
+    </p>
+    <h3 data-i18n-html="docs.fa59df488bcb">The graph</h3>
+    <p data-i18n-html="docs.7b51047c96dc">
+      Click a row's name to open its graph under it: the values each step carries —
+      <strong>Velocity</strong>, <strong>Pan</strong>, <strong>Fine pitch</strong>,
+      <strong>Chance</strong> and <strong>Velocity range</strong>. Draw across the columns or
+      type a value; each sweep is one undo step.
+    </p>
+    <p data-i18n-html="docs.21a5f2258e03">
+      Each step's pan and fine pitch are heard on the Drum Machine, the One-Shot Sampler, the
+      Multisampler and the Percussion Sampler, as the song plays and in exports. The Modelled
+      Synth, which plays the library's instruments, the Section Player and the Layer Rack do
+      not play them yet, and a plugin hears every step centred and in tune.
+    </p>
+    <h3 data-i18n-html="docs.3a6bb00d5a4c">Length, step and swing</h3>
+    <p data-i18n-html="docs.037d8fb8ba6f">
+      Each pattern has its own length of up to 16 <strong>Bars</strong>, its own
+      <strong>Step</strong> from 1/4 to 1/32, and its own <strong>Swing</strong>. Changing the
+      length or the step changes every part in the pattern with it, and a choice that would
+      need more than 256 steps in a row is greyed out.
+    </p>
+    <p data-i18n-html="docs.95cea773b379">
+      The steps past the pattern's end are drawn dimmed. Press or drag across them, or drag
+      the grip on the last step, to make the pattern that long or shorter; or set the count
+      with <strong>−</strong>, the number and <strong>+</strong> beside
+      <strong>Steps</strong>.
+    </p>
+    <h3 data-i18n-html="docs.af43070008b9">Pattern and Song</h3>
+    <p data-i18n-html="docs.2bbc3c96888d">
+      Beside the transport is a switch: <strong>Pattern</strong> or <strong>Song</strong>. In
+      <em>Pattern</em>, Play loops the open pattern on its tracks' own instruments, effects
+      and mixer settings, at the song's tempo, without touching the arrangement. A step you
+      switch on while it plays is heard on the next pass, and the rack shows the step that is
+      playing. Open another pattern and that one loops instead. <em>Song</em> puts the
+      playhead back where it was in the song.
+    </p>
+    <p data-i18n-html="docs.9bb80d88f81b">
+      Pattern mode is a way of listening, not an edit: undo, the room and export never see
+      it. Tracks that are not in the pattern are silent, the song's automation does not play,
+      and you can record again once you switch back to <em>Song</em>.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="automation" data-i18n-html="docs.d909750b1bbb">Automation</h2>
+    <p data-i18n-html="docs.2195edf6dd56">
+      Every fader, pan and device control can be automated. Open a track's automation lane,
+      choose the target, and draw. Points snap to the grid; hold <kbd>Alt</kbd> to place one
+      freely. A curve between two points can be bent by dragging its middle.
+    </p>
+    <p data-i18n-html="docs.f82da0230788">
+      <strong>Kata</strong> are automation shapes you draw once and stamp anywhere — a
+      swell, a filter sweep, a sidechain-shaped duck — so a gesture you liked is reusable
+      rather than redrawn.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="recording" data-i18n-html="docs.a4592301df0c">Recording and comping</h2>
+    <p data-i18n-html="docs.1a01d11683c6">
+      Arm a track, press record, play. Audio is written to disk as it arrives rather than
+      held in memory, so a crash costs you the last block and not the take.
+    </p>
+    <p data-i18n-html="docs.82c11973f26a">
+      Record over the same bars again and you get a second take stacked under the first.
+      Choose the parts you want from each and Wavelyne assembles the comp.
+      <strong>The takes you did not choose are never deleted</strong> — that is what Shadow
+      Takes means, and it is why changing your mind a week later costs nothing.
+    </p>
+    <p data-i18n-html="docs.cebcc1706c05">
+      A count-in is set in <strong>Settings ▸ Recording</strong>. It is off by default.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="retro-record" data-i18n-html="docs.ef9aa7baabfc">Wavelyne Retro Record</h2>
+    <p data-i18n-html="docs.9eaa046b7269">
+      <strong>Transport ▸ Wavelyne Retro Record…</strong> opens Retro Record. It keeps the
+      last minutes of your audio input and your MIDI keyboard in this computer's memory, so a
+      take you played before you pressed record can still be saved.
+    </p>
+    <p data-i18n-html="docs.f3eed0dd4d06">
+      The first time, it asks <strong>Keep the last minutes of your input?</strong>, and keeps
+      nothing until you press <strong>Allow and start</strong>. After that it keeps your input
+      only while <strong>Capture</strong> is on, and it never starts capturing by itself, not
+      even at launch. Turned off, what it holds stays until <strong>Wipe everything</strong>
+      clears it from memory, at once. While it captures or holds anything, a light with its
+      state (<em>Capturing</em>, <em>Waiting</em> or <em>Holding</em>), the time held and the
+      memory it takes stays on top in every Wavelyne window, and no setting hides it.
+    </p>
+    <h3 data-i18n-html="docs.d959459cef30">What it keeps</h3>
+    <p data-i18n-html="docs.1e04e7f44341">
+      <strong>Input</strong> is one input or a stereo pair of the audio device chosen in
+      <strong>Settings ▸ Audio</strong>, or <em>MIDI only</em>; your MIDI keyboard is kept
+      either way. <strong>Keep</strong> is how much, from 30 seconds to an hour, five minutes
+      unless you choose, and the memory each length takes is shown before you choose it.
+      <strong>Kept as</strong> is <em>24-bit</em>, <em>16-bit</em> or <em>32-bit float</em>,
+      and <strong>When</strong> is <em>Always</em>, <em>While playing</em> or <em>While
+      armed</em>. Changing the length, the format or the input wipes what it holds and starts it
+      again, empty, and the panel warns you of it first.
+    </p>
+    <p data-i18n-html="docs.a342ade123d1">
+      The waveform shows what is held, newest at the right. Drag across it to choose what to
+      save; the arrow keys move the choice, <kbd>Shift</kbd> with an arrow grows it, and
+      <kbd>Esc</kbd> clears it. If nothing comes in for a second and a half while it
+      captures, it says where Windows, macOS or Linux may be keeping the microphone from it.
+    </p>
+    <h3 data-i18n-html="docs.096b73624b09">Saving</h3>
+    <p data-i18n-html="docs.c73776455ea4">
+      <strong>Save</strong>, or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> in any Wavelyne
+      window, saves what is held; with a stretch chosen on the waveform, <strong>Save the
+      choice</strong> saves only that. With nothing held, the key opens Retro Record instead.
+      <strong>One press saves</strong> <em>Everything held</em> or only the last stretch you
+      choose.
+    </p>
+    <p data-i18n-html="docs.705171c008eb">
+      <strong>Save as</strong> says where it goes. <em>Clip on a track</em> lands the audio on
+      the armed audio track and the notes on the armed MIDI track, or on a new track, at the
+      bar you played them, or at the playhead if the song was stopped. <em>WAV file</em>
+      writes a WAV named with the date and time, with a MIDI file beside it when you played
+      notes.
+    </p>
+    <p data-i18n-html="docs.8460d5410f82">
+      <strong>Skip silence</strong> shortens long quiet stretches as it saves, faded so a join
+      never clicks. <strong>Measure the room</strong> listens to three seconds of quiet and
+      sets the gate 9 dB above it. A save that would hold nothing, every sound skipped as quiet and
+      no note played, is refused, and says so.
+    </p>
+    <h3 data-i18n-html="docs.6b7cc94c730b">Saving from anywhere</h3>
+    <p data-i18n-html="docs.2f7eea744072">
+      A MIDI foot-switch can save too. <strong>Foot-switch</strong> is <em>Off</em> until you
+      choose <em>Sustain pedal (CC 64)</em>, or press <strong>Learn the foot-switch</strong>
+      and then the pedal or switch you want. One press is one save, however much a pedal
+      bounces.
+    </p>
+    <p data-i18n-html="docs.75d04cfda8b4">
+      In <strong>Settings ▸ Recording</strong>, <strong>Retro Record's global hotkey</strong>
+      makes the same key save from any program, with Wavelyne in the background, and
+      <strong>Retro Record in the tray</strong> puts an icon in the system tray whose menu has
+      <strong>Save Retro Record</strong> and <strong>Show Wavelyne</strong>. Both are off
+      until you turn them on.
+    </p>
+    <p data-i18n-html="docs.df507f038d45">
+      Retro Record hears only the live input: a bounce or an export never reaches it. What it
+      keeps, and where a save is written, is in <a href="#privacy">Privacy and the
+      network</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="live" data-i18n-html="docs.2f4a9c0d9ce6">Playing live</h2>
+    <p data-i18n-html="docs.17b03b206557">
+      Plug in a MIDI keyboard and choose it under <strong>MIDI input</strong> in
+      <strong>Settings ▸ MIDI</strong>. It plays the armed track, as the piano roll's
+      on-screen keyboard does, and if it is unplugged it reconnects by itself when it comes
+      back. <strong>Note activity</strong> lights as notes arrive, and with no track armed the
+      section tells you so.
+    </p>
+    <h3 data-i18n-html="docs.6d35ffc10fcb">How it plays</h3>
+    <p data-i18n-html="docs.3a26213a86f3">
+      <strong>Transpose</strong> moves every key on the hardware keyboard, up to four octaves
+      either way. <strong>Pitch bend range</strong> is how far the pitch wheel bends: two
+      semitones each way unless you change it, up to four octaves; a plugin bends by its own
+      range. <strong>Velocity curve</strong> is <em>Linear</em>, <em>Soft</em>, where a light
+      touch plays louder, or <em>Hard</em>, where it takes a firm strike to play loud.
+    </p>
+    <p data-i18n-html="docs.b0013f90aea7">
+      <strong>Chords</strong> turns each key into a chord in the project's scale: a triad, a
+      seventh or a ninth, as <strong>Chord size</strong> says. It applies to every key that
+      reaches the armed track — the hardware keyboard, the on-screen one, and the computer
+      keys you type into it.
+    </p>
+    <h3 data-i18n-html="docs.b308d15ed7fd">The wheels</h3>
+    <p data-i18n-html="docs.c7e25b23a89c">
+      The pitch wheel bends the notes you are holding, and a note struck while the wheel is
+      off its rest starts bent. The mod wheel and channel pressure bring in vibrato on the
+      library's instruments. Hosted VST3 and CLAP plugins receive all three, as they would in
+      any other DAW.
+    </p>
+    <h3 data-i18n-html="docs.81cdc8394f11">On the stage, and on the pads</h3>
+    <p data-i18n-html="docs.0d942d8f36fb">
+      While the stage follows the armed track, what you play on a MIDI keyboard or type into
+      the piano roll's keyboard shows on its instrument; see <a href="#stage">The Stage</a>. A
+      pad controller can play the Drum Machine's pads once it has learned them; see
+      <a href="#drum-grid">The drum grid</a>.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="mixer" data-i18n-html="docs.bdb597b1232d">The mixer</h2>
+    <p data-i18n-html="docs.fceb67e7d5a2">
+      <kbd>Ctrl</kbd>+<kbd>4</kbd>. A strip per track with a fader, a pan, mute, solo, the
+      device rack and a meter that is drawn from the audio the engine actually produced —
+      never from a prediction.
+    </p>
+    <h3 data-i18n-html="docs.fc9ca9fe7259">The strip's knobs</h3>
+    <p data-i18n-html="docs.ab21191b71d4">
+      Every track's strip has <strong>Low</strong>, <strong>Mid</strong>, <strong>High</strong>,
+      <strong>Room</strong>, <strong>Echo</strong>, <strong>Heat</strong>, <strong>Pitch
+      Mod</strong> and <strong>Granular</strong>, and under them a compressor of its own: its
+      switch, a light that shows when it is taking something off, and <strong>Threshold</strong>,
+      <strong>Ratio</strong>, <strong>Attack</strong>, <strong>Release</strong> and
+      <strong>Makeup</strong>. The compressor is off until you switch it on, and Granular at
+      0 % is out of the path. Every knob is saved with the project, can be automated and
+      moves in one undo step. The master's one knob is Granular.
+    </p>
+    <p data-i18n-html="docs.4e127e233a98">
+      The knobs are folded away until you press <strong>Knobs</strong>; folded, the mixer is
+      faders and meters, and the effects keep working.
+    </p>
+    <h3 data-i18n-html="docs.8eaced166021">The Masking Radar</h3>
+    <p data-i18n-html="docs.00d91dc2f0e9">
+      Press <strong>Radar</strong> and Wavelyne watches for pairs of tracks fighting for
+      the same band — the bass and the kick, the vocal and the pad — and names the pair and
+      the frequency. It costs CPU while it is on and the tooltip says so.
+    </p>
+    <p data-i18n-html="docs.6f550e9b860d">
+      A pair that has not been heard yet reads <strong>Not heard yet</strong>, not "clean".
+      If the session has more tracks than the radar watches, it tells you that too rather
+      than silently showing a subset.
+    </p>
+    <h3 data-i18n-html="docs.e0b651a4ea3c">Loudness and true peak</h3>
+    <p data-i18n-html="docs.5a27169c5088">
+      Press <strong>Loudness</strong> for integrated LUFS, short-term, the range and true
+      peak, plus a table of what each streaming service targets and what it would do to your
+      master. Each target carries the date it was last checked.
+    </p>
+    <p data-i18n-html="docs.bfc4dfe30bdc">
+      If the meter ever fell behind under load it says so — <em>"the meter fell behind, so
+      some audio was never measured"</em>. A number with no warning beside it means a
+      complete measurement.
+    </p>
+    <h3 data-i18n-html="docs.fcbd76890ab6">The Audio ↔ MIDI balance</h3>
+    <p data-i18n-html="docs.5395f9abcc77">
+      The slider in the Sheets tray blends the project's audio tracks against its MIDI
+      tracks: all the way left plays only the audio, all the way right only the MIDI, and the
+      middle both at full. It is heard at once and glides without clicks, it is saved with the
+      project, and it never moves a fader. Exports, stems and freezes ignore it.
+      Double-click it to put it back in the middle.
+    </p>
+    <p data-i18n-html="docs.eadb0d7c2b3a">
+      Each strip has the track's padlock too; see <a href="#lock">Locking a track</a>.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="stage" data-i18n-html="docs.529d3ce4c95e">The Stage</h2>
+    <p data-i18n-html="docs.23a0635387b8">
+      <kbd>Ctrl</kbd>+<kbd>6</kbd>, or <strong>View ▸ Stage</strong>, opens the stage: a 3D
+      instrument and the hands that play your MIDI tracks on it, in time with the transport —
+      through tempo changes, round the loop and wherever you scrub. It loads the first time
+      you open it, so Wavelyne starts no slower for having it.
+    </p>
+    <p data-i18n-html="docs.b2c1bf6636d4">
+      <strong>Follow</strong> is a dropdown of the project's MIDI tracks with a checkbox each,
+      <em>All</em> ticked to start, and the track you select in the arrangement or the mixer
+      leads. On a piano up to four parts play together, each known by its track's name — a
+      melody, chords, a bass, a counter-melody — or else by where it sits: the bass and the
+      chords lean to the left hand, the melody and the counter to the right, and the hands
+      cross only where nothing else can play the passage. A guitar plays its one
+      <strong>Plays</strong> part and a bass the bass, and a drum track never joins them.
+      What is ticked lasts the session. While the stage is open, resting the pointer on the
+      ruler shows a small picture of the stage at that moment.
+    </p>
+    <h3 data-i18n-html="docs.b854e3db884e">What stands</h3>
+    <p data-i18n-html="docs.fc50699f9956">
+      Pianos, guitars, basses and drums are each played by hands of their own. The factory
+      Grand, Acoustic, Upright and Honky-Tonk Pianos, the Guitar, Nylon, Electric and Muted
+      Guitars, and the Pluck, Slap and Upright Basses each stand as themselves, and an
+      Electric Guitar into the Guitar Amp stands as a rock guitar. Any other instrument plays
+      on the grand piano.
+    </p>
+    <p data-i18n-html="docs.b13f8d00411c">
+      A Drum Machine track stands as a 16-pad controller played by finger-drumming hands, its
+      pads lighting as they are hit. Any other drum track stands as a studio kit played with
+      sticks and feet.
+    </p>
+    <p data-i18n-html="docs.501f27b7d77e">
+      <strong>Instrument</strong> stands another piano, guitar or bass for a track, or the pad
+      controller or the drum kit for a drum track. It changes the look and the hands only: the
+      sound is still the track's own instrument.
+    </p>
+    <h3 data-i18n-html="docs.81c02d3967f8">Each instrument's controls</h3>
+    <ul>
+      <li data-i18n-html="docs.727825c6add3">
+        <strong>A piano:</strong> <strong>Key labels</strong> on all keys, the white keys or
+        none, and <strong>Finger numbers</strong>, 1 to 5.
+      </li>
+      <li data-i18n-html="docs.772ca78133a2">
+        <strong>A guitar:</strong> what it <strong>Plays</strong> — the chords, the melody or a
+        counter-melody — with strumming and picking hands, slides, hammer-ons and pull-offs.
+      </li>
+      <li data-i18n-html="docs.8f7c1096c8f0">
+        <strong>A bass:</strong> four or five <strong>Strings</strong> on the Pluck and Slap
+        Basses. On four, notes below the low E are played an octave up.
+      </li>
+      <li data-i18n-html="docs.72dd5a83030f">
+        <strong>A guitar or a bass:</strong> <strong>Backing</strong> — off, the track is
+        soloed and heard alone; on, the other tracks play along — a <strong>Left-handed</strong>
+        player, <strong>Finger numbers</strong> on the fretting hand and, on the electric and
+        rock guitars and the Pluck Bass, the <strong>Fret wire</strong>'s profile and metal,
+        which change how it looks and not how it sounds.
+      </li>
+      <li data-i18n-html="docs.f7034c6b7a2d">
+        <strong>The drum kit:</strong> a <strong>Left-handed</strong> drummer.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.a9b675db7c20">Cameras</h3>
+    <p data-i18n-html="docs.4c038fd542ad">
+      <strong>View</strong> looks from the <em>Front</em>, the <em>Top</em> or the
+      <em>Side</em>, or closes in on a hand: the left or right hand on a piano, the fretting
+      or picking hand on a guitar, the hands on the pads, the hands or the feet at the kit.
+      Click the stage to give it the focus, and <kbd>V</kbd> glides to the next view and
+      <kbd>Shift</kbd>+<kbd>V</kbd> back. Everywhere else those keys keep their usual jobs.
+    </p>
+    <p data-i18n-html="docs.faf2ae9b7dc0">
+      While the stage shows, <kbd>Alt</kbd>+<kbd>V</kbd> and
+      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> step the view the same way from anywhere,
+      wherever the focus is.
+    </p>
+    <h3 data-i18n-html="docs.2dfb06bbe520">Quality and skin tone</h3>
+    <p data-i18n-html="docs.1c4f1647ab9b">
+      <strong>Quality</strong> is <em>Auto</em>, or a fixed <em>High</em>, <em>Medium</em> or
+      <em>Low</em>. Auto judges a quality by its slowest frames rather than its average, so it
+      lowers the detail only where the machine really stutters, and says so when it does.
+      <strong>Skin tone</strong> gives the hands one of six tones. Both are kept on this
+      computer.
+    </p>
+    <h3 data-i18n-html="docs.944860301e3b">Playing the stage</h3>
+    <p data-i18n-html="docs.e84f7ce0faa7">
+      When the stage follows the armed track you can play it: click the piano's keys, a
+      guitar's strings or the pads, and what you play on a MIDI keyboard or type into the
+      piano roll's keyboard shows on the instrument. While a MIDI keyboard's pitch wheel, mod
+      wheel or pressure is off its rest, a small readout shows it. Following any other track,
+      the header tells you to arm it.
+    </p>
+    <h3 data-i18n-html="docs.32f7674d29c2">The music desk</h3>
+    <p data-i18n-html="docs.2f8af7ba544e">
+      The sheets on the stage's music desk are the ones the Sheets panel engraves for the
+      track the stage follows; see <a href="#sheets">Sheets</a>. Their pages turn by
+      themselves at the pace set in <strong>Settings ▸ Appearance</strong> — twice as fast at
+      <em>Quick</em>, a cut at <em>Reduce</em> — and the note the hands are playing is lit.
+    </p>
+    <h3 data-i18n-html="docs.3df54afb81cf">For everyone</h3>
+    <p data-i18n-html="docs.78c6a91c0856">
+      Every control on the stage can be reached from the keyboard and is named for a screen
+      reader, and the stage itself is named for what stands and the track it follows —
+      <em>Stage: Grand Piano, following Keys</em>. With reduced motion on, in
+      <strong>Settings ▸ Appearance</strong> or by your system's setting, the camera cuts from
+      one view to the next instead of gliding, and the hands keep playing.
+    </p>
+    <h3 data-i18n-html="docs.e4c4c4cc66eb">On macOS and Linux</h3>
+    <p data-i18n-html="docs.f9b3a73896a2">
+      On macOS the stage plays along with the song, as it does on Windows: a Mac draws 3D on a
+      real graphics card. Linux draws Wavelyne's window with WebKit, which may be drawing 3D
+      on the processor without saying so, so there the stage stands still to keep the app
+      smooth, and says why: it draws a frame for each change — when you stop, move the
+      playhead or change the view — rather than playing along, and the camera cuts instead of
+      gliding. A Mac with no graphics card at all, such as a virtual machine, stands still
+      the same way.
+    </p>
+    <h3 data-i18n-html="docs.05ec58676b0b">When it cannot</h3>
+    <p data-i18n-html="docs.7652f24d0166">
+      A window that cannot draw WebGL 2 shows <em>3D view unavailable</em> and why, never a
+      blank stage. A track with more notes than the stage plays is named, with how many it
+      has and how many the stage can take: split it into shorter tracks, or follow another.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="sheets" data-i18n-html="docs.10e78b267d72">Sheets</h2>
+    <p data-i18n-html="docs.a308dbb17eb7">
+      <kbd>Ctrl</kbd>+<kbd>7</kbd>, <strong>View ▸ Sheets</strong>, or the Sheets key in the
+      titlebar shows the Sheets panel: any MIDI track as sheet music, following the playhead.
+      It docks under the stage, over the editor, and is hidden until you open it. It always
+      stays in the main window, because its pages turn on the main window's clock. Nothing of
+      it loads until a sheet is first shown, so Wavelyne starts no slower for having it.
+    </p>
+    <h3 data-i18n-html="docs.dbc863f4a58d">What a sheet holds</h3>
+    <p data-i18n-html="docs.e2e4a9222290">
+      Each MIDI track that holds notes is engraved on a treble, bass or grand staff, chosen
+      from the notes it plays. The time signature and the key change where the project's do,
+      each section marker gets a rehearsal mark, silent bars become multi-bar rests, and the
+      pages look like paper, with the project's name and <em>Page n of N</em>. The staves are
+      spaced by what they hold, so drum beams, a guitar's low notes over its TAB and the words
+      never collide. Two hundred bars engrave in about a quarter of a second.
+    </p>
+    <p data-i18n-html="docs.53fe7e8fa768">
+      <strong>A sheet is read only.</strong> It is a view of its track: edit the notes in the
+      piano roll and the sheet follows.
+    </p>
+    <h3 data-i18n-html="docs.be2f58fbb4f7">TAB and drum sheets</h3>
+    <p data-i18n-html="docs.5cf1a74f1eaf">
+      A guitar's track is set in treble clef an octave down (8vb) over six-line TAB, with
+      chord diagrams and strum arrows. A bass is set over four-line TAB, or five lines on a
+      5-string. The frets are the ones the stage's hands play. A drum track writes which hand
+      or foot plays each hit under it: <em>R</em>, <em>L</em>, <em>RF</em> or <em>LF</em>.
+    </p>
+    <h3 data-i18n-html="docs.99a1f9b6751d">Lyrics under the notes</h3>
+    <p data-i18n-html="docs.803b68dc26c8">
+      The words in a track's Lyric Lane are set under its notes, and a syllable held with
+      <code>_</code> draws its extender line; see <a href="#lyrics">The Lyric Lane</a>.
+    </p>
+    <h3 data-i18n-html="docs.b956e8e07a54">The tray</h3>
+    <p data-i18n-html="docs.c763ac7681d9">
+      The band along the top of the panel. The full score's chip comes first, then a chip for
+      each MIDI track that holds notes, in the arrangement's order; when they outrun the band
+      it scrolls sideways. Each track's chip carries:
+    </p>
+    <ul>
+      <li data-i18n-html="docs.51870c937279">
+        its key number and its name: click the name to read its sheet, and again to go back;
+      </li>
+      <li data-i18n-html="docs.b0bbcf140652">
+        <strong>M</strong> and <strong>S</strong>: the track's own mute and solo, the same two
+        as on its header and its mixer strip (<kbd>Ctrl</kbd>-click <strong>S</strong> to solo
+        it beside the others);
+      </li>
+      <li data-i18n-html="docs.ffbfdce6aedb">
+        <strong>Lock</strong>: the track's lock; see <a href="#lock">Locking a track</a>;
+      </li>
+      <li data-i18n-html="docs.8375067fd4af">
+        on Windows and macOS, a grip that drags the track's MIDI out of Wavelyne, onto the
+        desktop or into another program. Click grips to pick several tracks and drag them
+        together. The full score's grip, <strong>Drag all</strong>, drags every sheet's track.
+      </li>
+    </ul>
+    <p data-i18n-html="docs.79d6deab7900">
+      After the chips come the Audio ↔ MIDI slider (see
+      <a href="#mixer">The Audio ↔ MIDI balance</a>) and the <strong>PDF</strong> and
+      <strong>Print</strong> keys, which are greyed out while a PDF or a print is being made.
+    </p>
+    <h3 data-i18n-html="docs.28288fa30f54">The desk</h3>
+    <p data-i18n-html="docs.6787febdf396">
+      Under the tray, the desk lays out every sheet's first page as a card, in the tray's
+      order. Click one, or press <kbd>Enter</kbd> on it, to read it. The cards are drawn while
+      the song is stopped; open the desk mid-song and it shows the sheets' names until the
+      song stops.
+    </p>
+    <h3 data-i18n-html="docs.70729b5d0c2d">The reader</h3>
+    <p data-i18n-html="docs.ae0ea2772a41">
+      A sheet you open lies full width in the panel, its pages one under another. While the
+      Sheets panel shows, <kbd>1</kbd> to <kbd>9</kbd> open the first nine sheets in the
+      tray's order, <kbd>1</kbd> being the full score; the same key again, or
+      <kbd>Esc</kbd>, goes back to the desk. A text field you are typing in keeps its digits.
+      Every one of these keys can be changed in <strong>Settings ▸ Shortcuts</strong>.
+    </p>
+    <p data-i18n-html="docs.eb8223ab78ba">
+      As the song plays, the pages turn by themselves, keeping the line being played in view
+      with the next one under it. The notes lit are always the ones sounding: a muted track
+      lights nothing, while a track is soloed only the soloed tracks light, and on the full
+      score each note lights on its own track's staff. The section list moves the playhead to
+      a section, and every sheet turns with it. <em>Page n of N</em> says where you are.
+    </p>
+    <h3 data-i18n-html="docs.05ec58676b0b">When it cannot</h3>
+    <p data-i18n-html="docs.d1edfe59d41d">
+      With no MIDI track holding a note, the panel says so. A track with more notes than a
+      sheet can set keeps its chip, and its sheet names how many it plays and how many a sheet
+      holds: split it into shorter tracks to read it as a sheet.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="lessons" data-i18n-html="docs.cb4ad503e340">Lessons</h2>
+    <p data-i18n-html="docs.1449f2935e25">
+      <kbd>Ctrl</kbd>+<kbd>8</kbd>, <strong>View ▸ Lessons</strong>, or the Lessons key in the
+      titlebar shows the Lessons panel: fifteen courses, learned a day at a time. It opens as a
+      column beside the arrangement and always stays in the main window. Nothing of it loads
+      until you first open it, so Wavelyne starts no slower for having it.
+    </p>
+    <p data-i18n-html="docs.24c8b6c0abca">
+      The lessons' own text, each step's words, is in English for now; every key, label and
+      message around it is in your language.
+    </p>
+    <h3 data-i18n-html="docs.2ef08f855c58">The courses</h3>
+    <p data-i18n-html="docs.e8a6f7aa2805">
+      The <strong>Courses</strong> tab holds the fifteen, in a dropdown and a strip: Piano,
+      Reading, Rhythm, Ear training, Theory for producers, Songwriting, Lyric Writing, Rap
+      &amp; Flow, Song Arrangement, Mixing, Finger Drumming, Drum Kit, Guitar, Classical Guitar
+      and Bass. Each shows a progress light of ten segments and how many Days you have passed,
+      and one you have not begun says what it begins after. Under them, the open course's
+      Days run along one track, grouped by week under its sections, each told by its shape as
+      well as its colour: passed, where you are, a review, a checkpoint, or not reached yet;
+      the arrow keys move along it. The clocks show this lesson, all lessons and the days
+      practised. <strong>Continue</strong>, the panel's one key, opens the Day and the step
+      where you stopped. A Day you have not reached yet still opens, and says so.
+    </p>
+    <h3 data-i18n-html="docs.2b065c7c9ce4">Today</h3>
+    <p data-i18n-html="docs.38480cb636f7">
+      <strong>Today</strong> plays the Day you opened, step by step: <em>Watch</em>,
+      <em>Try</em>, <em>In time</em>, <em>Perform</em>, an ear question to answer
+      (<em>Listen</em>), a song to <em>Make</em>, and the rest. A step that plays puts its
+      music on real tracks on the course's instrument, with a bar's count-in, and Wavelyne's
+      own transport plays it; the stage lights the keys, the neck or the pads the step asks
+      for. Press <strong>Start</strong> and play along on a MIDI keyboard, or on your
+      instrument if the course listens. A step passes at three in a row.
+    </p>
+    <p data-i18n-html="docs.a669864312ff">
+      Beside it are the practice tools: one hand while the stage plays the other, a loop of
+      the bars you choose, and the tempo, which climbs towards the step's own as you get it
+      right. A Day you have mastered comes back later for review.
+    </p>
+    <p data-i18n-html="docs.aeffaf06d287">
+      After a take the grade says what went well and what to fix, naming the bar, the beat
+      and the fix, at most three things, the costliest first. A take heard through your input
+      says it was judged by ear. In a making step, a target you missed on purpose can be
+      marked with <strong>Mark intended</strong>, and it stops counting.
+    </p>
+    <h3 data-i18n-html="docs.b76c42cb4bf3">Show me</h3>
+    <p data-i18n-html="docs.ce107014268a">
+      <strong>Show me</strong> plays the step for you first, the hands up close on the stage,
+      at half, three-quarter or full speed, and can loop a stretch of it. Nothing is listened
+      to and nothing is graded. <strong>Back to the step</strong> returns to it.
+    </p>
+    <h3 data-i18n-html="docs.38e07b2a0ca5">Read Aloud</h3>
+    <p data-i18n-html="docs.792df8d16fbc">
+      Switched on, <strong>Read Aloud</strong> reads the step's text in one of your computer's
+      own voices, lighting each word as it is read and keeping its line in view. No voice is
+      shipped with Wavelyne: with none installed it says so, and one can be added in your
+      system's settings. Its bar has <strong>Rewind</strong>, <strong>Read</strong> and
+      <strong>Pause</strong>, <strong>Stop</strong>, <strong>Fast-forward</strong>, the pace
+      from half speed to double, the <strong>Voice</strong> and a reading clock. While the
+      focus is in the Lessons panel, <kbd>Space</kbd> reads or pauses, and
+      <kbd>Shift</kbd>+<kbd>←</kbd> and <kbd>Shift</kbd>+<kbd>→</kbd> go back or on a
+      sentence.
+    </p>
+    <h3 data-i18n-html="docs.0a4a6d09bcdb">Listening to you</h3>
+    <p data-i18n-html="docs.41d09f811435">
+      In a course that can hear you, the lesson bar's <strong>Listen</strong> switch has the
+      lesson hear your instrument or your voice in place of the MIDI keys. It hears the input
+      of the audio device chosen in <strong>Settings ▸ Audio</strong>: notes and their timing,
+      chords, the strokes of a drum kit and the syllables of a rap. <strong>Input…</strong>
+      chooses which of its channels, or every channel mixed, and shows the level and the
+      chord it hears.
+    </p>
+    <p data-i18n-html="docs.2552aa5a60a5">
+      <strong>Tuner</strong> shows how many cents sharp or flat a note is, chromatic or string
+      by string for a guitar or a bass, with A4 anywhere from 415 to 466 Hz.
+      <strong>Calibrate</strong> measures how long a sound takes to leave Wavelyne and come
+      back in, so what you play lands on time: <strong>Loop back</strong> sends eight clicks
+      through a cable from the output to the input, or your speakers into the microphone;
+      <strong>Play along</strong> has you clap or play on each click. <strong>Keep</strong>
+      keeps the measurement for that input. Until an input is calibrated, Wavelyne uses its
+      own estimate and labels it as one. While a lesson listens, the tuner and the
+      calibration wait.
+    </p>
+    <p data-i18n-html="docs.420e5b8d6f43">
+      The <strong>Listening</strong> light is on exactly while the input is open, and only
+      then is anything heard. What is heard is analysed on this computer as it arrives and
+      let go: nothing is recorded, kept or sent. See
+      <a href="#privacy">Privacy and the network</a>.
+    </p>
+    <p data-i18n-html="docs.72eecb4a3785">
+      <strong>Monitor</strong>, in the lesson bar, plays your input through the lesson's own
+      track so you can hear yourself, a guitar or a bass through the amp. It is off by
+      default, because a microphone feeds back through speakers: wear headphones. It is
+      remembered for each course, and it records nothing either.
+    </p>
+    <h3 data-i18n-html="docs.fb7ef24de47f">Making steps</h3>
+    <p data-i18n-html="docs.2d70c253bdeb">
+      A making step opens Wavelyne's own tools in the lesson's project: the arrangement with
+      the step's starting song and its sections as markers, the Lyric Lane and its flow grid,
+      or the mixer with the step's loop. <strong>Check</strong> measures what you made against
+      the step's targets, a mixing target on the mix itself, rendered and measured, and says
+      what it found. <strong>Load the example</strong> brings in an example, keeping your song
+      as it is now as a version first. In Rap &amp; Flow, <strong>Rap it</strong> hears a take
+      through your input and times each syllable against where it is placed; the take is
+      never recorded. Each making step keeps a notebook page.
+    </p>
+    <h3 data-i18n-html="docs.e715e082f478">Your project, set aside</h3>
+    <p data-i18n-html="docs.1670ea12541a">
+      A lesson works in a project of its own. Yours is set aside in memory, untouched, with
+      its unsaved changes and its undo history, and a band along the top of the panel says so
+      while a lesson is open. <strong>Back to my project</strong> puts it back exactly as it
+      was, and so do New, Open, a room and quitting. A lesson cannot open while a room is
+      shared.
+    </p>
+    <h3 data-i18n-html="docs.1f37b96dbaaf">History and the portfolio</h3>
+    <p data-i18n-html="docs.89a473d2fae2">
+      <strong>History</strong> shows your progress in each course and the clocks; every
+      notebook page, each opening its Day at its step; your song's named versions, each
+      compared with the song now and brought back in one undo step; and the lead sheet, which
+      opens in the Sheets panel. <strong>Portfolio PDF</strong> makes a PDF of your song. All
+      of it is kept in Wavelyne's data folder on this computer.
+    </p>
+    <p data-i18n-html="docs.e3d7060ad727">
+      If Freally Handscore has been used on this computer, its lessons' progress, its
+      portfolio and the words you told it to keep as typed are brought over the first time
+      the lessons need them, once, and Handscore's own files are never changed.
+    </p>
+    <h3 data-i18n-html="docs.c3c5f9066bd3">The classics</h3>
+    <p data-i18n-html="docs.7e15cf2f46f6">
+      <strong>Classics</strong> holds 62 public-domain songs, searchable by title, and the
+      passages: a scale, an arpeggio, a hand crossing over and more. Open one
+      <strong>as a lesson</strong>, into the lesson's own project, or <strong>as a
+      project</strong>, added after what is already in yours in one undo step.
+    </p>
+    <p data-i18n-html="docs.c6ce7c82e864">
+      Only a classic's chords may be dragged out of Wavelyne. Every track a classic adds for
+      its melody stays marked as the classic's, through a rename, an undo and a save, and a
+      drag that would take one out, from its track, the arrangement, the Sheets tray or
+      <strong>Drag all</strong>, is refused and says why.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="plugins" data-i18n-html="docs.9514b7ff4860">Plugins</h2>
+    <p data-i18n-html="docs.7219d5600ea2">
+      Wavelyne hosts <strong>VST3 and CLAP</strong>, and each plugin runs in a process of
+      its own. A plugin that crashes greys out that device and leaves your session running.
+    </p>
+    <p data-i18n-html="docs.4c2bf768921f">
+      Your plugins appear in the File Explorer under <em>Plugins</em>. Drag one onto a
+      track, or select the track and click it. Open its own editor from the device rack —
+      the real interface you bought, not a list of sliders — and closing and reopening it
+      brings it back at the size it was.
+    </p>
+    <p data-i18n-html="docs.657f210c6f73">
+      Delay compensation is graph-wide and is proved by a null test: the same signal through
+      a latency-reporting device and around it, cancelling to silence. A plugin this machine
+      does not have becomes a named placeholder that still costs its samples, so a project
+      opened somewhere else stays in time.
+    </p>
+    <p data-i18n-html="docs.e8fa69bd1ae0">
+      Each note's own expression reaches a plugin on that note alone: its pressure and
+      timbre (the piano roll's per-note Mod Y and Mod X), its own bend, and a step's fine pitch
+      and pan. A CLAP plugin hears them as note expressions and a VST 3 as note-expression
+      events, its pressure as polyphonic pressure. A plugin that takes none hears what it
+      always did, and a CLAP that reads only MIDI gets a note's pressure as polyphonic
+      aftertouch.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="devices" data-i18n-html="docs.c80fbc216c04">The stock devices</h2>
+    <p data-i18n-html="docs.b8040d4a9c60">
+      Eighty-five instruments and effects ship inside Wavelyne, including
+      <strong>Freally Secretarium</strong>. Every panel is drawn from the device's own
+      description, so the readout on a knob is the number the DSP is using rather than a
+      second one that agrees most of the time.
+    </p>
+    <h3 data-i18n-html="docs.57ba00ce7687">Faces</h3>
+    <p data-i18n-html="docs.b1223c1040cb">
+      A device shows what it is doing to the sound passing through it, live, while its card is
+      showing. An equaliser or an amp draws its curve over the spectrum going in and coming
+      out; a compressor, the limiter or a gate draws its level curve with the sound riding it,
+      the reduction scrolling against the threshold, and its needle; the de-esser draws its
+      band over the spectrum; a saturator draws its transfer curve with the sound as a dot on
+      it; a stereo device draws its field and how well the two sides agree; the delays, the
+      reverbs and the modulation effects draw the level over the bar, and a reverb how fast
+      its tail falls. With reduced motion on, the readings update and nothing scrolls.
+    </p>
+    <p data-i18n-html="docs.be3ae6fa5bfb">
+      Every face is measured from the device's own sound, never drawn from its settings, and
+      drawing them costs the audio nothing you can measure. Up to sixteen show live at once;
+      past that a card is drawn at rest and says so. An export, a bounce or a freeze never
+      draws into a card.
+    </p>
+    <h3 data-i18n-html="docs.6a4181898f49">Recipe strings</h3>
+    <p data-i18n-html="docs.3c86c1f5f519">
+      A device's settings copy as one line you can paste into a chat. A whole rack — stock
+      devices and hosted plugins together — saves as a file and recalls onto any track in
+      one undo step, including on a machine that is missing one of its plugins.
+    </p>
+    <h3 data-i18n-html="docs.4effad823b04">Suggest</h3>
+    <p data-i18n-html="docs.f62aafc68195">
+      Each of Wavelyne's own effect cards has <strong>Suggest</strong>. It plays the track
+      alone up to that card, offline, for up to 90 seconds from where the part first sounds;
+      works out what the part is from the track's name; and suggests a setting, with its
+      reasons in sentences: an equaliser levels the worst resonance, a compressor takes the
+      reduction that suits the part, the de-esser sits on the sibilance it measured, a delay
+      lands on the tempo's grid. Nothing changes until you press <strong>Apply</strong>, which
+      sets every control it names in one undo step. A device whose job is taste says so and
+      suggests nothing, and a hosted plugin has no Suggest.
+    </p>
+    <p data-i18n-html="docs.d41fd773be92">
+      <strong>Suggest for the strip's knobs</strong>, at the top of the selected track's rack,
+      does the same for the strip's Low, High and compressor. It is arithmetic on what was
+      measured, not a model, so the same mix gets the same suggestion every time. To set the
+      whole mix at once, see <a href="#final-check">Mix it for me</a>.
+    </p>
+    <h3 data-i18n-html="docs.3d19ba56bcbf">Wavelyne Doubler</h3>
+    <p data-i18n-html="docs.956a79b573ac">
+      Doubles a part as if it were sung or played again: up to four <strong>Voices</strong>,
+      each detuned by up to 30 cents (<strong>Detune</strong>), delayed by 5 to 40 ms
+      (<strong>Delay</strong>) and spread across the stereo field (<strong>Spread</strong>),
+      blended with <strong>Mix</strong>. The voices drift from the project's seed and the
+      device's own <strong>Seed</strong>, so an export prints the same every time and two
+      doublers in one song drift apart. Its presets are Tape Double, Wide Double, Stack and
+      Subtle.
+    </p>
+    <h3 data-i18n-html="docs.5bd6f8c62225">Wavelyne Ducker</h3>
+    <p data-i18n-html="docs.a5d084563a9d">
+      Turns a track down while another track plays, the bass making room for the kick. Choose
+      the other track in the card's <strong>Sidechain from</strong>: it is heard after that
+      track's devices and before its fader, so a muted kick still keys it, and the two are
+      kept in time whatever delay either track's devices add. <strong>Depth</strong>,
+      <strong>Threshold</strong>, <strong>Attack</strong>, <strong>Release</strong>,
+      <strong>Hold</strong> and <strong>Sidechain HPF</strong> shape it, and its face draws
+      what it takes off. Its presets are Kick Pump, Gentle Duck and Voice Over.
+    </p>
+    <p data-i18n-html="docs.cf62c3a32ff8">
+      The key is kept through a rename, a save and a room. If the key track is deleted, the
+      card says so and the sound passes untouched; an undo brings the key back.
+    </p>
+    <h3 data-i18n-html="docs.9ed48f1225c6">Wavelyne Kick Carve</h3>
+    <p data-i18n-html="docs.75b2088ada20">
+      Turns the bass down only in the slice of the low end the kick is sounding in, and only
+      while it rings there, so the bass's harmonics above it never move. Choose the kick in
+      the card's <strong>Sidechain from</strong>. <strong>Mode</strong> is
+      <em>Spectrum</em>, 24 bands across the low end, or <em>Bell</em>, one cut that follows
+      the kick's own pitch, and the bands while the kick has none. <strong>Depth</strong> (up
+      to 24 dB), <strong>Tune-In</strong>, <strong>Follow</strong>, <strong>Hold</strong>,
+      <strong>Width Q</strong>, <strong>Range Low</strong> and <strong>Range High</strong>
+      (20 to 400 Hz), <strong>Mid Only</strong> and up to 5 ms of
+      <strong>Lookahead</strong> shape it, and the rest of the mix is kept in time with the
+      lookahead. At a Depth of zero the bass passes bit for bit. Eight presets, from Sub
+      Pocket to Wide Bass Safe.
+    </p>
+    <h3 data-i18n-html="docs.f11272e14abd">Wavelyne Bass Unison</h3>
+    <p data-i18n-html="docs.a56a284bec6e">
+      Turns a saw or an 808 into a moving reese: two to eight voices, detuned by up to 35
+      cents and turning through 4 to 12 all-pass <strong>Stages</strong> at a
+      <strong>Rate</strong> of 0.02 to 10 Hz or synced, spread wide, while everything under
+      the <strong>Crossover</strong> (40 to 300 Hz) stays mono and untouched, so a club's mono
+      sub and a phone's one speaker hear all of it. <strong>Width</strong> goes up to 150 %,
+      and <strong>Mono Guard</strong>, on to start, keeps its fold to mono from losing more
+      than 3 dB. It reports about 15 ms of latency. Eight presets, from Classic Reese to
+      Extreme Phase.
+    </p>
+    <h3 data-i18n-html="docs.8f529fe8d7e0">Wavelyne Groove and its forty feels</h3>
+    <p data-i18n-html="docs.ec707d526419">
+      A note device that moves the drums played into it into a named feel.
+      <strong>Feel A</strong> is one of forty, from <em>Grid Tight</em> and <em>Laid-Back
+      Backbeat</em> to <em>Loose Drummer</em>, and can be blended with a second;
+      <strong>Depth</strong> goes up to 200 %, and each of its twelve lanes, from the kick to
+      the percussion, has its own offset and depth, interpolated or snapped. First on a
+      track, it reads the clip's notes ahead, so a note moved early needs no added delay; a
+      key played live, or a Groove later in the chain, waits by its
+      <strong>Lookahead</strong>, up to 80 ms.
+    </p>
+    <p data-i18n-html="docs.9c0aab1afe6f">
+      <strong>Library</strong> loads a feel, <strong>Save as a feel</strong> keeps your own,
+      and <strong>Print the open clip in this feel</strong> writes the clip open in the
+      Editor, re-timed, as a new MIDI clip right after it. The forty feels were written by
+      hand for Wavelyne; none was taken from a recording or another product.
+    </p>
+    <p data-i18n-html="docs.76b4f3484dd9">
+      <strong>Wavelyne Groove Kit</strong> is its partner: twelve synthesized drums on the
+      General MIDI notes, a closed hat choking an open one, and a <strong>Pattern</strong>
+      (<em>Backbeat</em>, <em>Half-Time</em>, <em>Four on the Floor</em>, <em>Boom
+      Bap</em>, <em>Shuffle</em>, <em>Two-Step</em> or <em>Sixteenths</em>) to play in a
+      feel.
+    </p>
+    <h3 data-i18n-html="docs.bbc9a152f73d">Wavelyne Chord Trigger</h3>
+    <p data-i18n-html="docs.e034e184c3ec">
+      One key plays a whole chord with its bass, voice-led to move as little as it can. The
+      keyboard is split in three: the bass below <strong>Bass Split</strong>, the controls
+      from <strong>Control Split</strong> up (the first five keys choose the inversion, the
+      sixth latches, the seventh lets everything go), and the chords between them, laid out
+      by <strong>Chord Map</strong>: <em>Chromatic</em>, <em>Major Key</em> or <em>Minor
+      Key</em>. Twenty-seven chord shapes and eight of your own, built on a three-octave grid;
+      a strum of up to 60 ms; twelve presets.
+    </p>
+    <p data-i18n-html="docs.9184c71643db">
+      Its pads are 64 px, or 96 with <strong>Larger targets</strong>, and the number row
+      plays them. <strong>Switch scan</strong> lets it be played with <em>One switch</em>,
+      which steps by itself every 0.5 to 5 seconds, or <em>Two switches</em>, each a key, a
+      MIDI note or a controller you teach it. The pads play the armed track, and the scan's
+      settings last the session.
+    </p>
+    <h3 data-i18n-html="docs.fa19ced028d7">Wavelyne Glide</h3>
+    <p data-i18n-html="docs.dd0480ce5050">
+      Slides for 808 lines. <strong>Slide On</strong> chooses which notes slide into the next:
+      <em>Every Note</em>, <em>Every Offbeat Note</em>, <em>Every Nth Note</em>, <em>Notes
+      Shorter Than</em>, <em>Leaps Of</em>, <em>Marked In The Lane</em> or <em>Never</em>,
+      over a <strong>Slide Time</strong> of 5 ms to 2 s or synced, on one of six curves. Its
+      face holds a lane of Slide, Hold and Skip steps up to four bars long, which rules while
+      Slide On is <em>Marked In The Lane</em>. It bends in 14-bit steps, tells your plugins
+      its <strong>Bend Range</strong> (1 to 48 semitones; Wavelyne's own instruments need
+      none), and clamps or splits a slide that goes past it. Chord Trigger's bass can feed
+      it. Twelve presets.
+    </p>
+    <h3 data-i18n-html="docs.df22a84d69d7">Wavelyne Siren</h3>
+    <p data-i18n-html="docs.d8547fe03218">
+      An instrument for police wails, air-raid, two-tone and dub sirens, on a spinning rotor
+      whose <strong>Spin-Down</strong>, 0.2 to 12 seconds, makes the rise and the fall.
+      Twelve <strong>Rotor</strong> models, a pitch envelope, glide, an LFO from 0.01 to
+      40 Hz, and <em>Mono</em>, <em>Legato</em>, <em>Poly 8</em> and <em>Latch</em>. Its face
+      holds the <strong>Sounds</strong> (sirens, dub, rave stabs, zaps and springs: sixty-two
+      presets), an <strong>Alarm pattern</strong> of 16 to 32 steps that plays while a key is
+      held, a 16-step modulation sequence and a twelve-slot modulation matrix, with two
+      envelopes and three LFOs. Its oscillators run at 4× by default, where their aliasing is
+      under −80 dB.
+    </p>
+    <h3 data-i18n-html="docs.3bd1a129c59b">Wavelyne Dispersion Delay</h3>
+    <p data-i18n-html="docs.7c0d75bc2840">
+      Up to 512 all-pass <strong>Stages</strong> smear a hit across its frequencies into a
+      laser zap: the delay runs along a line, per octave or as a bell between <strong>Low
+      Frequency</strong> and <strong>High Frequency</strong>, the lows late or the highs, with
+      its feedback limited inside the loop and the right side set off from the left by
+      <strong>Stereo Offset</strong>. Then comes a tape echo of 1 ms to 2 s, with
+      <strong>Echo Feedback</strong>, wow and flutter, <strong>HF Loss</strong>,
+      <strong>Saturation</strong> and <strong>Head Bump</strong>. Its face draws the delay
+      the stages really make, frequency by frequency (solid for the left, dashed for the
+      right, higher for later), and the stereo field. It adds no latency.
+    </p>
+    <h3 data-i18n-html="docs.d7885f2d7caf">Wavelyne Grain Layers</h3>
+    <p data-i18n-html="docs.5c26c1dc2d28">
+      Up to eight of your samples stacked as rock layers, read by a drill whose depth chooses
+      what sounds. Its face groups the <strong>Column</strong>, the <strong>Geology</strong>
+      (Erosion wears the column away, Fold bends it, Fault cracks it), the
+      <strong>Grains</strong>, <strong>Playing</strong> and <strong>Expression</strong>, then
+      four LFOs, two envelopes and a sixteen-slot modulation matrix, over sixteen voices,
+      seeded so a render is the same every time. A note's Mod X moves the drill, and its Mod Y
+      goes where <strong>Pressure To</strong> says. Twelve factory presets, their layers made
+      in code.
+    </p>
+    <p data-i18n-html="docs.a8acd4c1d4ce">
+      Put a file on a layer, or the File Explorer's previewed one. <strong>Keep this layer's
+      audio inside the project</strong> carries it in the project file, and <strong>Find this
+      file again in your folders</strong> looks for one that has moved. The memory its layers take is
+      shown, up to 1 GiB. Quality is <em>Draft</em>, <em>Normal</em> or <em>High</em>, and
+      the <strong>Grain Cap</strong> is 16 to 64 grains, 48 to start. Its cross-section is
+      drawn live on Windows; with reduced motion on, and on macOS and Linux, it stands still.
+    </p>
+    <h3 data-i18n-html="docs.8cf0cccd6229">Wavelyne Storm</h3>
+    <p data-i18n-html="docs.874e219ea058">
+      Rain, thunder and wind made from their physics, so nothing loops and no sample is used.
+      Rain falls on eight surfaces, from a tin roof and a window to a puddle and a pond, and
+      thunder arrives as late as its bolt is far. The storm map shows <strong>Rain
+      zones</strong>, in metres, where you place the listener and up to eight zones, or
+      <strong>Lightning</strong>, in kilometres, where <strong>Draw a bolt</strong> takes a
+      click for each point and <kbd>Enter</kbd>, up to four bolts, and <strong>New
+      branches</strong> draws their branches again. Two macros, Rain and Storm.
+    </p>
+    <p data-i18n-html="docs.6ca928351fc7">
+      A key at or above <strong>Split</strong> runs the weather and lets a drop fall at its
+      pitch, kept to <strong>Root</strong>, <strong>Scale</strong> and <strong>Key
+      Snap</strong>; a key below strikes a bolt, its note choosing which of the four. The mod
+      wheel brings the storm, CC 11 the rain and CC 74 the wind, and the pitch wheel moves the
+      listener nearer or further. <strong>Output</strong> is the full storm, the rain, the
+      thunder or the wind; sixty-two presets of rain, thunder and full storms; quality
+      <em>Draft</em>, <em>Normal</em> or <em>Ultra</em>. <strong>Render the three
+      layers</strong> writes the rain, the thunder and the wind as three WAV files that add up
+      to the track, each named for the track and its layer, into the folder <strong>Settings ▸
+      Export</strong> names (or one you choose, if it names none), in place of any file of
+      that name. It is stereo only.
+    </p>
+    <h3 data-i18n-html="docs.84846465e364">Wavelyne Sub</h3>
+    <p data-i18n-html="docs.035d8010d670">
+      Puts a sub-bass under what you play. <strong>Sub 1</strong> follows the pitch of what
+      comes in and plays a sine under it, its pitch shown in hertz or as a note, with its own
+      <strong>Attack</strong>, <strong>Decay</strong> and glide; <strong>Align</strong> keeps it
+      in phase with the source, so the two never cancel, and with no pitch to follow it falls
+      silent. <strong>Sub 1 Mode</strong> <em>Fixed</em> plays one pitch you set instead.
+      <strong>Sub 2</strong> takes the band of the source around <strong>Sub 2 Freq</strong>
+      (<strong>Sub 2 Width</strong> is how wide it listens) down an octave or two, or by
+      semitones with <strong>Shift</strong>; <strong>Smooth</strong> at 0 keeps a kick's
+      attack, and it plays in mono or in <strong>Stereo</strong>.
+    </p>
+    <p data-i18n-html="docs.77fea442e4ad">
+      <strong>Quality</strong> is <em>Best</em>, <em>Balanced</em> or <em>Light</em>: Best
+      and Balanced report their latency, and Light has none. <strong>Tone</strong> adds
+      harmonics so the low end still reads on a phone, its <strong>Character</strong>
+      <em>Tube</em>, <em>Tape</em>, <em>Transistor</em> or <em>Rectifier</em>, oversampled four
+      times with <strong>Oversample</strong> on. <strong>Steady</strong> evens a bassline that
+      jumps in level, band by band under 150 Hz, and <strong>Low Mute</strong> takes the
+      source's own low end away under the <strong>Crossover</strong>. The face shows the pitch
+      it hears, each sub's level and an analyser of the low end at three resolutions. Fifty
+      presets.
+    </p>
+    <h3 data-i18n-html="docs.6624b3336321">Wavelyne Width</h3>
+    <p data-i18n-html="docs.89b76ea18568">
+      Widens what you play without ever thinning it in mono: whatever it adds to one side it
+      takes from the other, so the mono sum is exactly what came in. Three bands, split at
+      <strong>Crossover 1</strong> and <strong>Crossover 2</strong> (400 Hz and 4 kHz to
+      start), each widened from 0 to 200 % by <strong>Low Width</strong>, <strong>Mid
+      Width</strong> and <strong>High Width</strong>; <strong>Strength</strong> sets how far the
+      sides are pulled apart. Solo a band to hear it alone. <strong>Monitor</strong> plays the
+      <em>Stereo</em> result, only what was added (<em>Side</em>), or the middle, to prove it
+      never moved (<em>Mid</em>). <strong>Level Match</strong> keeps a widened mono source as
+      loud as it was, <strong>Active</strong> switches it in and out without a click, and a
+      correlation meter and a goniometer show the field. It has no latency. Fifty presets.
+    </p>
+    <h3 data-i18n-html="docs.b5736b2402bd">The low-end pair</h3>
+    <p data-i18n-html="docs.48de285ad0df">
+      In the File Explorer, <strong>Insert the pair</strong> beside either device places
+      Wavelyne Sub and then Wavelyne Width on the selected track, linked. A Width can also be
+      linked to a Sub on another track, from the <strong>Linked Sub</strong> list on its face. Linked,
+      the two share one crossover: move it on either face and both move. Width never widens
+      below it, so the sub stays mono; Width's face shades the band Sub makes, and Sub's marks
+      Width's crossover. Twelve pair presets set both devices at once. Choose
+      <em>Not linked</em> to let them go their own ways.
+    </p>
+    <h3 data-i18n-html="docs.afc35db2da83">Devices that read the arrangement</h3>
+    <p data-i18n-html="docs.6a537022e329">
+      Six of them do something no plugin can, because a plugin cannot see the arrangement it
+      is inside. A compressor already holding the chorus when it arrives; a gate that opens
+      for a hit two bars before it happens; a delay that empties <em>into</em> the bar line
+      so the tail runs out instead of being cut. Reading two bars of audio ahead is latency
+      and everybody pays for it; reading the structure costs nothing, and all of them
+      declare zero.
+    </p>
+    <h3 data-i18n-html="docs.70640caedc3c">The Drum Machine</h3>
+    <p data-i18n-html="docs.eb1ebac609ad">
+      Sixteen pads, laid out like a pad controller with pad 1 at the bottom left, playing one
+      of four built-in kits: <em>Sub</em>, <em>Floor</em>, <em>Neon</em> and <em>Wire</em>.
+      Each hit is chosen from three layers by how hard you play and alternates between two
+      takes, so a roll never repeats itself exactly. Projects that used the Pad Grid open on
+      the Drum Machine with their levels and chokes kept.
+    </p>
+    <p data-i18n-html="docs.a713154a6b75">
+      Select a pad to shape its sound: its tune, a pitch sweep, an envelope, its pan, a
+      filter and a choke group, and up to four <strong>Layers</strong>, each of which you can
+      <strong>Reverse</strong> or <strong>Normalise</strong>. The layers take turns
+      <em>By velocity</em> or <em>In turn</em>, a round robin. <strong>Reset to the kit's
+      sound</strong> puts the pad back.
+    </p>
+    <p data-i18n-html="docs.2d67d5bec326">
+      Beside the pads, <strong>One-shots</strong> lists the kit's own sounds and the eleven
+      <strong>Drum Packs</strong>, by kind. Click one to hear it, then put it on the selected
+      pad or add it there as a layer. <strong>Add samples…</strong> puts your own files on
+      the pads.
+    </p>
+    <h3 data-i18n-html="docs.b36ebe696a5d">The Guitar Amp and the rock guitars</h3>
+    <p data-i18n-html="docs.a86f689c0403">
+      <strong>Guitar Amp</strong> is an amp and a 4×12 cabinet with two voicings,
+      <em>Crunch</em> and <em>High Gain</em>, and <strong>Input</strong> and
+      <strong>Output</strong> trims of up to 24 dB either way. It goes on any track.
+    </p>
+    <p data-i18n-html="docs.187394fb7629">
+      The <strong>Chains</strong> shelf in the File Explorer holds two rock guitars ready to
+      play, <em>Overdriven Guitar</em> and <em>Distortion Guitar</em>: the Electric Guitar
+      into the Guitar Amp, then an echo and a small room, levelled to sit where the dry guitar
+      did. <strong>Load</strong> puts one on the selected MIDI track in place of its devices,
+      in one undo step.
+    </p>
+    <h3 data-i18n-html="docs.d9cbf26377f3">Granular Wash</h3>
+    <p data-i18n-html="docs.6f3189efd73f">
+      One knob, <strong>Amount</strong>, turns a sound into a cloud of grains that keeps the
+      note and adds the octaves above and below it, with an echo that carries it on for
+      seconds. It starts at 50 %; at 100 % you hear the wash alone.
+    </p>
+    <h3 data-i18n-html="docs.4af1f7550444">Envelopes on every instrument</h3>
+    <p data-i18n-html="docs.c6f6907e5d27">
+      Every instrument in the library has four envelopes you can switch on:
+      <strong>Volume</strong>, <strong>Filter</strong>, <strong>Pitch</strong> and
+      <strong>Pan</strong>. Each starts from a shape — <em>Init</em>, <em>Pluck</em>,
+      <em>Pad</em>, <em>Swell</em>, <em>Gate</em> or <em>Bounce</em> — or you draw your own on
+      its curve: drag a point, or double-click to add a point or take one away, up to 16 of
+      your own.
+    </p>
+    <p data-i18n-html="docs.8acbbdd5d1ca">
+      An envelope can hold at a point while the key is down and loop back from it, lock to
+      the tempo, follow velocity and the key, restart each bar, and morph between its A and B
+      shapes. A drawn shape is saved in the project and in rack files, but not in a pasted
+      settings line. With every envelope off, an instrument sounds exactly as it did.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="explorer" data-i18n-html="docs.4854ad4c206c">The File Explorer</h2>
+    <p data-i18n-html="docs.0d2dfd82f8ee">
+      <kbd>Ctrl</kbd>+<kbd>1</kbd>. A home screen of places —
+      <em>Instruments</em>, <em>Audio Effects</em>, <em>MIDI Effects</em>,
+      <em>Plugins</em> — that you click into, a <strong>Choose folder</strong> button, and
+      the folders you have added listed by name.
+    </p>
+    <p data-i18n-html="docs.0f220b622119">
+      The filter searches what a device <em>is</em> as well as what it is called, so typing
+      <code>valve</code> finds <code>Tube Saturator</code> and <code>Amp Head</code>.
+    </p>
+    <h3 data-i18n-html="docs.00254cbab0ed">The preview</h3>
+    <p data-i18n-html="docs.0790f21cd2a7">
+      Click a device and you hear its own demonstration — a note chosen and a length
+      measured per instrument — with a waveform, a playhead, a loop, and
+      <kbd>←</kbd>/<kbd>→</kbd> to run it backwards or forwards. Point it at a folder of
+      your own and it previews your samples the same way. Five of the instruments are
+      samplers and say so rather than playing silence: they wait for a file of yours, given
+      with <strong>Add samples…</strong> on the device or, on Wavelyne Grain Layers, with
+      <strong>Choose a file for this layer…</strong>.
+    </p>
+    <h3 data-i18n-html="docs.008365bb240d">The instruments</h3>
+    <p data-i18n-html="docs.3e31f02db58e">
+      All 1,648 instruments are on the <em>Instruments</em> and <em>Factory Expansion</em>
+      shelves, in folders by family, and the list scrolls smoothly however long it is. Click
+      a row, or move through the list with the arrow keys, to hear it; resting the pointer on
+      a row plays it too. With a MIDI track selected, what you hear is that track's own notes
+      from the playhead, played through the instrument you are on. <strong>Add</strong> puts
+      the instrument on the selected track.
+    </p>
+    <p data-i18n-html="docs.018dc52d1917">
+      In the instrument list and in <strong>My Sounds</strong>, <kbd>↑</kbd> and
+      <kbd>↓</kbd> walk the rows and play each one, and <kbd>←</kbd> and <kbd>→</kbd> move
+      between a row's keys; on an instrument's name they still play it backwards and
+      forwards. <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>Ctrl</kbd>+<kbd>Home</kbd> and
+      <kbd>Ctrl</kbd>+<kbd>End</kbd> jump, and each list is one stop for <kbd>Tab</kbd>. The
+      family and part filters are dropdowns with a checkbox each.
+    </p>
+    <p data-i18n-html="docs.c45ed4856c9f">
+      The star on a row puts the instrument in <strong>Starred</strong>. In
+      <strong>My Sounds</strong>, <strong>Save sound</strong> keeps the instrument on the
+      selected MIDI track, with its settings as they are now, under a name and a folder of
+      your own, ready to <strong>Add</strong> to any track.
+    </p>
+    <h3 data-i18n-html="docs.0a1f4adb6f56">PACK</h3>
+    <p data-i18n-html="docs.c6b2b316b1be">
+      Every instrument row has a PACK key, which adds a one-shot of it to the
+      <strong>One-shot pack</strong> under the browser, up to 25. Play each one, swap it for
+      another take of the same instrument, or take it out. <strong>Export</strong> writes
+      every one-shot in the pack as a WAV file into a folder you choose, and never writes
+      over a file that is already there.
+    </p>
+    <h3 data-i18n-html="docs.5a8b10fcbead">Dragging a file in</h3>
+    <p data-i18n-html="docs.b40583c5f830">
+      Drag a <code>.wav</code> or a <code>.mid</code> straight from Windows Explorer or
+      Finder onto a bar in the arrangement and it lands
+      <strong>where you dropped it</strong>. MIDI goes onto MIDI tracks, audio onto audio
+      tracks, and the wrong kind is refused with a reason rather than being given a lane of
+      its own.
+    </p>
+    <p data-i18n-html="docs.5d740606fafb">
+      A dropped file is <strong>taken into the project</strong>, not referenced. Drop
+      something out of a temporary folder and delete the original, and the clip still plays.
+    </p>
+    <h3 data-i18n-html="docs.b7ba15ad34d4">Find Similar</h3>
+    <p data-i18n-html="docs.6086461c1507">
+      <strong>Show Find Similar</strong> opens it in the explorer. Choose a
+      <strong>Reference</strong>, a sound or a MIDI loop from the folder you are in, and
+      press <strong>Find similar</strong>: every look-alike in the explorer's folders and the
+      bundled drum packs is ranked out of 100, up to 200 of them, each as <em>Exact
+      copy</em>, <em>Same sound</em>, <em>Similar sound</em>, <em>Pitched or stretched</em>
+      or <em>Same rhythm</em>, with its reason in words: the same audio in another file, a
+      level change, a trim, a mono copy, another sample rate, a pitch or a stretch, the tone
+      changed, the same rhythm rotated or at double time. <strong>Hear</strong> plays
+      <em>A: the reference</em>, <em>B: the look-alike</em>, or <em>A+B together</em>, lined
+      up.
+    </p>
+    <p data-i18n-html="docs.d601313e7e44">
+      The first time it opens in a session, it reads the folders in the background, and
+      after that only what is new or changed; <strong>Read the folders again</strong> reads
+      them now, and <strong>Stop reading</strong> stops. It reads WAV and MIDI files only. It
+      is measurement, with no model: pitch shifts of up to three semitones and stretches of up
+      to 12 % are found, and beyond that it promises nothing. What its index keeps is in
+      <a href="#privacy">Privacy and the network</a>.
+    </p>
+    <h3 data-i18n-html="docs.903a1771c064">Kick and Bass Match</h3>
+    <p data-i18n-html="docs.385e4ddb76c4">
+      In a folder with two sounds or more, <strong>Kick and Bass Match</strong> shows in the
+      explorer. Choose the <strong>Kick</strong> and press <strong>Rank the basses</strong>:
+      every other WAV file in the folder is read as a bass and given a
+      <strong>Score</strong> out of 100, from its <strong>Interval</strong>, how well the
+      kick's pitch sits on the bass's root, fifth or octave; its
+      <strong>Roughness</strong>, how much the two beat against each other; its
+      <strong>Overlap</strong>, the low end they share; and its <strong>Decay fit</strong>,
+      whether the kick's tail is gone before the bass settles.
+    </p>
+    <p data-i18n-html="docs.f58b0fef366e">
+      <strong>Retune</strong> gives the cents that put the kick on the bass's root, fifth or
+      octave, and <strong>Hear</strong> plays a bar of four kicks, retuned, over the bass at
+      120 BPM. A kick with no tonal body says so and offers no retune, and a file that cannot
+      be read is listed last. It reads the first four seconds of each file, up to 2,000
+      basses, and keeps nothing. It is measurement, with no model.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="room" data-i18n-html="docs.542aa51c9ff9">The room</h2>
+    <p data-i18n-html="docs.b24ba56ae294">
+      <kbd>Ctrl</kbd>+<kbd>5</kbd>. Press <strong>Create a room code</strong>, wait for the
+      code, and send it to whoever you are working with. They paste it, send you theirs
+      back, you paste that into <strong>Let them in</strong>, and you are in the same
+      session.
+    </p>
+    <figure class="shot">
+      <img
+        src="img/room-01-create.png"
+        data-i18n-attr="alt:docs.shot.room"
+        alt="The Room panel with the Create a room code button boxed in red and numbered 1, and the Let them in button — where you paste the code somebody sent you — boxed and numbered 2."
+        loading="lazy"
+      />
+      <figcaption data-i18n-html="docs.0548c5c7cd35">
+        1 makes your code. 2 is where their code goes. ⚠ Once a code exists, the sentence
+        beside it is the one that matters: treat it like a password, because it contains
+        your computer's public address.
+      </figcaption>
+    </figure>
+    <h3 data-i18n-html="docs.41a1acbef296">What you get</h3>
+    <ul>
+      <li data-i18n-html="docs.4e795a73e99f">A roster, with a colour each, and their cursors moving on your arrangement.</li>
+      <li data-i18n-html="docs.e2168f0fe102">Chat. It lasts as long as the room and nothing is written to disk.</li>
+      <li data-i18n-html="docs.83623938eb6f">Voice, camera tiles and screen share — all off until you press something.</li>
+      <li data-i18n-html="docs.5161add1f5a4">
+        <strong>Your undo is yours.</strong> <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes back your
+        last change and never somebody else's, even while their edits are arriving.
+      </li>
+      <li data-i18n-html="docs.ab67452f2acf">
+        <strong>Takeover</strong> — hand one track to somebody and take it back with one
+        key. While they hold it they are the only writer for it, including you.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.6a62a97df77a">What never travels</h3>
+    <p data-i18n-html="docs.529cc832c2aa">
+      <strong>A take you recorded travels. A sample you bought never does.</strong> When
+      somebody joins a session that uses a sample pack they do not have, they get a list
+      called <em>Samples you need</em> and the reason: Wavelyne never sends samples between
+      computers. Byte-identical is what piracy produces, and this product will not be a
+      route to it.
+    </p>
+    <h3 data-i18n-html="docs.0cce48095d62">When it does not connect</h3>
+    <p data-i18n-html="docs.f432038b2902">
+      Roughly one connection in ten will not form, and Wavelyne names which of nine causes
+      it was — from <em>no network was found</em> to
+      <em>your network gives every server a different address</em>. That last one needs a
+      relay in the middle; there is a field for your own in
+      <strong>Settings ▸ Collaboration</strong>.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="phone" data-i18n-html="docs.c3e61cb4f392">MixSir — the mix on your phone</h2>
+    <p data-i18n-html="docs.f42210f1844f">
+      MixSir puts the song on a phone on your Wi-Fi, to listen to and to mix away from the
+      desk, with nothing to install on the phone. In the <strong>Room</strong> panel
+      (<kbd>Ctrl</kbd>+<kbd>5</kbd>), under <strong>Phone</strong>, press <strong>Send to my
+      phone</strong>. Wavelyne renders the mix and one part for each track that has clips
+      on it, your plugins included, and lists them under <strong>What the phone will
+      see</strong>. When it says <strong>Ready on your network</strong>, the QR code appears.
+    </p>
+    <p data-i18n-html="docs.c1e2f9c2bdf0">
+      Scan the code with the phone's camera, on the same Wi-Fi as the computer, and the mix
+      opens in the phone's browser. Every part is loaded onto the phone as the page opens;
+      once the page says it is ready, the parts keep playing with the network off, for as
+      long as the page stays open.
+    </p>
+    <h3 data-i18n-html="docs.9126b986fc96">On the phone</h3>
+    <ul>
+      <li data-i18n-html="docs.592290a5fa7c">
+        <strong>The mixer.</strong> A strip for the mix and one for each part, with gain, pan,
+        mute and solo. Play plays the mix as it was sent. Touch a part, its gain, pan, mute or
+        solo, and the parts play instead, as you balance them; mute the mix to hear the parts,
+        or solo it to hear the mix alone. The mix and the parts never play over each other.
+      </li>
+      <li data-i18n-html="docs.27a679645074">
+        <strong>Saving a part.</strong> Each strip saves its part to the phone: as a WAV with
+        that strip's gain and pan, made on the phone itself, or as a 192 kbps MP3, fetched
+        from the computer, so it needs the network.
+      </li>
+      <li data-i18n-html="docs.fb7ea2c82263">
+        <strong>Listen at the desk</strong> plays the mix from the computer, in Opus, and
+        saves nothing.
+      </li>
+    </ul>
+    <p data-i18n-html="docs.69571d7ebce2">
+      <strong>Generate.</strong> When the MIDI Master you host has its command door (a coming
+      MIDI Master build), the page shows a <strong>Generate</strong> key: press it and MIDI
+      Master makes a new take at the computer, its window opening, the take undone in MIDI
+      Master's own history like any other. Until then the page says nothing of generating.
+    </p>
+    <p data-i18n-html="docs.803617a467e8">
+      The phone hears the song as it was when you pressed <strong>Send to my phone</strong>:
+      an edit after that needs another send. A song can be up to ten minutes long, with up to
+      127 tracks that have something on them; a longer song, or an empty arrangement, is
+      refused with a sentence that says so.
+    </p>
+    <h3 data-i18n-html="docs.96495dd1cb07">The code is a key</h3>
+    <p data-i18n-html="docs.34a09397f380">
+      The code carries a key made for this pairing only, and the address under it carries
+      the same key: anyone who scans the code, or has the address, can hear the song until
+      you stop or pair again. Treat it like a room code. <strong>Copy the address</strong>
+      puts it on the clipboard.
+    </p>
+    <p data-i18n-html="docs.67879dce2f17">
+      <strong>Stop sending to the phone</strong>, the stop icon, ends the sharing, and so does
+      pairing again, which makes a new key and ends the old one, or closing Wavelyne. Five
+      requests with a wrong key, or with none, end the pairing on their own, and the
+      panel says <strong>Stopped</strong>.
+    </p>
+    <p data-i18n-html="docs.f9a0489529f8">
+      The phone is served over plain HTTP on port 7434, on your own network. It is not
+      encrypted, so send to your phone on a network you trust. If another program holds port
+      7434, or the computer is on no network a phone could share, the panel says so. On a
+      VPN, the address may be one the phone cannot reach.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="kumite" data-i18n-html="docs.ba5e0c669f84">Kumite and the Split Sheet</h2>
+    <p data-i18n-html="docs.3dddae9cbb86">
+      <strong>Kumite</strong> is a beat battle mode where each turn owns its own bars. The
+      countdown is a countdown, but the bars are the rule — so two computers can never
+      disagree about whose edit was legal.
+    </p>
+    <p data-i18n-html="docs.aa8f79385db8">
+      <strong>The Split Sheet</strong> is who wrote what, derived from the edit log, with
+      work anybody undid netted out. It is a starting point for a conversation about credit,
+      not a legal document, and it says so.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="lyrics" data-i18n-html="docs.787726eabc9d">The Lyric Lane</h2>
+    <p data-i18n-html="docs.9129cdbc7eff">
+      Select a vocal track and press <strong>Lyrics</strong>. A lane of words appears,
+      locked to the playhead. Add lines, move a line a bar earlier or later, split a line
+      into syllables, and point a recorded take at the words it belongs to.
+    </p>
+    <p data-i18n-html="docs.64413b5bc744">
+      Import a <code>.txt</code> or <code>.lrc</code> file and the words are
+      <strong>copied into the project</strong> — move the file afterwards and the words are
+      still there.
+    </p>
+    <p data-i18n-html="docs.f935e3c9c7fe">
+      The type is meant to be sung from across a room, not read leaning in. Every lyric edit
+      is an operation, so <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back like everything else.
+    </p>
+    <h3 data-i18n-html="docs.30c821abae69">Typing with the dictionary</h3>
+    <p data-i18n-html="docs.7cbdc2099480">
+      The line editor completes the word you are typing from a 327,000-word English
+      dictionary: the rest of the likeliest word shows after the caret, and <kbd>Tab</kbd>
+      takes it. A strip under the line shows the word as you typed it and its suggestions.
+      <kbd>Shift</kbd>+<kbd>Tab</kbd>, or the <strong>✓</strong> beside the word, keeps it as
+      typed: a word you keep is never corrected again and is offered from then on. Your kept
+      words stay on this computer.
+    </p>
+    <p data-i18n-html="docs.88bdb2dc89d4">
+      The <strong>Spelling</strong> switch in the lane corrects a misspelled word as it ends.
+      It is on by default when Wavelyne is in English and off in the other languages, because
+      the dictionary is English's, and your choice is remembered on this computer.
+      <kbd>Backspace</kbd> right after a correction puts your word back. Completion and the
+      tools below work the same with the switch on or off.
+    </p>
+    <h3 data-i18n-html="docs.33802db20e24">Syllables on their notes</h3>
+    <p data-i18n-html="docs.df726c0bd8c5">
+      Type <code>-</code> between a word's syllables, and <code>_</code> to hold a syllable
+      over the next note. On a track that plays notes, <strong>Split</strong> puts each
+      syllable on its note, and each line shows how it fits the notes under it:
+      <em>4/4</em> when they match, <em>+2</em> for two syllables too many, <em>−1</em> for a
+      note left over. A line longer than its notes cannot be split, and says why; a word a
+      rest breaks in two is named.
+    </p>
+    <h3 data-i18n-html="docs.edd3ba06a90f">Stress, rhymes and flow</h3>
+    <ul>
+      <li data-i18n-html="docs.0a571dae45e8">
+        <strong>Stress marks</strong> marks the stressed syllable of each word in the lane, and
+        the prompter sets it bold.
+      </li>
+      <li data-i18n-html="docs.f545becb9d77">
+        <strong>Rhymes</strong> colours each line's last word by its rhyme, puts the line's
+        letter in its section's scheme before it and the section's whole scheme —
+        <em>AABB</em>, <em>ABAB</em>… — on its first line, and flags a stock phrase as
+        <em>common</em>.
+      </li>
+      <li data-i18n-html="docs.1d1d44de93c4">
+        <strong>Flow grid</strong> lays each bar's syllables on the sixteenth grid, with the
+        count, a mark where the bar's last syllable lands on beat four, the pocket and the
+        prosody: the share of stressed syllables that land on a strong beat, a long note or a
+        peak of the melody.
+      </li>
+      <li data-i18n-html="docs.dbb2a72d9b7f">
+        <strong>Rap it</strong>, in the flow grid, times a recorded take you select on the track
+        against the placed syllables, and marks each one early or late. It reads a take, never
+        a microphone, and it generates nothing.
+      </li>
+    </ul>
+    <h3 data-i18n-html="docs.cebc83e88cfb">The lead sheet</h3>
+    <p data-i18n-html="docs.17bc21413b45">
+      The <strong>Lead sheet</strong> key in the lane opens the track's melody, its words and
+      the chord symbols in the Sheets panel's reader. The chords are the track's own, or those
+      of the first other track that strikes chords.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="export" data-i18n-html="docs.3664895579f0">Export</h2>
+    <p data-i18n-html="docs.b3307da67465">
+      <strong>File ▸ Export companion folder…</strong> writes stems and MIDI that any other
+      DAW can open. Stems line up at bar 1, so importing them somewhere else does not mean
+      nudging thirty files into place.
+    </p>
+    <p data-i18n-html="docs.271287d739a7">
+      Format, sample rate, bit depth, dither and where it goes are in
+      <strong>Settings ▸ Export</strong>.
+    </p>
+    <p data-i18n-html="docs.d20207c90bc7">
+      A song can be any length: the companion folder and the masters are written to disk as
+      they render rather than held in memory. A WAV or AIFF file cannot pass 4 GB, and an
+      export that would is refused and leaves nothing behind. A track dragged out as audio is
+      still limited to ten minutes.
+    </p>
+    <p data-i18n-html="docs.1419f63cf3ba">
+      <strong>Session cards.</strong> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>, or
+      <strong>File ▸ Session card…</strong>, renders a 1200×630 picture of the session —
+      tempo, key, track and clip counts, length and the shape of the arrangement — to post.
+      A room code cannot go on one: it is kilobytes long and contains your public address,
+      so the option is present, disabled, and says why.
+    </p>
+    <h3 data-i18n-html="docs.a684e2a13540">The sheets as a PDF</h3>
+    <p data-i18n-html="docs.5c5543df78a1">
+      <strong>File ▸ Export sheets as PDF…</strong>, or the <strong>PDF</strong> key in the
+      Sheets tray, makes one A4 PDF: a cover, the credits, every track's sheet and the full
+      score, saved where you choose in your system's own save dialog, which suggests the
+      project's name. A line counts the pages as they are made, then says that the PDF is
+      saved, that there is nothing to put in it, that it would be too large, or why it failed.
+      Cancelling the dialog says nothing.
+    </p>
+    <p data-i18n-html="docs.f28c2866474a">
+      The <strong>cover</strong> gives the key, the tempo and the time signature, each change
+      with the bar it comes at, the number of bars, and the notes in all and track by track.
+      The <strong>credits</strong> name the writers, whose notes are still in the song, and the
+      producers, whose clips or devices are, from the project's own history: under the names
+      set in <strong>Settings ▸ Collaboration ▸ Your name in a room</strong>, or a
+      collaborator's from their handle. Someone who never gave a name is counted, never
+      printed as an id. Vocalists, samples and a label are left out, because the history
+      cannot know them.
+    </p>
+    <h3 data-i18n-html="docs.d8a5cfa121d2">Printing the sheets</h3>
+    <p data-i18n-html="docs.43a69487c481">
+      <strong>File ▸ Print sheets…</strong>, or the <strong>Print</strong> key in the tray,
+      sends the same pages to your system's print dialog: nothing else of the window, on white
+      A4 paper in either theme. In Arabic the cover and the credits read right to left.
+    </p>
+  </section>
+
+  <section>
+    <h2 id="final-check" data-i18n-html="docs.b04b9b7961b7">Final check</h2>
+    <p data-i18n-html="docs.a5d84ebf2f4a">
+      <kbd>Ctrl</kbd>+<kbd>9</kbd>, <strong>View ▸ Final check</strong>, or its key in the
+      titlebar opens the Final check: a master for each place the song is going, each checked
+      before it leaves. It is a window of its own, like the Mixer, and its <strong>⇲</strong>
+      docks it under the Mixer in the main window. Its tabs are <strong>Masters</strong>,
+      <strong>Speakers</strong>, <strong>Loudness Staircase</strong> and <strong>Spec
+      Gate</strong>.
+    </p>
+    <h3 data-i18n-html="docs.eaa4d72d14bf">A master for each destination</h3>
+    <p data-i18n-html="docs.3be7937c6149">
+      On the <strong>Masters</strong> tab, tick where the song is going in the destinations'
+      dropdown, a checkbox each or <em>All</em>: Spotify, Apple Music, YouTube, Amazon Music,
+      Tidal, Deezer, SoundCloud, a CD, a club, or broadcast to EBU R 128 or ATSC A/85. Each
+      shows its loudness target and its true-peak ceiling beside it, and the table below
+      gives each ticked row with the file it wants. A row says whether the figure is the
+      service's own or Wavelyne's default where the service publishes none, with where it
+      came from and the day it was read. A target is guidance, never a promise that a service
+      will accept a file. What you tick is remembered on this computer.
+    </p>
+    <p data-i18n-html="docs.4455f6266bc0">
+      <strong>Export the masters</strong> makes one master for each ticked row, together, from
+      the same mix: each is limited to its ceiling, brought to its loudness and written in its
+      format, then measured from the file on disk, and the table says whether it meets its
+      row. They are saved together in one folder, named after the project, where
+      <strong>Settings ▸ Export</strong> sends your exports.
+    </p>
+    <h3 data-i18n-html="docs.a7ab3056096a">Hear it as</h3>
+    <p data-i18n-html="docs.9dda3184a093">
+      On the <strong>Speakers</strong> tab, <strong>Hear it as</strong> plays what you are
+      hearing as it is, <strong>Flat</strong>, or as a <strong>Phone</strong>, a
+      <strong>Car</strong>, a <strong>Laptop</strong>, a <strong>Small speaker</strong> or
+      <strong>Earbuds</strong> would. Each speaker is level-matched, so a switch changes the
+      tone and not the loudness, and the switch crossfades without a click;
+      <strong>Compare with flat (A)</strong> goes between the speaker and Flat for an A/B. It
+      is monitoring only: what you hear here never reaches an export, a bounce or a master,
+      and every launch starts flat. Each speaker is an approximation of a kind of speaker,
+      never a measurement of any product.
+    </p>
+    <p data-i18n-html="docs.cdc6504729ef">
+      Every master exported is also checked as a phone's speaker and a car's cabin would play
+      it: how much of the bass a phone still carries, what is lost in mono, how wide the low
+      end is, and whether it builds up at 80–150 Hz or 200–400 Hz in a car, each with what to
+      do about it.
+    </p>
+    <h3 data-i18n-html="docs.85148526c29c">The Loudness Staircase</h3>
+    <p data-i18n-html="docs.2472106bcd5c">
+      <strong>Loudness Staircase</strong> measures each section of the song, from one marker
+      to the next, on its own, against a step for its kind (Intro, Verse, Pre-chorus, Chorus,
+      Bridge or Outro) within a tolerance, and checks that each chorus lifts over the verse
+      before it by the margin in <strong>Chorus over verse</strong>. Name the markers in
+      English for their kind to be known. <strong>Measure the mix</strong> draws the steps over
+      the song's loudness, with every figure in a table. The targets are kept on this
+      computer, not in the project.
+    </p>
+    <h3 data-i18n-html="docs.e4f52faad73b">The Spec Gate</h3>
+    <p data-i18n-html="docs.966ff4263e47">
+      <strong>Spec Gate</strong> checks an exported file, one of the masters or any file with
+      <strong>Check a file…</strong>, against a delivery target: streaming, loud or quiet;
+      broadcast, EBU R 128 or US (ATSC A/85); a CD master; a distributor's WAV; or your own.
+      Its thirteen rules cover the loudness, the loudest 3 seconds and 400 ms, the loudness
+      range, the true and sample peaks, the sample rate, the bit depth, the channels, the
+      length, the silence at each end and clipped samples in a row; each gives what was
+      measured, the margin and the simplest fix. Where one change of gain meets every level
+      rule it says how much, and where none can, it says that instead.
+    </p>
+    <p data-i18n-html="docs.565f3cb18dc4">
+      A target can be edited and stamped with <strong>Mark verified today</strong>; one not
+      verified for 180 days is shown as unverified. The report saves as HTML, JSON or PDF. A
+      pass means the file met the rules of the target you chose, never that a service will
+      accept it.
+    </p>
+    <h3 data-i18n-html="docs.4d70c96652da">Mix it for me</h3>
+    <p data-i18n-html="docs.80cd4454f137">
+      <strong>Mix it for me</strong>, beside <strong>Export the masters</strong>, sets the whole
+      mix for the first destination ticked: every unlocked, unmuted part's effect cards to
+      their suggestion (see <a href="#devices">Suggest</a>), each part's level by what it is,
+      and on the master a True-Peak Limiter that lands it on the row's loudness under its
+      ceiling. Locked and muted tracks are left as they are, and so is a fader with volume
+      automation; if the master's Granular is on it is turned off, because it plays after the
+      limiter. The report says what it did.
+    </p>
+    <p data-i18n-html="docs.8df50e56ff44">
+      It is one undo step: undo puts the whole mix back. It renders each part offline to
+      measure it, so on a large session it takes a while.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="settings" data-i18n-html="docs.74a883a037bc">Settings</h2>
+    <p data-i18n-html="docs.5371ad5444f6">
+      <kbd>Ctrl</kbd>+<kbd>,</kbd>. Every change applies immediately and persists per
+      machine. There is no <em>Apply</em> button, because a settings dialog with one is a
+      settings dialog that can be wrong about what is in effect.
+    </p>
+    <p data-i18n-html="docs.e0196ebdabbf">
+      Its thirteen sections run down the side. <strong>Recording</strong> holds the
+      count-in, and Wavelyne Retro Record's global hotkey and tray icon, both off until you
+      turn them on; see <a href="#retro-record">Wavelyne Retro Record</a>.
+    </p>
+    <h3 data-i18n-html="docs.bc1b88907d3b">Audio</h3>
+    <p data-i18n-html="docs.de46ac7a0064">
+      Choose your output and how much of the device to take. On Windows you can ask for
+      <strong>Exclusive</strong>, which gives you the lowest latency the hardware can do and
+      silences every other application. Wavelyne tells you
+      <strong>which mode you actually got and why</strong> — either
+      <em>the stream opened exclusively</em> or
+      <em>this machine would not open an exclusive stream, so the device is still
+      shared</em>. Never a silent downgrade.
+    </p>
+    <h3 data-i18n-html="docs.dfe87d5e5bba">Appearance and language</h3>
+    <p data-i18n-html="docs.ca2a0f41ebc8">
+      Both themes, eighteen languages, and the choice you make wins over the machine's on
+      the next launch. Right-to-left is real, not a text alignment.
+      <strong>Speed</strong> and <strong>Reduced motion</strong> sit beside them: <em>Quick</em> turns the title twice as fast, and <em>Reduce</em> stops every animation, whatever the system says.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="updates" data-i18n-html="docs.22e2bada8f1c">Updates</h2>
+    <p data-i18n-html="docs.53ccf90e87dc">
+      <strong>Settings ▸ Updates.</strong> Wavelyne looks for an update
+      <strong>only</strong> when you press <em>Check for updates</em>, or at launch if you
+      switch that on — and it is <strong>off by default</strong>.
+    </p>
+    <figure class="shot">
+      <img
+        src="img/updates-01-panel.png"
+        data-i18n-attr="alt:docs.shot.updates"
+        alt="Settings with the Updates section selected, the Check for updates button boxed in red and numbered 1, and the Check when Wavelyne starts toggle boxed and numbered 2 in its off position."
+        loading="lazy"
+      />
+      <figcaption data-i18n-html="docs.983c1169fe58">
+        1 checks once, now. 2 is the launch check, and it is off until you turn it on. The
+        panel prints the exact address that would be contacted and the last time one
+        actually was.
+      </figcaption>
+    </figure>
+    <p data-i18n-html="docs.3ce9192c8c94">
+      The check requests one static file and sends nothing about you, this machine or your
+      projects. When an update is found you are shown the version, the date, the changelog
+      and the size, and you choose. Every artifact is signed; one whose signature does not
+      verify is refused with an error rather than installed.
+    </p>
+    <p data-i18n-html="docs.eb0eedb56328">
+      With checking at launch switched off, nothing is contacted and the panel shows no
+      result at all — <em>Last checked</em> stays <em>Never</em>. It never draws "you are up
+      to date" over a check that did not happen, because those are different facts and only
+      one of them would be true.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="shortcuts" data-i18n-html="docs.46e978d0c193">Shortcuts</h2>
+    <p data-i18n-html="docs.855dbb09047b">
+      Every one of these can be changed in <strong>Settings ▸ Shortcuts</strong>, and a
+      chord that is already taken says which action has it. On macOS read
+      <kbd>Ctrl</kbd> as <kbd>Cmd</kbd>.
+    </p>
+    <div class="table-wrap"><table>
+      <thead>
+        <tr>
+          <th data-i18n-html="docs.456bb0100878">Chord</th>
+          <th data-i18n-html="docs.64cff1319d2f">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>Space</kbd></td><td data-i18n-html="docs.a78afaff2fda">Play or pause</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td><td data-i18n-html="docs.5be3bf789eb7">Save Wavelyne Retro Record — the last minutes of your input, kept after the fact</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td data-i18n-html="docs.a41eb2bf7245">New project</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td data-i18n-html="docs.c4c61e4f9081">Open a project</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td data-i18n-html="docs.1509f561f241">Save</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td data-i18n-html="docs.60af8a30e5e6">Save as</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td data-i18n-html="docs.c0d170d865e7">Undo — yours, always</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td data-i18n-html="docs.74273989b096">Redo</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td data-i18n-html="docs.26c31b40dc4c">Session card</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td data-i18n-html="docs.74a883a037bc">Settings</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td data-i18n-html="docs.e91f3b2dc496">Show or hide the File Explorer</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td data-i18n-html="docs.3eeec874b1d1">Show or hide the Pattern Rack</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>3</kbd>…<kbd>5</kbd></td><td data-i18n-html="docs.56f9e52baa67">Show or hide a panel — Editor, Mixer, Room</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>6</kbd></td><td data-i18n-html="docs.83e175e68d99">Show or hide the Stage</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>7</kbd></td><td data-i18n-html="docs.1d966b73a9ca">Show or hide the Sheets panel</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>8</kbd></td><td data-i18n-html="docs.ef1800cc8809">Show or hide the Lessons panel</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>9</kbd></td><td data-i18n-html="docs.30da360ea376">Show or hide the Final check window</td></tr>
+        <tr><td><kbd>1</kbd>…<kbd>9</kbd></td><td data-i18n-html="docs.bed27fa10d73">Open one of the first nine sheets, 1 being the full score, while the Sheets panel shows; the same key again goes back</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td data-i18n-html="docs.2f965c221f2d">Back from the open sheet, in the Sheets panel</td></tr>
+        <tr><td><kbd>V</kbd> / <kbd>Shift</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.ef86faf16227">Step the stage's view, forwards or back, while the stage has the focus</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>V</kbd> / <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.598372c72bff">Step the stage's view, forwards or back, from anywhere while the stage shows</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td data-i18n-html="docs.aeadaa3d9693">Group the selected devices, or take the selected device’s group apart, while the device rack has the focus</td></tr>
+        <tr><td><kbd>C</kbd> / <kbd>V</kbd></td><td data-i18n-html="docs.0bb673ee3069">The blade / the pointer</td></tr>
+        <tr><td><kbd>P</kbd></td><td data-i18n-html="docs.ce13b797313a">The draw tool; in the editor, draw mode (the pencil)</td></tr>
+        <tr><td><kbd>B</kbd></td><td data-i18n-html="docs.5689a46a3b2a">The paint tool — the picked clip, painted along a lane</td></tr>
+        <tr><td><kbd>D</kbd></td><td data-i18n-html="docs.ae568d1cdc7a">The erase tool</td></tr>
+        <tr><td><kbd>T</kbd></td><td data-i18n-html="docs.2e45e8cb5822">The mute tool</td></tr>
+        <tr><td><kbd>S</kbd></td><td data-i18n-html="docs.2914595ae6ab">The slip tool — a clip’s content slides; on an edge, the edge moves with it</td></tr>
+        <tr><td><kbd>Y</kbd></td><td data-i18n-html="docs.d9e17187d41a">The audition tool — a pressed clip, heard alone</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td data-i18n-html="docs.8bda3a715fdf">Copy the selected clips</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.6a9097f78c98">Paste the clips at the playhead</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>X</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.5d4232ecd8df">In the piano roll: copy, cut and paste the chosen notes</td></tr>
+        <tr><td><kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd></td><td data-i18n-html="docs.c216e4b5e616">The previous / the next marker</td></tr>
+        <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td data-i18n-html="docs.63195e7ab017">Bar 1 / the end of the arrangement</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td data-i18n-html="docs.308ea67cd57c">Select everything</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td data-i18n-html="docs.ef8b2814c03b">Clear the selection</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td data-i18n-html="docs.3eea5fab03b2">Delete what is selected</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>U</kbd></td><td data-i18n-html="docs.324d77bb489d">Quantize</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd></td><td data-i18n-html="docs.caa2871b6c07">Humanize</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td data-i18n-html="docs.c9b32288f886">Legato</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td data-i18n-html="docs.2e5b4c5eaf16">Reverse the notes</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td data-i18n-html="docs.349dbacd897e">Move the notes to the scale</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td data-i18n-html="docs.16aac93d1c5b">Duplicate in place</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>D</kbd></td><td data-i18n-html="docs.dee3dab5b567">Duplicate after</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td data-i18n-html="docs.a5239b85e5fb">Nudge</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td data-i18n-html="docs.f87e04909851">A semitone; with <kbd>Shift</kbd>, an octave</td></tr>
+        <tr><td><kbd>F</kbd></td><td data-i18n-html="docs.715210114589">Fold the roll to the scale</td></tr>
+        <tr><td><kbd>G</kbd></td><td data-i18n-html="docs.71d26d2e1ebf">Ghost notes — the rest of the pattern, behind these</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>V</kbd></td><td data-i18n-html="docs.c4b80c8b8af1">The velocity lane</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>C</kbd></td><td data-i18n-html="docs.6bea7121b291">The chance lane — how often each note plays</td></tr>
+        <tr><td><kbd>Shift</kbd>+<kbd>R</kbd></td><td data-i18n-html="docs.12beabce3af4">The velocity-range lane — how far each note wanders</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  
+  <section>
+    <h2 id="privacy" data-i18n-html="docs.69bd78234ffb">Privacy and the network</h2>
+    <p data-i18n-html="docs.1d41aada518f">
+      Wavelyne needs no account, collects no telemetry, and never sends your projects, your
+      audio or anything about you or your machine anywhere you did not send it yourself.
+      Recording, editing, playback, mixing and export are entirely local.
+    </p>
+    <p data-i18n-html="docs.080502306d57">There are exactly four occasions on which it uses the network:</p>
+    <ol>
+      <li data-i18n-html="docs.7b291aa666a0">
+        <strong>A collaboration session you opened or joined.</strong> Directly to the other
+        people in it, peer to peer, with no server in the middle.
+      </li>
+      <li data-i18n-html="docs.19e4e946fae3">
+        <strong>A STUN lookup</strong>, only while a room is being established, to discover
+        your public address. The server contacted is shown in Settings and can be replaced
+        with your own — or switched off entirely, which means the room contacts nobody at
+        all.
+      </li>
+      <li data-i18n-html="docs.e19cbd5438b8">
+        <strong>An update check</strong>, only when you press the button or switch on
+        checking at launch. Off by default. See <a href="#updates">Updates</a>.
+      </li>
+      <li data-i18n-html="docs.bb2ccf6dd659">
+        <strong>MixSir, while you send to your phone.</strong> Wavelyne serves the song you
+        sent to devices on your own network, on port 7434, until you stop; it contacts nothing
+        itself, and takes nothing from the phone. See <a href="#phone">MixSir</a>.
+      </li>
+    </ol>
+    <p data-i18n-html="docs.d9dd2f2310cd">
+      This is enforced by a build gate rather than promised: no HTTP client is reachable
+      from any part of Wavelyne except the collaboration and update components named above,
+      and the gate proves it by walking the dependency graph rather than by searching for
+      names. Crash reports are written to your disk, shown to you in full, and leave the
+      machine only if you choose to send one.
+    </p>
+    <p data-i18n-html="docs.4991a662363b">
+      <strong>Live listening.</strong> When a lesson listens to you, or you use the tuner or
+      calibrate your input, Wavelyne hears the input of the audio device chosen in
+      <strong>Settings ▸ Audio</strong>, and only while the listening light is on. What it
+      hears is analysed on your computer as it arrives, into notes, chords, drum strokes,
+      syllables and timing, and then let go. No recording is made, no audio is written to
+      disk, and nothing is sent anywhere.
+    </p>
+    <p data-i18n-html="docs.14a86f927702">
+      The only thing listening keeps is a small settings file, <code>listen.json</code>, in
+      Wavelyne's data folder on this computer: the input you chose, your A4 tuning, which
+      courses listen, each course's Monitor switch, and each input's measured latency in
+      milliseconds. That is numbers and names, never sound. Monitor, off by default, plays your
+      input through the lesson's own track so you can hear yourself; it records nothing
+      either. A build gate fails if listening's code reaches for any file but that one, and a
+      test runs a whole listening session and finds nothing else left behind.
+    </p>
+    <p data-i18n-html="docs.fa1a00279676">
+      <strong>Wavelyne Retro Record.</strong> While <strong>Capture</strong> is on, Retro
+      Record keeps your audio input and your MIDI keyboard in this computer's memory, 30
+      seconds to an hour of it, the newest replacing the oldest. No sound is written to disk
+      until you press <strong>Save</strong>, and nothing of it is ever sent anywhere. A save
+      as a clip writes its audio as a WAV into Wavelyne's <code>Takes</code> folder, as any
+      recorded take is; a save as a WAV file writes it, with a MIDI file when you played
+      notes, into a <code>Retro Record</code> folder in Wavelyne's data folder. Each file is
+      made new under a name nothing else holds, so a save never writes over a file of yours,
+      and one that fails half way leaves none of its files behind.
+    </p>
+    <p data-i18n-html="docs.e5be57430ab7">
+      <strong>Wipe everything</strong> zeroes what Retro Record holds, the few seconds still on
+      their way from the audio thread with it, and gives the memory back; changing its length,
+      its format or its input, or taking back your yes, does the same, and quitting gives the
+      memory back to the operating system. Its one other file is
+      <code>retro.json</code>: your yes, its length, format and input, the foot-switch and the
+      two switches, never sound. A bounce or an export never reaches it, and a test holds it
+      to one feeder, the live input.
+    </p>
+    <p data-i18n-html="docs.e8fd10bad7fd">
+      <strong>Find Similar</strong> keeps one file, <code>find-similar.index</code>, in
+      Wavelyne's data folder. For each WAV and MIDI file under the explorer's folders and the
+      bundled drum packs, it holds the file's full path, size and date, hashes of its bytes and
+      of its audio or its notes, and coarse measurements: a sound's loudness and spectrum, or
+      a loop's rhythm, its tempo and the lowest note of each onset. No audio is kept in it,
+      and it is sent nowhere; deleting it costs one more read of your folders. <strong>Kick and Bass
+      Match</strong> keeps nothing at all.
+    </p>
+  </section>
+  
+  <section>
+    <h2 id="limits" data-i18n-html="docs.8e388ee7590d">The limits, stated plainly</h2>
+    <ul>
+      <li data-i18n-html="docs.c474edeb7ac4">
+        <strong>Four producers in a room</strong>, because every peer sends to every other
+        peer and the fifth connection is where an ordinary home upload gives out.
+      </li>
+      <li data-i18n-html="docs.1045629f874b">
+        <strong>Roughly one connection in ten will not form</strong> without a relay, and
+        Wavelyne does not ship one — a relay costs bandwidth forever, and that is a running
+        bill a free application cannot carry.
+      </li>
+      <li data-i18n-html="docs.12e311704eeb">
+        <strong>Samples never cross the wire.</strong> A take you recorded does; a sample
+        you bought does not.
+      </li>
+      <li data-i18n-html="docs.311b8222a5fd">
+        <strong>Six devices are named and greyed with no controls</strong>, each for a
+        written reason rather than a shrug.
+      </li>
+      <li data-i18n-html="docs.5aae84a23e5e">
+        <strong>The lessons' text is in English</strong> until the beta. Every control around
+        it is in your language.
+      </li>
+      <li data-i18n-html="docs.414bff17d593">
+        <strong>A moved or stretched audio clip is drawn as its file.</strong> The waveform
+        shows the recording, not the sound that plays.
+      </li>
+      <li data-i18n-html="docs.822c3066dfa6">
+        <strong>A sampler with no file cannot be rendered to audio.</strong> Converting a
+        pattern on a track whose sampler is empty is refused by name rather than handed back
+        as silence.
+      </li>
+      <li data-i18n-html="docs.a638c9f1f04c">
+        <strong>A phone hears the song as it was sent.</strong> An edit after <strong>Send to
+        my phone</strong> needs another send, and the phone is served over plain HTTP on your
+        own network, not encrypted.
+      </li>
+      <li data-i18n-html="docs.c446742f8d3c">
+        <strong>A room refuses a very large change of arrangement.</strong> A switch, a merge,
+        a new arrangement, a copy or a delete that would send more than 1,024 changes at once,
+        about 500 clips, is refused in a room; alone, any size works.
+      </li>
+      <li data-i18n-html="docs.6c9b0a21c273">
+        <strong>A note's own Mod X and Mod Y reach two instruments.</strong> Wavelyne Grain
+        Layers hears both note by note and Wavelyne Siren its Mod Y; every other instrument
+        and your plugins hear them for the whole track. Plugins do not hear a note's pan or
+        fine pitch.
+      </li>
+      <li data-i18n-html="docs.7ddad12c5802">
+        <strong>A slide bends the whole track.</strong> It moves the track's pitch wheel, so
+        every note sounding there bends with it.
+      </li>
+      <li data-i18n-html="docs.687899918ed2">
+        <strong>A CC lane is drawn and saved, not played.</strong> No instrument reads it yet,
+        an LFO written into one included.
+      </li>
+      <li data-i18n-html="docs.9596113825be">
+        <strong>Screen share is Windows and Linux.</strong> macOS has no display-capture
+        route out of an embedded webview that does not need private API in a notarised
+        binary, so the button is absent there and says why.
+      </li>
+      <li data-i18n-html="docs.00cc76804476">
+        <strong>A dropped peer is not detected yet.</strong> If somebody's network goes, the
+        roster keeps showing them.
+      </li>
+    </ul>
+  </section>
+  
+  <section>
+    <h2 id="troubleshooting" data-i18n-html="docs.c3af076f92c5">Troubleshooting</h2>
+    <h3 data-i18n-html="docs.c8fe28a31074">There is no sound</h3>
+    <p data-i18n-html="docs.2c2ee76f3192">
+      Check <strong>Settings ▸ Audio</strong> first: the device, and which mode you actually
+      got. If another application has the interface in exclusive mode, Wavelyne cannot open
+      it and says so. A track that is silent when others are not is usually soloed
+      elsewhere, muted, or has its instrument slot empty.
+    </p>
+    <h3 data-i18n-html="docs.15d94cccd4a0">A plugin does not appear</h3>
+    <p data-i18n-html="docs.b70821770e83">
+      <strong>Settings ▸ Plugins</strong> lists the folders being scanned and what was
+      found. A plugin that failed to load is listed as blocked with the reason, and can be
+      unblocked to try again. Wavelyne hosts VST3 and CLAP; it does not host VST2 or AU.
+    </p>
+    <h3 data-i18n-html="docs.2ac89ed8e9e1">The room will not connect</h3>
+    <p data-i18n-html="docs.dde8792e71cd">
+      Read the reason it gives — there are nine of them and they are different problems.
+      <em>Your network gives every server a different address</em> means you need a relay,
+      which goes in <strong>Settings ▸ Collaboration</strong>. Check that the code you
+      pasted is the whole code: they are long, and a chat client that wrapped one will have
+      broken it.
+    </p>
+    <h3 data-i18n-html="docs.79993d75b6ac">Something crashed</h3>
+    <p data-i18n-html="docs.f6ceafb1fe98">
+      A report is written to your machine automatically. <strong>Settings ▸ General</strong>
+      names the most recent one and opens the folder. The report contains the version, the
+      operating system, the audio device and the plugin list by name — never your project,
+      never a path from your disk, never a room code. It leaves your computer only if you
+      choose to send it.
+    </p>
+    <h3 data-i18n-html="docs.9031c748abd6">A panel went blank but the music kept playing</h3>
+    <p data-i18n-html="docs.0f28d0790cf5">
+      That is a different failure from a crash and it is the one most people do not report.
+      The audio thread runs none of the interface's code, so playback continues and your
+      project is intact. A report was still written; Settings will name it.
+    </p>
+  </section></div>
+</div>
+</section>
+    </main>
+    <footer class="footer">
+      <div class="footer__panel">
+        <div class="footer__top">
+          <div class="footer__about"><a class="nav__brand" href="index.html"><img src="wavelyne-icon.png" alt="" width="28" height="28" /><span>Freally Wavelyne</span></a><p data-i18n="site.tagline">A DAW where four producers work in the same session at once.</p>
+<p class="fineprint" data-i18n="kit.price">Freally Wavelyne is free, forever: no paid tiers, no ads, nothing to buy.</p></div>
+          <div><h2 data-i18n="kit.footer.thisApp">This app</h2><ul><li><a href="index.html" data-page data-i18n="kit.nav.home">Home</a></li><li><a href="features.html" data-page data-i18n="kit.nav.features">Features</a></li><li><a href="documentation.html" data-page data-i18n="kit.nav.documentation">Documentation</a></li><li><a href="changelog.html" data-page data-i18n="kit.nav.changelog">Changelog</a></li></ul></div>
+          <div>
+            <h2 data-i18n="kit.footer.family">The Freally family</h2>
+            <ul class="footer__family"><li><a href="https://freallyproducts.com/freally-wavelyne/" aria-current="true">Freally Wavelyne</a></li><li><a href="https://freallyproducts.com/freally-sourcerer/">Freally Sourcerer</a></li><li><a href="https://freallyproducts.com/freally-teleprompt/">Freally Teleprompt</a></li><li><a href="https://freallyproducts.com/freally-file-manager/">Freally File Manager</a></li><li><a href="https://freallyproducts.com/freally-capture/">Freally Capture</a></li><li><a href="https://freallyproducts.com/freally-os/">Freally OS</a></li></ul>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <div class="footer__legal"><p data-i18n="footer.licence">Free software under the GNU AGPL, version 3. © Mike Weaver. Free to use, forever.</p><p data-i18n="footer.yours">What you make with it is yours. Wavelyne's author claims no ownership of the projects, MIDI, audio or renders you create with it.</p></div>
+          <span class="status" data-i18n="kit.status.devVersion">In development · v0.17.0</span>
+        </div>
+      </div>
+    </footer>
+    <script src="search-index.js"></script>
+  </body>
+</html>

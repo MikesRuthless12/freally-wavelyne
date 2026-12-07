@@ -1,0 +1,160 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2000s-138-church-organ",
+  "type": "producer",
+  "name": "Trap 2000s · 138 BPM · church organ",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "trap"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "trap",
+    "atl-swag-rap",
+    "plugg"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 145,
+      "mode": 138
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.25
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.25,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "freqPerBar": 0.2
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        24,
+        40
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "register": [
+      72,
+      96
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.2,
+      "leap": 0.1
+    },
+    "colorTones": [
+      2,
+      6
+    ],
+    "halfStepDissonance": 0.25,
+    "timbreHint": "church_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.75,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.45,
+      "ninth": 0.15
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

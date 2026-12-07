@@ -1,0 +1,97 @@
+day = 85
+title = "Getting louder, getting softer"
+minutes = 25
+gate = "swell-read"
+
+[[step]]
+kind = "review"
+item = "day-084/twelve-week-piece"
+text = "Warm up: the review piece, loud then soft."
+
+[[step]]
+kind = "read"
+text = """
+Dynamics don't only jump; they can grow and fade. Listen.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swell-read"
+memory = true
+text = "Listen: the line grows towards its highest note, then fades away."
+
+[[step]]
+kind = "read"
+text = """
+A gradual change is drawn as a **hairpin**: two lines opening out (<) mean **crescendo**, getting louder; two lines closing in (>) mean **diminuendo**, getting softer. You'll also see the words written out short: *cresc.* and *dim.* (or *decresc.*).
+
+The secret is to start the change from the right place. To grow, begin soft enough to have somewhere to go. To fade, begin full enough to have something to lose.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cresc-line"
+text = "This line grows all the way: start p, arrive f."
+
+[[step]]
+kind = "try"
+exercise = "dim-line"
+text = "The opposite: start f and fade to p, evenly, note by note."
+
+[[step]]
+kind = "break"
+text = "Breathe in slowly — that's a crescendo — and out — that's a diminuendo."
+
+[[step]]
+kind = "try"
+exercise = "swell-read"
+text = "Both at once: grow to the top of the phrase, then fade. In your look, find the peak note."
+
+[[step]]
+kind = "timed"
+exercise = "swell-read"
+text = "In time, the swell rising and falling smoothly."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "cresc-line"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 q 5, F4 q 4, E4 q 3, F4 q 4 | G4 q 1, A4 q 2, B4 q 3, A4 q 2 | C5 w 4"
+check = { dynamics = "crescendo" }
+
+[[exercise]]
+id = "dim-line"
+tempo = 72
+meter = [4, 4]
+right = "C5 q 5, B4 q 4, A4 q 3, G4 q 2 | A4 q 3, G4 q 2, F4 q 1, E4 q 3 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { dynamics = "diminuendo" }
+
+[[exercise]]
+id = "swell-read"
+tempo = 72
+meter = [4, 4]
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, D5 q, C5 q, Bb4 q | A4 q, Bb4 q, A4 q, G4 q | F4 w"
+left = "F3 w 5 | Bb3 h 2, A3 h 3 | C3 w 5 | F3 w 5"
+check = { dynamics = "swell" }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 851 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 852 }
+check = { notes = 0.85, window = 100 }

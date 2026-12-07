@@ -67,8 +67,13 @@ export function afterMarquee(
 ): readonly string[] {
   if (!shift) return [...caught];
   const merged = [...selected];
+  // ⚠ A `Set` beside the list, not `includes` per id: a shift-sweep across the
+  // arrangement can catch two thousand clips on top of two thousand selected.
+  const held = new Set(selected);
   for (const id of caught) {
-    if (!merged.includes(id)) merged.push(id);
+    if (held.has(id)) continue;
+    held.add(id);
+    merged.push(id);
   }
   return merged;
 }

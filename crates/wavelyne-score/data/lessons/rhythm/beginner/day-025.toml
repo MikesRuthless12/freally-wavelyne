@@ -1,0 +1,53 @@
+day = 25
+title = "Eight bars"
+minutes = 25
+gate = "eight-bar-reading"
+
+[[step]]
+kind = "review"
+item = "day-024/three-four-eighths"
+text = "Warm up: eighths in three."
+
+[[step]]
+kind = "read"
+text = """
+Today you read rhythms you haven't heard first. Before playing, take half a minute to look. Check the time signature. Find the rests, the ties and the runs of eighths. Then count the first bar silently in your head before the count-in starts.
+
+Once you've started, keep going. Your eyes should be a little ahead of your finger, on the next beat rather than the one you're playing. If you lose your place, find the next bar line and come back in on its "one".
+"""
+
+[[step]]
+kind = "timed"
+exercise = "eight-bar-reading"
+text = "Look first, then play it with the click on two and four. The tempo climbs as you pass."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen at something far off for a few seconds, and rest your eyes."
+
+[[step]]
+kind = "timed"
+exercise = "three-reading"
+text = "Now eight bars in three. Look first: where are the eighths, where is the rest?"
+
+[[step]]
+kind = "perform"
+exercise = "eight-bar-reading"
+text = "The eight bars in four, one take, eyes a beat ahead of your finger."
+
+[[exercise]]
+id = "eight-bar-reading"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 60, to = 72, step = 4 }
+right = "C4 q, C4 e, C4 e, C4 q, C4 q | C4 h, r q, C4 q | C4 e, C4 e, C4 e, C4 e, C4 h ~ | C4 q, C4 q, C4 h | r q, C4 e, C4 e, C4 q, C4 e, C4 e | C4 h., C4 q | C4 e, C4 e, C4 q, r q, C4 q | C4 w"
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "three-reading"
+tempo = 76
+meter = [3, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q e e | h. | e e q q | h rq | q e e e e | h q | e e e e q | h." }
+check = { window = 120, held = 0.8 }

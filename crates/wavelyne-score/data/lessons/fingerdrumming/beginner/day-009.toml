@@ -1,0 +1,85 @@
+day = 9
+title = "The kick on the and of four"
+minutes = 25
+gate = "two-bar-kick"
+
+[[step]]
+kind = "review"
+item = "day-008/kick-three-and"
+text = "Warm up: two kicks in a row on “three-and”."
+
+[[step]]
+kind = "read"
+text = """
+The last "and" of the bar, the "and" of four, sits right before the next beat one. A kick there is a **pickup**: it leans into the next bar and makes its "one" land harder.
+
+The pattern is the basic beat with one extra kick, on that last "and": "one-and-two-and-three-and-four-*and*", then straight into the kick on "one". Two kicks in a row again, this time across the bar line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-and-four"
+view = "top"
+text = "Listen to the last kick of each bar pull the groove into the next."
+
+[[step]]
+kind = "try"
+exercise = "kick-and-four"
+text = "Wait mode: the last kick of the bar, then the first of the next."
+
+[[step]]
+kind = "timed"
+exercise = "kick-and-four"
+text = "In time, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Drummers often think in **two-bar phrases**: a plain bar, then a bar with something extra that leads back to the start. Today's phrase is the basic beat for a bar, then the bar with the kick on the "and" of four.
+
+Count the bars as well as the beats if it helps: "*one*-and-two-and…" in the first bar, "*two*-and-two-and…" in the second, so you always know where you are.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-bar-kick"
+text = "A plain bar, then the pickup bar, twice."
+
+[[step]]
+kind = "timed"
+exercise = "two-bar-kick"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-bar-kick"
+text = "One take, feeling the pickup lead you back to the top."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 9: the pickup kick and the two-bar phrase. Tomorrow the kick finds one more place, just after the snare.
+"""
+
+[[exercise]]
+id = "kick-and-four"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, kick = "x...x..x x...x..x", snare = "..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR LR  LR R LR R LR R LR LR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "two-bar-kick"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x..x x...x... x...x..x", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "LR R LR R LR R LR R  LR R LR R LR R LR LR  LR R LR R LR R LR R  LR R LR R LR R LR LR" }
+check = { window = 120 }

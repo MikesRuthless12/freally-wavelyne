@@ -1,0 +1,51 @@
+day = 15
+title = "Notes that lean"
+minutes = 30
+gate = "lean"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a train ticket. The print, the fold, the punch hole, the station's smell, the jolt as the train pulls out."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "read"
+text = """
+This week you set words to melodies someone else wrote, which means listening to the tune before the words.
+
+Beats one and three aren't the only strong spots. A melody **leans** on other notes too: the first note after a rest, a note longer than the ones around it, and a note that arrives half a beat early and is held across the beat (an anticipation). Each of those wants a stressed syllable. Find the leans first, and the words have somewhere to land.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lean-tune"
+text = "Listen for the leans: the first note after each rest, the long notes, and the last note of bars one and three, which comes half a beat early and is held over the bar line."
+
+[[step]]
+kind = "make"
+id = "lean"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 15, song = true }
+text = "Start a new practice song from today's example. Play the first Verse and find each bar's leaning notes, then write four lines under its first four bars with a stressed syllable on every lean."
+targets = ["lines:verse:4", "fits", "stress:75"]
+
+[[step]]
+kind = "read"
+text = "When the check finds a weak syllable on a lean, try turning the words round before you replace them. *I walked a-WAY from HOME* can become *HOME was a WALK a-WAY*: the same picture, with the stresses in new places."
+
+[[step]]
+kind = "make"
+id = "lean-two"
+tool = "lyrics"
+text = "Finish the Verse: four more lines under bars five to eight, each stress on a lean."
+targets = ["lines:verse:8", "fits", "stress:75"]
+
+[[exercise]]
+id = "lean-tune"
+tempo = 96
+meter = [4, 4]
+right = "r q, E4 q, D4 e, C4 e, D4 e, E4 e ~ | E4 h, r h | r q, G4 q, A4 e, G4 e, E4 e, D4 e ~ | D4 h., r q"
+check = { window = 150 }

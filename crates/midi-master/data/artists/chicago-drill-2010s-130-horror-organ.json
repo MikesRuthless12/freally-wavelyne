@@ -1,0 +1,222 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-130-horror-organ",
+  "type": "artist",
+  "name": "Chicago Drill 2010s · 130 BPM · horror organ",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2012-2017",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "dark-trap",
+    "memphis-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 140,
+      "mode": 130
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.51
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.4,
+      "tresilloBias": 0.5,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "layerClapOffsetMs": [
+        5,
+        12
+      ],
+      "ghost": {
+        "prob": 0.16,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.3,
+          0.44
+        ]
+      },
+      "offGridMs": [
+        0,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.2,
+      "velocities": {
+        "main": [
+          0.64,
+          0.86
+        ],
+        "ghost": [
+          0.3,
+          0.46
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            2,
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.22,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.28,
+        "pos": [
+          "2&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.05,
+      "slideIntervals": {
+        "values": [
+          "P8"
+        ],
+        "weights": [
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        16,
+        30
+      ],
+      "distortion": "heavy"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th"
+      ],
+      "velocityRampRange": [
+        48,
+        96
+      ],
+      "rampJitter": 9,
+      "descendProb": 0.3,
+      "gapProb": 0.44,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 1
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "densityPerBar": [
+      1,
+      2
+    ],
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.4,
+      "descend": 0.44,
+      "arch": 0.16
+    },
+    "chordToneBias": 0.84,
+    "halfStepDissonance": 0.09,
+    "octaveJumpProb": 0.03,
+    "timbreHint": "horror_organ",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.58,
+      "seventh": 0.34,
+      "ninth": 0.08
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        46,
+        72
+      ],
+      "topVoiceStepwise": false
+    },
+    "susSubstitutionProb": 0.1,
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

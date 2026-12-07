@@ -1,0 +1,48 @@
+day = 126
+title = "Review: the G-funk song and its pockets"
+minutes = 30
+review = true
+gate = "pocket-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you laid back without drifting, pushed ahead without rushing, locked the hook to the grid, built a verse with the pocket alone and tied your stresses to the snare. Today, the whole song with every pocket in place.
+"""
+
+[[step]]
+kind = "review"
+item = "day-120/pocket-taps"
+text = "The pocket drill, three ways: on, behind, ahead."
+
+[[step]]
+kind = "make"
+id = "section-plan"
+tool = "notebook"
+text = "Write a pocket plan for the whole song: one line per section, with the pocket you'll use in it."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "pocket-take"
+tool = "flow"
+text = "Tap the whole G-funk song from the top in one take, following your plan."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["form:verse-chorus", "pocket:45", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break before listening back."
+
+[[step]]
+kind = "read"
+text = """
+Listen back with your plan in front of you. The readout gives one average for the take; your ears give you the rest. Follow the plan line by line and notice whether each section sounds the way you meant it to.
+"""
+
+[[step]]
+kind = "make"
+id = "pocket-review"
+tool = "notebook"
+text = "Save a version called 'finished'. Beside each line of your plan, write what you heard in that section."
+targets = ["items:5"]

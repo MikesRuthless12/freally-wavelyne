@@ -1,0 +1,84 @@
+day = 12
+title = "Six notes, and a first melody"
+minutes = 25
+gate = "ode-to-joy"
+
+[[step]]
+kind = "review"
+item = "day-011/second-string-tune"
+text = "Warm up: the tune on two strings from yesterday."
+
+[[step]]
+kind = "read"
+text = """
+You now know six notes: **B, C and D** on the second string and **E, F and G** on the first. On the staff they climb from the middle line to the space above the top line, every line and space in turn.
+
+First a warm-up that climbs through all six and comes back down. Say the names as you play them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-notes"
+view = "front"
+text = "B up to G and back: every note you know, in order."
+
+[[step]]
+kind = "timed"
+exercise = "six-notes"
+text = "With the click, saying each note's name."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stretch your fingers wide, then let them relax."
+
+[[step]]
+kind = "read"
+text = """
+Now a real melody: **Ode to Joy**, one of the best-known tunes ever written, in our own simple arrangement. It moves almost entirely by step, so the left hand never has far to go.
+
+Two bars have a new rhythm: a **dotted quarter**, one and a half beats long, followed by an eighth. Count “one, two-and, three”: the dotted note covers “two” and the eighth falls on its “and”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ode-to-joy"
+view = "front"
+text = "Listen once. The melody's two halves start the same and end differently."
+
+[[step]]
+kind = "try"
+exercise = "ode-to-joy"
+text = "Wait mode: read each note from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "ode-to-joy"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ode-to-joy"
+text = "One take from start to finish: your first melody, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 12: six notes, and a whole melody. Tomorrow you read music you've never seen before, and check the left hand once more.
+"""
+
+[[exercise]]
+id = "six-notes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "B3 q, C4 q, D4 q, E4 q | F4 q, G4 h, F4 q | E4 q, D4 q, C4 q, D4 q | B3 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "ode-to-joy"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "E4 q, E4 q, F4 q, G4 q | G4 q, F4 q, E4 q, D4 q | C4 q, C4 q, D4 q, E4 q | E4 q., D4 e, D4 h | E4 q, E4 q, F4 q, G4 q | G4 q, F4 q, E4 q, D4 q | C4 q, C4 q, D4 q, E4 q | D4 q., C4 e, C4 h"
+check = { window = 150 }

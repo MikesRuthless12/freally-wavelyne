@@ -14,7 +14,7 @@
  * WebView2 `Shift`+wheel `deltaX`, and the `Shift`+`deltaY` fallback.
  */
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -33,6 +33,8 @@ import {
 import { Scrollbar } from './Scrollbar';
 import { Timeline } from './Timeline';
 
+import { FIXTURE_BAR, emptyView } from '../../test/arrangement';
+
 const { callBackend } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve(undefined),
@@ -50,27 +52,10 @@ vi.mock('../../lib/backend', () => ({
 /** How wide the surface pretends to be. ⚠ jsdom measures everything as zero. */
 const WIDTH = 800;
 
-/** One bar of 4/4 at 960 PPQ. */
-const PPQ = 960;
-const BAR = PPQ * 4;
+/** One bar of 4/4 at 960 FIXTURE_PPQ. */
 
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
-  return {
-    tracks: [],
-    // ⚠ Forty bars long, so there is something to scroll through.
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
-    ...overrides,
-  };
+  return emptyView({ ...overrides });
 }
 
 /** Seeds an arrangement wide enough to scroll, at a known zoom. */
@@ -194,7 +179,7 @@ describe('Home and End', () => {
   it('⛔ Home goes back to bar 1 without moving the playhead', () => {
     seed();
     act(() => {
-      useArrangement.setState({ scrollTicks: BAR * 30 });
+      useArrangement.setState({ scrollTicks: FIXTURE_BAR * 30 });
     });
 
     scrollToStart();
@@ -210,7 +195,7 @@ describe('Home and End', () => {
     const onScreen = WIDTH / pixelsPerTick;
     // ⚠ The end is visible, and it is at the edge rather than past it — a jump
     // that scrolled to `endTick` itself would leave a screenful of nothing.
-    expect(scrollTicks + onScreen).toBeCloseTo(BAR * 40, 0);
+    expect(scrollTicks + onScreen).toBeCloseTo(FIXTURE_BAR * 40, 0);
   });
 
   it('⚠ End is bar 1 when the whole project already fits on screen', () => {
@@ -237,7 +222,7 @@ describe('the horizontal scrollbar', () => {
     const thumb = screen.getByTestId('arrangement-scrollbar-thumb');
     const drawn = Number.parseFloat(thumb.style.width);
     const { pixelsPerTick } = useArrangement.getState();
-    const share = WIDTH / pixelsPerTick / (BAR * 40);
+    const share = WIDTH / pixelsPerTick / (FIXTURE_BAR * 40);
 
     expect(drawn).toBeGreaterThan(0);
     expect(drawn).toBeLessThan(WIDTH);
@@ -287,7 +272,7 @@ describe('the horizontal scrollbar', () => {
     widen(bar);
 
     expect(bar).toHaveAttribute('aria-valuenow', '0');
-    expect(bar).toHaveAttribute('aria-controls', 'ronin-arrangement-canvas');
+    expect(bar).toHaveAttribute('aria-controls', 'wavelyne-arrangement-canvas');
 
     act(() => {
       scrollToEnd();
@@ -358,5 +343,50 @@ describe('clicking the timeline', () => {
     expect(
       callBackend.mock.calls.filter(([command]) => command === 'transport_locate'),
     ).toHaveLength(0);
+  });
+});
+
+/**
+ * ⛔⛔ **A WHEEL OVER THE TIMELINE IS THE TIMELINE'S** — M3's closeout probe
+ * (2026-10-31), on the owner's layout.
+ *
+ * ▶ The handler moved the tracks and never stopped the native scroll, so one
+ * notch moved the rows 240 px AND scrolled the region under them: the ruler
+ * and the toolbar left the region, and rows below the canvas showed a header
+ * beside a blank timeline. ⚠ React's `onWheel` is passive, so nothing it does
+ * can stop the page — the same lesson as the knobs' (`gesture.tsx`).
+ */
+describe('⛔ the wheel over the timeline', () => {
+  /** A cancelable wheel on the canvas, and whether the page's own scroll was stopped. */
+  function wheel(init: WheelEventInit): boolean {
+    const canvas = screen.getByTestId('arrangement-canvas');
+    const event = createEvent.wheel(canvas, { ...init, cancelable: true });
+    fireEvent(canvas, event);
+    return event.defaultPrevented;
+  }
+
+  it('⛔ stops the native scroll of the tracks, so nothing around the timeline moves', () => {
+    seed();
+    render(<Timeline />);
+    expect(wheel({ deltaY: 120 }), 'the region scrolled the ruler away with the tracks').toBe(true);
+  });
+
+  it('⛔ and sideways, and on a zoom', () => {
+    seed();
+    render(<Timeline />);
+    expect(wheel({ deltaX: 240, deltaY: 0 }), 'a sideways scroll leaked to the page').toBe(true);
+    expect(wheel({ deltaY: -120, ctrlKey: true }), 'a zoom leaked to the page').toBe(true);
+  });
+
+  it('⚠ still scrolls the tracks it was always for', () => {
+    seed();
+    render(<Timeline />);
+    const before = useArrangement.getState().scrollY;
+    wheel({ deltaY: 120 });
+    // ⚠ The fixture's tracks may all fit, which clamps to 0 — the call went
+    // through either way; the sideways case is the one with room to move.
+    expect(useArrangement.getState().scrollY).toBeGreaterThanOrEqual(before);
+    wheel({ deltaX: 240, deltaY: 0 });
+    expect(useArrangement.getState().scrollTicks).toBeGreaterThan(0);
   });
 });

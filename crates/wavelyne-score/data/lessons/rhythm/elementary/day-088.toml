@@ -1,0 +1,62 @@
+day = 88
+title = "The left hand syncopates"
+minutes = 25
+gate = "left-syncopates"
+
+[[step]]
+kind = "review"
+item = "day-087/hold-and-move"
+text = "Warm up: the left hand holding, the right hand moving."
+
+[[step]]
+kind = "read"
+text = """
+So far the left hand has nearly always been the steady one. Today the jobs swap. The right hand keeps plain quarter notes, every beat, and the left hand plays the syncopations underneath: eighth–quarter–eighth, off-beat starts, a note pushed onto the last "and" of the bar.
+
+It feels upside down at first, because the weaker hand has the harder rhythm. Say the count aloud, and let the right hand's quarters be your click.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "left-off-all"
+slow = true
+text = "The right hand steady in quarters, the left hand off the beat below it."
+
+[[step]]
+kind = "timed"
+exercise = "left-off-all"
+text = "With the click on every beat. The right hand never changes; listen to the left fall between."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand especially: loose wrist, loose fingers."
+
+[[step]]
+kind = "watch"
+exercise = "left-syncopates"
+text = "Eight bars, with more syncopation in the left hand, and the click now only on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "left-syncopates"
+text = "The click gives you “one”; the right hand gives you two, three and four. The left hand places itself between them."
+
+[[step]]
+kind = "perform"
+exercise = "left-syncopates"
+text = "One take without stopping, the right hand rock steady."
+
+[[exercise]]
+id = "left-off-all"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | w", left = "e q e q q | e q e h | q e q e q | w", left_key = "C3" }
+
+[[exercise]]
+id = "left-syncopates"
+tempo = 72
+meter = [4, 4]
+click = "one"
+ladder = { from = 60, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | w", left = "e q e q q | re e re e q q | q e q e q | e q e h | e q q q e | re e re e re e re e | q e q e q | w", left_key = "C3" }

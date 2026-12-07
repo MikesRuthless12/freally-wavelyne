@@ -1,0 +1,40 @@
+day = 345
+title = "Performing: recovering"
+minutes = 25
+gate = "recover"
+
+[[step]]
+kind = "review"
+item = "day-344/gavotte-perf"
+text = "Warm up: the Gavotte."
+
+[[step]]
+kind = "read"
+text = """
+**Recovering.** Every performer slips. The difference is what happens next: the beat goes on, and so do you. Never go back to fix a note.
+
+Practise it on purpose: the course will stop the music at a random bar; you jump back in at the next bar line, on the beat.
+"""
+
+[[step]]
+kind = "try"
+exercise = "recover"
+text = "Für Elise: when the music stops, come back in at the next bar."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "recover"
+text = "Again, from a different place."
+
+[[exercise]]
+id = "recover"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+drop = true
+check = { window = 80 }

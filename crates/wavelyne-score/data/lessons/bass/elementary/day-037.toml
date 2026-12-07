@@ -1,0 +1,88 @@
+day = 37
+title = "Moving the major shape: A, D and E"
+minutes = 25
+gate = "major-shapes-moving"
+
+[[step]]
+kind = "review"
+item = "day-036/c-major-shape"
+text = "Warm up: C major in the shape, 2-4, 1-2-4, 1-3-4."
+
+[[step]]
+kind = "read"
+text = """
+Move the middle finger to a new root and the shape plays a new key. Today, three of them:
+
+- **A major**: the middle finger on A, the E string's fret 5 (index at fret 4).
+- **D major**: the middle finger on D, the A string's fret 5. The shape starts a string higher, so it ends on the G string.
+- **E major**: the middle finger on E, the A string's fret 7.
+
+The fingers never change. What changes is the sound: A major has three sharps, D major two, E major four, and the shape plays every one of them without your having to think about which.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-major-shape"
+view = "side"
+text = "A major in the shape, from the E string's fret 5."
+
+[[step]]
+kind = "timed"
+exercise = "a-major-shape"
+text = "In time. Same fingers as C, three frets lower."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now three keys in a row, in eighth notes: A major up and down, D major up and down, E major up and down, and home to A. Between the keys the hand moves; use the last note of each scale to look ahead to the next root.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "major-shapes-moving"
+view = "side"
+text = "A, D and E major in eighths."
+
+[[step]]
+kind = "try"
+exercise = "major-shapes-moving"
+text = "Wait mode first, for the moves between keys."
+
+[[step]]
+kind = "timed"
+exercise = "major-shapes-moving"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "major-shapes-moving"
+text = "One take: three keys, one shape."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 37: one shape, any major key. Tomorrow, its darker partner: the minor scale shape.
+"""
+
+[[exercise]]
+id = "a-major-shape"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 2, 4:7 q 4, 3:4 q 1, 3:5 q 2 | 3:7 q 4, 2:4 q 1, 2:6 q 3, 2:7 q 4 | 2:7 q 4, 2:6 q 3, 2:4 q 1, 3:7 q 4 | 3:5 q 2, 3:4 q 1, 4:7 q 4, 4:5 q 2 | 4:5 w 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "major-shapes-moving"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 88, step = 4 }
+bass = "4:5 e 2, 4:7 e 4, 3:4 e 1, 3:5 e 2, 3:7 e 4, 2:4 e 1, 2:6 e 3, 2:7 e 4 | 2:7 e 4, 2:6 e 3, 2:4 e 1, 3:7 e 4, 3:5 e 2, 3:4 e 1, 4:7 e 4, 4:5 e 2 | 3:5 e 2, 3:7 e 4, 2:4 e 1, 2:5 e 2, 2:7 e 4, 1:4 e 1, 1:6 e 3, 1:7 e 4 | 1:7 e 4, 1:6 e 3, 1:4 e 1, 2:7 e 4, 2:5 e 2, 2:4 e 1, 3:7 e 4, 3:5 e 2 | 3:7 e 2, 3:9 e 4, 2:6 e 1, 2:7 e 2, 2:9 e 4, 1:6 e 1, 1:8 e 3, 1:9 e 4 | 1:9 e 4, 1:8 e 3, 1:6 e 1, 2:9 e 4, 2:7 e 2, 2:6 e 1, 3:9 e 4, 3:7 e 2 | 4:5 w 2"
+check = { window = 120 }

@@ -1,0 +1,114 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-trap-2010s-130-music-box-pluck",
+  "type": "artist",
+  "name": "Dark Trap 2010s · 130 BPM · music box pluck",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dark-trap"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "dark-trap",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 140,
+      "mode": 130
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.85
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 0.35
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.2,
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      88,
+      103
+    ],
+    "chordToneBias": 0.85,
+    "halfStepDissonance": 0.35,
+    "timbreHint": "music_box_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,86 @@
+day = 60
+title = "Greensleeves with a thumb bass"
+minutes = 25
+gate = "greensleeves-bass"
+
+[[step]]
+kind = "review"
+item = "day-059/greensleeves"
+text = "Warm up: Greensleeves, the melody alone."
+
+[[step]]
+kind = "read"
+text = """
+Today Greensleeves gets its bass, one note on the first beat of every bar, held for the bar. The thumb learns its part first: A and E open, C and G at the third fret. Like Amazing Grace, the thumb waits through the upbeat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-basses"
+view = "front"
+text = "The thumb's part alone: a bass to every bar."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-basses"
+text = "With the click: one bass on each first beat, held for all three beats."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, open and close both hands slowly, and shake them out."
+
+[[step]]
+kind = "read"
+text = """
+Now together. Most bars begin with a pinch and then the melody's dotted rhythm carries on alone above the ringing bass. In bar eight the low E sounds with the E an octave above it; in bar fourteen the bass E rings under the G sharp, F sharp, G sharp.
+
+The melody stays in front, the bass gentle and steady underneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-bass"
+view = "front"
+text = "Listen once: Greensleeves in two voices."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-bass"
+text = "Wait mode: both fingers down before each pinch."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-bass"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "greensleeves-bass"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 60: Greensleeves in two voices. Tomorrow you play a duet: you and the stage, each with your own part.
+"""
+
+[[exercise]]
+id = "greensleeves-basses"
+tempo = 76
+meter = [3, 4]
+pickup = 1
+click = "all"
+key = "Am"
+right = "r q | A2 h. | C3 h. | G2 h. | E2 h. | A2 h. | A2 h. | E2 h. | E2 h. | A2 h. | C3 h. | G2 h. | E2 h. | A2 h. | E2 h. | A2 h"
+check = { window = 100 }
+
+[[exercise]]
+id = "greensleeves-bass"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+click = "all"
+key = "Am"
+ladder = { from = 64, to = 80, step = 4 }
+right = "A3 q | A2+C4 h, D4 q | C3+E4 q., F4 e, E4 q | G2+D4 h, B3 q | E2+G3 q., A3 e, B3 q | A2+C4 h, A3 q | A2+A3 q., G#3 e, A3 q | E2+B3 h, G#3 q | E2+E3 h, A3 q | A2+C4 h, D4 q | C3+E4 q., F4 e, E4 q | G2+D4 h, B3 q | E2+G3 q., A3 e, B3 q | A2+C4 q., B3 e, A3 q | E2+G#3 q., F#3 e, G#3 q | A2+A3 h"
+check = { window = 100 }

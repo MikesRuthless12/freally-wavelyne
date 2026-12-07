@@ -1,0 +1,108 @@
+name: Something is broken
+description: A crash, a wrong sound, a control that does nothing, a panel that went blank.
+title: '[bug] '
+labels: ['beta']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Thank you.** Every field below is here because it has been the answer
+        to a real bug at least once.
+
+        ⛔ **If Wavelyne wrote a crash report, attach it.** *Settings ▸ General*
+        names the most recent one and opens the folder. It contains the version,
+        your operating system, the audio device and the plugin list **by name
+        only** — never your project, never a path from your disk, never a room
+        code. Read it before you send it; that is what it is shown to you for.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        I dragged a .wav from Explorer onto bar 9 of an audio track.
+        I expected a clip at bar 9. The clip landed at bar 1.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: >-
+        ⚠ If you cannot reproduce it, say so and send it anyway — the crash
+        report is kept for only twenty of them, and an afternoon's work pushes
+        the one we want out of the window.
+      placeholder: |
+        1. New project
+        2. …
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: '*Settings ▸ About*, or *Settings ▸ Updates*.'
+      placeholder: '1.0.0b'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: audio
+    attributes:
+      label: Audio device, mode and buffer size
+      description: >-
+        *Settings ▸ Audio* says which mode you actually got — shared,
+        low-latency shared, or exclusive — and that is often the whole answer.
+      placeholder: 'Focusrite Scarlett 2i2, exclusive, 128 samples'
+    validations:
+      required: false
+
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Plugins involved, by name and version
+      description: >-
+        ⚠ Only if a plugin is in the picture. Each one runs in a process of its
+        own, so "the device went grey" usually means that plugin crashed rather
+        than Wavelyne.
+    validations:
+      required: false
+
+  - type: input
+    id: crash
+    attributes:
+      label: The crash report's filename
+      description: >-
+        Like `panic-1789174836.txt` or `page-1789174836.txt`. Paste the report
+        itself into the box above, or attach the file.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: sound
+    attributes:
+      label: Did the sound keep going?
+      description: >-
+        ⛔ **This single question separates the two failure classes.** If a panel
+        went blank but playback continued, the audio thread was fine and it is a
+        very different bug from a crash.
+      options:
+        - label: The music kept playing
+        - label: Everything stopped
+        - label: The application closed

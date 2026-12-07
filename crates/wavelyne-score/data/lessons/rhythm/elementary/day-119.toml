@@ -1,0 +1,63 @@
+day = 119
+title = "Review: grooves and the whole ladder"
+minutes = 25
+review = true
+gate = "week-seventeen-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and the last one before the checkpoint. This week brought syncopation inside the beat, a two-hand groove and its echoes, the whole click ladder in one go, and recovery with two hands. Today they all come back, and then the groove once more, with no click at all.
+"""
+
+[[step]]
+kind = "review"
+item = "day-113/sixteenth-syncopation"
+text = "Syncopation between the sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-114/two-hand-groove"
+text = "The two-hand groove."
+
+[[step]]
+kind = "review"
+item = "day-115/groove-echo"
+text = "A groove from memory."
+
+[[step]]
+kind = "review"
+item = "day-116/ladder-none"
+text = "The top of the ladder: no click."
+
+[[step]]
+kind = "review"
+item = "day-117/recovery-two-hands"
+text = "Coming back in with both hands."
+
+[[step]]
+kind = "break"
+text = "A short rest. Hands in your lap, a slow breath out."
+
+[[step]]
+kind = "read"
+text = """
+The last piece of the week is a groove, eight bars of it, with a fill in bar four and a change in bar six. After the count-in there is no click: a groove with no click is how a band's rhythm section plays every night. Keep it steady and let it repeat.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "week-seventeen-piece"
+text = "No click after the count-in. The low key is your kick drum: keep it exactly in place."
+
+[[step]]
+kind = "perform"
+exercise = "week-seventeen-piece"
+text = "One take without stopping. Groove it."
+
+[[exercise]]
+id = "week-seventeen-piece"
+tempo = 80
+meter = [4, 4]
+click = "none"
+rhythm = { key = "C4", pattern = "re e q re e q | re e q re e q | re e q re e q | re e q s s s s e e | re e q re e q | s e s q re e q | re e q re e q | q rh.", left = "q rq e e rq | q rq e e rq | q rq e e rq | q rq rh | q rq e e rq | q e e rq q | q rq e e rq | q rh.", left_key = "C3" }

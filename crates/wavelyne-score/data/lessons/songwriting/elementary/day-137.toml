@@ -1,0 +1,46 @@
+day = 137
+title = "Prosody: stress on the strong beats"
+minutes = 30
+gate = "pop-prosody"
+
+[[step]]
+kind = "make"
+id = "stresses"
+tool = "notebook"
+minutes = 4
+text = "Four words from your chorus, each written with its stressed syllable in capitals: to-MOR-row, WIN-dow."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+**Prosody** is the music saying what the words say. Its first rule is about stress. Every word of two or more syllables has one syllable said harder: *to-MOR-row*, *WIN-dow*. In 4/4, beat 1 is the strongest, beat 3 next, beats 2 and 4 weaker, and the notes between the beats weakest of all. Long notes and high notes feel strong too.
+
+When a stressed syllable lands on a strong place, the words sound natural, as if spoken. When it lands on a weak one, the word bends: *to-mor-ROW*. The lane marks each syllable's stress, and the **stress** target counts the share of stressed syllables that land on strong positions.
+"""
+
+[[step]]
+kind = "make"
+id = "pop-prosody"
+tool = "lyrics"
+minutes = 10
+text = "Look at the chorus in the lane. Where a stressed syllable sits on a weak position, move the note in the part editor or change the word, until at least three quarters land strong."
+targets = ["stress:75", "fits", "title:first"]
+
+[[step]]
+kind = "read"
+text = """
+There are two ways to fix a bent word. Move the words: a different word with its stress in the right place, or the same words in another order. Or move the music: shift the note so the stressed syllable lands on the beat. Try both on one line and keep whichever sounds more like speech. A push you like — a stress moved off the beat on purpose — can be marked intended.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-prosody"
+tool = "lyrics"
+minutes = 6
+text = "Now the verses: the same check, with at least seventy per cent landing strong."
+targets = ["stress:70"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *stress*. Play the chorus and listen to whether any word still bends."

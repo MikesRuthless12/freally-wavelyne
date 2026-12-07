@@ -1,0 +1,80 @@
+day = 178
+title = "Slap song three: a shuffle in G"
+minutes = 30
+gate = "slap-song-three"
+
+[[step]]
+kind = "review"
+item = "day-177/slap-song-two"
+text = "Warm up: the A minor slap song."
+
+[[step]]
+kind = "read"
+text = """
+The third slap song is a **shuffle**, built on the triplet figure from Day 170, thumb, ghost, pop, now in **G**: G at the E string's third fret with its octave popped at the D string's fifth, C and D on the A string. Every other bar **rolls**: a hammer from G to A, C hammered to D, pops on the D string, and a slapped A and G# falling back to G.
+
+First the two G bars, plain and rolling.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shuffle-slap-cell"
+view = "front"
+text = "The plain bar and the rolling bar, in G."
+
+[[step]]
+kind = "timed"
+exercise = "shuffle-slap-cell"
+text = "In time, three even strokes to every click."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "read"
+text = """
+The song: **G, G (rolling), C, G (rolling)**, then **D, C, G, G (rolling)**, and a last G. Its chords move the way a blues does, out to C and D and always back to G, so the ear always knows where home is.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-song-three"
+view = "front"
+text = "The whole shuffle."
+
+[[step]]
+kind = "timed"
+exercise = "slap-song-three"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-song-three"
+text = "One take, galloping."
+
+[[step]]
+kind = "read"
+text = """
+That's the third slap song. The next two Days are the final **checkpoint**.
+"""
+
+[[exercise]]
+id = "shuffle-slap-cell"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop | 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:5 t H, 2:5 t pop, 3:3 t T, 3:5 t H, 2:5 t pop, 2:3 t pop, 4:5 t T, 4:4 t T | 4:3 w T"
+check = { window = 80 }
+
+[[exercise]]
+id = "slap-song-three"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 92, step = 4 }
+bass = "4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop | 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:5 t H, 2:5 t pop, 3:3 t T, 3:5 t H, 2:5 t pop, 2:3 t pop, 4:5 t T, 4:4 t T | 3:3 t T, 3:3 t x T, 1:5 t pop, 3:3 t T, 3:3 t x T, 1:5 t pop, 3:3 t T, 3:3 t x T, 1:5 t pop, 3:3 t T, 3:3 t x T, 1:5 t pop | 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:5 t H, 2:5 t pop, 3:3 t T, 3:5 t H, 2:5 t pop, 2:3 t pop, 4:5 t T, 4:4 t T | 3:5 t T, 3:5 t x T, 1:7 t pop, 3:5 t T, 3:5 t x T, 1:7 t pop, 3:5 t T, 3:5 t x T, 1:7 t pop, 3:5 t T, 3:5 t x T, 1:7 t pop | 3:3 t T, 3:3 t x T, 1:5 t pop, 3:3 t T, 3:3 t x T, 1:5 t pop, 3:3 t T, 3:3 t x T, 1:5 t pop, 3:3 t T, 3:3 t x T, 1:5 t pop | 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:3 t x T, 2:5 t pop | 4:3 t T, 4:3 t x T, 2:5 t pop, 4:3 t T, 4:5 t H, 2:5 t pop, 3:3 t T, 3:5 t H, 2:5 t pop, 2:3 t pop, 4:5 t T, 4:4 t T | 4:3 q T, r q, r h"
+check = { window = 80 }

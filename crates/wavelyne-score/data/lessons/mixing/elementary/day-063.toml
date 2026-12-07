@@ -1,0 +1,39 @@
+day = 63
+title = "The whole, not the parts"
+minutes = 25
+review = true
+gate = "whole-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week turned from the parts to the whole: muting to hear what each part adds, soloing to find and not to decide, layers from the rhythm section up, the Master and its headroom, and loudness in LUFS. Today, a fresh loop with all of it, and a reading of where it lands.
+"""
+
+[[step]]
+kind = "make"
+id = "mute-pass"
+tool = "mixer"
+text = "Before mixing, mute each part in turn for a loop, to hear what each one adds."
+minutes = 3
+start = { style = "country-pop", seed = 63, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "whole-mix"
+tool = "mixer"
+text = "Mix the loop from the rhythm section up, with the Master at 0 dB: the melody compressed and leading by at least 2 LU, the bass centred, peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 63, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:2", "comp:melody", "pan:bass:centre"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "reading"
+tool = "notebook"
+text = "Write the print's peak and loudness, and which part you found you could most easily live without."
+targets = ["items:3"]

@@ -1,0 +1,81 @@
+day = 145
+title = "Reading an old tune: Greensleeves"
+minutes = 25
+gate = "greensleeves"
+
+[[step]]
+kind = "review"
+item = "day-144/funk-riff-read"
+text = "Warm up: the funk riff."
+
+[[step]]
+kind = "read"
+text = """
+Today you read a whole tune: **Greensleeves**, an English melody more than four hundred years old, in our own arrangement in **A minor**. It's in three-four, it starts with an upbeat (one A before the first bar), and it uses almost everything from these reading weeks.
+
+Look out for three things. The **dotted quarter and eighth**, in nearly every other bar: long, short, then the beat. The **G♯** (string 3, first fret) and **F♯** (string 4, fourth fret): they have no sharp in the key signature, so each is marked where it appears. And the **E** on the bottom line (string 4, second fret), at the end of the first half.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-half"
+view = "front"
+text = "The first half, from the upbeat."
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-half"
+text = "Your turn, in Wait mode, reading each bar before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-half"
+text = "The first half with the click, counting in threes."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a minute, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+The second half starts like the first, then turns toward home: bar thirteen steps down from C, bar fourteen dips from G♯ to F♯ and back, and the tune ends on a long A. Read it right through, start to finish.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves"
+text = "The whole tune with the click."
+
+[[step]]
+kind = "perform"
+exercise = "greensleeves"
+text = "One take, read from the staff, upbeat to the last A."
+
+[[step]]
+kind = "read"
+text = """
+That's a whole tune read from notation. Tomorrow you begin the section's last study: a song with an intro, a verse, a chorus and an ending, read from the staff.
+"""
+
+[[exercise]]
+id = "greensleeves-half"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+click = "all"
+key = "Am"
+ladder = { from = 66, to = 84, step = 4 }
+right = "A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 h, A3 q | A3 q., G#3 e, A3 q | B3 h, G#3 q | E3 h, A3 q"
+check = { window = 100 }
+
+[[exercise]]
+id = "greensleeves"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+click = "one"
+key = "Am"
+ladder = { from = 66, to = 88, step = 4 }
+right = "A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 h, A3 q | A3 q., G#3 e, A3 q | B3 h, G#3 q | E3 h, A3 q | C4 h, D4 q | E4 q., F4 e, E4 q | D4 h, B3 q | G3 q., A3 e, B3 q | C4 q., B3 e, A3 q | G#3 q., F#3 e, G#3 q | A3 h."
+check = { window = 100 }

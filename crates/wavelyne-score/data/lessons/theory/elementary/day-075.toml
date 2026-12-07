@@ -1,0 +1,73 @@
+day = 75
+title = "Trap and house charts"
+minutes = 30
+gate = "trap-loop"
+
+[[step]]
+kind = "review"
+item = "day-074/funk-chart"
+text = "Warm up: the funk vamp in E."
+
+[[step]]
+kind = "read"
+text = """
+Trap and drill: minor keys, slow loops of two or four chords, often two bars each over a half-time beat, and dark colours — the harmonic minor's major 3, Phrygian's ♭2.
+
+House: four- and eight-bar loops, minor sevenths and Dorian vamps, and a chord stab on every offbeat, answering the kick drum on every beat.
+"""
+
+[[step]]
+kind = "chart"
+style = "trap"
+seed = 75
+text = "A trap chart: find the key (minor, or major?) and the loop. How many bars does each chord last?"
+
+[[step]]
+kind = "try"
+exercise = "trap-loop"
+text = "A minor, charted in C, two bars a chord: 6-, 4, 2-, then the strong 3 — E major — leading back."
+
+[[step]]
+kind = "timed"
+exercise = "trap-loop"
+text = "In time. Slow and heavy; let each chord sit."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "chart"
+style = "house"
+seed = 75
+text = "A house chart: does it move every bar, every two, or every four? Is its home 1, 6-, or 2-?"
+
+[[step]]
+kind = "try"
+exercise = "house-stabs"
+text = "A house stab on every offbeat: 6-7 for two bars, then 2-7 for two, charted in C. The stage plays the bass on every beat; your chords answer between."
+
+[[step]]
+kind = "timed"
+exercise = "house-stabs"
+text = "The stabs in time. Short, light and exactly between the beats."
+
+[[step]]
+kind = "read"
+text = """
+Two styles, one idea: a short loop that holds still, so the sound and the groove can carry the track. The numbers tell you the loop in a second.
+"""
+
+[[exercise]]
+id = "trap-loop"
+tempo = 70
+chords = { key = "C", numbers = "6- 6- 4 4 2- 2- 3 3", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "house-stabs"
+tempo = 120
+meter = [4, 4]
+along = "left"
+right = "r e, C4+E4+G4 e, r e, C4+E4+G4 e, r e, C4+E4+G4 e, r e, C4+E4+G4 e | r e, C4+E4+G4 e, r e, C4+E4+G4 e, r e, C4+E4+G4 e, r e, C4+E4+G4 e | r e, C4+F4+A4 e, r e, C4+F4+A4 e, r e, C4+F4+A4 e, r e, C4+F4+A4 e | r e, C4+F4+A4 e, r e, C4+F4+A4 e, r e, C4+F4+A4 e, r e, C4+F4+A4 e"
+left = "A2 q, A2 q, A2 q, A2 q | A2 q, A2 q, A2 q, A2 q | D3 q, D3 q, D3 q, D3 q | D3 q, D3 q, D3 q, D3 q"
+check = { hand = "right" }

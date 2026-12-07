@@ -1,0 +1,85 @@
+day = 98
+title = "Review: the barre-chord week, and a blues in A"
+minutes = 25
+review = true
+gate = "review-blues"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the barres went to work: bass and strum, the minor blues, accents, major sevenths, a song in F, and the one-minute drill. Each comes back now, then the twelve-bar blues you know, played this time on barre sevenths.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/boom-chick"
+text = "Bass and strum over A, D and E."
+
+[[step]]
+kind = "review"
+item = "day-093/minor-blues"
+text = "The minor blues in A, swung."
+
+[[step]]
+kind = "review"
+item = "day-094/three-three-two"
+text = "A, G, D, A, the accents three, three, two."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-095/jazz-loop"
+text = "The jazz-pop loop in C."
+
+[[step]]
+kind = "review"
+item = "day-097/drill-bm-g"
+text = "A minute of Bm and G."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is the **twelve-bar blues in A**, with every chord a barre seventh: **A7** from the E shape at the fifth fret, **D7** from the A shape at the fifth, and **E7** from the A shape at the seventh. A7 and D7 sit at the same fret, so most of the blues happens without moving along the neck.
+
+The form: four bars of A7; two of D7; two of A7; then E7, D7, A7, E7, and A7 to finish. Swing it: down, down-up, down, down-up.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-blues"
+text = "Listen once, counting the bars."
+
+[[step]]
+kind = "timed"
+exercise = "review-blues"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-blues"
+text = "One take through the twelve bars."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. The next two Days put a whole song of barre chords together, verse, chorus and all, for Day 100.
+"""
+
+[[exercise]]
+id = "review-blues"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+swing = true
+picking = "strum"
+ladder = { from = 64, to = 84, step = 4 }
+tab = "6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1 | 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1 | 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 q 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1, 5:5+4:7+3:5+2:7+1:5 e 1+3+1+4+1 | 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 q 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1, 6:5+5:7+4:5+3:6+2:5+1:5 e 1+3+1+2+1+1 | 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 q 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1, 5:7+4:9+3:7+2:9+1:7 e 1+3+1+4+1 | 6:5+5:7+4:5+3:6+2:5+1:5 w 1+3+1+2+1+1"
+check = { window = 100 }

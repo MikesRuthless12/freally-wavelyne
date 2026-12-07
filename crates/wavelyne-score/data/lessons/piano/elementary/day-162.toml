@@ -1,0 +1,61 @@
+day = 162
+title = "Intervals by ear"
+minutes = 25
+gate = "echo-intervals"
+
+[[step]]
+kind = "review"
+item = "day-161/son-b"
+text = "Warm up: the sonatina's middle section."
+
+[[step]]
+kind = "read"
+text = """
+An **interval** is the distance between two notes. You've played them for months — seconds, thirds, fifths, sixths, octaves. Now train your ear to know them without looking.
+
+Each interval has a character. A **second** steps. A **third** sounds sweet. A **fourth** is open and bold, the start of many fanfares. A **fifth** is hollow and strong. A **sixth** is warm and wide. An **octave** is the same note, higher.
+
+Today the stage plays two notes — with the music hidden — and you play them back. The first note is always C; find the second by ear.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-intervals"
+memory = true
+text = "Listen to the two notes."
+
+[[step]]
+kind = "try"
+exercise = "echo-intervals"
+memory = true
+text = "Play them back, starting on C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo-down"
+memory = true
+text = "Now going down: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-down"
+memory = true
+text = "Play them back, starting on the top C."
+
+[[exercise]]
+id = "echo-intervals"
+tempo = 60
+meter = [4, 4]
+right = "C4 h 1, E4 h 3 | C4 h 1, G4 h 5 | C4 h 1, D4 h 2 | C4 h 1, F4 h 4 | C4 h 1, A4 h 5 | C4 h 1, C5 h 5"
+check = { window = 200 }
+
+[[exercise]]
+id = "echo-down"
+tempo = 60
+meter = [4, 4]
+right = "C5 h 5, A4 h 3 | C5 h 5, G4 h 2 | C5 h 5, F4 h 1 | C5 h 5, B4 h 4 | C5 h 5, E4 h 1 | C5 h 5, C4 h 1"
+check = { window = 200 }

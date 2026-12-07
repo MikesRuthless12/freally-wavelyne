@@ -1,0 +1,67 @@
+day = 200
+title = "Day 200: a mock checkpoint"
+minutes = 35
+gate = "g1-mock-sight"
+
+[[step]]
+kind = "read"
+text = "Two hundred Days. Today is a practice run of the checkpoint, start to finish, just as it will be — with nothing riding on it. Treat it as a rehearsal: what's it like to play everything in a row?"
+
+[[step]]
+kind = "review"
+item = "day-197/g1-f-two-lh"
+text = "Technique: F major two octaves, left hand."
+
+[[step]]
+kind = "review"
+item = "day-197/g1-c-together"
+text = "Technique: C major hands together."
+
+[[step]]
+kind = "review"
+item = "day-198/g1-bourree"
+text = "Piece A: the Bourrée."
+
+[[step]]
+kind = "review"
+item = "day-198/g1-danny"
+text = "Piece B: Danny Boy."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-198/g1-clockwork"
+text = "Piece C: Clockwork."
+
+[[step]]
+kind = "perform"
+exercise = "g1-mock-sight"
+text = "Sight-reading: six bars."
+
+[[step]]
+kind = "watch"
+exercise = "g1-mock-echo"
+memory = true
+text = "Ears: listen."
+
+[[step]]
+kind = "try"
+exercise = "g1-mock-echo"
+memory = true
+text = "Play it back."
+
+[[exercise]]
+id = "g1-mock-sight"
+tempo = 63
+meter = [3, 4]
+read = { hand = "right", position = "C", bars = 6, lengths = ["q", "h", "h."], seed = 2001 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g1-mock-echo"
+tempo = 66
+read = { hand = "right", position = "C", bars = 2, lengths = ["q", "h"], seed = 2002 }
+check = { window = 200 }

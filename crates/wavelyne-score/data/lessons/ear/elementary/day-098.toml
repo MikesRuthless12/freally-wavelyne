@@ -1,0 +1,53 @@
+day = 98
+title = "Review: the minor week"
+minutes = 25
+review = true
+gate = "tune-waltz-g"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This was a minor-key week — its backbone, its drama and its endings — with tunes and rhythms in three alongside. Visit each, then play waltz tunes in G.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/prog-minor"
+text = "i–iv–V–i in A minor."
+
+[[step]]
+kind = "review"
+item = "day-095/prog-minor-drama"
+text = "The dramatic minor."
+
+[[step]]
+kind = "review"
+item = "day-097/cad-minor"
+text = "Minor endings."
+
+[[step]]
+kind = "review"
+item = "day-094/clap-three"
+text = "Rhythms in three."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "watch"
+exercise = "tune-waltz-g"
+memory = true
+text = "Waltz tunes in G. Listen to a few."
+
+[[step]]
+kind = "ask"
+exercise = "tune-waltz-g"
+text = "Play each tune back from home G, three beats a bar. The first note of each bar is lit."
+
+[[exercise]]
+id = "tune-waltz-g"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "melody", seed = 981, count = 5, bars = 2, span = 5, lengths = ["q", "h", "h."], key = "G" }

@@ -1,0 +1,78 @@
+day = 123
+title = "Reading triplets and six-eight"
+minutes = 25
+gate = "read-68"
+
+[[step]]
+kind = "review"
+item = "day-122/soul-68"
+text = "Warm up: the six-eight ballad."
+
+[[step]]
+kind = "read"
+text = """
+Two reading lines today. The first is in **G**, in four-four, with **triplets** among the quarter and half notes: look for the small 3 over a beamed group, and fit all three into one beat.
+
+Read the bar's rhythm first, then its notes. The line stays in the second position, with the open strings.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-triplets"
+text = "Wait mode: read it from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "read-triplets"
+text = "In time, reading ahead."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a minute."
+
+[[step]]
+kind = "read"
+text = """
+The second is in **A minor**, in **six-eight**, in the fifth position. In six-eight a dotted quarter is a whole big beat; a quarter and an eighth together also make one. Count “one-and-a, two-and-a” under every bar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-68"
+text = "Wait mode: read it from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "read-68"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-68"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 123: triplets and six-eight on the staff. Tomorrow, fills and turnarounds in the blues.
+"""
+
+[[exercise]]
+id = "read-triplets"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "4:3 q, 3:2 t, 2:0 t, 3:2 t, 4:3 h | 3:3 t, 2:2 t, 1:0 t, 2:2 q, 3:3 h | 2:0 q, 2:4 t, 1:2 t, 2:4 t, 2:0 q, r q | 4:3 t, 3:2 t, 2:0 t, 1:0 t, 2:0 t, 3:2 t, 4:3 h | 3:0 q, 2:2 t, 2:4 t, 2:2 t, 3:0 h | 2:0 t, 2:2 t, 2:4 t, 1:0 q, 2:4 h | 3:3 q, 3:2 t, 3:0 t, 3:2 t, 2:0 q, 4:2 q | 4:3 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "read-68"
+tempo = 96
+meter = [6, 8]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 88, to = 112, step = 4 }
+bass = "4:5 q., 3:7 q. | 4:5 e, 4:7 e, 4:8 e, 3:5 q, 3:7 e | 3:5 q., 2:7 q. | 3:5 e, 3:7 e, 3:8 e, 2:5 q. | 2:7 q, 2:5 e, 3:8 q, 3:7 e | 3:5 q., 4:8 e, 4:7 e, 4:5 e | 3:7 q., 4:7 q. | 4:5 h."
+check = { window = 90 }

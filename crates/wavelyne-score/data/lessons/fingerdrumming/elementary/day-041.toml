@@ -1,0 +1,87 @@
+day = 41
+title = "The boom-bap feel"
+minutes = 25
+gate = "boom-bap"
+
+[[step]]
+kind = "review"
+item = "day-040/sixteenth-groove"
+text = "Warm up: sixteenth hats over the moving kick."
+
+[[step]]
+kind = "read"
+text = """
+Every eighth note you've played so far has been even: the "and" exactly halfway between two beats. Today the "and" moves later, to about two-thirds of the way through the beat. Each pair of eighths becomes long–short, "loooong-short, loooong-short". That's **swing**.
+
+Say it before you play it: "ONE-and TWO-and THREE-and FOUR-and", with each "and" late and light, like a lazy walk. The sheet still writes plain eighths; the swing is in the feel, and today's check expects it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swung-hats"
+view = "top"
+text = "Swung eighths on the hat over a plain beat: kick on 1 and 3, snare on 2 and 4. Listen to the hat limp, on purpose."
+
+[[step]]
+kind = "try"
+exercise = "swung-hats"
+text = "At your own pace, to learn the pads. The swing comes in the next step, with the click."
+
+[[step]]
+kind = "timed"
+exercise = "swung-hats"
+text = "With the click. Every “and” arrives late: long on the beat, short off it."
+
+[[step]]
+kind = "break"
+text = "Sit back, let your shoulders drop, and nod your head slowly to a swung beat in your head."
+
+[[step]]
+kind = "read"
+text = """
+**Boom-bap** is a hip-hop drum feel: the "boom" of a heavy kick, the "bap" of a hard snare on 2 and 4, and swung eighths on the hat. Its kicks often land on the swung "and"s, which gives the groove its nod.
+
+Its snare is **laid back**: never early, sitting right on the beat or a hair behind it, as if leaning back in a chair. If you feel yourself rushing toward the snare, relax and let it come to you.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "boom-bap"
+text = "Four bars of boom-bap, the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "boom-bap"
+text = "Four bars, a little faster each time you pass. Swing the hats and the kicks; let the snare sit back."
+
+[[step]]
+kind = "perform"
+exercise = "boom-bap"
+text = "One take, start to finish. Nod your head on 2 and 4."
+
+[[step]]
+kind = "read"
+text = """
+That's swing and the boom-bap feel: long–short eighths and a laid-back snare. Tomorrow is a review Day: the week's kicks between the hats, and this swing.
+"""
+
+[[exercise]]
+id = "swung-hats"
+tempo = 84
+meter = [4, 4]
+click = "all"
+swing = true
+fingers = "index-middle"
+pads = { steps = 8, kick = "x... x... | x... x...", snare = "..x. ..x. | ..x. ..x.", hat = "xxxx xxxx | xxxx xxxx", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "boom-bap"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+swing = true
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 8, kick = "x... .x.. | x..x .x.. | x... .x.. | x..x .x..", snare = "..x. ..x. | ..x. ..x. | ..x. ..x. | ..x. ..x.", hat = "xxxx xxxx | xxxx xxxx | xxxx xxxx | xxxx xxxx", sticking = "L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 L1R2 L2R2 R2" }
+check = { window = 100 }

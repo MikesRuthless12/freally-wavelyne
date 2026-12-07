@@ -1,0 +1,89 @@
+day = 20
+title = "A song in A"
+minutes = 20
+gate = "song-in-a"
+
+[[step]]
+kind = "review"
+item = "day-019/pattern-a-d"
+text = "Warm up: A to D in the pattern."
+
+[[step]]
+kind = "read"
+text = """
+A, D and E belong together. In the key of A, A is the **home chord**, D is built on the key's fourth note and E on its fifth. Countless songs, from folk to rock, use only these three, and when E moves back to A, it sounds like coming home.
+
+Practise the one change you haven't yet played in the pattern, E to A, then play the whole song.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-e-pattern"
+view = "front"
+text = "A to E in the pattern."
+
+[[step]]
+kind = "timed"
+exercise = "a-e-pattern"
+text = "In time. Land each shape as a whole."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down tall, the guitar on your right thigh."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute: D to E and back, one strum each. From four strings to six: aim the strums. Count your clean changes."
+
+[[step]]
+kind = "read"
+text = """
+The song is eight bars: A, D, E, A, then D, A, E, and a last A that rings for the whole bar. Look it over, and keep the pattern going through every change.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "song-in-a"
+view = "front"
+text = "The whole song: A, D and E in the pattern."
+
+[[step]]
+kind = "try"
+exercise = "song-in-a"
+text = "Wait mode first, to learn the order of the chords."
+
+[[step]]
+kind = "timed"
+exercise = "song-in-a"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "song-in-a"
+text = "One take, start to finish. Let the last A ring."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 20: three chords that belong together, and a song in their key. Tomorrow is the week's review.
+"""
+
+[[exercise]]
+id = "a-e-pattern"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0"
+check = { window = 120 }
+
+[[exercise]]
+id = "song-in-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:2+1:0 w 0+1+2+3+0"
+check = { window = 120 }

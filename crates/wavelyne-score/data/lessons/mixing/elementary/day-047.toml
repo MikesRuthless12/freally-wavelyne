@@ -1,0 +1,49 @@
+day = 47
+title = "A dry low end"
+minutes = 25
+gate = "clean-room"
+
+[[step]]
+kind = "read"
+text = """
+Reverb on deep notes rarely helps. The low end of a room lingers and piles up, and a bass or kick drenched in it turns to mud. Most mixers keep the bass and kick dry, or nearly so, and give room to the parts above them.
+
+There is a second trick. On these strips the EQ comes after Room and Echo, so it shapes the space as well as the part. Turning down the chords' Low trims the low end of their room too, and that lets you give them more space without clouding the bottom. Larger studios do the same by filtering the low end out of a shared reverb.
+"""
+
+[[step]]
+kind = "make"
+id = "drenched"
+tool = "mixer"
+text = "Hear the problem: turn the bass's Room well up and listen to the low end blur, then turn it right down."
+minutes = 2
+start = { style = "house", seed = 47, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "clean-room"
+tool = "mixer"
+text = "Balance the loop with the bass dry and centred. Give the chords generous Room, then turn their Low down until the low end is clear again."
+start = { style = "house", seed = 47, bars = 8 }
+targets = ["send:chords:room", "eq:chords:low-cut", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "flip-cut"
+tool = "mixer"
+text = "Flip the chords' low cut off and on with Undo and Redo, listening only to the bottom of the mix."
+minutes = 2
+start = { style = "house", seed = 47, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "low-note"
+tool = "notebook"
+text = "One line: what happened in the low end when the chords' room had its Low cut."
+targets = ["words:10"]

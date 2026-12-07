@@ -1,0 +1,132 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-2010s-86-banjo-riff",
+  "type": "producer",
+  "name": "Country Pop 2010s · 86 BPM · banjo riff",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "country",
+    "pop"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "rock",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 100,
+      "mode": 86
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "minor_pentatonic",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.05,
+      "register": [
+        24,
+        43
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.6,
+    "timbreHint": "banjo_riff"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9
+  }
+}

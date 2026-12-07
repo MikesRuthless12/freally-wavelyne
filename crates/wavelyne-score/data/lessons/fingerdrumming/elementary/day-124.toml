@@ -1,0 +1,103 @@
+day = 124
+title = "The same groove, soft then loud"
+minutes = 25
+gate = "soft-loud"
+
+[[step]]
+kind = "read"
+text = """
+Songs breathe. A verse pulls back so the voice can be heard; a chorus digs in. A drummer does much of that with dynamics alone: the same groove, played softly, then played out.
+
+Playing softly is harder than it sounds. The temptation is to slow down, and the time goes vague. Keep every finger moving in the same way, only from lower down: soft is small, not slow.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Practise each half on its own first. The soft groove has ghost-note hats over an ordinary kick and snare: a whisper. The loud groove has ordinary hats with the kick and snare accented: the same groove, played out.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "soft-groove"
+text = "Soft: the hats barely there. Keep the time exact."
+
+[[step]]
+kind = "timed"
+exercise = "loud-groove"
+text = "Loud: the kick and the snare dig in, the hats steady."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back a few times, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the two together: four bars soft, then four loud. The change comes all at once at bar five, with no build-up, like a band arriving at a chorus. The tempo doesn't move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "soft-loud"
+view = "top"
+text = "Eight bars: four whispered, four played out."
+
+[[step]]
+kind = "timed"
+exercise = "soft-loud"
+text = "The click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "soft-loud"
+text = "One take. Soft is small, not slow; loud is big, not fast."
+
+[[step]]
+kind = "read"
+text = """
+Soft then loud at one tempo: the next time you listen to a song, notice how often the drums do exactly this. Tomorrow, the whole week in a single phrase.
+"""
+
+[[exercise]]
+id = "soft-groove"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g."
+
+[[exercise]]
+id = "loud-groove"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "X... .... X.X. .... | X... .... X.X. .... | X... .... X.X. .... | X... .... X.X. ...."
+snare = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... X..."
+hat   = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+
+[[exercise]]
+id = "soft-loud"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | X... .... X.X. .... | X... .... X.X. .... | X... .... X.X. .... | X... .... X.X. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... X..."
+hat   = "g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."

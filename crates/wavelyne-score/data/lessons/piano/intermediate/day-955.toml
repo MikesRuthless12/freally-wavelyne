@@ -1,0 +1,52 @@
+day = 955
+title = "Lighthouse: the storm bar"
+minutes = 25
+gate = "lig-955"
+
+[[step]]
+kind = "review"
+item = "day-954/fs-954"
+text = "Warm up: F sharp major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 12: C sharp minor, G sharp minor, E — and in bar 12 a diminished seventh, the storm. Its left hand is written with a G natural; in G sharp minor that note is really F double sharp, the leading note, on the same white key.
+
+Let bar 12 be the loudest moment of the piece, then let the sound fall away into bar 13.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lig-r-955"
+text = "Right hand, bars 9–12."
+
+[[step]]
+kind = "try"
+exercise = "lig-955"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "lig-955"
+text = "In time from ♩ = 60."
+
+[[exercise]]
+id = "lig-r-955"
+tempo = 66
+meter = [4, 4]
+right = "E5 q. 3, D#5 e 2, C#5 q 1, E5 q 3 | D#5 h 2, B4 h 1 | G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "lig-955"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+right = "E5 q. 3, D#5 e 2, C#5 q 1, E5 q 3 | D#5 h 2, B4 h 1 | G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1"
+left = "C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2, C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | G2 e 5, C#3 e 2, E3 e 1, C#3 e 2, G2 e 5, C#3 e 2, E3 e 1, C#3 e 2"
+check = { window = 70, pedal = "legato" }

@@ -1,0 +1,45 @@
+day = 1065
+title = "A programme of Romantic pieces"
+minutes = 25
+gate = "ss1065"
+
+[[step]]
+kind = "read"
+text = """
+Over the next week you'll build a short programme. A good programme has contrast: slow beside quick, major beside minor, singing beside dancing. Try this order: Evening Song, Spinning Song, Still Water, Autumn Waltz.
+
+Each piece begins before its first note: sit, settle, hear the tempo, then play. And each ends after its last note: stay still until the sound has gone.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "es1065"
+text = "Evening Song, with a real beginning and a real ending."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "ss1065"
+text = "Spinning Song, the same way."
+
+[[exercise]]
+id = "es1065"
+tempo = 69
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { balance = 10, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "ss1065"
+tempo = 66
+meter = [2, 4]
+rit = 1
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s | G5 s, F#5 s, G5 s, E5 s, C5 s, E5 s, G5 s, C6 s | B5 s, C6 s, B5 s, G5 s, F5 s, D5 s, B4 s, D5 s | E5 s, D5 s, E5 s, G5 s, C6 s, G5 s, E5 s, G5 s | D5 s, C5 s, B4 s, C5 s, D5 e, G4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C6 s, B5 s, A5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | A4 q, r q"
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | D2 e, F2+A2 e, E2 e, G#2+D3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+F3 e, D2 e, B2+F3 e | C3 e, E3+G3 e, G2 e, E3+G3 e | G2 e, B2+D3 e, D2 e, B2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, G#2+D3 e | A1+A2 q, r q"
+check = { touch = { right = "legato", left = "staccato" } }

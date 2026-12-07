@@ -1,0 +1,82 @@
+day = 3
+title = "Scale degrees: notes with numbers"
+minutes = 25
+gate = "numbers-tune-c"
+
+[[step]]
+kind = "review"
+item = "day-002/c-major-rh"
+text = "Warm up: C major, up and down."
+
+[[step]]
+kind = "read"
+text = """
+Number the notes of a major scale from its home note: 1, 2, 3, 4, 5, 6, 7 — and the eighth note is 1 again, an octave up. These numbers are the **scale degrees**. In C major, C is 1, D is 2, E is 3, and so on up to B, which is 7. The home note, 1, is also called the **tonic**.
+
+Why numbers? Because they don't care which key you're in. "1 2 3" is the start of every major scale there is. Producers and session players talk this way all the time: the bass sits on 1, the hook peaks on 5, the last note lands on 1.
+"""
+
+[[step]]
+kind = "try"
+exercise = "five-c"
+text = "Thumb on C, which is 1. Say the numbers as you play: 1 2 3 4 5, and back down to 1."
+
+[[step]]
+kind = "read"
+text = """
+Every note you take from these seven stays **in key**: it belongs. A note from outside — a black key, in C major — steps out of the key. Sometimes that's exactly what a song wants; today, stay inside.
+
+Here is a tune written as numbers: **1 3 5 3 | 4 2 3 | 2 4 5 4 | 3 2 1**. In C, that's C E G E, F D E, D F G F, E D C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "numbers-tune-c"
+text = "Listen and watch. Follow the numbers in your head as each note goes by."
+
+[[step]]
+kind = "try"
+exercise = "numbers-tune-c"
+text = "Your turn: the number tune, at your own pace. Think the number before you play each note."
+
+[[step]]
+kind = "timed"
+exercise = "numbers-tune-c"
+text = "Now in time. Steady quarter notes, the half notes held a full two beats."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your fingers wide, then let them relax."
+
+[[step]]
+kind = "read"
+text = """
+The 1 feels like home. A tune that ends on 1 sounds finished. End on 2 and it hangs in the air, like a question waiting for its answer.
+"""
+
+[[step]]
+kind = "try"
+exercise = "question-answer"
+text = "Two phrases: the first ends on 2 (a question), the second ends on 1 (the answer). Hear the difference in the last note."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Make up a short tune from 1 to 5 and end it on 1, then one that ends on 2. Which one sounds finished?"
+
+[[exercise]]
+id = "five-c"
+tempo = 66
+five = { key = "C", mode = "major", hand = "right", pattern = "up-down" }
+
+[[exercise]]
+id = "numbers-tune-c"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, G4 q 5, E4 q 3 | F4 q 4, D4 q 2, E4 h 3 | D4 q 2, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1"
+
+[[exercise]]
+id = "question-answer"
+tempo = 72
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, E4 q 3, G4 q 5 | F4 q 4, E4 q 3, D4 h 2 | E4 q 3, D4 q 2, E4 q 3, G4 q 5 | F4 q 4, D4 q 2, C4 h 1"

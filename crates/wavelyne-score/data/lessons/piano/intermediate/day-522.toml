@@ -1,0 +1,65 @@
+day = 522
+title = "Reading in the new keys"
+minutes = 25
+gate = "read522b"
+
+[[step]]
+kind = "review"
+item = "day-521/so-whole-mem"
+text = "Warm up: the Sonatina."
+
+[[step]]
+kind = "read"
+text = "Sight-reading in the keys with three sharps and three flats. These key signatures take longer to read, so before each piece name every sharp or flat out loud — then find one of them in the music before you start."
+
+[[step]]
+kind = "try"
+exercise = "read522a"
+text = "A major, both hands."
+
+[[step]]
+kind = "perform"
+exercise = "read522b"
+text = "E♭ major, both hands, in three."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "read522c"
+text = "F♯ minor, right hand."
+
+[[step]]
+kind = "perform"
+exercise = "read522d"
+text = "C minor, both hands."
+
+[[exercise]]
+id = "read522a"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "h", "e"], range = 6, seed = 5221 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read522b"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "h", "h."], range = 6, seed = 5222 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read522c"
+tempo = 60
+meter = [4, 4]
+read = { hand = "right", position = "F#m", bars = 8, lengths = ["q", "e", "h"], range = 7, seed = 5223 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read522d"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "h", "e"], range = 6, seed = 5224 }
+check = { window = 90 }

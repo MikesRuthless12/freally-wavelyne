@@ -1,0 +1,52 @@
+day = 1045
+title = "Autumn Waltz: the second half"
+minutes = 25
+gate = "aw-2"
+
+[[step]]
+kind = "review"
+item = "day-1044/aw-1"
+text = "Warm up: bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–16 begin in D major, the relative major, and the waltz brightens. Bar 12 turns back towards B minor on an F♯ chord, and the last four bars echo the opening.
+
+Give the long notes on beat one of bars 10, 12 and 14 their full two beats, and let the chords float underneath them.
+"""
+
+[[step]]
+kind = "try"
+exercise = "aw-r2"
+text = "The tune, bars 9–16."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "aw-2"
+text = "Together, bars 9–16."
+
+[[step]]
+kind = "timed"
+exercise = "aw-2"
+text = "In time, with the lilt."
+
+[[exercise]]
+id = "aw-r2"
+tempo = 108
+meter = [3, 4]
+right = "D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { window = 70 }
+
+[[exercise]]
+id = "aw-2"
+tempo = 108
+meter = [3, 4]
+ladder = { from = 88, to = 108, step = 10 }
+chords = { key = "B", mode = "minor", progression = "III iv III V7 i iv V7 i", hand = "left", pattern = "waltz" }
+right = "D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { window = 70, accents = "one" }

@@ -1,0 +1,60 @@
+day = 47
+title = "Augmented: the stretched chord"
+minutes = 20
+gate = "chord-four"
+
+[[step]]
+kind = "review"
+item = "day-046/int-sevenths"
+text = "Warm up: minor and major sevenths."
+
+[[step]]
+kind = "read"
+text = """
+Raise a major chord's top note by one key — C, E, G sharp — and you have an **augmented chord**: two major thirds stacked, stretched wider than a major chord. It sounds dreamy and unsettled, floating, like a question asked in a fog.
+
+That makes four kinds of chord. Two are settled: major and minor. Two are unsettled: diminished squeezes in, augmented stretches out. Decide first, settled or not? Then which one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "four-kinds"
+text = "C major, C augmented, C diminished, C minor. Listen to the two unsettled ones pull in opposite directions."
+
+[[step]]
+kind = "watch"
+exercise = "chord-four"
+memory = true
+text = "Listen to all four kinds."
+
+[[step]]
+kind = "ask"
+exercise = "chord-four"
+text = "Play the lit note, then its chord: major, minor, diminished or augmented."
+
+[[step]]
+kind = "break"
+text = "Look into the distance for a few seconds, then back."
+
+[[step]]
+kind = "ask"
+exercise = "int-wide-up"
+text = "The wide intervals: sixths, sevenths and the octave, upwards from the lit note."
+
+[[exercise]]
+id = "four-kinds"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | C4+E4+G#4 w 1+3+5 | C4+Eb4+Gb4 w 1+3+5 | C4+Eb4+G4 w 1+3+5"
+
+[[exercise]]
+id = "chord-four"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 471, count = 8, qualities = ["major", "minor", "diminished", "augmented"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "int-wide-up"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 472, count = 8, intervals = ["M6", "m6", "m7", "M7", "P8"], direction = "up", range = ["C3", "C5"] }

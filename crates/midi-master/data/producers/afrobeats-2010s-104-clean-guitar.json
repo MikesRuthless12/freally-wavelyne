@@ -1,0 +1,200 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-clean-guitar",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · clean guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "highlife",
+    "alte"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "neo-soul",
+    "funk",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 96,
+      "max": 112,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "dorian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.6,
+      "velocityVar": 0.3
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.38
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft"
+    },
+    "hihat": {
+      "fillDensity": 0.35,
+      "velocities": {
+        "main": [
+          0.38,
+          0.58
+        ],
+        "ghost": [
+          0.16,
+          0.32
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "bongo",
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        8,
+        13
+      ],
+      "gainOffsetDb": -1
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "intervals": {
+      "step": 0.62,
+      "third": 0.3,
+      "leap": 0.08
+    },
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.55,
+      0.8
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.56,
+      "ninth": 0.32
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "passingTones": [
+      "M2",
+      "M3",
+      "P4",
+      "P5",
+      "M6"
+    ],
+    "anticipationProb": 0.45
+  }
+}

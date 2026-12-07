@@ -1,0 +1,93 @@
+day = 38
+title = "Fourths and fifths"
+minutes = 25
+gate = "fifths-read"
+
+[[step]]
+kind = "review"
+item = "day-037/thirds-read"
+text = "Warm up: seconds and thirds in F."
+
+[[step]]
+kind = "read"
+text = """
+Two wider intervals. A **fourth** spans four letters — C to F — and on the staff it goes from a line to a space, or a space to a line, with two notes left out between. A **fifth** spans five letters — C to G — and goes line to line or space to space, skipping one line or space on the way.
+
+In any five-finger position a fifth is thumb to little finger: the whole hand. So a fifth on the page is a hand-shape you already own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fifths-read"
+memory = true
+text = "Listen: fourths and fifths sound wide and open."
+
+[[step]]
+kind = "try"
+exercise = "fifths-read"
+text = "Right hand, C position. See each leap's size before you play it: fourth or fifth?"
+
+[[step]]
+kind = "timed"
+exercise = "fifths-read"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back and let your arms hang."
+
+[[step]]
+kind = "try"
+exercise = "fifths-bass"
+text = "Fourths and fifths in the bass. Left-hand parts are full of them."
+
+[[step]]
+kind = "timed"
+exercise = "fifths-bass"
+text = "In time."
+
+[[step]]
+kind = "try"
+exercise = "interval-mix"
+text = "Every interval so far — seconds to fifths — in one tune. Name each one in your head as you go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in F. In your look, find the widest leap and its size."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "fifths-read"
+tempo = 63
+meter = [4, 4]
+right = "C4 q 1, G4 q 5, F4 q 4, C4 q 1 | D4 q 2, G4 q 5, E4 h 3 | F4 q 4, C4 q 1, G4 q 5, D4 q 2 | E4 q 3, D4 q 2, C4 h 1"
+
+[[exercise]]
+id = "fifths-bass"
+tempo = 63
+meter = [4, 4]
+left = "C3 q 5, G3 q 1, C3 q 5, F3 q 2 | C3 q 5, G3 q 1, D3 h 4 | G3 q 1, C3 q 5, F3 q 2, C3 q 5 | D3 q 4, G3 q 1, C3 h 5"
+
+[[exercise]]
+id = "interval-mix"
+tempo = 63
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, D4 q 2, G4 q 5 | E4 h 3, C4 h 1 | D4 q 2, F4 q 4, C4 q 1, G4 q 5 | E4 e 3, F4 e 4, E4 e 3, D4 e 2, C4 h 1"
+left = "C3 w 5 | C3 h 5, G3 h 1 | F3 h 2, E3 h 3 | G3 h 1, C3 h 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 381 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 382 }
+check = { notes = 0.85, window = 120 }

@@ -1,0 +1,74 @@
+day = 5
+title = "Ahead, on and behind"
+minutes = 25
+gate = "on-take"
+
+[[step]]
+kind = "review"
+item = "day-004/tap-four"
+text = "Warm up: the four bars about the corner shop, in time."
+
+[[step]]
+kind = "read"
+text = """
+Drummers talk about playing *in the pocket*: the groove that sits locked between the kick and the snare. A rapper has a **pocket** too: where the syllables sit against the beat.
+
+There are three broad feels. **On** the grid: crisp and exact, every syllable where the drums expect it. **Behind**: a hair late, so the words sound relaxed, unhurried, leaning back. **Ahead**: a hair early, so the words sound urgent, pressing forward.
+
+At 85 beats a minute one cell of the grid lasts about 175 milliseconds. Twenty or thirty milliseconds either side is a feel, not a mistake, as long as it is steady.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "steady-pair"
+text = "Two bars right on the grid: *Easy now, I'm on the beat / never early, never late*."
+
+[[step]]
+kind = "timed"
+exercise = "steady-pair"
+text = "Tap it dead on the click, three times in a row."
+
+[[step]]
+kind = "make"
+id = "on-take"
+tool = "flow"
+text = "Tap your four bars from R4 again, as close to the grid as you can, and save the take as a version called *On*."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["fits", "pocket:35"]
+
+[[step]]
+kind = "read"
+text = """
+The pocket check passes when your taps sit within so many milliseconds of the grid on average, whichever side they fall. So a wider number leaves room for a deliberate lean. The readout tells you which side you were on.
+"""
+
+[[step]]
+kind = "make"
+id = "behind-take"
+tool = "flow"
+text = "Now lean back: tap the same bars a touch late, as if the words were strolling behind the drums, and save it as *Behind*. Check the readout says behind."
+targets = ["fits", "pocket:80"]
+
+[[step]]
+kind = "break"
+text = "Shake out your tapping hand and let it rest on your knee for a few breaths."
+
+[[step]]
+kind = "make"
+id = "ahead-take"
+tool = "flow"
+text = "Now push: tap them a touch early, leaning into every beat, and save it as *Ahead*."
+targets = ["fits", "pocket:80"]
+
+[[step]]
+kind = "make"
+id = "pocket-note"
+tool = "notebook"
+text = "Play the three versions one after another, then write a line or two: what does each feel do to these particular words?"
+targets = ["words:20"]
+
+[[exercise]]
+id = "steady-pair"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e e e q | e e e e e e q" }

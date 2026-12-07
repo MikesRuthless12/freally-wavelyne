@@ -1,0 +1,46 @@
+day = 178
+title = "A pre-chorus that holds its breath"
+minutes = 30
+gate = "rnb-pre"
+
+[[step]]
+kind = "make"
+id = "rnb-confess"
+tool = "notebook"
+minutes = 4
+text = "Four one-line confessions, each shorter than the one before."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+An R&B pre-chorus can lift in two ways. It can **build**: a short line repeated, the melody climbing, the chords leaving home. Or it can **hold its breath**: the band drops away to almost nothing and the voice stands nearly alone for a bar or two, so the chorus lands like a door opening.
+
+Both put the chorus's energy above the pre-chorus's; they just come at it from opposite sides. Today, try holding the breath.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-pre"
+tool = "song"
+minutes = 8
+text = "Switch parts off in the pre-chorus until only the melody and one other part play, so the chorus arrives with everything."
+targets = ["parts:pre-chorus:2", "energy:hook:pre-chorus", "drop-out"]
+
+[[step]]
+kind = "read"
+text = """
+Play verse, pre-chorus, chorus. The quiet should feel like waiting, not like an ending. If it sounds as if the song has stopped, keep one part moving under the voice — the bass, or a soft rhythm in the chords.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-pre-words"
+tool = "lyrics"
+minutes = 8
+text = "Write the pre-chorus words from your confessions: two lines that rhyme, the second shorter than the first."
+targets = ["lines:pre-chorus:2", "scheme:pre-chorus:AA", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *held breath*."

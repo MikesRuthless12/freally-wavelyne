@@ -1,0 +1,47 @@
+day = 504
+title = "Review: the ground bass"
+minutes = 25
+review = true
+gate = "pc-504"
+
+[[step]]
+kind = "read"
+text = "Review Day: the chromatic scale, the arpeggios, the march and the Sonatina — and a take of Pachelbel's Canon."
+
+[[step]]
+kind = "review"
+item = "day-501/chr-two-ht"
+text = "The chromatic scale, hands together."
+
+[[step]]
+kind = "review"
+item = "day-503/a503-g"
+text = "The G arpeggio, both hands."
+
+[[step]]
+kind = "review"
+item = "day-500/c500-df"
+text = "Drum and Fife."
+
+[[step]]
+kind = "review"
+item = "day-500/c500-so"
+text = "Sonatina in G."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "pc-504"
+text = "Pachelbel's Canon: the ground soft and steady, the tune singing over it."
+
+[[exercise]]
+id = "pc-504"
+tempo = 63
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+rit = 1
+check = { balance = 10, pedal = "legato" }

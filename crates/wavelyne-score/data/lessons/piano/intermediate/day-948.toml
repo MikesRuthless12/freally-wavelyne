@@ -1,0 +1,55 @@
+day = 948
+title = "Diminished sevenths, hands together"
+minutes = 25
+gate = "dim-c-948"
+
+[[step]]
+kind = "review"
+item = "day-947/dim-d-947"
+text = "Warm up: the diminished seventh on D."
+
+[[step]]
+kind = "read"
+text = """
+The other two diminished sevenths, hands together. The hands play the same notes an octave apart, and the two thumbs meet on the root in the middle: one movement for both arms.
+
+Then a listening drill with four-note chords among the three-note ones. A dominant seventh sounds restless and wants to move on; a diminished triad sounds pinched and small.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "dim-c-948"
+text = "On C, hands together, from ♩ = 66."
+
+[[step]]
+kind = "timed"
+exercise = "dim-cs-948"
+text = "On C sharp, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "chq-948"
+text = "Chords: the bass note, then the chord. Major, minor, diminished or dominant seventh?"
+
+[[exercise]]
+id = "dim-c-948"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "C", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dim-cs-948"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chq-948"
+tempo = 72
+ear = { kind = "chord", qualities = ["major", "minor", "diminished", "dominant-7"], seed = 9481, count = 6 }

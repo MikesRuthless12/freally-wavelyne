@@ -1,0 +1,59 @@
+day = 92
+title = "The minor home"
+minutes = 25
+gate = "prog-minor"
+
+[[step]]
+kind = "review"
+item = "day-091/int-together-wide"
+text = "Warm up: intervals together, anywhere."
+
+[[step]]
+kind = "read"
+text = """
+Minor keys have their own progressions. In A minor, home is the minor chord on A, written **i** in lower case. iv is D minor. V is E major — major, not minor, because minor keys usually borrow a G sharp to lead strongly home.
+
+**i–iv–V–i** is the minor key's backbone: dark and serious, with that bright V pulling hard back to home. The bass line starts on the A well below Middle C and moves to D and E above it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-feel"
+text = "Left hand: i–iv–V–i, then a phrase that stops on V. Feel the bright V in the dark key."
+
+[[step]]
+kind = "watch"
+exercise = "prog-minor"
+memory = true
+text = "Listen to a few progressions in A minor."
+
+[[step]]
+kind = "ask"
+exercise = "prog-minor"
+text = "Four chords in A minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk a few steps."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-bars-f"
+text = "Four-bar tunes in F, from F up to D. The first note of each bar is lit."
+
+[[exercise]]
+id = "minor-feel"
+tempo = 66
+meter = [4, 4]
+chords = { key = "A", mode = "minor", progression = "i iv V i i iv i V", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "prog-minor"
+tempo = 72
+ear = { kind = "progression", seed = 921, count = 4, key = "Am", progressions = ["i iv V i", "i iv i V"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "tune-four-bars-f"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 922, count = 3, bars = 4, span = 6, lengths = ["q", "h"], key = "F" }

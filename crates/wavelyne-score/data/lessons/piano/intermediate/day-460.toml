@@ -1,0 +1,58 @@
+day = 460
+title = "Sixty Days in"
+minutes = 25
+gate = "p460-sw"
+
+[[step]]
+kind = "review"
+item = "day-459/rec459-wv"
+text = "Warm up: Weathervane."
+
+[[step]]
+kind = "read"
+text = """
+Sixty Days into the Intermediate section. In that time you have taken D major, G minor, E minor and B♭ major to ♩ = 72 with both hands; learned sixteenths in both hands; turned chords through all their positions; found your feet in 3/8; and played two dances in real two-part counterpoint, two studies, a carol and the Mountain King.
+
+From tomorrow the second part begins: keys with three sharps and three flats, arpeggios with both hands together, a Classical sonatina with running sixteenths, dotted rhythms, and one hand smooth while the other is short.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "p460-lm"
+text = "Lamplight Minuet, with its echo: the first half twice, loud then soft, then the second half."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear460"
+text = "Ears: a short tune in D minor. Play it back."
+
+[[step]]
+kind = "perform"
+exercise = "p460-sw"
+text = "To close the first part: Spinning Wheel at ♩ = 72."
+
+[[exercise]]
+id = "p460-lm"
+tempo = 96
+meter = [3, 4]
+right = "A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1 | A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1 | C5 q 5, A4 q 3, F4 q 1 | G4 e 2, A4 e 3, Bb4 e 4, A4 e 3, G4 q 2 | A4 e 3, Bb4 e 4, C#5 q 5, A4 q 3 | D5 h. 5 | Bb4 q 4, G4 e 2, A4 e 3, Bb4 q 4 | A4 q 3, F4 e 1, G4 e 2, A4 q 3 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 q 3 | D4 h. 1"
+left = "D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1 | D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1 | A2 q 5, C3 q 4, F3 q 1 | Bb2 h 3, G2 q 5 | A2 q 4, E3 q 1, C#3 q 2 | D3 h. 1 | G2 h 5, Bb2 q 3 | D3 h 2, F3 q 1 | E3 q 2, C#3 q 4, A2 q 5 | D3 h. 1"
+check = { held = 0.8 }
+
+[[exercise]]
+id = "ear460"
+tempo = 72
+meter = [4, 4]
+given = "first"
+ear = { kind = "melody", key = "Dm", bars = 2, span = 5, lengths = ["q", "h"], count = 4, seed = 4601 }
+
+[[exercise]]
+id = "p460-sw"
+tempo = 72
+meter = [4, 4]
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1 | C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 s 3, F4 s 4, D4 s 2, C4 q 1 | G4 s 5, F4 s 4, E4 s 3, D4 s 2, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 h 2 | C4 s 1, E4 s 3, G4 s 5, E4 s 3, C4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | C3 q 5, A3 q 1, F3 q 2, A3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3+E3+G3 w 5+3+1"

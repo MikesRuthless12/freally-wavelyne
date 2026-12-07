@@ -1,0 +1,48 @@
+day = 102
+title = "The ad-lib vamp"
+minutes = 30
+gate = "vamp"
+
+[[step]]
+kind = "read"
+text = """
+Many R&B songs end on a **vamp**: a short chord phrase repeated while the lead improvises over it. Those improvised fragments are **ad-libs**: pieces of the hook's melody, a word stretched over several notes, a phrase answered by the backing.
+
+Today the focus is the lines on top of the vamp. The ad-libs start sparse, then grow busier and climb, so the ending builds rather than fades.
+"""
+
+[[step]]
+kind = "make"
+id = "vamp"
+tool = "song"
+text = "Carry on with your R&B song: add two 8-bar Outros after the last hook, each looping a two- or four-bar chord phrase, with the counter's ad-libs sparse in the first and busier in the second. Check looks for an outro, and fours."
+start = { style = "rnb-2000s", seed = 99, song = true }
+minutes = 12
+targets = ["has:outro", "fours"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands and your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Build the ad-libs from the hook itself: its title phrase, cut short, placed in a new spot in the bar. Each repeat can start a little higher. The listener recognises the material and hears it opening out.
+
+If you can play, record a take of ad-libs into the second outro's Counter row instead of drawing them.
+"""
+
+[[step]]
+kind = "make"
+id = "climb"
+tool = "song"
+text = "Make the second outro's ad-libs climb: move its last few figures up, step by step, so the ending rises."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Vamp'. One line: which piece of the hook did your ad-libs grow from?"
+targets = ["items:1"]

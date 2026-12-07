@@ -1,0 +1,61 @@
+day = 145
+title = "Study: the steady thumb, in D"
+minutes = 25
+gate = "steady-thumb"
+
+[[step]]
+kind = "review"
+item = "day-144/greensleeves"
+text = "Warm up: Greensleeves."
+
+[[step]]
+kind = "read"
+text = """
+This study keeps the **thumb on every beat**, alternating its basses as on Day 104, while a melody with slurs moves above it. It's in **D major**, eight bars of **D, G, A7, D**, twice.
+
+Each bar has the same plan. On beats one and three the thumb pinches with **a** (or m): a bass and a melody note together. On the "and" after it, the left hand **slurs** the melody to its next note. On beats two and four the thumb plays its second bass, and i or m adds a note between.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The thumb is the clock and the slurs must fit around it: the slurred note on the "and" arrives exactly halfway between two thumb notes. Practise the first bar alone a few times in Wait mode before the whole.
+
+On G the melody's G is the 4th finger at the 3rd fret, pulled off to F♯ or to the open E; on A7 the 3rd finger's C♯ on the second string hammers up to D with the 4th.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "steady-thumb"
+view = "front"
+text = "The thumb on every beat, the melody slurring above it."
+
+[[step]]
+kind = "try"
+exercise = "steady-thumb"
+text = "In Wait mode first, bar by bar."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar and let both hands hang loose for a moment."
+
+[[step]]
+kind = "timed"
+exercise = "steady-thumb"
+text = "With the click, faster as you pass. The thumb never wavers."
+
+[[step]]
+kind = "perform"
+exercise = "steady-thumb"
+text = "One take, the thumb steady from first beat to last."
+
+[[exercise]]
+id = "steady-thumb"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "D"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "4:0+1:2 e 0+2, 1:3 e 4 H, 5:0 e p free, 3:2 e 1 i free, 4:0+1:2 e 0+2, 1:0 e P, 5:0 e p free, 2:3 e 3 m free | 6:3+1:3 e 3+4, 1:2 e P, 4:0 e p free, 3:0 e i free, 6:3+1:3 e 3+4, 1:0 e P, 4:0 e p free, 2:0 e m free | 5:0+1:0 e, 1:2 e H, 4:2 e 2 p free, 3:0 e i free, 5:0+2:2 e 0+3, 2:3 e 4 H, 4:2 e 2 p free, 3:0 e i free | 4:0+1:2 e 0+2, 1:0 e P, 5:0 e p free, 3:2 e 1 i free, 4:0+2:3 e 0+3, 2:2 e P, 5:0 e p free, 3:2 e 1 i free | 4:0+1:2 e 0+2, 1:3 e 4 H, 5:0 e p free, 3:2 e 1 i free, 4:0+1:2 e 0+2, 1:0 e P, 5:0 e p free, 2:3 e 3 m free | 6:3+1:3 e 3+4, 1:2 e P, 4:0 e p free, 3:0 e i free, 6:3+1:3 e 3+4, 1:0 e P, 4:0 e p free, 2:0 e m free | 5:0+1:0 e, 1:2 e H, 4:2 e 2 p free, 3:0 e i free, 5:0+2:2 e 0+3, 2:3 e 4 H, 4:2 e 2 p free, 3:0 e i free | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 100 }

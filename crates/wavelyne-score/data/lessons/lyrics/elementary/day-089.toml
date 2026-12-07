@@ -1,0 +1,42 @@
+day = 89
+title = "Moving the title"
+minutes = 30
+gate = "title-last"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a shop sign with a letter missing. What it says now, what it used to say, the shop behind it, who still notices."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Where the title sits in the chorus changes what it does. As the **first line**, it announces: here's the point, now hear what it means. As the **last line**, it concludes: the chorus builds, and the title is where it arrives. At both ends, it bookends.
+
+You can't hear the difference by thinking about it. Write it both ways and listen.
+"""
+
+[[step]]
+kind = "make"
+id = "title-first"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and save a named version. Rewrite the first Hook so the title opens it."
+targets = ["title:first", "fits"]
+
+[[step]]
+kind = "make"
+id = "title-last"
+tool = "lyrics"
+text = "Save that as a named version too. Now rewrite the Hook so the title closes it, and play both versions."
+targets = ["title:last", "fits"]
+
+[[step]]
+kind = "make"
+id = "which"
+tool = "notebook"
+text = "Which did you keep, and what does the title do in that place for this particular story? Bring back the saved version if it was the first."
+targets = ["words:20"]

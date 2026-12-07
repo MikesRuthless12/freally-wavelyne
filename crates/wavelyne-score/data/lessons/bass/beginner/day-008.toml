@@ -1,0 +1,96 @@
+day = 8
+title = "The bass clef: the open strings on the staff"
+minutes = 20
+gate = "open-reading"
+
+[[step]]
+kind = "review"
+item = "day-007/week-one-line"
+text = "Warm up with yesterday's line in A minor."
+
+[[step]]
+kind = "read"
+text = """
+TAB tells you **where** to play a note. The **staff** above it tells you **what** the note is and **how long** it lasts, and most written bass music uses it. From today you'll read a little of it every few days, with the TAB underneath as a help.
+
+The staff has **five lines**. Bass music starts each line with the **bass clef**: a curl with two dots, and the line between the dots is **F**. Each line and each space is a note, stepping up the alphabet from the bottom: the **lines** are **G B D F A** (*Good Boys Do Fine Always*) and the **spaces** are **A C E G** (*All Cows Eat Grass*).
+"""
+
+[[step]]
+kind = "read"
+text = """
+Bass music is written an octave higher than it sounds, so it sits on the staff instead of far below it. Your four open strings are easy to find:
+
+- **E**, the thickest string, on the short extra line just below the staff, a **ledger line**;
+- **A** in the bottom space;
+- **D** on the middle line;
+- **G** in the top space.
+
+Look at each note on the staff first, name it, and only then check the TAB under it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-staff"
+view = "front"
+text = "The open strings on the staff: watch each note's place, from the ledger line up to the top space."
+
+[[step]]
+kind = "try"
+exercise = "open-staff"
+text = "Wait mode. Name each note out loud from the staff before you pluck it."
+
+[[step]]
+kind = "timed"
+exercise = "open-staff"
+text = "In time, reading the staff. The TAB is there if you get lost."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your eyes: look out of a window, or at something far away, for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now a short reading line, with the open strings in a new order and a few half notes. A half note is an open circle with a stem: it lasts two beats. A quarter note is filled in: one beat. A whole note, an open circle without a stem, lasts the whole bar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "open-reading"
+text = "Wait mode: read it from the staff, note by note."
+
+[[step]]
+kind = "timed"
+exercise = "open-reading"
+text = "In time, reading ahead: look at the next note while you play this one."
+
+[[step]]
+kind = "perform"
+exercise = "open-reading"
+text = "One take from the staff, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 8: the staff, the bass clef, and the open strings on it. Tomorrow the roots follow four chords that a great many songs are built on.
+"""
+
+[[exercise]]
+id = "open-staff"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 h, 4:0 h | 3:0 h, 3:0 h | 2:0 h, 2:0 h | 1:0 h, 1:0 h | 4:0 q, 3:0 q, 2:0 q, 1:0 q | 1:0 q, 2:0 q, 3:0 q, 4:0 q | 3:0 q, 1:0 q, 2:0 q, 4:0 q | 4:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "open-reading"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 76, step = 4 }
+bass = "2:0 q, 2:0 q, 3:0 h | 1:0 q, 1:0 q, 2:0 h | 4:0 q, 3:0 q, 2:0 q, 3:0 q | 4:0 h, 3:0 h | 1:0 q, 2:0 q, 1:0 q, 3:0 q | 4:0 w"
+check = { window = 150 }

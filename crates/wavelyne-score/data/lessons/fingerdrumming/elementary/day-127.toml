@@ -1,0 +1,96 @@
+day = 127
+title = "Phrases: counting in fours"
+minutes = 25
+gate = "four-bar-phrases"
+
+[[step]]
+kind = "read"
+text = """
+Music is built in **phrases**: groups of bars that belong together, nearly always four, eight or sixteen bars long. A band feels where each phrase starts and ends, and the drummer marks it: a **crash** on the first beat of a phrase, a **fill** in its last bar.
+
+To know where you are, count the bars as well as the beats. Say each bar's number in place of its “one”: “**one** two three four, **two** two three four, **three** two three four, **four** two three four”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "count-bars"
+view = "top"
+text = "Listen, and count the bars aloud. The crash tells you where bar one is."
+
+[[step]]
+kind = "timed"
+exercise = "count-bars"
+text = "Play it and count the bars aloud, the click on one. A crash only at the start of each phrase."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill. It doesn't need a whole bar: the most common fill takes just beats three and four of a phrase's last bar. The groove plays the first half of the bar, then the fill, then the crash marks the start of the next phrase.
+
+Today's fill is sixteenths, two on each drum: the snare, the high tom, the mid tom, the floor tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-bar-phrases"
+view = "top"
+text = "Two four-bar phrases, each with its crash and its fill."
+
+[[step]]
+kind = "try"
+exercise = "four-bar-phrases"
+text = "Wait mode: count the bars as you step through."
+
+[[step]]
+kind = "timed"
+exercise = "four-bar-phrases"
+text = "The click on one, a little faster each time you pass. Count the bars."
+
+[[step]]
+kind = "perform"
+exercise = "four-bar-phrases"
+text = "One take, counting the bars out loud."
+
+[[step]]
+kind = "read"
+text = """
+Crash, groove, groove, fill: the four-bar phrase is the building block of almost everything you'll play. Tomorrow, two of them make eight.
+"""
+
+[[exercise]]
+id = "count-bars"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "four-bar-phrases"
+tempo = 92
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

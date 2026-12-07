@@ -1,0 +1,10 @@
+{
+  "words": 327362,
+  "ranked": 160861,
+  "bytes": 2050159,
+  "sha256": "5f866c50ed4b8eadd387d7abc42c64fef24c806974a05102edfc5e4a5f5eb1d3",
+  "sources": {
+    "aosp-latinime/en_wordlist.combined": "771d87cdf98aeace9de41f7b1aad88325882e33d9094c72f5a0a1af7d5f679a2",
+    "word-list/words.txt": "2df02fa8ed82d465482ae40c4f9cb52a713baa1d3bfdce1acb2a5fe30420eea8"
+  }
+}

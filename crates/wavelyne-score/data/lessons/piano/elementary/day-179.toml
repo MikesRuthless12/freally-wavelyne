@@ -1,0 +1,44 @@
+day = 179
+title = "Changing the pedal with the harmony"
+minutes = 25
+gate = "danny-lh"
+
+[[step]]
+kind = "review"
+item = "day-178/danny-rh"
+text = "Warm up: Danny Boy's tune."
+
+[[step]]
+kind = "read"
+text = """
+The pedal holds whatever is played while it's down — so it must change whenever the **harmony** changes, or two chords smear together. Usually that's once a bar. But in bars 14 and 16 of Danny Boy the chord changes in the middle of the bar, so the pedal changes there too.
+
+Listen as you change: each new chord should ring clean, with nothing left of the last.
+"""
+
+[[step]]
+kind = "try"
+exercise = "danny-lh"
+text = "The left hand's chords and the pedal: watch for bars 14 and 16."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "danny-lh"
+text = "In time."
+
+[[step]]
+kind = "review"
+item = "day-156/chromatic-lh"
+text = "And the chromatic scale, left hand."
+
+[[exercise]]
+id = "danny-lh"
+tempo = 60
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "left"
+check = { spread = 40, pedal = "legato", soft_loud = "soft" }

@@ -1,0 +1,63 @@
+day = 1247
+title = "Night Window: the swing, polished"
+minutes = 30
+gate = "lamp-swing"
+
+[[step]]
+kind = "review"
+item = "day-1246/lamp-take"
+text = "Night Window."
+
+[[step]]
+kind = "read"
+text = """
+Swing at a slow speed is subtle. The eighths are long–short, and the short one is light — almost a passing glance. A jazz player often leans very slightly on the off-beat eighth just before a long note, which gives the line its lilt.
+
+And keep the pushes firm: the chord in bar 4 and the chord in bar 12 arrive a beat early and are held through the bar line. Today the balance check asks a little more of the tune.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "lamp-swing"
+text = "Night Window at ♩ = 66: lilting eighths, firm pushes, the tune well above."
+
+[[step]]
+kind = "watch"
+exercise = "sevenths"
+memory = true
+text = "Seventh chords again: major, minor and dominant."
+
+[[step]]
+kind = "ask"
+exercise = "sevenths"
+text = "Play back the bass note, then the chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t-arp"
+text = "The A flat major arpeggio, hands together."
+
+[[exercise]]
+id = "lamp-swing"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1 | A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1 | E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 10 }
+
+[[exercise]]
+id = "sevenths"
+tempo = 72
+ear = { kind = "chord", seed = 12471, count = 6, qualities = ["major-7", "minor-7", "dominant-7"], range = ["C3", "G5"] }
+
+[[exercise]]
+id = "t-arp"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }

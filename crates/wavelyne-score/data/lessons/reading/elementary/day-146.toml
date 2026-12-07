@@ -1,0 +1,94 @@
+day = 146
+title = "Every key so far"
+minutes = 30
+gate = "key-tour-6"
+
+[[step]]
+kind = "read"
+text = """
+A tour of every key you've learned, one short fresh piece in each, back to back. The point is the first question of the look: **what's the key?** Count the sharps or flats, then check the last note for major or minor.
+
+No sharps or flats: C major or A minor. One sharp: G major or E minor. Two sharps: D major. One flat: F major or D minor. Two flats: B♭ major.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "key-tour-1"
+text = "Key one. Name it in your look before you play."
+
+[[step]]
+kind = "perform"
+exercise = "key-tour-2"
+text = "Key two: a flat this time. Major or minor?"
+
+[[step]]
+kind = "perform"
+exercise = "key-tour-3"
+text = "Key three: two sharps."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "key-tour-4"
+text = "Key four: two flats, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "key-tour-5"
+text = "Key five: no sharps or flats, but is home C or A?"
+
+[[step]]
+kind = "perform"
+exercise = "key-tour-6"
+text = "Key six: one flat again, both hands — and home is D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "And today's level: one sharp, both hands, home on E."
+
+[[exercise]]
+id = "key-tour-1"
+tempo = 76
+read = { hand = "both", position = "G", bars = 4, lengths = ["q", "h", "e"], seed = 1461, marks = true }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "key-tour-2"
+tempo = 76
+read = { hand = "right", position = "F", bars = 4, lengths = ["q", "h", "e"], range = 6, seed = 1462 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "key-tour-3"
+tempo = 76
+read = { hand = "both", position = "D", bars = 4, lengths = ["q", "h", "e"], seed = 1463, marks = true }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "key-tour-4"
+tempo = 72
+read = { hand = "left", position = "Bb", bars = 4, lengths = ["q", "h"], seed = 1464 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "key-tour-5"
+tempo = 76
+meter = [3, 4]
+read = { hand = "right", position = "Am", bars = 4, lengths = ["q", "e", "h."], range = 6, seed = 1465 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "key-tour-6"
+tempo = 76
+read = { hand = "both", position = "Dm", bars = 4, lengths = ["q", "h", "e"], seed = 1466, marks = true }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 80
+sight = { seed = 1467 }
+check = { notes = 0.85 }

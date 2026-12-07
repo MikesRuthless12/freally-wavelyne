@@ -1,0 +1,49 @@
+day = 751
+title = "Greensleeves, the whole tune"
+minutes = 25
+gate = "green751"
+
+[[step]]
+kind = "review"
+item = "day-748/green748"
+text = "Warm up: Greensleeves, the first half."
+
+[[step]]
+kind = "read"
+text = "The second half of Greensleeves is its refrain: the tune jumps up high and comes down the same way the first half did. The chords sit low here, so keep your pedal changes prompt — this is exactly where low strings turn muddy if the foot is lazy."
+
+[[step]]
+kind = "try"
+exercise = "green751-b"
+text = "Bars 9–17, hands together, with the pedal."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "green751"
+text = "The whole tune in time, up the ladder."
+
+[[step]]
+kind = "perform"
+exercise = "green751"
+text = "A performance of Greensleeves. Smooth tune, clean pedal."
+
+[[exercise]]
+id = "green751-b"
+tempo = 90
+classic = "greensleeves"
+bars = [9, 17]
+hands = "both"
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "green751"
+tempo = 90
+ladder = { from = 90, to = 108, step = 6 }
+classic = "greensleeves"
+bars = [1, 17]
+hands = "both"
+check = { window = 60, balance = 10, pedal = "legato" }

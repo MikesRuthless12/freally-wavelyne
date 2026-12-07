@@ -1,0 +1,77 @@
+day = 803
+title = "Scales at ♩ = 96"
+minutes = 25
+gate = "sc803-e"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: the item that's due."
+
+[[step]]
+kind = "read"
+text = "Another rung: ♩ = 96 in eighths. Four keys, one from each family — a sharp major, a flat major, a sharp minor, a flat minor — and an A seventh arpeggio. If a scale won't go clean at 96, spend its time at 92 instead: three clean takes at the lower speed teach more than ten messy ones at the higher."
+
+[[step]]
+kind = "timed"
+exercise = "sc803-e"
+text = "E major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc803-bb"
+text = "B flat major, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sc803-fsm"
+text = "F sharp harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "sc803-cm"
+text = "C harmonic minor, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-803-a"
+text = "The A seventh arpeggio, right hand — the dominant of D, the sonatina's home."
+
+[[exercise]]
+id = "sc803-e"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc803-bb"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc803-fsm"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc803-cm"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "C", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-803-a"
+tempo = 64
+ladder = { from = 64, to = 80, step = 4 }
+arpeggio = { key = "A", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 55, touch = "legato" }

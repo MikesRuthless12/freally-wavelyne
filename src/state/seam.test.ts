@@ -45,13 +45,16 @@ import type { ProjectSummary } from '../bindings/ProjectSummary';
 import type { SeamState } from '../bindings/SeamState';
 
 import { addTrack, setGain } from './mixer';
+import { openProject, undo } from './project';
 import { useArrangement, useMixer, useProject } from './seam';
+
+import { emptyView } from '../test/arrangement';
 
 const TRACK = '11111111-1111-4111-8111-111111111111';
 
 /** An arrangement with one track on it, spelled out rather than cast. */
 function view(name: string): ArrangementView {
-  return {
+  return emptyView({
     tracks: [
       {
         id: TRACK,
@@ -81,9 +84,17 @@ function view(name: string): ArrangementView {
     timeSigMap: [],
     loopSpan: { start: 0, end: 0, enabled: false },
     markers: [],
-    settings: { snapTicks: 240, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
+    settings: {
+      snap: 'sixteenth',
+      metronome: false,
+      scale: { root: 0, kind: 'major' },
+      scaleLock: false,
+      seed: 0,
+      mixerView: 'full',
+      masterEffectsOff: false,
+    },
     lengthSeconds: 20,
-  };
+  });
 }
 
 /** A summary that says an edit happened. */
@@ -136,6 +147,7 @@ function answer(overrides: Partial<ProjectSummary> = {}, name = 'Kick'): SeamSta
           audible: true,
           meter: 0,
           input: null,
+          notesFrom: null,
         },
       ],
     },
@@ -200,7 +212,7 @@ describe('a mixer edit', () => {
    * ⛔ **A mixer success must not cancel the read-only offer.**
    *
    * ⚠ `useProject.problem` is not a transient refusal — *"that project was
-   * saved by a newer Ronin"* is rendered with the `problem-read-only` button
+   * saved by a newer Wavelyne"* is rendered with the `problem-read-only` button
    * beside it, and that button is the **only** route to `openReadOnly`.
    *
    * ⛔ `absorb` used to clear it, which was harmless while only project
@@ -211,7 +223,10 @@ describe('a mixer edit', () => {
    * asserted the wrong behaviour — found by the Phase Gate 4 code review.
    */
   it("⛔ leaves the project's refusal alone — it is an offer, not a complaint", async () => {
-    const offer = { message: 'that project was saved by a newer Ronin', path: '/songs/new.ronin' };
+    const offer = {
+      message: 'that project was saved by a newer Wavelyne',
+      path: '/songs/new.wavelyne',
+    };
     useProject.setState({ problem: offer });
     callBackend.mockImplementation(() => Promise.resolve(answer()));
 
@@ -229,5 +244,54 @@ describe('a mixer edit', () => {
     expect(useProject.getState().summary).toBeUndefined();
     expect(useArrangement.getState().view).toBeUndefined();
     expect(useMixer.getState().strips).toEqual([]);
+  });
+});
+
+describe('⛔⛔ IT1 — an answer that is not a plain edit still lands', () => {
+  it('⛔ an undo reply lands: the File menu stops offering what was undone', async () => {
+    // ▶ Rust moved the serial only in `commit`, so the undo's answer carried the
+    // serial the window already held and `absorb` dropped it: Undo changed the
+    // project and the screen stayed where it was. ⚠ The serial now moves with
+    // every change — this is the page taking the answer that carries it.
+    callBackend.mockImplementation(() => Promise.resolve(answer()));
+    await addTrack('audio', 'Kick');
+    expect(useProject.getState().summary?.canUndo).toBe(true);
+
+    // ⚠ The clip window answers with clips: an undo fetches it now
+    // (`projectChanged`), and a seam answer there is a shape no backend sends.
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === 'arrangement_clips'
+          ? []
+          : answer({ canUndo: false, canRedo: true, trackCount: 0 }),
+      ),
+    );
+    await undo();
+
+    expect(useProject.getState().summary?.canUndo).toBe(false);
+    expect(useProject.getState().summary?.canRedo).toBe(true);
+  });
+
+  it('⛔⛔ CRPA1 — an open whose project crashed shows the offer, whatever door it came by', async () => {
+    // ▶ The offer was read only when the File menu mounted, so a project opened
+    // afterwards never offered its journal's work — and the next Save deleted it.
+    const recovery = {
+      name: 'Crashed',
+      path: 'C:/songs/crashed.wavelyne',
+      replayed: 8,
+      endedMidRecord: true,
+      skipped: 0,
+      fromUnsavedSession: false,
+    };
+    // ⚠ The clip window answers with clips, as for the undo above.
+    callBackend.mockImplementation((command: string) =>
+      Promise.resolve(command === 'arrangement_clips' ? [] : answer({ recovery })),
+    );
+
+    await openProject('C:/songs/crashed.wavelyne');
+
+    expect(useProject.getState().recovery, '⛔ the open answered an offer nobody saw').toEqual(
+      recovery,
+    );
   });
 });

@@ -1,0 +1,110 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2000s-137-chopped-vocal-4th-note-hats-ii",
+  "type": "producer",
+  "name": "Jersey Club 2000s · 137 BPM · chopped vocal, 4th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "baltimore-club",
+    "nola-bounce"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 133,
+      "max": 140,
+      "mode": 137
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Dbm",
+        "A",
+        "B",
+        "C",
+        "Gb",
+        "G"
+      ],
+      "weights": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "snap"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "placement": "any",
+      "gainOffsetDb": -1
+    }
+  },
+  "countermelody": {
+    "densityRatio": 0.15
+  },
+  "chords": {
+    "maxChords": 1,
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 16,
+      "outro": 8
+    },
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "melody"
+        ],
+        "density": 0.8
+      },
+      "hook": {
+        "parts": [
+          "drums",
+          "melody",
+          "bass808"
+        ],
+        "density": 1
+      }
+    }
+  }
+}

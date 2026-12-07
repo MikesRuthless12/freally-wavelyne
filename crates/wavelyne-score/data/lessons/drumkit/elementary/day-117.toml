@@ -1,0 +1,102 @@
+day = 117
+title = "A metal groove and its fill"
+minutes = 30
+gate = "metal-phrase"
+
+[[step]]
+kind = "review"
+item = "day-116/doubles-toms"
+text = "Warm up: doubles down the toms."
+
+[[step]]
+kind = "read"
+text = """
+Today the pieces of the last week become a **phrase**. The groove first: the china on every beat, the backbeat, sixteenths on the double pedal. In its fourth bar the kicks stop on beat four while the snare plays four sixteenths, R L R L: a small fill, and the feet get a breath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "metal-groove"
+view = "front"
+text = "Three bars of the groove, then the small fill on the snare."
+
+[[step]]
+kind = "try"
+exercise = "metal-groove"
+text = "In Wait mode, to feel where the kicks stop."
+
+[[step]]
+kind = "timed"
+exercise = "metal-groove"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your legs, and sit back down centred between the pedals."
+
+[[step]]
+kind = "read"
+text = """
+The phrase is eight bars. After the groove and its small fill, the second half changes feel: the gallop under the right crash on every beat. Bar eight is the doubles fill down the toms, the right foot on every beat, and the last note is both crashes with the kick.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "metal-phrase"
+view = "top"
+text = "Sixteenths, the gallop, the doubles fill, both crashes."
+
+[[step]]
+kind = "timed"
+exercise = "metal-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "metal-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+A metal phrase from two feet and two hands. Tomorrow, triplets on the double pedal, and a fill the hands and feet share.
+"""
+
+[[exercise]]
+id = "metal-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 68, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+china    = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx"
+kick     = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx ...."
+sticking = "------  ------  ------  ---- RLRL"
+feet     = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL"
+
+[[exercise]]
+id = "metal-phrase"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 68, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | x... .... .... ...."
+china    = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ...."
+kick     = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx .... | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x.xx x.xx x.xx x.xx | x... x... x... x... | x... .... .... ...."
+sticking = "------  ------  ------  ---- RLRL  ------  ------  ------  RRLL RRLL RRLL RRLL  LR"
+feet     = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRL RRL RRL RRL  RRRR  R"

@@ -1,0 +1,54 @@
+day = 114
+title = "DJ-friendly ends"
+minutes = 25
+gate = "intros"
+
+[[step]]
+kind = "make"
+id = "count"
+tool = "song"
+text = "Carry on with your house track. Play the first thirty-two bars and raise a finger at the start of every 8-bar phrase."
+start = { style = "house", seed = 113, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A DJ mixing your track in needs a clean start: a kick drum alone is the easiest thing in the world to line up with another track's beat. Then the parts arrive one 8-bar step at a time, so the two tracks can overlap without clashing.
+
+The end works the same way in reverse. The outro mirrors the intro: the parts leave in the order they came, until the kick stands alone again for the next track to take over.
+"""
+
+[[step]]
+kind = "make"
+id = "intros"
+tool = "song"
+text = "Resize the intro to eight bars and Duplicate it; in the first, make the Drums unique and delete every hit but the kick, and in the second let the bass join the drums. Check wants every intro eight bars, and fours."
+minutes = 8
+targets = ["bars:intro:8", "fours"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and roll your shoulders."
+
+[[step]]
+kind = "make"
+id = "outros"
+tool = "song"
+text = "Now mirror it at the end: two 8-bar Outros after the last hook, the first with drums and bass, the second with the kick alone. Check wants every outro eight bars."
+minutes = 8
+targets = ["bars:outro:8", "fours"]
+
+[[step]]
+kind = "read"
+text = """
+Play the first sixteen bars, then the last sixteen. Both ends are bare and steady, and the middle is where the music lives. On its own the track may feel slow to start; in a DJ's set, those bars are where the blend happens.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'DJ ends'. One line: in what order do the parts arrive, and in what order do they leave?"
+targets = ["items:1"]

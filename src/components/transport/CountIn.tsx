@@ -44,7 +44,7 @@ export function CountIn() {
 
   return (
     <output
-      className="ronin-transport-countin"
+      className="wavelyne-transport-countin"
       data-testid="transport-countin"
       data-showing="false"
       // ⚠ Announced once when it appears rather than on every tick: a screen

@@ -1,0 +1,47 @@
+day = 1289
+title = "Your own goals"
+minutes = 30
+gate = "t-d7"
+
+[[step]]
+kind = "read"
+text = """
+After Day 1300, what next? Before the Advanced section arrives, set yourself a few goals of your own. Some ideas:
+
+A **habit** to keep — a few minutes of sight-reading every day, a review Day every week. A **piece** you'd love to play one day, and what it needs from you. A **style** to explore — more jazz, Baroque counterpoint, Romantic pieces, film music. A **way to share** your playing — for friends, family, or a recording.
+
+Write them down somewhere you will see them. Then play for a while, just for yourself.
+"""
+
+[[step]]
+kind = "free"
+seconds = 120
+text = "Play anything you like for two minutes: an old favourite, or a few bars of your own."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t-d7"
+text = "The dominant seventh on D — D, F sharp, A, C — hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-fsdim"
+text = "The diminished seventh on F sharp — F sharp, A, C, E flat — hands together."
+
+[[exercise]]
+id = "t-d7"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-fsdim"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "F#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 50, spread = 40, touch = "legato" }

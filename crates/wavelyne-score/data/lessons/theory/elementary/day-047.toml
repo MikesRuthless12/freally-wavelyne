@@ -1,0 +1,67 @@
+day = 47
+title = "Minor from its own root: the 1- way"
+minutes = 25
+gate = "minor-blues"
+
+[[step]]
+kind = "review"
+item = "day-046/minor-descent"
+text = "Warm up: 6- 5 4 3 in E minor."
+
+[[step]]
+kind = "read"
+text = """
+Most Nashville charts number a minor song from its relative major. Some don't. A minor blues, a modal tune, or a song that swaps between major and minor on the same home is often charted from its own root, with the home chord as **1-**.
+
+Then every other chord is still counted from a *major* scale on that root, so the minor key's own chords take flats. In A minor charted that way, C is **♭3**, F is **♭6** and G is **♭7**. Same song, two spellings: **6- 4 5 6-** or **1- ♭6 ♭7 1-**.
+
+Whichever way a band writes it, it agrees before the count-in. In these Days, 6- stays the default.
+"""
+
+[[step]]
+kind = "try"
+exercise = "minor-blues"
+text = "A minor blues in A, from relative-major numbers: 6-7 2-7 6-7 6-7 | 2-7 2-7 6-7 6-7 | 37 2-7 6-7 37. A 1- chart would write 1-7 4-7 … 57."
+
+[[step]]
+kind = "timed"
+exercise = "minor-blues"
+text = "All twelve bars in time. The 37 — E seven — turns each round back to A minor."
+
+[[step]]
+kind = "break"
+text = "Stand, shake your hands loose and come back."
+
+[[step]]
+kind = "read"
+text = """
+Reading both ways: on a 1- chart, ♭3, ♭6 and ♭7 are the major chords of the minor key. **1- ♭7 ♭6 ♭7** is the very same loop as **6- 5 4 5** — the numbers differ, the chords don't.
+"""
+
+[[step]]
+kind = "try"
+exercise = "both-ways"
+text = "Four bars in A minor, whichever chart you read: 6- 5 4 5, or 1- ♭7 ♭6 ♭7. Left hand the roots, right hand the chords."
+
+[[step]]
+kind = "chart"
+style = "trap"
+seed = 47
+text = "If this chart is in a minor key, read its first row the other way in your head: the 6- becomes 1-, and count the rest from there."
+
+[[step]]
+kind = "timed"
+exercise = "both-ways"
+text = "The four bars in time, both hands."
+
+[[exercise]]
+id = "minor-blues"
+tempo = 80
+chords = { key = "C", numbers = "6-7 2-7 6-7 6-7 2-7 2-7 6-7 6-7 37 2-7 6-7 37", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "both-ways"
+tempo = 76
+meter = [4, 4]
+right = "A3+C4+E4 w | G3+B3+D4 w | F3+A3+C4 w | G3+B3+D4 w"
+left = "A2 w | G2 w | F2 w | G2 w"

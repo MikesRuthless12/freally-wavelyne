@@ -1,0 +1,50 @@
+day = 1067
+title = "Autumn Waltz, polished"
+minutes = 25
+gate = "aw1067p"
+
+[[step]]
+kind = "review"
+item = "day-1063/fs1063"
+text = "Warm up: F♯ major."
+
+[[step]]
+kind = "read"
+text = """
+Polishing the waltz. Does beat one carry the dance? Do the long notes last their full two beats? Is the breath at bar 8 a breath, not a stop? One question a take, as yesterday.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "aw1067"
+text = "Autumn Waltz at ♩ = 120, beat one strongest."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "aw1067p"
+text = "Autumn Waltz: a performance."
+
+[[exercise]]
+id = "aw1067"
+tempo = 120
+meter = [3, 4]
+ladder = { from = 104, to = 120, step = 8 }
+rit = 2
+breathe = [8]
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i III iv III V7 i iv V7 i", hand = "left", pattern = "waltz" }
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q | D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { window = 60, accents = "one" }
+
+[[exercise]]
+id = "aw1067p"
+tempo = 120
+meter = [3, 4]
+rit = 2
+breathe = [8]
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i III iv III V7 i iv V7 i", hand = "left", pattern = "waltz" }
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q | D5 q., E5 e, F#5 q | G5 h, E5 q | F#5 q., E5 e, D5 q | C#5 h, F#5 q | D5 q., C#5 e, B4 q | G5 h, E5 q | F#5 q, E5 q, A#4 q | B4 h."
+check = { balance = 8 }

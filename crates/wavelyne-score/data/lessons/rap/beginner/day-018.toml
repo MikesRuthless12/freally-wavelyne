@@ -1,0 +1,64 @@
+day = 18
+title = "Stack them"
+minutes = 25
+gate = "stacked"
+
+[[step]]
+kind = "review"
+item = "day-016/three-land"
+text = "Warm up: *paper planes* and *later trains*."
+
+[[step]]
+kind = "make"
+id = "oh-uh"
+tool = "notebook"
+text = "List every two-syllable word you can find on the vowel run oh-uh: *golden*, *frozen*, *open*, *chosen* and on."
+minutes = 4
+targets = ["items:12", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Yesterday a multi answered a multi. Today they stack: one vowel run held at the end of every bar, a chain of multis. Each bar adds a link with the same two-syllable echo, and four in a row builds real momentum.
+
+*STREET-light ON and the PAVE-ment's GOLD-en*
+*SNOW in the AIR and the BINS are FRO-zen*
+*SHOP on the COR-ner, the DOOR's still O-pen*
+*LAST bus COM-ing, so I'm STILL HOP-ing*
+
+Every bar ends oh-uh. *Golden* and *frozen* are assonant, *open* and *hoping* bend the last consonant, and the chain holds because the vowels never change.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "stack"
+text = "Four bars, four links: each ends with a two-syllable landing on beat four and its *and*."
+
+[[step]]
+kind = "timed"
+exercise = "stack"
+text = "Tap the stack with the click; the middle two bars have a quick pair of syllables after each beat."
+
+[[step]]
+kind = "make"
+id = "stacked"
+tool = "flow"
+text = "Clear the verse and write four bars about a winter evening, every bar ending on your oh-uh run (or another two-syllable run), and tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "multis:4", "on-four:4", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Rest both hands in your lap and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+Read the stack aloud without the beat. Does every bar still mean something, or did one link get in for its sound alone? If one did, rewrite the start of that bar so the link earns its place: the rhyme can stay, the reason for it changes. Save a version called *R18*.
+"""
+
+[[exercise]]
+id = "stack"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e e e | e s s e s s e e e e | e s s e s s e e e e | e e e s s e e e e" }

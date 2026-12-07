@@ -1,0 +1,46 @@
+day = 128
+title = "Words that lean forward"
+minutes = 30
+gate = "pre-words"
+
+[[step]]
+kind = "make"
+id = "unfinished"
+tool = "notebook"
+minutes = 4
+text = "Six sentences that stop before they finish: *If you'd only…*, *Before I…*. Leave every one of them hanging."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+A section can feel **stable** or **unstable**. An even number of lines, lines of matching length and rhymes that close all feel settled, like sitting down. An odd number of lines, a short last line, or a line that rhymes with nothing feels unsettled, like standing up to go.
+
+Verses and choruses are usually stable. A pre-chorus works best unstable: it leans towards the chorus and never rests. Try three lines in its four bars, the first two rhyming and the third rhyming with nothing, with the fourth bar left empty so the band breathes before the chorus lands. That scheme reads **AAX**.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-words"
+tool = "lyrics"
+minutes = 10
+text = "Write the pre-chorus: three lines in its four bars, the first two rhyming, the third left hanging. Leave the fourth bar's line blank and delete that bar's melody notes in the part editor."
+targets = ["lines:pre-chorus:3", "scheme:pre-chorus:AAX", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Read the three lines aloud, then go straight into the chorus. If the third line sounds like an ending, it is too stable. Shorten it, or end it on a word that asks for more — *before*, *until*, *if*. A line that stops on a question or a half-finished thought pulls the listener into the chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "pre-again"
+tool = "lyrics"
+minutes = 6
+text = "Rewrite the third line so it leans into the chorus's first word."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *pre-chorus words*. Play verse, pre-chorus and chorus, and listen to what the empty bar does."

@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2010s-96-dark-bell-warm-808",
+  "type": "artist",
+  "name": "Dancehall 2010s · 96 BPM · dark bell, warm sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "dancehall",
+    "reggae",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "trap",
+    "reggaeton",
+    "afroswing"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 105,
+      "mode": 96
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.7,
+      "tresilloBias": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.58
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.25,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -8
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.35,
+      "slidesPer4Bars": [
+        1,
+        2
+      ],
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P5"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        22,
+        36
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      67
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.84,
+      "third": 0.14,
+      "leap": 0.02
+    },
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.24,
+      "arch": 0.06
+    },
+    "chordToneBias": 0.85,
+    "octaveJumpProb": 0.02,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "dark_bell"
+  },
+  "countermelody": {
+    "densityRatio": 0.2,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.72,
+      "seventh": 0.26,
+      "ninth": 0.02
+    }
+  }
+}

@@ -1,0 +1,93 @@
+day = 37
+title = "Seconds and thirds by shape"
+minutes = 25
+gate = "thirds-read"
+
+[[step]]
+kind = "review"
+item = "day-036/hard-bar-read"
+text = "Warm up: find the hardest bar, then play the line."
+
+[[step]]
+kind = "read"
+text = """
+The distance from one note to the next is an **interval**, and it's counted in letters, including both ends. C to D is a **second**: two letters. C to E is a **third**: C, D, E — three letters.
+
+You know these already as steps and skips. Their shapes on the staff don't change: a second goes from a line to the next space; a third goes from a line to the next line, or a space to the next space.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thirds-read"
+memory = true
+text = "Listen first. Seconds sound smooth and close; thirds sound open, like a bell."
+
+[[step]]
+kind = "try"
+exercise = "thirds-read"
+text = "Right hand in F. Before each note, see the interval — second or third, up or down — and let the finger follow."
+
+[[step]]
+kind = "timed"
+exercise = "thirds-read"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then relax them."
+
+[[step]]
+kind = "try"
+exercise = "thirds-bass"
+text = "The same in the bass, C position: seconds and thirds, read by shape."
+
+[[step]]
+kind = "timed"
+exercise = "thirds-bass"
+text = "In time, left hand."
+
+[[step]]
+kind = "try"
+exercise = "thirds-both"
+text = "Both hands, eighths in the right. Read each hand by its intervals."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading. In your look, read the intervals between the notes rather than naming every one."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more, reading by interval."
+
+[[exercise]]
+id = "thirds-read"
+tempo = 63
+meter = [4, 4]
+right = "F4 q 1, A4 q 3, G4 q 2, Bb4 q 4 | A4 q 3, C5 q 5, A4 h 3 | Bb4 q 4, G4 q 2, A4 q 3, F4 q 1 | G4 q 2, A4 q 3, F4 h 1"
+
+[[exercise]]
+id = "thirds-bass"
+tempo = 63
+meter = [4, 4]
+left = "C3 q 5, E3 q 3, D3 q 4, F3 q 2 | E3 q 3, G3 q 1, E3 h 3 | F3 q 2, D3 q 4, E3 q 3, C3 q 5 | D3 q 4, E3 q 3, C3 h 5"
+
+[[exercise]]
+id = "thirds-both"
+tempo = 60
+meter = [4, 4]
+right = "E4 e 3, G4 e 5, F4 e 4, D4 e 2, E4 h 3 | C4 e 1, E4 e 3, D4 e 2, F4 e 4, E4 h 3 | G4 q 5, E4 q 3, F4 q 4, D4 q 2 | E4 q 3, D4 q 2, C4 h 1"
+left = "C3 h 5, E3 h 3 | C3 h 5, G3 h 1 | E3 h 3, F3 h 2 | G3 h 1, C3 h 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 371 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 372 }
+check = { notes = 0.85, window = 120 }

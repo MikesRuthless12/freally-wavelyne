@@ -1,0 +1,44 @@
+day = 12
+title = "Rewriting day"
+minutes = 30
+gate = "v2"
+
+[[step]]
+kind = "read"
+text = """
+First drafts are allowed to be rough. Rewriting is a skill of its own, and most songs get better in it. Today you make version 2 of song 1 with three moves:
+
+1. **Swap a general word for a sense detail.** "I felt so lonely" tells; "two cups on the draining board, one of them dry" shows.
+2. **Move the title to a stronger spot**: the first or last line of the chorus, on its highest or longest note.
+3. **Cut** a line or a bar that repeats nothing useful.
+
+The lyric lane's **cliché scan** marks stock phrases and stock rhyme pairs, like *fire* with *desire* or *heart* with *apart*. Being common doesn't make them wrong, but each one is a place a fresh detail could go. Today's target allows one.
+"""
+
+[[step]]
+kind = "make"
+id = "v2"
+tool = "lyrics"
+text = "If 'Song 1 – v1' isn't saved, save it now. Then make version 2 with all three moves: one sense detail, the title moved somewhere stronger, one cut."
+minutes = 14
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["cliches:1", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk away from the song for two minutes. Fresh ears hear more."
+
+[[step]]
+kind = "make"
+id = "diff"
+tool = "song"
+text = "Open the diff between v1 and now, then play v1's chorus, and today's."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "reasons"
+tool = "notebook"
+text = "Write a line for each move: what you changed, and why. Then save 'Song 1 – v2' — this note is your first documented rewrite."
+targets = ["items:3"]

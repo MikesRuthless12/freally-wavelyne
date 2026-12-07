@@ -1,0 +1,53 @@
+day = 342
+title = "A reading session"
+minutes = 25
+gate = "g2-read-session"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: a scale of your choice."
+
+[[step]]
+kind = "read"
+text = "Three short readings, one after another, in three different keys — the way to get faster at reading is to read a lot."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-s1"
+text = "First: D major."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-s2"
+text = "Second: G minor."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-session"
+text = "Third: F major, in 3/4."
+
+[[exercise]]
+id = "g2-read-s1"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3421 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-s2"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3422 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-session"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "F", bars = 8, lengths = ["q", "h", "h."], range = 8, seed = 3423 }
+check = { window = 100 }

@@ -1,0 +1,70 @@
+day = 129
+title = "Arpeggios over a falling bass"
+minutes = 25
+gate = "falling-bass"
+
+[[step]]
+kind = "review"
+item = "day-128/alt-bass-song"
+text = "Warm up: the alternating bass through C, Am, Em and G."
+
+[[step]]
+kind = "read"
+text = """
+A beautiful fingerpicking sound comes from keeping the top of the chords still while the **bass walks down a step at a time**. Today's bass falls **C, B, A, G, F, E**, then D and G to close, with the up-and-back pattern, p i m a m i m i, on top.
+
+The chords are written with a slash: **G/B** means a G chord with B in the bass. Here they are:
+
+- **C**, then **G/B**: for G/B, the middle finger on string 5 at the second fret and the ring finger on string 1 at the third, strings 3 and 2 open;
+- **Am**, then **Am/G**: keep Am and reach the little finger to string 6 at the third fret;
+- **Fmaj7**: the index on string 6 at the first fret, the middle finger on string 2 at the first, the ring finger on string 3 at the second, string 1 open;
+- **C/E**: string 6 open, only the first fret of string 2 held;
+- **Dm**, and **G** to lead home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "falling-bass"
+view = "front"
+text = "Listen to the bass falling under the arpeggios, a step every bar."
+
+[[step]]
+kind = "try"
+exercise = "falling-bass"
+text = "Your turn, in Wait mode. Find each new bass note before you pick it."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and stretch your fretting fingers gently."
+
+[[step]]
+kind = "read"
+text = """
+Now in tempo. Let the thumb's notes be a little stronger than the fingers': the falling bass is the tune of this progression, and the arpeggio above is its accompaniment.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "falling-bass"
+text = "The falling bass with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "falling-bass"
+text = "One take, the bass singing underneath."
+
+[[step]]
+kind = "read"
+text = """
+That's a falling bass under arpeggios, a sound ballads have used for centuries. Tomorrow a melody on top, with the thumb underneath.
+"""
+
+[[exercise]]
+id = "falling-bass"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 76, step = 4 }
+tab = "5:3 e 3 p free, 3:0 e 0 i free, 2:1 e 1 m free, 1:0 e 0 a free, 2:1 e 1 m free, 3:0 e 0 i free, 2:1 e 1 m free, 3:0 e 0 i free | 5:2 e 2 p free, 3:0 e 0 i free, 2:0 e 0 m free, 1:3 e 3 a free, 2:0 e 0 m free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free | 5:0 e 0 p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e 0 a free, 2:1 e 1 m free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:3 e 4 p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e 0 a free, 2:1 e 1 m free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:1 e 1 p free, 3:2 e 3 i free, 2:1 e 2 m free, 1:0 e 0 a free, 2:1 e 2 m free, 3:2 e 3 i free, 2:1 e 2 m free, 3:2 e 3 i free | 6:0 e 0 p free, 3:0 e 0 i free, 2:1 e 1 m free, 1:0 e 0 a free, 2:1 e 1 m free, 3:0 e 0 i free, 2:1 e 1 m free, 3:0 e 0 i free | 4:0 e 0 p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free, 2:3 e 3 m free, 3:2 e 2 i free | 6:3 e 2 p free, 3:0 e 0 i free, 2:0 e 0 m free, 1:3 e 3 a free, 2:0 e 0 m free, 3:0 e 0 i free, 2:0 e 0 m free, 3:0 e 0 i free | 5:3+3:0+2:1+1:0 w 3+0+1+0 p+i+m+a free"
+check = { window = 100 }

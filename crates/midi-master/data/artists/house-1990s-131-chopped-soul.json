@@ -1,0 +1,162 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-131-chopped-soul",
+  "type": "artist",
+  "name": "House 1990s · 131 BPM · chopped soul",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "1994-2010",
+  "genres": [
+    "house",
+    "dance",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "uk-garage",
+    "bassline"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 127,
+      "max": 136,
+      "mode": 131
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "fillDensity": 0.55,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.45,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "shaker",
+        "rim",
+        "conga"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true,
+      "snareRollLadder": true
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "32nd"
+      ],
+      "velocityRampRange": [
+        36,
+        120
+      ],
+      "rampJitter": 14,
+      "descendProb": 0.14,
+      "gapProb": 0.3,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 2
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      45
+    ],
+    "glideProb": 0.2,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m3",
+      "m7"
+    ],
+    "anticipationProb": 0.2
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.78,
+      "descend": 0.14,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.82,
+    "timbreHint": "chopped_soul"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.12,
+      0.3
+    ]
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.55,
+      "ninth": 0.15
+    }
+  }
+}

@@ -1,0 +1,80 @@
+# `wavelyne-bake-starts` — the making steps' starting songs and loops, baked
+# ONCE by Freally MIDI Master's engine and saved as lesson data (TASK-401A).
+#
+# ⛔⛔ **A DEV-ONLY TOOL, OUTSIDE THE SHIPPED APP'S DEPENDENCY GRAPH.** Wavelyne
+# builds in no generator (the charter; `docs/product-roadmap.md` › *THE MERGE*,
+# rule 1; the root `Cargo.toml` links `engine` "as a library, never as a
+# generator"). Freally Handscore generated each making step's start on the spot
+# (866 steps, `start = { style, seed, song = true }` or `{ style, seed, bars }`);
+# the owner's answer (TASK-400, 2026-11-04) is *baked once, shipped as MIDI*. So
+# this crate is the one place in the repository that calls
+# `engine::compose::{song, pattern}`, and it is kept out of the app by being its
+# own workspace:
+#
+# - its own `[workspace]` table below and its own `Cargo.lock`, and the root
+#   manifest `exclude`s it, so `cargo build`, `cargo test --workspace`,
+#   `cargo clippy --workspace`, `cargo deny` and `ci:local` never see it;
+# - `crates/wavelyne-score/tests/no_generator.rs` scans every workspace member
+#   for a generator call and names this folder as the one place they live.
+#
+# ▶ Run it (from the repository root, through the cargo gate), with cargo's
+# own target folder so nothing lands in this one:
+#
+#     cargo run --release --manifest-path tools/bake-starts/Cargo.toml \
+#       --target-dir target/bake-starts
+#     cargo run --release --manifest-path tools/bake-starts/Cargo.toml \
+#       --target-dir target/bake-starts -- --check
+#
+# The first writes `crates/wavelyne-score/data/lesson-starts/*.mid` and its
+# `index.json`; the second bakes everything again in memory and fails unless
+# every file on disk is byte for byte what it made (the bake is reproducible).
+#
+# ⛔ **The shared tag moves with the workspace's.** `engine` and
+# `freally-library` below name the same tag as the root `Cargo.toml`;
+# `wavelyne-score`'s `tests/lesson_starts.rs` fails when `index.json` was baked
+# at another, so a tag bump re-bakes the starts or says why not.
+
+[workspace]
+
+[package]
+name = "wavelyne-bake-starts"
+description = "Dev-only: the lessons' making-step starts, generated once by Freally MIDI Master's engine and written as the SMF its Song Mode drag writes."
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.97.1"
+authors = ["Mike Weaver <freallyproducts@gmail.com>"]
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+# ⛔ MIDI Master's engine and library at the workspace's one shared tag: the
+# style dataset's loader, `compose::{song, pattern}` (the doors Handscore and
+# MIDI Master's Song Mode generate through), the SMF writer with the preset
+# carrier (`midi::song_to_smf_with_carriers`), and each style's sounds
+# (`presets::style_sound::sounds_for`). Both already in the root lock.
+engine = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "engine" }
+freally-library = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v35", package = "freally-library" }
+# The written files read back for `index.json` (their tracks and notes). Already
+# in the graph beneath `engine`. MIT.
+midly = "0.5.3"
+# `index.json`, `cargo metadata` and the Day files. MIT OR Apache-2.0.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+# Each baked file's SHA-256 in `index.json`. MIT OR Apache-2.0.
+sha2 = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+
+# ⚠ The engine's generators run unusably slowly at `opt-level = 0` (the root
+# manifest's own note), so the tests are optimised too.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.test]
+opt-level = 3

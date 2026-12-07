@@ -8,7 +8,7 @@
  * asked.
  */
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -121,5 +121,104 @@ describe('the modal keyboard contract', () => {
     // ⚠ Without this a keyboard user lands at the top of the document and has
     // to find their place again.
     expect(screen.getByTestId('opener')).toHaveFocus();
+  });
+});
+
+/**
+ * ⛔⛔ **FOCUS LOST TO `<body>` COMES BACK INTO THE MODAL** — M3's closeout
+ * probe (2026-10-31).
+ *
+ * ▶ Settings ▸ MIDI's *Learn* replaced the focused key with a prompt, focus
+ * fell to `<body>`, and Settings — which hears `Esc` and `Tab` on itself — was
+ * deaf to both with the dialog still covering the window. The agreement (CRB18)
+ * and the update prompt had each patched the same fall for themselves; this is
+ * the one place every modal shares.
+ */
+describe('⛔ focus that falls out of an open modal', () => {
+  /** A dialog whose first press swaps the focused control for another. */
+  function Swapping({ onClose }: { onClose: () => void }) {
+    const keys = useModalKeys<HTMLDivElement>(true, onClose);
+    const [swapped, setSwapped] = useState(false);
+    return (
+      <div ref={keys.ref} onKeyDown={keys.onKeyDown} data-testid="dialog">
+        <button data-testid="first">first</button>
+        {swapped ? (
+          <p data-testid="prompt">listening…</p>
+        ) : (
+          <button
+            data-testid="swap"
+            onClick={() => {
+              setSwapped(true);
+            }}
+          >
+            swap
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  it('is put back inside, so Esc still closes it', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Swapping onClose={onClose} />);
+    await user.click(screen.getByTestId('swap'));
+    await screen.findByTestId('prompt');
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('dialog').contains(document.activeElement),
+        `focus fell to ${document.activeElement?.tagName ?? 'nothing'}`,
+      ).toBe(true);
+    });
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('⛔ is put back inside when the focused control is switched off under it', async () => {
+    // ⚠ React reuses a button across two branches of the same shape — Learn's
+    // Cancel became Forget, disabled, still holding focus. A disabled control
+    // takes no keys, so it is as lost as `<body>`.
+    function Disabling({ onClose }: { onClose: () => void }) {
+      const keys = useModalKeys<HTMLDivElement>(true, onClose);
+      const [off, setOff] = useState(false);
+      return (
+        <div ref={keys.ref} onKeyDown={keys.onKeyDown} data-testid="dialog">
+          <button data-testid="first">first</button>
+          <button
+            data-testid="once"
+            disabled={off}
+            onClick={() => {
+              setOff(true);
+            }}
+          >
+            once
+          </button>
+        </div>
+      );
+    }
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<Disabling onClose={onClose} />);
+    await user.click(screen.getByTestId('once'));
+    await waitFor(() => {
+      expect(screen.getByTestId('first')).toHaveFocus();
+    });
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('⚠ leaves focus alone when it went somewhere on purpose', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button data-testid="elsewhere">elsewhere</button>
+        <Swapping onClose={vi.fn()} />
+      </>,
+    );
+    await user.click(screen.getByTestId('swap'));
+    screen.getByTestId('elsewhere').focus();
+    await screen.findByTestId('prompt');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.getByTestId('elsewhere')).toHaveFocus();
   });
 });

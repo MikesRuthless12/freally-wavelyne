@@ -1,0 +1,74 @@
+day = 139
+title = "A reggae song"
+minutes = 30
+gate = "reggae-song"
+
+[[step]]
+kind = "review"
+item = "day-138/bossa-song"
+text = "Warm up: the bossa song."
+
+[[step]]
+kind = "read"
+text = """
+Today's song is **reggae** in a major key, the gentle style sometimes called lovers rock: **C, Am, F, G**, round and round. The bass leaves beat one empty in the C and F bars and holds a long note in the Am and G bars: a call and an answer.
+
+The first eight bars are the verse; in the second eight the rhythm changes a little, with octaves in the C and F bars. Deep, round tone, over the end of the neck.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "reggae-verse"
+view = "front"
+text = "The verse, twice through."
+
+[[step]]
+kind = "timed"
+exercise = "reggae-verse"
+text = "In time, the click on two and four where the guitar skanks."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and sway to a slow four."
+
+[[step]]
+kind = "watch"
+exercise = "reggae-song"
+view = "front"
+text = "The whole reggae song."
+
+[[step]]
+kind = "timed"
+exercise = "reggae-song"
+text = "In time, a little faster each time you pass, but always laid back."
+
+[[step]]
+kind = "perform"
+exercise = "reggae-song"
+text = "One take, deep and easy."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 139: a reggae song. Tomorrow is the review Day for the songs week.
+"""
+
+[[exercise]]
+id = "reggae-verse"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 84, step = 3 }
+bass = "r q, 4:8 e, 4:8 e, 3:7 q, 3:10 e, 3:7 e | 4:5 h, r q, 4:7 e, 4:8 e | r q, 3:8 e, 3:8 e, 2:7 q, 2:10 e, 2:7 e | 3:10 h, r q, 4:10 e, 4:7 e | r q, 4:8 e, 4:8 e, 3:7 q, 3:10 e, 3:7 e | 4:5 h, r q, 4:7 e, 4:8 e | r q, 3:8 e, 3:8 e, 2:7 q, 2:10 e, 2:7 e | 3:10 h, r q, 4:10 e, 4:7 e | 4:8 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "reggae-song"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 70, to = 88, step = 3 }
+bass = "r q, 4:8 e, 4:8 e, 3:7 q, 3:10 e, 3:7 e | 4:5 h, r q, 4:7 e, 4:8 e | r q, 3:8 e, 3:8 e, 2:7 q, 2:10 e, 2:7 e | 3:10 h, r q, 4:10 e, 4:7 e | r q, 4:8 e, 4:8 e, 3:7 q, 3:10 e, 3:7 e | 4:5 h, r q, 4:7 e, 4:8 e | r q, 3:8 e, 3:8 e, 2:7 q, 2:10 e, 2:7 e | 3:10 h, r q, 4:10 e, 4:7 e | r q, 4:8 e, 2:10 e, 4:8 q, 3:10 e, 3:7 e | 4:5 h, r e, 2:7 e, 3:7 e, 4:8 e | r q, 3:8 e, 1:10 e, 3:8 q, 2:10 e, 2:7 e | 3:10 h, r q, 4:10 e, 4:7 e | r q, 4:8 e, 2:10 e, 4:8 q, 3:10 e, 3:7 e | 4:5 h, r e, 2:7 e, 3:7 e, 4:8 e | r q, 3:8 e, 1:10 e, 3:8 q, 2:10 e, 2:7 e | 3:10 h, r q, 4:10 e, 4:7 e | 4:8 w"
+check = { window = 90 }

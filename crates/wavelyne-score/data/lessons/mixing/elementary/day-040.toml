@@ -1,0 +1,41 @@
+day = 40
+title = "A steady bass"
+minutes = 25
+gate = "steady"
+
+[[step]]
+kind = "read"
+text = """
+In beat music the bass is the floor everything stands on, and a floor should be level. If some bass notes are much louder than others, the low end lurches: one bar feels heavy, the next thin.
+
+A compressor fixes that. A ratio around 4:1, enough reduction that the loudest notes come down to meet the rest, and an attack slow enough, often 20 to 40 ms, to keep each note's pluck. The release follows the groove, letting go before the next note.
+
+Listen at a moderate level and then quietly: an even bass is one you can follow at both.
+"""
+
+[[step]]
+kind = "make"
+id = "steady"
+tool = "mixer"
+text = "Balance the beat, then compress the bass until every note sounds about equally loud, keeping its pluck with the attack. The bass stays centred and the print at −6 dBFS or under."
+start = { style = "boom-bap", seed = 40, bars = 8 }
+targets = ["comp:bass", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet, then listen quietly."
+
+[[step]]
+kind = "make"
+id = "quiet-floor"
+tool = "mixer"
+text = "Turn your listening volume right down and follow the bass line through the loop. If one note disappears, adjust the compressor until it holds."
+start = { style = "boom-bap", seed = 40, bars = 8 }
+targets = ["comp:bass", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "bass-settings"
+tool = "notebook"
+text = "Write your bass settings: Threshold, Ratio, Attack, Release, Makeup."
+targets = ["items:5"]

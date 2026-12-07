@@ -1,0 +1,61 @@
+day = 299
+title = "Your own arrangement"
+minutes = 25
+gate = "auld-lead"
+
+[[step]]
+kind = "review"
+item = "day-298/clementine-lead"
+text = "Warm up: Clementine."
+
+[[step]]
+kind = "read"
+text = """
+**Auld Lang Syne** — Robert Burns's words of 1788 to an old Scottish tune — from its lead sheet, arranged by you. Choose any left hand you know: blocked chords, root and fifth, broken, or a mix — calm in the first half, moving in the second.
+
+The course checks only the tune; the left hand is yours.
+"""
+
+[[step]]
+kind = "try"
+exercise = "auld-rh"
+text = "The tune alone."
+
+[[step]]
+kind = "free"
+exercise = "auld-backing"
+seconds = 90
+text = "Try out left-hand ideas under the tune."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "auld-lead"
+text = "Your arrangement."
+
+[[exercise]]
+id = "auld-rh"
+tempo = 84
+classic = "auld-lang-syne"
+bars = [1, 17]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "auld-backing"
+tempo = 84
+classic = "auld-lang-syne"
+bars = [1, 17]
+hands = "right"
+
+[[exercise]]
+id = "auld-lead"
+tempo = 84
+classic = "auld-lang-syne"
+bars = [1, 17]
+hands = "both"
+lead = true
+check = { window = 80, hand = "right" }

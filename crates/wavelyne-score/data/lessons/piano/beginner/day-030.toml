@@ -1,0 +1,67 @@
+day = 30
+title = "F position and B-flat"
+minutes = 25
+gate = "f-tune"
+
+[[step]]
+kind = "review"
+item = "day-029/pedal-chords"
+text = "Warm up: chords with the pedal, down and up."
+
+[[step]]
+kind = "read"
+text = """
+**F position**: right-hand thumb on the F above Middle C, then G, A, B♭ and C. Left hand: little finger on F3, the F just below Middle C, up to its thumb on C4.
+
+F major's fourth note is **B♭**, a black key — that's what keeps the pattern whole, whole, half, whole. In the right hand, finger 4 plays it; in the left hand, finger 2. Let that finger reach in toward the black key without the hand twisting.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-five-rh"
+view = "top"
+text = "From above: finger 4 reaches forward to B♭, the hand stays square to the keys."
+
+[[step]]
+kind = "try"
+exercise = "f-five-rh"
+text = "F position, right hand."
+
+[[step]]
+kind = "try"
+exercise = "f-five-lh"
+text = "F position, left hand."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers."
+
+[[step]]
+kind = "try"
+exercise = "f-tune"
+text = "A tune in F, the left hand on the root under it. Watch for the B♭."
+
+[[step]]
+kind = "timed"
+exercise = "f-tune"
+text = "In time."
+
+[[exercise]]
+id = "f-five-rh"
+tempo = 66
+five = { key = "F", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "f-five-lh"
+tempo = 66
+five = { key = "F", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "f-tune"
+tempo = 66
+meter = [4, 4]
+right = "A4 q 3, Bb4 q 4, C5 h 5 | Bb4 q 4, A4 q 3, G4 h 2 | A4 q 3, G4 q 2, F4 q 1, G4 q 2 | F4 w 1"
+left = "F3 w 5 | C4 w 1 | F3 h 5, C4 h 1 | F3 w 5"
+check = { window = 120 }

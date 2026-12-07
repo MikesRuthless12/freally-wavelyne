@@ -7,7 +7,7 @@ import type { Unit } from "./Unit";
  */
 export type ParamSpec = { 
 /**
- * Stable across versions. ⛔ It is in the `.ronin` file and in a recipe
+ * Stable across versions. ⛔ It is in the `.wavelyne` file and in a recipe
  * string, so renaming one silently changes what a saved preset recalls.
  */
 id: string, 
@@ -17,7 +17,7 @@ id: string,
  * ⚠ **The locale key is [`Self::label_key`], and it is derived from THIS
  * rather than from [`Self::id`].** An earlier note here said the key was
  * `device.<type_id>.<id>`, which would have been **525 keys** — one per
- * device per control, so `Gain` on `Vise` and `Gain` on `Temper` were two
+ * device per control, so `Gain` on `Wavelyne Compressor` and `Gain` on `Wavelyne Program EQ` were two
  * strings that had to be translated identically for ever. § 3 is a
  * **control standard**: a label means one thing across the roster, so it
  * gets one key. That is 317.
@@ -52,4 +52,12 @@ decimals: number,
 /**
  * The labels, when [`Unit::Choice`]. ⚠ Empty otherwise.
  */
-choices: string[], };
+choices: string[], 
+/**
+ * ⛔⛔ **Taken out, its place kept** — [`Self::retired`]. A retired control is in no panel,
+ * card, layout, recipe or suggestion, and its device never reads it: the value an older
+ * project holds there is read past. ⚠ Its slot stays, because a project keeps a device's
+ * controls by position; a control deleted from the list would hand every later control the
+ * value of the one before it.
+ */
+retired?: boolean, };

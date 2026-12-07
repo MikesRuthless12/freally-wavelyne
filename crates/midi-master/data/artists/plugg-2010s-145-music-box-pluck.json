@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "plugg-2010s-145-music-box-pluck",
+  "type": "artist",
+  "name": "Plugg 2010s · 145 BPM · music box pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "plugg"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "plugg",
+    "trap",
+    "atl-swag-rap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 135,
+      "max": 155,
+      "mode": 145
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.5
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.5,
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      76,
+      100
+    ],
+    "timbreHint": "music_box_pluck"
+  }
+}

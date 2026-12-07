@@ -1,0 +1,50 @@
+day = 144
+title = "Rhythms in three, two bars"
+minutes = 20
+gate = "clap-three-two"
+
+[[step]]
+kind = "review"
+item = "day-143/prog-em-long"
+text = "Warm up: long progressions in E minor."
+
+[[step]]
+kind = "read"
+text = """
+Two-bar rhythms in 3/4, with everything you know: dotted notes, sixteenths, syncopation and rests. Six beats in all, in two circles of three.
+
+Syncopation feels different in three: an eighth-quarter-eighth pattern can stretch across the bar's middle and make it seem, for a moment, to be in two. Keep the *ONE two three* turning underneath and the rhythm will find its way back to the strong beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-three-two"
+memory = true
+text = "Listen to a few two-bar rhythms in three."
+
+[[step]]
+kind = "ask"
+exercise = "clap-three-two"
+text = "Tap each rhythm back, two bars of three."
+
+[[step]]
+kind = "break"
+text = "Sway in three for a moment, then sit still."
+
+[[step]]
+kind = "ask"
+exercise = "chord-all-wide-b"
+text = "Every chord, every position, high or low, on a lit bass note."
+
+[[exercise]]
+id = "clap-three-two"
+tempo = 84
+meter = [3, 4]
+given = "first"
+ear = { kind = "rhythm", seed = 1441, count = 5, rhythms = ["q q q h q", "q. e q e e q q", "s s s s q q h.", "e. s q q e e e e q", "q e q e e. s e. s q", "h e e q re e q"] }
+
+[[exercise]]
+id = "chord-all-wide-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1442, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["C2", "C6"] }

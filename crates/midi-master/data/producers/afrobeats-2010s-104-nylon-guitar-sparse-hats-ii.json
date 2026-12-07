@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-nylon-guitar-sparse-hats-ii",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · nylon guitar, sparse hats II",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-fusion",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "neo-soul",
+    "afroswing"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 110,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.66,
+      "velocityVar": 0.26
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft"
+    },
+    "hihat": {
+      "fillDensity": 0.3,
+      "velocities": {
+        "main": [
+          0.4,
+          0.6
+        ],
+        "ghost": [
+          0.16,
+          0.32
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "bongo",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        7,
+        12
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "emptyBarBias": 0.18,
+    "timbreHint": "nylon_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.35,
+      0.6
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "sustain_pad",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        53,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.78,
+    "glideProb": 0.08,
+    "anticipationProb": 0.3
+  }
+}

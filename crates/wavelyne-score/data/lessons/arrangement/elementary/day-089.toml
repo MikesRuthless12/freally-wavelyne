@@ -1,0 +1,48 @@
+day = 89
+title = "Eight-bar changes"
+minutes = 30
+gate = "split"
+
+[[step]]
+kind = "read"
+text = """
+Rap verses are long, often sixteen bars. A beat that never changes can wear thin under them; a beat that changes every bar pulls attention from the words. The usual answer: something small changes every **eight bars**. The counter arrives, or the hi-hats get busier, while the voice keeps going.
+
+The listener feels the beat develop without being told.
+"""
+
+[[step]]
+kind = "make"
+id = "split"
+tool = "song"
+text = "Carry on with your trap beat: shorten verse 2 to eight bars, Duplicate it, and let the counter arrive in the second half only. Check wants a part sitting out between two sections it plays in, and fours."
+start = { style = "trap", seed = 85, song = true }
+minutes = 10
+targets = ["drop-out", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around the room once."
+
+[[step]]
+kind = "read"
+text = """
+Listen across the join at bar nine. The change should be felt more than noticed: the beat lifts a little, and the voice carries on as if nothing happened.
+
+If the counter is too much there, try a smaller change instead: a busier hi-hat take on the second half's unique Drums clip.
+"""
+
+[[step]]
+kind = "make"
+id = "join"
+tool = "song"
+text = "Play verse 2 from its start into the next hook, and adjust the second half until its change is small but felt."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Eight-bar change'. One line: what changes at bar nine of verse 2?"
+targets = ["items:1"]

@@ -1,0 +1,52 @@
+day = 288
+title = "Transposing: the same tune, a new key"
+minutes = 25
+gate = "trans-g"
+
+[[step]]
+kind = "review"
+item = "day-287/ships-review"
+text = "Warm up: I Saw Three Ships."
+
+[[step]]
+kind = "read"
+text = """
+To **transpose** is to play a piece in a different key: every note moves by the same distance, so the tune keeps its shape. Singers ask for it all the time — "a bit lower, please".
+
+The easy way: think in **scale steps**, not letters. A tune that goes "1, 2, 3, 1" in C (C, D, E, C) goes "1, 2, 3, 1" in G too (G, A, B, G). Today, a tune you know in C, played in G. The sheet shows it in C; you play it starting on G.
+"""
+
+[[step]]
+kind = "try"
+exercise = "trans-c"
+text = "The tune in C, as written."
+
+[[step]]
+kind = "try"
+exercise = "trans-g"
+memory = true
+text = "Now in G: start on G and keep the shape. Remember F♯."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "trans-g"
+memory = true
+text = "In G, in time."
+
+[[exercise]]
+id = "trans-c"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, C4 q 1 | E4 q 3, F4 q 4, G4 h 5 | G4 q 5, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "trans-g"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 q 3, G4 q 1 | B4 q 3, C5 q 4, D5 h 5 | D5 q 5, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+check = { window = 80 }

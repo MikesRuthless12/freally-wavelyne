@@ -1,0 +1,90 @@
+day = 12
+title = "The click on two and four"
+minutes = 25
+gate = "two-four-rock"
+
+[[step]]
+kind = "review"
+item = "day-011/kick-phrase"
+text = "Warm up with the four-bar kick phrase."
+
+[[step]]
+kind = "read"
+text = """
+Until today the click has sounded on every beat. From today it steps back: it sounds only on **two and four**, right with your snare. Beats one and three are yours to supply, with your kick and your voice.
+
+This is how a steady beat moves from the click into you. Drummers love the click on two and four because it sits where the backbeat sits, where people clap along. If your snare and the click drift apart, don't stop: keep counting, and nudge the next snare back onto it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-four-beat"
+view = "front"
+text = "Listen: the click only on “two” and “four”, together with the snare."
+
+[[step]]
+kind = "timed"
+exercise = "two-four-beat"
+text = "Your first beat with the click on two and four. Count all four numbers out loud."
+
+[[step]]
+kind = "read"
+text = """
+The click on two and four works for the rudiments too. Play the single-stroke roll against it: the click lands on the right hand's "two" and "four", and you supply "one" and "three" yourself.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "two-four-singles"
+text = "Sixteenth singles with the click on two and four. Say “one-e-and-a” out loud."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, close your eyes, and count four slow bars in your head, clapping on two and four."
+
+[[step]]
+kind = "watch"
+exercise = "two-four-rock"
+view = "top"
+text = "The four-bar kick phrase, the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "two-four-rock"
+text = "Four bars, a little faster each time you pass. The click answers your snare."
+
+[[step]]
+kind = "perform"
+exercise = "two-four-rock"
+text = "One take with the click on two and four, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 12: the click on two and four, and the beat a little more your own. Tomorrow the hats get louder and softer.
+"""
+
+[[exercise]]
+id = "two-four-beat"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x... x...x... x...x..." }
+check = { window = 120 }
+
+[[exercise]]
+id = "two-four-singles"
+tempo = 64
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 120 }
+
+[[exercise]]
+id = "two-four-rock"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 88, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x....x.. x...x... x...xx.." }
+check = { window = 120 }

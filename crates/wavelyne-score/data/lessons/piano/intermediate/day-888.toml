@@ -1,0 +1,66 @@
+day = 888
+title = "Reading and listening"
+minutes = 25
+gate = "rd-888b"
+
+[[step]]
+kind = "review"
+item = "day-887/abc-887"
+text = "Warm up: A flat major, contrary motion."
+
+[[step]]
+kind = "read"
+text = """
+When you read, look for patterns: a rhythm that repeats, a run of steps, a skip along a chord. Reading in patterns is like reading words instead of letters.
+
+When you listen, wait until the music has finished, sing it back inside your head, and only then play. The ear is quicker than the fingers.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-888a"
+text = "Eight bars in A flat, with dynamics marked."
+
+[[step]]
+kind = "perform"
+exercise = "rd-888b"
+text = "Eight bars in C sharp minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "mel-888"
+text = "Echo: two bars at a time. Sing them inside first."
+
+[[step]]
+kind = "ask"
+exercise = "cad-888"
+text = "Endings: play the bass line back, then name it."
+
+[[exercise]]
+id = "rd-888a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8881, marks = true }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-888b"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8882 }
+check = { window = 80 }
+
+[[exercise]]
+id = "mel-888"
+tempo = 72
+given = "first"
+ear = { kind = "melody", key = "D", bars = 2, span = 6, lengths = ["q", "e", "h"], seed = 8883, count = 3 }
+
+[[exercise]]
+id = "cad-888"
+tempo = 72
+ear = { kind = "progression", key = "G", progressions = ["I IV V I", "I ii V I", "I vi IV V", "I IV V vi"], seed = 8884, count = 4 }

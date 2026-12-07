@@ -1,0 +1,53 @@
+day = 652
+title = "Hilltop Jig: the second half"
+minutes = 25
+gate = "jig-9-16-rh"
+
+[[step]]
+kind = "review"
+item = "day-650/jig-1-8"
+text = "Warm up: the first half."
+
+[[step]]
+kind = "read"
+text = "The second half visits C♯ minor in bar 9 and F♯ minor in bar 11 before B7 brings it home. The highest note, the C♯ in bar 14, is the jig's leap of joy: aim for it with the whole hand, not just the fifth finger."
+
+[[step]]
+kind = "try"
+exercise = "jig-9-12-rh"
+text = "Bars 9–12, right hand."
+
+[[step]]
+kind = "try"
+exercise = "jig-13-16-rh"
+text = "Bars 13–16, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "jig-9-16-rh"
+text = "Bars 9–16, right hand, in time."
+
+[[exercise]]
+id = "jig-9-12-rh"
+tempo = 72
+meter = [6, 8]
+right = "G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2"
+check = { window = 80 }
+
+[[exercise]]
+id = "jig-13-16-rh"
+tempo = 72
+meter = [6, 8]
+right = "E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 80 }
+
+[[exercise]]
+id = "jig-9-16-rh"
+tempo = 76
+meter = [6, 8]
+right = "G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 75 }

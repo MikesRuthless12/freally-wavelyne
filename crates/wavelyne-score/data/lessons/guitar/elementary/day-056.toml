@@ -1,0 +1,88 @@
+day = 56
+title = "Review: rock rhythm"
+minutes = 25
+review = true
+gate = "power-study-one"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the power chord moved to the A string, grew its octave, and learned light and shade: muted and open, drive, riffs and stops. Today each comes back once, then a study that strings them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/g-c-d-power"
+text = "G5, C5 and D5, palm-muted."
+
+[[step]]
+kind = "review"
+item = "day-051/open-chorus"
+text = "The open chorus."
+
+[[step]]
+kind = "review"
+item = "day-052/drive-eighths"
+text = "Driving eighths."
+
+[[step]]
+kind = "break"
+text = "A short rest. Lift your hands off the guitar and shake them out."
+
+[[step]]
+kind = "review"
+item = "day-053/full-drive"
+text = "Three-note power chords, palm-muted."
+
+[[step]]
+kind = "review"
+item = "day-054/two-riffs"
+text = "The two riffs."
+
+[[step]]
+kind = "review"
+item = "day-055/stabs"
+text = "Stabs."
+
+[[step]]
+kind = "read"
+text = """
+The study is eight bars, palm-muted throughout. The E riff opens it; four bars of three-note power chords drive through G5, C5, D5, A5 and G5; the riff comes back; and an E5 stab ends it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "power-study-one"
+view = "front"
+text = "Riff, drive, riff and stab."
+
+[[step]]
+kind = "try"
+exercise = "power-study-one"
+text = "Wait mode first, to find the joins."
+
+[[step]]
+kind = "timed"
+exercise = "power-study-one"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "power-study-one"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next week: sixteenth notes in the gallop, chords that arrive early, and a whole rock rhythm study.
+"""
+
+[[exercise]]
+id = "power-study-one"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "palmMute"
+ladder = { from = 64, to = 84, step = 4 }
+tab = "6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 6:3+5:5 q 1+3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 6:5+5:7 q 1+3, 6:3+5:5 q 1+3 | 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4 | 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4, 5:3+4:5+3:5 e 1+3+4 | 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4, 5:5+4:7+3:7 e 1+3+4 | 6:5+5:7+4:7 e 1+3+4, 6:5+5:7+4:7 e 1+3+4, 6:5+5:7+4:7 e 1+3+4, 6:5+5:7+4:7 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4, 6:3+5:5+4:5 e 1+3+4 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 6:3+5:5 q 1+3 | 6:0+5:2+4:2 q 0+1+2, r q, r h"
+check = { window = 100 }

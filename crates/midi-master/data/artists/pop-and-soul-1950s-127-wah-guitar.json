@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1950s-127-wah-guitar",
+  "type": "artist",
+  "name": "Pop and Soul 1950s · 127 BPM · wah guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1958–1975",
+  "genres": [
+    "soul",
+    "funk",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 144,
+      "mode": 127
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Bb",
+        "D"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        10,
+        14
+      ],
+      "gainOffsetDb": 0
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "melody": {
+    "chordToneBias": 0.35,
+    "timbreHint": "wah_guitar"
+  },
+  "bassline": {
+    "rhythm": "independent_riff"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "verse": 16,
+      "hook": 32,
+      "outro": 32
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.5,
+        "beats": 8
+      },
+      "switchUpProb": 0.03
+    }
+  }
+}

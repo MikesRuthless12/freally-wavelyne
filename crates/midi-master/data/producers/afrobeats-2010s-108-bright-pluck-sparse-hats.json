@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-108-bright-pluck-sparse-hats",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 108 BPM · bright pluck, sparse hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2018-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afrorave",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "amapiano"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 126,
+      "mode": 108
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor",
+        "phrygian_dominant",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.66,
+      "tresilloBias": 0.44
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tomLow",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "gainOffsetDb": -3
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "16t",
+        "32nd"
+      ],
+      "velocityRampRange": [
+        56,
+        108
+      ],
+      "descendProb": 0.3,
+      "gapProb": 0.34,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 2
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      91
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "structure": "riff_loop",
+    "loopVerbatim": true,
+    "twoBarCellRepeat": true,
+    "timbreHint": "bright_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.75,
+    "glideProb": 0.2,
+    "anticipationProb": 0.34
+  }
+}

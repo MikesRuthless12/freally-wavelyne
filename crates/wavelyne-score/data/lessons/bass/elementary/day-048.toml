@@ -1,0 +1,84 @@
+day = 48
+title = "Syncopation: notes on the “and”"
+minutes = 25
+gate = "pop-syncopation"
+
+[[step]]
+kind = "review"
+item = "day-047/rock-riff"
+text = "Warm up: the rock riff."
+
+[[step]]
+kind = "read"
+text = """
+**Syncopation** means putting notes where the ear doesn't expect them: on the “and”s, between the beats, with the beat itself left empty. It gives a groove its swing and surprise, and it's at the heart of pop, soul, funk and Latin music.
+
+Today's rhythm: a note on **one**, then on the **“and” of two**, the **“and” of three**, and on **four**. Beats two and three themselves are silent. Count every eighth out loud: “**one** and two **and** three **and four** and”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "syncopation-one-note"
+view = "front"
+text = "The syncopated rhythm on the open A."
+
+[[step]]
+kind = "timed"
+exercise = "syncopation-one-note"
+text = "In time, counting every eighth. The silent beats stay silent."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Clap the rhythm while counting out loud, a few times through."
+
+[[step]]
+kind = "read"
+text = """
+Now the rhythm as a groove, in **F**: **F, C, Dm, B♭**. Each bar: the root on one, the root on the “and” of two, the chord's **fifth** on the “and” of three, and the root on four. F is at the A string's fret 8, C at the E string's fret 8, Dm at the A string's fret 5, B♭ at the E string's fret 6.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-syncopation"
+view = "front"
+text = "The syncopated groove through F, C, Dm and B♭."
+
+[[step]]
+kind = "try"
+exercise = "pop-syncopation"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "pop-syncopation"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pop-syncopation"
+text = "One take, the offbeats crisp."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 48: syncopation. Tomorrow is the review Day for the grooves week.
+"""
+
+[[exercise]]
+id = "syncopation-one-note"
+tempo = 76
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 q, r e, 3:0 e, r e, 3:0 e, 3:0 q | 3:0 q, r e, 3:0 e, r e, 3:0 e, 3:0 q | 3:0 q, r e, 3:0 e, r e, 3:0 e, 3:0 q | 3:0 q, r e, 3:0 e, r e, 3:0 e, 3:0 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "pop-syncopation"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "3:8 q, r e, 3:8 e, r e, 4:8 e, 3:8 q | 4:8 q, r e, 4:8 e, r e, 2:5 e, 4:8 q | 3:5 q, r e, 3:5 e, r e, 2:7 e, 3:5 q | 4:6 q, r e, 4:6 e, r e, 3:8 e, 4:6 q | 3:8 q, r e, 3:8 e, r e, 4:8 e, 3:8 q | 4:8 q, r e, 4:8 e, r e, 2:5 e, 4:8 q | 3:5 q, r e, 3:5 e, r e, 2:7 e, 3:5 q | 4:6 q, r e, 4:6 e, r e, 3:8 e, 4:6 q | 3:8 w"
+check = { window = 120 }

@@ -1,0 +1,91 @@
+day = 55
+title = "The double shuffle"
+minutes = 25
+gate = "double-shuffle"
+
+[[step]]
+kind = "review"
+item = "day-054/ride-shuffle"
+text = "Warm up: verse on the hats, the crash, chorus on the ride."
+
+[[step]]
+kind = "read"
+text = """
+So far only the right hand has shuffled. In the **double shuffle** both hands do: the right on the hats, the left on the snare, long, short, long, short, the two sticks moving together.
+
+What keeps it from turning into a wall of noise is height. The left hand's shuffle notes are **ghost notes**, the soft taps you've been whispering through your funk grooves, and only its strokes on 2 and 4 are full **accents**. Two heights in one hand, again.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the left hand alone, with the kick under it. Ghost, ghost, ACCENT, ghost; ghost, ghost, ACCENT, ghost: the stick stays barely off the head for the ghosts and rises high only for the backbeat.
+
+Watch the drummer's left hand on the stage: tiny strokes, then one big one on two and four, and straight back down low.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "left-shuffle"
+view = "front"
+text = "The left hand's shuffle on the snare: whispers, and a backbeat on two and four."
+
+[[step]]
+kind = "try"
+exercise = "left-shuffle"
+text = "In Wait mode, the ghosts low, the accents high."
+
+[[step]]
+kind = "timed"
+exercise = "left-shuffle"
+text = "With the click on two and four, where your accents go."
+
+[[step]]
+kind = "break"
+text = "Shake out your left hand, then your right, and rest both on your knees."
+
+[[step]]
+kind = "read"
+text = """
+Now put the right hand back on the hats with its shuffle. The two hands now strike at exactly the same moments, so think of them as one movement: both down on the number, both down on the "let".
+
+The hats stay at one even height; only the snare changes height. When it locks in, the groove sounds like one big shuffling instrument.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "double-shuffle"
+text = "Four bars of the double shuffle."
+
+[[step]]
+kind = "timed"
+exercise = "double-shuffle"
+text = "Faster as you pass. Two heights on the snare, one on the hats."
+
+[[step]]
+kind = "perform"
+exercise = "double-shuffle"
+text = "One take, both hands shuffling together."
+
+[[step]]
+kind = "read"
+text = """
+That's the double shuffle: busy, but quiet where it should be. Tomorrow is review day, the whole week of triplets and shuffles.
+"""
+
+[[exercise]]
+id = "left-shuffle"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, snare = "g.g X.g g.g X.g | g.g X.g g.g X.g", kick = "x.. ... x.. ... | x.. ... x.. ...", sticking = "LLLL LLLL  LLLL LLLL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "double-shuffle"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 72, to = 88, step = 4 }
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x", snare = "g.g X.g g.g X.g | g.g X.g g.g X.g | g.g X.g g.g X.g | g.g X.g g.g X.g", kick = "x.. ... x.. ... | x.. ..x x.. ... | x.. ... x.. ... | x.. ..x x.. ..." }
+check = { window = 100, accents = "written" }

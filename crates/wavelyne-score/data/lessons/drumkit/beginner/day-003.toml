@@ -1,0 +1,110 @@
+day = 3
+title = "High strokes and low strokes"
+minutes = 25
+gate = "accent-eighths"
+
+[[step]]
+kind = "review"
+item = "day-002/singles-eighths"
+text = "Warm up with single strokes in eighths: right, left, right, left."
+
+[[step]]
+kind = "read"
+text = """
+How loud a drum sounds comes from **how high the stick starts**, not how hard you push it. Drop a stick from high and it hits loud; from low and it hits soft. The arm stays relaxed either way.
+
+Today there are two heights. A **full stroke** starts high, the stick nearly upright, and bounces back up to high. It makes an **accent**, a note played louder than the rest, and the sheet marks it with a **>** above the note. A **tap** starts low, a few centimetres off the head, and bounces back up to low.
+
+The trick is the **rebound**. After a full stroke the stick wants to fly back up high; after a tap it stays low. Let it, and the stick sets itself up for whatever comes next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "heights-right"
+view = "side"
+text = "From the side: the right stick high for the accent on “one”, then low for three taps."
+
+[[step]]
+kind = "try"
+exercise = "heights-right"
+text = "Your turn, in Wait mode: one full stroke, three taps. Feel the difference in the stick's height."
+
+[[step]]
+kind = "timed"
+exercise = "heights-right"
+text = "With the click: loud, soft, soft, soft. Count out loud."
+
+[[step]]
+kind = "watch"
+exercise = "heights-left"
+view = "side"
+text = "Now the left hand: the same two heights."
+
+[[step]]
+kind = "timed"
+exercise = "heights-left"
+text = "The left hand alone, with the click. Let the accent's stick rise just as high as the right's."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, let your arms hang, and roll your wrists in slow circles a few times."
+
+[[step]]
+kind = "read"
+text = """
+From today the check listens for your accents too: every accented note clearly louder than the plain ones around it. An electronic kit feels how hard each pad is struck, so it can tell. Played with the mouse or the computer's keys every note is equally loud, so then only the timing is checked.
+
+Now both hands, in single strokes. The accents all fall on the right hand: first on "one" and "three", then on every number. The left hand plays only taps today, low and even, while the right rises and falls beside it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-eighths"
+view = "front"
+text = "Two bars with accents on “one” and “three”, two bars with an accent on every beat."
+
+[[step]]
+kind = "try"
+exercise = "accent-eighths"
+text = "Wait mode: high stick for every accent, low for every tap."
+
+[[step]]
+kind = "timed"
+exercise = "accent-eighths"
+text = "Four bars, a little faster each time you pass. Make the accents loud and the taps soft."
+
+[[step]]
+kind = "perform"
+exercise = "accent-eighths"
+text = "One take from start to finish, two clear heights the whole way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 3: the full stroke, the tap and the rebound between them. Tomorrow your feet join in, starting with the kick drum.
+"""
+
+[[exercise]]
+id = "heights-right"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, snare = "Xxxx Xxxx", sticking = "RRRR RRRR" }
+check = { window = 150, accents = "written" }
+
+[[exercise]]
+id = "heights-left"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, snare = "Xxxx Xxxx", sticking = "LLLL LLLL" }
+check = { window = 150, accents = "written" }
+
+[[exercise]]
+id = "accent-eighths"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 8, snare = "XxxxXxxx XxxxXxxx XxXxXxXx XxXxXxXx", sticking = "RLRLRLRL RLRLRLRL RLRLRLRL RLRLRLRL" }
+check = { window = 120, accents = "written" }

@@ -1,0 +1,83 @@
+day = 168
+title = "Review: slap styles"
+minutes = 25
+review = true
+gate = "slap-week-three-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: slap on the pentatonic, open-E funk, slides, dead notes, disco and R&B slap. Each comes back once; then the groove from Day 161 moves to a new key.
+"""
+
+[[step]]
+kind = "review"
+item = "day-162/slap-pent-riff"
+text = "The pentatonic slap riff."
+
+[[step]]
+kind = "review"
+item = "day-163/e-funk-slap"
+text = "Open-E funk."
+
+[[step]]
+kind = "review"
+item = "day-164/slap-slides"
+text = "Slides in slap."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and rest your forearm."
+
+[[step]]
+kind = "review"
+item = "day-165/dead-notes"
+text = "Dead notes."
+
+[[step]]
+kind = "review"
+item = "day-167/rnb-slap"
+text = "R&B slap."
+
+[[step]]
+kind = "read"
+text = """
+Slap shapes move like any others. The groove you played in G on Day 161, root and ghost, the popped octave, a hammer, a pull-off, a slapped run, now starts three frets higher, on **B♭7** at the E string's sixth fret, with **E♭7** on the A string. The hands do exactly what they did before; only the place has changed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slap-week-three-groove"
+view = "front"
+text = "The groove in B♭."
+
+[[step]]
+kind = "try"
+exercise = "slap-week-three-groove"
+text = "Wait mode once, to find the new places."
+
+[[step]]
+kind = "timed"
+exercise = "slap-week-three-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slap-week-three-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Next week: hammer chains, triplets, gospel, rock and Latin slap, and a song that mixes fingerstyle and slap.
+"""
+
+[[exercise]]
+id = "slap-week-three-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 70, to = 96, step = 4 }
+bass = "4:6 s T, 4:6 s x T, 2:8 s pop, 4:6 s x T, 4:6 s T, 4:8 s H, 2:8 s pop, 2:6 s P, 4:6 s T, r s, 4:6 s x T, 2:8 s pop, 3:8 s T, 3:7 s T, 3:6 s T, 4:8 s T | 4:6 s T, 4:6 s x T, 2:8 s pop, 4:6 s x T, 4:6 s T, 4:8 s H, 2:8 s pop, 2:6 s P, 4:6 s T, r s, 4:6 s x T, 2:8 s pop, 3:8 s T, 3:7 s T, 3:6 s T, 4:8 s T | 3:6 s T, 3:6 s x T, 1:8 s pop, 3:6 s x T, 3:6 s T, 3:8 s H, 1:8 s pop, 1:6 s P, 3:6 s T, r s, 3:6 s x T, 1:8 s pop, 4:8 s T, 4:8 s x T, 4:7 s T, 4:7 s x T | 4:6 s T, 4:6 s x T, 2:8 s pop, 4:6 s x T, 4:6 s T, 4:8 s H, 2:8 s pop, 2:6 s P, 4:6 s T, r s, 4:6 s x T, 2:8 s pop, 3:8 s T, 3:7 s T, 3:6 s T, 4:8 s T | 4:6 s T, 4:6 s x T, 2:8 s pop, 4:6 s x T, 4:6 s T, 4:8 s H, 2:8 s pop, 2:6 s P, 4:6 s T, r s, 4:6 s x T, 2:8 s pop, 3:8 s T, 3:7 s T, 3:6 s T, 4:8 s T | 4:6 s T, 4:6 s x T, 2:8 s pop, 4:6 s x T, 4:6 s T, 4:8 s H, 2:8 s pop, 2:6 s P, 4:6 s T, r s, 4:6 s x T, 2:8 s pop, 3:8 s T, 3:7 s T, 3:6 s T, 4:8 s T | 3:6 s T, 3:6 s x T, 1:8 s pop, 3:6 s x T, 3:6 s T, 3:8 s H, 1:8 s pop, 1:6 s P, 3:6 s T, r s, 3:6 s x T, 1:8 s pop, 4:8 s T, 4:8 s x T, 4:7 s T, 4:7 s x T | 4:6 s T, 4:6 s x T, 2:8 s pop, 4:6 s x T, 4:6 s T, 4:8 s H, 2:8 s pop, 2:6 s P, 4:6 s T, r s, 4:6 s x T, 2:8 s pop, 3:8 s T, 3:7 s T, 3:6 s T, 4:8 s T | 4:6 q T, r q, r h"
+check = { window = 80 }

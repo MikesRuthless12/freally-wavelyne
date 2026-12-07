@@ -1,0 +1,84 @@
+day = 108
+title = "Fills that don't rush"
+minutes = 25
+gate = "fill-cycle"
+
+[[step]]
+kind = "review"
+item = "day-107/chorus-eight"
+text = "Warm up: the eight-bar chorus on the china."
+
+[[step]]
+kind = "read"
+text = """
+With no click, the fills are where the time is won or lost. A fill that rushes drags the whole band forward; one that drags makes the next crash late and everyone stumbles.
+
+Two habits help. Keep the kick going under every fill, so the beats stay in your body while your hands travel. And play the first note of the fill exactly where the groove would have put it: if the fill starts on time, it usually ends on time.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's piece cycles through the fills, each one after a bar of groove: one beat on the snare, two beats round the toms, then the bar-long fill, each landing on the crash nearest where it ends. No click after the count-in.
+
+After each take, look at the summary's average. If it says you rushed, the fills are the place to look.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fill-cycle"
+view = "top"
+text = "Groove and a fill, three times, each fill bigger."
+
+[[step]]
+kind = "try"
+exercise = "fill-cycle"
+text = "In Wait mode first, feeling the kick under every fill."
+
+[[step]]
+kind = "timed"
+exercise = "fill-cycle"
+text = "No click after the count-in. Faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your arms out, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Once more, from **memory**, with no click and no sheet: only your count, your ears and the kick under the fills.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "fill-cycle"
+memory = true
+text = "One take from memory."
+
+[[step]]
+kind = "read"
+text = """
+Fills that start on time and land on time. Tomorrow you get ready for the checkpoint.
+"""
+
+[[exercise]]
+id = "fill-cycle"
+tempo = 84
+meter = [4, 4]
+click = "none"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... .... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  -----------  ----------  -------------  ----------  RLRL RLRL RLRL RLRL  LR"

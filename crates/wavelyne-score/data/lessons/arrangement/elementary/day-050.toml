@@ -1,0 +1,56 @@
+day = 50
+title = "What the bass is for"
+minutes = 25
+gate = "lock"
+
+[[step]]
+kind = "read"
+text = """
+This week is the bass. The bass is the part that joins the rhythm section together. Its rhythm locks to the drums, above all to the kick. Its notes tell the ear which chord is playing, because the lowest note we hear is usually the chord's **root**, the note the chord is named after.
+
+So the bass has two jobs at once: half drum, half harmony. When it's doing both, the groove feels solid even if nobody could say why.
+"""
+
+[[step]]
+kind = "make"
+id = "pair"
+tool = "song"
+text = "Carry on with your R&B song. Solo the Bass and Drums rows together and play the first hook: does each bass note start with a kick, or between them?"
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Open the hook's Bass and Drums clips in the part editor, one after the other, and compare where their notes start. Bass notes that start with the kick sound like one instrument, a single thump with a pitch. A bass note that starts just before or after a kick can sound loose.
+
+Not every bass note needs a kick. But the strong ones, on beat one especially, usually have one.
+"""
+
+[[step]]
+kind = "make"
+id = "lock"
+tool = "song"
+text = "Make the hook's Bass unique and move any strong bass note that misses a kick so it starts with one. Check wants the first hook above the first verse in energy."
+minutes = 10
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and rest your ears."
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "song"
+text = "Play the hook with the Bass and Drums soloed, then with everything, and listen for how tight the low end sounds now."
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Bass on the kick'. One line: how many notes did you move, and in which bars?"
+targets = ["items:1"]

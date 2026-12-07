@@ -1,0 +1,592 @@
+# ⛔ Wavelyne Sub's factory library (TASK-612; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/lowend-library.mjs — edit the table there, then run it.
+[library]
+device = "sub"
+category = "low-end"
+
+[[preset]]
+name = "Sub Weight"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["deep"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -6.0
+decay = 900.0
+tone = 15.0
+steady = 20.0
+output = -2.0
+
+[[preset]]
+name = "Sub Long Tail"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["sustained"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -4.0
+decay = 2500.0
+output = -3.5
+
+[[preset]]
+name = "Sub Small Speaker"
+tags = { type = ["sub bass"], genre = ["hip-hop"], character = ["audible"] }
+macros = [{ label = "Grit", param = "tone" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -8.0
+tone = 55.0
+character = 3.0
+output = -1.0
+
+[[preset]]
+name = "Sub Glide Lock"
+tags = { type = ["sub bass"], genre = ["drill"], character = ["locked"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -3.0
+attack = 0.5
+decay = 1200.0
+tone = 20.0
+character = 2.0
+steady = 30.0
+output = -3.5
+
+[[preset]]
+name = "Sub Short Knock"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["tight"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Even", param = "steady" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -5.0
+decay = 180.0
+steady = 35.0
+
+[[preset]]
+name = "Sub Even Notes"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["steady"] }
+macros = [{ label = "Even", param = "steady" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -10.0
+steady = 70.0
+
+[[preset]]
+name = "Sub Octave Under"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["huge"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub2_on = 1.0
+sub2_freq = 30.0
+sub2_gain = -10.0
+quality = 0.0
+output = -2.0
+
+[[preset]]
+name = "Sub Grit"
+tags = { type = ["sub bass"], genre = ["drill"], character = ["distorted"] }
+macros = [{ label = "Grit", param = "tone" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+tone = 45.0
+character = 2.0
+oversample = 1.0
+sub1_gain = -9.0
+output = -1.5
+
+[[preset]]
+name = "Kick Body 45"
+tags = { type = ["kick"], genre = ["house"], character = ["round"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 45.0
+decay = 220.0
+
+[[preset]]
+name = "Kick Body 52"
+tags = { type = ["kick"], genre = ["techno"], character = ["punchy"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 52.0
+decay = 140.0
+sub1_gain = -4.0
+output = -2.0
+
+[[preset]]
+name = "Kick Replace Low"
+tags = { type = ["kick"], genre = ["edm"], character = ["clean"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 48.0
+decay = 250.0
+sub1_gain = 0.0
+low_mute = 1.0
+
+[[preset]]
+name = "Kick Room Tail"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["roomy"] }
+macros = [{ label = "Ring", param = "decay" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 42.0
+decay = 600.0
+tone = 10.0
+character = 1.0
+
+[[preset]]
+name = "Kick Short Sub"
+tags = { type = ["kick"], genre = ["drum and bass"], character = ["tight"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Even", param = "steady" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 58.0
+decay = 90.0
+steady = 30.0
+
+[[preset]]
+name = "Kick Knock Up"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["knocking"] }
+macros = [{ label = "Grit", param = "tone" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 50.0
+decay = 200.0
+tone = 40.0
+character = 3.0
+
+[[preset]]
+name = "Bass DI Deepen"
+tags = { type = ["bass"], genre = ["rock"], character = ["natural"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -10.0
+decay = 300.0
+low_pass = 250.0
+tone = 20.0
+character = 1.0
+
+[[preset]]
+name = "Bass Even Fingers"
+tags = { type = ["bass"], genre = ["funk"], character = ["even"] }
+macros = [{ label = "Even", param = "steady" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+steady = 60.0
+sub1_gain = -16.0
+
+[[preset]]
+name = "Bass Octave Pad"
+tags = { type = ["bass"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Mix", param = "blend" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+sub2_on = 1.0
+sub2_freq = 45.0
+sub2_gain = -8.0
+smooth = 60.0
+
+[[preset]]
+name = "Bass Muddy Rebuild"
+tags = { type = ["bass"], genre = ["live"], character = ["rebuilt"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Octave", param = "sub2_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_mute = 1.0
+sub1_gain = -4.0
+sub2_on = 1.0
+sub2_gain = -12.0
+crossover = 100.0
+
+[[preset]]
+name = "Bass Warm Tape"
+tags = { type = ["bass"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Grit", param = "tone" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+tone = 35.0
+character = 1.0
+sub1_gain = -12.0
+
+[[preset]]
+name = "Bass Phone Reach"
+tags = { type = ["bass"], genre = ["pop"], character = ["audible"] }
+macros = [{ label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+tone = 70.0
+character = 3.0
+output = 1.0
+
+[[preset]]
+name = "Synth Bass Layer"
+tags = { type = ["bass"], genre = ["synthwave"], character = ["solid"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -6.0
+attack = 0.3
+decay = 150.0
+
+[[preset]]
+name = "Synth Bass Fifth Below"
+tags = { type = ["bass"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub2_on = 1.0
+shift = -7.0
+sub2_freq = 40.0
+sub2_gain = -12.0
+quality = 0.0
+output = -2.0
+
+[[preset]]
+name = "Reese Foundation"
+tags = { type = ["bass"], genre = ["drum and bass"], character = ["focused"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Even", param = "steady" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -2.0
+low_mute = 1.0
+crossover = 140.0
+steady = 30.0
+output = 3.0
+
+[[preset]]
+name = "Upright Bloom"
+tags = { type = ["bass"], genre = ["jazz"], character = ["woody"] }
+macros = [{ label = "Ring", param = "decay" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+decay = 700.0
+sub1_gain = -16.0
+sub2_on = 1.0
+sub2_gain = -10.0
+smooth = 70.0
+steady = 30.0
+
+[[preset]]
+name = "Trap Floor"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["heavy"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Even", param = "steady" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -4.0
+decay = 1800.0
+steady = 55.0
+tone = 10.0
+character = 3.0
+sub2_on = 1.0
+sub2_gain = -12.0
+output = -4.0
+
+[[preset]]
+name = "Drill Slide Sub"
+tags = { type = ["sub bass"], genre = ["drill"], character = ["gliding"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 0.2
+decay = 1400.0
+tone = 25.0
+character = 2.0
+sub1_gain = -7.0
+output = -2.0
+
+[[preset]]
+name = "House Pump Low"
+tags = { type = ["bass"], genre = ["house"], character = ["bouncy"] }
+macros = [{ label = "Even", param = "steady" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+decay = 250.0
+steady = 70.0
+sub1_gain = -6.0
+
+[[preset]]
+name = "Techno Rumble"
+tags = { type = ["bass"], genre = ["techno"], character = ["rumbling"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub2_on = 1.0
+smooth = 80.0
+sub2_gain = -8.0
+decay = 500.0
+sub1_gain = -14.0
+
+[[preset]]
+name = "DnB Sub Line"
+tags = { type = ["bass"], genre = ["drum and bass"], character = ["clean"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = 0.0
+low_mute = 1.0
+crossover = 150.0
+attack = 0.5
+decay = 250.0
+
+[[preset]]
+name = "Dubstep Weight"
+tags = { type = ["bass"], genre = ["dubstep"], character = ["massive"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -3.0
+sub2_on = 1.0
+shift = -24.0
+sub2_freq = 25.0
+sub2_gain = -16.0
+tone = 30.0
+character = 3.0
+output = -1.0
+
+[[preset]]
+name = "Hip-Hop Boom"
+tags = { type = ["sub bass"], genre = ["hip-hop"], character = ["booming"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -5.0
+decay = 1100.0
+tone = 30.0
+character = 1.0
+sub2_on = 1.0
+sub2_gain = -16.0
+output = -3.0
+
+[[preset]]
+name = "Reggaeton Low"
+tags = { type = ["kick"], genre = ["reggaeton"], character = ["bright"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 61.0
+decay = 300.0
+sub1_gain = -8.0
+
+[[preset]]
+name = "Afrobeats Bottom"
+tags = { type = ["bass"], genre = ["afrobeats"], character = ["warm"] }
+macros = [{ label = "Even", param = "steady" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -7.0
+steady = 65.0
+tone = 20.0
+character = 2.0
+
+[[preset]]
+name = "Lo-Fi Warmth"
+tags = { type = ["bass"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Grit", param = "tone" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+tone = 50.0
+character = 1.0
+sub1_gain = -12.0
+low_pass = 200.0
+output = -1.0
+
+[[preset]]
+name = "Bus Low Glue"
+tags = { type = ["bus"], genre = ["any"], character = ["glued"] }
+macros = [{ label = "Even", param = "steady" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+steady = 35.0
+
+[[preset]]
+name = "Master Low Even"
+tags = { type = ["master"], genre = ["any"], character = ["subtle"] }
+macros = [{ label = "Even", param = "steady" }, { label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+steady = 15.0
+tone = 22.0
+character = 1.0
+
+[[preset]]
+name = "Parallel Sub Blend"
+tags = { type = ["bus"], genre = ["any"], character = ["blended"] }
+macros = [{ label = "Mix", param = "blend" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+blend = 40.0
+sub1_gain = 6.0
+sub2_on = 1.0
+sub2_gain = -6.0
+decay = 1500.0
+tone = 40.0
+character = 1.0
+output = -2.0
+
+[[preset]]
+name = "Low-End Rebuild"
+tags = { type = ["bass"], genre = ["mix fix"], character = ["rebuilt"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Octave", param = "sub2_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_mute = 1.0
+sub1_gain = 0.0
+sub2_on = 1.0
+sub2_gain = -8.0
+
+[[preset]]
+name = "Gentle Lift"
+tags = { type = ["bass"], genre = ["any"], character = ["subtle"] }
+macros = [{ label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -18.0
+
+[[preset]]
+name = "Heavy Lift"
+tags = { type = ["bass"], genre = ["any"], character = ["heavy"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Octave", param = "sub2_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_gain = -2.0
+sub2_on = 1.0
+sub2_gain = -6.0
+output = -3.5
+
+[[preset]]
+name = "Stereo Octave Spread"
+tags = { type = ["synth"], genre = ["electronic"], character = ["wide"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Mix", param = "blend" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+sub2_on = 1.0
+stereo = 1.0
+sub2_gain = -6.0
+
+[[preset]]
+name = "Fixed E Sub"
+tags = { type = ["kick"], genre = ["any"], character = ["tuned"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 41.2
+decay = 200.0
+attack = 3.0
+sub1_gain = -2.0
+steady = 40.0
+
+[[preset]]
+name = "Fixed G Sub"
+tags = { type = ["kick"], genre = ["any"], character = ["tuned"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 49.0
+decay = 800.0
+sub1_gain = -10.0
+tone = 18.0
+
+[[preset]]
+name = "Fixed A Sub"
+tags = { type = ["kick"], genre = ["any"], character = ["tuned"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 55.0
+decay = 120.0
+sub1_gain = -3.0
+steady = 20.0
+output = -2.0
+
+[[preset]]
+name = "Fixed C Sub"
+tags = { type = ["kick"], genre = ["any"], character = ["tuned"] }
+macros = [{ label = "Depth", param = "sub1_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_mode = 1.0
+sub1_freq = 65.4
+decay = 260.0
+sub1_gain = -7.0
+
+[[preset]]
+name = "Impact Sub Drop"
+tags = { type = ["fx"], genre = ["cinematic"], character = ["dramatic"] }
+macros = [{ label = "Ring", param = "decay" }, { label = "Octave", param = "sub2_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+decay = 3500.0
+sub1_gain = -4.0
+sub2_on = 1.0
+shift = -24.0
+sub2_freq = 25.0
+smooth = 50.0
+sub2_gain = -4.0
+tone = 25.0
+character = 1.0
+output = -5.0
+
+[[preset]]
+name = "Cinematic Rumble"
+tags = { type = ["fx"], genre = ["cinematic"], character = ["dark"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Ring", param = "decay" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+sub2_on = 1.0
+smooth = 90.0
+sub2_width = 2.5
+sub2_gain = -6.0
+
+[[preset]]
+name = "Transistor Fuzz Low"
+tags = { type = ["fx"], genre = ["rock"], character = ["fuzzy"] }
+macros = [{ label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+tone = 85.0
+character = 2.0
+oversample = 1.0
+output = -2.0
+
+[[preset]]
+name = "Rectified Octave Up"
+tags = { type = ["fx"], genre = ["electronic"], character = ["buzzy"] }
+macros = [{ label = "Grit", param = "tone" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+sub1_on = 0.0
+tone = 90.0
+character = 3.0
+output = 4.0
+
+[[preset]]
+name = "Light Live Octave"
+tags = { type = ["bass"], genre = ["live"], character = ["immediate"] }
+macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Depth", param = "sub1_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+quality = 2.0
+sub2_on = 1.0
+smooth = 0.0
+sub2_gain = -10.0
+sub1_gain = -12.0

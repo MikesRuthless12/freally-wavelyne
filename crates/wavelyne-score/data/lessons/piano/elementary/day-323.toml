@@ -1,0 +1,46 @@
+day = 323
+title = "Ornaments: the mordent"
+minutes = 25
+gate = "mordent"
+
+[[step]]
+kind = "review"
+item = "day-322/memory-review"
+text = "Warm up: Garden Minuet from memory."
+
+[[step]]
+kind = "read"
+text = """
+**Ornaments** are small decorations on a note — the sparkle of the 1700s. They're printed as little signs, but each stands for a few quick notes.
+
+The **mordent** (a short squiggle with a line through it, or without for the "upper" kind): the note, the note above, the note again — quickly, at the very start of the beat. D–E–D, then the D holds.
+
+Today they're written out note by note so you can learn them; in your pieces they'll appear as signs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mordent"
+slow = true
+text = "Listen: a plain note, then the same note with a mordent."
+
+[[step]]
+kind = "try"
+exercise = "mordent"
+text = "Mordents on each note of a slow line."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "mordent"
+text = "In time: crisp, light, on the beat."
+
+[[exercise]]
+id = "mordent"
+tempo = 60
+meter = [4, 4]
+right = "D5 s 3, E5 s 4, D5 e 3, C#5 q 2, D5 h 3 | B4 s 2, C#5 s 3, B4 e 2, A4 q 1, B4 h 2 | A4 s 1, B4 s 2, A4 e 1, B4 q 2, C#5 q 3, D5 q 4 | D5 w 4"
+check = { window = 60 }

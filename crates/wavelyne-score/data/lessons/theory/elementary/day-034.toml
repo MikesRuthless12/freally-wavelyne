@@ -1,0 +1,72 @@
+day = 34
+title = "The 12-bar blues in numbers"
+minutes = 25
+gate = "blues-twelve"
+
+[[step]]
+kind = "review"
+item = "day-033/add9-pads"
+text = "Warm up: the add9 pads."
+
+[[step]]
+kind = "read"
+text = """
+The **12-bar blues** is twelve bars in three lines of four, built on only three chords — 1, 4 and 5 — and usually all of them dominant sevenths: **17**, **47** and **57**.
+
+17 47 17 17 | 47 47 17 17 | 57 47 17 57
+
+Yes, a 17: the 1 chord with a flat seventh, C–E–G–B♭ in C. That B♭ isn't in the major scale, and that's the point. The blues puts a dominant seventh on everything, and the rub is its sound. Rock and roll, funk, soul and a lot of hip-hop samples grew out of this form.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-twelve"
+text = "The whole form in C. Count the bars in fours: three lines of four."
+
+[[step]]
+kind = "try"
+exercise = "blues-twelve"
+text = "Your turn: the 12 bars in C. This version moves to the 4 in bar two — a 'quick change'."
+
+[[step]]
+kind = "timed"
+exercise = "blues-twelve"
+text = "In time, all twelve bars. The 57 in the last bar turns the form round to start again."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk about for a moment, and come back."
+
+[[step]]
+kind = "read"
+text = """
+The blues is played in every key. Here it is in F, with the slower opening: four bars of 17 before the first 4. Same form, same numbers, a new 1.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blues-f"
+text = "The 12-bar blues in F: 17 17 17 17 | 47 47 17 17 | 57 47 17 57. The 17 in F is F–A–C–E♭, played here without its C."
+
+[[step]]
+kind = "chart"
+style = "funk"
+seed = 34
+text = "Funk often sits on one dominant seventh for bars at a time. Find the longest run of a single number in this chart."
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "blues-twelve"
+text = "The stage loops the blues in C. Play right-hand notes from C, E♭, F, G and B♭ over it — the minor pentatonic — and hear how they fit every chord."
+
+[[exercise]]
+id = "blues-twelve"
+tempo = 88
+chords = { key = "C", numbers = "17 47 17 17 47 47 17 17 57 47 17 57", hand = "left", pattern = "blocked" }
+ladder = { from = 72, to = 96, step = 8 }
+
+[[exercise]]
+id = "blues-f"
+tempo = 84
+chords = { key = "F", numbers = "17 17 17 17 47 47 17 17 57 47 17 57", hand = "left", pattern = "blocked" }

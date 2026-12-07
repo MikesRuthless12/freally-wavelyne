@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dominican-dembow-2010s-126-nylon-guitar",
+  "type": "artist",
+  "name": "Dominican Dembow 2010s · 126 BPM · nylon guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dominican-dembow"
+  ],
+  "era": "2010–present",
+  "genres": [
+    "dembow",
+    "latin",
+    "urbano",
+    "merengue"
+  ],
+  "relatedGenres": [
+    "dominican-dembow",
+    "reggaeton",
+    "dancehall",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 135,
+      "mode": 126
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Cm",
+        "Dm",
+        "Fm",
+        "Gm",
+        "G#m"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th"
+    },
+    "percs": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "timbreHint": "nylon_guitar",
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  }
+}

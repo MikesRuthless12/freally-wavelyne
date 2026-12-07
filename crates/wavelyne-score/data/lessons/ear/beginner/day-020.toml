@@ -1,0 +1,49 @@
+day = 20
+title = "Tunes in G"
+minutes = 20
+gate = "tune-g"
+
+[[step]]
+kind = "review"
+item = "day-019/tune-three"
+text = "Warm up: three-note tunes in C."
+
+[[step]]
+kind = "read"
+text = """
+The same little tunes, moved to G position. Home is now G, under your thumb, and the tune may climb to A or B and come back.
+
+Listen to one and you'll notice it feels just like yesterday's. A tune's shape doesn't change when it moves to a new home; only the keys do. That is why you can learn to hear shapes rather than single notes — they work anywhere.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-g"
+memory = true
+text = "Listen to a few tunes in G."
+
+[[step]]
+kind = "ask"
+exercise = "tune-g"
+text = "Play each tune back from home G, in time."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers out wide, then make a loose fist. Twice, slowly."
+
+[[step]]
+kind = "ask"
+exercise = "clap-eighths-more"
+text = "Rhythms with eighths, tapped back on Middle C."
+
+[[exercise]]
+id = "tune-g"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 201, count = 6, bars = 1, span = 3, lengths = ["q", "h"], key = "G" }
+
+[[exercise]]
+id = "clap-eighths-more"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 202, count = 6, rhythms = ["e e q h", "q e e q q", "e e e e h", "q q e e q", "e e q e e q", "h e e q", "e e e e e e q"] }

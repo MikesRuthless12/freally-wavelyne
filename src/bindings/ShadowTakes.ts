@@ -4,7 +4,7 @@ import type { ShadowTake } from "./ShadowTake";
 /**
  * ⛔ **The takes nobody chose, and what they cost** — TASK-060, FR-019.
  *
- * ⛔ **Ronin never throws one away.** F-13: *"Never prune automatically, by
+ * ⛔ **Wavelyne never throws one away.** F-13: *"Never prune automatically, by
  * age, by count or by size. Never hide the storage cost."* The honest way to
  * bound this is to tell the producer the number, which is what this carries.
  */

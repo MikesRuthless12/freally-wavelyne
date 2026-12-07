@@ -1,0 +1,343 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-drill-2010s-136-soft-bell",
+  "type": "artist",
+  "name": "Chicago Drill 2010s · 136 BPM · soft bell",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "chicago-drill"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "rap",
+    "drill",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "chicago-drill",
+    "rnb-2000s",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 145,
+      "mode": 136
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "modes": [
+    {
+      "name": "drill",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 145,
+          "mode": 136
+        }
+      },
+      "drums": {
+        "hihat": {
+          "base": "16th",
+          "fillDensity": 0.45
+        },
+        "bass808": {
+          "distortion": "medium",
+          "slideProb": 0.2,
+          "sustain": "legato"
+        }
+      },
+      "chords": {
+        "harmonicRhythm": "vamp"
+      }
+    },
+    {
+      "name": "rap-sung",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 90,
+          "max": 100,
+          "mode": 95
+        },
+        "halfTime": false
+      },
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24"
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": 0.3
+        },
+        "bass808": {
+          "distortion": "none",
+          "sustain": "staccato",
+          "slideProb": 0.3
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          6
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": "1_per_bar"
+      }
+    }
+  ],
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "tresilloBias": 0.45,
+      "lockTo808": 0.95
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "ghost": {
+        "prob": 0.28,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.32,
+          0.5
+        ]
+      },
+      "offGridMs": [
+        0,
+        3
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.42,
+      "velocities": {
+        "main": [
+          0.7,
+          0.94
+        ],
+        "ghost": [
+          0.34,
+          0.54
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.45,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.34,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.25,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8",
+          "M2"
+        ],
+        "weights": [
+          3,
+          2,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "register": [
+        20,
+        35
+      ],
+      "distortion": "medium"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "16t"
+      ],
+      "velocityRampRange": [
+        50,
+        106
+      ],
+      "rampJitter": 11,
+      "descendProb": 0.3,
+      "gapProb": 0.38,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 2
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      86
+    ],
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.34,
+      "descend": 0.42,
+      "arch": 0.24
+    },
+    "chordToneBias": 0.8,
+    "halfStepDissonance": 0.05,
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "soft_bell"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.34,
+      "seventh": 0.48,
+      "ninth": 0.18
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        50,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.22
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

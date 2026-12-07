@@ -1,0 +1,64 @@
+day = 954
+title = "Lighthouse, bars 5–8; the sharp keys"
+minutes = 25
+gate = "lig-954"
+
+[[step]]
+kind = "review"
+item = "day-953/lig-953"
+text = "Warm up: Lighthouse, bars 1–4."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5 to 8 repeat the loop, then turn in bar 8 to D sharp — the dominant — so the music has somewhere to go.
+
+The sharp keys form a chain, the **circle of fifths**: G has one sharp, D two, A three, E four, B five, F sharp six. Each new key starts a fifth higher, and its new sharp is its seventh note, a step below home. Today the two newest links of the chain.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lig-954"
+text = "Lighthouse, bars 5–8, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "lig-954"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "b-954"
+text = "B major, hands together, from ♩ = 76."
+
+[[step]]
+kind = "timed"
+exercise = "fs-954"
+text = "F sharp major, hands together, from ♩ = 66."
+
+[[exercise]]
+id = "lig-954"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+right = "B4 q 1, D#5 q 2, G#5 q. 4, A#5 e 5 | B5 h 5, G#5 q 3, E5 q 1 | F#5 q 3, D#5 q 2, B4 q 1, D#5 q 2 | A#4 q 1, C#5 q 2, D#5 h 3"
+left = "G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "b-954"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+scale = { key = "B", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fs-954"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "F#", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

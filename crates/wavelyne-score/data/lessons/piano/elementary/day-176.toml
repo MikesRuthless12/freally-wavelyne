@@ -1,0 +1,50 @@
+day = 176
+title = "Above the treble staff"
+minutes = 25
+gate = "high-notes"
+
+[[step]]
+kind = "review"
+item = "day-175/sonatina-final"
+text = "Warm up: the Sonatina in C."
+
+[[step]]
+kind = "read"
+text = """
+The treble staff's top line is F. Above it, notes sit on **ledger lines** — short extra lines for one note each. G sits just above the staff; A is on the first ledger line; B above it; C on the second ledger line.
+
+The quick way to read them: count up the lines in steps of a third — F (top line), A (first ledger), C (second ledger). Spaces fall between: G, B.
+
+Today: find them on the keys, then a tune that lives up there.
+"""
+
+[[step]]
+kind = "try"
+exercise = "find-high"
+text = "Find A5, B5 and C6 wherever they're shown."
+
+[[step]]
+kind = "try"
+exercise = "high-notes"
+text = "A tune above the staff, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "high-notes"
+text = "In time."
+
+[[exercise]]
+id = "find-high"
+tempo = 60
+drill = { find = ["A5", "B5", "C6", "G5"], range = ["F5", "C6"], hand = "right", count = 12 }
+
+[[exercise]]
+id = "high-notes"
+tempo = 72
+meter = [4, 4]
+right = "C6 q 5, B5 q 4, A5 q 3, G5 q 2 | F5 q 1, G5 q 2, A5 h 3 | B5 q 4, C6 q 5, A5 q 3, F5 q 1 | G5 w 2"
+check = { window = 80 }

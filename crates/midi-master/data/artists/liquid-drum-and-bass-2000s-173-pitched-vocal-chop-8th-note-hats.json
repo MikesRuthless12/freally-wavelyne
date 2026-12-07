@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-2000s-173-pitched-vocal-chop-8th-note-hats",
+  "type": "artist",
+  "name": "Liquid Drum & Bass 2000s · 173 BPM · pitched vocal chop, 8th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "dnb",
+    "liquid-dnb",
+    "halftime",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "neurofunk",
+    "jungle",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 175,
+      "mode": 173
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.95,
+      "velocityVar": 0.08
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.68
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.4,
+        "pos": [
+          "2a",
+          "3e"
+        ],
+        "vel": [
+          0.22,
+          0.4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "shaker"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -10
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.42,
+      "arch": 0.34
+    },
+    "chordToneBias": 0.82,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.24,
+      "seventh": 0.5,
+      "ninth": 0.26
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        40,
+        70
+      ],
+      "topVoiceStepwise": true
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "mirror_kick",
+    "register": [
+      26,
+      38
+    ],
+    "glideProb": 0.4,
+    "passingTones": [
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.12
+  },
+  "modes": [
+    {
+      "name": "liquid",
+      "weight": 3,
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.68
+        }
+      }
+    },
+    {
+      "name": "halftime",
+      "weight": 2,
+      "session": {
+        "halfTime": true
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            1,
+            2
+          ],
+          "anchors": [
+            "1"
+          ],
+          "secondaryAnchor": "3&",
+          "syncopation": 0.2
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "ghost": {
+            "prob": 0.2
+          }
+        },
+        "hihat": {
+          "fillDensity": 0.35
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          1,
+          2
+        ],
+        "emptyBarBias": 0.45
+      },
+      "bassline": {
+        "followRootsProb": 0.96,
+        "glideProb": 0.55,
+        "anticipationProb": 0.06
+      }
+    }
+  ]
+}

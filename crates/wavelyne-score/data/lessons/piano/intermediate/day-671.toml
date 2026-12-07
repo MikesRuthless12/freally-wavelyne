@@ -1,0 +1,53 @@
+day = 671
+title = "Reading in four new keys"
+minutes = 25
+gate = "read671b"
+
+[[step]]
+kind = "review"
+item = "day-659/read659c"
+text = "Warm up: a new reading in C♯ minor."
+
+[[step]]
+kind = "read"
+text = "Reading in the four new keys, in three meters. Read the key signature twice: once for the sharps or flats, and once to decide between the major key and its relative minor. The last note usually tells you."
+
+[[step]]
+kind = "perform"
+exercise = "read671a"
+text = "Eight bars in E major."
+
+[[step]]
+kind = "perform"
+exercise = "read671b"
+text = "Eight bars in F minor, in 6/8."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read671c"
+text = "Eight bars in A♭ major, in three."
+
+[[exercise]]
+id = "read671a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 6711 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read671b"
+tempo = 80
+meter = [6, 8]
+read = { hand = "both", position = "Fm", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 6712 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read671c"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, marks = true, seed = 6713 }
+check = { window = 90 }

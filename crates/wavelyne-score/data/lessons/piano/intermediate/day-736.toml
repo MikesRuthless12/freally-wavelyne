@@ -1,0 +1,54 @@
+day = 736
+title = "Corridor at Midnight: the swell"
+minutes = 25
+gate = "clock736-swell"
+
+[[step]]
+kind = "review"
+item = "day-735/clock735"
+text = "Warm up: Corridor at Midnight, once through."
+
+[[step]]
+kind = "read"
+text = """
+A film cue tells a story with loudness as much as with notes. Corridor at Midnight should start almost in a whisper — the house asleep — and grow as the harmony turns towards A major, so that bars 8 to 10 are the loudest. Then let it fall away again for the return of E–G–B flat and the last quiet chord.
+
+Make the growth gradual: a little more weight in the arm with each bar, never a sudden jump. The left hand's footsteps follow the right hand up and down, a shade softer.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "clock736"
+text = "In time, up to the full tempo, evenly loud first."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "clock736-swell"
+text = "Now with the shape: soft, growing to bars 8–10, fading to the end."
+
+[[step]]
+kind = "perform"
+exercise = "clock736-swell"
+text = "A performance with the swell. Tell the story."
+
+[[exercise]]
+id = "clock736"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 69, step = 3 }
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 55, spread = 40 }
+
+[[exercise]]
+id = "clock736-swell"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 55, spread = 40, dynamics = "swell" }

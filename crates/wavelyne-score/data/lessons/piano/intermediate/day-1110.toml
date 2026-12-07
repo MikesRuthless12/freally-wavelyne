@@ -1,0 +1,81 @@
+day = 1110
+title = "Landmarks: starting anywhere"
+minutes = 25
+gate = "m-esdrop"
+
+[[step]]
+kind = "review"
+item = "day-1109/m-es"
+text = "Warm up: Evening Song."
+
+[[step]]
+kind = "read"
+text = """
+A **landmark** is a place in a piece you can start from without going back to the beginning. Evening Song has four: bars 1, 5, 9 and 13, the start of each phrase. If your memory slips in a performance, you jump to the next landmark and carry on.
+
+Practise starting from each one, from memory. Then let the stage stop the music at a random bar, and come back in at the next bar line.
+"""
+
+[[step]]
+kind = "try"
+exercise = "m-es5"
+memory = true
+text = "From bar 5, from memory."
+
+[[step]]
+kind = "try"
+exercise = "m-es9"
+memory = true
+text = "From bar 9."
+
+[[step]]
+kind = "try"
+exercise = "m-es13"
+memory = true
+text = "From bar 13."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "m-esdrop"
+memory = true
+text = "The stage stops somewhere: come back in at the next bar line."
+
+[[exercise]]
+id = "m-es5"
+tempo = 63
+meter = [4, 4]
+rit = 2
+right = "Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "m-es9"
+tempo = 63
+meter = [4, 4]
+rit = 2
+right = "C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "m-es13"
+tempo = 63
+meter = [4, 4]
+rit = 2
+right = "C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "m-esdrop"
+tempo = 63
+meter = [4, 4]
+drop = true
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70 }

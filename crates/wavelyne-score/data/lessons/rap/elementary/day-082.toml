@@ -1,0 +1,58 @@
+day = 82
+title = "Threes against four"
+minutes = 30
+gate = "song-six-threes"
+
+[[step]]
+kind = "review"
+item = "day-081/kick-332"
+text = "Warm up: the five-kick pattern."
+
+[[step]]
+kind = "read"
+text = """
+The squeeze in the jersey club kick is a small case of a big idea: **groups of three against a bar of four**. Count three sixteenths, again and again: 3, 3, 3, 3, then 4 to finish the bar. Put a stressed syllable, or a rhyme, at the start of every group and the stresses roll *across* the beats instead of sitting on them, then land back on beat one.
+
+*GOLD-en and FRO-zen and O-pen and CHO-sen*
+
+The stresses fall on cells 1, 4, 7 and 10: never quite where the drums are, until the bar comes round. This is not the same as triplets. A triplet splits one beat into three; a group of three cells spans three quarters of a beat, so the groups drift against the beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "threes"
+text = "One tap at the start of each group of three cells, four groups and a longer note, twice."
+
+[[step]]
+kind = "timed"
+exercise = "threes"
+text = "Tap only the group starts; hear them drift against the click and come home on one."
+
+[[step]]
+kind = "read"
+text = """
+Now choose which of the week's four sketches becomes **Song 6**: drill, Memphis, plugg or jersey club. Choose the one you most want to hear finished, not the one that is furthest along.
+"""
+
+[[step]]
+kind = "make"
+id = "song-six-threes"
+tool = "flow"
+text = "Open the sketch you chose and grow its first verse to the style's full length (eight or sixteen bars), with one passage whose stresses fall in groups of three; tap it in."
+targets = ["multis:3", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Look at the passage on the grid: are its stressed syllables three cells apart? A passage in threes is hard to hold for long; two bars is plenty before the flow comes back to the beat. Save a version called *Song 6, verse 1*.
+"""
+
+[[exercise]]
+id = "threes"
+tempo = 100
+click = "two-four"
+rhythm = { key = "C4", pattern = "e. e. e. e. q | e. e. e. e. q" }

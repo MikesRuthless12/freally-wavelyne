@@ -1,0 +1,91 @@
+day = 7
+title = "Review, and a first performance"
+minutes = 20
+review = true
+gate = "first-tune-take"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: lighter, and just as important. Going back over what you know, a little apart from when you learned it, is what makes it stay. Today we review the week, learn one new thing — music in three — and give a first performance.
+"""
+
+[[step]]
+kind = "review"
+item = "day-003/letters"
+text = "The letter drill."
+
+[[step]]
+kind = "review"
+item = "day-004/c-five-rh"
+text = "The right hand's five-finger pattern."
+
+[[step]]
+kind = "review"
+item = "day-005/c-five-lh"
+text = "The left hand's."
+
+[[step]]
+kind = "review"
+item = "day-006/landmarks"
+text = "Landmark reading."
+
+[[step]]
+kind = "read"
+text = """
+The two numbers at the start of a piece are its **time signature**. The top number says how many beats are in each bar. So far every bar had four. Music in **3/4** has three beats in a bar — count "one, two, three", with a gentle lean on "one". It's the feel of a waltz.
+
+A **dotted half note** lasts three beats: the dot adds half the note's length again. In 3/4 it fills a whole bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-rh"
+
+[[step]]
+kind = "try"
+exercise = "waltz-rh"
+text = "An eight-bar piece in three, right hand alone."
+
+[[step]]
+kind = "try"
+exercise = "waltz-lh"
+text = "Its left-hand part, alone."
+
+[[step]]
+kind = "break"
+text = "A short rest before your performance."
+
+[[step]]
+kind = "perform"
+exercise = "first-tune-take"
+text = """
+Your first performance: Day 4's tune, from beginning to end, without stopping. If a note goes wrong, keep going — a performance keeps the beat moving. You'll get a short summary afterwards.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Listen back to yourself in your mind and ask two questions. Was it **steady** — did the beat stay the same all the way through? Was it **even** — did every note sound about as loud as its neighbours? Whatever the answers, they are next week's targets.
+"""
+
+[[exercise]]
+id = "waltz-rh"
+tempo = 72
+meter = [3, 4]
+right = "C4 q 1, D4 q 2, E4 q 3 | F4 h. 4 | E4 q 3, D4 q 2, C4 q 1 | D4 h. 2 | E4 q 3, F4 q 4, G4 q 5 | E4 h. 3 | D4 q 2, E4 q 3, D4 q 2 | C4 h. 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "waltz-lh"
+tempo = 72
+meter = [3, 4]
+left = "C3 h. 5 | D3 h. 4 | E3 h. 3 | G3 h. 1 | C3 h. 5 | E3 h. 3 | G3 h. 1 | C3 h. 5"
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "first-tune-take"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | E4 q 3, D4 q 2, E4 h 3 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | D4 q 2, C4 q 1, D4 h 2 | E4 q 3, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1 | D4 q 2, E4 q 3, D4 q 2, D4 q 2 | C4 w 1"
+check = { window = 120 }

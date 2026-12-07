@@ -1,0 +1,46 @@
+day = 132
+title = "The arc of a whole track"
+minutes = 30
+gate = "arc"
+
+[[step]]
+kind = "read"
+text = """
+In a pop song you planned energy section by section. A techno track is better planned **eight bars at a time**: a section of thirty-two bars may hold four small steps. Drawn out, the curve looks less like hills and valleys and more like a long, slow staircase with one deep dip in it.
+
+Today you write that plan at eight-bar resolution and hold the track up against it.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write the whole track as 8-bar steps, one line each, with an energy number and the move that makes it, such as 'Bars 33–40 — 3 — counter in'."
+minutes = 10
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "arc"
+tool = "song"
+text = "Carry on with your techno track and make it follow your 8-bar plan, adjusting one move at a time. Check wants the first hook above the first verse and the bridge in energy."
+start = { style = "techno", seed = 127, song = true }
+minutes = 10
+targets = ["energy:hook:verse", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the screen."
+
+[[step]]
+kind = "read"
+text = """
+The readout scores whole sections, so an 8-bar step inside a long section won't show as its own number. Use your ear for those: play the bars either side of each step and listen for whether the move happened.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: the step in your plan the track meets least well, and what you'd try next."
+targets = ["items:1"]

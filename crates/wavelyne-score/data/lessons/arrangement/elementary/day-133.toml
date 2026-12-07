@@ -1,0 +1,48 @@
+day = 133
+title = "Review: the techno track, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the techno track gets finished. This week you changed one thing at a time, built tension from repetition, brought the kick back alone, subtracted at the peak and stretched the outro.
+
+Listen today for patience: does each change arrive when the repetition has earned it?
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Play your techno track from the top without stopping, and note any 8-bar step that passes without a change you planned."
+start = { style = "techno", seed = 127, song = true }
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes until the track follows your plan, then save it as 'Techno — finished'. Check runs fours, a part sitting out between two sections it plays in, and the first hook above the bridge and the verse."
+minutes = 10
+targets = ["fours", "drop-out", "energy:hook:bridge", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Set your 8-bar plan from Day 132 against the result: one line per section, the plan's number beside the readout's, with a star wherever an 8-bar step passed without its change."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "patience"
+tool = "notebook"
+text = "Write a few sentences: what did arranging in such small steps teach you about how much one change can do?"
+targets = ["words:30"]

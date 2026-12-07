@@ -1,0 +1,58 @@
+day = 134
+title = "Two voices"
+minutes = 25
+gate = "canon"
+
+[[step]]
+kind = "review"
+item = "day-133/lullaby"
+text = "Warm up: the Lullaby."
+
+[[step]]
+kind = "read"
+text = """
+So far the left hand has mostly accompanied: chords, broken chords, a bass note. Music from around 1700 often works differently. Each hand plays a **voice** — a tune of its own — and the two tunes fit together. This is called **counterpoint**.
+
+The simplest kind is a **canon**: one hand plays a tune, and the other plays the same tune a little later. Today the left hand copies the right, one bar behind and an octave lower. Listen to both tunes at once — that's the skill this week builds.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "canon"
+text = "Listen for the left hand entering with the same tune."
+
+[[step]]
+kind = "try"
+exercise = "canon-tune"
+text = "The tune alone, right hand, then the left."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "canon"
+text = "The canon: the left hand enters in bar 2."
+
+[[step]]
+kind = "timed"
+exercise = "canon"
+text = "In time: two tunes, both clear."
+
+[[exercise]]
+id = "canon-tune"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, G4 q 5, F4 q 4, D4 q 2 | E4 q 3, C4 q 1, D4 h 2 | C4 w 1"
+left = "E3 q 3, G3 q 1, F3 q 2, D3 q 4 | E3 q 3, C3 q 5, D3 h 4 | C3 w 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "canon"
+tempo = 66
+ladder = { from = 60, to = 80, step = 4 }
+meter = [4, 4]
+right = "E4 q 3, G4 q 5, F4 q 4, D4 q 2 | E4 q 3, C4 q 1, D4 h 2 | C4 w 1 | r w"
+left = "r w | E3 q 3, G3 q 1, F3 q 2, D3 q 4 | E3 q 3, C3 q 5, D3 h 4 | C3 w 5"
+check = { window = 80 }

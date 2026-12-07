@@ -1,0 +1,46 @@
+day = 413
+title = "Review: inversions and G minor"
+minutes = 25
+review = true
+gate = "sw-413"
+
+[[step]]
+kind = "read"
+text = "Review Day: chords in their three positions, the new key, and a take of the whole of Spinning Wheel."
+
+[[step]]
+kind = "review"
+item = "day-407/inv-f-rh"
+text = "F major's three positions, right hand."
+
+[[step]]
+kind = "review"
+item = "day-408/inv-g-lh"
+text = "G major's three positions, left hand."
+
+[[step]]
+kind = "review"
+item = "day-411/gm-two-ht-q"
+text = "G minor, hands together."
+
+[[step]]
+kind = "review"
+item = "day-412/bell"
+text = "Bell Tower."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "sw-413"
+text = "Spinning Wheel, all twelve bars, without stopping."
+
+[[exercise]]
+id = "sw-413"
+tempo = 58
+meter = [4, 4]
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5 | G4 s 1, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 s 2, B4 s 3, A4 s 2, G4 s 1, A4 s 2, B4 q 3 | C5 s 4, B4 s 3, A4 s 2, B4 s 3, C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 h 2 | B4 s 3, C5 s 4, D5 s 5, B4 s 3, G4 s 1, A4 s 2, B4 s 3, G4 s 1, D5 s 5, C5 s 4, B4 s 3, A4 s 2, G4 q 1 | A4 s 2, B4 s 3, C5 s 4, A4 s 2, G4 h. 1 | C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 s 3, F4 s 4, D4 s 2, C4 q 1 | G4 s 5, F4 s 4, E4 s 3, D4 s 2, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 h 2 | C4 s 1, E4 s 3, G4 s 5, E4 s 3, C4 h. 1"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | F#2 q 5, D3 q 1, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, B2 q 3, D3 q 1 | D3 q 1, G2 h. 5 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | C3 q 5, A3 q 1, F3 q 2, A3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3+E3+G3 w 5+3+1"
+check = { window = 60 }

@@ -1,0 +1,80 @@
+day = 1153
+title = "Night Window, the second half"
+minutes = 30
+gate = "lamp-lh2"
+
+[[step]]
+kind = "timed"
+exercise = "sixth-a"
+text = "A major a sixth apart: the left hand from C sharp, the right from A."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 16 hold the tune's richest colours. Bar 10 turns the home chord into F7, which leans towards B flat. Bar 12 darkens B flat into **B flat minor** — a chord borrowed from the minor key — and the voicing then slides down by half steps into bar 13.
+
+Play that slide slowly and listen to it. It is the moment of the whole tune.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lamp-lh2"
+view = "top"
+text = "The second half's voicings, from above."
+
+[[step]]
+kind = "try"
+exercise = "lamp-lh2"
+text = "Left hand alone, bars 9 to 16. Feel the half-step slide from bar 12 into bar 13."
+
+[[step]]
+kind = "try"
+exercise = "lamp-rh2"
+text = "The right hand over the stage's left hand. Bar 12 has a D flat: the tune follows the borrowed chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-1152/chorale-rh"
+text = "The chorale's two voices, right hand."
+
+[[step]]
+kind = "try"
+exercise = "chorale"
+text = "The chorale with its bass: one quiet note a beat in the left hand, under the right hand's pairs."
+
+[[exercise]]
+id = "sixth-a"
+tempo = 66
+ladder = { from = 66, to = 80, step = 7 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lamp-lh2"
+tempo = 56
+meter = [4, 4]
+swing = true
+left = "E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 70, held = 0.9 }
+
+[[exercise]]
+id = "lamp-rh2"
+tempo = 56
+meter = [4, 4]
+swing = true
+along = "left"
+right = "A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 70 }
+
+[[exercise]]
+id = "chorale"
+tempo = 66
+meter = [4, 4]
+right = "B4+D5 q 1+3, C5+E5 q 2+4, A4+F#5 q 1+5, B4+G5 q 1+5 | G4+E5 q 1+5, G4+D5 q 1+4, E4+C5 q 1+5, D4+B4 q 1+4 | F#4+A4 q 1+2, G4+B4 q 1+3, E4+C5 q 1+4, F#4+D5 q 1+5 | G4+B4 q 2+4, F#4+A4 q 1+3, D4+G4 h 1+3 | G4+B4 q 1+3, G4+C5 q 1+4, B4+D5 q 2+4, C5+E5 q 3+5 | B4+D5 q 3+5, A4+C5 q 2+4, G4+B4 q 1+3, F#4+A4 q 1+2 | G4+B4 q 1+3, B4+D5 q 2+4, A4+C5 q 1+3, F#4+A4 q 1+2 | D4+G4 w 1+3"
+left = "G2 q, C3 q, D3 q, G2 q | C3 q, B2 q, A2 q, G2 q | D3 q, G2 q, A2 q, D3 q | G2 q, D3 q, G2 h | G2 q, A2 q, B2 q, C3 q | G2 q, F#2 q, E2 q, D2 q | G2 q, B2 q, C3 q, D3 q | G2 w"
+check = { window = 60, top = 10 }

@@ -1,0 +1,93 @@
+day = 38
+title = "The flam accent"
+minutes = 25
+gate = "flam-accent"
+
+[[step]]
+kind = "review"
+item = "day-037/triplet-accents"
+text = "Warm up with yesterday's accented triplets: R L R, L R L."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's accented triplets are nearly a rudiment already. Put a flam on each accent and you have the **flam accent**: a flam, then two taps, in triplets. **lR L R, rL R L**: the small letter is the grace note.
+
+Say it as you play: "**flam**-tap-tap, **flam**-tap-tap". Like the triplets, it changes hands every beat, so each flam is played the other way round from the last.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The heights make it work. Follow the right hand through one beat: it plays the main stroke from high and stops low (a down stroke), plays its tap low, then plays the next beat's grace note from low. Meanwhile the left hand taps low and then lifts high for its own main stroke on the next beat.
+
+It's a lot to think about, so start slowly. The first beat is a rest, so the grace note before beat two has somewhere to go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "flam-accent-slow"
+view = "side"
+slow = true
+text = "At half speed, from the side: flam-tap-tap, the hands trading heights every beat."
+
+[[step]]
+kind = "try"
+exercise = "flam-accent-slow"
+text = "Wait mode: say “flam-tap-tap” as you play."
+
+[[step]]
+kind = "timed"
+exercise = "flam-accent-slow"
+text = "In time, slowly. Each flam one thick sound, the taps soft."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, roll your wrists in slow circles, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Three heights again: the main strokes accented, the taps plain, the grace notes softest of all. The check listens for each one.
+
+When the flam accent flows, it rolls along with a lilt, the accent swinging from hand to hand. If it stiffens, go back to plain accented triplets for a few bars, then add the grace notes back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "flam-accent"
+view = "front"
+text = "The flam accent in tempo."
+
+[[step]]
+kind = "timed"
+exercise = "flam-accent"
+text = "Two bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "flam-accent"
+text = "One take, start to finish: flam-tap-tap, rolling along."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 38: the flam accent, flams and triplets in one rudiment. Tomorrow, another rudiment in triplets: the double paradiddle.
+"""
+
+[[exercise]]
+id = "flam-accent-slow"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 48, snare = "...........g X...x...x..g X...x...x..g X...x...x..g | X...x...x..g X...x...x..g X...x...x..g X...x...x...", sticking = "L  RLRR LRLL RLRR  LRLL RLRR LRLL RLR" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "flam-accent"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 68, step = 4 }
+kit = { steps = 48, snare = "...........g X...x...x..g X...x...x..g X...x...x..g | X...x...x..g X...x...x..g X...x...x..g X...x...x...", sticking = "L  RLRR LRLL RLRR  LRLL RLRR LRLL RLR" }
+check = { window = 100, accents = "written" }

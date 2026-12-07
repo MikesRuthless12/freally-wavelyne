@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-116-bright-pluck",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 116 BPM · bright pluck",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "street-pop",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 120,
+      "mode": 116
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "C",
+        "B",
+        "F#m",
+        "Gm",
+        "Abm"
+      ],
+      "weights": [
+        5,
+        4,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.53
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.62,
+      "tresilloBias": 0.42
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "fullTimeVariantProb": 0.25,
+      "transient": "medium"
+    },
+    "hihat": {
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "bongo",
+        "rim"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "tambourine": true,
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      67,
+      88
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      4,
+      7
+    ],
+    "loopVerbatim": true,
+    "twoBarCellRepeat": true,
+    "emptyBarBias": 0.16,
+    "timbreHint": "bright_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.28,
+      "seventh": 0.54,
+      "ninth": 0.18
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.82,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.06,
+    "anticipationProb": 0.35
+  }
+}

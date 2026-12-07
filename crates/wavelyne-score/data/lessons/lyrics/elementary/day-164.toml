@@ -1,0 +1,48 @@
+day = 164
+title = "Move a section"
+minutes = 30
+gate = "move"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a ferry deck in a crosswind. The rail wet with spray, the engine's shudder, the gulls following, the coast getting smaller."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Some rewrites move whole sections. A few that teachers often suggest:
+
+- **Start on the Hook.** The song opens with its title and the first Verse explains how we got here.
+- **Cut a Verse.** If two Verses do one job, the song may be stronger shorter.
+- **Swap two Verses.** If verse 3 is the more urgent scene, it might belong second.
+- **Move the Bridge.** Earlier, it changes the song's middle; later, it delays the last Hook.
+
+The Song view moves sections; the words follow bars, so after a move, put each line back under its section.
+"""
+
+[[step]]
+kind = "make"
+id = "move"
+tool = "lyrics"
+minutes = 14
+text = "Open one of your verse–chorus lyrics and save a version. Make one structural move, then fix the words so each line sits under its section, and play the song through."
+targets = ["title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Move your chair to a different spot for the rest of today's session."
+
+[[step]]
+kind = "read"
+text = "Play the old version, then the new. A moved section changes what the listener knows when. Notice whether the title arrives sooner or later, and whether that helps."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Keep the version you mean. One line: the move you tried, and what it changed about when the listener learns things."
+targets = ["words:12"]

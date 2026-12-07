@@ -1,0 +1,61 @@
+day = 57
+title = "Minor tunes"
+minutes = 20
+gate = "tune-am"
+
+[[step]]
+kind = "review"
+item = "day-056/int-all-down"
+text = "Warm up: falling intervals."
+
+[[step]]
+kind = "read"
+text = """
+Put your thumb on the A above Middle C, with B, C, D and E under fingers 2 to 5. Home is A, and today's tunes are in **A minor**.
+
+They use the same white keys as C major, but they treat A as home, and that changes everything. The third note above home is only three keys up — A to C — a minor third, and the whole tune takes on its darker colour.
+
+The tunes still start and end at home. Listen for the moment they touch C, the third: that's where the minor colour is strongest.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-minor-five"
+text = "Walk up A minor's five notes and back. Notice how different the same white keys feel with A as home."
+
+[[step]]
+kind = "watch"
+exercise = "tune-am"
+memory = true
+text = "Listen to a few minor tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-am"
+text = "Play each tune back from home A. The first note is lit."
+
+[[step]]
+kind = "break"
+text = "Sing the last minor tune you heard, softly, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "int-down-mix"
+text = "Falling thirds, fourths, fifths and the major sixth, from the lit note."
+
+[[exercise]]
+id = "a-minor-five"
+tempo = 60
+five = { key = "A", mode = "minor", hand = "right", pattern = "up-down" }
+
+[[exercise]]
+id = "tune-am"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 571, count = 6, bars = 1, span = 5, lengths = ["q", "h"], key = "Am" }
+
+[[exercise]]
+id = "int-down-mix"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 572, count = 8, intervals = ["m3", "M3", "P4", "P5", "M6"], direction = "down", range = ["C3", "C5"] }

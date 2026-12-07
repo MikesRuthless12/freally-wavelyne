@@ -1,0 +1,62 @@
+day = 554
+title = "Evening Lake: bars 5–8"
+minutes = 25
+gate = "lake-5-8-rh"
+
+[[step]]
+kind = "review"
+item = "day-553/lake-1-4-ht"
+text = "Warm up: bars 1–4, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bars 5–8 begin like bars 1–4, then climb higher, to the top B♭, and come home to E♭ in bar 8.
+
+A **phrase** is a musical sentence; this one is eight bars long. Let it grow towards bar 7 and settle in bar 8, as a voice would.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lake-5-8-rh"
+text = "Bars 5–8, right hand."
+
+[[step]]
+kind = "try"
+exercise = "lake-5-8-lh"
+text = "Bars 5–8, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back three times."
+
+[[step]]
+kind = "timed"
+exercise = "lk554-fsm"
+text = "F♯ harmonic minor, hands together. The raised seventh, E♯, is a white key: F."
+
+[[step]]
+kind = "timed"
+exercise = "lake-5-8-rh"
+text = "Bars 5–8, right hand, in time: one long line."
+
+[[exercise]]
+id = "lake-5-8-rh"
+tempo = 60
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "lake-5-8-lh"
+tempo = 60
+meter = [4, 4]
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "lk554-fsm"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

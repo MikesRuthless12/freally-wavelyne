@@ -1,0 +1,54 @@
+day = 467
+title = "Joy to the World with both hands"
+minutes = 25
+gate = "joy"
+
+[[step]]
+kind = "review"
+item = "day-466/a-two-ht-e"
+text = "Warm up: A major in eighths."
+
+[[step]]
+kind = "read"
+text = "The left hand plays a chord a bar, mostly C major, sometimes G. Put it down with the first note of the bar and hold it while the right hand skips above — two hands, two jobs: one still, one moving."
+
+[[step]]
+kind = "try"
+exercise = "joy-lh"
+text = "The left hand's chords alone."
+
+[[step]]
+kind = "try"
+exercise = "joy"
+text = "Both hands, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "joy"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "joy"
+text = "Once more, the dotted notes crisp and the chords held."
+
+[[exercise]]
+id = "joy-lh"
+tempo = 72
+classic = "joy-to-the-world"
+bars = [1, 20]
+hands = "left"
+check = { window = 70, held = 0.8, spread = 60 }
+
+[[exercise]]
+id = "joy"
+tempo = 66
+classic = "joy-to-the-world"
+bars = [1, 20]
+hands = "both"
+ladder = { from = 66, to = 90, step = 6 }
+check = { window = 70, spread = 60 }

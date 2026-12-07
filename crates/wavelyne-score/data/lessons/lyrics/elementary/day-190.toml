@@ -1,0 +1,50 @@
+day = 190
+title = "Your own brief"
+minutes = 30
+gate = "first-section"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: the notice board in a corner shop. The cards for lost cats and rooms to let, the drawing pins, the faded ones nobody has taken down."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric nineteen is the last new song of this section, and this time you write the **brief**: the short list of decisions made before the first line.
+
+Writers who work for others are often handed a brief: a form, a feeling, a length, a deadline. Writing your own is good practice for that, and it makes you choose instead of drift.
+
+Decide the form (AAA with a refrain, AABA, or verse–chorus), the person (I or we, you, or she, he and they), the tense, whether it tells a story, the title, and whose melody: the example's, or one you make.
+"""
+
+[[step]]
+kind = "make"
+id = "brief"
+tool = "notebook"
+minutes = 5
+text = "Your brief, one decision to a line: the form, the person, the tense, story or not, the title, and whose melody."
+targets = ["timer", "items:6"]
+
+[[step]]
+kind = "make"
+id = "first-section"
+tool = "lyrics"
+minutes = 12
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Start a new song from today's example and shape it into the form your brief names. Write its first section, true to the brief."
+targets = ["song", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Read your brief aloud once, standing up, as if you were handing it to someone else."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric nineteen, first section*. One line: the decision in your brief that shaped today's lines most."
+targets = ["words:12"]

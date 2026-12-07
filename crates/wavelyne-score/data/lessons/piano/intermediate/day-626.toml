@@ -1,0 +1,62 @@
+day = 626
+title = "Broken sevenths"
+minutes = 25
+gate = "cad626-g-broken"
+
+[[step]]
+kind = "review"
+item = "day-625/silent-e625"
+text = "Warm up: Silent Night in E."
+
+[[step]]
+kind = "read"
+text = """
+The cadence broken: each chord played one note at a time, up and back. Listen for the moment the seventh arrives — it leans, and the home chord releases it.
+
+In the left hand, the chords play F, C7 and F, broken: root, third, top, third.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cad626-c-broken"
+text = "C, G7, C, broken, right hand."
+
+[[step]]
+kind = "try"
+exercise = "cad626-g-broken"
+text = "G, D7, G, broken, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lh626-f"
+text = "The left hand: F, C7, F, broken."
+
+[[step]]
+kind = "timed"
+exercise = "cad626-g-broken"
+text = "G, D7, G, broken, in time."
+
+[[exercise]]
+id = "cad626-c-broken"
+tempo = 66
+meter = [4, 4]
+right = "C4 e 1, E4 e 3, G4 e 5, E4 e 3, B3 e 1, F4 e 4, G4 e 5, F4 e 4 | C4 e 1, E4 e 3, G4 e 5, E4 e 3, C4+E4+G4 h 1+3+5"
+check = { window = 70 }
+
+[[exercise]]
+id = "cad626-g-broken"
+tempo = 66
+meter = [4, 4]
+right = "G3 e 1, B3 e 3, D4 e 5, B3 e 3, F#3 e 1, C4 e 4, D4 e 5, C4 e 4 | G3 e 1, B3 e 3, D4 e 5, B3 e 3, G3+B3+D4 h 1+3+5"
+check = { window = 70 }
+
+[[exercise]]
+id = "lh626-f"
+tempo = 66
+meter = [4, 4]
+chords = { key = "F", progression = "I V7 I V7 I", hand = "left", pattern = "broken" }
+check = { window = 75 }

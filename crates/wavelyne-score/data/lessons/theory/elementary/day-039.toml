@@ -1,0 +1,79 @@
+day = 39
+title = "Basslines from chord tones"
+minutes = 25
+gate = "bass-tones"
+
+[[step]]
+kind = "review"
+item = "day-038/slash-walk"
+text = "Warm up: the walking-down bass."
+
+[[step]]
+kind = "read"
+text = """
+A bassline of roots alone is solid, but plain. The chord's other notes — its third and fifth — give the line a shape. Start each bar on the root, then travel through the chord: the fifth, the octave, the third.
+
+Think of it in the chord's own numbers. Over any chord, 1, 3 and 5 are safe ground. Over A minor, that's A, C and E; over F, it's F, A and C.
+"""
+
+[[step]]
+kind = "try"
+exercise = "roots-fifths"
+text = "Root, fifth, octave, fifth on each chord: 1 6- 4 5 in C."
+
+[[step]]
+kind = "timed"
+exercise = "roots-fifths"
+text = "In time, every beat even, like a bass player locked to the kick drum."
+
+[[step]]
+kind = "read"
+text = """
+Add the third, and the line starts to sing: root, third, fifth, third. The third tells the ear whether the chord is major or minor, even when nobody plays the chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bass-tones"
+text = "The stage holds the chords; you play the bass through each chord's root, third and fifth."
+
+[[step]]
+kind = "break"
+text = "Stand up and shake your arms loose."
+
+[[step]]
+kind = "try"
+exercise = "bass-bounce"
+text = "A bouncier line on 1 4 5 1: a dotted root, a quick repeat, then the fifth and the third."
+
+[[step]]
+kind = "chart"
+style = "funk"
+seed = 39
+text = "In funk the bass is a lead instrument. Read the first row of this chart and plan a root-and-fifth line for it, chord by chord."
+
+[[step]]
+kind = "timed"
+exercise = "bass-tones"
+text = "The chord-tone bass in time under the stage's chords."
+
+[[exercise]]
+id = "roots-fifths"
+tempo = 80
+meter = [4, 4]
+left = "C3 q, G3 q, C4 q, G3 q | A2 q, E3 q, A3 q, E3 q | F2 q, C3 q, F3 q, C3 q | G2 q, D3 q, G3 q, D3 q"
+
+[[exercise]]
+id = "bass-tones"
+tempo = 80
+meter = [4, 4]
+along = "right"
+right = "E4+G4+C5 w | E4+A4+C5 w | F4+A4+C5 w | D4+G4+B4 w"
+left = "C3 q, E3 q, G3 q, E3 q | A2 q, C3 q, E3 q, C3 q | F2 q, A2 q, C3 q, A2 q | G2 q, B2 q, D3 q, B2 q"
+check = { hand = "left" }
+
+[[exercise]]
+id = "bass-bounce"
+tempo = 80
+meter = [4, 4]
+left = "C3 q., C3 e, G3 q, E3 q | F2 q., F2 e, C3 q, A2 q | G2 q., G2 e, D3 q, B2 q | C3 q., G2 e, C3 h"

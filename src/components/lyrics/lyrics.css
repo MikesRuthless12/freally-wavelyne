@@ -1,0 +1,341 @@
+/**
+ * ⛔⛔ **THE LYRIC LANE'S CHECKS, ITS DICTIONARY EDITOR AND THE FLOW GRID** —
+ * TASK-395, FR-109.
+ *
+ * The lane itself — its row, its blocks, its prompter line — is
+ * `arrangement.css`'s. Everything here is what TASK-395 adds to it: the line
+ * editor's ghost and its strip of suggestions, the checks drawn on a block
+ * (stress, rhyme, scheme, fit), the lane's four toggles and the flow grid's
+ * floating layer.
+ *
+ * ⛔ **Both themes from the tokens alone** — no colour is written here. ⛔ The
+ * green as a word or a line is `--color-primary-ink`, never the lime. ⛔ Every
+ * meaning drawn in a colour is also said: a rhyme's kind and a fit in the
+ * block's title, a stress as a weight AND an overline.
+ */
+
+/* ── The line editor ──────────────────────────────────────────────────── */
+
+.wavelyne-lyric-editor {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+/* ⚠ The field and the mirror under it share one box, one font and one
+ * padding, so the ghost lands exactly after the caret. */
+.wavelyne-lyric-field {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+
+.wavelyne-lyric-field > .wavelyne-lyric-input {
+  position: relative;
+  /* ⚠ See-through, so the ghost under it shows past the typed words. */
+  background: transparent;
+}
+
+.wavelyne-lyric-mirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-block: 1px;
+  padding-inline: 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  font-size: var(--text-small);
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* ⚠ The typed words are the field's to draw: here they only push the ghost along. */
+.wavelyne-lyric-mirror-typed {
+  visibility: hidden;
+}
+
+/* ⛔ **The rest of the likeliest word** — a suggestion, so the quiet ink. */
+.wavelyne-lyric-ghost {
+  color: var(--color-text-3);
+}
+
+/* ⛔ **The line changed from elsewhere while a draft was typed** (398.2 T1):
+ * said, with the way to take the new words — the quiet ink, a fact and not an
+ * alarm. ⚠ The sentence gives way first; its title holds it whole. */
+.wavelyne-lyric-changed {
+  display: flex;
+  min-width: 0;
+  flex-shrink: 1;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-lyric-changed-text {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-lyric-offers {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.wavelyne-lyric-offer {
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wavelyne-lyric-offer:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+/* ⚠ The ✓: keeping the word as typed is the strip's first offer. */
+.wavelyne-lyric-offer[data-keep='true'] {
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-lyric-offer:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ── The checks on a block ────────────────────────────────────────────── */
+
+/* ⛔ **A stressed syllable**: heavier and overlined — a shape, not a hue, so it
+ * reads without colour and beside the playhead's underline. */
+.wavelyne-lyric-syllable[data-stressed='true'] {
+  font-weight: 700;
+  text-decoration: overline;
+}
+
+/* ⚠ And in the prompter, for a singer: heavier only — the lit syllable's
+ * underline is the prompter's own. */
+.wavelyne-lyric-word[data-stressed='true'] {
+  font-weight: 700;
+}
+
+/* ⛔ **A line end coloured by its rhyme** — one ink a kind, each from a token
+ * that holds its contrast in both themes. The kind is said in the title. */
+.wavelyne-lyric-syllable[data-rhyme='perfect'],
+.wavelyne-flow-cell[data-rhyme='perfect'] {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-lyric-syllable[data-rhyme='family'],
+.wavelyne-flow-cell[data-rhyme='family'] {
+  color: var(--peer-2);
+}
+
+.wavelyne-lyric-syllable[data-rhyme='additive'],
+.wavelyne-flow-cell[data-rhyme='additive'] {
+  color: var(--peer-3);
+}
+
+.wavelyne-lyric-syllable[data-rhyme='subtractive'],
+.wavelyne-flow-cell[data-rhyme='subtractive'] {
+  color: var(--peer-1);
+}
+
+.wavelyne-lyric-syllable[data-rhyme='assonance'],
+.wavelyne-flow-cell[data-rhyme='assonance'] {
+  color: var(--color-info);
+}
+
+/* ⚠ Consonance is the loosest, and no scheme counts it: the plain ink, dotted. */
+.wavelyne-lyric-syllable[data-rhyme='consonance'],
+.wavelyne-flow-cell[data-rhyme='consonance'] {
+  color: var(--color-text);
+  text-decoration: underline dotted;
+}
+
+/* ⛔ A section's scheme, on its first line, and each line's letter in it. */
+.wavelyne-lyric-scheme,
+.wavelyne-lyric-letter {
+  margin-inline-end: var(--space-1);
+  padding-inline: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-lyric-scheme {
+  border-color: var(--color-primary-ink);
+}
+
+/* ⚠ *Common*, never wrong: the quiet ink. */
+.wavelyne-lyric-common {
+  margin-inline-start: var(--space-1);
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  font-style: italic;
+}
+
+/* ⛔ **The fit**, at the line's end: the count when it fits, how far it is off when not. */
+.wavelyne-lyric-fit {
+  margin-inline-start: var(--space-1);
+  padding-inline: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+/* ⚠ A line longer than its notes, or a word a rest breaks: the error ink, and
+ * a solid border — said in the title as well. */
+.wavelyne-lyric-fit[data-fit='long'],
+.wavelyne-lyric-fit[data-broken='true'] {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* ⚠ Fitted onto its notes: the green ink. */
+.wavelyne-lyric-fit[data-fitted='true'] {
+  border-color: var(--color-primary-ink);
+}
+
+/* ── The lane's toggles ───────────────────────────────────────────────── */
+
+/* ⛔ The group only: each toggle is the kit's icon toggle (THE LAYOUT PASS,
+ * TASK-437I: gray off, white under the pointer, green on, an LED pip —
+ * `kit.css`, held by `toggles.test.ts`), never a look of the lane's (M4's
+ * `/simplify`). */
+.wavelyne-lyric-toggles {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+}
+
+/* ── The flow grid ────────────────────────────────────────────────────── */
+
+/* ⛔ **A floating layer at the prompter's height in the z-index map** (40:
+ * over the application, under every modal — `prompter.css`), along the
+ * window's bottom so the arrangement and its lane stay in view above it. */
+.wavelyne-flow {
+  position: fixed;
+  z-index: 40;
+  inset-inline: var(--space-6);
+  inset-block-end: var(--space-6);
+  display: flex;
+  max-height: 45vh;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+}
+
+/* ⛔ THE LAYOUT PASS (TASK-437I, direction C): the head on the chassis, a lit edge under it;
+ * *Rap it* the grid's one rendered key, the close the kit's icon. */
+.wavelyne-flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--kit-chassis);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-flow-title {
+  margin: 0;
+  flex: 1;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.wavelyne-flow-pocket,
+.wavelyne-flow-prosody {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-flow-rows {
+  overflow: auto;
+  padding: var(--space-1) var(--space-2);
+}
+
+.wavelyne-flow-bar {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 7rem 1.5rem;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--hit-target-min);
+}
+
+.wavelyne-flow-num,
+.wavelyne-flow-count {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-flow-cells {
+  display: grid;
+  gap: 1px;
+}
+
+.wavelyne-flow-cell {
+  overflow: hidden;
+  min-height: 1.5rem;
+  padding-inline: 2px;
+  border-inline-start: 1px solid var(--grid-beat);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ⚠ Every beat's first sixteenth: the bar's beats at a glance. */
+.wavelyne-flow-cell[data-beat='true'] {
+  border-inline-start-color: var(--grid-bar);
+}
+
+.wavelyne-flow-four {
+  color: var(--color-primary-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+/* ⚠ A timed take's offset under its syllable: late positive, early negative. */
+.wavelyne-flow-off {
+  display: block;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-flow-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
+.wavelyne-flow-hint {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}

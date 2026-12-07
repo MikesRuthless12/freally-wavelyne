@@ -1,0 +1,89 @@
+day = 58
+title = "Naturals in G"
+minutes = 25
+gate = "natural-read"
+
+[[step]]
+kind = "review"
+item = "day-057/bass-tune-piece"
+text = "Warm up: the tune in the bass."
+
+[[step]]
+kind = "read"
+text = """
+The key signature sets the rule; accidentals make the exceptions. Listen for the moment this tune in G steps outside its key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "natural-read"
+memory = true
+text = "Listen. Early on, one note sounds darker than the key; later the same note returns bright."
+
+[[step]]
+kind = "read"
+text = """
+In G every F is F♯ — until a **natural** sign says otherwise. F♮ is the white key F, and it lasts to the end of its bar. In the next bar the key signature is back in charge, and F is F♯ again.
+
+So an accidental is a short holiday from the key signature: one bar, then home. In your look, spot each accidental and the bar line where it ends.
+"""
+
+[[step]]
+kind = "try"
+exercise = "natural-read"
+text = "Read it slowly. Two F naturals, then F♯ again in the next bar."
+
+[[step]]
+kind = "timed"
+exercise = "natural-read"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and breathe out slowly."
+
+[[step]]
+kind = "try"
+exercise = "sharp-read"
+text = "Now an extra sharp: C♯, leading up to D. It lasts to the bar line, too."
+
+[[step]]
+kind = "timed"
+exercise = "sharp-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. Key first in the look."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "natural-read"
+tempo = 72
+meter = [4, 4]
+right = "D5 q, C5 q, B4 q, A4 q | G4 q, F4 q, G4 h | A4 q, B4 q, C5 q, A4 q | G4 q, F#4 q, G4 h | B4 q, C5 q, D5 q, F5 q | E5 h, D5 h | C5 q, A4 q, F#4 q, A4 q | G4 w"
+left = "G2 w | C3 w | A2 w | D3 h, G2 h | G2 w | C3 w | D3 w | G2 w"
+
+[[exercise]]
+id = "sharp-read"
+tempo = 72
+meter = [3, 4]
+right = "B4 q 2, C#5 q 3, D5 q 4 | E5 h 5, D5 q 4 | B4 q 2, A4 q 1, B4 q 2 | C#5 h 3, D5 q 4 | B4 q 2, C5 q 3, A4 q 1 | G4 h. 1"
+left = "G2 h. | A2 h. | G2 h. | A2 h, D3 q | D3 h. | G2 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 581 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 582 }
+check = { notes = 0.85, window = 120 }

@@ -1,0 +1,49 @@
+day = 50
+title = "Too much space"
+minutes = 25
+gate = "backed-off"
+
+[[step]]
+kind = "read"
+text = """
+The most common depth mistake is too much of it. Give every part room and echo and the whole mix moves to the back of a hall: nothing is near, the edges blur, and the melody loses its presence. If everything is far away, nothing is.
+
+A reliable habit: turn the effect up until you clearly hear it, then back it off a little, until you would miss it if it were gone rather than notice it while it is there. Then check by switching it off for a moment. If the part suddenly seems naked and close, the amount was doing its job.
+"""
+
+[[step]]
+kind = "make"
+id = "the-hall"
+tool = "mixer"
+text = "Balance the loop, then turn Room well up on every part, melody included. Listen to the whole mix move away."
+minutes = 2
+start = { style = "country-pop", seed = 50, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "backed-off"
+tool = "mixer"
+text = "Bring the melody's Room right back for a close front, and the bass's too; on the chords, back their Room off until you would just miss it."
+start = { style = "country-pop", seed = 50, bars = 8 }
+targets = ["send:chords:room", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "miss-it"
+tool = "mixer"
+text = "Switch the chords' Room fully down for a loop, then back. If you miss it, the amount is working."
+minutes = 2
+start = { style = "country-pop", seed = 50, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "space-note"
+tool = "notebook"
+text = "One line: how much Room you kept on the chords, compared with where you first had it."
+targets = ["words:10"]

@@ -1,0 +1,46 @@
+day = 112
+title = "Review: the rock song's lines"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and the end of the weeks on lines. This week's rock song gained fills at the line ends, a riff that splits into harmony, a solo grown from the hook, a register map, a counter that takes turns, and a plan for every line. Today it gets finished, and you look back over all five songs.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your rock song and play it from the top without stopping."
+start = { style = "rock", seed = 106, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes so every line follows your plan, then save the song as 'Rock lines — finished'. Check wants the hook above verse 1 and the first bridge, a part sitting out between two sections it plays in, and the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "energy:hook:bridge", "drop-out", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, the lines you planned beside the lines that play now."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "unit"
+tool = "notebook"
+text = "Write a short paragraph on five songs of lines, pop, trap, country, R&B and rock: which way of richening a line will you reach for first, and why?"
+targets = ["words:50"]

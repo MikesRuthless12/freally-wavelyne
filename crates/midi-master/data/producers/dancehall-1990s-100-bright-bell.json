@@ -1,0 +1,106 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-100-bright-bell",
+  "type": "producer",
+  "name": "Dancehall 1990s · 100 BPM · bright bell",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1999-2010",
+  "genres": [
+    "dancehall",
+    "reggae"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "pop-2000s",
+    "reggaeton"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 105,
+      "mode": 100
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "offbeat8thShare": 0.4,
+      "tresilloBias": 0.5
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.15,
+      "openHat": {
+        "prob": 0.15,
+        "pos": [
+          "4&"
+        ],
+        "perBar": 1
+      }
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -1
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "mirror_kick",
+    "register": [
+      26,
+      40
+    ],
+    "glideProb": 0.02,
+    "anticipationProb": 0.06,
+    "loopVerbatim": true
+  },
+  "melody": {
+    "register": [
+      60,
+      79
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "timbreHint": "bright_bell"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.85,
+      "seventh": 0.13,
+      "ninth": 0.02
+    }
+  }
+}

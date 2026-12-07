@@ -1,0 +1,102 @@
+day = 101
+title = "The count-in only"
+minutes = 25
+gate = "form-first"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up with one of your earlier grooves."
+
+[[step]]
+kind = "read"
+text = """
+The click steps back again. Today it counts you in and then goes quiet: the **count-in only**. Everything after the first bar is your own time.
+
+Three things keep it steady. Count the bars out loud, as you have for the forms. Lock your hands to your own hats: every eighth the same distance from the last. And let the kick and the snare sit exactly with the hats, not ahead of them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "groove-first"
+view = "front"
+text = "Four bars of groove after the count-in, and nothing else to lean on."
+
+[[step]]
+kind = "try"
+exercise = "groove-first"
+text = "In Wait mode first, to settle the groove in your hands."
+
+[[step]]
+kind = "timed"
+exercise = "groove-first"
+text = "The count-in, then only you. Count the bars."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Fills are where the time usually slips. The hands get excited, the fill rushes, and the crash arrives early. Play your fills no louder than the groove at first, and think of the crash as landing *on* the next beat one, not reaching for it.
+
+After each take, read the summary: the average tells you whether you rushed or dragged, the spread how steady you were. Steady first; centred next. On the stage the drummer's shoulders stay down through every fill: tension is what pulls the time forward.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "form-first"
+view = "top"
+text = "The eight-bar form after the count-in: a one-beat fill in bar four, two beats round the toms in bar eight."
+
+[[step]]
+kind = "timed"
+exercise = "form-first"
+text = "The count-in only, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "form-first"
+text = "One take, start to finish, the time all yours."
+
+[[step]]
+kind = "read"
+text = """
+Eight bars with nothing but the count-in. Tomorrow the splash and the china get a job in the form.
+"""
+
+[[exercise]]
+id = "groove-first"
+tempo = 84
+meter = [4, 4]
+click = "first"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick  = "x... ..x. x... .... | x... ..x. x... .... | x... ..x. x... .... | x... ..x. x.x. ...."
+
+[[exercise]]
+id = "form-first"
+tempo = 88
+meter = [4, 4]
+click = "first"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash  = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+hat    = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+tom1   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... ...."
+tom2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom3   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom4   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+snare  = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... ...."
+kick   = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ...."

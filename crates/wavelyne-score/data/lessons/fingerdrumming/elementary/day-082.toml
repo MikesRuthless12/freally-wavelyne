@@ -1,0 +1,77 @@
+day = 82
+title = "Fills inside a groove"
+minutes = 25
+gate = "rock-doubles-fill"
+
+[[step]]
+kind = "review"
+item = "day-081/doubles-to-crash"
+text = "Warm up: doubles around the kit to the crash."
+
+[[step]]
+kind = "read"
+text = """
+A fill lives inside a groove. The groove plays, the fill takes over for a bar, and the crash brings the groove back. The hard part isn't the fill itself; it's getting into it on time and out of it on time.
+
+Today's groove is the rock beat you know: the hats in eighths with the right hand, the snare on two and four with the left, and the kick on one and three with a **thumb**. Three bars of groove, a bar of fill, and the crash, with the kick under it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-singles-fill"
+view = "top"
+text = "Three bars of the rock beat, a bar of singles on the snare and toms, then the crash."
+
+[[step]]
+kind = "try"
+exercise = "rock-singles-fill"
+text = "In Wait mode. Notice where the hands leave the hat and the snare."
+
+[[step]]
+kind = "timed"
+exercise = "rock-singles-fill"
+text = "In time. Start the fill exactly on beat one of the fourth bar."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the same groove with a fill in doubles. The commonest slip is rushing into a fill, starting it a hair early because you're keen to get there. Keep counting the groove bars: “one, two, three, fill”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rock-doubles-fill"
+text = "The rock beat, then a fill in doubles: the snare, then down the toms."
+
+[[step]]
+kind = "timed"
+exercise = "rock-doubles-fill"
+text = "Faster as you pass. Out of the groove on time, into the crash on time."
+
+[[step]]
+kind = "perform"
+exercise = "rock-doubles-fill"
+text = "One take: groove, fill, crash."
+
+[[exercise]]
+id = "rock-singles-fill"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -RR LRR -RR LRR -RR LRR RLRL RLRL RLRL RLRL -R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "rock-doubles-fill"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -RR LRR -RR LRR -RR LRR RRLL RRLL RRLL RRLL -R" }
+check = { window = 80 }

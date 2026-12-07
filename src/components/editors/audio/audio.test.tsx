@@ -26,6 +26,9 @@ const sent: unknown[] = [];
 const asked: { name: string; args: Record<string, unknown> }[] = [];
 
 vi.mock('../../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   // ⚠ A window telling the other windows where the producer is looking —
   // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -68,6 +71,7 @@ function open(over: Partial<AudioEditorView> = {}): void {
       looping: false,
       clipFrames: 96_000,
       sourceStartFrame: 0,
+      contentOffsetTicks: 0,
       sourceFrames: 96_000,
       sourceRate: 48_000,
       sessionRate: 48_000,
@@ -79,6 +83,11 @@ function open(over: Partial<AudioEditorView> = {}): void {
       normalized: false,
       gainPoints: [],
       dcOffset: 0,
+      // ⚠ Unwarped and repitchable, which is what a dropped clip is.
+      stretch: 'off',
+      warpBars: 0,
+      canRepitch: true,
+      pitchMoves: [],
       ...over,
     },
     problem: undefined,
@@ -120,7 +129,7 @@ describe('the audio clip editor', () => {
     // button no gesture in the product could turn it on.
     open();
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-loop').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('audio-loop').getAttribute('aria-checked')).toBe('false');
     fireEvent.click(screen.getByTestId('audio-loop'));
     expect(sent).toEqual([{ do: 'repeat', clip: 'clip-1', on: true }]);
   });
@@ -128,7 +137,7 @@ describe('the audio clip editor', () => {
   it('⚠ and off again, rather than only ever on', () => {
     open({ looping: true });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-loop').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-loop').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-loop'));
     expect(sent).toEqual([{ do: 'repeat', clip: 'clip-1', on: false }]);
   });
@@ -154,7 +163,7 @@ describe('the audio clip editor', () => {
       useAudioEditor.setState({ transients: [100, 200] });
     });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-transients').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-transients').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-transients'));
     expect(useAudioEditor.getState().transients).toBeUndefined();
   });
@@ -162,7 +171,7 @@ describe('the audio clip editor', () => {
   it('normalises, and says so while it is on', () => {
     open({ normalized: true });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-normalize').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-normalize').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-normalize'));
     expect(sent).toEqual([{ do: 'normalize', clip: 'clip-1', on: false }]);
   });
@@ -267,7 +276,7 @@ describe('the audio clip editor', () => {
     // non-zero offset is what "on" means.
     open({ dcOffset: 0.25 });
     render(<AudioClipEditor />);
-    expect(screen.getByTestId('audio-remove-dc').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('audio-remove-dc').getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByTestId('audio-remove-dc'));
     expect(sent).toEqual([{ do: 'removeDc', clip: 'clip-1', on: false }]);
   });
@@ -304,5 +313,158 @@ describe('the audio clip editor', () => {
         curve: 'linear',
       },
     ]);
+  });
+  it('⛔⛔ fitting to tempo sends a real edit, not a field nobody reads', () => {
+    // ▶ **`StretchMode` was dead until 2026-09-17.** `playback.rs` built a
+    // per-clip piece with no rate and every read was 1:1, so the mode changed
+    // the project file and NOT the sound. `playback::rate_of` reads it now, and
+    // this is the control that sets it.
+    open();
+    render(<AudioClipEditor />);
+    fireEvent.change(screen.getByTestId('audio-stretch'), { target: { value: 'repitch' } });
+    expect(sent.at(-1)).toEqual({ do: 'stretch', clip: 'clip-1', mode: 'repitch' });
+  });
+
+  it('⛔⛔ says how many bars the material is, so a ratio exists at all', () => {
+    // ▶ "Follow the tempo" is only a number once the source's own length is
+    // tied to a span of grid. The MARKS are computed in Rust, where the tempo
+    // and time-signature maps are.
+    open();
+    render(<AudioClipEditor />);
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '4' } });
+    fireEvent.blur(field);
+    expect(sent.at(-1)).toEqual({ do: 'warpBars', clip: 'clip-1', bars: 4 });
+  });
+
+  it('⛔ typing 16 is ONE edit of 16, not a 1 and then a 16', () => {
+    // ⛔ The field committed on every keystroke: typing `16` sent `1` first —
+    // an undo step and an audible re-warp to a number nobody meant — and it
+    // never clamped, so `9999` went straight to the model.
+    open();
+    render(<AudioClipEditor />);
+    sent.length = 0;
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '1' } });
+    fireEvent.change(field, { target: { value: '16' } });
+    expect(sent, 'a keystroke committed').toHaveLength(0);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(sent).toEqual([{ do: 'warpBars', clip: 'clip-1', bars: 16 }]);
+  });
+
+  it('⚠ clamps a typed number to the 512 bars the field allows', () => {
+    open();
+    render(<AudioClipEditor />);
+    sent.length = 0;
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '9999' } });
+    fireEvent.blur(field);
+    expect(sent.at(-1)).toEqual({ do: 'warpBars', clip: 'clip-1', bars: 512 });
+  });
+
+  it('⚠ a half-typed number does not clear the warp', () => {
+    // ⚠ An empty field parses as NaN. Sending it would clear the mapping on
+    // the way to a two-digit number, which reads as the control fighting back.
+    open();
+    render(<AudioClipEditor />);
+    sent.length = 0;
+    const field = screen.getByTestId('audio-warp-bars');
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.blur(field);
+    expect(sent).toHaveLength(0);
+  });
+
+  it('⛔⛔ a reversed clip cannot follow the tempo, and the control SAYS so', () => {
+    // ⛔ § F-34: a disabled control carries the reason. Reverse chooses which
+    // frames to read; combining that with a fractional cursor is a second
+    // mapping that is not built, and letting a producer set it and hear nothing
+    // change is the worse answer.
+    open({ canRepitch: false });
+    render(<AudioClipEditor />);
+    const select = screen.getByTestId('audio-stretch');
+    expect(select).toBeDisabled();
+    expect(select.getAttribute('title')).toMatch(/cannot follow the tempo/i);
+  });
+
+  it('⛔ pitch-preserving stretch can be chosen now that it is built (TASK-413)', () => {
+    // ▶ It was offered DISABLED while nothing could stretch without moving the
+    // pitch — a mode in the model and the file format a producer could see and
+    // not choose. TASK-413 built it (WSOLA, made off the audio thread into the
+    // clip's rendition), so the option is live and its name says what it does.
+    open();
+    render(<AudioClipEditor />);
+    const option = screen
+      .getByTestId('audio-stretch')
+      .querySelector('option[value="stretch"]') as HTMLOptionElement;
+    expect(option.disabled).toBe(false);
+    expect(option.textContent).toBe('Stretch (keeps the pitch)');
+  });
+});
+
+describe('⛔ TASK-1343 (1): the waveform from the keyboard, its span said', () => {
+  beforeEach(() => {
+    sent.length = 0;
+    asked.length = 0;
+    resetAudioEditorForTest();
+  });
+
+  it('is reached by Tab and says nothing is selected', () => {
+    open();
+    render(<AudioClipEditor />);
+    expect(screen.getByTestId('audio-editor-canvas').getAttribute('tabindex')).toBe('0');
+    expect(screen.getByTestId('audio-span-said').textContent).toBe('Nothing selected');
+  });
+
+  it('the arrows select a beat at a time, Shift stretches the span, Home and End jump', () => {
+    // ⚠ A four-beat clip at bar 2 (4/4, 960 a beat): its first beat is bar 2 beat 1.
+    open({ startTick: 3840 });
+    render(<AudioClipEditor />);
+    const canvas = screen.getByTestId('audio-editor-canvas');
+    const said = () => screen.getByTestId('audio-span-said').textContent;
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 0, toTick: 960 });
+    expect(said()).toBe('Selected from bar 2 beat 1 to bar 2 beat 2');
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 1920 });
+    fireEvent.keyDown(canvas, { key: 'ArrowRight', shiftKey: true });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 2880 });
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft', shiftKey: true });
+    fireEvent.keyDown(canvas, { key: 'ArrowLeft', shiftKey: true });
+    // ⚠ Never shrunk below one beat.
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 960, toTick: 1920 });
+    fireEvent.keyDown(canvas, { key: 'End' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 2880, toTick: 3840 });
+    expect(said()).toBe('Selected from bar 2 beat 4 to bar 3 beat 1');
+    fireEvent.keyDown(canvas, { key: 'Home' });
+    expect(useAudioEditor.getState().selection).toEqual({ fromTick: 0, toTick: 960 });
+    fireEvent.keyDown(canvas, { key: 'Escape' });
+    expect(useAudioEditor.getState().selection).toBeUndefined();
+    expect(said()).toBe('Nothing selected');
+    // ⚠ Selecting edits nothing.
+    expect(sent).toEqual([]);
+  });
+
+  it('a span chosen by keys is what Silence acts on', () => {
+    open();
+    render(<AudioClipEditor />);
+    const canvas = screen.getByTestId('audio-editor-canvas');
+    expect(screen.getByTestId('audio-silence')).toBeDisabled();
+    fireEvent.keyDown(canvas, { key: 'ArrowRight' });
+    expect(screen.getByTestId('audio-silence')).not.toBeDisabled();
+  });
+
+  it('leaves Ctrl, Alt and the keys it does not use to the rest of the app', () => {
+    open();
+    render(<AudioClipEditor />);
+    const canvas = screen.getByTestId('audio-editor-canvas');
+    const ctrlArrow = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    canvas.dispatchEvent(ctrlArrow);
+    expect(ctrlArrow.defaultPrevented).toBe(false);
+    expect(useAudioEditor.getState().selection).toBeUndefined();
   });
 });

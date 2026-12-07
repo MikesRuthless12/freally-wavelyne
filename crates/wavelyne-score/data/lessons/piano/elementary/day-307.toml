@@ -1,0 +1,36 @@
+day = 307
+title = "The dance with both hands"
+minutes = 25
+gate = "pont"
+
+[[step]]
+kind = "review"
+item = "day-306/pont-rh"
+text = "Warm up: the dance tune."
+
+[[step]]
+kind = "read"
+text = "A light left hand: short chords on the beats, so the dancers never feel heavy."
+
+[[step]]
+kind = "try"
+exercise = "pont"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "pont"
+text = "On the ladder."
+
+[[exercise]]
+id = "pont"
+tempo = 92
+classic = "sur-le-pont-d-avignon"
+bars = [1, 8]
+hands = "both"
+ladder = { from = 84, to = 108, step = 8 }
+check = { window = 80, balance = 10, touch = { left = "staccato" } }

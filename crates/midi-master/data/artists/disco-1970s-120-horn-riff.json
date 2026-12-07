@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-120-horn-riff",
+  "type": "artist",
+  "name": "Disco 1970s · 120 BPM · horn riff",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1972-1980",
+  "genres": [
+    "disco",
+    "funk"
+  ],
+  "relatedGenres": [
+    "disco",
+    "funk",
+    "house"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 131,
+      "mode": 120
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.02,
+      "offbeat8thShare": 0
+    },
+    "snare": {
+      "placement": "backbeat_24"
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "openHat": {
+        "prob": 0.98,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          4,
+          4
+        ]
+      }
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.4,
+    "rhythm": "independent_riff",
+    "anticipationProb": 0.04,
+    "cellShapes": [
+      "1,5",
+      "1,5,b7,1"
+    ],
+    "passingTones": [
+      "P5",
+      "P8",
+      "M7",
+      "M6",
+      "m7",
+      "m2"
+    ]
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "horn_riff"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 32,
+      "hook": 32,
+      "outro": 16
+    }
+  },
+  "modes": [
+    {
+      "name": "mix-ready",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 118,
+          "max": 122,
+          "mode": 120
+        }
+      }
+    },
+    {
+      "name": "fast heavy",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 131,
+          "mode": 129
+        }
+      }
+    }
+  ]
+}

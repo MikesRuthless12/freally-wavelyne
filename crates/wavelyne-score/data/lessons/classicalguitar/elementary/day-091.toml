@@ -1,0 +1,80 @@
+day = 91
+title = "Review: triplets, colours and a night song"
+minutes = 30
+review = true
+gate = "night-song"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week: arpeggios in 6/8 and in triplets, D major and its colours, the bass walking down under the open strings, loud and soft, and the long pattern p i m i a i m i. Each comes back now, then a night song in 6/8 that walks down like Day 88's bass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-085/six-eight-song"
+text = "The little song in 6/8."
+
+[[step]]
+kind = "review"
+item = "day-086/triplet-prog"
+text = "Triplets through four chords."
+
+[[step]]
+kind = "review"
+item = "day-087/d-colours"
+text = "D major, sus 4, sus 2 and D minor."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-088/descent"
+text = "A minor, G, F major 7, E."
+
+[[step]]
+kind = "review"
+item = "day-089/swell-arp"
+text = "The swell: soft, growing, fading."
+
+[[step]]
+kind = "review"
+item = "day-090/long-pattern"
+text = "p i m i a i m i through the chords."
+
+[[step]]
+kind = "read"
+text = """
+The night song is eight bars of 6/8, a bar a chord: **A minor, F major 7, G, E**, then **A minor, D minor, E** and a held A minor. Play it **p** and unhurried, swaying in two, with the thumb on "one" and **a** on "four" a little fuller than the rest.
+
+The click is on the first beat of each bar only. Let the last chord ring until it fades.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "night-song"
+view = "front"
+text = "Follow the music once, naming the chords."
+
+[[step]]
+kind = "timed"
+exercise = "night-song"
+text = "The click on “one”. Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "night-song"
+text = "One take, soft and swaying."
+
+[[exercise]]
+id = "night-song"
+tempo = 72
+meter = [6, 8]
+click = "one"
+picking = "fingers"
+key = "Am"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:3 e 3 p free, 3:2 e 2 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 2 i free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free, 2:0 e m free, 3:0 e i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 2:3 e 3 m free, 3:2 e 2 i free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:1 e 1 i free | 5:0+3:2+2:1+1:0 h. 0+3+1+0"
+check = { window = 100 }

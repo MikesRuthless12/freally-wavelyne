@@ -1,0 +1,61 @@
+day = 783
+title = "Sevenths, hands together"
+minutes = 25
+gate = "d7-783-g2"
+
+[[step]]
+kind = "review"
+item = "day-782/d7-782-g-lh"
+text = "Warm up: the G seventh, left hand."
+
+[[step]]
+kind = "read"
+text = "Hands together, the crossings come at different moments: the right thumb passes under after its fourth finger, the left fourth finger crosses over after its thumb. You've met this puzzle in scales, and the answer is the same — slowly, one octave first, until each hand's crossing feels like its own business."
+
+[[step]]
+kind = "try"
+exercise = "d7-783-g1"
+text = "The G seventh, one octave, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-783-g1"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "d7-783-g2"
+text = "Two octaves, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "d7-783-g2"
+text = "In time, up the ladder. The hands land together on every note."
+
+[[step]]
+kind = "try"
+exercise = "d7-783-d"
+text = "A new one: the D seventh, D–F sharp–A–C, right hand. It leads home to G."
+
+[[exercise]]
+id = "d7-783-g1"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-783-g2"
+tempo = 56
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-783-d"
+tempo = 60
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 60, touch = "legato" }

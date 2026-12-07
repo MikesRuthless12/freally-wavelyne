@@ -1,0 +1,46 @@
+day = 151
+title = "The twist and its clue"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "read"
+text = """
+The first concept song's bridge carried its turn. This one's bridge is the step where the road changes: the countdown stops at three, the last stop isn't on the map, the last room is the one the speaker never goes into.
+
+A twist works when it was possible all along: the clue was in the verses, unnoticed, and the listener remembers it the moment the bridge arrives. Keep the clue small. A clue that shouts gives the twist away; one word passed over the first time is enough.
+"""
+
+[[step]]
+kind = "make"
+id = "twists"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: write four possible twists for your road. Star any a word in your verses already points to."
+targets = ["items:4", "timer"]
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "flow"
+text = "Write the Bridge — four bars, a line to a bar — around the twist, in a flow the verses haven't used, and switch one part off for it. Tap it."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["lines:bridge:4", "bars:bridge:4", "drop-out", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then read the last Hook straight after the Bridge."
+
+[[step]]
+kind = "make"
+id = "clue"
+tool = "flow"
+text = "Plant one small clue to the twist in Verse 1 or Verse 2. Tap the changed bar."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "twist-note"
+tool = "notebook"
+text = "Save a version called 'twist'. Write the twist in one line, and where its clue is hidden."
+targets = ["items:2"]

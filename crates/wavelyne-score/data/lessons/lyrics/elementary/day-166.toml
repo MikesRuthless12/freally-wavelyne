@@ -1,0 +1,45 @@
+day = 166
+title = "From another place to stand"
+minutes = 30
+gate = "person-swap"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a lost-property box. The single gloves, the umbrella with a broken spoke, the child's hat, the label with a date on it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+When a lyric feels stuck, moving the speaker can loosen it. Not always to keep the change: sometimes only to find out what the song has been hiding.
+
+Rewrite a Verse from another place to stand. An *I* song as *she*: what does the camera see that the confession left out? A *you* song as *I*: what does the speaker admit when they stop addressing someone? A *she* song as *you*: what does the narrator say to her face?
+
+Save a version first. Whatever you find, you can carry one line of it back into the original.
+"""
+
+[[step]]
+kind = "make"
+id = "person-swap"
+tool = "lyrics"
+minutes = 12
+text = "Open one of Lyrics five, six or eight and save a version. Rewrite one Verse in a different person, then play both versions of it."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look at your desk from where a visitor would stand. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Open the diff. Is there one line in the new Verse that says something the old Verse couldn't? You can keep the whole new Verse, go back, or carry that one line home into the old person."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the version you keep. One line: what the other person let you see in the song."
+targets = ["words:12"]

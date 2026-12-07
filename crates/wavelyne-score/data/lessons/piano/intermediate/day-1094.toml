@@ -1,0 +1,38 @@
+day = 1094
+title = "The Winter Garden: B, hands together"
+minutes = 25
+gate = "wg-b"
+
+[[step]]
+kind = "review"
+item = "day-1093/wg-br"
+text = "Warm up: the B section's right hand."
+
+[[step]]
+kind = "read"
+text = """
+B with both hands. The left hand's bass notes and chords are short too, a light step on every beat. Let each accent come from a quick drop of the arm, not from pushing into the key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wg-b"
+text = "Together, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "wg-b"
+text = "In time from ♩ = 56: short, light, accented."
+
+[[exercise]]
+id = "wg-b"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 8 }
+right = "C5 e, A4 e, C5 e, F5 e, A5 q >, F5 q | G5 e, E5 e, C5 e, E5 e, Bb5 q >, G5 q | A5 e, F5 e, C5 e, F5 e, A5 e, C6 e, A5 q | Bb5 e, F5 e, D5 e, F5 e, E5 e, G5 e, Bb5 q | F5 e, D5 e, A4 e, D5 e, F5 q >, A5 q | D6 e, Bb5 e, F5 e, Bb5 e, D6 q >, Bb5 q | Bb5 e, G5 e, D5 e, G5 e, Bb5 q, G5 q | A5 e, G5 e, E5 e, C#5 e, A4 q, r q"
+left = "F2 q, F3+A3 q, C3 q, F3+A3 q | C3 q, E3+Bb3 q, G2 q, E3+Bb3 q | F2 q, F3+A3 q, C3 q, F3+A3 q | Bb2 q, D3+F3 q, C3 q, E3+Bb3 q | D3 q, F3+A3 q, A2 q, F3+A3 q | Bb2 q, D3+F3 q, F2 q, D3+F3 q | G2 q, G3+Bb3 q, D3 q, G3+Bb3 q | A2 q, C#3+G3 q, A1 q, r q"
+check = { window = 70, touch = "staccato" }

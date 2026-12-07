@@ -1,0 +1,24 @@
+{
+  "about": "Sixteenth notes on the high E string, alternate picked: down, up, down, up",
+  "picking": "pick",
+  "events": [
+    "0 240 5:5",
+    "240 240 5:7",
+    "480 240 5:8",
+    "720 240 5:7",
+    "960 240 5:5",
+    "1200 240 5:7",
+    "1440 240 5:8",
+    "1680 240 5:7"
+  ],
+  "want": [
+    "0 5 down pick",
+    "240 5 up pick",
+    "480 5 down pick",
+    "720 5 up pick",
+    "960 5 down pick",
+    "1200 5 up pick",
+    "1440 5 down pick",
+    "1680 5 up pick"
+  ]
+}

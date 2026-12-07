@@ -1,0 +1,75 @@
+day = 149
+title = "Getting ready for the checkpoint"
+minutes = 30
+gate = "concert-shaped"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the Elementary section's checkpoint. It has four parts: the **arpeggio patterns**, the **chords**, block and broken, the **slurs**, and your **concert study** played with no click at all. Then an **encore**, a piece you choose.
+
+Today is a calm rehearsal. Play each thing once, notice what wobbles, and give that one a few slow passes in Wait mode. Nothing new.
+"""
+
+[[step]]
+kind = "review"
+item = "day-090/long-pattern"
+text = "Arpeggios: p i m i a i m i through the chords."
+
+[[step]]
+kind = "review"
+item = "day-100/seven-chords"
+text = "Chords: the seven in full."
+
+[[step]]
+kind = "review"
+item = "day-134/slur-scale"
+text = "Slurs: the slurred C major scale."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the concert study as you'll play it tomorrow, **shaped**: a small breath after bars four, eight and twelve, where each part ends; the triplet opening **p** and flowing, the melody of bars five to eight **f**, the rippling arpeggios **p** again, and the last four bars growing to the final E minor, slowing into it. The click gives the count-in and then leaves you.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "concert-shaped"
+text = "Count-in only. Four parts, each with its own character."
+
+[[step]]
+kind = "perform"
+exercise = "concert-shaped"
+text = "One take, as tomorrow."
+
+[[step]]
+kind = "read"
+text = """
+Last, choose tomorrow's **encore**: a piece you love playing, from *Greensleeves*, the barcarolle, the prelude in G, or the two-stroke study. Play your choice once now, just for pleasure.
+"""
+
+[[step]]
+kind = "review"
+item = "day-144/greensleeves"
+text = "Greensleeves, if it's your encore."
+
+[[step]]
+kind = "review"
+item = "day-095/barcarolle-concert"
+text = "Or the barcarolle."
+
+[[exercise]]
+id = "concert-shaped"
+tempo = 66
+meter = [4, 4]
+click = "first"
+picking = "fingers"
+key = "Em"
+breathe = [4, 8, 12]
+rit = 2
+tab = "6:0 t p free, 3:0 t i free, 2:0 t m free, 1:0 t a free, 2:0 t m free, 3:0 t i free, 6:0 t p free, 3:0 t i free, 2:0 t m free, 1:0 t a free, 2:0 t m free, 3:0 t i free | 5:0 t p free, 3:2 t 3 i free, 2:1 t 1 m free, 1:0 t a free, 2:1 t 1 m free, 3:2 t 3 i free, 5:0 t p free, 3:2 t 3 i free, 2:1 t 1 m free, 1:0 t a free, 2:1 t 1 m free, 3:2 t 3 i free | 5:2 t 2 p free, 3:2 t 3 i free, 2:0 t m free, 1:2 t 4 a free, 2:0 t m free, 3:2 t 3 i free, 5:2 t 2 p free, 3:2 t 3 i free, 2:0 t m free, 1:2 t 4 a free, 2:0 t m free, 3:2 t 3 i free | 6:0 t p free, 3:0 t i free, 2:0 t m free, 1:0 t a free, 2:0 t m free, 3:0 t i free, 6:0+3:0+2:0+1:0 h | 6:3+1:3 q 3+4, 1:2 e P, 1:0 e P, 4:0+2:3 q 0+4, 2:1 e P, 2:0 e P | 5:3+2:1 q 3+1, 2:3 e 4 H, 1:0 e a free, 4:2+1:0 q 2+0, 1:1 e H, 1:0 e P | 5:0+1:0 q, 2:1 e 1 m free, 2:0 e P, 6:0+2:0 q, 3:1 e i free, 3:2 e 3 H | 5:2+3:2+2:0+1:2 h 2+3+0+4, 5:2 e 2 p free, 3:2 e 3 i free, 2:0 e m free, 1:2 e 4 a free | 6:0 e p free, 4:0 e p free, 4:2 e 3 H, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:0 e i free | 5:0 e p free, 3:0 e i free, 3:2 e 3 H, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free, 2:1 e 1 m free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 1:3 e 4 H, 1:2 e 2 P, 2:3 e 3 m free, 3:2 e 1 i free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free, 1:2 e P, 1:0 e P, 2:0 e m free, 3:0 e i free | 5:3+1:0 e 3+0, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free, 5:3+1:3 e 3+4, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free | 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:3 e 0+4, 1:0 e P, 2:1 e 1 m free, 3:2 e 3 i free | 5:2+1:2 e 2+4, 3:2 e 3 i free, 2:0 e m free, 3:2 e 3 i free, 5:2+1:2 e 2+4, 1:0 e P, 2:0 e m free, 3:2 e 3 i free | 6:0+5:2+4:2+3:0+2:0+1:0 w 0+2+3+0+0+0"
+check = { window = 100 }

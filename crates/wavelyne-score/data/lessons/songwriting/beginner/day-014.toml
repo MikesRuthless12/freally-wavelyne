@@ -1,0 +1,49 @@
+day = 14
+title = "Review: song 1, finished"
+minutes = 30
+review = true
+gate = "song1"
+
+[[step]]
+kind = "read"
+text = """
+Nothing new today: you finish. Song 1 takes the full shape of many pop songs — verse, pre-chorus, chorus, verse, pre-chorus, chorus, bridge, chorus — with the generated chords, bass and drums under your melody and words.
+
+One more of the grade's checks joins in: **hook returns**. It counts the choruses. Three is the common form; two is half of it.
+"""
+
+[[step]]
+kind = "make"
+id = "song1"
+tool = "lyrics"
+text = "Complete the song: Verse, Pre-Chorus, Hook, Verse, Pre-Chorus, Hook, Bridge, Hook. Play it through, and fix the first things Check reports."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["form:verse-chorus-bridge", "title:hook", "stress:75", "grade:contrast", "grade:hookReturns"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before the mix."
+
+[[step]]
+kind = "read"
+text = """
+A demo is a recording good enough to show what the song is. The first rule of a songwriter's demo: the melody sits in front. The Mixer works over a loop in your song's style — a stand-in, so your song's own mix stays as it is — and Check prints the loop through your mix and measures each strip's loudness.
+
+Today's targets: the Melody strip at least 2 loudness units above every other, and a little **Room** on it — the sound of a space around the voice.
+"""
+
+[[step]]
+kind = "make"
+id = "demo-mix"
+tool = "mixer"
+text = "Bring the Melody forward: lower the other faders rather than pushing the Melody into the red, then give it a little Room."
+start = { style = "pop-2020s", seed = 101, bars = 8 }
+targets = ["lead:melody:2", "send:melody:room"]
+
+[[step]]
+kind = "make"
+id = "self"
+tool = "notebook"
+text = "Three lines, one per question: does it suit what it's for; is it crafted — do the lines fit, does the title sit where it should; does it do what it set out to do. Then save 'Song 1 – finished'."
+targets = ["items:3"]

@@ -1,0 +1,73 @@
+day = 1171
+title = "Seeing intervals"
+minutes = 30
+gate = "q18"
+
+[[step]]
+kind = "review"
+item = "day-1170/eb-ht"
+text = "E flat major, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The faster your eyes recognise a shape, the more time they have to look ahead. Good readers look **one beat ahead** of where they are playing — sometimes a whole bar.
+
+Try it on today's cards. Before you start, find every two-note chord and say its distance: third, fifth, sixth. Then, as you play, keep your eyes moving: always on the next beat, never on the one under your fingers.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card3"
+text = "Four bars that begin in G and end in E minor, with a sixth in the right hand to finish. Watch for the D sharp."
+
+[[step]]
+kind = "perform"
+exercise = "card4"
+text = "F major turning to D minor: a B flat, then a C sharp."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "q18"
+text = "Quicksilver bars 1 to 8, from ♩ = 54."
+
+[[step]]
+kind = "timed"
+exercise = "ab-ht"
+text = "A flat major, hands together: the right hand starts on 3, the left on 3."
+
+[[exercise]]
+id = "card3"
+tempo = 63
+meter = [4, 4]
+right = "B4 q, D5 q, G5 q, D5 q | E5 q, C5 q, A4 h | B4 q, E5 q, D#5 q, F#5 q | G4+E5 w"
+left = "G2 h, B2 h | C3 h, A2 h | E2 h, B2 h | E2+B2 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "card4"
+tempo = 63
+meter = [4, 4]
+right = "F4 q, A4 q, C5 q, A4 q | Bb4 q, D5 q, C5 h | A4 q, D5 q, C#5 q, E5 q | F4+D5 w"
+left = "F2+C3 w | Bb2+D3 h, C3+E3 h | D3+A3 h, A2+E3 h | D2+A2 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "q18"
+tempo = 54
+meter = [2, 4]
+ladder = { from = 54, to = 62, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }
+
+[[exercise]]
+id = "ab-ht"
+tempo = 96
+ladder = { from = 96, to = 104, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

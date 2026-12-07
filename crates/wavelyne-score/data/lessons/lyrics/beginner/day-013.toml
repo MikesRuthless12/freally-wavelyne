@@ -1,0 +1,43 @@
+day = 13
+title = "Verse jobs and the second verse"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about the place where Lyric one happens: who is there, what time it is, what you can hear, smell and touch. Ten minutes, every sense."
+targets = ["timer", "words:120"]
+
+[[step]]
+kind = "read"
+text = """
+The verse and the chorus have different jobs. **Verse 1** sets the scene: who, where, when, what's going on. It gives the details that make the chorus true when it arrives. The chorus sums up the feeling and says the title.
+
+**Verse 2** has the hardest job in the song: it must move. Later in time, somewhere else, or something new understood. What it mustn't do is say Verse 1 again in different words — the listener hears that the story has stopped. Verse 2 is sung to the same melody, so keep its lines about as long as Verse 1's.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 12, song = true }
+text = "Open Lyric one. Write Verse 1 under the first Verse: eight lines, one for each bar, setting the scene that leads to your Hook."
+targets = ["lines:verse:8", "fits", "stress:70"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk round the room once. Read Verse 1 aloud when you sit down."
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+text = "Now Verse 2 under the second Verse: eight lines that move on — later, elsewhere, or wiser — each about as long as its partner in Verse 1."
+targets = ["fits", "stress:70", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Read the two verses side by side and underline every word that appears in both. A few shared words tie the verses together; whole matching lines mean Verse 2 is standing still."

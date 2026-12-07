@@ -1,22 +1,20 @@
 /**
  * The File menu — TASK-041 and TASK-041A.
  *
- * ⛔ **Ronin draws its own titlebar, so it draws its own menu.** There is no OS
+ * ⛔ **Wavelyne draws its own titlebar, so it draws its own menu.** There is no OS
  * menu bar to hang this on: the window is borderless from TASK-016 and every
  * piece of chrome a producer sees is drawn here.
  *
- * ⚠ **A popover, not a menu bar.** One button in the titlebar with everything
- * under it, because Phase 3 has one menu — File — and a bar with a single word
- * on it reads as a mistake. When Edit and View arrive (Phase 4) this becomes
- * the first of several buttons in the same row and nothing about the popover
- * changes.
+ * ⚠ **The first of the menu bar's six menus**, and drawn by the same `Menu` as
+ * the other five — see `MenuBar`. It keeps a component of its own because it
+ * also owns the crash-recovery offer and the open-problem notice.
  *
  * ⛔ **All four states are designed**: no project on disk yet, a project with
- * unsaved changes, a read-only project from a newer Ronin, and a recovery
+ * unsaved changes, a read-only project from a newer Wavelyne, and a recovery
  * waiting to be accepted.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -26,7 +24,6 @@ import {
   newProject,
   openProject,
   openReadOnly,
-  redo,
   refreshProject,
   refreshRecent,
   refreshRecovery,
@@ -34,49 +31,27 @@ import {
   saveAsDefaultSession,
   saveProject,
   saveProjectAs,
-  undo,
   useProject,
+  exportCompanion,
 } from '../../state/project';
 
-import { useModalKeys } from '../motion/useModal';
+import { openSessionCard } from '../../state/sessionCard';
+import { openTimelapse } from '../../state/timelapse';
+import { exportSheetsPdf, printSheets } from '../../pdf/export';
+import { usePdfJob } from '../../pdf/job';
+import { PdfStatus } from '../../pdf/PdfStatus';
+import { useModalKeys, useModalSound } from '../motion/useModal';
+import { Menu, MenuItem } from './Menu';
 
 import { RecentProjectsList } from './RecentProjects';
-
-/**
- * The gesture an undo would reverse, in the producer's language.
- *
- * ⚠ Rust sends a **key**, not a sentence. It has no locale, and eighteen
- * catalogues live on this side of the seam.
- */
-function useGesture(): (key: string | null | undefined, fallback: string) => string {
-  const { t } = useTranslation();
-  return useCallback(
-    (key, fallback) => {
-      // ⛔ **A separate key when there is no gesture, not an empty one.**
-      // `project.undo` is a *sentence about a gesture* — `"Undo {{gesture}}"` in
-      // English, `"Отменить: {{gesture}}"` in Russian, `"{{gesture}} を元に戻す"` in
-      // Japanese. Rendering it with nothing to name leaves a dangling colon, a
-      // stranded object particle, or a lowercase fragment, in fourteen of the
-      // eighteen catalogues.
-      //
-      // ⚠ Interpolating an empty string and collapsing whitespace was tried
-      // first and is not enough: it removes the space and never the
-      // punctuation, so Russian read `"Отменить:"` and Japanese `"を元に戻す"`.
-      // ⛔ The label a menu item carries when it names nothing is its own
-      // string in every language, and eighteen translations is the price.
-      if (key === null || key === undefined) return t(`${fallback}Plain`);
-      return t(fallback, { gesture: t(key) });
-    },
-    [t],
-  );
-}
+import { HardButton } from '../hardware/HardButton';
 
 /**
  * ⛔ The recovery offer, and it is an **offer**.
  *
  * The producer accepts or discards. Replaying a journal over somebody's saved
  * file without asking is the version of this feature that destroys work instead
- * of saving it — `ronin_project::journal` says so at length.
+ * of saving it — `wavelyne_project::journal` says so at length.
  */
 function Recovery() {
   const { t } = useTranslation();
@@ -86,39 +61,45 @@ function Recovery() {
   // between recovering and discarding, and `Esc` is not a third answer — the
   // same shape as the first-run gate.
   const keys = useModalKeys<HTMLDivElement>(recovery !== undefined);
+  // ⛔ Its interface sounds. ⚠ The offer arrives while the window is still
+  // opening, before anybody has pressed anything, so it appears silently and
+  // closes with `modal.close` once answered — see `lib/interfaceSounds.ts`.
+  useModalSound(recovery !== undefined);
   if (recovery === undefined) return null;
 
   return (
     <div
-      className="ronin-recovery"
+      className="wavelyne-recovery"
       role="alertdialog"
       ref={keys.ref}
       onKeyDown={keys.onKeyDown}
       data-testid="recovery-offer"
     >
-      <h2 className="ronin-recovery-title">{t('project.recoveryTitle')}</h2>
-      <p className="ronin-recovery-body">
-        {t('project.recoveryBody', { name: recovery.name, count: Number(recovery.replayed) })}
+      <h2 className="wavelyne-recovery-title">{t('project.recoveryTitle')}</h2>
+      {/* ⛔⛔ **AN ORPHAN IS A DIFFERENT SENTENCE** — OWNER-C2. ▶ The ordinary
+          offer hands back the project the producer already has open; this one
+          hands back a session that was NEVER SAVED, so there is no file it
+          belongs to. ⚠ The note below is the part that would otherwise lie
+          outright: *"Your saved project has not been changed"* describes a saved
+          project that does not exist. */}
+      <p className="wavelyne-recovery-body" data-testid="recovery-body">
+        {recovery.fromUnsavedSession
+          ? t('project.recoveryBodyUnsaved', { count: Number(recovery.replayed) })
+          : t('project.recoveryBody', { name: recovery.name, count: Number(recovery.replayed) })}
       </p>
       {/* ⚠ Said out loud, because the producer is about to decide. */}
-      <p className="ronin-recovery-note">{t('project.recoveryUntouched')}</p>
-      <div className="ronin-recovery-actions">
-        <button
-          type="button"
-          className="ronin-button-primary"
-          onClick={() => void acceptRecovery()}
-          data-testid="recovery-accept"
-        >
+      <p className="wavelyne-recovery-note" data-testid="recovery-note">
+        {recovery.fromUnsavedSession
+          ? t('project.recoveryUntouchedUnsaved')
+          : t('project.recoveryUntouched')}
+      </p>
+      <div className="wavelyne-recovery-actions">
+        <HardButton primary onClick={() => void acceptRecovery()} data-testid="recovery-accept">
           {t('project.recoveryAccept')}
-        </button>
-        <button
-          type="button"
-          className="ronin-button"
-          onClick={() => void discardRecovery()}
-          data-testid="recovery-discard"
-        >
+        </HardButton>
+        <HardButton onClick={() => void discardRecovery()} data-testid="recovery-discard">
           {t('project.recoveryDiscard')}
-        </button>
+        </HardButton>
       </div>
     </div>
   );
@@ -136,27 +117,20 @@ function Problem() {
   if (problem === undefined) return null;
 
   return (
-    <div className="ronin-problem" role="alert" data-testid="project-problem">
-      <p className="ronin-problem-message">{problem.message}</p>
-      <div className="ronin-problem-actions">
+    <div className="wavelyne-problem" role="alert" data-testid="project-problem">
+      <p className="wavelyne-problem-message">{problem.message}</p>
+      <div className="wavelyne-problem-actions">
         {problem.path !== undefined && (
-          <button
-            type="button"
-            className="ronin-button"
+          <HardButton
             onClick={() => void openReadOnly(problem.path as string)}
             data-testid="problem-read-only"
           >
             {t('project.openReadOnly')}
-          </button>
+          </HardButton>
         )}
-        <button
-          type="button"
-          className="ronin-button"
-          onClick={dismissProblem}
-          data-testid="problem-dismiss"
-        >
+        <HardButton onClick={dismissProblem} data-testid="problem-dismiss">
           {t('project.dismiss')}
-        </button>
+        </HardButton>
       </div>
     </div>
   );
@@ -164,18 +138,7 @@ function Problem() {
 
 export function FileMenu() {
   const { t } = useTranslation();
-  const gesture = useGesture();
   const summary = useProject((state) => state.summary);
-  const [open, setOpen] = useState(false);
-
-  // ⛔ **The shared keyboard contract, not a hand-rolled `Esc` handler.**
-  // `useModal.ts` exists because the agreement and the crash report each
-  // re-implemented only the `Esc` half and got no `Tab` trap and no focus
-  // return — a keyboard user could tab out of a surface still covering the
-  // window and have nothing to tab back to. ⚠ This popover was about to be the
-  // fourth surface and the third to make the same mistake.
-  const close = useCallback(() => setOpen(false), []);
-  const keys = useModalKeys<HTMLDivElement>(open, close);
 
   // ⛔ Read once on mount, and the recovery offer with it. A producer whose
   // machine died mid-take must be told before they touch anything.
@@ -185,169 +148,112 @@ export function FileMenu() {
     void refreshRecovery();
   }, []);
 
-  // ⚠ Dismissing by pressing outside is the one thing a popover needs that a
-  // modal does not — a modal has a scrim to catch it. That half stays here.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return;
-      if (keys.ref.current?.contains(event.target) === true) return;
-      close();
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [open, close, keys.ref]);
-
-  const act = useCallback(
-    (run: () => Promise<void>) => () => {
-      close();
-      void run();
-    },
-    [close],
-  );
-
-  const dirty = summary?.dirty === true;
   const readOnly = summary?.readOnly === true;
+  // ⛔ The sheets' PDF and print wait while one is being made (TASK-396).
+  const pdfBusy = usePdfJob((state) => state.busy !== null);
 
   return (
-    <div className="ronin-file-menu">
-      <button
-        type="button"
-        className="ronin-menu-button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((was) => !was)}
-        data-hint={t('hints.fileMenu')}
-        data-testid="file-menu-button"
-      >
-        {t('project.file')}
-      </button>
+    <div className="wavelyne-file-menu">
+      {/* ⛔⛔ **THE SAME `Menu` AS THE OTHER FIVE.** ▶ This drew its own
+          trigger and popover, with its own `useModalKeys` binding and its own
+          outside-press dismissal — and the copy had drifted: its outside press
+          did not exclude the trigger, so pressing *File* while the menu was open
+          closed it on `pointerdown` and reopened it on `click`. ⚠ Only the
+          popover moved; the wrapper stays, because it also positions the
+          recovery offer and the problem notice below. */}
+      <Menu id="file" label={t('project.file')} hint={t('hints.fileMenu')}>
+        {(act) => (
+          <>
+            <MenuItem onSelect={act(() => void newProject())} testId="menu-new">
+              {t('project.new')}
+            </MenuItem>
+            <MenuItem onSelect={act(() => void openProject())} testId="menu-open">
+              {t('project.open')}
+            </MenuItem>
+            <MenuItem
+              onSelect={act(() => void saveProject())}
+              // ⛔ Never savable in place when it came from a newer Wavelyne: a
+              // save would write this build's schema and drop what it did not
+              // understand. *Save As* is still there.
+              disabled={readOnly}
+              testId="menu-save"
+            >
+              {t('project.save')}
+            </MenuItem>
+            <MenuItem onSelect={act(() => void saveProjectAs())} testId="menu-save-as">
+              {t('project.saveAs')}
+            </MenuItem>
 
-      {/* ⛔ **The dirty marker is a shape as well as a colour** — Part D: no
-          colour-only meaning. The bullet is what a producer reads at a glance
-          and it is the same mark every editor uses. */}
-      <span className="ronin-project-name" data-testid="project-name">
-        {summary?.name ?? t('project.untitled')}
-        {dirty && (
-          <span
-            className="ronin-dirty"
-            aria-label={t('project.unsaved')}
-            data-testid="project-dirty"
-          >
-            {'•'}
-          </span>
+            {/* ⛔⛔ **THE COMPANION EXPORT** — TASK-125, FR-065, § F-29.
+                *"Project files are hostage-taking everywhere else."* One press
+                turns the session into a folder of ordinary stems, MIDI, a tempo
+                map and a README, so a collaborator without Wavelyne is never stuck. */}
+            <MenuItem onSelect={act(() => void exportCompanion())} testId="menu-export-companion">
+              {t('project.exportCompanion')}
+            </MenuItem>
+
+            {/* ⛔ The sheets as a PDF, and printed — TASK-396, FR-110: the cover, the
+                credits, every track's sheet and the full score (`src/pdf/`). */}
+            <MenuItem
+              onSelect={act(() => void exportSheetsPdf())}
+              disabled={pdfBusy}
+              testId="menu-sheets-pdf"
+            >
+              {t('menu.sheetsPdf')}
+            </MenuItem>
+            <MenuItem
+              onSelect={act(() => void printSheets())}
+              disabled={pdfBusy}
+              testId="menu-sheets-print"
+            >
+              {t('menu.sheetsPrint')}
+            </MenuItem>
+
+            {/* ⛔ The session card — TASK-121, § F-31's "File → Session card". */}
+            <MenuItem onSelect={act(() => void openSessionCard())} testId="menu-session-card">
+              {t('project.sessionCard')}
+            </MenuItem>
+
+            {/* ⛔⛔ **THE SESSION TIMELAPSE** — TASK-120, FR-060, § F-25.
+                ⚠ Nothing was recorded while the producer worked: every frame is
+                rebuilt from the operation log when this runs, which is why it
+                works for a session nobody thought to record. */}
+            <MenuItem onSelect={act(() => void openTimelapse())} testId="menu-timelapse">
+              {t('project.timelapse')}
+            </MenuItem>
+
+            {/* ⚠ ONE rule. There were two here, drawing as a double separator. */}
+            <hr className="wavelyne-menu-rule" />
+
+            <MenuItem onSelect={act(() => void saveAsDefaultSession())} testId="menu-save-default">
+              {t('project.saveAsDefault')}
+            </MenuItem>
+            <MenuItem onSelect={act(() => void resetDefaultSession())} testId="menu-reset-default">
+              {t('project.resetDefault')}
+            </MenuItem>
+
+            <hr className="wavelyne-menu-rule" />
+
+            <h3 className="wavelyne-menu-heading">{t('project.recent')}</h3>
+            <RecentProjectsList />
+
+            {/* ⚠ **The size of the asterisk on "your work is always saved"**,
+                stated rather than implied — the number comes from Rust so it
+                cannot drift from what the journal actually does. */}
+            {summary !== undefined && (
+              <p className="wavelyne-menu-note" data-testid="flush-window">
+                {t('project.flushWindow', {
+                  seconds: Math.round(Number(summary.flushIntervalMs) / 1000),
+                })}
+              </p>
+            )}
+          </>
         )}
-        {readOnly && (
-          <span className="ronin-read-only" data-testid="project-read-only">
-            {t('project.readOnly')}
-          </span>
-        )}
-      </span>
-
-      {open && (
-        <div
-          className="ronin-menu-popover"
-          role="menu"
-          ref={keys.ref}
-          onKeyDown={keys.onKeyDown}
-          data-testid="file-menu"
-        >
-          <button type="button" role="menuitem" onClick={act(newProject)} data-testid="menu-new">
-            {t('project.new')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(() => openProject())}
-            data-testid="menu-open"
-          >
-            {t('project.open')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(saveProject)}
-            // ⛔ Never savable in place when it came from a newer Ronin: a save
-            // would write this build's schema and drop what it did not
-            // understand. *Save As* is still there.
-            disabled={readOnly}
-            data-testid="menu-save"
-          >
-            {t('project.save')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(saveProjectAs)}
-            data-testid="menu-save-as"
-          >
-            {t('project.saveAs')}
-          </button>
-
-          <hr className="ronin-menu-rule" />
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(undo)}
-            disabled={summary?.canUndo !== true}
-            data-testid="menu-undo"
-          >
-            {gesture(summary?.undoLabelKey, 'project.undo')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(redo)}
-            disabled={summary?.canRedo !== true}
-            data-testid="menu-redo"
-          >
-            {gesture(summary?.redoLabelKey, 'project.redo')}
-          </button>
-
-          <hr className="ronin-menu-rule" />
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(async () => {
-              await saveAsDefaultSession();
-            })}
-            data-testid="menu-save-default"
-          >
-            {t('project.saveAsDefault')}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={act(async () => {
-              await resetDefaultSession();
-            })}
-            data-testid="menu-reset-default"
-          >
-            {t('project.resetDefault')}
-          </button>
-
-          <hr className="ronin-menu-rule" />
-
-          <h3 className="ronin-menu-heading">{t('project.recent')}</h3>
-          <RecentProjectsList />
-
-          {/* ⚠ **The size of the asterisk on "your work is always saved"**,
-              stated rather than implied — the number comes from Rust so it
-              cannot drift from what the journal actually does. */}
-          {summary !== undefined && (
-            <p className="ronin-menu-note" data-testid="flush-window">
-              {t('project.flushWindow', {
-                seconds: Math.round(Number(summary.flushIntervalMs) / 1000),
-              })}
-            </p>
-          )}
-        </div>
-      )}
+      </Menu>
 
       <Recovery />
       <Problem />
+      <PdfStatus />
     </div>
   );
 }

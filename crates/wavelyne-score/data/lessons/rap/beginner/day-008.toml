@@ -1,0 +1,68 @@
+day = 8
+title = "Couplets, stacked"
+minutes = 25
+gate = "aabb-four"
+
+[[step]]
+kind = "make"
+id = "two-sounds"
+tool = "notebook"
+text = "Warm up: pick two rhyme sounds (the *ay* of *grey*, the *eye* of *high*) and list six words or short phrases for each, saying them aloud as you go."
+minutes = 5
+targets = ["items:12"]
+
+[[step]]
+kind = "read"
+text = """
+Stack two couplets and you have **AABB**: bars 1 and 2 share a rhyme sound, bars 3 and 4 share another. A rhyme clicks shut every two bars, steady as marching. Many rap verses run couplets all the way through, sixteen bars of AABBCCDD, and the regular click is what makes them easy to follow.
+
+*UP at SIX and the SKY's still GREY*
+*BUS is LATE but it's ON its WAY*
+*HEAD-phones ON and the VOL-ume HIGH*
+*WATCH-ing the TOWN as it ROLLS on BY*
+
+The Song view labels each section with its **rhyme scheme**, just as it did in Lyric Writing. Today's new check, *scheme AABB*, passes when the first verse is labelled AABB.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "march"
+text = "Watch the four bars: a click on *grey* and *way*, then a new sound for *high* and *by*."
+
+[[step]]
+kind = "timed"
+exercise = "march"
+text = "Tap it with the click on two and four; the last bar has one extra syllable to fit in."
+
+[[step]]
+kind = "make"
+id = "aabb-four"
+tool = "flow"
+text = "Clear the verse and write four bars about a journey you make often, in AABB, using your two warm-up sounds, rhymes on four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["scheme:verse:AABB", "on-four:4", "fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand up and march on the spot for eight counts, feeling the two-and-four."
+
+[[step]]
+kind = "read"
+text = """
+If the label reads something other than AABB, look at the line ends it coloured differently. Often the dictionary hears two words you thought rhymed as different sounds: say them slowly and listen to the vowel. If you meant the near-miss, mark the check intended.
+
+Then listen to the couplets. Does one of them click harder than the other?
+"""
+
+[[step]]
+kind = "make"
+id = "aabb-rewrite"
+tool = "flow"
+text = "Rewrite the couplet that clicks less firmly, using a word from your warm-up list, and tap it again."
+targets = ["scheme:verse:AABB", "fits"]
+
+[[exercise]]
+id = "march"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e q | e e e s s e e q | e e e s s e e q | e s s e s s e e q" }

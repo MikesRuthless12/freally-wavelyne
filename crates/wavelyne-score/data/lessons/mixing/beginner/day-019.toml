@@ -1,0 +1,45 @@
+day = 19
+title = "Panning moves the balance"
+minutes = 25
+gate = "rebalanced"
+
+[[step]]
+kind = "read"
+text = """
+Move a part out to the side and something else changes too: it often seems a little quieter, or a little clearer, because it no longer sits on top of the parts in the middle. A balance made with everything centred is rarely right once the pans move.
+
+So mixers go round the loop: faders, then pans, then faders again. Today you feel that loop happen. Balance first, pan, then listen for which parts now seem too loud or too quiet, and correct them.
+"""
+
+[[step]]
+kind = "make"
+id = "first-balance"
+tool = "mixer"
+text = "A quick balance with every part in the centre, the melody first."
+start = { style = "house", seed = 19, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "rebalanced"
+tool = "mixer"
+text = "Now pan the chords and counter wide on opposite sides and rebalance the faders by ear until the melody still leads by at least 2 LU, with peaks at −6 dBFS or under."
+start = { style = "house", seed = 19, bars = 8 }
+targets = ["pan:chords:wide", "pan:counter:wide", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "moved-note"
+tool = "notebook"
+text = "Write which faders you moved after panning, which way, and by about how much."
+targets = ["words:12"]
+
+[[step]]
+kind = "read"
+text = """
+Faders, pans, faders: the same loop runs all through mixing, with each new tool added to it. Tomorrow you plan a picture on paper before you pan.
+"""

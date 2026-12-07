@@ -1,0 +1,47 @@
+day = 647
+title = "Minor cadences in four keys"
+minutes = 25
+gate = "chain647"
+
+[[step]]
+kind = "review"
+item = "day-646/fm646-rh"
+text = "Warm up: F harmonic minor, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "fm647-ht"
+text = "F harmonic minor, hands together, slowly."
+
+[[step]]
+kind = "read"
+text = "Four more minor keys, each with its V7: G minor (D7, with F♯), C minor (G7, with B♮), F♯ minor (C♯7, with E♯) and B minor (F♯7, with A♯). The raised note is always a half step below the key note."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "chain647"
+text = "G minor, C minor, F♯ minor, B minor: each i, V7, i."
+
+[[step]]
+kind = "timed"
+exercise = "chain647"
+text = "In time: know the next key before the bar line."
+
+[[exercise]]
+id = "fm647-ht"
+tempo = 56
+ladder = { from = 56, to = 66, step = 5 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chain647"
+tempo = 56
+meter = [4, 4]
+right = "G3+Bb3+D4 q 1+3+5, F#3+C4+D4 q 1+4+5, G3+Bb3+D4 h 1+3+5 | C4+Eb4+G4 q 1+3+5, B3+F4+G4 q 1+4+5, C4+Eb4+G4 h 1+3+5 | F#4+A4+C#5 q 1+3+5, E#4+B4+C#5 q 1+4+5, F#4+A4+C#5 h 1+3+5 | B3+D4+F#4 q 1+3+5, A#3+E4+F#4 q 1+4+5, B3+D4+F#4 h 1+3+5"
+left = "G2 q 1, D2 q 5, G2 h 1 | C3 q 1, G2 q 5, C3 h 1 | F#3 q 1, C#3 q 5, F#3 h 1 | B2 q 1, F#2 q 5, B2 h 1"
+check = { window = 70, spread = 50 }

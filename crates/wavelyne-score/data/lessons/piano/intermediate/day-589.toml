@@ -1,0 +1,57 @@
+day = 589
+title = "Sight-reading: looking ahead"
+minutes = 25
+gate = "read589b"
+
+[[step]]
+kind = "review"
+item = "day-580/t580-chr"
+text = "Warm up: the chromatic scale from A♭."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading grows with volume: lots of new music, a little at a time. Before you play, take ten seconds to look: the key, the time signature, the lowest and highest notes, any patterns — scale runs, chord shapes, repeated bars.
+
+While you play, keep the beat going above everything, and let your eyes run a bar ahead of your hands.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read589a"
+text = "Eight bars in A major. Look first, then play without stopping."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read589b"
+text = "Eight bars in C minor."
+
+[[step]]
+kind = "perform"
+exercise = "read589c"
+text = "Eight bars in E♭, in three."
+
+[[exercise]]
+id = "read589a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 5891 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read589b"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 5892 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read589c"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, marks = true, seed = 5893 }
+check = { window = 90 }

@@ -6,10 +6,10 @@
  * ▶ **§ 3.5: "the curve the device applies draws on the same axes as the
  * spectrum, not beside it. An EQ curve floating above its own analyser is two
  * pictures of one thing."** They can only share axes if they share a sampling,
- * so both come from `ronin_dsp::fft::axis_hz` and both are computed here.
+ * so both come from `wavelyne_dsp::fft::axis_hz` and both are computed here.
  *
  * ⛔ **And it is the DEVICE'S OWN curve**, from
- * `ronin_dsp::device::StockDevice::curve_db_at` — the same function the DSP's
+ * `wavelyne_dsp::device::StockDevice::curve_db_at` — the same function the DSP's
  * gates measure against. A front end that redrew a filter's response from its
  * controls would be the second answer, and the two would part company the first
  * time a Q was interpreted differently.

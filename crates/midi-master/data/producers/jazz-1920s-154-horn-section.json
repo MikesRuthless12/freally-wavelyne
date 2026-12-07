@@ -1,0 +1,112 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "producer",
+  "tier": "standard",
+  "id": "jazz-1920s-154-horn-section",
+  "name": "Jazz 1920s · 154 BPM · horn section",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1923–1974",
+  "genres": [
+    "jazz",
+    "swing",
+    "big band"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 115,
+      "max": 154,
+      "mode": 154
+    },
+    "keys": {
+      "values": [
+        "Bb",
+        "Ebm"
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "blues",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "backbeat": true
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "tom"
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "v"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "III",
+          "VI",
+          "II",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "extensions": {
+      "triad": 0.25,
+      "seventh": 0.75,
+      "ninth": 0
+    }
+  },
+  "melody": {
+    "structure": "call_response",
+    "timbreHint": "horn_section"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

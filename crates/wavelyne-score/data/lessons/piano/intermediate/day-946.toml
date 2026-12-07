@@ -1,0 +1,69 @@
+day = 946
+title = "E flat minor"
+minutes = 25
+gate = "ebm-r-946"
+
+[[step]]
+kind = "review"
+item = "day-945/wal-945"
+text = "Warm up: Snowfall Waltz."
+
+[[step]]
+kind = "read"
+text = """
+G flat major's relative minor is **E flat minor**: six flats. In the harmonic form the seventh note, D flat, rises to D natural.
+
+The right hand fingers it 3, 1-2-3-4, 1-2-3; the left hand 2-1, 4-3-2-1, 3-2. Then a carol you may know, moved down a semitone into E flat minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ebm-r-946"
+text = "E flat harmonic minor, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "ebm-r-946"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "try"
+exercise = "ebm-l-946"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "kings-946"
+text = "We Three Kings in E flat minor, both hands, bars 1–16."
+
+[[step]]
+kind = "timed"
+exercise = "kings-946"
+text = "In time."
+
+[[exercise]]
+id = "ebm-r-946"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "ebm-l-946"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "kings-946"
+tempo = 80
+shift = -1
+classic = "we-three-kings"
+bars = [1, 16]
+hands = "both"
+check = { window = 70 }

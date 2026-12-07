@@ -1,0 +1,39 @@
+day = 91
+title = "Review: Lyric nine"
+minutes = 35
+review = true
+gate = "lyric-nine"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and the story lyric is finished today: three scenes, a constant that changes meaning, a character who speaks once in their own voice. Play it from the top as a listener hearing it for the first time.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-nine"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Put Lyric nine together — three Verses, the Hooks, the Bridge, the changed last Hook — and run the check over the whole song."
+targets = ["pov:verse:third", "title:hook", "fits", "stress:85", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Questions only you can answer. Could a listener retell the story after one hearing? Does each Verse move it — in time, in place, or in what we know? Does the title mean something different after each scene? Is the turn in Verse 3 surprising, and can you find its clues earlier?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric nine, draft*. Make one rewrite at the place your answers pointed to."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Lyric nine*. One line: what the rewrite changed, and why."
+targets = ["words:12"]

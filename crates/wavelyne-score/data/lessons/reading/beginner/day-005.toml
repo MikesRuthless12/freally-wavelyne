@@ -1,0 +1,103 @@
+day = 5
+title = "Names for the notes"
+minutes = 25
+gate = "letter-tune"
+
+[[step]]
+kind = "review"
+item = "day-004/skip-tune"
+text = "Warm up: the skipping tune from the page."
+
+[[step]]
+kind = "read"
+text = """
+The white keys are named with the first seven letters of the alphabet: A, B, C, D, E, F, G — and then A again, all the way up. Your right hand already sits on five of them: C, D, E, F and G.
+
+Today's tune has a note that lasts longer than any you've played. Listen for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "letter-tune"
+memory = true
+text = "Listen, and count the beats of the very last note."
+
+[[step]]
+kind = "try"
+exercise = "letter-tune"
+memory = true
+text = "Play it back by ear. It starts on G, under your fifth finger, and walks down."
+
+[[step]]
+kind = "read"
+text = """
+That last note lasted four beats — a whole bar of 4/4. It is a **whole note**: an open head with no stem at all.
+
+Every note on the page has a letter name, and the names climb the page in order, one per line or space: C, D, E, F, G. A step on the page is the next letter; a skip leaves a letter out.
+"""
+
+[[step]]
+kind = "try"
+exercise = "letter-drill"
+text = "A note appears on the page: play it, and say its name aloud as you do."
+
+[[step]]
+kind = "timed"
+exercise = "letter-drill"
+text = "The same drill with the click: one note on every beat, its name said as you play."
+
+[[step]]
+kind = "watch"
+exercise = "letter-tune"
+text = "The tune from the start of today, with its music. Find the whole note at the end."
+
+[[step]]
+kind = "timed"
+exercise = "letter-tune"
+text = "Read it in time, holding the whole note for all four beats."
+
+[[step]]
+kind = "break"
+text = "Stand, breathe out slowly, and sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading. Look first: name the first note to yourself, then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more. Steady beat first; the notes will follow."
+
+[[step]]
+kind = "read"
+text = """
+Five Days of ears first. You've heard and played up and down, steps and repeats, long and short, skips, and now letter names. Tomorrow the lines themselves get a name: the staff.
+"""
+
+[[exercise]]
+id = "letter-tune"
+tempo = 60
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, E4 q 3, D4 q 2 | E4 h 3, C4 h 1 | D4 q 2, E4 q 3, F4 q 4, D4 q 2 | C4 w 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "letter-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["C", "D", "E", "F", "G"], range = ["C4", "G4"], hand = "right", count = 10 }
+check = { window = 200 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 58
+sight = { seed = 51 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 58
+sight = { seed = 52 }
+check = { notes = 0.8, window = 150 }

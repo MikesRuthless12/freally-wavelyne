@@ -1,0 +1,43 @@
+day = 131
+title = "The melody's whole span"
+minutes = 30
+gate = "span"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Find your own comfortable range: hum from your lowest easy note to your highest easy note, finding each one on the keyboard as you go."
+
+[[step]]
+kind = "read"
+text = """
+Two more hit-readiness checks read the melody as a whole. **Melody range** asks for about an octave to an octave and a half from its lowest note to its highest: ten to nineteen semitones. Much less and the song can feel flat; much more and it gets hard to sing. **Melody contour** asks for a singable line: mostly steps with some leaps (forty to eighty-five per cent of its moves a step of a tone or less), and no more than half its notes repeating the one before.
+
+A verse in the lower part of the range and a chorus in the upper part spread the song across its whole span, which is often how the range is reached.
+"""
+
+[[step]]
+kind = "make"
+id = "span"
+tool = "song"
+minutes = 10
+text = "Open the melody in the part editor and shape the song's span: from the verse's lowest note to the chorus's highest, ten to nineteen semitones, with the highest note still in the chorus."
+targets = ["grade:melodyRange", "grade:melodyContour", "peak:hook"]
+
+[[step]]
+kind = "read"
+text = """
+If contour reads too many repeats, change every other repeated note to a step above or below. If it reads too few steps, the line is leaping a lot: fill one big leap with a passing note between its two ends.
+"""
+
+[[step]]
+kind = "make"
+id = "span-edit"
+tool = "song"
+minutes = 6
+text = "One more move in the part editor: smooth the chorus's biggest leap, or give the verse one step where it only repeats."
+targets = ["grade:melodyContour"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *span*. Play the song with the Melody row soloed, so you hear the line on its own from the lowest note to the highest."

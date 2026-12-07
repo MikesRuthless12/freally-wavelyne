@@ -1,0 +1,41 @@
+day = 340
+title = "Reading in three and six"
+minutes = 25
+gate = "g2-read-68"
+
+[[step]]
+kind = "review"
+item = "day-311/silent-311"
+text = "Warm up: Silent Night."
+
+[[step]]
+kind = "read"
+text = "Today the meters: 3/4 and 6/8. Before you start, tap the first two bars' rhythm on your knee."
+
+[[step]]
+kind = "try"
+exercise = "g2-read-34"
+text = "Eight bars in 3/4, in F."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-68"
+text = "Eight bars in 6/8, in G."
+
+[[exercise]]
+id = "g2-read-34"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "F", bars = 8, lengths = ["q", "h", "h."], range = 8, seed = 3401 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-68"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "G", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 3402 }
+check = { window = 100 }

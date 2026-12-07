@@ -1,0 +1,46 @@
+day = 91
+title = "Review: the trap beat's lines"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week's beat gained a loop-alone intro, answers in the voice's gaps, a riff that carries the hook, a high and thin counter, an eight-bar change in verse 2, and a count of its elements. Today it gets finished.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your trap beat and play it from the top without stopping, listening only to the lines above the drums."
+start = { style = "trap", seed = 85, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes so each section's lines follow your plan, then save the beat as 'Trap — finished'. Check runs four of the week's checks together."
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse", "drop-out", "intro:4"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, the lines you planned beside the lines that play now."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "notebook"
+text = "Two or three sentences: how the lines in your trap beat work differently from the lines in last week's pop song."
+targets = ["words:30"]

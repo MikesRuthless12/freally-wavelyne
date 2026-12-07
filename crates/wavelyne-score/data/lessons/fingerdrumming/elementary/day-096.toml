@@ -1,0 +1,78 @@
+day = 96
+title = "The double paradiddle"
+minutes = 25
+gate = "double-paradiddle"
+
+[[step]]
+kind = "review"
+item = "day-095/triplet-singles"
+text = "Warm up: accented triplets."
+
+[[step]]
+kind = "read"
+text = """
+The **double paradiddle** adds one more pair of single strokes to the front: **R L R L R R**, then **L R L R L L**. Six hits, so a group fits exactly into two beats of triplets, and each group starts on beat one or beat three.
+
+Say it: “pa-ra-pa-ra-did-dle”. Accent the first hit of each group. The double at the end hands the lead to the other hand, just like the paradiddle you know.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "double-para-slow"
+view = "top"
+slow = true
+text = "At half speed: “PA-ra-pa-ra-did-dle”, right then left."
+
+[[step]]
+kind = "try"
+exercise = "double-para-slow"
+text = "In Wait mode, saying the sticking as you go."
+
+[[step]]
+kind = "timed"
+exercise = "double-para-slow"
+text = "In time, slowly."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and roll your wrists slowly."
+
+[[step]]
+kind = "read"
+text = """
+Four bars now, a little quicker. With six hits to a group it's easy to lose your place, and the accent on one and three tells you where you are. If an accent drifts off its click, the count has slipped.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "double-paradiddle"
+text = "Four bars of double paradiddles."
+
+[[step]]
+kind = "timed"
+exercise = "double-paradiddle"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "double-paradiddle"
+text = "One take, the accents on one and three."
+
+[[exercise]]
+id = "double-para-slow"
+tempo = 60
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 12, snare = "Xxx xxx Xxx xxx | Xxx xxx Xxx xxx", sticking = "RLRLRR LRLRLL RLRLRR LRLRLL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "double-paradiddle"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 72, step = 4 }
+pads = { steps = 12, snare = "Xxx xxx Xxx xxx | Xxx xxx Xxx xxx | Xxx xxx Xxx xxx | Xxx xxx Xxx xxx", sticking = "RLRLRR LRLRLL RLRLRR LRLRLL RLRLRR LRLRLL RLRLRR LRLRLL" }
+check = { window = 100, accents = "written" }

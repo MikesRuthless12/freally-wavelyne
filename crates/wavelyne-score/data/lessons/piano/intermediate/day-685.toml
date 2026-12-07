@@ -1,0 +1,41 @@
+day = 685
+title = "Reading: dynamics too"
+minutes = 25
+gate = "read685b"
+
+[[step]]
+kind = "review"
+item = "day-684/con684-fm"
+text = "Warm up: F minor in contrary motion."
+
+[[step]]
+kind = "read"
+text = "Two longer readings with dynamics marked. Play the dynamics too: they're part of the music, not decoration. Glance at the first marking before you start, so the first note already has the right sound."
+
+[[step]]
+kind = "perform"
+exercise = "read685a"
+text = "Eight bars in E major, with dynamics."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read685b"
+text = "Eight bars in C♯ minor, with dynamics."
+
+[[exercise]]
+id = "read685a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "h", "e", "q."], range = 8, marks = true, seed = 6851 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read685b"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "h", "e", "q."], range = 8, marks = true, seed = 6852 }
+check = { window = 90 }

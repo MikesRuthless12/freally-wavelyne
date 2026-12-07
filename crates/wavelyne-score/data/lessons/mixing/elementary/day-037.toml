@@ -1,0 +1,40 @@
+day = 37
+title = "How much is enough?"
+minutes = 25
+gate = "just-enough"
+
+[[step]]
+kind = "read"
+text = """
+A little compression makes a part steadier. A lot changes its character: the loud and soft notes become one level, the part loses its shape, and quiet details, like the tail of each note, rise up to meet the loud ones. Some styles want that flattened sound on purpose. Most of the time, mixers aim for less than they first think.
+
+The signs of too much are easier to hear in comparison: a part that sounds lifeless, flat, or as if it is pumping up and down with the beat. Today you hear 2 dB and 10 dB of reduction on the same part, at matched loudness, and choose your own amount between them.
+"""
+
+[[step]]
+kind = "make"
+id = "two-extremes"
+tool = "mixer"
+text = "Compress the counter so its loudest notes lose about 2 dB, then about 10 dB, matching Makeup each time. Listen to each for a few loops."
+minutes = 5
+start = { style = "neo-soul", seed = 37, bars = 8 }
+targets = ["comp:counter", "timer"]
+
+[[step]]
+kind = "break"
+text = "A minute away from the speakers."
+
+[[step]]
+kind = "make"
+id = "just-enough"
+tool = "mixer"
+text = "Choose your amount: start from 10 dB and back it off until the counter has its shape again, then go a little further. Rebalance so the melody still leads."
+start = { style = "neo-soul", seed = 37, bars = 8 }
+targets = ["comp:counter", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "amount-note"
+tool = "notebook"
+text = "One line: the reduction you settled on, and what you heard at 10 dB that told you it was too much."
+targets = ["words:12"]

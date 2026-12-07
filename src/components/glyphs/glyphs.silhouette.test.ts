@@ -211,7 +211,10 @@ describe('the panel glyphs', () => {
     // ⚠ **The twelve are the panel row and their order is § F-34's.** Anything
     // after them is a tool glyph — drawn to the same rules and held to the same
     // gates, which is why it lives in the same map. See `geometry.ts`.
-    expect(GLYPH_NAMES).toEqual([
+    // ⚠ THE LAYOUT PASS (TASK-437G and friends) adds tool glyphs by the dozen,
+    // from several hands at once: the panel row is pinned name for name, the
+    // tool glyphs after it are free — every one still passes each gate below.
+    expect(GLYPH_NAMES.slice(0, GLYPH_NAMES.indexOf('pencil') + 1)).toEqual([
       'arrangement',
       'pianoRoll',
       'drumGrid',
@@ -219,11 +222,20 @@ describe('the panel glyphs', () => {
       'fileExplorer',
       'generators',
       'devices',
+      'patterns',
       'room',
       'lyrics',
       'automation',
       'timelapse',
       'settings',
+      // ⛔ The stage's region (TASK-372): a panel glyph after the twelve.
+      'stage',
+      // ⛔ The Sheets panel (TASK-390): a page of music, after the stage.
+      'sheets',
+      // ⛔ The Lessons panel (TASK-401): a mortarboard, after the sheets.
+      'lessons',
+      // ⛔ The Final check window (Phase M6): a staircase and a tick.
+      'finalcheck',
       'pencil',
     ]);
   });

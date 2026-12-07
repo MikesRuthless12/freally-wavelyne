@@ -1,0 +1,67 @@
+day = 74
+title = "The dotted quarter"
+minutes = 25
+gate = "dotted-tune"
+
+[[step]]
+kind = "review"
+item = "day-073/sixths-rh"
+text = "Warm up: fifths and sixths."
+
+[[step]]
+kind = "read"
+text = """
+A dot after a note adds half its length again. You've met the dotted half (two beats plus one). The **dotted quarter** is one beat plus half a beat — one and a half beats. It's nearly always followed by an eighth note, which fills the other half.
+
+Count it with "and"s: "**one** – two – **and**". The dotted quarter starts on "one" and lasts through "two"; the eighth comes on the "and". Long – short.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dotted-rhythm"
+text = "The rhythm alone, on one key. Count \"one – two – and\" out loud."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-tune"
+
+[[step]]
+kind = "try"
+exercise = "dotted-tune"
+text = "A tune with dotted quarters, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "dotted-tune-hands"
+text = "With the chords underneath. The third bar's left hand changes chord halfway."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-tune-hands"
+text = "In time: long – short, long – short."
+
+[[exercise]]
+id = "dotted-rhythm"
+tempo = 66
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q. e q. e | w" }
+check = { window = 100 }
+
+[[exercise]]
+id = "dotted-tune"
+tempo = 66
+meter = [4, 4]
+right = "C4 q. 1, D4 e 2, E4 q 3, G4 q 5 | F4 q. 4, E4 e 3, D4 h 2 | E4 q. 3, F4 e 4, G4 q 5, E4 q 3 | D4 q. 2, E4 e 3, C4 h 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "dotted-tune-hands"
+tempo = 66
+meter = [4, 4]
+right = "C4 q. 1, D4 e 2, E4 q 3, G4 q 5 | F4 q. 4, E4 e 3, D4 h 2 | E4 q. 3, F4 e 4, G4 q 5, E4 q 3 | D4 q. 2, E4 e 3, C4 h 1"
+chords = { key = "C", progression = "I V7 I V7-I", hand = "left", pattern = "blocked" }
+check = { window = 100, spread = 60 }

@@ -1,0 +1,49 @@
+day = 141
+title = "Long tunes in D"
+minutes = 25
+gate = "tune-four-d"
+
+[[step]]
+kind = "review"
+item = "day-140/prog-g-long"
+text = "Warm up: eight-chord progressions in G."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes in D major, from home D up to C sharp, with eighth notes. D has two sharps, F sharp and C sharp; the C sharp is its leading note, one key below the D above.
+
+Use everything: hear the tune whole, chunk it into bars, think in scale steps from home, and name the leaps. Then play it through without stopping, as music rather than as a list of notes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-d"
+memory = true
+text = "Listen to a few long tunes in D."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-d"
+text = "Play each tune back from home D. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and take three slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sync-two-b"
+text = "Syncopated two-bar rhythms."
+
+[[exercise]]
+id = "tune-four-d"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1411, count = 3, bars = 4, span = 7, lengths = ["q", "e", "h"], key = "D" }
+
+[[exercise]]
+id = "clap-sync-two-b"
+tempo = 76
+given = "first"
+ear = { kind = "rhythm", seed = 1412, count = 5, rhythms = ["e q e q q e q e h", "q e q e q re e q h", "e q q q e e q e q q", "s e s q e q e s e s s e s h", "q. e e q e h. q", "re e re e e q e q q h"] }

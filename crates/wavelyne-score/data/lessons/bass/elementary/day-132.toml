@@ -1,0 +1,64 @@
+day = 132
+title = "Designing a line: chord tones on the strong beats"
+minutes = 25
+gate = "chord-tone-line"
+
+[[step]]
+kind = "review"
+item = "day-131/greensleeves"
+text = "Warm up: Greensleeves."
+
+[[step]]
+kind = "read"
+text = """
+You now know enough to build a line over any chords. The method is simple: on the **strong beats**, one and three, play **chord tones**: root, third, fifth, seventh. On the **weak beats**, two and four, play whatever leads best to the next strong beat: a scale step, a chord tone, or a half step. Most of all, **aim at the next root**.
+
+Today's chords go round a cycle in **E minor**, one of the most-loved sequences in jazz and pop: **Am7, D7, Gmaj7, Cmaj7, F#m7♭5, B7, Em, Em**. Each root a fifth below the last, all the way round.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-tone-line"
+view = "front"
+text = "A model line round the cycle."
+
+[[step]]
+kind = "try"
+exercise = "chord-tone-line"
+text = "Wait mode: which notes are chord tones, which lead?"
+
+[[step]]
+kind = "timed"
+exercise = "chord-tone-line"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Say the chords out loud in order, twice, without looking."
+
+[[step]]
+kind = "free"
+seconds = 120
+text = "Now design your own, in your head and on the bass: Am7, D7, Gmaj7, Cmaj7, F#m7♭5, B7, Em, Em, a bar each, round and round. Chord tones on one and three, a lead into each new root on four. Nothing is checked."
+
+[[step]]
+kind = "perform"
+exercise = "chord-tone-line"
+text = "To finish, one take of the model line."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 132: designing a line. Tomorrow is the review Day for the reading and melody week.
+"""
+
+[[exercise]]
+id = "chord-tone-line"
+tempo = 100
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 92, to = 132, step = 4 }
+bass = "4:5 q, 4:8 q, 3:7 q, 3:6 q | 3:5 q, 2:4 q, 2:7 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 4:7 q | 4:8 q, 3:7 q, 2:9 q, 3:10 q | 3:9 q, 2:7 q, 2:10 q, 4:6 q | 4:7 q, 3:6 q, 3:9 q, 3:8 q | 3:7 q, 3:10 q, 2:9 q, 3:10 q | 3:7 q, 2:9 q, 2:7 q, 4:6 q | 4:5 w"
+check = { window = 90 }

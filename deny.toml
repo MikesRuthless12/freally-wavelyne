@@ -2,10 +2,14 @@
 #
 # ⛔ THIS IS A BUILD GATE, NOT A JUDGEMENT CALL.
 #
-# Freally Ronin is a **proprietary, All-Rights-Reserved** product that is given
-# away free of charge. A copyleft dependency arriving transitively is therefore
-# not a style disagreement — it is a legal problem, and the worst possible day
-# to discover it is release day, when the fix is "rewrite the feature".
+# Freally Wavelyne is free software under the **GNU AGPL, version 3 only**, with a
+# closed-source commercial licence offered on request (the owner, 2026-12-04;
+# proprietary, All Rights Reserved, before that). ⚠ The allowlist below stays
+# permissive on purpose: the commercial licence covers the owner's own code only,
+# and a copyleft dependency would follow a closed edition into its buyer's product.
+# Anything new outside the list is a question for the owner, never a line here —
+# and the worst possible day to discover it is release day, when the fix is
+# "rewrite the feature".
 #
 # ⛔ **Freally MIDI Master caught `vst3-sys` exactly this way.** It is the
 # obvious Rust choice for VST3 hosting and it is GPLv3, and if `cargo deny` had
@@ -18,7 +22,7 @@
 # because a build went red, the fix is upstream of here.
 
 [graph]
-# Every target Ronin ships to. A dependency that is GPL only on Linux is still
+# Every target Wavelyne ships to. A dependency that is GPL only on Linux is still
 # a GPL dependency, so all five are in the graph.
 targets = [
   "x86_64-pc-windows-msvc",
@@ -58,14 +62,14 @@ yanked = "deny"
 # ⛔ A gate that is permanently red for reasons the team cannot act on is a gate
 # the team stops reading — and the day it goes red for a real reason, nobody
 # will notice. So the scope is narrowed to the decisions that *are* ours: if
-# Ronin picks up an unmaintained crate directly, this fails. If Tauri did, it is
+# Wavelyne picks up an unmaintained crate directly, this fails. If Tauri did, it is
 # recorded here and revisited on every Tauri upgrade instead of blocking.
 #
 # ⚠ The GTK3 half is worth knowing about beyond the advisory. `prd.md` § 2.2
 # says never to link GTK3 into a process that hosts plugins, which is why
 # dialogs use `rfd` with the XDG portal backend. Tauri's Linux webview pulls
 # GTK3 in regardless — that is a constraint of the shell, and Phase 6's answer
-# is that plugins run in `ronin-hostproc`, a separate process with no webview
+# is that plugins run in `wavelyne-hostproc`, a separate process with no webview
 # in it at all.
 unmaintained = "workspace"
 
@@ -82,7 +86,7 @@ version = 2
 
 # ── The allowlist ───────────────────────────────────────────────────────────
 # Permissive, or weak-copyleft at file scope only (MPL-2.0). Nothing here
-# reaches into Ronin's own source.
+# reaches into Wavelyne's own source.
 allow = [
   "MIT",
   "Apache-2.0",
@@ -92,14 +96,22 @@ allow = [
   "ISC",
   "MPL-2.0",       # File-scope copyleft. `symphonia` is here, and it is fine:
                    # the obligation is to publish changes to *those files*, and
-                   # Ronin does not change them.
+                   # Wavelyne does not change them.
   "Unicode-3.0",
-  "Unicode-DFS-2016",
   "Zlib",
   "CC0-1.0",
-  "BSL-1.0",
-  "OpenSSL",       # ⚠ The dual OpenSSL/SSLeay text, which is BSD-shaped. Only
-                   # reachable transitively via `ring`-family crates.
+  "Unlicense",     # A public-domain dedication, no conditions at all, as
+                   # `scripts/check-licences.mjs` already accepts it. `midly`, the
+                   # SMF reader, under `freally-extract` and `engine` (2026-10-28:
+                   # `cargo deny` had been red since `freally-extract` came in on
+                   # 10-25, unseen because it runs only with `--slow`).
+  # ⚠ `BSL-1.0`, `OpenSSL` and `Unicode-DFS-2016` were here and went at Phase
+  # M5+M6's /simplify (2026-11-04): `cargo deny` reported each *not
+  # encountered*, and no crate in `Cargo.lock` (every platform's) nor package in
+  # `package-lock.json` carries one — so neither licence gate needed them.
+  # `OpenSSL` was for `ring`'s clarification, which went with it (below).
+  # ⚠ CDLA-Permissive-2.0 is NOT here. It is a per-crate exception below — see
+  # the note on `exceptions`, and the reason it is not a global allow.
 ]
 
 # ⛔ WHERE THE GPL DENIAL LIVES NOW — read this before adding anything above.
@@ -113,7 +125,7 @@ allow = [
 # ⛔ So the explicit denial is asserted somewhere it can carry its reason:
 # `scripts/check-licences.mjs` fails by name on GPL-*, LGPL-*, AGPL-*, SSPL-*
 # and CC-BY-NC-*, over **both** `Cargo.lock` and `package-lock.json`. That
-# second half matters — cargo-deny never sees the npm tree at all, and Ronin's
+# second half matters — cargo-deny never sees the npm tree at all, and Wavelyne's
 # front end is half the product.
 #
 # ⚠ There is no "but it is only a build dependency" case. A GPL build tool whose
@@ -127,31 +139,61 @@ allow = [
 # permissive text it half-resembles.
 confidence-threshold = 0.93
 
-# ⚠ Ronin's own crates carry `LicenseRef-AllRightsReserved`, which is not on the
-# allowlist and must not be — allowing that string globally would also allow a
-# *third-party* crate that happened to use it. `private.ignore` is the precise
+# ⚠ Wavelyne's own crates carry `AGPL-3.0-only` (`LicenseRef-AllRightsReserved`
+# before 2026-12-04), which is not on the allowlist and must not be — allowing that
+# string globally would also allow a *third-party* crate that happened to use it. `private.ignore` is the precise
 # tool: it skips crates that are `publish = false`, which is every crate in this
 # workspace and nothing else.
 private = { ignore = true }
 
-# No exceptions. The table is present and empty on purpose: an absent table
-# reads as "nobody thought about it", and an empty one reads as "no".
-exceptions = []
+# ⛔⛔ **ONE EXCEPTION, SCOPED TO ONE CRATE — added 2026-09-11 with TASK-128.**
+#
+# ▶ The table was present and empty on purpose, and the reasoning stands: an
+# absent table reads as "nobody thought about it", and an empty one reads as
+# "no". This is the first entry, and it is an entry rather than a line in
+# `licenses.allow` for exactly the reason written twelve lines above about
+# `LicenseRef-AllRightsReserved`: **allowing the string globally would also
+# allow the next crate that happened to use it.**
+#
+# ⚠ **What it is.** `webpki-root-certs` is Mozilla's root certificate bundle
+# packaged for `rustls`. It reaches the graph through `tauri-plugin-updater`'s
+# `rustls-tls` feature — the deliberate alternative to `native-tls`, which would
+# put OpenSSL and a C toolchain on the Linux runner and into every contributor's
+# *Building from source*.
+#
+# ⚠ **Kept, though `cargo deny` says *not encountered*** (2026-11-04). Since
+# `rustls-platform-verifier` 0.7 (`reqwest`'s, under the updater) it is that
+# crate's **wasm32** dependency only, so the five targets of `[graph]` never
+# reach it and `cargo deny` warns. ⛔ But `scripts/check-licences.mjs` reads
+# this table too, over every platform's resolve (`cargo metadata`, no target
+# filter), where it is still a crate — remove this and the `licences` gate goes
+# red on it.
+#
+# ⚠ **Why it satisfies charter rule 4.** CDLA-Permissive-2.0 is the Linux
+# Foundation's permissive **data** licence: unlimited use, modification and
+# redistribution, no copyleft, no fee, and no obligation beyond keeping the
+# disclaimer of warranties with the data. It is not on the charter's named list
+# because that list names *software* licences and this is not one — what it
+# covers is a list of certificate authorities, not code.
+#
+# ⛔ **So a CODE dependency arriving under a data licence is a finding, not a
+# precedent** — and now that rule is the gate rather than a comment beside a
+# global allow that would have waved the next one through in silence.
+exceptions = [{ crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] }]
 
-[[licenses.clarify]]
-# `ring` splits its licence across files and cargo-deny cannot read it whole.
-# The terms are BSD-shaped and the ISC/MIT/OpenSSL triple is what the project
-# itself states.
-name = "ring"
-expression = "MIT AND ISC AND OpenSSL"
-license-files = [{ path = "LICENSE", hash = 0xbd0eed23 }]
+# ⚠ **No clarification for `ring` any more** (2026-11-04). One said
+# `MIT AND ISC AND OpenSSL` while `ring` split its licence across files; the
+# lock's 0.17.14 states `Apache-2.0 AND ISC` in its own manifest, both allowed,
+# and the clarification's `LICENSE` hash no longer matched — so it was never
+# applied (`cargo deny` met no `OpenSSL`), and it went with the allowance it
+# needed.
 
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
 # ⚠ A workspace path dependency has no version requirement and reads as a
 # wildcard. The rule is about *registry* dependencies, where `"*"` means "any
-# future breaking release, silently" — it is not about `crates/ronin-audio`.
+# future breaking release, silently" — it is not about `crates/wavelyne-audio`.
 allow-wildcard-paths = true
 highlight = "all"
 
@@ -180,4 +222,27 @@ unknown-git = "deny"
 # ⛔ crates.io only. A git dependency is a moving target with no audit trail and
 # no licence guarantee, and it is exactly how an unvetted crate gets in.
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# ⛔ **One exception: the Freally family's own shared crates**, from Freally MIDI
+# Master's repository (the owner's decision: Wavelyne takes them *by tag,
+# always*, and never copies them; the roadmap's TASK-301 (b), TASK-312). Each is
+# pinned to an annotated tag, and `Cargo.lock` records that tag's commit, so it
+# is not a moving target. No other git source is allowed. ⚠ The list had been
+# empty while `freally-extract` came in on 2026-10-25, so `cargo deny` (run only
+# with `--slow`) was red and nobody saw it.
+#
+# ✅ **Back to one source (TASK-400B, 2026-11-04).** From TASK-367 (2026-10-29)
+# to `shared-v25`, `freally-drag` carried MIDI Master's webview adapter on
+# Windows for one lookup, and with it three more git sources pinned by revision
+# in the adapter's manifest: MIDI Master's `nih-plug` fork, `baseview`, and
+# `nih-plug`'s `clap-sys`. `shared-v27` put that lookup behind `freally-drag`'s
+# `webview` feature (Wavelyne's ask 7), the workspace turns it off, and the
+# three lines went. A git source that reappears here fails `cargo deny`.
+#
+# ▶ **None since 2026-12-04 (TASK-1340.9).** Freally MIDI Master is built inside
+# Wavelyne: its crates are workspace members (`crates/midi-master/`), so no git
+# source is left, and one that appears fails `cargo deny`.
 allow-git = []
+# ⛔ **"By tag, always", enforced rather than promised.** A git dependency named
+# by branch, or by nothing, fails; `tag` admits a tag or a `rev`, the stricter
+# pin.
+required-git-spec = "tag"

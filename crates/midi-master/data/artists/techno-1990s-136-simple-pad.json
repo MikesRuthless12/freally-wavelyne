@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "techno-1990s-136-simple-pad",
+  "type": "artist",
+  "name": "Techno 1990s · 136 BPM · simple pad",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "techno"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "techno",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "techno",
+    "house"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 134,
+      "max": 142,
+      "mode": 136
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.02,
+      "lockTo808": 0.95
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "ghost": {
+        "prob": 0.14,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "vel": [
+          0.24,
+          0.4
+        ]
+      },
+      "offGridMs": [
+        0,
+        3
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.12,
+      "velocities": {
+        "main": [
+          0.46,
+          0.68
+        ],
+        "ghost": [
+          0.22,
+          0.36
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.05,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.4,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.04,
+      "slideIntervals": {
+        "values": [
+          "P8"
+        ],
+        "weights": [
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        26,
+        42
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      86
+    ],
+    "densityPerBar": [
+      1,
+      2
+    ],
+    "intervals": {
+      "step": 0.84,
+      "third": 0.12,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.24,
+      "arch": 0.16
+    },
+    "chordToneBias": 0.88,
+    "halfStepDissonance": 0.03,
+    "octaveJumpProb": 0.02,
+    "phraseBars": {
+      "values": [
+        8,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "loopVerbatim": true,
+    "timbreHint": "simple_pad"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.16,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.68,
+      "seventh": 0.26,
+      "ninth": 0.06
+    },
+    "susSubstitutionProb": 0.06
+  },
+  "kit": {
+    "preview": "trap-default"
+  }
+}

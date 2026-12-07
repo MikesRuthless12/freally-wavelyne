@@ -39,6 +39,7 @@
  * Usage:
  *     npm run ci:all
  *     npm run ci:all -- --only=clippy,cargo-test
+ *     npm run ci:all -- --playwright      # both platforms, with the Playwright gates
  */
 
 import { spawn } from 'node:child_process';

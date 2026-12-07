@@ -1,0 +1,48 @@
+day = 147
+title = "Review: a mix with depth"
+minutes = 30
+review = true
+gate = "depth-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: one loop, every lever from the week. Near and far with level and Room. Left and right with pan. Low and high with EQ. And headroom under it all.
+
+Work in that order, and listen after every move. A move you can't hear is a move you can undo.
+"""
+
+[[step]]
+kind = "make"
+id = "first-listen"
+tool = "mixer"
+text = "Load today's loop, a rock groove, and play it flat, every strip as it loads. Note the part that's hardest to hear."
+start = { style = "rock", seed = 147, bars = 8 }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "depth-mix"
+tool = "mixer"
+text = "Mix the loop for depth and separation: the Melody leading, the Chords back with Room and their Low band cut, the Counter panned wide, and the print peaking at −6 dBFS or under. Check runs all five together."
+minutes = 14
+targets = ["lead:melody:2", "send:chords:room", "eq:chords:low-cut", "pan:counter:wide", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears before you write."
+
+[[step]]
+kind = "make"
+id = "places"
+tool = "notebook"
+text = "Write one line per part, five lines in all: where it sits now, near or far, left or right, low or high."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "lever"
+tool = "notebook"
+text = "Two sentences: which lever changed the loop most, and what you listened for to know it was enough."
+targets = ["words:25"]

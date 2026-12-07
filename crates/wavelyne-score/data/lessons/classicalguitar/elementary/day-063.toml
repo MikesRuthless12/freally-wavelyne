@@ -1,0 +1,77 @@
+day = 63
+title = "Review: three, six-eight and duets"
+minutes = 25
+review = true
+gate = "shepherds-tune"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you rocked in six-eight, played Greensleeves with and without its bass, and played two duets with the stage. Today each comes back once, then a new tune in six-eight with a bass, a rest and a tie.
+"""
+
+[[step]]
+kind = "review"
+item = "day-057/row-your-boat"
+text = "Row, Row, Row Your Boat."
+
+[[step]]
+kind = "review"
+item = "day-058/barcarolle"
+text = "Barcarolle."
+
+[[step]]
+kind = "review"
+item = "day-059/greensleeves"
+text = "Greensleeves, the melody."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake both hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-060/greensleeves-bass"
+text = "Greensleeves with its bass."
+
+[[step]]
+kind = "review"
+item = "day-061/ode-duet"
+text = "The Ode to Joy duet."
+
+[[step]]
+kind = "review"
+item = "day-062/waltz-duet"
+text = "Waltz for Two."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Shepherd's Tune**, eight bars of our own in six-eight, in G. A bass on the first big beat of most bars; in bar three a pinch and then a whole big beat of **rest**, both strings stopped; in bar four the D **tied** over into bar five, where it rings alone on the strong beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shepherds-tune"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "shepherds-tune"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "shepherds-tune"
+text = "One take, start to finish, rocking in two."
+
+[[exercise]]
+id = "shepherds-tune"
+tempo = 60
+meter = [6, 8]
+click = "all"
+key = "G"
+ladder = { from = 52, to = 68, step = 4 }
+right = "G2+B3 q, D4 e, G4 q, D4 e | C3+E4 q, D4 e, C4 q, E4 e | D3+D4 q., r q. | G2+B3 q., D4 q. ~ | D4 q, B3 e, C4 q, A3 e | C3+E4 q, G4 e, E4 q, C4 e | D3+A3 q, B3 e, C4 q, A3 e | G2+G3 h."
+check = { window = 100 }

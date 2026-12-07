@@ -19,7 +19,7 @@
 //!
 //! ⛔ **So the ordering is asserted over the source itself.** `main.rs` is a
 //! binary and an integration test cannot call into it, and the commands need a
-//! live audio device besides. The same technique `ronin-project`'s
+//! live audio device besides. The same technique `wavelyne-project`'s
 //! `every_mutation_is_an_op` uses for a rule no signature can express: read the
 //! code and check the claim.
 //!
@@ -37,24 +37,25 @@
 //!   pushing into the ring while the writer drains it, and the take's own tail
 //!   is what it loses.
 
+// ⛔ `webkit2gtk` is a dependency of this crate on Linux only, and
+// `unused_crate_dependencies` is `-D warnings` — so EVERY test binary must
+// name it or the Linux build fails. ⚠ The cfg must match the one in
+// `Cargo.toml`, or this line will not resolve on Windows or macOS.
+#[cfg(all(unix, not(target_os = "macos")))]
+use webkit2gtk as _;
+
+// ⚠ Linked on every platform (TASK-367).
+use freally_drag as _;
+use freally_window_picture as _;
+
 use std::fs;
 use std::path::Path;
 
-// ⚠ An integration test binary links the whole crate's dependency list, so
-// `unused_crate_dependencies` fires on every dependency this particular test
-// does not name — and CI runs clippy with `-D warnings`. These lines are the
-// documented way to say "linked, deliberately not used here". ⛔ They are not an
-// `#[allow]`: keeping the lint on means a dependency that becomes genuinely
-// unused by the binary is still a build failure.
-use ronin_app as _;
-use ronin_audio as _;
-use ronin_explorer as _;
-use ronin_host as _;
-use ronin_project as _;
-use serde_json as _;
-use tauri as _;
-use tauri_plugin_dialog as _;
-use tauri_plugin_single_instance as _;
+// ⛔ Every dependency this test crate links, acknowledged in one place — see
+// `tests/common/mod.rs`. ⚠ `unused_crate_dependencies` is a per-crate lint, so a
+// `use` inside this module satisfies it for the whole binary.
+#[allow(unused_imports, dead_code)]
+mod common;
 
 /// The body of a function in `main.rs`, by name.
 ///
@@ -96,6 +97,10 @@ fn main_rs() -> String {
 }
 
 /// Where a needle first appears, or a failure naming what was missing.
+///
+/// ⚠ TASK-679D: a transport request is `ask_transport(&audio, Controls::record)`
+/// — the one door that also wakes the playback worker — so the needles name
+/// `Controls::record` and `Controls::stop`.
 fn position(body: &str, needle: &str, what: &str) -> usize {
     body.find(needle)
         .unwrap_or_else(|| panic!("{what} does not appear at all: expected `{needle}`"))
@@ -105,7 +110,7 @@ fn position(body: &str, needle: &str, what: &str) -> usize {
 fn the_take_is_opened_before_the_transport_rolls() {
     let body = body_of(&main_rs(), "transport_toggle_record");
     let opened = position(&body, "start_take(", "the take never gets opened");
-    let rolled = position(&body, "controls.record()", "the transport never rolls");
+    let rolled = position(&body, "Controls::record", "the transport never rolls");
     assert!(
         opened < rolled,
         "⛔ `transport_toggle_record` rolls the transport before it opens the take.\n\
@@ -117,7 +122,7 @@ fn the_take_is_opened_before_the_transport_rolls() {
 #[test]
 fn the_transport_stops_before_the_take_is_closed() {
     let body = body_of(&main_rs(), "transport_toggle_record");
-    let stopped = position(&body, "controls.stop()", "the transport never stops");
+    let stopped = position(&body, "Controls::stop", "the transport never stops");
     let closed = position(&body, "stop_take(", "the take never gets closed");
     assert!(
         stopped < closed,
@@ -132,7 +137,7 @@ fn stopping_the_transport_also_closes_the_take_and_in_that_order() {
     // ⚠ The Stop button and the Record toggle are two doors to the same
     // requirement, and only one of them used to be checked.
     let body = body_of(&main_rs(), "transport_stop");
-    let stopped = position(&body, "controls.stop()", "the transport never stops");
+    let stopped = position(&body, "Controls::stop", "the transport never stops");
     let closed = position(&body, "stop_take(", "the take is never closed");
     assert!(
         stopped < closed,
@@ -153,7 +158,7 @@ fn the_press_and_the_roll_are_one_command_with_no_round_trip_between_them() {
     let source = main_rs();
     let body = body_of(&source, "transport_toggle_record");
     assert!(
-        body.contains("start_take(") && body.contains("controls.record()"),
+        body.contains("start_take(") && body.contains("Controls::record"),
         "⛔ the toggle no longer opens the take and rolls in one command"
     );
     assert!(

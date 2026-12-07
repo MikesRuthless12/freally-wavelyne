@@ -1,5 +1,14 @@
 /**
- * Settings → General — § F-28's notice.
+ * Settings → General — what a producer sets for the whole application, then
+ * § F-28's notice.
+ *
+ * ⛔⛔ **Never just a notice** (owner, 2026-10-10: *"the 'General' tab on the
+ * 'Settings' modal doesn't have anything inside of it again"*). With no crash
+ * on record this tab drew two grey lines and nothing to set. It now carries the
+ * application-wide switches — whether the splash plays and the interface
+ * sounds — as Freally MIDI Master's General does since the same complaint on
+ * 2026-10-06. Appearance keeps what the window looks like; neither switch is in
+ * both places (`general.test.tsx`).
  *
  * ⛔ **It names the most recent crash and offers a button that opens the
  * folder.** The report is on disk whether or not anybody looks; this is how
@@ -16,12 +25,21 @@ import { useTranslation } from 'react-i18next';
 import type { CrashReport } from '../../bindings/CrashReport';
 import { callBackend, hasBackend } from '../../lib/backend';
 import { usePreferences } from '../../state/preferences';
+import { usePreferenceDraft, useRestoreDefaults } from '../../state/settingsDraft';
+
+import { Toggle } from '../controls/Toggle';
+import { IconButton } from '../kit/IconButton';
 
 export function GeneralSection() {
   const { t } = useTranslation();
   const [reports, setReports] = useState<CrashReport[] | null>(null);
   const dismissed = usePreferences((state) => state.dismissedCrash);
   const update = usePreferences((state) => state.update);
+  // ⛔ Staged, written by Apply or OK (the owner, 2026-11-17: Settings saves nothing until then).
+  // ⛔ No *Skip the splash screen* (TASK-1342, the owner 2026-12-04): the intro plays on the first
+  // run only and never again, so there is nothing left to skip.
+  const [interfaceSounds, setInterfaceSounds] = usePreferenceDraft('general', 'interfaceSounds');
+  useRestoreDefaults('general', ['interfaceSounds']);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,45 +55,73 @@ export function GeneralSection() {
   const showNotice = latest !== undefined && latest.name !== dismissed;
 
   return (
-    <div className="ronin-settings-group">
+    <div className="wavelyne-settings-group">
+      {/* ⛔⛔ **THE INTERFACE SOUNDS' ON/OFF** — owner, 2026-10-06: *"ensure that
+          in the Settings modal you have a toggle for On & Off to turn the sounds
+          off for the animations"*. ⚠ It switches the sounds of the moves — a
+          dialog, a panel, a pop-out — and nothing else: the metronome and the
+          preview are not interface sounds. The engine reads the same key out of
+          the stored document (`wavelyne_app::uisfx`), so the switch is honoured
+          even by a window that never asks. */}
+      <Toggle
+        label={t('settings.interfaceSounds')}
+        description={t('settings.interfaceSoundsDescription')}
+        checked={interfaceSounds}
+        testId="settings-sounds-interface"
+        onChange={setInterfaceSounds}
+      />
+
+      {/* ⛔ The claim the whole feature rests on, said where the reports are —
+          in words that hold whether there is a report or not. (`report.privacy`
+          is the report dialog's: it says "the report below", and here there
+          was nothing below it.) */}
+      <div className="wavelyne-field-row">
+        <span className="wavelyne-field-text">
+          <span className="wavelyne-field-label">{t('settings.crashReports')}</span>
+          <span className="wavelyne-field-description" data-testid="general-privacy">
+            {t('settings.crashPrivacy')}
+          </span>
+        </span>
+      </div>
+
       {!hasBackend() && (
         // ⚠ A real state: in a browser there is no crashes folder to read.
         // Rendering nothing here would read as "no crashes have happened".
-        <p className="ronin-field-description" data-testid="general-no-backend">
+        <p className="wavelyne-field-description" data-testid="general-no-backend">
           {t('settings.noBackend')}
         </p>
       )}
 
       {hasBackend() && reports !== null && reports.length === 0 && (
-        <p className="ronin-field-description" data-testid="general-no-crashes">
+        <p className="wavelyne-field-description" data-testid="general-no-crashes">
           {t('report.none')}
         </p>
       )}
 
       {showNotice && (
-        <div className="ronin-crash-notice" role="status" data-testid="crash-notice">
-          <p className="ronin-field-label">
+        <div className="wavelyne-crash-notice" role="status" data-testid="crash-notice">
+          <p className="wavelyne-field-label">
             {t(latest.kind === 'panic' ? 'report.lastPanic' : 'report.lastPage')}
           </p>
-          <p className="ronin-field-description" data-testid="crash-notice-name">
+          <p className="wavelyne-field-description" data-testid="crash-notice-name">
             {latest.name}
           </p>
-          <div className="ronin-crash-actions">
-            <button
-              type="button"
-              className="ronin-shortcut-chord"
-              data-testid="crash-open-folder"
+          {/* ⛔ THE LAYOUT PASS (TASK-437I): the folder a small icon, its name its
+              tooltip; *Dismiss* a worded text button. No long key. */}
+          <div className="wavelyne-crash-actions">
+            <IconButton
+              glyph="folder"
+              label={t('report.openFolder')}
+              testId="crash-open-folder"
               onClick={() => {
-                // ⛔ The operating system's own file manager. Ronin opens no
+                // ⛔ The operating system's own file manager. Wavelyne opens no
                 // connection and reads nothing it was not asked to.
                 void callBackend('crash_open_folder');
               }}
-            >
-              {t('report.openFolder')}
-            </button>
+            />
             <button
               type="button"
-              className="ronin-shortcut-chord"
+              className="wavelyne-textbutton"
               data-testid="crash-dismiss"
               onClick={() => {
                 // ⛔ Against **this** crash, by name. A global "do not show
@@ -88,11 +134,6 @@ export function GeneralSection() {
           </div>
         </div>
       )}
-
-      {/* ⛔ The claim the whole feature rests on, said where the reports are. */}
-      <p className="ronin-field-description" data-testid="general-privacy">
-        {t('report.privacy')}
-      </p>
     </div>
   );
 }

@@ -1,0 +1,73 @@
+day = 5
+title = "Longer silences"
+minutes = 20
+gate = "half-rests"
+
+[[step]]
+kind = "review"
+item = "day-004/quarter-rests"
+text = "Warm up: yesterday's quarter rests. Say every silent beat."
+
+[[step]]
+kind = "read"
+text = """
+Rests come in the same lengths as notes. A **half rest** is two beats of silence, and a **whole rest** is a whole bar of silence. On the page the half rest sits on top of a line like a hat; the whole rest hangs underneath a line.
+
+A long silence is easy to lose your place in. Keep counting out loud right through it, and keep your finger resting lightly on the key so it's ready.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-rest-pairs"
+text = "Two beats on, two beats off. Count the silent beats with the stage."
+
+[[step]]
+kind = "timed"
+exercise = "half-rest-pairs"
+text = "Let the key up for the whole of each half rest, then come in exactly on the beat."
+
+[[step]]
+kind = "break"
+text = "Sit back, breathe out slowly and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+Today's main rhythm has a whole bar of rest in it. Counting is the only thing that tells you when that bar ends, so count it clearly: "one, two, three, four", and play on the next "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-rests"
+text = "Half rests, quarter rests and a whole bar of silence. Count along before you play."
+
+[[step]]
+kind = "timed"
+exercise = "half-rests"
+text = "Count every beat out loud, played or silent, and come in on time after every rest."
+
+[[step]]
+kind = "perform"
+exercise = "half-rests"
+text = "One take without stopping. The silences should be as steady as the notes."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Make up your own rhythm on Middle C with quarters, halves and rests, while you count out loud. Nothing is checked: just keep the beat."
+
+[[exercise]]
+id = "half-rest-pairs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h rh | q q rh | rh h | rh q q" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "half-rests"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q rh | h rh | rh q q | rw | q rq q rq | h rh | rh h | w" }
+check = { window = 120, held = 0.8 }

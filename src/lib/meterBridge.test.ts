@@ -2,7 +2,7 @@
  * The cross-language layout gate, TypeScript half.
  *
  * ⛔ **The buffer below is a byte-for-byte copy of the one
- * `crates/ronin-audio/src/meter.rs`'s `snapshot_layout_is_exactly_this` builds
+ * `crates/wavelyne-audio/src/meter.rs`'s `snapshot_layout_is_exactly_this` builds
  * and asserts.** There is no generator holding the two sides together — `ts-rs`
  * describes JSON shapes and this path exists precisely because it is not JSON —
  * so this literal *is* the contract. Move a field in Rust and its test goes red;
@@ -31,10 +31,10 @@ const GOLDEN = new Uint8Array([
   0x45,
   0x4d,
   0x52, // magic "RMET", little-endian
-  0x04,
+  0x0b,
   0x00,
   0x00,
-  0x00, // version
+  0x00, // version (11: TASK-423's reduction in each channel's flags)
   0x01,
   0x00,
   0x00,
@@ -87,6 +87,54 @@ const GOLDEN = new Uint8Array([
   0x00,
   0x00,
   0x00, // panels mask: generators and editor are out
+  0x03,
+  0x00,
+  0x00,
+  0x00, // drop serial
+  0x01,
+  0x00,
+  0x00,
+  0x00, // drop state — over
+  0xfe,
+  0xff,
+  0xff,
+  0xff, // drop x — -2, two's complement
+  0xf0,
+  0x00,
+  0x00,
+  0x00, // drop y — 240
+  0x02,
+  0x00,
+  0x00,
+  0x00, // convert state — hearing
+  0x69,
+  0x02,
+  0x00,
+  0x00, // convert permille — 617
+  0x07,
+  0x00,
+  0x00,
+  0x00, // export file — 7, and 1-based
+  0x18,
+  0x00,
+  0x00,
+  0x00, // export files — 24
+  0x4d,
+  0x01,
+  0x00,
+  0x00, // export permille — 333
+  0x29,
+  0x00,
+  0x00,
+  0x00, // preferences serial — 41, layout 8 (CRS4)
+  0x01,
+  0x00,
+  0x00,
+  0x00, // export state — starting plugins, layout 9 (TASK-368B)
+  0x0d,
+  0x00,
+  0x00,
+  0x00, // Pattern / Song serial — 13, layout 10 (R5C-2)
   0x00,
   0x00,
   0x00,
@@ -123,7 +171,41 @@ describe('the meter snapshot layout', () => {
     // Tauri event would need a capability this product does not grant. See
     // `Signals`, and `state/windows.ts` for what is done with them.
     const snapshot = decodeSnapshot(GOLDEN.buffer);
-    expect(snapshot?.signals).toEqual({ seam: 9, attention: 5, panels: 0b0000_0110 });
+    expect(snapshot?.signals).toEqual({
+      seam: 9,
+      attention: 5,
+      panels: 0b0000_0110,
+      // ⛔ **Layout 5, TASK-049.** ⚠ `dropX` is NEGATIVE in the golden buffer on
+      // purpose: a drag entering from the left edge reports a position outside
+      // the window, and reading these as unsigned puts the drop target four
+      // billion pixels away instead of off-screen.
+      dropSerial: 3,
+      dropState: 1,
+      dropX: -2,
+      dropY: 240,
+      // ⛔ **Layout 6, TASK-099A.** ⚠ A step that is RUNNING and a figure that
+      // is not round, so a reader that dropped either field is caught rather
+      // than decoding a plausible zero. ▶ It rides here rather than arriving
+      // as a Tauri event for the reason `lib/backend.ts` closes with.
+      convertState: 2,
+      convertPermille: 617,
+      // ⛔ **Layout 7, TASK-097A.** ⚠ The seventh file of twenty-four, a
+      // third of the way through it — three numbers, none of them a plausible
+      // zero, so a reader that dropped any one is caught.
+      exportFile: 7,
+      exportFiles: 24,
+      exportPermille: 333,
+      // ⛔ **Layout 8, CRS4.** The preferences counter: a window whose copy
+      // differs re-reads what another window wrote. ⚠ Not a plausible zero.
+      prefs: 41,
+      // ⛔ **Layout 9, TASK-368B.** An export starting its own plugins before
+      // its first file. ⚠ Not the off state, so a reader that dropped it is
+      // caught rather than decoding a plausible zero.
+      exportState: 1,
+      // ⛔ **Layout 10, R5C-2.** The Pattern / Song switch, thrown in any
+      // window: every other reads it again. ⚠ Not a plausible zero.
+      listen: 13,
+    });
   });
 
   it('⛔ decodes the exact bytes Rust produces', () => {
@@ -168,6 +250,18 @@ describe('the meter snapshot layout', () => {
     const snapshot = decodeSnapshot(buffer);
     expect(snapshot?.overflowed).toBe(true);
     expect(snapshot?.channels[0]?.clipped).toBe(true);
+    expect(snapshot?.channels[0]?.reduction).toBe(0);
+  });
+
+  it('⛔ reads a strip compressor’s reduction from the flags word, beside the latch (TASK-423)', () => {
+    // Layout 11: bits 8–23 are the reduction in hundredths of a decibel, the
+    // clip latch still bit 0 — `meter.rs`'s `write_channel`.
+    const buffer = build(1);
+    new DataView(buffer).setUint32(METER_HEADER_BYTES + 12, (625 << 8) | 1, true);
+    const channel = decodeSnapshot(buffer)?.channels[0];
+    expect(channel?.reduction).toBeCloseTo(6.25, 6);
+    expect(channel?.clipped).toBe(true);
+    expect(decodeSnapshot(GOLDEN.buffer)?.channels[0]?.reduction).toBe(0);
   });
 
   it('⛔ refuses a buffer whose magic is wrong', () => {

@@ -7,10 +7,7 @@
  */
 
 import type { AutomationPoint } from '../../../bindings/AutomationPoint';
-import { tickToX as rollTickToX, xToTick as rollXToTick, type TimeAxis } from '../pianoroll/layout';
-
-/** How far apart two freehand points may be, in ticks. */
-export const RESOLUTION = 30;
+import { tickToX } from '../pianoroll/layout';
 
 /** How close a press must be to a point to grab it, in pixels. */
 export const GRAB = 7;
@@ -22,7 +19,6 @@ export type AutoTool = 'draw' | 'pencil' | 'line' | 'curve';
 export interface AutoLayout {
   /** The leftmost tick drawn. */
   readonly scrollTicks: number;
-  /** How many ticks the lane covers. */
   /**
    * ⛔ **How wide one tick is, in pixels — the ROLL's number.**
    *
@@ -37,7 +33,8 @@ export interface AutoLayout {
 }
 
 /**
- * ⛔ **Where a tick lands, in pixels from the left — the ROLL's answer.**
+ * ⛔ **Where a tick lands, and which tick sits under a pixel — the ROLL's
+ * answers, re-exported rather than wrapped.**
  *
  * ⛔ **A lane under a piano roll shares its timeline or it is lying.** This
  * used to divide by the lane's own `shownTicks`, and the panel hardcoded that
@@ -46,13 +43,123 @@ export interface AutoLayout {
  * one function answers *where is tick T on this editor's timeline*, and it is
  * the roll's. Found by the Phase Gate 5 review.
  */
-export function tickToX(tick: number, layout: TimeAxis): number {
-  return rollTickToX(tick, layout);
+export { tickToX, xToTick } from '../pianoroll/layout';
+
+/**
+ * ⛔⛔ **Where the open clip sits: what turns a SOURCE tick into a TIMELINE
+ * one** — CRA3.
+ *
+ * ▶ The roll draws in ticks from the start of the clip's PATTERN; a track's
+ * automation lives in ticks from the start of the SONG. The panel drew and
+ * committed lane points on the roll's axis as they were, so a clip at bar 9 put
+ * the point a producer drew over it at bar 1.
+ */
+export interface ClipPlace {
+  /** Where the clip starts on the timeline. */
+  readonly clipStartTick: number;
+  /** Where the clip's window over its source begins. */
+  readonly windowStartTick: number;
 }
 
-/** Which tick sits under a pixel. ⚠ The roll's answer, inverted. */
-export function xToTick(x: number, layout: TimeAxis): number {
-  return rollXToTick(x, layout);
+/** A timeline tick, on the roll's source axis. ⚠ May be negative: off-left. */
+export function sourceTick(tick: number, place: ClipPlace): number {
+  return tick - place.clipStartTick + place.windowStartTick;
+}
+
+/**
+ * A source-axis tick, on the timeline. ⚠ May be negative — before the song
+ * starts; [[onTimeline]] decides what a stroke there leaves.
+ */
+export function timelineTick(tick: number, place: ClipPlace): number {
+  return Math.round(tick - place.windowStartTick + place.clipStartTick);
+}
+
+/** A lane's points as the roll's axis draws them. */
+export function onSourceAxis(
+  points: readonly AutomationPoint[],
+  place: ClipPlace,
+): AutomationPoint[] {
+  return points.map((point) => ({ ...point, tick: sourceTick(point.tick, place) }));
+}
+
+/**
+ * ⛔⛔ **Points drawn on the roll's axis, as the track stores them** — one per
+ * tick, and none before the song.
+ *
+ * ▶ Review of 2026-09-25: a clip at bar 1 whose window was trimmed shows, on
+ * the roll's axis, material that lies BEFORE tick 0. Every point drawn there
+ * was clamped to tick 0 — several values at one tick, and a line whose start
+ * was moved without its value. ⛔ The stroke is now CUT at tick 0: what lies
+ * before it goes, and where a segment crosses tick 0, tick 0 takes the value
+ * the segment has there. ⚠ One point per tick, the later winning, so no path
+ * can hand the track two values at one instant.
+ */
+export function onTimeline(
+  points: readonly AutomationPoint[],
+  place: ClipPlace,
+): AutomationPoint[] {
+  const placed = points
+    .map((point) => ({ ...point, tick: timelineTick(point.tick, place) }))
+    .sort((a, b) => a.tick - b.tick);
+  const firstInside = placed.findIndex((point) => point.tick >= 0);
+  if (firstInside === -1) return [];
+  const inside = placed.slice(firstInside);
+  const before = placed[firstInside - 1];
+  const after = inside[0];
+  const kept: AutomationPoint[] = [];
+  if (before !== undefined && after !== undefined && after.tick > 0) {
+    const value =
+      before.value + ((after.value - before.value) * -before.tick) / (after.tick - before.tick);
+    kept.push({ tick: 0, value, curve: before.curve });
+  }
+  for (const point of inside) {
+    if (kept.at(-1)?.tick === point.tick) kept[kept.length - 1] = point;
+    else kept.push(point);
+  }
+  return kept;
+}
+
+/**
+ * ⛔⛔ **Where the drum grid's steps are, measured** — review of 2026-09-25.
+ *
+ * ▶ The `fit` lane under the grid spread the pattern across its WHOLE width.
+ * The steps do not start at the lane's left edge (a voice column comes first),
+ * they scroll on their own, and they span whole steps rather than the
+ * pattern's length — so a point drawn under step 1 landed about 15 % in.
+ * ⚠ So the lane asks the grid where its first and last cells ARE, in the same
+ * client pixels as its own box, and draws on that.
+ */
+export interface StepsBox {
+  /** The first cell's left edge, in client pixels. */
+  readonly firstLeft: number;
+  /** The last cell's left edge. */
+  readonly lastLeft: number;
+  /** One cell's width — the pitch when there is only one. */
+  readonly cellWidth: number;
+  /** How many cells the row has. */
+  readonly count: number;
+  /** How many ticks one step is. */
+  readonly stepTicks: number;
+}
+
+/** The lane's axis laid over the steps, for a lane whose box starts at `laneLeft`. */
+export function onSteps(
+  steps: StepsBox,
+  laneLeft: number,
+  width: number,
+  height: number,
+): AutoLayout {
+  const pitch =
+    steps.count > 1 ? (steps.lastLeft - steps.firstLeft) / (steps.count - 1) : steps.cellWidth;
+  const pixelsPerTick = Math.max(pitch, 1e-6) / Math.max(1, steps.stepTicks);
+  // ⚠ Tick 0 sits at the first cell's left edge: a negative scroll is how the
+  // roll's own `tickToX` says "the axis begins this far in".
+  return {
+    scrollTicks: -(steps.firstLeft - laneLeft) / pixelsPerTick,
+    pixelsPerTick,
+    width,
+    height,
+  };
 }
 
 /** Where a value lands, in pixels from the top. ⚠ 1.0 is the TOP. */
@@ -99,7 +206,7 @@ export function pointAt(
  * ⛔ **One function for all four**, so a tool cannot quietly grow its own idea
  * of what a point is. Each takes the same span and answers the same shape.
  *
- * - `draw` — freehand: what the pointer traced, quantised to [[RESOLUTION]].
+ * - `draw` — freehand: what the pointer traced, quantised by `tracedTick`.
  * - `pencil` — steps: one flat point per grid step, which is how a producer
  *   writes a stepped filter sweep.
  * - `line` — two points and nothing between them.
@@ -146,9 +253,4 @@ export function applyTool(
   return [...merged.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([tick, held]) => ({ tick, value: held.value, curve: held.curve }));
-}
-
-/** Quantises a traced tick. ⚠ So a slow sweep does not write a point per pixel. */
-export function tracedTick(tick: number): number {
-  return Math.max(0, Math.round(tick / RESOLUTION) * RESOLUTION);
 }

@@ -1,0 +1,88 @@
+day = 64
+title = "High on the treble staff"
+minutes = 25
+gate = "high-read"
+
+[[step]]
+kind = "review"
+item = "day-063/nine-week-piece"
+text = "Warm up: the review piece in A minor."
+
+[[step]]
+kind = "read"
+text = """
+The A minor sight-reading climbs high on the treble staff, so today you'll get quick up there. Two landmarks help. **Treble C** you know: space 3. And the **top line is F** — the F an octave and a half above Middle C.
+
+From treble C: D on line 4, E in space 4, F on the top line. Just above the staff, with no line of its own, sits G.
+"""
+
+[[step]]
+kind = "try"
+exercise = "high-drill"
+text = "Notes high on the treble staff. Use treble C and the top-line F as your anchors."
+
+[[step]]
+kind = "timed"
+exercise = "high-drill"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Rest your right hand in your lap for a moment."
+
+[[step]]
+kind = "try"
+exercise = "high-read"
+text = "A tune in the top half of the staff, right thumb on C. Read it by interval from the landmarks."
+
+[[step]]
+kind = "timed"
+exercise = "high-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor. In your look, find the highest note — is it the top-line F?"
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And a third, for volume."
+
+[[exercise]]
+id = "high-drill"
+tempo = 60
+meter = [4, 4]
+drill = { find = ["C5", "D5", "E5", "F5", "G5", "A4"], hand = "right", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "high-read"
+tempo = 72
+meter = [3, 4]
+right = "C5 q 1, E5 q 3, G5 q 5 | F5 h 4, E5 q 3 | D5 q 2, F5 q 4, E5 q 3 | C5 h. 1 | E5 q 3, F5 e 4, G5 e 5, E5 q 3 | D5 h 2, F5 q 4 | E5 q 3, D5 q 2, D5 q 2 | C5 h. 1"
+left = "C3 h. | G3 h. | G3 h. | C3 h. | C3 h. | G3 h. | G3 h. | C3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 641 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 642 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 72
+sight = { seed = 643 }
+check = { notes = 0.85, window = 100 }

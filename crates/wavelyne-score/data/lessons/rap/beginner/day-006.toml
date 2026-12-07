@@ -1,0 +1,71 @@
+day = 6
+title = "Where the rhyme lands"
+minutes = 25
+gate = "second-couplet"
+
+[[step]]
+kind = "review"
+item = "day-005/steady-pair"
+text = "Warm up: *Easy now, I'm on the beat*, right on the click."
+
+[[step]]
+kind = "read"
+text = """
+So far your bars have not had to rhyme. Today they do, and the question is where.
+
+In a bar, the last stressed syllable usually lands on or near beat four, cell 13 of the grid. When two bars in a row end on rhyming words on beat four, the ear hears the pair click shut: a **couplet**. The first rap records were built almost entirely this way, and it is still the backbone of the form.
+
+*KET-tle CLICKS and the MOR-ning's SLOW*
+*LACE my SHOES and I'm GOOD to GO*
+
+*Slow* and *go* both land on beat four. Remember from Lyric Writing that rhyme is sound, not spelling.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "couplet"
+text = "Watch *slow* and *go* land on the fourth beat of each bar."
+
+[[step]]
+kind = "timed"
+exercise = "couplet"
+text = "Tap the couplet and say it, letting the rhyme words sit right on four."
+
+[[step]]
+kind = "read"
+text = """
+A new check: *on four 2*. At least two bars end on a rhyme that lands on beat four. The grid marks every rhyme on four, so you can see where yours fell.
+
+If a rhyme lands early, on beat three, or late, in the cells after 13, the grid shows it. Move a word, or add or drop a syllable before it, to bring it home.
+"""
+
+[[step]]
+kind = "make"
+id = "couplet-on-four"
+tool = "flow"
+text = "Clear the verse and write two bars about the start of your day, ending on a rhyming pair that lands on beat four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:2", "on-four:2", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms above your head, and let them drop."
+
+[[step]]
+kind = "make"
+id = "second-couplet"
+tool = "flow"
+text = "Add a second couplet after the first, on a new rhyme sound, landing on four again, and tap all four bars."
+targets = ["lines:verse:4", "on-four:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Play the four bars back and watch the beat-four marks light up every bar. That steady click every two bars is the oldest engine in rap. Save a version called *R6*: tomorrow you finish it.
+"""
+
+[[exercise]]
+id = "couplet"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e q | e e e s s e e q" }

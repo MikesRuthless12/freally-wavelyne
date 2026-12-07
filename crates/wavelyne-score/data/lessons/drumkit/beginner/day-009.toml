@@ -1,0 +1,97 @@
+day = 9
+title = "Double strokes"
+minutes = 25
+gate = "doubles-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-008/single-roll"
+text = "Warm up with the single-stroke roll: right, left, right, left in sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+The second rudiment is the **double stroke**: two strokes from each hand in turn, **R R L L**. A stream of them is the **double-stroke roll**, the smooth, buzzing roll you hear from a marching snare.
+
+The first stroke of each pair comes from the wrist, like any stroke. The second is the hard part: let the stick **bounce** off the head, and as it comes back down, help it with a little squeeze of the fingers. Both strokes of the pair should sound alike. The second is usually the weak one, so listen for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-eighths"
+view = "side"
+text = "From the side: two strokes from the right, two from the left, the second as tall as the first."
+
+[[step]]
+kind = "try"
+exercise = "doubles-eighths"
+text = "Wait mode: right, right, left, left. Make each pair two equal notes."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-eighths"
+text = "Doubles in eighths, with the click. Count “one-and-two-and”."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and open and close your hands slowly a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now the doubles **change gears**: two bars in eighths, then the same sticking twice as fast, in sixteenths. The hands keep their motion; it simply gets smaller and quicker.
+
+In sixteenths each hand plays its pair on "one-e" and leaves "and-a" to the other hand. Watch the stage: the right sticks on the numbers and the "e"s, the left on the "and"s and the "a"s.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-gears"
+view = "front"
+text = "Two bars of doubles in eighths, then two in sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-gears"
+text = "In time: change gears in bar three without a stumble."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-sixteenths"
+text = "Four bars of doubles in sixteenths, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "doubles-sixteenths"
+text = "One take from start to finish: every second stroke as strong as the first."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 9: the double stroke, in eighths and sixteenths. Tomorrow you're back at the beat, and the kick finds a new place in the bar: the rock beat.
+"""
+
+[[exercise]]
+id = "doubles-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "xxxxxxxx xxxxxxxx", sticking = "RRLLRRLL RRLLRRLL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "doubles-gears"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, snare = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RRLL RRLL  RRLL RRLL  RRLL RRLL RRLL RRLL  RRLL RRLL RRLL RRLL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "doubles-sixteenths"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 68, step = 4 }
+kit = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RRLL RRLL RRLL RRLL  RRLL RRLL RRLL RRLL  RRLL RRLL RRLL RRLL  RRLL RRLL RRLL RRLL" }
+check = { window = 120 }

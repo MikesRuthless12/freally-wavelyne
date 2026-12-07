@@ -74,3 +74,53 @@ describe('motion.reduced', () => {
     expect(block).not.toMatch(/--light-[\w-]+\s*:/);
   });
 });
+
+/**
+ * ⛔⛔ **The producer's own Reduce is the same path, word for word** — the
+ * Freally family's switch (owner, 2026-10-06; TASK-F01), written by
+ * `state/motion.ts` as `html[data-motion='reduce']`.
+ */
+describe("motion.reduced — the producer's Reduce", () => {
+  const REDUCE = "html[data-motion='reduce']";
+
+  it('zeroes exactly the durations the system query zeroes', () => {
+    const system = declarationsIn(block, ':root');
+    const chosen = declarationsIn(css, REDUCE, false);
+    expect(system.size, 'the system block declares no durations').toBeGreaterThan(3);
+    expect(Object.fromEntries(chosen)).toEqual(Object.fromEntries(system));
+  });
+
+  it('stops animation and transition on everything, including pseudo-elements', () => {
+    const head = [`${REDUCE} *`, `${REDUCE} *::before`, `${REDUCE} *::after`].join(',\n');
+    const at = source.indexOf(`${head} {`);
+    expect(at, `tokens.css has no "${head}" floor`).toBeGreaterThanOrEqual(0);
+    const floor = braceBody(source, source.indexOf('{', at));
+    if (floor === null) throw new Error("the producer's floor is not closed");
+    for (const rule of [
+      /animation-duration\s*:\s*0\.01ms\s*!important/,
+      /transition-duration\s*:\s*0\.01ms\s*!important/,
+      /animation-iteration-count\s*:\s*1\s*!important/,
+      /scroll-behavior\s*:\s*auto\s*!important/,
+    ]) {
+      expect(floor.text).toMatch(rule);
+      expect(block, 'the two floors have drifted apart').toMatch(rule);
+    }
+  });
+});
+
+/**
+ * ⛔⛔ **Quick changes no move the stylesheet makes** (owner, 2026-10-06; TASK-F02): the panels
+ * and dialogs keep their pace, each as long as its interface sound. Quick halved the titlebar's
+ * turn here until the wordmark stood still (TASK-679O, 2026-11-22, the fleet's rule: nothing
+ * moves while idle); what it still speeds is said in script and held there: the stage's camera
+ * (`StageView.tsx`) and the sheets' page turn (`sheets/pace.ts`).
+ */
+describe('motion — Quick', () => {
+  it('changes no move the stylesheet makes — the moves stay as long as their sounds', () => {
+    expect(source).not.toMatch(/data-speed/);
+  });
+
+  it('⛔ and the titlebar’s turn is gone with its length', () => {
+    expect(source).not.toMatch(/--duration-wordmark/);
+  });
+});

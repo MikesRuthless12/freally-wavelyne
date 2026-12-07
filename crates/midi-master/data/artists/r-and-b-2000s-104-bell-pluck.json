@@ -1,0 +1,189 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "r-and-b-2000s-104-bell-pluck",
+  "type": "artist",
+  "name": "R&B 2000s · 104 BPM · bell pluck",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rnb-2000s"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "rnb",
+    "pop"
+  ],
+  "relatedGenres": [
+    "rnb-2000s",
+    "dance-pop",
+    "west-coast-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 128,
+      "mode": 104
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 0.4
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "crunk-and-b",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 110,
+          "mode": 105
+        }
+      }
+    },
+    {
+      "name": "edm-pop",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 124,
+          "max": 130,
+          "mode": 128
+        }
+      },
+      "melody": {
+        "timbreHint": "supersaw_lead",
+        "densityPerBar": [
+          6,
+          10
+        ]
+      }
+    },
+    {
+      "name": "ratchet",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 95,
+          "max": 104,
+          "mode": 100
+        }
+      },
+      "melody": {
+        "timbreHint": "bell_pluck",
+        "densityPerBar": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "name": "trap-and-b",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 95,
+          "max": 108,
+          "mode": 102
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "bass808": {
+          "sustain": "legato",
+          "register": [
+            19,
+            33
+          ]
+        }
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.8,
+    "structure": "call_response",
+    "timbreHint": "bell_pluck"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

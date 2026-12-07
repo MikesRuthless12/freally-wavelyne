@@ -1,0 +1,64 @@
+day = 767
+title = "A reading Day"
+minutes = 25
+gate = "read767a"
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading grows with volume: the more fresh music you read, the faster your eyes and hands learn to work together. Today, four short readings in four keys and three meters, and nothing else.
+
+The routine before each one: the key signature, the time signature, the first bar and its first notes, then a slow count-in in your head. Then go — and keep going. A wrong note in a reading is gone the instant it's played; a stop is what the listener remembers.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "read767a"
+text = "E major, in four, with dynamics."
+
+[[step]]
+kind = "perform"
+exercise = "read767b"
+text = "F minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break. Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "read767c"
+text = "A flat major, in six-eight, right hand."
+
+[[step]]
+kind = "perform"
+exercise = "read767d"
+text = "C sharp minor, in four."
+
+[[exercise]]
+id = "read767a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, marks = true, seed = 7671 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read767b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Fm", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 7672 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read767c"
+tempo = 96
+meter = [6, 8]
+read = { hand = "right", position = "Ab", bars = 8, lengths = ["q.", "q", "e"], range = 9, seed = 7673 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read767d"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 7674 }
+check = { window = 90 }

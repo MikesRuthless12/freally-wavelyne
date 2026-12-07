@@ -1,0 +1,41 @@
+day = 655
+title = "Contrary motion in the minor keys"
+minutes = 25
+gate = "con655-csm"
+
+[[step]]
+kind = "review"
+item = "day-654/mice654"
+text = "Warm up: the round."
+
+[[step]]
+kind = "read"
+text = "Contrary motion over two octaves in C♯ minor and F minor, harmonic form. The step and a half between the sixth and seventh notes comes in both hands at the same moment, so it's easy to hear whether it's even."
+
+[[step]]
+kind = "timed"
+exercise = "con655-csm"
+text = "C♯ harmonic minor, contrary motion."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "con655-fm"
+text = "F harmonic minor, contrary motion."
+
+[[exercise]]
+id = "con655-csm"
+tempo = 56
+ladder = { from = 56, to = 68, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "con655-fm"
+tempo = 56
+ladder = { from = 56, to = 68, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }

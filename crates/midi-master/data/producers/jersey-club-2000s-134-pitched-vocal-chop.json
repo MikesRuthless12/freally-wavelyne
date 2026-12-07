@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2000s-134-pitched-vocal-chop",
+  "type": "producer",
+  "name": "Jersey Club 2000s · 134 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "baltimore-club",
+    "nola-bounce",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 133,
+      "max": 135,
+      "mode": 134
+    },
+    "keys": {
+      "values": [
+        "B",
+        "Bm",
+        "Db",
+        "Dbm",
+        "Bb",
+        "D"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        1,
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.84,
+      "velocityVar": 0.18
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 1
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0,
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "chords": {
+    "maxChords": 1,
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 16,
+      "outro": 8
+    }
+  },
+  "modes": [
+    {
+      "name": "classic-134",
+      "weight": 9,
+      "session": {
+        "bpm": {
+          "min": 133,
+          "max": 135,
+          "mode": 134
+        }
+      }
+    },
+    {
+      "name": "party-edit",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 139,
+          "max": 141,
+          "mode": 140
+        }
+      }
+    }
+  ]
+}

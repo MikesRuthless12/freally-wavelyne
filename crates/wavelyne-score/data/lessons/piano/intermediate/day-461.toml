@@ -1,0 +1,66 @@
+day = 461
+title = "Arpeggios with both hands"
+minutes = 25
+gate = "arp-c-ht"
+
+[[step]]
+kind = "review"
+item = "day-460/p460-sw"
+text = "Warm up: Spinning Wheel."
+
+[[step]]
+kind = "review"
+item = "day-375/t375-c"
+text = "The C arpeggio over two octaves, right hand, as you played it before the checkpoint."
+
+[[step]]
+kind = "read"
+text = """
+The second part begins with arpeggios in both hands at once, an octave apart. Each hand already knows its own two-octave arpeggio; together, their crossings come at different moments — the right thumb passes under while the left hand's 4 crosses over.
+
+Go slowly enough to watch both. Keep the wrists level and let the arms glide sideways, so the hands are always above the next notes before they play them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp-c-ht"
+view = "top"
+slow = true
+text = "Watch from above: two crossings, never at the same moment."
+
+[[step]]
+kind = "try"
+exercise = "arp-c-ht-q"
+text = "C major, both hands, in quarter notes."
+
+[[step]]
+kind = "timed"
+exercise = "arp-c-ht-q"
+text = "In quarter notes, in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arp-c-ht"
+text = "Now in eighths, at your own pace."
+
+[[step]]
+kind = "timed"
+exercise = "arp-c-ht"
+text = "In eighths, up the ladder."
+
+[[exercise]]
+id = "arp-c-ht-q"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave", length = "q" }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "arp-c-ht"
+tempo = 52
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

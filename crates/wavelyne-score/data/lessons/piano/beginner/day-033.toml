@@ -1,0 +1,43 @@
+day = 33
+title = "Pedal and F major together"
+minutes = 25
+gate = "f-pedal-piece"
+
+[[step]]
+kind = "review"
+item = "day-032/jingle"
+text = "Warm up: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+Today we join two new skills: F position, and the pedal. The left hand plays long F and C chords, the pedal holding each, while the right hand sings above in F position with its B♭.
+
+F major's home chord is F, A, C. Its away chord, V7, uses C and E and B♭ — but today the left hand keeps it simple: just F and C, the root and fifth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-pedal-piece"
+
+[[step]]
+kind = "try"
+exercise = "f-pedal-piece"
+text = "Slowly, the pedal down with each chord and up before the next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f-pedal-piece"
+text = "In time, clean pedal changes."
+
+[[exercise]]
+id = "f-pedal-piece"
+tempo = 60
+meter = [3, 4]
+right = "A4 q 3, Bb4 q 4, C5 q 5 | A4 h. 3 | G4 q 2, A4 q 3, Bb4 q 4 | G4 h. 2 | A4 q 3, G4 q 2, F4 q 1 | G4 h 2, A4 q 3 | G4 q 2, A4 q 3, G4 q 2 | F4 h. 1"
+left = "F3+C4 h. 5+1 | F3+C4 h. 5+1 | C3+G3 h. 5+1 | C3+G3 h. 5+1 | F3+C4 h. 5+1 | C3+G3 h. 5+1 | C3+G3 h. 5+1 | F3+C4 h. 5+1"
+check = { pedal = "down-up", window = 120 }

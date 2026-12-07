@@ -1,0 +1,56 @@
+day = 992
+title = "Reading in any key"
+minutes = 25
+gate = "rd-992a"
+
+[[step]]
+kind = "review"
+item = "day-991/ebm-991"
+text = "Warm up: E flat minor."
+
+[[step]]
+kind = "read"
+text = """
+Readings now come in any key. Two today in the new keys — one with dynamics marked, so play the loudness as well as the notes — and one from the reading stream.
+
+Look first; then one steady playing, keeping the beat above everything else.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-992a"
+text = "D flat major, with dynamics."
+
+[[step]]
+kind = "perform"
+exercise = "rd-992b"
+text = "B flat minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "st-992"
+text = "Eight bars from the reading stream."
+
+[[exercise]]
+id = "rd-992a"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Db", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9921, marks = true }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-992b"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "Bbm", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9922 }
+check = { window = 80 }
+
+[[exercise]]
+id = "st-992"
+tempo = 63
+sight = { level = 12, seed = 9923 }
+check = { window = 80 }

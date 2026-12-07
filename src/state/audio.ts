@@ -16,6 +16,7 @@ import { create } from 'zustand';
 
 import type { AudioStatus } from '../bindings/AudioStatus';
 import { callBackend } from '../lib/backend';
+import { isPanelAwake } from './panels';
 
 interface Store {
   /** `null` until the first read answers, and outside Tauri for ever. */
@@ -30,17 +31,17 @@ const POLL_MS = 1_000;
 let timer: ReturnType<typeof setInterval> | undefined;
 let watchers = 0;
 
-/**
- * Reads the engine once, now.
- *
- * ⛔ **Exported because a poll is the wrong latency for a button press.** The
- * transport draws the state the engine published, and at a one-second poll that
- * meant Play stayed unlit for up to a second after it was pressed — which
- * reads as a button that did not work, and is what a producer will press again.
- */
-export async function refreshAudio(): Promise<void> {
-  await read();
-}
+// ⚠ **`refreshAudio` was here and is gone — 2026-09-15, the whole-tree sweep.**
+//
+// ▶ It existed because *"a poll is the wrong latency for a button press"*: at a
+// one-second poll, Play stayed unlit for up to a second after it was pressed.
+// ⛔ That problem is real and it is **already solved, better, somewhere else**:
+// `state/transport.ts`'s `absorb` writes `useAudioStatus` straight from the
+// `TransportState` every press returns, so the store is current the moment the
+// command answers. ⚠ Nothing had called `refreshAudio` since.
+//
+// ⛔ A superseded function whose doc comment still argues for its own existence
+// is worse than no function: the next reader believes the reason.
 
 async function read(): Promise<void> {
   const status = await callBackend<AudioStatus>('audio_status');
@@ -57,7 +58,11 @@ export function watchAudio(): () => void {
   watchers += 1;
   if (timer === undefined) {
     void read();
-    timer = setInterval(() => void read(), POLL_MS);
+    // ⛔ TASK-679D (L6): nothing asked while this window is out of sight — a
+    // hidden panel window lives on by design, and this ran in every one of them.
+    timer = setInterval(() => {
+      if (isPanelAwake()) void read();
+    }, POLL_MS);
   }
   return () => {
     watchers -= 1;
@@ -79,6 +84,26 @@ export function watchAudio(): () => void {
 export async function reopenDevice(): Promise<void> {
   await callBackend('audio_reopen');
   await read();
+}
+
+/**
+ * ⛔⛔ **PUT THE DROPOUT COUNT BACK TO ZERO.**
+ *
+ * ▶ Wiring review, 2026-09-17. `audio_clear_xruns` was declared, registered
+ * and handled, and **nothing called it**: the status bar showed the count — and
+ * shows it *"never smoothed and never hidden at zero"*, deliberately — with no
+ * way to reset it.
+ *
+ * ⛔ **Which made the readout worth less the longer a session ran.** A producer
+ * who changes a buffer size to fix dropouts needs to know whether the NEW
+ * setting drops anything, and a count that has been accumulating since the
+ * application opened cannot tell them. Zeroing it is the whole gesture.
+ *
+ * ⚠ It does not pretend nothing happened: the engine keeps its own history and
+ * this only moves the mark the readout counts from.
+ */
+export async function clearXruns(): Promise<void> {
+  await callBackend('audio_clear_xruns');
 }
 
 /** ⚠ Tests only. */

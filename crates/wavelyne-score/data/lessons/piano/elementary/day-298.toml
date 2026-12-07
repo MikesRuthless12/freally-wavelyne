@@ -1,0 +1,46 @@
+day = 298
+title = "Clementine"
+minutes = 25
+gate = "clementine-lead"
+
+[[step]]
+kind = "review"
+item = "day-297/accompany"
+text = "Warm up: accompanying."
+
+[[step]]
+kind = "read"
+text = "**Oh My Darling, Clementine**, an American folk ballad from the 1880s, in 3/4. Play it from its lead sheet with a waltz left hand — then accompany while the stage sings it."
+
+[[step]]
+kind = "try"
+exercise = "clementine-lead"
+text = "From the lead sheet."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "clementine-along"
+text = "Accompany: the stage plays the tune."
+
+[[exercise]]
+id = "clementine-lead"
+tempo = 104
+classic = "oh-my-darling-clementine"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "waltz"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "clementine-along"
+tempo = 104
+classic = "oh-my-darling-clementine"
+bars = [1, 17]
+hands = "left"
+along = "right"
+check = { window = 80, spread = 40 }

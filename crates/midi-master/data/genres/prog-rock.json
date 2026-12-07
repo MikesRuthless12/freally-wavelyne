@@ -1,0 +1,393 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "prog-rock",
+  "type": "genre",
+  "name": "Progressive Rock",
+  "aliases": [
+    "prog",
+    "prog rock",
+    "progressive rock",
+    "art rock"
+  ],
+  "tier": "standard",
+  "extends": [
+    "_defaults"
+  ],
+  "era": "1968-present",
+  "genres": [
+    "rock"
+  ],
+  "relatedGenres": [
+    "rock",
+    "metal"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 60,
+      "max": 140,
+      "mode": 72
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "A",
+        "D",
+        "G",
+        "C",
+        "Em",
+        "Am",
+        "Bm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian",
+        "mixolydian",
+        "lydian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.51
+    },
+    "humanize": {
+      "quantizeStrength": 0.74,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 7,
+        "openHat": 7,
+        "rim": 7,
+        "perc": 8
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        100,
+        127
+      ],
+      "main": [
+        66,
+        90
+      ],
+      "ghost": [
+        26,
+        44
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "offbeat8thShare": 0.14
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "3a",
+          "4e"
+        ],
+        "vel": [
+          0.18,
+          0.36
+        ]
+      },
+      "offGridMs": [
+        0,
+        5
+      ]
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "8th",
+          "16th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.16,
+      "velocities": {
+        "main": [
+          0.54,
+          0.82
+        ],
+        "ghost": [
+          0.26,
+          0.46
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.1,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.35,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "tomHigh",
+        "tomLow",
+        "shaker"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "fillBeforeSection": true,
+      "snareRollLadder": false
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      55
+    ],
+    "glideProb": 0.1,
+    "anticipationProb": 0.3,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "M6"
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      86
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "intervals": {
+      "step": 0.7,
+      "third": 0.22,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.38,
+      "arch": 0.38
+    },
+    "chordToneBias": 0.76,
+    "halfStepDissonance": 0.06,
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        8,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "delay_soaked_electric"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "bVII",
+          "bVI",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "ii",
+          "IV",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv",
+          "bVII",
+          "III"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "bIII",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.42,
+      "seventh": 0.4,
+      "ninth": 0.18
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        56,
+        80
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.3
+  },
+  "kit": {
+    "preview": "pop-default"
+  },
+  "modes": [
+    {
+      "name": "spacious",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 60,
+          "max": 75,
+          "mode": 65
+        }
+      },
+      "drums": {
+        "fills": {
+          "smallEveryBars": 8
+        },
+        "hihat": {
+          "fillDensity": 0.3
+        }
+      }
+    },
+    {
+      "name": "suite",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 76,
+          "max": 100,
+          "mode": 88
+        }
+      }
+    },
+    {
+      "name": "excursion",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 140,
+          "mode": 112
+        }
+      },
+      "drums": {
+        "fills": {
+          "smallEveryBars": 2
+        },
+        "hihat": {
+          "fillDensity": 0.65
+        }
+      }
+    }
+  ]
+}

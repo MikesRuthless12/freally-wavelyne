@@ -1,0 +1,52 @@
+day = 93
+title = "Lean on purpose"
+minutes = 25
+gate = "lean-bars"
+
+[[step]]
+kind = "review"
+item = "day-092/pivot"
+text = "Warm up: the pivot word."
+
+[[step]]
+kind = "read"
+text = """
+Since R5 the pocket readout has mostly measured steadiness. Now use it as a **character choice**. Sitting behind the beat sounds calm, tired, confident, unbothered. Pushing ahead sounds urgent, anxious, excited. A steady lean either way is a feel, not a mistake.
+
+A concept song can ask for one. A countdown might push ahead as time runs out; a voicemail left late at night might hang back. Choose a lean for the next four bars of verse 2 and keep it steady; the readout tells you which side you sat on and by how much.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lean"
+text = "Two bars right on the grid, for reference."
+
+[[step]]
+kind = "timed"
+exercise = "lean"
+text = "Tap it on the grid first, then once leaning back, then once pushing; the check allows a steady lean."
+
+[[step]]
+kind = "make"
+id = "lean-bars"
+tool = "flow"
+text = "Write bars 5 to 8 of the concept song's second verse and tap them with the lean the frame calls for, holding it steady; check the readout shows the side you chose."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits", "pocket:70"]
+
+[[step]]
+kind = "break"
+text = "Rest your tapping hand flat on the desk for a few breaths."
+
+[[step]]
+kind = "make"
+id = "lean-note"
+tool = "notebook"
+text = "Write which way you leaned, what the readout said, and what the lean does to these four bars."
+targets = ["words:20"]
+
+[[exercise]]
+id = "lean"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e e q | s s e e e s s e q" }

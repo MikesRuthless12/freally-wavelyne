@@ -1,0 +1,54 @@
+[package]
+name = "freally-extract"
+description = "Audio in, notes out — the extractor every Freally product shares (onsets, grid, drums, pitched lines, the vocal test, chroma), with the one decode door in front of it."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# ⛔ **Why this crate exists: Freally Flipcopy (its TASK-020) and Freally Unloop
+# (its TASK-090), tag `shared-v3`.** Flipcopy turns a producer's audio into MIDI
+# pages and Unloop reads loops the same way; a second copy of the extractor in
+# either tree is how two products start splitting the same loop differently. So
+# `plugin/src/extract` (all but the job that runs it), the decode door
+# (`plugin/src/audio/import.rs`), the pitch tracker (`plugin/src/audio/pitch.rs`)
+# and `midi_hz` moved here unchanged, and `plugin::extract`,
+# `plugin::audio::{import,pitch}` and `plugin::midi_audition` re-export them, so
+# no MIDI Master call site changed.
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+engine = { path = "../engine" }
+# `DecodedAudio` — the WAV reader's mono buffer, which the decode door returns.
+freally-encode = { path = "../encode" }
+serde = { version = "1", features = ["derive"] }
+# ⛔ **The same decoder, with the same formats, the plugin opened untrusted
+# files with** — moved with the door, feature for feature (see
+# `plugin/Cargo.toml` for why each format is on and why symphonia is the
+# decoder): WAV and AIFF, FLAC, MP3, and ALAC and Vorbis in their MP4/Ogg
+# containers, and `id3v2` so an MP3 with cover art is read at all.
+# ⛔ **No `aac`** (the legal register, 2026-12-04): AAC-LC decoding sits in a
+# patent pool, so it is left out; `isomp4` stays for ALAC in an `.m4a`.
+# `decode::tests::no_aac_decoder_is_compiled_in` holds it.
+symphonia = { version = "0.6.1", default-features = false, features = [
+    "wav",
+    "pcm",
+    "adpcm",
+    "aiff",
+    "flac",
+    "mp3",
+    "id3v2",
+    "isomp4",
+    "alac",
+    "ogg",
+    "vorbis",
+] }
+
+[dev-dependencies]
+# The E-GMD reference harness (`tests/reference_drums.rs`) reads each
+# performance's MIDI to cut its isolated hits. Already in the lockfile (engine).
+midly = "0.5"

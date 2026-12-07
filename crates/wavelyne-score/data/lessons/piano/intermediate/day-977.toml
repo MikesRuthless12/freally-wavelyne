@@ -1,0 +1,54 @@
+day = 977
+title = "Snowfall Waltz: light and shade"
+minutes = 25
+gate = "wal-sw-977"
+
+[[step]]
+kind = "review"
+item = "day-976/wal-976"
+text = "Warm up: Snowfall Waltz."
+
+[[step]]
+kind = "read"
+text = """
+The waltz's first eight bars rise to the high D flat in bar 8 and should grow towards it; the second eight start a little softer and grow again to bar 10, then fade to the end.
+
+Keep beats two and three of the left hand light all the way: the dynamics belong to the tune.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wal-sw-977"
+text = "Bars 1–8: growing towards bar 8."
+
+[[step]]
+kind = "timed"
+exercise = "wal-sw-977"
+text = "In time. The check listens for the rise and fall."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "wal-977"
+text = "The whole waltz, in time."
+
+[[exercise]]
+id = "wal-sw-977"
+tempo = 124
+meter = [3, 4]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8, dynamics = "crescendo" }
+
+[[exercise]]
+id = "wal-977"
+tempo = 124
+meter = [3, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }

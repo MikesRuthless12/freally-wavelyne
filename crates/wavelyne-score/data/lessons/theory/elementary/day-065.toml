@@ -1,0 +1,65 @@
+day = 65
+title = "Odd bars, stops and holds"
+minutes = 25
+gate = "two-four-bar"
+
+[[step]]
+kind = "review"
+item = "day-064/three-and-one"
+text = "Warm up: the uneven bars."
+
+[[step]]
+kind = "read"
+text = """
+Sometimes a song adds half a bar — a bar of 2/4 at the end of a phrase, so the next phrase starts early. A Nashville chart doesn't change the time signature for that. It boxes the short bar and puts **hash marks** over its number: two strokes, two beats. A bar of 3/4 inside a 4/4 song gets three strokes.
+
+Only when a song changes meter for a good while does the chart write a new time signature.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-four-bar"
+text = "1 for four beats, 4 for four, then a short bar: 5 for only two beats, and 1 comes in early. Written here in 2/4 so the short bar shows: count every beat."
+
+[[step]]
+kind = "timed"
+exercise = "two-four-bar"
+text = "In time. Feel the 1 arrive two beats sooner than you'd expect."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and breathe."
+
+[[step]]
+kind = "read"
+text = """
+Three marks for stopping. A **cut-off** — a small filled triangle ▲ over the number (some charts use ^) — means hit the chord and stop dead. A **bird's eye** — a fermata 𝄐 — means hold the chord until the leader cues the band on. And you know the **X**: a bar with no chord at all.
+"""
+
+[[step]]
+kind = "try"
+exercise = "stops"
+text = "1 cut off, 4 cut off, 5 held as a diamond, an X bar of silence, then home. Stop each cut-off dead; count through the silence."
+
+[[step]]
+kind = "chart"
+style = "rock"
+seed = 65
+text = "Look for ▲, a bird's eye, an X, or a boxed bar with hash marks. Each one changes how the band plays that bar."
+
+[[step]]
+kind = "timed"
+exercise = "stops"
+text = "In time. The silences are part of the groove: keep counting."
+
+[[exercise]]
+id = "two-four-bar"
+tempo = 80
+meter = [2, 4]
+left = "C3+E3+G3 h 5+3+1 ~ | C3+E3+G3 h 5+3+1 | C3+F3+A3 h 5+2+1 ~ | C3+F3+A3 h 5+2+1 | B2+D3+G3 h 5+3+1 | C3+E3+G3 h 5+3+1 ~ | C3+E3+G3 h 5+3+1"
+
+[[exercise]]
+id = "stops"
+tempo = 80
+meter = [4, 4]
+left = "C3+E3+G3 q 5+3+1, r h. | C3+F3+A3 q 5+2+1, r h. | B2+D3+G3 w 5+3+1 | r w | C3+E3+G3 w 5+3+1"

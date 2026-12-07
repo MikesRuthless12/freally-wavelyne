@@ -1,0 +1,46 @@
+day = 42
+title = "Review: four songs, three forms"
+minutes = 25
+review = true
+gate = "song4"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and a milestone. You have four songs: two verse–chorus songs, one AABA and one 12-bar blues — three forms — and each has a documented rewrite. That's the core of the portfolio this first stretch builds toward.
+
+Today song 4 gets its final play-through, and the notebook gets a list of everything you've made.
+"""
+
+[[step]]
+kind = "make"
+id = "song4"
+tool = "lyrics"
+text = "Play song 4 through and Check it, then fix whatever Check reports first."
+minutes = 8
+targets = ["form:blues", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "make"
+id = "catalogue"
+tool = "notebook"
+text = "Your catalogue so far: a line per song with its title, its form, and the name of the version that holds its rewrite."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "forms"
+tool = "notebook"
+text = "A line per song: where its title lives — chorus, refrain line, answer line — and what that form did for it."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "And five new titles for the bank. Try one that's a question."
+targets = ["items:5"]

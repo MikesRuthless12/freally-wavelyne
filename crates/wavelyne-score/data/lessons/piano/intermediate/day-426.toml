@@ -1,0 +1,61 @@
+day = 426
+title = "We Three Kings: the second part"
+minutes = 25
+gate = "wtk-c"
+
+[[step]]
+kind = "review"
+item = "day-425/wv2"
+text = "Warm up: Weathervane, the second half."
+
+[[step]]
+kind = "read"
+text = "From bar 17 the carol turns to G major and brightens: the tune climbs from G up to C and back, twice over, and the left hand's chords move with it. Keep the long-short rocking even as the music opens out."
+
+[[step]]
+kind = "try"
+exercise = "wtk-c-rh"
+text = "Bars 17–28, right hand."
+
+[[step]]
+kind = "try"
+exercise = "wtk-c"
+text = "Bars 17–28, both hands."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "em-two-ht-e"
+text = "E minor in eighths, hands together, up the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "wtk-c"
+text = "Bars 17–28 in time, up the ladder."
+
+[[exercise]]
+id = "wtk-c-rh"
+tempo = 66
+classic = "we-three-kings"
+bars = [17, 28]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "wtk-c"
+tempo = 66
+classic = "we-three-kings"
+bars = [17, 28]
+hands = "both"
+ladder = { from = 60, to = 84, step = 6 }
+check = { window = 70, spread = 60 }
+
+[[exercise]]
+id = "em-two-ht-e"
+tempo = 56
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

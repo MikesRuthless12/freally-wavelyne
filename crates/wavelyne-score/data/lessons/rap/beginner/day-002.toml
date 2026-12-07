@@ -1,0 +1,82 @@
+day = 2
+title = "Roomy bars, busy bars"
+minutes = 25
+gate = "busy-bars"
+
+[[step]]
+kind = "review"
+item = "day-001/eighths"
+text = "Warm up: eighths on one key, two taps to every beat."
+
+[[step]]
+kind = "read"
+text = """
+How many syllables fit in a bar? At a steady hip-hop tempo, a **roomy** bar holds about eight. Each word has air around it, and the listener catches every one. A **busy** bar holds twelve or more: the words run together, pack in detail and push the verse forward. At a moderate tempo, many verses sit between twelve and sixteen.
+
+Neither is better. Roomy bars give a line weight; busy bars give it drive. What matters is that you choose, and the syllable count beside each line shows what you chose.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "roomy"
+text = "A roomy pair of bars: *Rain on the glass, the kettle's on* (eight syllables) and *coat on the hook by the door* (seven)."
+
+[[step]]
+kind = "timed"
+exercise = "roomy"
+text = "Tap it with the click on two and four, where the snare would be."
+
+[[step]]
+kind = "watch"
+exercise = "busy"
+text = "The same room, busier: *Rain on the window, the kettle is whistling on* and *coat on the hook and the shoes lined up by the door*, twelve syllables each."
+
+[[step]]
+kind = "try"
+exercise = "busy"
+text = "Tap it at your own pace first: the music waits for each tap."
+
+[[step]]
+kind = "read"
+text = """
+Now your own. Your R1 version is saved, so clear the first verse's words: named versions keep everything you clear.
+
+Today's checks: *lines 4*, the first verse has four lines of words; *syllables 7 to 9* (and later *11 to 13*), every bar holds that many; and *fits*, one tap for each syllable.
+"""
+
+[[step]]
+kind = "make"
+id = "roomy-bars"
+tool = "flow"
+text = "Write four roomy bars about a room you know well, seven to nine syllables each, and tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "syllables:7:9", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a moment and listen to the room you are sitting in."
+
+[[step]]
+kind = "make"
+id = "busy-bars"
+tool = "flow"
+text = "Save a version called *Roomy*, then rewrite the same four bars at eleven to thirteen syllables each, adding detail rather than filler, and tap them again."
+targets = ["lines:verse:4", "syllables:11:13", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Open your versions and play *Roomy*, then the busy bars. Which details did the busy version add? Where did the roomy version let a word ring? There is nothing to fix today: just notice what each density does to the same room.
+"""
+
+[[exercise]]
+id = "roomy"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e e e e e | e e e e e e q" }
+
+[[exercise]]
+id = "busy"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s s s e e s s s s e e | e e s s s s e e s s s s" }

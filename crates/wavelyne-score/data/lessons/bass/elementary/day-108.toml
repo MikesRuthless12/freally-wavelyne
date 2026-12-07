@@ -1,0 +1,58 @@
+day = 108
+title = "Country: the train beat"
+minutes = 25
+gate = "country-train"
+
+[[step]]
+kind = "review"
+item = "day-107/steppers-line"
+text = "Warm up: the steppers line."
+
+[[step]]
+kind = "read"
+text = """
+Up-tempo country and bluegrass bass is the two-beat taken to quarter notes: **root and fifth** on every beat, the fifth **below** the root, so the line rocks between two strings like a train's wheels. Between chords, a quick **walk** of eighths and quarters leads to the next root.
+
+Today in **A**, in the open position: A with the E below it, D with the A below it, E with the B above it. The walks: A, B, C# up to D; D, C#, B down to A; E, F#, G# up to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "country-train"
+view = "front"
+text = "Root and fifth on every beat, with walks."
+
+[[step]]
+kind = "try"
+exercise = "country-train"
+text = "Wait mode once, for the walks."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your plucking hand."
+
+[[step]]
+kind = "timed"
+exercise = "country-train"
+text = "In time. It climbs fast: keep the plucks short and light."
+
+[[step]]
+kind = "perform"
+exercise = "country-train"
+text = "One take, rolling like a train."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 108: the train beat. Tomorrow, the Caribbean: the Latin **tumbao**.
+"""
+
+[[exercise]]
+id = "country-train"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 100, to = 144, step = 4 }
+bass = "3:0 q, 4:0 q, 3:0 q, 4:0 q | 3:0 q, 4:0 q, 3:0 e, 3:2 e, 3:4 q | 2:0 q, 3:0 q, 2:0 q, 3:0 q | 2:0 q, 3:0 q, 2:0 e, 3:4 e, 3:2 q | 3:0 q, 4:0 q, 3:0 q, 4:0 q | 4:0 q, 3:2 q, 4:0 q, 3:2 q | 4:0 q, 3:2 q, 4:0 e, 4:2 e, 4:4 q | 3:0 q, 4:0 q, 3:0 h"
+check = { window = 90 }

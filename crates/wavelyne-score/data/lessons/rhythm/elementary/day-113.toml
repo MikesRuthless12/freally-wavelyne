@@ -1,0 +1,62 @@
+day = 113
+title = "Between the sixteenths"
+minutes = 25
+gate = "sixteenth-syncopation"
+
+[[step]]
+kind = "review"
+item = "day-037/eighth-two-sixteenths"
+text = "Warm up: eighths and sixteenths together, “one and a” and “one e and”."
+
+[[step]]
+kind = "read"
+text = """
+Syncopation can happen inside a beat, too. Take a beat of four sixteenths, "one e and a". Now play the first, play the "e" and hold it through the "and", then play the "a". That's sixteenth, eighth, sixteenth. The eighth starts on the "e", so nothing new sounds on the "and" in the middle of the beat.
+
+Count all four syllables aloud and play three of them: "**one e** and **a**". The "and" is felt, not played. It has a bounce that you'll hear in a great deal of funk and dance music.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "syncopated-pairs"
+slow = true
+text = "Sixteenth, eighth, sixteenth, then a quarter note: “one e (and) a, two”."
+
+[[step]]
+kind = "timed"
+exercise = "syncopated-pairs"
+text = "Say all four syllables, play three. The held “and” must stay silent."
+
+[[step]]
+kind = "break"
+text = "Stand up and bounce gently on your heels to the count: “one e and a”."
+
+[[step]]
+kind = "watch"
+exercise = "sixteenth-syncopation"
+text = "Eight bars mixing the new figure with gallops, eighths and quarters."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenth-syncopation"
+text = "Count every sixteenth in your head. The tempo rises a little each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenth-syncopation"
+text = "One take without stopping: crisp sixteenths, the bounce in every syncopation."
+
+[[exercise]]
+id = "syncopated-pairs"
+tempo = 56
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "s e s q s e s q | s e s s e s h | q s e s q s e s | w" }
+
+[[exercise]]
+id = "sixteenth-syncopation"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 48, to = 60, step = 4 }
+rhythm = { key = "C4", pattern = "q s e s q q | s e s s e s h | e s s s e s q q | s e s e e h | q s e s s e s q | s e s q e e q | s s e s e s q q | q rq h" }

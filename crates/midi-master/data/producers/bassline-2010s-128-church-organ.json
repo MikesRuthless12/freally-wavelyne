@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2010s-128-church-organ",
+  "type": "producer",
+  "name": "Bassline 2010s · 128 BPM · church organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2015–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "club"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "jump-up-dnb",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 124,
+      "max": 130,
+      "mode": 128
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.1
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.3,
+      "openHat": {
+        "perBar": [
+          2,
+          3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tom",
+        "perc"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "lane": "tom"
+    },
+    "bass808": {
+      "distortion": "heavy"
+    }
+  },
+  "bassline": {
+    "rhythm": "reese_sustain",
+    "glideProb": 0.5
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "emptyBarBias": 0.3
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "outro": 8
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.85,
+        "beats": 4
+      }
+    }
+  }
+}

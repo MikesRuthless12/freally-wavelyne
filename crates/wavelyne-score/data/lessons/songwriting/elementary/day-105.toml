@@ -1,0 +1,38 @@
+day = 105
+title = "Review: a demo mix from memory"
+minutes = 25
+review = true
+gate = "mix6"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: balance, pan, EQ, Room and Echo, and a gentle compressor — a songwriter's demo mix in five or six moves. Today you mix a loop in song 6's style using yesterday's recipe, without looking back at the earlier Days.
+"""
+
+[[step]]
+kind = "make"
+id = "mix6"
+tool = "mixer"
+text = "Mix a loop in song 6's style from every fader down, following your recipe."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, bars = 8 }
+targets = ["lead:melody:2", "pan:chords:wide", "send:melody:room", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "recipe-2"
+tool = "notebook"
+text = "One line: what you'd change in your recipe after using it a second time."
+targets = ["items:1"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Five titles for the bank, each one a sound."
+targets = ["items:5"]

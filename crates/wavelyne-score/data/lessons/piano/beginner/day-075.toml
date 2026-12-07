@@ -1,0 +1,55 @@
+day = 75
+title = "A piece with sixths, dots and the pedal"
+minutes = 25
+gate = "sixth-piece"
+
+[[step]]
+kind = "review"
+item = "day-074/dotted-tune-hands"
+text = "Warm up: the dotted tune with chords."
+
+[[step]]
+kind = "read"
+text = """
+Today's piece puts the week together. The right hand stretches to A in bars 2 and 5 — when it does, the thumb stays on C and fingers 3, 4 and 5 move up one key each (E–F–G become F–G–A). In the other bars the hand is back in its plain C position.
+
+The left hand holds blocked chords with the legato pedal, changing at each bar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sixth-piece-rh"
+text = "The right hand alone. Watch for the stretch."
+
+[[step]]
+kind = "watch"
+exercise = "sixth-piece"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "sixth-piece"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "sixth-piece"
+text = "In time."
+
+[[exercise]]
+id = "sixth-piece-rh"
+tempo = 63
+meter = [4, 4]
+right = "C4 q. 1, E4 e 3, G4 q 5, E4 q 3 | A4 h 5, F4 h 3 | G4 q. 5, E4 e 3, C4 q 1, E4 q 3 | D4 w 2 | C4 q 1, A4 h 5, F4 q 4 | E4 q. 3, D4 e 2, E4 h 3 | D4 q. 2, E4 e 3, F4 q 4, D4 q 2 | C4 w 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "sixth-piece"
+tempo = 63
+meter = [4, 4]
+right = "C4 q. 1, E4 e 3, G4 q 5, E4 q 3 | A4 h 5, F4 h 3 | G4 q. 5, E4 e 3, C4 q 1, E4 q 3 | D4 w 2 | C4 q 1, A4 h 5, F4 q 4 | E4 q. 3, D4 e 2, E4 h 3 | D4 q. 2, E4 e 3, F4 q 4, D4 q 2 | C4 w 1"
+chords = { key = "C", progression = "I IV I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+check = { window = 100, balance = 8, pedal = "legato" }

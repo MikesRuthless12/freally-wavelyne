@@ -1,0 +1,83 @@
+day = 147
+title = "Review: endings and full forms"
+minutes = 30
+review = true
+gate = "review-form"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought endings, the stop and the hits, and the full form in four styles: rock, funk, the one-drop and the six-eight ballad, then without the click. Each comes back once, then the full form in one more style: pop.
+"""
+
+[[step]]
+kind = "review"
+item = "day-141/ending-hits"
+text = "The hits."
+
+[[step]]
+kind = "review"
+item = "day-142/rock-form"
+text = "The rock form."
+
+[[step]]
+kind = "review"
+item = "day-143/funk-form"
+text = "The funk form."
+
+[[step]]
+kind = "review"
+item = "day-144/one-drop-form"
+text = "The one-drop form."
+
+[[step]]
+kind = "review"
+item = "day-145/ballad-form"
+text = "The six-eight form."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The pop form: the verse with the cross-stick; the five-stroke roll opening the chorus; the chorus with its open hat; the fill from the snare to the toms; and the stop, both crashes and the kick. The count-in only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-form"
+view = "top"
+text = "Verse, roll, chorus, fill, the stop."
+
+[[step]]
+kind = "timed"
+exercise = "review-form"
+text = "The count-in only, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-form"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "review-form"
+tempo = 96
+meter = [4, 4]
+click = "first"
+ladder = { from = 84, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash      = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+crash2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat        = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. x... | .... .... .... .... | .... .... .... ...."
+openhat    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... ..x. | .... .... .... ..x. | .... .... .... .... | .... .... .... ...."
+tom1       = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ...."
+tom3       = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ...."
+snare      = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... X... .... X... | .... X... .... X... | .... X... .... X... | Xxxx Xxxx .... .... | .... .... .... ...."
+crossstick = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+kick       = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking   = "----------  ----------  ----------  ------- RRLL  ----------  ----------  ----------  RLRL RLRL RLRL RLRL  LR"

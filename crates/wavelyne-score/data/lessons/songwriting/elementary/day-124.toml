@@ -1,0 +1,42 @@
+day = 124
+title = "The second verse problem"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "changes"
+tool = "notebook"
+minutes = 4
+text = "Six things that could have changed between verse 1 and verse 2: the time, the place, who is there, what is at stake, what someone said, what the singer knows now."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Many songs stall in the second verse. The first verse set the scene; the second sets it again in other words, and the song stands still. Songwriters call this the **second verse problem**.
+
+Verse 2 has to move something on. Time can pass. The place can change. The camera can come closer. The stakes can rise. The other person can answer back. The chorus then comes round with the same words, but it means more, because the story under it has moved.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 12
+text = "Write verse 2 over the same melody — four lines, none of verse 1's details, one thing changed from your list. Then type the chorus again under the second chorus."
+targets = ["fits", "cliches:0", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = """
+Here's a test. Read verse 2 first, then verse 1, as if they were the other way round. If the song makes the same sense either way, verse 2 hasn't moved anything yet. If it breaks — if verse 2 only makes sense *after* verse 1 — the story is moving.
+"""
+
+[[step]]
+kind = "make"
+id = "moved"
+tool = "notebook"
+minutes = 3
+text = "One line: what verse 2 moves on, in ten words or fewer. Then save a named version called *verse 2*."
+targets = ["items:1"]

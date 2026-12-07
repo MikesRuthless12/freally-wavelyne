@@ -1,0 +1,62 @@
+day = 35
+title = "Review: sixteenths"
+minutes = 25
+review = true
+gate = "review-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the beat split into four: sixteenth hats with two fingers of one hand, accents inside them, the kick underneath, and then the snare for a full rock beat. Today each comes back once, then they meet in one eight-bar piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/sixteenth-hats"
+text = "Sixteenths on the hat, index and middle taking turns."
+
+[[step]]
+kind = "review"
+item = "day-032/accented-sixteenths"
+text = "Accents on the beat and on the “and”."
+
+[[step]]
+kind = "review"
+item = "day-033/sixteenths-kick"
+text = "The left thumb on the kick, under the sixteenths."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake both hands out, and sit back down with your wrists up."
+
+[[step]]
+kind = "review"
+item = "day-034/sixteenth-rock"
+text = "The sixteenth-note rock beat."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece builds up in layers. Two bars of hats alone, with the accents on the beat. Two bars with the kick on every beat. Then four bars of the rock beat. The click is on two and four throughout.
+
+The accents stop when the kick comes in: from bar 3 the hat is even and soft, and the kick and the snare carry the beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-groove"
+text = "Follow the sheet and count the sixteenths along with it."
+
+[[step]]
+kind = "perform"
+exercise = "review-groove"
+text = "One take, all eight bars, without stopping. Keep the right hand's stream even from the first bar to the last."
+
+[[exercise]]
+id = "review-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+pads = { steps = 16, kick = ".... .... .... .... | .... .... .... .... | x... x... x... x... | x... x... x... x... | x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x.", snare = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3  R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3  L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3  L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 L1R2 R3" }
+check = { window = 100, accents = "written" }

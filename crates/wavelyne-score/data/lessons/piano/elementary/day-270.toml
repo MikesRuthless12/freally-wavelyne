@@ -1,0 +1,38 @@
+day = 270
+title = "Sevenths in the left hand"
+minutes = 25
+gate = "sevenths"
+
+[[step]]
+kind = "review"
+item = "day-269/michael-lead"
+text = "Warm up: Michael, Row the Boat Ashore."
+
+[[step]]
+kind = "read"
+text = """
+Root and fifth work for every chord, but a **7** chord sounds fuller with its seventh. A quick left-hand shape for G7: G and F together (root and seventh); for C7: C and B♭; for D7: D and C. The hand spreads a seventh — a step less than an octave.
+
+Today: root-and-fifth for plain chords, root-and-seventh for the 7 chords.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sevenths"
+text = "C, C7, F, G7: fifths and sevenths."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sevenths"
+text = "In time."
+
+[[exercise]]
+id = "sevenths"
+tempo = 72
+meter = [4, 4]
+left = "C3+G3 w 5+1 | C3+Bb3 w 5+1 | F2+C3 w 5+1 | G2+F3 w 5+1 | C3+G3 w 5+1 | A2+E3 w 5+1 | D3+C4 w 5+1 | G2+F3 w 5+1"
+check = { window = 80, spread = 40 }

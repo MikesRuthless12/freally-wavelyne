@@ -5,6 +5,13 @@
  * lane and the arrangement. A second implementation of any of these is a
  * defect."*
  *
+ * ⚠ **That is the requirement, not the state of the tree.** Today the piano
+ * roll is the only surface `PointerGesture` drives; the arrangement's `Timeline`
+ * runs a pointer state machine of its own and takes only `afterMarquee` from
+ * here, and the drum grid and the automation lane read a press their own way.
+ * `commands` is the part every editor shares — both stores and the shortcut
+ * dispatcher resolve an editor key through it.
+ *
  * Three pieces, and the split is the point:
  *
  * | | what it owns |

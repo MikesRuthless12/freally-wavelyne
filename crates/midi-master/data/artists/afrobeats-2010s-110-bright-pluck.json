@@ -1,0 +1,150 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-110-bright-pluck",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 110 BPM · bright pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "afrobeats",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "pop-2020s",
+    "amapiano",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 102,
+      "max": 118,
+      "mode": 110
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "Bb",
+        "D",
+        "Am"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "openHat": {
+        "prob": 0.55,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "tambourine": true
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      84
+    ],
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "chordToneBias": 0.74,
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.55,
+      0.8
+    ],
+    "styles": {
+      "values": [
+        "octave_echo",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 4
+      }
+    ]
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.65,
+      0.85
+    ],
+    "passingTones": [
+      "P5",
+      "P8",
+      "M2"
+    ],
+    "anticipationProb": 0.4
+  }
+}

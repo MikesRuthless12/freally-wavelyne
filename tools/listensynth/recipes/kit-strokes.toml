@@ -1,0 +1,43 @@
+# kit-strokes — four bars of grooves at 100 BPM on the Studio kit (PRD FR-166),
+# as a microphone in front of the kit hears it: the kit's Overheads and its
+# Room (`room` × as loud), mixed to mono. The strokes are the Studio kit's own
+# synthesized sounds (`tools/drumsynth`, `art/drums/studio.toml`); each
+# piece alternates its two round robins. Rendered by `tools/listensynth`.
+#
+# `[[bar]]`: per piece, its sixteen sixteenths — `.` nothing, `g` a ghost (the
+# soft layer), `x` a stroke (the medium layer), `X` an accent (the hard
+# layer); on the hats `o` and `O` open them (a hat chokes the one before).
+# The tom is the floor tom (`tom3`). Every stroke on a sixteenth lands up to
+# `humanize` early or late, all its pieces together. `level` is the loudest
+# sample (dBFS), `noise` the room's pink floor under it (dBFS RMS). Times in
+# seconds.
+
+seed = 6
+length = 13.0
+level = -6.0
+noise = -60.0
+tempo = 100.0
+start = 0.55
+room = 0.8
+humanize = 0.004
+
+[[bar]]
+kick = "X.......x.x....."
+snare = "....X..g....X..."
+hat = "x.x.x.x.x.x.x.x."
+
+[[bar]]
+kick = "x.....x.x.x....."
+snare = "....X......gX..g"
+hat = "x.x.x.x.x.x.x.o."
+
+[[bar]]
+kick = "X..x....x.x....."
+snare = "....X..g.g..X..."
+hat = "x.x.x.x.x.x.x.x."
+
+[[bar]]
+kick = "x.......x......."
+snare = "....X.......X..."
+hat = "x.x.x.x.x.x....."
+tom = ".............X.."

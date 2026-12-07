@@ -1,0 +1,96 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "liquid-drum-and-bass-2010s-174-piano-build",
+  "type": "artist",
+  "name": "Liquid Drum & Bass 2010s · 174 BPM · piano build",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "liquid-dnb"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "liquid-dnb",
+    "pop-dnb",
+    "dance-pop"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 176,
+      "mode": 174
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.45
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.08,
+      "register": [
+        17,
+        43
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.8,
+    "timbreHint": "piano_build"
+  },
+  "countermelody": {
+    "densityRatio": 0.5
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

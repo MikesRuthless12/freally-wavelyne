@@ -1,0 +1,50 @@
+day = 184
+title = "A sung hook"
+minutes = 30
+gate = "sung-hook"
+
+[[step]]
+kind = "read"
+text = """
+Many rap songs have a **sung hook**: the verses are rapped, and the hook has a melody a listener can hum. In the Song view, that means the Hook's Melody cell holds real notes on different keys, while the verses keep their one-key taps.
+
+You record it the same way you record a flow: say — or quietly sing to yourself — the hook's words, and play one key for each syllable, but now the keys move. Keep it simple. A melody of four or five notes, close together, repeated, is easier to remember than one that leaps about. Put the title on the highest note or the longest one, so it stands out.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Two new targets. **Melody** passes when the first Hook has melody notes. **Peak** passes when the song's highest melody note is in the hook. Your verses tap a single key, so play the hook's melody around and above that key and the peak takes care of itself.
+"""
+
+[[step]]
+kind = "make"
+id = "sung-hook"
+tool = "flow"
+text = "Write an 8-bar Hook with the title in it, then record its melody from your MIDI keyboard into the Hook's Melody cell, one note per syllable, the title on its highest or longest note."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["melody:hook", "peak:hook", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and hum the melody once, away from the keyboard."
+
+[[step]]
+kind = "read"
+text = """
+Play the Hook back with the sheets following. Look at the melody's shape: does it repeat a figure — the same rhythm in two or more bars? Repetition is what lets a listener sing it back after one hearing. If every bar is different, try making bars 5 to 8 repeat bars 1 to 4's rhythm.
+"""
+
+[[step]]
+kind = "make"
+id = "repeat-figure"
+tool = "flow"
+text = "Make at least half the Hook's bars share a rhythm with another of its bars. Record any bars you change again."
+targets = ["melody:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "melody-note"
+tool = "notebook"
+text = "Save a version called 'sung hook'. Write the syllable that sits on the melody's highest note."
+targets = ["items:1"]

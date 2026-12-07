@@ -1,0 +1,55 @@
+day = 17
+title = "Space"
+minutes = 30
+gate = "space"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes: a place where this track might be playing. The temperature, the floor underfoot, what's in people's hands."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Rests are part of a melody. A line with no gaps sounds breathless; a line with space lets the track speak between the words, and lets the listener catch up.
+
+How many notes a bar holds is the melody's **density**. Over a busy dance-pop beat, a sparse chorus can be the bigger moment, because the voice stops competing with the drums. A busier verse against a sparer chorus is one more kind of contrast.
+
+Today's verse is wordier than the hook, and breathes every two bars.
+"""
+
+[[step]]
+kind = "make"
+id = "space"
+tool = "lyrics"
+text = "Write song 2's Verse, 8 bars: more words and shorter notes than the hook, a rest of at least a beat at the end of every second bar. Resize every Verse to 8 bars."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["bars:verse:8", "phrases:verse:4", "grade:contrast", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen. Get a glass of water."
+
+[[step]]
+kind = "read"
+text = """
+Most verse lines can lose a word and gain some air. Read each line and look for the word the meaning doesn't need: "that", "just", "really", a second adjective. Cutting one changes the rhythm, so re-record the bar where the notes no longer match.
+"""
+
+[[step]]
+kind = "make"
+id = "space-2"
+tool = "lyrics"
+text = "Cut one word from each of two verse lines, and change the notes to match."
+targets = ["fits", "phrases:verse:4"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – verse 1'. One line: the two words you cut."
+targets = ["items:1"]

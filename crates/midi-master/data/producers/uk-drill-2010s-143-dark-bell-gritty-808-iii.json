@@ -1,0 +1,117 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-dark-bell-gritty-808-iii",
+  "type": "producer",
+  "name": "UK Drill 2010s · 143 BPM · dark bell, gritty sub III",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "uk-garage"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 146,
+      "mode": 143
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": false
+    },
+    "percs": {
+      "lanes": [
+        "rim"
+      ],
+      "placement": "any",
+      "gainOffsetDb": -14
+    },
+    "bass808": {
+      "sustain": "legato",
+      "portamentoMs": [
+        55,
+        95
+      ],
+      "slideProb": 0.75,
+      "slidesPer4Bars": [
+        2,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "monophonicBias": 1,
+    "timbreHint": "dark_bell"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 4,
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "verse",
+          "verse",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.4,
+        "beats": 2
+      },
+      "switchUpProb": 0.05
+    }
+  },
+  "countermelody": {
+    "fillGapsOnly": false
+  }
+}

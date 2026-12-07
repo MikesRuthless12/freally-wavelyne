@@ -1,0 +1,61 @@
+day = 53
+title = "The other side"
+minutes = 30
+gate = "song-three-v2-front"
+
+[[step]]
+kind = "review"
+item = "day-052/letter-flow"
+text = "Warm up: *you left your jacket on the back of the chair*."
+
+[[step]]
+kind = "read"
+text = """
+If verse 1 spoke to someone, verse 2 can step to **the other side**. It might be their answer. It might be the speaker alone, afterwards, back in the first person. It might pull back to the third person and describe the two of them from outside, like a camera across the room.
+
+Each choice changes how close the listener stands. Moving from *you* to *I* feels like a door closing; moving to *they* feels like looking at a photograph.
+
+*FOUND your LET-ter in a BOX by the DOOR*
+*READ it SLOW and then I READ it once MORE*
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two-plan"
+tool = "notebook"
+text = "Choose verse 2's side (their answer, you alone, or the two of you from outside), then plan its four blocks, one line each."
+targets = ["items:5"]
+
+[[step]]
+kind = "watch"
+exercise = "answer-flow"
+text = "Two bars from the other side: the letter found, and read again."
+
+[[step]]
+kind = "timed"
+exercise = "answer-flow"
+text = "Tap it with the click on two and four."
+
+[[step]]
+kind = "make"
+id = "song-three-v2-front"
+tool = "flow"
+text = "Write bars 1 to 8 of Song 3's second verse from the side you chose, and tap them in."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["bars:verse:16", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Walk to the window or the door and back."
+
+[[step]]
+kind = "read"
+text = """
+Play verse 1's last four bars straight into verse 2's first four (the hook can wait). Does the change of side land clearly? If the listener could not tell who is speaking now, add a name, a pronoun or a place in the first bar. Save a version called *Song 3, verse 2 front*.
+"""
+
+[[exercise]]
+id = "answer-flow"
+tempo = 80
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e s s e s s s s q | e e s s e s s s s q" }

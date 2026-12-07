@@ -1,0 +1,76 @@
+day = 85
+title = "Arpeggios in 6/8"
+minutes = 25
+gate = "six-eight-song"
+
+[[step]]
+kind = "review"
+item = "day-084/waltz-c"
+text = "Warm up: the waltz in C."
+
+[[step]]
+kind = "read"
+text = """
+You've met **6/8** in melodies: six eighth notes a bar, felt as **two big beats** of three. Count "**one** two three **four** five six".
+
+The six notes of **p i m a m i** fill a bar of 6/8 exactly as they fill a bar of 3/4, but the feel is different. In 3/4 there are three even beats; in 6/8 there are two swaying ones. The thumb lands on "**one**" and the **a** finger on "**four**", so the bass and the top note mark the two big beats. Let both of them be a little fuller than the notes between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-em"
+view = "front"
+text = "E minor in 6/8: the thumb on “one”, a on “four”, rocking."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-em"
+text = "With the click on every eighth. Feel two big beats in each bar."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar on your lap, and slowly circle each wrist a few times each way."
+
+[[step]]
+kind = "read"
+text = """
+Now a little song in 6/8: **E minor, A minor, C, G, A minor, E minor, A minor** and a last held E minor. Every chord is one you know; G is the one with the **3rd finger** on the low G and the **4th** on the first string at the 3rd fret.
+
+Change chord during the last **i** of each bar, as you did in the waltz, so the bass is ready on "one".
+"""
+
+[[step]]
+kind = "try"
+exercise = "six-eight-song"
+text = "In Wait mode, finding each chord ahead of time."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-song"
+text = "With the click, faster as you pass: one two three, four five six."
+
+[[step]]
+kind = "perform"
+exercise = "six-eight-song"
+text = "One take, swaying in two."
+
+[[exercise]]
+id = "six-eight-em"
+tempo = 60
+meter = [6, 8]
+click = "all"
+picking = "fingers"
+key = "Em"
+shape = { chord = "Em", pattern = "p i m a m i", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "six-eight-song"
+tempo = 72
+meter = [6, 8]
+click = "all"
+picking = "fingers"
+key = "Em"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:0 e i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:0 e i free | 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free, 2:0 e m free, 3:0 e i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 2:0 e m free, 3:0 e i free | 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0+3:0+2:0+1:0 h."
+check = { window = 100 }

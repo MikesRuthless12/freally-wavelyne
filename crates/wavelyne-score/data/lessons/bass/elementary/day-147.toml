@@ -1,0 +1,85 @@
+day = 147
+title = "Review: songs, and a riff in F# minor"
+minutes = 30
+review = true
+gate = "week-twentyone-riff"
+
+[[step]]
+kind = "read"
+text = """
+The last review Day of the Elementary section. This week: R&B with glides, gospel, country, the slow blues, a whole page of reading, and the slap-style groove. Each comes back once; then a funk-rock riff in a key you haven't played in yet: **F# minor**.
+"""
+
+[[step]]
+kind = "review"
+item = "day-141/rnb-song"
+text = "The R&B song."
+
+[[step]]
+kind = "review"
+item = "day-142/gospel-song"
+text = "The gospel song."
+
+[[step]]
+kind = "review"
+item = "day-143/country-song"
+text = "The country song."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-144/slow-blues-song"
+text = "The slow blues."
+
+[[step]]
+kind = "review"
+item = "day-146/pre-slap-groove"
+text = "The slap-style groove."
+
+[[step]]
+kind = "read"
+text = """
+The riff: **F#m, F#m, D, E**, twice. F# at the E string's fret 2, with the F# minor pentatonic around it; D at the A string's fret 5; E at the A string's fret 7. Every bar: the root, a ghost, the root, then eighths through the chord. At the end of E, G# and G fall a half step at a time back to F#.
+
+New keys are just the same shapes in new places. Find the root, and your hand already knows the rest.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-twentyone-riff"
+view = "front"
+text = "The riff in F# minor."
+
+[[step]]
+kind = "try"
+exercise = "week-twentyone-riff"
+text = "Wait mode first, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-twentyone-riff"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-twentyone-riff"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Twenty-one weeks. One more practice Day, then the two-part checkpoint that closes the Elementary section.
+"""
+
+[[exercise]]
+id = "week-twentyone-riff"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 108, step = 4 }
+bass = "4:2 e, 4:2 s x, 4:2 s, 4:5 e, 3:2 e, 3:4 e, 4:2 e, 2:2 e, 2:4 e | 4:2 e, 4:2 s x, 4:2 s, 4:5 e, 3:2 e, 3:4 e, 4:2 e, 2:2 e, 2:4 e | 3:5 e, 3:5 s x, 3:5 s, 2:4 e, 2:7 e, 3:5 e, 2:4 e, 3:7 e, 3:4 e | 3:7 e, 3:7 s x, 3:7 s, 2:6 e, 2:9 e, 3:7 e, 2:6 e, 4:4 e, 4:3 e | 4:2 e, 4:2 s x, 4:2 s, 4:5 e, 3:2 e, 3:4 e, 4:2 e, 2:2 e, 2:4 e | 4:2 e, 4:2 s x, 4:2 s, 4:5 e, 3:2 e, 3:4 e, 4:2 e, 2:2 e, 2:4 e | 3:5 e, 3:5 s x, 3:5 s, 2:4 e, 2:7 e, 3:5 e, 2:4 e, 3:7 e, 3:4 e | 3:7 e, 3:7 s x, 3:7 s, 2:6 e, 2:9 e, 3:7 e, 2:6 e, 4:4 e, 4:3 e | 4:2 w"
+check = { window = 90 }

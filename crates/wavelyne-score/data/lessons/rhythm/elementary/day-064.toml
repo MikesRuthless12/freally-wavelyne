@@ -1,0 +1,69 @@
+day = 64
+title = "Six-eight"
+minutes = 25
+gate = "six-eight-pulse"
+
+[[step]]
+kind = "review"
+item = "day-057/first-triplets"
+text = "Warm up: triplets. Threes are the heart of today's new time signature."
+
+[[step]]
+kind = "read"
+text = """
+In **6/8** there are six eighth notes in a bar, grouped in two sets of three: "ONE two three FOUR five six". The bottom number says eighths, but the bar is felt in two big beats, each a dotted quarter long. Lean a little on "one" and on "four".
+
+It's the swaying feel of a jig, a lullaby, or a slow rock ballad. Each big beat is split into three, just like a triplet, but here the threes are written as plain eighths.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-count"
+slow = true
+text = "Six even eighths, then the two big beats on their own, then one note for the whole bar."
+
+[[step]]
+kind = "timed"
+exercise = "six-count"
+text = "Count all six out loud, a little louder on “one” and “four”."
+
+[[step]]
+kind = "read"
+text = """
+A dotted quarter is one big beat: three eighths long. A dotted half fills the whole bar. Keep counting all six even while you hold, and you'll feel the two big beats inside.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-pulse"
+text = "Eight bars of 6/8 built from eighths, dotted quarters and dotted halves."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-pulse"
+text = "Each time you pass, the tempo rises a little. Feel two big beats in every bar."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway gently from side to side, one sway for each big beat."
+
+[[step]]
+kind = "perform"
+exercise = "six-eight-pulse"
+text = "One take without stopping: six even eighths, two big beats."
+
+[[exercise]]
+id = "six-count"
+tempo = 78
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e e e | e e e e e e | q. q. | h." }
+
+[[exercise]]
+id = "six-eight-pulse"
+tempo = 84
+meter = [6, 8]
+click = "all"
+ladder = { from = 72, to = 84, step = 4 }
+rhythm = { key = "C4", pattern = "e e e e e e | q. q. | e e e q. | h. | q. e e e | q. q. | e e e e e e | h." }
+check = { held = 0.8 }

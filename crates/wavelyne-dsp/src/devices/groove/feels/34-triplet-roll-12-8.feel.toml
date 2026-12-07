@@ -1,0 +1,38 @@
+format_version = 1
+
+[meta]
+id = "triplet-roll-12-8"
+name = "Triplet Roll 12/8"
+genre = ["afro"]
+reference_bpm = 96
+time_signature = [12, 8]
+steps = 12
+bars = 1
+description = "Twelve-eight triplets with a lilt — early, on, late — and accents falling one, soft, middle."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.7
+
+[lane.hat_closed]
+offset_ms = [-3, 0, 5, -3, 0, 5, -3, 0, 5, -3, 0, 5]
+vel_ratio = [1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85]
+
+[lane.hat_open]
+offset_ms = [-3, 0, 5, -3, 0, 5, -3, 0, 5, -3, 0, 5]
+vel_ratio = [1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85]
+
+[lane.ride]
+offset_ms = [-3, 0, 5, -3, 0, 5, -3, 0, 5, -3, 0, 5]
+vel_ratio = [1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85]
+
+[lane.perc]
+offset_ms = [-3, 0, 5, -3, 0, 5, -3, 0, 5, -3, 0, 5]
+vel_ratio = [1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85, 1, 0.7, 0.85]

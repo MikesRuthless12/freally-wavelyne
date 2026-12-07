@@ -1,0 +1,48 @@
+day = 21
+title = "Review: song 2, first version"
+minutes = 25
+review = true
+gate = "song2-v1"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week song 2 grew from a track: phrase starts, space, a repeating figure, couplets, and a shape built partly by taking parts away. Today you play it back and look at it whole.
+
+One more of the grade's checks: **variety**. It asks for at least three kinds of section, and at least one clip that comes back in another section. Repetition and change, both; an intro counts as a kind.
+"""
+
+[[step]]
+kind = "make"
+id = "song2-v1"
+tool = "lyrics"
+text = "Play song 2 from the start, then Check it. Fix the first note Check gives before anything else."
+minutes = 10
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["title:hook", "grade:contrast", "grade:variety", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "make"
+id = "mute-listen"
+tool = "song"
+text = "Mute the Melody row and play the song: does the track still tell you where the chorus is? Then solo just the Melody and the Chords, and play it again."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "notebook"
+text = "Three lines: three things song 2 does that song 1 doesn't — in how it started, how it sounds, or how it's built."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Five more titles for the bank — one of them a single word."
+targets = ["items:5"]

@@ -1,0 +1,89 @@
+day = 1
+title = "Your kit, your grip and the pulse"
+minutes = 20
+gate = "snare-pulse"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the drum kit. The stage has a full kit on it now — the snare between your knees, the kick drum under your right foot, the hi-hat on your left with its pedal under your left foot, the toms over the kick and to your right, and the cymbals above — and the drummer's hands and feet show you exactly how each stroke is played.
+
+You can play along on an electronic drum kit over MIDI. Each pad of your kit sends its own note, and Handscore reads it as the piece it is: a snare's head is the snare, its rim a rimshot, the hi-hat's edge the closed hat.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, how you sit. Set the throne so your thighs slope **slightly down** toward your knees, and sit on the front half of the seat. The snare sits between your knees, a little below your waist, its near edge tipped toward you. Your back is tall and loose, your shoulders down.
+
+Now the grip. Hold each stick about **a third of the way up from its end**, between the thumb and the first joint of the index finger: that is the **fulcrum**, the point the stick pivots on. The other fingers wrap loosely around it, not squeezing. Both hands hold their sticks the same way, palms turned a little down: the **matched grip**.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Let the stick do the work. Lift it with the wrist, let it fall onto the middle of the snare, and let it **bounce straight back up** to where it started. The rebound is free energy: a drummer who fights it tires in a minute; one who rides it plays all night.
+
+Today only the snare plays, and only the **right hand**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "snare-quarters"
+view = "front"
+text = "Watch and listen: one stroke on every click, the stick falling from the same height and bouncing back up to it."
+
+[[step]]
+kind = "try"
+exercise = "snare-quarters"
+text = "Now you: strike the snare when it is due. The music waits for you, so take your time and feel the stick bounce."
+
+[[step]]
+kind = "timed"
+exercise = "snare-quarters"
+text = "With the click now: one stroke exactly on each click. Count “one, two, three, four” out loud."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, let your arms hang by your sides and shake your hands out loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The steady beat under all music is the **pulse**, and keeping it is the drummer's first job. When the click and your stroke sound as one, you are on it. Hear your stroke just before the click and you are rushing; just after, dragging. Everyone does both: listen, and nudge the next stroke into place.
+
+After each take the summary tells you how far your strokes sat from the grid on average, and how much they spread. A small spread matters more than a small average: steady first.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "snare-pulse"
+text = "Four bars of quarter notes with the right hand, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "snare-pulse"
+text = "One take from start to finish: tall back, loose grip, the stick bouncing back up, counting out loud."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: your kit, your grip and the pulse in one hand. Tomorrow the left hand joins in.
+"""
+
+[[exercise]]
+id = "snare-quarters"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, snare = "xxxx xxxx", sticking = "RRRR RRRR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "snare-pulse"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 66, to = 80, step = 4 }
+kit = { steps = 4, snare = "xxxx xxxx xxxx xxxx", sticking = "RRRR RRRR RRRR RRRR" }
+check = { window = 120 }

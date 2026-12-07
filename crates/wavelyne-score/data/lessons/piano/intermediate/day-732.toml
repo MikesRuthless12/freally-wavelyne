@@ -1,0 +1,58 @@
+day = 732
+title = "Diminished triads in minor keys"
+minutes = 25
+gate = "dim732"
+
+[[step]]
+kind = "review"
+item = "day-731/dim731-sharp"
+text = "Warm up: the leading note's triad in A and E."
+
+[[step]]
+kind = "read"
+text = """
+A minor key has two diminished triads. One sits on the **second** note: in A minor, B–D–F. It often comes just before the dominant, played with D in the bass, and it gives minor-key cadences their sigh.
+
+The other sits on the raised **seventh**: G sharp–B–D, the leading note's triad again. Both show up constantly in minor-key music, from old dances to film scores.
+
+Today's progression in A minor: home, the triad on two, the dominant, home. Then the leading note's triad. Then both in D minor.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dim732"
+text = "The progressions in A minor and D minor."
+
+[[step]]
+kind = "try"
+exercise = "dim732"
+text = "Play them slowly. Name each chord as you go: home, two, five, home."
+
+[[step]]
+kind = "timed"
+exercise = "dim732"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read732"
+text = "Sight-reading: eight bars in A minor."
+
+[[exercise]]
+id = "dim732"
+tempo = 66
+meter = [4, 4]
+right = "A4+C5+E5 h 1+3+5, B4+D5+F5 h 1+3+5 | G#4+B4+E5 h 1+2+5, A4+C5+E5 h 1+3+5 | A4+C5+E5 h 1+3+5, G#4+B4+D5 h 1+2+4 | A4+C5+E5 w 1+3+5 | D4+F4+A4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, D4+F4+A4 h 1+3+5"
+left = "A2 h 5, D3 h 2 | E3 h 1, A2 h 5 | A2 h 5, E3 h 1 | A2 w 5 | D3 h 1, G2 h 5 | A2 h 5, D3 h 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "read732"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Am", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 7321 }
+check = { window = 90 }

@@ -1,0 +1,64 @@
+day = 96
+title = "Walking with arpeggios"
+minutes = 25
+gate = "arpeggio-walk"
+
+[[step]]
+kind = "review"
+item = "day-095/f-blues-walk"
+text = "Warm up: the walking blues in F."
+
+[[step]]
+kind = "read"
+text = """
+The simplest strong walking line uses the chord's own arpeggio: **root, third, fifth**, then a chromatic approach into the next root. Every beat but the fourth is a chord note, so the harmony is always clear.
+
+Today the arpeggios walk round **Cmaj7, Am7, Dm7, G7** in C: C, E, G, then B♭ falling into A; A, C, E, then E♭ into D; D, F, A, then G# into G; G, B, D, then B into C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arpeggio-walk"
+view = "front"
+text = "Arpeggios walking round the progression."
+
+[[step]]
+kind = "try"
+exercise = "arpeggio-walk"
+text = "Wait mode once: find each arpeggio and its approach."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "arpeggio-walk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "arpeggio-walk"
+text = "One take, walking."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Now make one up. Count the chords in your head, Cmaj7, Am7, Dm7, G7, a bar each, and walk: the root on one, chord notes on two and three, a half step into the next root on four. Nothing is checked."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 96: arpeggio walking, and your first improvised walk. Tomorrow, reading a walking line.
+"""
+
+[[exercise]]
+id = "arpeggio-walk"
+tempo = 104
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 96, to = 136, step = 4 }
+bass = "4:8 q, 3:7 q, 3:10 q, 4:6 q | 4:5 q, 4:8 q, 3:7 q, 3:6 q | 3:5 q, 3:8 q, 2:7 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 4:7 q | 4:8 q, 3:7 q, 3:10 q, 4:6 q | 4:5 q, 4:8 q, 3:7 q, 3:6 q | 3:5 q, 3:8 q, 2:7 q, 4:4 q | 4:3 q, 3:2 q, 3:5 q, 4:7 q | 4:8 w"
+check = { window = 100 }

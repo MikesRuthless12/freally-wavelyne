@@ -1,0 +1,63 @@
+day = 17
+title = "Together"
+minutes = 20
+gate = "together-wide"
+
+[[step]]
+kind = "review"
+item = "day-016/three-intervals"
+text = "Warm up: a step, a skip or a fifth."
+
+[[step]]
+kind = "read"
+text = """
+So far the two notes of an interval came one after the other. That is a **melodic** interval: the way a tune moves. Play the two notes at the same moment and you have a **harmonic** interval: two notes sounding together.
+
+The stage now plays the lit note on its own, then both notes together. Your answer is the same: the lit note, then both keys at once.
+
+A third played together sounds sweet and full. A fifth played together sounds bare and hollow, like a horn call across an empty field.
+"""
+
+[[step]]
+kind = "try"
+exercise = "together-pairs"
+text = "Thirds and fifths, both notes at once. Let each one ring and listen to its colour."
+
+[[step]]
+kind = "watch"
+exercise = "together-wide"
+memory = true
+text = "Listen: one note alone, then two together."
+
+[[step]]
+kind = "ask"
+exercise = "together-wide"
+text = "Play the lit note, then both notes together: a third or a fifth."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees for a few breaths."
+
+[[step]]
+kind = "ask"
+exercise = "three-intervals-again"
+text = "Back to one note after the other: a step, a skip or a fifth."
+
+[[exercise]]
+id = "together-pairs"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4 w | C4+G4 w | F4+A4 w | F4+C5 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "together-wide"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 171, count = 8, intervals = ["M3", "P5"], direction = "together", range = ["C4", "C5"] }
+
+[[exercise]]
+id = "three-intervals-again"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 172, count = 6, intervals = ["M2", "M3", "P5"], direction = "up", range = ["C4", "C5"] }

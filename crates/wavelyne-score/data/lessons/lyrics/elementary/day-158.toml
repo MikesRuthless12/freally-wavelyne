@@ -1,0 +1,48 @@
+day = 158
+title = "The first line"
+minutes = 30
+gate = "opener"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a seashell held to your ear. The cool curve, the roar inside, the sand still in it, the beach it came from and the shelf it lives on now."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The first line of a story song makes a promise: something is going to happen to someone. Strong openers drop the listener straight into a person, a place or an act. *Dad sold the van on a Tuesday.* *She painted the front door the week he left.*
+
+Other openers clear their throat: the weather, the time of year with nothing in it, a general truth about life. They can work later, once the listener cares; first, give them someone to watch.
+"""
+
+[[step]]
+kind = "make"
+id = "openers"
+tool = "notebook"
+minutes = 6
+text = "Five possible first lines for Lyric sixteen, one to a line, each dropping the listener into a person, a place or an act."
+targets = ["timer", "items:5"]
+
+[[step]]
+kind = "make"
+id = "opener"
+tool = "lyrics"
+minutes = 10
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and try your strongest opener as the song's first line, reworking verse 1 around it. Play the first verse into its refrain."
+targets = ["fits", "stress:85", "pov:verse:first"]
+
+[[step]]
+kind = "break"
+text = "Say your new first line to the room as if you'd just walked in with news."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *First line*. One line: what your opener promises the listener."
+targets = ["words:12"]

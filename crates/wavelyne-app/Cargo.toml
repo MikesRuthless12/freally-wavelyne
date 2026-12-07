@@ -1,0 +1,140 @@
+[package]
+name = "wavelyne-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The application layer behind the Tauri seam — settings, windows and what the commands answer."
+
+# ⚠ No `tauri` here — see the crate doc comment. This crate answers the
+# commands; `src-tauri` wraps them, because `generate_context!` only works in
+# the crate whose build script ran `tauri_build::build()`.
+[dependencies]
+serde.workspace = true
+# ⚠ A real dependency, not a test one: `window::merge_geometry` reads and
+# rewrites the preferences document, and it lives here rather than in `src-tauri`
+# precisely so the merge rule that protects the front end's keys can be tested
+# without a window.
+serde_json.workspace = true
+ts-rs.workspace = true
+
+# ⛔ **The engine's mixer, because a track is a project entity and the mixer is
+# a PROJECTION of it** — TASK-045B, and `mixer.rs` is where the two are joined.
+# ⚠ It is here rather than in `src-tauri` for the same reason `session` is: the
+# seam between the project and the engine is exactly the layer Phase Gate 2
+# found three broken features in, and this crate can be tested without a window.
+wavelyne-audio.workspace = true
+
+# ⛔ **Reading a clip's samples off a disk** — TASK-053A. The playback worker
+# lives here because it is the seam: it walks `wavelyne-project`'s clips, decodes
+# through `wavelyne-explorer`, and pushes finished audio into `wavelyne-audio`'s ring.
+# ⚠ `wavelyne-audio` deliberately does NOT depend on this: the crate whose one
+# rule is that the audio thread touches no file must not be able to.
+wavelyne-explorer.workspace = true
+
+# ⛔ **The analyser behind a clip conversion** — TASK-099A: the extractor every
+# Freally product shares (owner, 2026-10-25). ⚠ It is here rather than in
+# `src-tauri` for the reason every other seam crate is: what a clip becomes
+# can be tested without a window.
+freally-extract.workspace = true
+
+# ⛔ **Freally Handscore's core, behind the score bridge** — Phase M2
+# (TASK-351, TASK-362, TASK-364): the model the page's `arrangement_get`
+# speaks, the intake that splits a file into parts, and the hit-readiness
+# grade. ⚠ No generation came with it (M1, TASK-315), so linking it here links
+# none.
+wavelyne-score.workspace = true
+
+# ⚠ The project model, the operation log, undo and the `.wavelyne` container.
+# `session` is what a producer's *Save*, *Undo* and *Open recent* actually
+# reach, and it lives here rather than in `src-tauri` for the same reason
+# `window` does: it can be tested without a window.
+wavelyne-project.workspace = true
+
+# ⛔ **The plugin scan, the parameter model and the sandbox supervisor.**
+#
+# ⚠ **WITHOUT the `hosting` feature**, and that is the point: this crate gets
+# the scan's results, the device abstraction and the supervisor, and it does
+# NOT get `clack-host` or `vst3`. Only `wavelyne-hostproc` turns those on, so the
+# application binary cannot open somebody else's shared library at all.
+wavelyne-host.workspace = true
+
+# ⛔ **The stock devices' registry.** `wavelyne-app` needs it for two things and
+# both are seams: what a dropped stock device's defaults and latency are, and
+# which chain entries the render graph will run itself.
+wavelyne-dsp.workspace = true
+
+# ⛔ **The studio's offline processors, for a clip's rendition** — TASK-412 and
+# TASK-413: a pitch move with its formants kept (TD-PSOLA from a YIN track) and
+# warp's pitch-preserving stretch (WSOLA), worked out off the audio thread into
+# the file playback and every export read (`rendition.rs`). ⚠ A workspace crate,
+# pure DSP, no dependency of its own with its `model` feature off.
+wavelyne-studio.workspace = true
+
+# ⚠ `SessionError` — a read-only project refusing an edit is a different thing
+# from a gesture that changed nothing, and the seam has to say which.
+thiserror.workspace = true
+
+# ⛔ **The Session Timelapse writes an APNG** — TASK-120. See the workspace
+# manifest for why this crate and not another.
+png.workspace = true
+
+# ⛔ **A clip's rendition is named by SHA-256** (`rendition::Key`, 425.2 ER9):
+# its inputs come from a `.wavelyne`, which is untrusted, and the cache is
+# shared — so the name must be one a crafted project cannot aim at another
+# file's. ⚠ Not new to the tree: the workspace's one content hash, already
+# linked through `wavelyne-explorer` and `wavelyne-score`.
+sha2.workspace = true
+
+# ⛔⛔ **MIXSIR'S QR CODE** — TASK-437 (owner, 2026-10-28, TASK-301 (d): the
+# `qrcode` crate). MIT OR Apache-2.0. ⚠ `default-features = false`: no image
+# encoder and no SVG writer — the page draws the modules itself (`phone::Qr`),
+# so the only thing linked is the encoder (Reed–Solomon, the version tables,
+# masking), the part that ships subtly wrong when it is hand-written.
+qrcode = { version = "0.14", default-features = false }
+
+# ⛔⛔ **MIDI MASTER'S OWN SIDE OF A SONG DRAG, FOR ONE TEST** — TASK-400B,
+# the render test TASK-387A and TASK-398A carried:
+# `tests/a_midi_master_song_drag_sounds_the_same_here.rs`. ⚠ Dev-dependencies
+# only, and none of them new to the workspace: the three crates already built
+# for `wavelyne-score` and `wavelyne-dsp`, at the workspace's one shared tag.
+# The app itself still links none of them (`wavelyne_dsp::secretarium`
+# re-exports what it needs).
+# ⚠ An integration test links every dependency of its package, dev ones too,
+# so every test target here names these three with `use … as _;`.
+# ⛔⛔ **THE MACHINE'S OWN FIGURES — TASK-638, the titlebar's performance meter.**
+# Wavelyne's CPU and memory (the app and every process it started) against the
+# machine's, each thread's load, and memory used, available and committed, on
+# Windows, macOS and Linux. MIT. ⚠ **Chosen over the platform's own calls**
+# because on Windows and macOS every one of those is FFI, and each would be a new
+# `unsafe` site — which only the owner approves (`Cargo.toml`'s registry); this
+# crate makes the same calls and is tested on all three by its authors.
+# ⚠ `default-features = false` and `system` only: no disks, no networks, no
+# components, no GPUs, no users. It brings two crates: `ntapi` (MIT OR
+# Apache-2.0) on Windows and `objc2-io-kit` (Zlib OR Apache-2.0 OR MIT) on macOS;
+# `windows` 0.62, `winapi`, `libc`, `memchr` and `objc2-core-foundation` are
+# already in the graph. See `src/perf.rs`.
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[dev-dependencies]
+# The `.mid` a Song Mode drag writes, by MIDI Master's own writer
+# (`engine::midi::song_to_smf_with_carriers`, its part carriers, its reader of
+# them) — never Wavelyne's encoder. ⛔ Its writers only: nothing here calls
+# `engine::generators`, `engine::compose`'s writers or `engine::dataset`.
+engine.workspace = true
+# MIDI Master's preset parser (`library::parse_id`) and its part controls
+# (`part_fx::apply_sound`, `mix_gains`): the patch MIDI Master plays a part on.
+freally-library.workspace = true
+# The engine MIDI Master renders that patch on (`synth::SynthEngine`).
+synth.workspace = true
+# ⛔ **A QR READER THAT IS NOT THE QR WRITER** — TASK-437: `phone.rs`'s test
+# draws the pairing QR as the page does and reads it back to the exact URL.
+# MIT OR Apache-2.0; ⚠ `default-features = false`, so no `image` crate — the
+# test hands it greyscale pixels.
+rqrr = { version = "0.9", default-features = false }
+
+[lints]
+workspace = true

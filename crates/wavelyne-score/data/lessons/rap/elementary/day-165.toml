@@ -1,0 +1,46 @@
+day = 165
+title = "The fix pass"
+minutes = 30
+gate = "fix-pass"
+
+[[step]]
+kind = "read"
+text = """
+Yesterday was for finishing; today is for fixing. A **fix pass** is a short, timed session with one job: work through the placeholder list in order, and do nothing else. No new ideas, no rewriting bars that aren't on the list.
+
+For each placeholder, try three replacements quickly and keep the best. If none beats the placeholder, keep the placeholder — sometimes the plain word was right all along, and now you know it.
+"""
+
+[[step]]
+kind = "make"
+id = "fix-pass"
+tool = "flow"
+minutes = 10
+text = "Ten minutes: replace the placeholders on your list, in order, trying three words for each. Tap every bar you change."
+start = { style = "uk-drill", seed = 162, song = true }
+targets = ["timer", "fits", "multis:4"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch. The clock is off for a minute."
+
+[[step]]
+kind = "make"
+id = "verse-two-tap"
+tool = "flow"
+minutes = 6
+text = "Six minutes: tap all of Verse 2 once through, then fix only bars that won't fit."
+targets = ["timer", "fits", "pocket:50"]
+
+[[step]]
+kind = "read"
+text = """
+Count what happened. How many placeholders did you replace, and how many did you keep? Both numbers are useful. Over many songs, the kept ones show you which plain words you reach for — some are worth keeping, and some are habits to watch.
+"""
+
+[[step]]
+kind = "make"
+id = "fix-count"
+tool = "notebook"
+text = "Save a version called 'fixed'. Write two numbers: placeholders replaced, placeholders kept."
+targets = ["items:2"]

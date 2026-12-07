@@ -1,0 +1,90 @@
+day = 11
+title = "D on the second string, and a tune on two strings"
+minutes = 20
+gate = "second-string-tune"
+
+[[step]]
+kind = "review"
+item = "day-010/b-c-read"
+text = "Warm up: B and C, then the first string's notes with them."
+
+[[step]]
+kind = "read"
+text = """
+The second string's third note is **D**: finger 3 at the third fret, on the **fourth line** of the staff. So the second string climbs the staff a step at a time: B on the middle line, C in the space above it, D on the line above that.
+
+Just as with F and G on the first string, leave finger 1 down on C when finger 3 plays D. Lift both for the open B.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bcd-tab"
+view = "front"
+text = "B, C and D on the second string: fingers 0, 1 and 3."
+
+[[step]]
+kind = "try"
+exercise = "bcd-tab"
+text = "Now you, in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "bcd-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, rest your hands on your knees and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now a little tune over both strings. Going from D to E is a step on the staff, from the fourth line to the space above, but on the guitar it is a crossing: finger 3 lifts off the second string as the right hand plays the open first string.
+
+Read the shape of the line before you play: it climbs, falls, and climbs again to the G above the staff, then comes home to B.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "second-string-tune"
+view = "front"
+text = "Listen once and follow the notes on the staff."
+
+[[step]]
+kind = "try"
+exercise = "second-string-tune"
+text = "Wait mode: read each note, and notice which string it lives on."
+
+[[step]]
+kind = "timed"
+exercise = "second-string-tune"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "second-string-tune"
+text = "One take from start to finish, reading from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 11: D, and six notes over two strings. Tomorrow you put all six together in your first real melody.
+"""
+
+[[exercise]]
+id = "bcd-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "2:0 q 0 i, 2:1 q 1 m, 2:3 q 3 i, 2:1 q 1 m | 2:0 q 0 i, 2:1 q 1 m, 2:3 h 3 i | 2:3 q 3 m, 2:1 q 1 i, 2:0 q 0 m, 2:1 q 1 i | 2:3 q 3 m, 2:1 q 1 i, 2:0 h 0 m"
+check = { window = 150 }
+
+[[exercise]]
+id = "second-string-tune"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "B3 q, C4 q, D4 q, B3 q | C4 q, D4 q, E4 h | D4 q, C4 q, B3 q, D4 q | C4 h, B3 h | B3 q, D4 q, E4 q, F4 q | G4 h, E4 h | D4 q, C4 q, D4 q, C4 q | B3 w"
+check = { window = 150 }

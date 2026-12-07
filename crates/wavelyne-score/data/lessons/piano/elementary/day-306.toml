@@ -1,0 +1,36 @@
+day = 306
+title = "A dance: Sur le Pont d'Avignon"
+minutes = 25
+gate = "pont-rh"
+
+[[step]]
+kind = "review"
+item = "day-305/shen"
+text = "Warm up: Shenandoah."
+
+[[step]]
+kind = "read"
+text = "**Sur le Pont d'Avignon** — \"On the bridge of Avignon\" — is a French song from the 1400s, still danced in rings by children. In 2/4: two quick beats, light and bouncy. It sits high, from G above Middle C up to the next G."
+
+[[step]]
+kind = "try"
+exercise = "pont-rh"
+text = "The tune, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "pont-rh"
+text = "In time."
+
+[[exercise]]
+id = "pont-rh"
+tempo = 92
+classic = "sur-le-pont-d-avignon"
+bars = [1, 8]
+hands = "right"
+ladder = { from = 84, to = 108, step = 8 }
+check = { window = 80 }

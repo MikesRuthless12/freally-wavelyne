@@ -1,0 +1,44 @@
+day = 187
+title = "The breakdown and the bridge"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "read"
+text = """
+The song's Bridge follows the plan you made on R183: what drops out, how the voice changes, what the words reveal. With a sung hook, the bridge has one more option: it can be the only other place the melody appears — a few sung words over the breakdown, before the last hook arrives in full.
+
+Two jobs today, as on R137 and R138: take parts away, then give the bridge its words.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "flow"
+text = "Switch parts off in the Bridge until two at most play, and check its energy sits below the Hook's."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["parts:bridge:2", "energy:hook:bridge", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Play the Bridge into the last Hook once before you write."
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "flow"
+text = "Write the 4-line Bridge in a flow the song hasn't used — spoken, chanted, half-time or sung — and tap or record it."
+targets = ["lines:bridge:4", "bars:bridge:4", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+If you sang part of the bridge, the peak target from R184 still needs the song's highest note in the hook. Keep the bridge's melody a little lower than the hook's, so the last hook still lifts above everything.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-note"
+tool = "notebook"
+text = "Save a version called 'bridge'. Write the parts you kept, the flow you chose, and the one thing the Bridge reveals."
+targets = ["items:3"]

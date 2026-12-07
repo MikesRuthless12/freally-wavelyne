@@ -1,0 +1,57 @@
+day = 895
+title = "Reading in three and in six"
+minutes = 25
+gate = "rd-895c"
+
+[[step]]
+kind = "review"
+item = "day-894/lan-sw-894"
+text = "Warm up: Lantern Song, bars 5–8, swelling."
+
+[[step]]
+kind = "read"
+text = """
+In 6/8 the eighths come in groups of three, and the beat is the dotted quarter: two big beats in a bar. In 3/4 there are three quarter-note beats, and the dotted half fills the bar.
+
+Before each reading, tap the first bar's rhythm on your knee and count it aloud. Then play the whole line without stopping.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-895a"
+text = "Eight bars in G, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "rd-895b"
+text = "Eight bars in E flat, in three."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-895c"
+text = "Eight bars in F sharp minor, in six-eight."
+
+[[exercise]]
+id = "rd-895a"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "G", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8951 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-895b"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8952 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-895c"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8953 }
+check = { window = 80 }

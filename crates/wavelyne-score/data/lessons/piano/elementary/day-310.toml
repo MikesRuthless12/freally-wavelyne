@@ -1,0 +1,37 @@
+day = 310
+title = "Looking back: lead sheets"
+minutes = 25
+gate = "lead-310"
+
+[[step]]
+kind = "read"
+text = "Today: lead sheets — root and fifth, sevenths, a waltz left hand, a 6/8 left hand."
+
+[[step]]
+kind = "review"
+item = "day-270/sevenths"
+text = "Sevenths."
+
+[[step]]
+kind = "review"
+item = "day-298/clementine-lead"
+text = "Clementine."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "lead-310"
+text = "Red River Valley, from its lead sheet, broken left hand."
+
+[[exercise]]
+id = "lead-310"
+tempo = 96
+classic = "red-river-valley"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "broken"
+check = { window = 80, pedal = "legato" }

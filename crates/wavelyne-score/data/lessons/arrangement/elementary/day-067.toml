@@ -1,0 +1,54 @@
+day = 67
+title = "Stops"
+minutes = 25
+gate = "stops"
+
+[[step]]
+kind = "read"
+text = """
+A **stop** is the whole band hitting one note together and then going silent. Do it on beat one of a bar, leave the rest of the bar empty, and the silence rings louder than the playing did. Several stops in a row are called **stop-time**: hit, silence, hit, silence, while the voice carries on alone in the gaps.
+
+A bar of stops just before a hook makes a dramatic door to walk through.
+"""
+
+[[step]]
+kind = "make"
+id = "where"
+tool = "song"
+text = "Carry on with your rock song. Play the section before the last hook and find its last bar: that's where the stops go."
+start = { style = "rock", seed = 64, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "stops"
+tool = "song"
+text = "Make that section's clips unique and, in its last bar, give every part a single hit on beat one and nothing after it, so the bar stops dead. Check wants the first hook above the first verse in energy."
+minutes = 12
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and rest your ears."
+
+[[step]]
+kind = "read"
+text = """
+Compare your stop with the menu's Drop-out, which simply silences the section's last beats. The stop has a hit first, all parts together, so the silence after it is a gesture, not a gap. Try both before the last hook and keep the one that suits the moment.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "song"
+text = "Save a version called 'Stop', then try a two-beat Drop-out instead of the stop bar, and play each into the last hook."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: the stop or the drop-out, and what the hook gains from it."
+targets = ["items:1"]

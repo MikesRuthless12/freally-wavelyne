@@ -1,0 +1,69 @@
+day = 4
+title = "Silence that counts"
+minutes = 20
+gate = "quarter-rests"
+
+[[step]]
+kind = "review"
+item = "day-003/three-lengths"
+text = "Warm up: quarters, halves and wholes, counted aloud."
+
+[[step]]
+kind = "read"
+text = """
+A **rest** is a beat of silence that still counts. A **quarter rest** is one beat with no note: let the key come up, keep counting, and come back in exactly on time.
+
+Say the rest's beat out loud like any other, perhaps a little quieter: "one, two, three, (four)". Silence in music isn't a pause in the beat; it is a beat you don't play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-on-four"
+view = "side"
+text = "A rest on every fourth beat. Watch the finger rise and wait, then come back in on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "rest-on-four"
+text = "Play three beats, rest on four. Count the rest out loud and come back in right on “one”."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wriggle your fingers for a few seconds."
+
+[[step]]
+kind = "read"
+text = """
+Rests can fall on any beat. A rest on "one" is the trickiest: the bar begins in silence, and your first note comes on "two". Keep counting through it and the note will find its place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarter-rests"
+text = "Rests on different beats. Count with the stage, saying every beat, played or silent."
+
+[[step]]
+kind = "timed"
+exercise = "quarter-rests"
+text = "Let the key fully up for each rest, and come in on time after it."
+
+[[step]]
+kind = "perform"
+exercise = "quarter-rests"
+text = "One take through: notes and silences, all in time."
+
+[[exercise]]
+id = "rest-on-four"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q rq | q q q rq | h q rq | q q q rq" }
+check = { window = 120 }
+
+[[exercise]]
+id = "quarter-rests"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q rq q rq | q q rq q | rq q q q | h q rq | q rq h | rq q h | q q rq q | w" }
+check = { window = 120 }

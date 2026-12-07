@@ -1,0 +1,69 @@
+day = 856
+title = "Lantern Song: a new piece"
+minutes = 25
+gate = "lan-856"
+
+[[step]]
+kind = "review"
+item = "day-855/gig-b-855"
+text = "Warm up: the Gigue's second half."
+
+[[step]]
+kind = "read"
+text = """
+The second piece for the checkpoint is **Lantern Song**, in E flat major: a singing melody over a left hand that flows in eighths. The left hand's pattern is root, fifth, octave, fifth — fingers 5, 2, 1, 2 — the hand opening and closing like breathing.
+
+The pedal joins the harmony: change it with each bar, up and down again just after the new bass note. In bar 2 the right hand plays two notes at once; the upper one, C, is the tune.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lan-856"
+text = "Bars 1 to 4. Listen to the tune float over the flowing left hand."
+
+[[step]]
+kind = "try"
+exercise = "lan-l-856"
+text = "Left hand, bars 1–4: even eighths, the hand opening and closing."
+
+[[step]]
+kind = "try"
+exercise = "lan-r-856"
+text = "Right hand, bars 1–4: long notes held their full length."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "lan-856"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "lan-856"
+text = "In time from ♩ = 52."
+
+[[exercise]]
+id = "lan-l-856"
+tempo = 56
+meter = [4, 4]
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "lan-r-856"
+tempo = 56
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, Ab5 q 4, Eb5+C6 h 1+5 | Bb5 q. 4, G5 e 2, Eb5 q 1, G5 q 3 | Ab4+F5 h. 1+5, r q"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "lan-856"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, Ab5 q 4, Eb5+C6 h 1+5 | Bb5 q. 4, G5 e 2, Eb5 q 1, G5 q 3 | Ab4+F5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2"
+check = { window = 80, pedal = "legato" }

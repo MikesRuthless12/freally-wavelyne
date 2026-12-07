@@ -1,0 +1,45 @@
+day = 186
+title = "Slowing down at the end"
+minutes = 25
+gate = "evening-rit"
+
+[[step]]
+kind = "review"
+item = "day-185/evening"
+text = "Warm up: Evening Song."
+
+[[step]]
+kind = "read"
+text = """
+**rit.** (*ritardando*) means gradually slower. It's how most slow pieces end: the music settles like a pendulum running down. A **fermata** (𝄐) over the last note means hold it longer than written, until it feels finished.
+
+A good rit. is gradual — no sudden brake — and only in the last bar or two. Today, Evening Song with a rit. over its last two bars and a held final chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "evening-rit"
+text = "Listen to the last two bars settle."
+
+[[step]]
+kind = "try"
+exercise = "evening-rit"
+text = "Evening Song with its rit."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "evening-rit"
+text = "In time — and slowing only where it's marked."
+
+[[exercise]]
+id = "evening-rit"
+tempo = 76
+meter = [3, 4]
+rit = 2
+right = "C5 h 5, A4 q 3 | Bb4 q 4, A4 q 3, G4 q 2 | G4 q 2, Bb4 q 4, G4 q 2 | A4 h. 3 | A4 h 3, F4 q 1 | G4 h 2, Bb4 q 4 | C5 q 5, Bb4 q 4, G4 q 2 | F4 h. 1 | Bb4 h 4, C5 q 5 | A4 h 3, F4 q 1 | G4 q 2, A4 q 3, Bb4 q 4 | C5 h. 5 | C5 q 5, A4 q 3, F4 q 1 | Bb4 q 4, A4 q 3, G4 q 2 | A4 q 3, G4 h 2 | F4 h. 1"
+left = "F3 e 5, A3 e 3, C4 e 1, A3 e 3, F3 e 5, A3 e 3 | F3 e 5, Bb3 e 2, D4 e 1, Bb3 e 2, F3 e 5, Bb3 e 2 | E3 e 5, G3 e 3, Bb3 e 2, C4 e 1, Bb3 e 2, G3 e 3 | F3 e 5, A3 e 3, C4 e 1, A3 e 3, F3 e 5, A3 e 3 | F3 e 5, A3 e 3, D4 e 1, A3 e 3, F3 e 5, A3 e 3 | G3 e 4, Bb3 e 2, D4 e 1, Bb3 e 2, G3 e 4, Bb3 e 2 | E3 e 5, G3 e 3, Bb3 e 2, C4 e 1, Bb3 e 2, G3 e 3 | F3 e 5, A3 e 3, C4 e 1, A3 e 3, F3 e 5, A3 e 3 | F3 e 5, Bb3 e 2, D4 e 1, Bb3 e 2, F3 e 5, Bb3 e 2 | F3 e 5, A3 e 3, C4 e 1, A3 e 3, F3 e 5, A3 e 3 | G3 e 4, Bb3 e 2, D4 e 1, Bb3 e 2, G3 e 4, Bb3 e 2 | E3 e 5, G3 e 3, Bb3 e 2, C4 e 1, Bb3 e 2, G3 e 3 | F3 e 5, A3 e 3, C4 e 1, A3 e 3, F3 e 5, A3 e 3 | F3 e 5, Bb3 e 2, D4 e 1, Bb3 e 2, F3 e 5, Bb3 e 2 | E3 e 5, G3 e 3, Bb3 e 2, C4 e 1, Bb3 e 2, G3 e 3 | F3 e 5, A3 e 3, C4 h 1"
+check = { window = 80, balance = 10, pedal = "legato" }

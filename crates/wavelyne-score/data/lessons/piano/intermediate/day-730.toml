@@ -1,0 +1,56 @@
+day = 730
+title = "Major, minor or diminished?"
+minutes = 25
+gate = "dim730-broken"
+
+[[step]]
+kind = "review"
+item = "day-729/dim729-keys"
+text = "Warm up: home, the diminished triad, home — in G, D and F."
+
+[[step]]
+kind = "read"
+text = """
+Now by ear. A major chord sounds open and bright, a minor one darker but settled. A diminished chord is neither: it sounds squeezed, unfinished, like a question.
+
+In the drill the stage plays a bass note, then a chord built on it. Play both back. Before you play, name the chord to yourself — bright, dark or squeezed — then find it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ear730"
+memory = true
+text = "Listen to the set once."
+
+[[step]]
+kind = "ask"
+exercise = "ear730"
+text = "One at a time: the bass note, then the whole chord."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "dim730-broken"
+text = "Diminished triads broken over an octave: on B, C sharp, F sharp and G sharp."
+
+[[step]]
+kind = "timed"
+exercise = "dim730-broken"
+text = "In time, up the ladder. Fingers 1, 2, 3 and 5 for each."
+
+[[exercise]]
+id = "ear730"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "chord", qualities = ["major", "minor", "diminished"], seed = 7301, count = 6, range = ["C3", "C5"] }
+
+[[exercise]]
+id = "dim730-broken"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 60, to = 80, step = 4 }
+right = "B3 e 1, D4 e 2, F4 e 3, B4 e 5, F4 e 3, D4 e 2, B3 q 1 | C#4 e 1, E4 e 2, G4 e 3, C#5 e 5, G4 e 3, E4 e 2, C#4 q 1 | F#4 e 1, A4 e 2, C5 e 3, F#5 e 5, C5 e 3, A4 e 2, F#4 q 1 | G#4 e 1, B4 e 2, D5 e 3, G#5 e 5, D5 e 3, B4 e 2, G#4 q 1"
+check = { window = 70, touch = "legato" }

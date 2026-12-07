@@ -2,7 +2,7 @@
  * Turning the peaks `preview_shape` returns into something drawable.
  *
  * ⚠ **Ported from Freally MIDI Master's `Explorer/waveform.ts`**, deliberately
- * unchanged in its arithmetic: the owner asked for Ronin's browser to be like
+ * unchanged in its arithmetic: the owner asked for Wavelyne's browser to be like
  * FMM's, and two implementations of one drawing is how two products that are
  * supposed to look alike stop looking alike.
  *
@@ -10,6 +10,8 @@
  * FMM's records: it is pure arithmetic with no React in it, so it can be tested
  * directly — and a component file that also exports helpers costs Fast Refresh.
  */
+
+import { waveLayers, type WaveLayers } from '../../plot-kit/core/plot';
 
 /** The drawing box the peaks are mapped into. Unitless — the SVG scales. */
 export const VIEW_W = 800;
@@ -49,15 +51,29 @@ export function outlineOf(low: readonly number[], high: readonly number[]): stri
 }
 
 /**
- * ⛔ **Seconds, as Freally MIDI Master writes them** — `0:01.5`.
+ * ⛔ **The peaks in depth** (TASK-679I; the owner, 2026-11-16: *"the waveforms need to look
+ * ultra-realistic too though not just filled in lines"*): the fleet's pen, `waveLayers`, in the
+ * same box `outlineOf` draws in. The band between each column's extremes, the loudness inside
+ * it (`rms`, where the engine measured it), and the band's two edges as lines.
  *
- * ⚠ One decimal, because a one-shot is often under a second and a whole-second
- * readout would sit on `0:00` for the entire preview. ⚠ Padded, so the number
- * does not change width as it counts.
+ * ⚠ No layers for fewer than two columns, which the pen cannot draw a band through: the strip
+ * then draws the outline, as it did.
  */
-export function formatSeconds(seconds: number): string {
-  const safe = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
-  const minutes = Math.floor(safe / 60);
-  const rest = safe - minutes * 60;
-  return `${minutes}:${rest.toFixed(1).padStart(4, '0')}`;
+export function waveOf(
+  low: readonly number[],
+  high: readonly number[],
+  rms?: readonly number[],
+): WaveLayers {
+  const columns = Math.min(low.length, high.length);
+  return waveLayers(
+    high.slice(0, columns),
+    low.slice(0, columns),
+    0,
+    VIEW_W,
+    VIEW_H / 2,
+    AMPLITUDE,
+    {
+      body: rms !== undefined && rms.length === columns ? rms : null,
+    },
+  );
 }

@@ -1,0 +1,108 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-1990s-135-sample-chop",
+  "type": "producer",
+  "name": "Jersey Club 1990s · 135 BPM · sample chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "1999-present",
+  "genres": [
+    "club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "baltimore-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 135
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.2,
+      "sloppyOffsetMs": [
+        5,
+        9
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.94,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "sample_chop"
+  },
+  "countermelody": {
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

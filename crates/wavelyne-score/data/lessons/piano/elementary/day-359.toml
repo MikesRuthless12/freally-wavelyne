@@ -1,0 +1,46 @@
+day = 359
+title = "Für Elise from memory"
+minutes = 25
+gate = "elise-memory"
+
+[[step]]
+kind = "review"
+item = "day-356/trio-b"
+text = "Warm up: Für Elise."
+
+[[step]]
+kind = "read"
+text = "Für Elise's map: the rocking figure, then three answers — A minor, E, A minor — twice over (bars 1–9 and 9–17), ending on A. That's almost the whole piece. Memorise it from the map."
+
+[[step]]
+kind = "try"
+exercise = "elise-mem-a"
+memory = true
+text = "Bars 1–9 from memory."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "elise-memory"
+memory = true
+text = "The whole opening from memory."
+
+[[exercise]]
+id = "elise-mem-a"
+tempo = 60
+classic = "fur-elise"
+bars = [1, 9]
+hands = "both"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "elise-memory"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

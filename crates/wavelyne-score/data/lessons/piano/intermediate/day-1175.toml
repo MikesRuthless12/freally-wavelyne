@@ -1,0 +1,84 @@
+day = 1175
+title = "The middle: hands in turn"
+minutes = 30
+gate = "q912"
+
+[[step]]
+kind = "review"
+item = "day-1174/q18"
+text = "Quicksilver bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 16 of Quicksilver are the taking-turns drill made into music. The left hand plays on the beat and the half beat — a bass line through C, G7, C and F — and the right hand answers each note with a third, a sixteenth later. Each hand alone is easy; together they must fit like the teeth of a zip.
+
+Learn the left hand first: it holds the harmony. Then the right hand alone, counting the gaps aloud: "and", "and", "and".
+"""
+
+[[step]]
+kind = "try"
+exercise = "q912-lh"
+text = "Left hand, bars 9 to 12: notes on the beat and half beat, silences between."
+
+[[step]]
+kind = "try"
+exercise = "q912-rh"
+text = "The right hand with the stage's left: each pair a sixteenth after the left-hand note."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "q912"
+text = "Hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "am-ht"
+text = "A harmonic minor, hands together, from ♩ = 100."
+
+[[step]]
+kind = "timed"
+exercise = "em-ht"
+text = "E harmonic minor, from ♩ = 100."
+
+[[exercise]]
+id = "q912-lh"
+tempo = 50
+meter = [2, 4]
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s"
+check = { window = 50 }
+
+[[exercise]]
+id = "q912-rh"
+tempo = 50
+meter = [2, 4]
+along = "left"
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s"
+check = { window = 50 }
+
+[[exercise]]
+id = "q912"
+tempo = 46
+meter = [2, 4]
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s"
+check = { window = 50 }
+
+[[exercise]]
+id = "am-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "em-ht"
+tempo = 100
+ladder = { from = 100, to = 108, step = 4 }
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

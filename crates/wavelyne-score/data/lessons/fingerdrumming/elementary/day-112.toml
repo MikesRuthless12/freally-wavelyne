@@ -1,0 +1,84 @@
+day = 112
+title = "Review: old grooves and new"
+minutes = 25
+review = true
+gate = "review-phrase"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Yesterday brought the linear groove, one piece at a time. Today it comes back with an old friend from the very first Day, and then a short phrase that puts the newest and the oldest ideas side by side: ghost notes and accents, a linear bar, a fill, and a crash to land on.
+"""
+
+[[step]]
+kind = "review"
+item = "day-001/kick-pulse"
+text = "Back to where it all began: four bars of kicks on the pulse. Make every one land with the click."
+
+[[step]]
+kind = "review"
+item = "day-111/linear-eighths"
+text = "The linear groove in eighths: the hat on every “and”."
+
+[[step]]
+kind = "review"
+item = "day-111/linear-sixteenths"
+text = "The linear groove in sixteenths."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more, chosen from your earlier Days."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up, shake your hands out, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+The phrase is five bars. Bar one starts with a crash and a groove with accented backbeats and ghost notes; bar two is the same groove without the crash. Bar three is yesterday's linear groove, its backbeats accented too. Bar four plays half a bar of groove, then a fill down the toms, high to low. Bar five is the landing: the crash and the kick together on one, then silence.
+
+Read it through before you play. Find the ghost notes, and keep them low.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-phrase"
+view = "top"
+text = "Watch it once all the way through."
+
+[[step]]
+kind = "try"
+exercise = "review-phrase"
+text = "Wait mode first: step through each bar, especially the linear one."
+
+[[step]]
+kind = "timed"
+exercise = "review-phrase"
+text = "In time, with the click on beat one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-phrase"
+text = "One take without stopping, from the first crash to the last."
+
+[[exercise]]
+id = "review-phrase"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x..x ..x. .x.. .... | x... .... .... .... | x... .... .... ...."
+snare = ".... X..g .... X..g | .... X..g .... X..g | .... X... .... X... | .... X... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .xx. .x.x x.x. .xx. | x.x. x.x. .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom3  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

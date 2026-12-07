@@ -1,0 +1,51 @@
+day = 8
+title = "Faders only"
+minutes = 25
+gate = "from-silence"
+
+[[step]]
+kind = "read"
+text = """
+A **static balance** is a mix made with faders alone: no knobs, no effects, only how loud each part is against the others. Mixers make it first, because every later move depends on it, and many will tell you a good static balance is most of a good mix.
+
+The method is simple. Pull every fader all the way down, then bring the parts in one at a time, the most important first. In most music that is the melody, the part a listener would hum. Set it at a comfortable level, then bring each other part up until it sits *with* the melody rather than over it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The Check now measures something new: each strip's **loudness**, how loud the part sounds on average across the loop, in LU (loudness units; one LU is about one decibel). Today it asks for the melody to come out at least 1 LU louder than every other strip, and for the print to keep its headroom.
+"""
+
+[[step]]
+kind = "make"
+id = "from-silence"
+tool = "mixer"
+text = "Pull every strip's fader to the bottom. Bring up the melody first, then the drums, the bass, the chords and the counter, each until it sits with the melody, keeping the peak at −6 dBFS or under."
+start = { style = "pop-2020s", seed = 8, bars = 8 }
+targets = ["lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers before you judge it."
+
+[[step]]
+kind = "read"
+text = """
+Read the Check's notes: each strip's loudness is listed. If a supporting part came out louder than the melody and you meant it, mark the target intended. If not, a fader move of a decibel or two usually settles it.
+"""
+
+[[step]]
+kind = "make"
+id = "one-move"
+tool = "mixer"
+text = "Listen through twice with fresh ears and change one fader by no more than 2 dB: the one that bothers you most."
+start = { style = "pop-2020s", seed = 8, bars = 8 }
+targets = ["lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "order-note"
+tool = "notebook"
+text = "One line: the order you brought the parts in, and which part was hardest to place."
+targets = ["words:10"]

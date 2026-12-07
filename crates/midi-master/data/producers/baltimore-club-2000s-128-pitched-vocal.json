@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-2000s-128-pitched-vocal",
+  "type": "producer",
+  "name": "Baltimore Club 2000s · 128 BPM · pitched vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "2000s–2011",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 131,
+      "mode": 128
+    },
+    "humanize": {
+      "quantizeStrength": 0.65
+    }
+  },
+  "drums": {
+    "snare": {
+      "stack": [
+        "clap"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "shaker",
+        "impact"
+      ]
+    },
+    "fills": {
+      "lane": "clap"
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0
+    }
+  },
+  "melody": {
+    "timbreHint": "pitched_vocal"
+  },
+  "countermelody": {
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "song-form",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 121,
+          "max": 124,
+          "mode": 122
+        }
+      }
+    }
+  ]
+}

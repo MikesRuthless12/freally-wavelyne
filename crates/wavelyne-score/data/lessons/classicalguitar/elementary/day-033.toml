@@ -1,0 +1,82 @@
+day = 33
+title = "The sixth string: E, F and G"
+minutes = 20
+gate = "low-read"
+
+[[step]]
+kind = "review"
+item = "day-032/fifth-string-read"
+text = "Warm up: the fifth string's notes with the fourth's."
+
+[[step]]
+kind = "read"
+text = """
+The lowest string, the sixth, is the low **E**, the deepest note on the guitar. It hangs under **three ledger lines**. Finger 1 at the first fret plays **F**, on the **third ledger line**. Finger 3 at the third fret plays **G**, in the space under the **second ledger line**.
+
+The sixth string is far from the hand, so let the thumb reach it from where the hand sits rather than moving the whole hand down. Its rest stroke comes to rest on the fifth string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixth-string-tab"
+view = "front"
+text = "E, F and G on the sixth string: open, finger 1, finger 3."
+
+[[step]]
+kind = "try"
+exercise = "sixth-string-tab"
+text = "Now you, in Wait mode. Keep finger 1 down on F when finger 3 plays G."
+
+[[step]]
+kind = "timed"
+exercise = "sixth-string-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar on your lap and let your hands hang loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now read the sixth string's notes with the fifth's. With so many ledger lines it helps to know a few notes by sight: **three lines and hanging below is the low E**, **two lines through the note is A**, **one line through it is C**. Read the others as a step above or below one of those.
+"""
+
+[[step]]
+kind = "try"
+exercise = "low-read"
+text = "Wait mode: find each low note by its ledger lines."
+
+[[step]]
+kind = "timed"
+exercise = "low-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "low-read"
+text = "One take from start to finish, deep and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 33: E, F and G on the sixth string. Now you know a note on every fret you use, on every string. Tomorrow you put them all in one long ladder.
+"""
+
+[[exercise]]
+id = "sixth-string-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "6:0 q 0, 6:1 q 1, 6:3 q 3, 6:1 q 1 | 6:0 q 0, 6:1 q 1, 6:3 h 3 | 6:3 q 3, 6:1 q 1, 6:0 q 0, 6:1 q 1 | 6:3 q 3, 6:1 q 1, 6:0 h 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "low-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "E2 q, F2 q, G2 q, A2 q | B2 q, A2 q, G2 h | F2 q, G2 q, A2 q, C3 q | B2 h, A2 h | G2 q, A2 q, B2 q, G2 q | A2 q, F2 q, G2 h | A2 q, G2 q, F2 q, G2 q | E2 w"
+check = { window = 100 }

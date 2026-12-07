@@ -1,0 +1,69 @@
+day = 899
+title = "Arpeggios and sevenths: slow, then quick"
+minutes = 25
+gate = "arpcs-899"
+
+[[step]]
+kind = "review"
+item = "day-898/blu-x-898"
+text = "Warm up: the blues, bars 5–8."
+
+[[step]]
+kind = "read"
+text = """
+Slow-to-quick practice: play the arpeggio first at a very slow tempo, every note full and deep, watching each thumb crossing. Then climb the ladder in big steps to tempo, the notes now light.
+
+The slow tempo builds the path; the quick one tests it. Today a minor arpeggio, a new dominant seventh — B7, which leads home to E — and F minor.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "arpcs-899"
+text = "C sharp minor arpeggio, hands together, from ♩ = 60 to 92."
+
+[[step]]
+kind = "timed"
+exercise = "b7-899"
+text = "B7, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "arpf-899"
+text = "F minor arpeggio, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "rd-899"
+text = "Sight-reading in E major, in six-eight."
+
+[[exercise]]
+id = "arpcs-899"
+tempo = 60
+ladder = { from = 60, to = 92, step = 8 }
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "b7-899"
+tempo = 60
+ladder = { from = 60, to = 84, step = 8 }
+arpeggio = { key = "B", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpf-899"
+tempo = 60
+ladder = { from = 60, to = 92, step = 8 }
+arpeggio = { key = "F", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-899"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8991 }
+check = { window = 80 }

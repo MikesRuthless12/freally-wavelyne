@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-126-chopped-soul-16th-note-hats-ii",
+  "type": "artist",
+  "name": "House 1990s · 126 BPM · chopped soul, 16th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1995-present",
+  "genres": [
+    "house",
+    "filter house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 129,
+      "mode": 126
+    },
+    "keys": {
+      "values": [
+        "F#m",
+        "Db",
+        "Bb",
+        "A"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        108,
+        127
+      ],
+      "main": [
+        88,
+        107
+      ],
+      "ghost": [
+        36,
+        56
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.6,
+      "velocities": {
+        "main": [
+          0.74,
+          0.94
+        ],
+        "ghost": [
+          0.38,
+          0.58
+        ]
+      },
+      "openHat": {
+        "prob": 0.94,
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "perc"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -2
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.06,
+    "loopVerbatim": true
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "loopVerbatim": true,
+    "contour": {
+      "riff": 0.82,
+      "descend": 0.1,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.84,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "chopped_soul"
+  },
+  "countermelody": {
+    "densityRatio": 0.12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.55,
+      "ninth": 0.35
+    }
+  }
+}

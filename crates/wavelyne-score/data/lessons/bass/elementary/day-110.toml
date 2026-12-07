@@ -1,0 +1,58 @@
+day = 110
+title = "Gospel: the walk-down"
+minutes = 25
+gate = "gospel-walkdown"
+
+[[step]]
+kind = "review"
+item = "day-109/tumbao"
+text = "Warm up: the tumbao."
+
+[[step]]
+kind = "read"
+text = """
+One of gospel's most moving sounds is the bass **walking down** the scale while the chords change over it, then climbing **chromatically** back: G, F#, E, D, C, then C#, D, and up to G again. The chords above follow the bass: G, G over F#, Em, Em over D, C, a diminished chord on C#, G over D, D7.
+
+Today all on the A string, in long half notes, slowly: a gospel ballad. Let each note sing its full length, joined to the next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gospel-walkdown"
+view = "side"
+text = "The walk-down and the climb, on the A string."
+
+[[step]]
+kind = "try"
+exercise = "gospel-walkdown"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and take a few slow breaths."
+
+[[step]]
+kind = "timed"
+exercise = "gospel-walkdown"
+text = "In time. Smooth and full: no gaps between the notes."
+
+[[step]]
+kind = "perform"
+exercise = "gospel-walkdown"
+text = "One take, singing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 110: the gospel walk-down. Tomorrow, hip-hop's boom-bap.
+"""
+
+[[exercise]]
+id = "gospel-walkdown"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "3:10 h, 3:9 h | 3:7 h, 3:5 h | 3:3 h, 3:4 h | 3:5 h, 3:7 q, 3:9 q | 3:10 h, 3:9 h | 3:7 h, 3:5 h | 3:3 h, 3:4 h | 3:5 h, 3:5 h | 4:3 w"
+check = { window = 90 }

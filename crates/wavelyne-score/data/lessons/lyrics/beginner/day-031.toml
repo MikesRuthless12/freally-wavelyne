@@ -1,0 +1,39 @@
+day = 31
+title = "One picture, one song"
+minutes = 30
+gate = "chorus"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Your object in a different season: the suitcase in midsummer, or in the deep of winter. What changes, what doesn't?"
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+A **central metaphor** runs through a whole song. Each section shows the same picture from another side, and the title often names it. If the suitcase is a relationship, the verses can pack it, carry it and leave it at the door; the chorus can be about what's allowed on board.
+
+Mixed metaphors blur the picture. A suitcase that's also a storm and also a garden asks the listener to hold three pictures at once, and they'll let go of all three. One picture, followed all the way, is stronger than three good ones.
+"""
+
+[[step]]
+kind = "make"
+id = "chorus"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Open Lyric three. Set a title that names your metaphor, then write the first Hook: eight lines, or four sung twice, with the title in them."
+targets = ["lines:hook:8", "title:hook", "fits", "stress:80"]
+
+[[step]]
+kind = "read"
+text = "Read the Hook and the Verse together. Does every line belong to the same picture? A line from another world is worth moving to your notebook; it may be the start of a different song."
+
+[[step]]
+kind = "make"
+id = "means"
+tool = "notebook"
+text = "One line, for you alone: what your metaphor stands for."
+targets = ["words:10"]

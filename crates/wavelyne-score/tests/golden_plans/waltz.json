@@ -1,0 +1,493 @@
+{
+  "arrangementId": "42",
+  "instrument": {
+    "piano": "grand"
+  },
+  "events": [
+    {
+      "noteId": 13,
+      "part": "chords",
+      "startTick": 0,
+      "lenTicks": 960,
+      "pitch": 36,
+      "vel": 93,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 1,
+      "part": "melody",
+      "startTick": 0,
+      "lenTicks": 960,
+      "pitch": 72,
+      "vel": 81,
+      "hand": "right",
+      "finger": 1
+    },
+    {
+      "noteId": 14,
+      "part": "chords",
+      "startTick": 960,
+      "lenTicks": 960,
+      "pitch": 52,
+      "vel": 94,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 15,
+      "part": "chords",
+      "startTick": 960,
+      "lenTicks": 960,
+      "pitch": 55,
+      "vel": 95,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 16,
+      "part": "chords",
+      "startTick": 960,
+      "lenTicks": 960,
+      "pitch": 60,
+      "vel": 96,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 2,
+      "part": "melody",
+      "startTick": 960,
+      "lenTicks": 960,
+      "pitch": 76,
+      "vel": 82,
+      "hand": "right",
+      "finger": 3
+    },
+    {
+      "noteId": 17,
+      "part": "chords",
+      "startTick": 1920,
+      "lenTicks": 960,
+      "pitch": 52,
+      "vel": 97,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 18,
+      "part": "chords",
+      "startTick": 1920,
+      "lenTicks": 960,
+      "pitch": 55,
+      "vel": 98,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 19,
+      "part": "chords",
+      "startTick": 1920,
+      "lenTicks": 960,
+      "pitch": 60,
+      "vel": 99,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 3,
+      "part": "melody",
+      "startTick": 1920,
+      "lenTicks": 960,
+      "pitch": 79,
+      "vel": 83,
+      "hand": "right",
+      "finger": 5
+    },
+    {
+      "noteId": 20,
+      "part": "chords",
+      "startTick": 2880,
+      "lenTicks": 960,
+      "pitch": 43,
+      "vel": 100,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 4,
+      "part": "melody",
+      "startTick": 2880,
+      "lenTicks": 960,
+      "pitch": 77,
+      "vel": 84,
+      "hand": "right",
+      "finger": 4
+    },
+    {
+      "noteId": 21,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 960,
+      "pitch": 50,
+      "vel": 101,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 22,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 960,
+      "pitch": 53,
+      "vel": 102,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 23,
+      "part": "chords",
+      "startTick": 3840,
+      "lenTicks": 960,
+      "pitch": 59,
+      "vel": 103,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 5,
+      "part": "melody",
+      "startTick": 3840,
+      "lenTicks": 960,
+      "pitch": 74,
+      "vel": 85,
+      "hand": "right",
+      "finger": 2
+    },
+    {
+      "noteId": 24,
+      "part": "chords",
+      "startTick": 4800,
+      "lenTicks": 960,
+      "pitch": 50,
+      "vel": 104,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 25,
+      "part": "chords",
+      "startTick": 4800,
+      "lenTicks": 960,
+      "pitch": 53,
+      "vel": 105,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 26,
+      "part": "chords",
+      "startTick": 4800,
+      "lenTicks": 960,
+      "pitch": 59,
+      "vel": 106,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 6,
+      "part": "melody",
+      "startTick": 4800,
+      "lenTicks": 960,
+      "pitch": 71,
+      "vel": 86,
+      "hand": "right",
+      "finger": 1
+    },
+    {
+      "noteId": 27,
+      "part": "chords",
+      "startTick": 5760,
+      "lenTicks": 960,
+      "pitch": 43,
+      "vel": 107,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 7,
+      "part": "melody",
+      "startTick": 5760,
+      "lenTicks": 960,
+      "pitch": 74,
+      "vel": 87,
+      "hand": "right",
+      "finger": 2
+    },
+    {
+      "noteId": 28,
+      "part": "chords",
+      "startTick": 6720,
+      "lenTicks": 960,
+      "pitch": 50,
+      "vel": 108,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 29,
+      "part": "chords",
+      "startTick": 6720,
+      "lenTicks": 960,
+      "pitch": 53,
+      "vel": 109,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 30,
+      "part": "chords",
+      "startTick": 6720,
+      "lenTicks": 960,
+      "pitch": 59,
+      "vel": 80,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 8,
+      "part": "melody",
+      "startTick": 6720,
+      "lenTicks": 960,
+      "pitch": 77,
+      "vel": 88,
+      "hand": "right",
+      "finger": 4
+    },
+    {
+      "noteId": 31,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 960,
+      "pitch": 50,
+      "vel": 81,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 32,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 960,
+      "pitch": 53,
+      "vel": 82,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 33,
+      "part": "chords",
+      "startTick": 7680,
+      "lenTicks": 960,
+      "pitch": 59,
+      "vel": 83,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 9,
+      "part": "melody",
+      "startTick": 7680,
+      "lenTicks": 960,
+      "pitch": 79,
+      "vel": 89,
+      "hand": "right",
+      "finger": 5
+    },
+    {
+      "noteId": 34,
+      "part": "chords",
+      "startTick": 8640,
+      "lenTicks": 960,
+      "pitch": 36,
+      "vel": 84,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 10,
+      "part": "melody",
+      "startTick": 8640,
+      "lenTicks": 960,
+      "pitch": 76,
+      "vel": 90,
+      "hand": "right",
+      "finger": 3
+    },
+    {
+      "noteId": 35,
+      "part": "chords",
+      "startTick": 9600,
+      "lenTicks": 960,
+      "pitch": 52,
+      "vel": 85,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 36,
+      "part": "chords",
+      "startTick": 9600,
+      "lenTicks": 960,
+      "pitch": 55,
+      "vel": 86,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 37,
+      "part": "chords",
+      "startTick": 9600,
+      "lenTicks": 960,
+      "pitch": 60,
+      "vel": 87,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 11,
+      "part": "melody",
+      "startTick": 9600,
+      "lenTicks": 960,
+      "pitch": 72,
+      "vel": 91,
+      "hand": "right",
+      "finger": 1
+    },
+    {
+      "noteId": 38,
+      "part": "chords",
+      "startTick": 10560,
+      "lenTicks": 960,
+      "pitch": 52,
+      "vel": 88,
+      "hand": "left",
+      "finger": 5
+    },
+    {
+      "noteId": 39,
+      "part": "chords",
+      "startTick": 10560,
+      "lenTicks": 960,
+      "pitch": 55,
+      "vel": 89,
+      "hand": "left",
+      "finger": 3
+    },
+    {
+      "noteId": 40,
+      "part": "chords",
+      "startTick": 10560,
+      "lenTicks": 960,
+      "pitch": 60,
+      "vel": 90,
+      "hand": "left",
+      "finger": 1
+    },
+    {
+      "noteId": 12,
+      "part": "melody",
+      "startTick": 10560,
+      "lenTicks": 960,
+      "pitch": 72,
+      "vel": 92,
+      "hand": "right",
+      "finger": 1
+    }
+  ],
+  "frets": [],
+  "strokes": [],
+  "pads": [],
+  "offPads": [],
+  "anchors": [
+    {
+      "tick": 0,
+      "hand": "left",
+      "thumbPitch": 43,
+      "spanLow": 36,
+      "spanHigh": 36
+    },
+    {
+      "tick": 0,
+      "hand": "right",
+      "thumbPitch": 72,
+      "spanLow": 72,
+      "spanHigh": 79
+    },
+    {
+      "tick": 960,
+      "hand": "left",
+      "thumbPitch": 60,
+      "spanLow": 52,
+      "spanHigh": 60
+    },
+    {
+      "tick": 2880,
+      "hand": "left",
+      "thumbPitch": 50,
+      "spanLow": 43,
+      "spanHigh": 43
+    },
+    {
+      "tick": 3840,
+      "hand": "left",
+      "thumbPitch": 59,
+      "spanLow": 50,
+      "spanHigh": 59
+    },
+    {
+      "tick": 4800,
+      "hand": "right",
+      "thumbPitch": 71,
+      "spanLow": 71,
+      "spanHigh": 71
+    },
+    {
+      "tick": 5760,
+      "hand": "left",
+      "thumbPitch": 50,
+      "spanLow": 43,
+      "spanHigh": 43
+    },
+    {
+      "tick": 5760,
+      "hand": "right",
+      "thumbPitch": 72,
+      "spanLow": 72,
+      "spanHigh": 79
+    },
+    {
+      "tick": 6720,
+      "hand": "left",
+      "thumbPitch": 59,
+      "spanLow": 50,
+      "spanHigh": 59
+    },
+    {
+      "tick": 8640,
+      "hand": "left",
+      "thumbPitch": 43,
+      "spanLow": 36,
+      "spanHigh": 36
+    },
+    {
+      "tick": 9600,
+      "hand": "left",
+      "thumbPitch": 60,
+      "spanLow": 52,
+      "spanHigh": 60
+    }
+  ],
+  "unreachable": [],
+  "cost": 105.71429
+}

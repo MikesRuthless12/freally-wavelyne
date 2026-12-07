@@ -1,0 +1,64 @@
+day = 1051
+title = "Not every Romantic piece is slow"
+minutes = 25
+gate = "ss-r1"
+
+[[step]]
+kind = "timed"
+exercise = "am1051"
+text = "Warm up: A melodic minor, two octaves, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Character pieces can be quick, too. **Spinning Song** paints a spinning wheel: the right hand turns in sixteenth notes, round and round, while the left hand taps out short, light chords.
+
+The secret of speed is lightness. Keep the fingers close to the keys and the wrist loose, and make each sixteenth small. The left hand plays **staccato** — short and bouncing, never heavy.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ss-r1"
+slow = true
+text = "Bars 1–4, right hand, at half speed."
+
+[[step]]
+kind = "try"
+exercise = "ss-r1"
+text = "Right hand, bars 1–4."
+
+[[step]]
+kind = "break"
+text = "A short break. Let the arms hang and swing gently."
+
+[[step]]
+kind = "timed"
+exercise = "ss-r1"
+text = "In time from ♩ = 48: small, even sixteenths."
+
+[[step]]
+kind = "try"
+exercise = "ss-l1"
+text = "Left hand, bars 1–4: short and light."
+
+[[exercise]]
+id = "am1051"
+tempo = 100
+ladder = { from = 88, to = 104, step = 4 }
+scale = { key = "A", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "ss-r1"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 48, to = 60, step = 4 }
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "ss-l1"
+tempo = 60
+meter = [2, 4]
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e"
+check = { window = 70, touch = "staccato" }

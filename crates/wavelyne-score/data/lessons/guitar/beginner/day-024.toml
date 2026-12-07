@@ -1,0 +1,99 @@
+day = 24
+title = "A first riff on the low strings"
+minutes = 20
+gate = "low-riff"
+
+[[step]]
+kind = "review"
+item = "day-023/g-c-bars"
+text = "Warm up: G to C, the bass note first."
+
+[[step]]
+kind = "read"
+text = """
+A **riff** is a short line of single notes, played again and again: the backbone of a great deal of rock and blues. Riffs live on the thick strings, where they sound big.
+
+Today's is in E minor, on the low E and A strings, with four notes: the open **E**, **G** at the low E's fret 3, the open **A**, and **B** at the A string's fret 2. The third finger plays fret 3 and the second fret 2: one finger a fret.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Pick each note with the small movement from Day 1. Aim each stroke at its one string: the pick goes just past it and stops, rather than sweeping into the next.
+
+First the four notes slowly, in quarter notes, a down-stroke each.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "riff-slow"
+view = "front"
+text = "E, G, A, B, and back down: the riff's notes."
+
+[[step]]
+kind = "try"
+exercise = "riff-slow"
+text = "Wait mode: one string at a time, one down-stroke each."
+
+[[step]]
+kind = "timed"
+exercise = "riff-slow"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the pick down and shake out your picking hand."
+
+[[step]]
+kind = "read"
+text = """
+Now the riff itself, in eighth notes: two notes to a beat. The pick swings as the strumming hand does, **down on the beat and up on the "and"**, and where the riff steps back across a string, it sometimes carries straight on the way it is already moving. Watch the stage's pick and copy it. The riff has two bars. The first climbs and stops on G, like a question; the second turns back down and lands on E, like an answer. Then it goes round again.
+
+Count "one-and, two-and" and keep the strokes small and even.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "low-riff"
+view = "front"
+text = "The riff: a question and an answer, twice."
+
+[[step]]
+kind = "try"
+exercise = "low-riff"
+text = "Wait mode first, to learn its shape."
+
+[[step]]
+kind = "timed"
+exercise = "low-riff"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "low-riff"
+text = "One take: four bars, small strokes, every note even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 24: your first riff. Tomorrow, back to chords: four of them, in the order a great many songs use.
+"""
+
+[[exercise]]
+id = "riff-slow"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "6:0 q, 6:3 q 3, 5:0 q, 5:2 q 2 | 5:0 q, 6:3 q 3, 6:0 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "low-riff"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 52, to = 72, step = 4 }
+tab = "6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 6:3 q 3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:2 e 2, 5:0 e, 6:0 q | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:0 e, 5:2 e 2, 6:3 q 3 | 6:0 e, 6:0 e, 6:3 e 3, 6:0 e, 5:2 e 2, 5:0 e, 6:0 q"
+check = { window = 120 }

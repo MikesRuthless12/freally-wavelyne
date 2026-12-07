@@ -1,0 +1,69 @@
+day = 98
+title = "Review: the studies and the first blocks"
+minutes = 30
+review = true
+gate = "four-chord-song"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week brought your two studies, the A minor study and the barcarolle, and then the first block chords: E minor and A minor, C and G, each block and broken. Each comes back now, then a short song that moves through all four chords.
+"""
+
+[[step]]
+kind = "review"
+item = "day-093/study-a"
+text = "The study in A minor."
+
+[[step]]
+kind = "review"
+item = "day-095/barcarolle-concert"
+text = "The barcarolle, as a performance."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-096/block-broken"
+text = "E minor and A minor, block and broken."
+
+[[step]]
+kind = "review"
+item = "day-097/c-g-broken"
+text = "C and G, block and broken."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The song is eight bars, a chord a bar: **C, A minor, E minor, G, C, A minor, G** and C. Each bar is a block on beat one, held, then p i m a on beats three and four, as on Day 97.
+
+The changes are new pairs: **C to A minor** keeps the 1st and 2nd fingers down, and only the 3rd finger moves, from the fifth string to the third; **A minor to E minor** lifts the 1st finger and moves the other two across; **E minor to G** keeps the 2nd finger where it is, moves the 3rd to the low E at the 3rd fret, and adds the 4th on the first string.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "four-chord-song"
+text = "With the click on “one”, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "four-chord-song"
+text = "One take, as a song."
+
+[[exercise]]
+id = "four-chord-song"
+tempo = 72
+meter = [4, 4]
+click = "one"
+picking = "fingers"
+key = "C"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "5:3+3:0+2:1+1:0 h 3+0+1+0, 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:0+3:2+2:1+1:0 h 0+3+1+0, 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free | 6:0+3:0+2:0+1:0 h, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 6:3+3:0+2:0+1:3 h 3+0+0+4, 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free | 5:3+3:0+2:1+1:0 h 3+0+1+0, 5:3 e 3 p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:0+3:2+2:1+1:0 h 0+3+1+0, 5:0 e p free, 3:2 e 3 i free, 2:1 e 1 m free, 1:0 e a free | 6:3+3:0+2:0+1:3 h 3+0+0+4, 6:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:3 e 4 a free | 5:3+3:0+2:1+1:0 w 3+0+1+0"
+check = { window = 100 }

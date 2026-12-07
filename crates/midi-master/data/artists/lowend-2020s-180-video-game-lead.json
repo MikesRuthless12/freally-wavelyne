@@ -1,0 +1,80 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lowend-2020s-180-video-game-lead",
+  "type": "artist",
+  "name": "Lowend 2020s · 180 BPM · video game lead",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lowend"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "rap",
+    "midwest",
+    "club"
+  ],
+  "relatedGenres": [
+    "lowend",
+    "disco",
+    "emo-rap",
+    "jerk"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 174,
+      "max": 201,
+      "mode": 180
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        8
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "video_game_lead"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        0,
+        2
+      ],
+      "verse": [
+        8,
+        16
+      ],
+      "hook": 8,
+      "outro": 2
+    }
+  }
+}

@@ -1,0 +1,134 @@
+day = 90
+title = "Checkpoint: three rudiments"
+minutes = 40
+checkpoint = true
+gate = "cp-piece"
+
+[[step]]
+kind = "read"
+text = """
+Ninety Days. Today is a checkpoint, a look back over the rudiments so far: single strokes, double strokes and paradiddles, each on its own; then around the kit; then inside the groove; and last, a piece.
+
+Rest between the parts and take each one calmly. A slip here and there is fine. The point is to see what's solid, and what wants another week.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-singles"
+reps = 2
+text = "Single strokes, the accents moving from hand to hand. The click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "cp-doubles"
+reps = 2
+text = "Singles and doubles, a bar each, sounding alike."
+
+[[step]]
+kind = "timed"
+exercise = "cp-paradiddles"
+reps = 2
+text = "Paradiddles, the click on beat one of every other bar."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-around"
+reps = 2
+text = "Around the kit: singles, then doubles, on the snare and the toms, then the crash."
+
+[[step]]
+kind = "timed"
+exercise = "cp-switch"
+reps = 2
+text = "Singles, doubles, paradiddles, a bar each, the click on beat one."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The piece is the rock beat with a fill every fourth bar: a singles fill first, then a paradiddle fill on the snare and toms, a crash after each. The click sounds on beat one of every other bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-piece"
+view = "top"
+text = "Follow the pads, and count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "cp-piece"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-piece"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the checkpoint. Three rudiments, played alone, around the kit and inside a groove. Next the paradiddle leaves the snare: onto the hats as a groove of its own, onto the toms, and then into threes.
+"""
+
+[[exercise]]
+id = "cp-singles"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | XxXx XxXx XxXx XxXx | xXxX xXxX xXxX xXxX | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-doubles"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-paradiddles"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-around"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | .... .... .... .... | xxxx xxxx xxxx xxxx | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | xxxx .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... xxxx .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", sticking = "RLRL RLRL RLRL RLRL RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RRLL RRLL RRLL RRLL R" }
+check = { window = 80 }
+
+[[exercise]]
+id = "cp-switch"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index"
+pads = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | Xxxx Xxxx Xxxx Xxxx | x... .... .... ....", sticking = "RLRL RLRL RLRL RLRL RRLL RRLL RRLL RRLL RLRR LRLL RLRR LRLL R" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "cp-piece"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "thumbs"
+ladder = { from = 76, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | .... .... .... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | .... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx xxxx .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | Xxxx Xxxx .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... Xxxx | .... .... .... ....", sticking = "-RR LRR -RR LRR -RR LRR -RR LRR -RR LRR -RR LRR RLRL RLRL RLRL RLRL -RR LRR -RR LRR -RR LRR -RR LRR -RR LRR -RR LRR RLRR LRLL RLRR LRLL -R" }
+check = { window = 80, accents = "written" }

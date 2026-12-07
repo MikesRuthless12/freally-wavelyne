@@ -1,0 +1,41 @@
+day = 396
+title = "Ears, one last time"
+minutes = 25
+gate = "echo396"
+
+[[step]]
+kind = "read"
+text = "Listening: an echo, an ending and a change."
+
+[[step]]
+kind = "watch"
+exercise = "echo396"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "echo396"
+memory = true
+text = "Play it back."
+
+[[step]]
+kind = "review"
+item = "day-367/ending367b"
+text = "How did it end?"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-370/change370"
+text = "What changed?"
+
+[[exercise]]
+id = "echo396"
+tempo = 66
+meter = [4, 4]
+read = { hand = "right", position = "F", bars = 2, lengths = ["q", "h", "e"], seed = 3961 }
+check = { window = 200 }

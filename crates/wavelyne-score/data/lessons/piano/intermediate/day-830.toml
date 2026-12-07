@@ -1,0 +1,43 @@
+day = 830
+title = "Ears: sevenths and cadences"
+minutes = 25
+gate = "ear830-chords"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: the item that's due."
+
+[[step]]
+kind = "read"
+text = """
+You've played dominant sevenths for weeks; now pick them out by ear. Next to a plain major chord, a dominant seventh sounds like the same chord with a question added — it leans, it wants to move.
+
+Then progressions in D major, the sonatina's key. Play back the bass line of each. Listen for the five-to-one at the end: the bass falls a fifth, or rises a fourth, and the music lands home.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear830-chords"
+text = "Bass note, then chord — major, minor or dominant seventh? Play both back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear830-prog"
+text = "Four chords in D: play back their bass line."
+
+[[exercise]]
+id = "ear830-chords"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "chord", qualities = ["major", "minor", "dominant-7"], seed = 8301, count = 6, range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ear830-prog"
+tempo = 72
+meter = [4, 4]
+ear = { kind = "progression", key = "D", progressions = ["I IV V7 I", "I vi ii V7", "I V7 vi IV"], seed = 8302, count = 4, range = ["D2", "D4"] }

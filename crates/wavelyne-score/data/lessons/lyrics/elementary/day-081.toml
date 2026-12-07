@@ -1,0 +1,32 @@
+day = 81
+title = "The line that stays"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a ring left by a sink. The soap film on it, the tiny scratches, the cold of the porcelain, whose finger it came off."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+In a story song the chorus usually stands still while the story moves around it. Its title is a **constant** — a saying, a place, a habit — that means something new each time it returns.
+
+*Back by Sunday* after Verse 1 might be a promise; after Verse 2, a joke the two of them share; after Verse 3, a goodbye. The words never change. The listener does.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and set its title. Write the first Hook: four lines sung twice, eight in all, the title in them, written so it can mean more each time the story comes back to it."
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = "Read the Hook after Verse 1, then read your outline's ending and read the Hook again. If it can carry both moments, it's a constant. If it only fits the first, widen one line."

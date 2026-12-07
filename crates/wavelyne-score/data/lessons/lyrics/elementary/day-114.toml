@@ -1,0 +1,54 @@
+day = 114
+title = "How much rhymes"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a bag of marbles. The clack as they knock together, the swirl of colour inside the glass, the cold of a handful, one rolling under the sofa."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+**Rhyme density** is how much of a line rhymes. Count a line's syllables, then count the ones that rhyme with something nearby, inside the line or at its end. Three chimes in eight syllables is dense; one in ten is sparse.
+
+Density describes; it doesn't grade. Dense lines sound quick, playful, a little showy: the craft is on display. Sparse lines sound plain and spoken, closer to someone simply telling you something.
+
+Many songs change density by section. A busy Verse full of chimes, then a Hook that opens out: long vowels, few words, rhymes only at the ends of lines. The drop is heard as space.
+"""
+
+[[step]]
+kind = "make"
+id = "count"
+tool = "notebook"
+minutes = 4
+text = "Count the first Verse of Lyric thirteen: its syllables, and how many of them rhyme with another. Write the two numbers on two lines."
+targets = ["timer", "items:2"]
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "lyrics"
+minutes = 12
+start = { style = "funk", seed = 113, song = true }
+text = "Open Lyric thirteen and write the first Hook: four lines, two bars each, the title in the first line, and rhymes only at the ends of lines 2 and 4."
+targets = ["lines:hook:4", "title:first", "scheme:hook:XAXA", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the Hook's first line slowly, then the Verse's first line quickly. Notice the difference in your mouth."
+
+[[step]]
+kind = "read"
+text = "Play the Verse into the Hook. If the Hook feels as crowded as the Verse, thin it: take out a word, hold a vowel over two notes with an underscore, let a line end early."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Verse and Hook*. One line: the two densities in your own words, Verse then Hook."
+targets = ["words:12"]

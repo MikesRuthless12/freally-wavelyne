@@ -1,0 +1,45 @@
+day = 802
+title = "The chorale in one breath"
+minutes = 25
+gate = "chor802"
+
+[[step]]
+kind = "review"
+item = "day-798/chor798"
+text = "Warm up: Stone Bridge Chorale."
+
+[[step]]
+kind = "read"
+text = """
+Voicing and dynamics at once. Play the whole chorale as one long breath: start softly, grow through the first phrase to its long F and on to the high G at the start of bar 5, then let everything fall away to a quiet final chord.
+
+The tune stays on top all the way — even when the whole chord is soft, the top note is still the loudest of the three. That's the real test of voicing: it works at every volume.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chor802"
+text = "The chorale with its swell, the tune on top throughout."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "chor802"
+text = "A performance: one long breath, from soft to full and back."
+
+[[step]]
+kind = "review"
+item = "day-792/top792-sixths"
+text = "And the sixths, to finish: top note singing."
+
+[[exercise]]
+id = "chor802"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w | Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+check = { window = 55, spread = 40, top = 10, dynamics = "swell" }

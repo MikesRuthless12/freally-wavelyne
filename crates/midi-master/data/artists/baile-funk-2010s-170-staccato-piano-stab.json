@@ -1,0 +1,182 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-170-staccato-piano-stab",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 170 BPM · staccato piano stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "brega funk",
+    "funk carioca",
+    "pop"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "dance-pop",
+    "reggaeton",
+    "dominican-dembow"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 180,
+      "mode": 170
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2&",
+      "syncopation": 0.55,
+      "offbeat8thShare": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "hard",
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5,
+      "velocities": {
+        "main": [
+          0.6,
+          0.84
+        ],
+        "ghost": [
+          0.3,
+          0.5
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "woodblock",
+        "timbale",
+        "perc",
+        "rim"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "rhythm": "mirror_kick",
+    "register": [
+      26,
+      43
+    ],
+    "glideProb": 0.02,
+    "anticipationProb": 0.1
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "call_response",
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "articulation": "staccato",
+    "emptyBarBias": 0.04,
+    "timbreHint": "staccato_piano_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

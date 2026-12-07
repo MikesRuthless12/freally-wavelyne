@@ -1,0 +1,32 @@
+day = 75
+title = "One image, three sections"
+minutes = 30
+gate = "bridge"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a map with a coffee ring on it. The folds worn through, the places circled, the stain, the journey it was bought for."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+In Lyric three you carried a metaphor through a song. An **image** can be carried the same way, without being a metaphor at all: one concrete thing the song keeps returning to. If the verses keep coming back to a rusted gate, the chorus can stand at it, and the bridge can show its other side — the day it was hung, new and black and smelling of paint.
+
+The bridge is where the image turns over. The last chorus then stands at the same gate, and it means more.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Open Lyric eight. If there's no Bridge before the last Hook, insert one. Write four lines in it that show the song's central image from its other side."
+targets = ["has:bridge", "lines:bridge:4", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play from the second Hook through the Bridge into the last Hook. Listen to the last Hook's first line: does it sound different now the image has been turned over?"

@@ -1,0 +1,29 @@
+day = 189
+title = "Review: the R&B song"
+minutes = 25
+review = true
+gate = "rnb-review"
+
+[[step]]
+kind = "read"
+text = "Review Day, and the end of the R&B module. Play the finished song and describe it in craft words."
+
+[[step]]
+kind = "make"
+id = "rnb-review"
+tool = "song"
+minutes = 9
+text = "Play the song from start to finish, then Check its bridge, its lift and its refrain."
+targets = ["form:verse-chorus-bridge", "parts:bridge:2", "energy:hook:bridge", "grade:refrain"]
+
+[[step]]
+kind = "make"
+id = "rnb-describe"
+tool = "notebook"
+minutes = 5
+text = "Three sentences: how the pre-chorus prepares the chorus, what the bridge confesses, how the last chorus lifts."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Four genres finished this section: pop, hip-hop, country and R&B. Next week: rock, and the riff."

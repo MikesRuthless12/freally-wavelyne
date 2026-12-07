@@ -1,0 +1,72 @@
+day = 133
+title = "Review: hammer-ons and pull-offs, and a slurred song"
+minutes = 30
+review = true
+gate = "slurred-song"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the left hand learned to sound notes by itself: hammer-ons and pull-offs from open strings and between two fingers, ornaments and a trill, slurs in a steady line and in the bass. Each comes back now, then a short song in A minor that slurs over its basses.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/hammer-tune"
+text = "Hammer-ons from open strings."
+
+[[step]]
+kind = "review"
+item = "day-128/pull-tune"
+text = "Pull-offs to open strings."
+
+[[step]]
+kind = "review"
+item = "day-129/ornament-tune"
+text = "The melody with ornaments."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-130/hammer-melody"
+text = "Hammer-ons between two fingers."
+
+[[step]]
+kind = "review"
+item = "day-131/pull-melody"
+text = "Pull-offs between two fingers."
+
+[[step]]
+kind = "review"
+item = "day-132/slur-pairs"
+text = "The slurred line."
+
+[[step]]
+kind = "read"
+text = """
+The song is eight bars in 3/4. On each "one" the thumb and a finger pluck a bass and a melody note together; then the melody slurs away from it, the bass ringing under. In bar two there's a **double pull-off**: D pulled to C, then C pulled to the open B, two slurred notes from one pluck. Prepare the 1st finger on the C before the pluck.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "slurred-song"
+text = "The click on “one”, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "slurred-song"
+text = "One take, the slurs smooth over the bass."
+
+[[exercise]]
+id = "slurred-song"
+tempo = 80
+meter = [3, 4]
+click = "one"
+picking = "fingers"
+key = "Am"
+ladder = { from = 64, to = 80, step = 4 }
+tab = "5:0+1:0 q, 1:1 e H, 1:0 e P, 2:1 q | 4:0+2:3 q, 2:1 e P, 2:0 e P, 3:2 q | 6:0+2:0 q, 2:1 e H, 2:0 e P, 3:1 q | 5:0+3:2 h. | 5:0+1:0 q, 1:1 e H, 1:3 e H, 1:1 q | 4:0+1:1 q, 1:0 e P, 2:3 e, 2:1 q | 6:0+3:1 q, 2:0 e, 2:1 e H, 2:0 q P | 5:0+3:2+2:1+1:0 h."
+check = { window = 100 }

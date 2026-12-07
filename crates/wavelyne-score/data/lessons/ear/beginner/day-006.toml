@@ -1,0 +1,57 @@
+day = 6
+title = "Clap it back"
+minutes = 20
+gate = "clap-steady"
+
+[[step]]
+kind = "read"
+text = """
+Music is not only high and low. It is also long and short. Today the stage plays a **rhythm** on one key, and you tap it straight back, in time.
+
+A **quarter note** lasts one beat, a **half note** two beats and a **whole note** four. Count along quietly while you listen — one, two, three, four — and notice on which counts a new note starts.
+
+Tap on Middle C with any finger you like; the key is lit for you. Only the timing matters here.
+"""
+
+[[step]]
+kind = "try"
+exercise = "steady-taps"
+text = "Tap these four bars on Middle C: quarters, halves, a mix, then one long whole note."
+
+[[step]]
+kind = "watch"
+exercise = "clap-steady"
+memory = true
+text = "Listen to the stage tap a rhythm, then tap it back."
+
+[[step]]
+kind = "ask"
+exercise = "clap-steady"
+text = "One bar at a time: listen, then tap it back in time on Middle C."
+
+[[step]]
+kind = "break"
+text = "Tap a slow, steady beat on your knee for a few seconds, then let your hands rest."
+
+[[step]]
+kind = "ask"
+exercise = "echo-g-again"
+text = "To finish, echoes in G position: home, then one more note."
+
+[[exercise]]
+id = "steady-taps"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q q q | h h | q q h | w" }
+check = { window = 150 }
+
+[[exercise]]
+id = "clap-steady"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 61, count = 6, rhythms = ["q q q q", "h h", "q q h", "h q q", "q h q", "w"] }
+
+[[exercise]]
+id = "echo-g-again"
+tempo = 72
+ear = { kind = "echo", seed = 62, count = 6, key = "G", range = ["G4", "D5"] }

@@ -1,0 +1,48 @@
+day = 27
+title = "Tunes with nothing lit"
+minutes = 20
+gate = "tune-unlit"
+
+[[step]]
+kind = "review"
+item = "day-026/tune-five-g"
+text = "Warm up: five-finger tunes in G."
+
+[[step]]
+kind = "read"
+text = """
+Today nothing is lit — not even the first note. You don't need it: every tune starts on home, and you know where home is. Put your thumb on Middle C before the first tune plays, and you're ready.
+
+This is how musicians play back what they hear: they know the home note, and they hear everything else in relation to it. You have been doing exactly that for four weeks.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-unlit"
+memory = true
+text = "Listen to a few tunes from C to F."
+
+[[step]]
+kind = "ask"
+exercise = "tune-unlit"
+text = "Thumb on home C. Play each tune back."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists, then rest them."
+
+[[step]]
+kind = "ask"
+exercise = "together-again"
+text = "A third or a fifth, the two notes together."
+
+[[exercise]]
+id = "tune-unlit"
+tempo = 72
+ear = { kind = "melody", seed = 271, count = 6, bars = 1, span = 4, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "together-again"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 272, count = 8, intervals = ["M3", "P5"], direction = "together", range = ["C4", "C5"] }

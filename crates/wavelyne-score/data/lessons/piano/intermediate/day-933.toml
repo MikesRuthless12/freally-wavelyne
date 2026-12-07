@@ -1,0 +1,68 @@
+day = 933
+title = "B flat minor, and a chord that leads home"
+minutes = 25
+gate = "bbm-r-933"
+
+[[step]]
+kind = "review"
+item = "day-932/db-l-932"
+text = "Warm up: D flat major, left hand."
+
+[[step]]
+kind = "read"
+text = """
+D flat major's relative minor is **B flat minor**. In the harmonic form, A flat is raised to A natural — the leading note, a semitone below home.
+
+Build a diminished seventh on that leading note — A, C, E flat, G flat — and you have the strongest pull home there is: each note slides by a step into B flat minor. Over an F in the bass, it is the dominant's darkest colour.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bbm-r-933"
+text = "B flat harmonic minor, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "bbm-r-933"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "try"
+exercise = "bbm-l-933"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "dimres-933"
+text = "The diminished seventh on A, leading home to B flat minor."
+
+[[step]]
+kind = "timed"
+exercise = "dimres-933"
+text = "In time: hear each note slip into place."
+
+[[exercise]]
+id = "bbm-r-933"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "bbm-l-933"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "dimres-933"
+tempo = 60
+meter = [4, 4]
+right = "A3+C4+Eb4+Gb4 h 1+2+3+5, Bb3+Db4+F4 h 1+2+4 | A3 e 1, C4 e 2, Eb4 e 3, Gb4 e 5, F4 h 4"
+left = "F2 h 5, Bb2 h 1 | F2 h 5, Bb2 h 1"
+check = { window = 70, spread = 40 }

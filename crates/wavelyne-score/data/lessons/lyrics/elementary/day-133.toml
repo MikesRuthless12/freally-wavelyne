@@ -1,0 +1,46 @@
+day = 133
+title = "Review: Lyric fourteen"
+minutes = 35
+review = true
+gate = "lyric-fourteen"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric fourteen gets finished: a song that climbs on purpose. A still Verse, a leaning Pre-Chorus, a Hook that lands with the title last, a chant after it, a Bridge that tips the floor, and an ending you chose.
+
+Play it from the top once, with the lane open, and read the scheme labels as they go by.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-fourteen"
+tool = "lyrics"
+minutes = 15
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and run the check over the whole song, from the first Verse to the last word."
+targets = ["has:pre-chorus", "title:hook", "lines:pre-chorus:3", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Walk somewhere with steps and climb them slowly."
+
+[[step]]
+kind = "read"
+text = """
+Some questions for you to answer to yourself. Does each step of the climb feel like its job: still, leaning, landing? Does the hand-off from Pre-Chorus to Hook feel like one movement? Does the Bridge make you want the last Hook? Is the last word the one you meant?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric fourteen, before*. Make one rewrite where your answers pointed."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *Lyric fourteen*. One line: which step of the climb today's rewrite touched, and how."
+targets = ["words:12"]

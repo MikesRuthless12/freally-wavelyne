@@ -1,0 +1,97 @@
+day = 1
+title = "Your bass, holding it, and the open strings"
+minutes = 20
+gate = "open-strings"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the bass. The stage has a bass on it now, and the bassist's two hands show you exactly how every note is played: the **fretting hand** on the neck presses the strings down behind the frets, and the **plucking hand** over the body plucks them with its fingers.
+
+You can play along on your own bass: turn on Listen and Handscore hears it through a microphone or an instrument cable.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, how you hold it. Sit toward the front of a chair without arms, both feet flat on the floor. Rest the bass's waist on your **right thigh**, its body against you, the neck rising a little toward your left. Rest your right forearm on the top edge of the body so your hand falls over the strings between the pickups. If you stand, set the strap so the bass sits where it sits when you are seated.
+
+Before you play, tune. Open Listen, choose the tuner and the bass's strings, and play each open string: the needle shows how far you are from the note.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The four strings, from the thickest (nearest your chin) to the thinnest, are **E A D G** — each an octave below the guitar's four lowest strings.
+
+Bass music is often written as **TAB**: four lines, one for each string, with the **thinnest string, the G, on top**. A number on a line is the fret to press on that string; **0** is the open string. The sheet on the music stand shows the TAB under the notes, in the bass clef.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The bassist plucks with two fingers, the **index** (*i*) and the **middle** (*m*), taking turns. Rest your thumb on the top edge of the pickup or on the E string. Pull the string with the pad of your finger, across toward you and into the body, so the finger comes to rest on the next string down — a **rest stroke**. That rest keeps the strings you are not playing quiet.
+
+Today: each open string, four times, from the thickest to the thinnest — *i m i m* on each.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-strings"
+view = "front"
+text = "Watch and listen: four plucks on each open string, E to G, index and middle taking turns."
+
+[[step]]
+kind = "try"
+exercise = "open-strings"
+text = "Now you: play each note when it is due. The music waits for you, so find each string before you pluck it."
+
+[[step]]
+kind = "timed"
+exercise = "open-strings"
+text = "With the click now: one pluck on every click, i m i m. Count “one, two, three, four” out loud."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, open and close your hands a few times, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Now the other way: from the G back down to the E. Keep the fingers taking turns even when the string changes — a finger that plays twice in a row is a habit that is hard to lose later.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "open-strings-back"
+text = "G to E, four plucks each, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "open-strings"
+text = "One take from start to finish: the bass on your right thigh, the thumb resting, the fingers taking turns."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: how to hold the bass, the four open strings, how TAB writes them, and the index and middle taking turns. Tomorrow the fretting hand presses its first notes.
+"""
+
+[[exercise]]
+id = "open-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q i, 4:0 q m, 4:0 q i, 4:0 q m | 3:0 q i, 3:0 q m, 3:0 q i, 3:0 q m | 2:0 q i, 2:0 q m, 2:0 q i, 2:0 q m | 1:0 q i, 1:0 q m, 1:0 q i, 1:0 q m"
+check = { window = 150 }
+
+[[exercise]]
+id = "open-strings-back"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 72, step = 4 }
+bass = "1:0 q i, 1:0 q m, 1:0 q i, 1:0 q m | 2:0 q i, 2:0 q m, 2:0 q i, 2:0 q m | 3:0 q i, 3:0 q m, 3:0 q i, 3:0 q m | 4:0 q i, 4:0 q m, 4:0 q i, 4:0 q m"
+check = { window = 140 }

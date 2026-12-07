@@ -1,0 +1,44 @@
+day = 164
+title = "The last verse and the twist"
+minutes = 30
+gate = "cty-verse-three"
+
+[[step]]
+kind = "make"
+id = "cty-three-ends"
+tool = "notebook"
+minutes = 4
+text = "Three endings for the story: one sad, one hopeful, one that surprises even you."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+Many story songs keep a third verse for the end of the story, after the bridge or in its place. The last chorus can then change one line — often the line just before the title — so that the payoff means what the whole story has earned. Changing only one line keeps the chorus recognisable and makes the change impossible to miss.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-verse-three"
+tool = "lyrics"
+minutes = 10
+text = "Add a third verse of four lines before the last chorus, telling the ending you prefer."
+targets = ["fits", "grade:hookReturns", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Read the last chorus as it stands, then imagine it after the third verse. Which line would the singer say differently now? Change that line, and only that one.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-twist-line"
+tool = "lyrics"
+minutes = 5
+text = "Change one line of the last chorus — not the title — so the payoff lands with the whole story behind it."
+targets = ["fits", "title:last"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *ending*."

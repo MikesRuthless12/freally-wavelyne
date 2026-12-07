@@ -1,0 +1,46 @@
+day = 66
+title = "Tight verse, open chorus"
+minutes = 25
+gate = "lengths"
+
+[[step]]
+kind = "read"
+text = """
+Rock has a favourite contrast that has nothing to do with adding parts: **note length**. In the verse, the guitar plays short, choked chords, cut off almost as soon as they're struck, which sounds tight and coiled. In the chorus, the chords ring out, held for a bar, with the cymbals crashing: everything opens.
+
+The same chords, the same players. Only the lengths change, and the chorus sounds twice as big.
+"""
+
+[[step]]
+kind = "make"
+id = "lengths"
+tool = "song"
+text = "Carry on with your rock song: make verse 1's Chords unique and shorten every chord to an eighth, then make sure the hook's chords are held long. Check wants the grade's Section contrast, and the first hook above the first verse in energy."
+start = { style = "rock", seed = 64, song = true }
+minutes = 12
+targets = ["grade:contrast", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and roll your shoulders back."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the boundary between verse and hook. The short chords build up pressure, and the long chords let it out. If the verse now sounds too thin, keep the chords short but add a few more of them: short and busy still sounds tight.
+"""
+
+[[step]]
+kind = "make"
+id = "pressure"
+tool = "song"
+text = "Play verse 1 into the hook twice, and adjust the verse chords' number, not their length, until the pressure builds the way you want."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: what happens at the moment the chords open up?"
+targets = ["items:1"]

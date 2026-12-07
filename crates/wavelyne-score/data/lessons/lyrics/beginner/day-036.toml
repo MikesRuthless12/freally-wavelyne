@@ -1,0 +1,34 @@
+day = 36
+title = "Open rhymes keep moving"
+minutes = 30
+gate = "open-verse"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a road at night. Headlights, cat's eyes, the hum of tyres, the dashboard glow, the smell of the heater."
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+Closed rhymes — perfect and family — stop the ear: the line is done. Open rhymes — additive, assonance, consonance — let it keep travelling. So use them by position. Inside a section, open rhymes keep it moving; at the section's end, a closed rhyme lands it.
+
+*the headlights on the road* / *the long way round to home* / *we didn't say it's late* / *we stopped outside your gate*
+
+*Road / home* share only a vowel, and the verse rolls on; *late / gate* is perfect, and it stops.
+"""
+
+[[step]]
+kind = "make"
+id = "open-verse"
+tool = "lyrics"
+start = { style = "country-pop", seed = 36, song = true }
+text = "Start a new song from today's example — this is Lyric four. Resize each Verse to eight bars, then write Verse 1: the line ends inside it rhyme openly (assonance or consonance), and its last two lines close with a perfect rhyme."
+targets = ["bars:verse:8", "lines:verse:8", "rhyme:assonance", "rhyme:perfect", "fits"]
+
+[[step]]
+kind = "read"
+text = "**Bars** in the check reads every section of that kind: each Verse should now be eight bars long. Play Verse 1 and listen for the motion inside it and the stop at its end."

@@ -1,0 +1,97 @@
+day = 23
+title = "Quicker turns"
+minutes = 25
+gate = "half-bar-turns"
+
+[[step]]
+kind = "review"
+item = "day-022/drop-piece"
+text = "Warm up: the piece that stops on you. Come back in at the bar line."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow your hands play together. Today they get ready by passing the music back and forth faster and faster: two bars each, then one bar each, then half a bar each.
+
+Both hands sit in C position for all of it: the right thumb on Middle C, the left little finger on bass C.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-bar-turns"
+text = "Two bars each. Read ahead into the other staff while you hold the whole note."
+
+[[step]]
+kind = "try"
+exercise = "one-bar-turns"
+text = "One bar each now. The next hand comes in on the very next beat."
+
+[[step]]
+kind = "timed"
+exercise = "one-bar-turns"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Rest both hands in your lap for a moment."
+
+[[step]]
+kind = "watch"
+exercise = "half-bar-turns"
+text = "Half a bar each: the hands almost overlap. Watch the eyes' job — up, down, up, down."
+
+[[step]]
+kind = "try"
+exercise = "half-bar-turns"
+text = "Your turn, slowly. Two beats right, two beats left."
+
+[[step]]
+kind = "timed"
+exercise = "half-bar-turns"
+text = "In time with the click."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G position: the look, then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more before the hands join up."
+
+[[exercise]]
+id = "two-bar-turns"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5 | r w | r w | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 w 2 | r w | r w"
+left = "r w | r w | G3 q 1, F3 q 2, E3 q 3, D3 q 4 | C3 w 5 | r w | r w | D3 q 4, E3 q 3, F3 q 2, D3 q 4 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "one-bar-turns"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 h 5 | r w | F4 q 4, E4 q 3, D4 h 2 | r w | E4 q 3, D4 q 2, C4 h 1 | r w"
+left = "r w | C3 q 5, D3 q 4, E3 h 3 | r w | G3 q 1, F3 q 2, E3 h 3 | r w | D3 q 4, E3 q 3, C3 h 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "half-bar-turns"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 q 2, r h | F4 q 4, E4 q 3, r h | G4 q 5, F4 q 4, r h | E4 h 3, r h"
+left = "r h, C3 q 5, D3 q 4 | r h, D3 q 4, E3 q 3 | r h, E3 q 3, D3 q 4 | r h, C3 h 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 231 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 232 }
+check = { notes = 0.8, window = 150 }

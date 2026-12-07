@@ -1,0 +1,41 @@
+day = 373
+title = "♩ = 66: minor scales"
+minutes = 25
+gate = "t373-d"
+
+[[step]]
+kind = "review"
+item = "day-372/t372-g"
+text = "Warm up: G major."
+
+[[step]]
+kind = "read"
+text = "A and D minor, two octaves, hands together — harmonic or melodic, your choice; the course checks the form you pick."
+
+[[step]]
+kind = "timed"
+exercise = "t373-a"
+text = "A minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t373-d"
+text = "D minor."
+
+[[exercise]]
+id = "t373-a"
+tempo = 60
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "t373-d"
+tempo = 60
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, spread = 50, touch = "legato" }

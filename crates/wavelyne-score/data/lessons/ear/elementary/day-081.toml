@@ -1,0 +1,60 @@
+day = 81
+title = "The minor seventh chord"
+minutes = 25
+gate = "chord-min7"
+
+[[step]]
+kind = "review"
+item = "day-080/prog-fifties"
+text = "Warm up: the fifties loop and its neighbours."
+
+[[step]]
+kind = "read"
+text = """
+Add a minor seventh to a minor chord — A, C, E, G — and you have a **minor seventh chord**. It is mellow and smooth, softer than a plain minor chord, with a relaxed, soulful warmth.
+
+Today it is mixed with the plain minor chord and the dominant seventh. Two questions. Is there a fourth note on top? If so, is the chord underneath dark and smooth (minor seventh) or bright and restless (dominant seventh)?
+"""
+
+[[step]]
+kind = "try"
+exercise = "min7-feel"
+text = "A minor seventh, plain A minor, D minor seventh, then G seventh. Hear how the sevenths soften or pull."
+
+[[step]]
+kind = "watch"
+exercise = "chord-min7"
+memory = true
+text = "Listen to minor chords, minor sevenths and dominant sevenths."
+
+[[step]]
+kind = "ask"
+exercise = "chord-min7"
+text = "Play the lit note, then the chord you heard."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and listen to your own breathing for a few seconds."
+
+[[step]]
+kind = "ask"
+exercise = "clap-sync-b"
+text = "Syncopated rhythms: keep the beat steady underneath."
+
+[[exercise]]
+id = "min7-feel"
+tempo = 60
+meter = [4, 4]
+right = "A3+C4+E4+G4 w | A3+C4+E4 w | D4+F4+A4+C5 w | G3+B3+D4+F4 w"
+
+[[exercise]]
+id = "chord-min7"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 811, count = 8, qualities = ["minor-7", "minor", "dominant-7"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "clap-sync-b"
+tempo = 76
+given = "first"
+ear = { kind = "rhythm", seed = 812, count = 6, rhythms = ["e q e h", "q e q e q", "e q e q q", "h e q e", "e q q q e", "e q e e q e"] }

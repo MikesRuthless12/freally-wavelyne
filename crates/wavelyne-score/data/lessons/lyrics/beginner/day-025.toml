@@ -1,0 +1,32 @@
+day = 25
+title = "Verse one points at the title"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write the moment just before your chorus: who is there, where they are, what time it is, and what each sense catches."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+In a title-first song, the verse's job is to make the title land. Ask: what does the listener need to see, so the title means something when the Hook arrives?
+
+If the title is *Two Cups on the Drainer*, Verse 1 might show the kitchen at seven, the radio on low, one coat gone from the hook. It doesn't say the title, and it doesn't say how anyone feels. It sets out the evidence, and the Hook names it.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Open Lyric two. Write Verse 1: eight lines under the first Verse, every detail pointing towards the title, which waits for the Hook."
+targets = ["lines:verse:8", "fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse into the Hook. If you can guess the title from the Verse alone, it's pointing well. If the Verse could lead into any chorus at all, swap one general line for a detail only this song has."

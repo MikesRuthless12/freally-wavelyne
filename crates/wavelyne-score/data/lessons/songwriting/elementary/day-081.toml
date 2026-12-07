@@ -1,0 +1,52 @@
+day = 81
+title = "The arrangement tells it too"
+minutes = 30
+gate = "story-arrange"
+
+[[step]]
+kind = "read"
+text = """
+A story can be told by the parts as well as the words. The first scene might be sparse — chords and voice, the opening shot before anyone else arrives. Each scene adds a part as the story gathers weight. Then, just before the last chorus, one part steps out, and its return lands the ending.
+
+The energy reading on each section shows the arc you've built. Today you build it on purpose, and keep the intro short so the first scene starts soon.
+"""
+
+[[step]]
+kind = "make"
+id = "arc"
+tool = "notebook"
+text = "Plan the arc: a line per section with the parts you want playing in it."
+minutes = 4
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "story-arrange"
+tool = "song"
+text = "Shape song 6's parts to your plan: verse 1 the sparest, each later verse fuller, one part out just before the last chorus and back in it, and an intro of 4 bars or none."
+minutes = 12
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["energy:hook:verse", "drop-out", "intro:4"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you listen."
+
+[[step]]
+kind = "read"
+text = "Play the whole song and watch the energy numbers as it goes. The story's turn and the arrangement's turn should land close together."
+
+[[step]]
+kind = "make"
+id = "arc-listen"
+tool = "song"
+text = "Play song 6 through, watching each section's energy as it plays."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 6 – arranged'. One line: where the arrangement's turn falls, and where the story's does."
+targets = ["items:1"]

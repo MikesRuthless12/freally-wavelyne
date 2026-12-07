@@ -1,0 +1,60 @@
+day = 498
+title = "The chromatic scale over two octaves"
+minutes = 25
+gate = "chr-two-rh"
+
+[[step]]
+kind = "review"
+item = "day-497/df-497"
+text = "Warm up: Drum and Fife."
+
+[[step]]
+kind = "review"
+item = "day-393/t393-chr"
+text = "The chromatic scale from D in contrary motion, as you played it before the checkpoint."
+
+[[step]]
+kind = "read"
+text = """
+The chromatic scale climbs every key, black and white, a semitone at a time. Today it goes up two octaves from C, each hand alone.
+
+The fingering: 3 on every black key, the thumb on the white keys — except where two white keys sit side by side. There the right hand plays F and C with 2, and the left hand plays E and B with 2. Keep the hand close to the black keys, so the thumb never has far to go.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chr-two-rh"
+text = "Right hand, two octaves from C."
+
+[[step]]
+kind = "try"
+exercise = "chr-two-lh"
+text = "Left hand, two octaves from C."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "chr-two-rh"
+text = "Right hand in time, up the ladder. Every semitone the same size."
+
+[[step]]
+kind = "timed"
+exercise = "chr-two-lh"
+text = "Left hand in time."
+
+[[exercise]]
+id = "chr-two-rh"
+tempo = 52
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "right", length = "e" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "chr-two-lh"
+tempo = 52
+scale = { key = "C", mode = "chromatic", octaves = 2, hand = "left", length = "e" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, touch = "legato" }

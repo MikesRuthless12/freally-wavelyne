@@ -1,0 +1,240 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-98-stacked-vocal-pad",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 98 BPM · stacked vocal pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "afrobeats",
+    "rnb",
+    "afro-soul"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "rnb-2000s",
+    "trap-soul",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 108,
+      "mode": 98
+    },
+    "keys": {
+      "values": [
+        "Bb",
+        "Bbm",
+        "Gm",
+        "Abm",
+        "F#m",
+        "C"
+      ],
+      "weights": [
+        5,
+        4,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.74,
+      "velocityVar": 0.18
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.44,
+      "tresilloBias": 0.34
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "soft",
+      "ghost": {
+        "prob": 0.08,
+        "pos": [
+          "3&"
+        ],
+        "vel": [
+          0.12,
+          0.24
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.35,
+      "velocities": {
+        "main": [
+          0.34,
+          0.54
+        ],
+        "ghost": [
+          0.14,
+          0.28
+        ]
+      },
+      "openHat": {
+        "prob": 0.12,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "snap"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -9
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      76
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "long_arc",
+    "phraseBars": {
+      "values": [
+        4,
+        2
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "intervals": {
+      "step": 0.8,
+      "third": 0.17,
+      "leap": 0.03
+    },
+    "contour": {
+      "riff": 0.2,
+      "descend": 0.46,
+      "arch": 0.34
+    },
+    "emptyBarBias": 0.2,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "stacked_vocal_pad"
+  },
+  "countermelody": {
+    "registerOffset": 4,
+    "densityRatio": [
+      0.35,
+      0.6
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.54,
+      "ninth": 0.32
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": true,
+      "register": [
+        53,
+        77
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.05,
+    "anticipationProb": 0.14
+  }
+}

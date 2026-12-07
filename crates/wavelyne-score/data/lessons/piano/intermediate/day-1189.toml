@@ -1,0 +1,60 @@
+day = 1189
+title = "Chromatic speed"
+minutes = 30
+gate = "chrom-ht"
+
+[[step]]
+kind = "review"
+item = "day-1188/g18"
+text = "The Gigue, bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+The chromatic scale is the best test of evenness: the same small fingering over and over — 3 on every black key, the thumb on the white keys, and 2 where two white keys sit side by side.
+
+At speed the danger is the thumb thumping. Keep it light and close, and let the third finger stay near the black keys, so the hand barely moves up and down.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "chrom-ht"
+text = "The chromatic scale from A flat, hands together, an octave apart, from ♩ = 96."
+
+[[step]]
+kind = "timed"
+exercise = "g18"
+text = "The Gigue's first half, from ♩ = 64."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card20"
+text = "C turning to F, in three: a B flat arrives and stays."
+
+[[exercise]]
+id = "chrom-ht"
+tempo = 96
+ladder = { from = 96, to = 104, step = 4 }
+scale = { key = "Ab", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "g18"
+tempo = 64
+meter = [6, 8]
+ladder = { from = 64, to = 72, step = 4 }
+right = "G4 e 1, B4 e 2, D5 e 3, G5 q 5, D5 e 2 | E5 e 3, C5 e 2, A4 e 1, F#4 q 3, D4 e 1 | F#4 q. 2, A4 q. 4 | G4 q. 3, E4 q. 1 | F#4 e 1, A4 e 2, D5 e 3, F#5 q 5, D5 e 3 | G5 e 5, E5 e 3, C#5 e 2, D5 q 3, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | F#5 q 3, E5 e 2, D5 q. 1"
+left = "G2 q. 5, G3 q. 1 | C3 q. 4, D3 q. 3 | D3 e 5, F#3 e 3, A3 e 2, D4 q 1, A3 e 2 | B3 e 1, G3 e, E3 e, C#3 q, A2 e | D3 q. 5, F#3 q. 3 | A2 q. 5, D3 q. 2 | G3 q. 2, A3 q. 1 | A2 q. 5, D3 q. 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "card20"
+tempo = 72
+meter = [3, 4]
+right = "E5 q, D5 q, C5 q | G4 h, C5 q | Bb4 q, A4 q, G4 q | A4 h. | C5 q, F5 q, A5 q | G5 q, E5 q, C5 q | D5 q, Bb4 q, G4 q | F4+A4 h."
+left = "C3+G3 h. | E3+G3 h. | C3+E3 h. | F2+C3 h. | F2+A2 h. | C3+E3 h. | G2+D3 h, C3+E3 q | F2+C3 h."
+check = { window = 90 }

@@ -1,0 +1,79 @@
+day = 128
+title = "Pull-offs to open strings"
+minutes = 25
+gate = "pull-tune"
+
+[[step]]
+kind = "review"
+item = "day-127/hammer-tune"
+text = "Warm up: the hammer-on melody."
+
+[[step]]
+kind = "read"
+text = """
+The **pull-off** is the hammer-on's opposite: the right hand plucks a fretted note, and the left-hand finger sounds the lower note by **pulling the string** as it leaves.
+
+Don't just lift the finger straight up; that gives a faint ghost of a note. Instead, as it comes off, the fingertip pulls the string a little **toward the floor**, plucking it, and may come to rest against the next string, like a small rest stroke made by the left hand. The open string then rings out. The TAB marks it **P**.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Keep the left hand steady while the finger pulls: the thumb behind the neck stays where it is, and the pull comes from the finger alone. On every string today, in slurred pairs: the fretted note plucked on the beat, pulled off to the open string on the "and". The thumb plucks on the bass strings, as yesterday.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pull-open"
+view = "side"
+text = "Watch each finger pull the string toward the floor as it leaves."
+
+[[step]]
+kind = "timed"
+exercise = "pull-open"
+text = "With the click. The open note as loud as the fretted one."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and gently massage the fingertips of your left hand."
+
+[[step]]
+kind = "read"
+text = """
+A melody in **A minor** with pull-offs: in every half-bar a slurred pair falls to an open string, then a plucked quarter note follows. It ends on a held A minor chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pull-tune"
+text = "In Wait mode first: pluck, pull."
+
+[[step]]
+kind = "timed"
+exercise = "pull-tune"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pull-tune"
+text = "One take, every pulled note clear."
+
+[[exercise]]
+id = "pull-open"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "1:1 e, 1:0 e P, 1:3 e, 1:0 e P, 2:1 e, 2:0 e P, 2:3 e, 2:0 e P | 3:2 e, 3:0 e P, 3:2 e, 3:0 e P, 4:2 e, 4:0 e P, 4:3 e, 4:0 e P | 5:2 e, 5:0 e P, 5:3 e, 5:0 e P, 6:1 e, 6:0 e P, 6:3 e, 6:0 e P | 6:0+3:0+2:0+1:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "pull-tune"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "1:1 e, 1:0 e P, 2:1 q, 2:3 e, 2:0 e P, 3:2 q | 1:3 e, 1:0 e P, 1:1 q, 2:1 e, 2:0 e P, 3:2 q | 1:1 e, 1:0 e P, 2:3 q, 2:1 e, 2:0 e P, 3:2 q | 3:2 e, 3:0 e P, 3:2 q, 5:0+3:2+2:1+1:0 h"
+check = { window = 100 }

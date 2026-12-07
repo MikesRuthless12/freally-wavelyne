@@ -1,0 +1,98 @@
+day = 125
+title = "Light and shade in a phrase"
+minutes = 30
+gate = "dynamic-phrase"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the week together in a single phrase: four bars soft, three bars played out, and a fill in bar eight that grows from a whisper to the crash.
+
+The fill is single strokes: right, left, right, left, all the way down the kit, ghost notes on the snare, then the high tom, the mid tom, and the floor tom accented. Today the hands are written for you, under the notes on the sheet: R for right, L for left. Follow them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "singles-crescendo"
+view = "top"
+slow = true
+text = "Slowly: right, left, right, left, growing all the way to the crash."
+
+[[step]]
+kind = "try"
+exercise = "singles-crescendo"
+text = "Wait mode: follow the hands as they're named."
+
+[[step]]
+kind = "timed"
+exercise = "singles-crescendo"
+text = "In time, the click on two and four. Hands alternating, louder bar by bar, never faster."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap, shoulders down, a slow breath out."
+
+[[step]]
+kind = "read"
+text = """
+Now the phrase. A crash and four soft bars, the hats as ghost notes; then three bars played out, the kick and the snare accented; then the fill and the crash. Three dynamic ideas in nine bars: soft, loud, and growing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dynamic-phrase"
+view = "top"
+text = "The whole phrase once through."
+
+[[step]]
+kind = "timed"
+exercise = "dynamic-phrase"
+text = "The click on one, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "dynamic-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's dynamics: inside a groove, between grooves, and through a fill. Tomorrow is a review; after it, phrases and the shape of a song.
+"""
+
+[[exercise]]
+id = "singles-crescendo"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+snare = "gggg .... .... .... | .... .... .... .... | gggg .... .... .... | .... .... .... ...."
+tom1  = ".... xxxx .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... xxxx .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... XXXX | .... .... .... .... | .... .... .... XXXX | .... .... .... ...."
+crash = ".... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ...."
+sticking = "RLRL RLRL RLRL RLRL - - RLRL RLRL RLRL RLRL - -"
+
+[[exercise]]
+id = "dynamic-phrase"
+tempo = 88
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 80, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | X... .... X.X. .... | X... .... X.X. .... | X... .... X.X. .... | .... .... .... .... | x... .... .... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... X... .... X... | .... X... .... X... | .... X... .... X... | gggg .... .... .... | .... .... .... ...."
+hat   = "..g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | g.g. g.g. g.g. g.g. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+tom1  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... XXXX | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

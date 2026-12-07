@@ -1,0 +1,55 @@
+day = 6
+title = "The verse is not the chorus"
+minutes = 30
+gate = "verse"
+
+[[step]]
+kind = "make"
+id = "place"
+tool = "notebook"
+text = "Object writing, five minutes: the place where your song happens. What's on the floor, what's the light like, what can you hear from the next room?"
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+The chorus sums up a feeling. The **verse** gives the details that earn it: who, where, what happened. A listener should come out of a verse knowing something they didn't know going in.
+
+Verses usually sound different from choruses, too. They often sit lower, use more notes and shorter ones, and start just after beat one, the way speech starts. Then the chorus arrives higher, longer and simpler, and it feels like a lift.
+
+Beside the timeline is the **hit-readiness grade**: twelve craft checks on the whole song, each a measurement, never a prediction. One of them, **contrast**, compares the chorus with the verses three ways — louder or softer, higher or lower, busier or sparer. Two of the three passes.
+"""
+
+[[step]]
+kind = "make"
+id = "verse"
+tool = "lyrics"
+text = "Resize every Verse to 8 bars and write the first one, a line of words in every bar, built from details in your object writing. Record its melody lower than the chorus, in shorter notes, each line starting after beat one."
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["bars:verse:8", "fits", "stress:75", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back. Rest your eyes on something far away."
+
+[[step]]
+kind = "read"
+text = """
+Check's contrast note gives you numbers: how many semitones higher or lower the chorus sits on average, and how much busier or sparer it is. If only one of the three differs enough, change the verse rather than the chorus — move its notes down, or give it more of them.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-2"
+tool = "lyrics"
+text = "Make one change that widens the gap between verse and chorus, then play from the verse into the chorus and Check again."
+targets = ["grade:contrast", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 1 – verse 1'. One line: the detail in the verse that a listener could see, hear or touch."
+targets = ["items:1"]

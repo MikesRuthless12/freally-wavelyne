@@ -1,0 +1,29 @@
+day = 203
+title = "Review: the rock song"
+minutes = 25
+review = true
+gate = "rock-review"
+
+[[step]]
+kind = "read"
+text = "Review Day, and the end of the rock module. Play the finished rock song and describe it in craft words."
+
+[[step]]
+kind = "make"
+id = "rock-review"
+tool = "song"
+minutes = 9
+text = "Play the rock song from start to finish, then Check its lift, its hook and its stresses."
+targets = ["energy:hook:verse", "grade:hookStrength", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "rock-describe"
+tool = "notebook"
+minutes = 5
+text = "Three sentences: what the riff does, how loud and quiet shape the song, what the ending says."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Next week: club music, where the hook lives in the drop."

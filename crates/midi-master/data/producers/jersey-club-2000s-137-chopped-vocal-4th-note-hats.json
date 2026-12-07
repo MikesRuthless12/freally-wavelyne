@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2000s-137-chopped-vocal-4th-note-hats",
+  "type": "producer",
+  "name": "Jersey Club 2000s · 137 BPM · chopped vocal, 4th-note hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2008-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "house",
+    "philly-club",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 132,
+      "max": 140,
+      "mode": 137
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "transient": "hard",
+      "layerClapOffsetMs": [
+        2,
+        8
+      ],
+      "offGridMs": 0,
+      "offSnare": {
+        "pos": [
+          "2",
+          "4"
+        ],
+        "prob": 0.85
+      }
+    },
+    "percs": {
+      "lanes": [
+        "crash",
+        "impact"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "placement": "any",
+      "gainOffsetDb": -6
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.06,
+      "register": [
+        24,
+        40
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      11
+    ],
+    "octaveJumpProb": 0.26,
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "impliedByRiff": true
+  }
+}

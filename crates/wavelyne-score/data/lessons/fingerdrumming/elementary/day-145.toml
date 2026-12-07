@@ -1,0 +1,99 @@
+day = 145
+title = "Climbing the tempo ladder"
+minutes = 25
+gate = "chorus-ladder"
+
+[[step]]
+kind = "read"
+text = """
+Every groove has a tempo where it feels easy and a tempo where it starts to fight back. Today you climb: the verse and the chorus from 100 up to 120, five beats a minute at a time, a rung for each pass.
+
+Speed comes from relaxing, not from effort. As the tempo climbs, make the movements *smaller*, not harder: fingers closer to the pads, hands still, shoulders down.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "verse-ladder"
+text = "The verse, climbing. Small movements as it speeds up."
+
+[[step]]
+kind = "read"
+text = """
+If the spread grows on a rung, stay there until it shrinks again. There's no prize for reaching the top with the time falling apart.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "chorus-ladder"
+text = "The chorus, climbing to 120. The open hats short and clean."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely, then let them hang by your sides for a few breaths."
+
+[[step]]
+kind = "timed"
+exercise = "linear-ladder"
+text = "And the linear groove with ghost notes, climbing to 100."
+
+[[step]]
+kind = "perform"
+exercise = "chorus-ladder"
+text = "The chorus at the top of the ladder, 120: one take."
+
+[[step]]
+kind = "read"
+text = """
+Faster by relaxing: that's the whole secret, and it never stops being true. Tomorrow, the short song at speed.
+"""
+
+[[exercise]]
+id = "verse-ladder"
+tempo = 120
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 100, to = 120, step = 5 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. .... | x... .... ..x. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx"
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "chorus-ladder"
+tempo = 120
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 100, to = 120, step = 5 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick    = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. .... .... | x... .... .... ...."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... .... .... ...."
+hat     = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ...."
+openhat = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+tom1    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... ...."
+tom2    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+floor   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+crash   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "linear-ladder"
+tempo = 100
+meter = [4, 4]
+click = "one"
+fingers = "full"
+ladder = { from = 80, to = 100, step = 5 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x"

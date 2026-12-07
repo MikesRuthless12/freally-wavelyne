@@ -6,7 +6,7 @@ import type { PluginIdentity } from "./PluginIdentity";
 /**
  * What a device is, before it is loaded.
  *
- * ⚠ Separate from [`ronin_project::track::PluginIdentity`], which is what the
+ * ⚠ Separate from [`wavelyne_project::track::PluginIdentity`], which is what the
  * **file** stores. This is what the *scan* found: everything the identity has,
  * plus the things that are true of this machine right now and must never be
  * written into a project — where the file is, and what it can do.
@@ -23,7 +23,7 @@ format: PluginFormat,
 /**
  * Where it is on **this** machine.
  *
- * ⛔ **Never written into a `.ronin` file.** A path is a fact about one
+ * ⛔ **Never written into a `.wavelyne` file.** A path is a fact about one
  * computer; a project that carries one opens with a broken device on every
  * other machine, and the same mistake was already paid for once with
  * `AudioSource.path` at Phase Gate 4.
@@ -44,7 +44,7 @@ hasEditor: boolean,
  * ▶ `build-audio-midi-prompts.md` § 1: *"the search index over that column
  * is not optional — it is the only thing making an evocative name usable,
  * and shipping the names without it makes the whole set worse than generic
- * ones."* `Vise` is a compressor and nothing about the word says so; a
+ * ones."* `Wavelyne Compressor` is a compressor and nothing about the word says so; a
  * producer who types "compressor" has to find it.
  *
  * ⚠ `serde(default)`, so a plugin cache written before this field existed

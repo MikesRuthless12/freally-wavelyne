@@ -1,0 +1,39 @@
+day = 55
+title = "Small words, high notes"
+minutes = 30
+gate = "peaks"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a radio left on in an empty room. Who it's talking to, the warmth of its back, the voices between the songs."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Look at the tune before the words. Every melody has **peaks** — its highest notes, phrase by phrase — and long notes, and the ear pays most attention there. The listener expects meaning on those notes.
+
+Put *the*, *of*, *and*, *to* or *a* on a peak and the line sags: *I'm standing at THE door*. Put the word that matters there and the line stands up: *I'm standing at the DOOR*. Read the stress marks in the lane alongside the shape of the Melody above them.
+"""
+
+[[step]]
+kind = "make"
+id = "peaks"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five. Find every small word sitting on a peak or a long note and move it off: reword the line, or shift the word onto a shorter note."
+targets = ["stress:85", "fits"]
+
+[[step]]
+kind = "read"
+text = "Some small words earn a peak: *you* when it's an accusation, *now* when it's a demand. If one of yours is like that, mark it intended."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: the small word you moved that made the most difference, and where it went."
+targets = ["words:12"]

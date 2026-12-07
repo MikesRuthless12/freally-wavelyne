@@ -1,0 +1,84 @@
+day = 16
+title = "Paradiddles in sixteenths"
+minutes = 25
+gate = "paradiddle-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-015/paradiddle-accents"
+text = "Warm up with yesterday's accented paradiddles in eighths."
+
+[[step]]
+kind = "read"
+text = """
+You now know three rudiments: single strokes, doubles and the paradiddle. Played one after another, a bar each, they show how close they are: the paradiddle is simply singles and a double, joined.
+
+Today's chain runs at a slow tempo in sixteenths: a bar of singles, a bar of doubles, then two bars of paradiddles. Keep the sticks low and the notes even, so that only the sticking changes, never the sound.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rudiment-chain"
+view = "front"
+text = "Singles, doubles, then paradiddles, all in sixteenths."
+
+[[step]]
+kind = "try"
+exercise = "rudiment-chain"
+text = "Wait mode: read the sticking under each bar before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "rudiment-chain"
+text = "In time, counting “one-e-and-a”. Change rudiments without a gap."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the accented paradiddle in sixteenths. Each group of four fills one beat, so the accent lands on **every number**: on the right hand on "one" and "three", on the left on "two" and "four".
+
+At this speed the heights matter even more. Tap low, accent from high, and let the hand that's about to accent lift during its last tap. If the doubles get crushed, slow down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-sixteenths"
+view = "side"
+text = "Accented paradiddles in sixteenths: an accent on every beat, from alternate hands."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-sixteenths"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-sixteenths"
+text = "One take, start to finish, saying the sticking in your head."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 16: the three rudiments in a chain, and the paradiddle in sixteenths. Tomorrow the paradiddle leaves the snare and becomes a beat.
+"""
+
+[[exercise]]
+id = "rudiment-chain"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL  RRLL RRLL RRLL RRLL  RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "paradiddle-sixteenths"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 68, step = 4 }
+kit = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL" }
+check = { window = 120, accents = "written" }

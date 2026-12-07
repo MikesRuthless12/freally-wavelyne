@@ -1,0 +1,50 @@
+day = 15
+title = "The track comes first"
+minutes = 30
+gate = "groove-words"
+
+[[step]]
+kind = "read"
+text = """
+Song 1 started from a title. Song 2 starts from the other end: the track.
+
+In much of today's pop, a producer builds the beat, the chords and the sounds first, and the writer finds hooks over them, then verses and words. Writing a melody and lyric over a finished track is called **topline** writing. The groove makes suggestions before you've written a note: a tempo, a mood, how many words fit in a bar.
+
+Save song 1 as a named version first. Then load today's example — a new song to start from.
+"""
+
+[[step]]
+kind = "make"
+id = "track"
+tool = "song"
+text = "Load today's example, a dance-pop track. Play it three times: first with only the Drums and Bass soloed, then the Chords alone, then everything."
+minutes = 5
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "doodle"
+tool = "song"
+text = "Loop the Hook and record three quick takes into its Melody cell: a hummed shape played on the keys, one note in a catchy rhythm, a three-note figure. Keep none of them yet — this is sketching."
+minutes = 6
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and move to the groove for a minute — nodding counts."
+
+[[step]]
+kind = "read"
+text = """
+What did the track suggest? A busy beat likes short, punchy words with hard consonants. A slow, open one likes long vowels you can hold. A bright major chord might want a bright image; a minor one, something unresolved. Listen for sounds as much as meanings.
+"""
+
+[[step]]
+kind = "make"
+id = "groove-words"
+tool = "notebook"
+text = "List ten words or short phrases the groove suggests, a line each. Put a * before any that could be a title."
+minutes = 5
+targets = ["items:10"]

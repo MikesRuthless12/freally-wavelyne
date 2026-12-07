@@ -1,0 +1,69 @@
+day = 55
+title = "Swing with two hands"
+minutes = 25
+gate = "swing-two-hands"
+
+[[step]]
+kind = "review"
+item = "day-054/swung-version"
+text = "Warm up: the off-beat rhythm, swung."
+
+[[step]]
+kind = "read"
+text = """
+Two keys again. The left hand plays only on beats two and four, short and crisp on C3, like a snare drum. The right hand swings eighths above it on Middle C.
+
+Learn the left hand alone first. Playing *only* on two and four is harder than it sounds: the silences on one and three pull you to come in early. Say "one" and "three" out loud and press on the numbers in between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "backbeat-left"
+view = "front"
+text = "The left hand alone: silence on one, a press on two, silence on three, a press on four."
+
+[[step]]
+kind = "timed"
+exercise = "backbeat-left"
+text = "Say every number, press only on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Now together, with the click only on beat one. The left hand *is* the backbeat now: it does the job the click did on Day 53. The right hand plays Day 50's swing rhythm, which you know well.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-two-hands"
+slow = true
+text = "Watch where the hands meet: only where a right-hand note falls on two or four."
+
+[[step]]
+kind = "timed"
+exercise = "swing-two-hands"
+text = "The left hand steady on two and four, the right hand swinging above it."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap. Breathe out slowly and let your shoulders sink."
+
+[[step]]
+kind = "perform"
+exercise = "swing-two-hands"
+text = "One take without stopping: a little band of two hands."
+
+[[exercise]]
+id = "backbeat-left"
+tempo = 80
+meter = [4, 4]
+click = "all"
+left = "r q, C3 q, r q, C3 q | r q, C3 q, r q, C3 q | r q, C3 q, r q, C3 q | r q, C3 q, C3 h"
+
+[[exercise]]
+id = "swing-two-hands"
+tempo = 80
+meter = [4, 4]
+click = "one"
+swing = true
+rhythm = { key = "C4", pattern = "e e q e e q | e e e e h | q e e q e e | e e q h | e e e e q q | q q e e q | e e e e e e q | w", left = "rq q rq q | rq q rq q | rq q rq q | rq q rq q | rq q rq q | rq q rq q | rq q rq q | rq q h", left_key = "C3" }

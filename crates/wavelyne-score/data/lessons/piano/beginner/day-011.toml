@@ -1,0 +1,85 @@
+day = 11
+title = "Ears, and the first sight-reading"
+minutes = 25
+gate = "sight-rh"
+
+[[step]]
+kind = "review"
+item = "day-010/g-five-rh"
+text = "Warm up in G position, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Music has moods. A **major** sound tends to feel bright; a **minor** sound, darker or more thoughtful. The difference can be a single key.
+
+Play C, D, E, F, G — that's C major. Now play it with E♭ instead of E: C, D, E♭, F, G — the black key just left of E. That's C minor. Only the third note changed, and the whole mood with it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-major-minor"
+text = "C major, then C minor: listen to the change at the third note."
+
+[[step]]
+kind = "free"
+seconds = 45
+text = "Play C major's five notes, then C minor's, a few times each, slowly. Which sounds bright to you, and which sounds dark?"
+
+[[step]]
+kind = "read"
+text = """
+**Sight-reading** means playing music you've never seen before. It's a skill of its own, and a little every day builds it fast. Here is a routine to use every time:
+
+1. Take thirty seconds to look before you play: which clef, how many beats in a bar, where your hand starts, and any rhythms that look tricky.
+2. Choose a slow tempo — slower than you think.
+3. Count one bar in, out loud.
+4. Keep going, whatever happens. Never stop to fix a note — the beat matters more than any one note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-rh"
+text = "Four new bars for the right hand, in C or G position. Look first, then play without stopping."
+
+[[step]]
+kind = "try"
+exercise = "sight-lh"
+text = "And four for the left hand, from the bass staff."
+
+[[step]]
+kind = "break"
+text = "Look at something far away for a few seconds — your eyes have been working hard."
+
+[[step]]
+kind = "try"
+exercise = "clap-back"
+text = "Listen to the rhythm, then tap it back on Middle C."
+
+[[step]]
+kind = "perform"
+exercise = "sight-rh"
+text = "One more sight-reading take, as a performance: steady first, then rhythm, then notes."
+
+[[exercise]]
+id = "c-major-minor"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, r h | C4 q 1, D4 q 2, Eb4 q 3, F4 q 4 | G4 h 5, r h"
+check = { window = 120 }
+
+[[exercise]]
+id = "sight-rh"
+tempo = 60
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 101 }
+
+[[exercise]]
+id = "sight-lh"
+tempo = 60
+read = { hand = "left", position = "C", bars = 4, lengths = ["q", "h"], seed = 102 }
+
+[[exercise]]
+id = "clap-back"
+tempo = 66
+rhythm = { key = "C4", pattern = "q q h | q q q q | h q q | w" }
+check = { window = 120 }

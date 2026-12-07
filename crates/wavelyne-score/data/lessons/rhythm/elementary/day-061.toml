@@ -1,0 +1,68 @@
+day = 61
+title = "Triplets over a pulse"
+minutes = 25
+gate = "triplets-over-pulse"
+
+[[step]]
+kind = "review"
+item = "day-059/triplet-rests"
+text = "Warm up: triplets with gaps."
+
+[[step]]
+kind = "read"
+text = """
+Two keys. The left hand plays every beat on C3, and the right hand plays triplets on Middle C. The hands meet on each beat; the right hand's "trip" and "let" fall between the left hand's notes.
+
+Listen to the meeting points. If the triplets crowd together, the right hand reaches the next beat early and the hands come apart. If they're even, every beat sounds as one note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplets-meet"
+slow = true
+view = "front"
+text = "Watch the hands land together on every beat, the right hand adding two notes between."
+
+[[step]]
+kind = "timed"
+exercise = "triplets-meet"
+text = "Count “one-trip-let” out loud. The left hand is on every number."
+
+[[step]]
+kind = "read"
+text = """
+Now the click sounds only on beat one, and the left hand keeps the other beats. The right hand moves between triplets, pairs and longer notes, while the left hand carries on underneath, never changing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplets-over-pulse"
+text = "Eight bars: the right hand changes how it splits the beat; the left hand doesn't."
+
+[[step]]
+kind = "timed"
+exercise = "triplets-over-pulse"
+text = "With the click on one. Let the left hand be your metronome."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap. Let your fingers go completely loose for a moment."
+
+[[step]]
+kind = "perform"
+exercise = "triplets-over-pulse"
+text = "One take without stopping, the hands meeting cleanly on every beat."
+
+[[exercise]]
+id = "triplets-meet"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "t t t t t t t t t t t t | t t t t t t t t t q", left = "q q q q | q q q q", left_key = "C3" }
+
+[[exercise]]
+id = "triplets-over-pulse"
+tempo = 60
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "t t t q t t t q | t t t t t t h | q t t t q t t t | t t t t t t t t t q | e e t t t e e t t t | t rt t t rt t h | t t t e e t t t q | w", left = "q q q q | q q h | q q q q | q q q q | q q q q | q q h | q q q q | w", left_key = "C3" }

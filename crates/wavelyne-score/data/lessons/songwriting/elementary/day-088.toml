@@ -1,0 +1,59 @@
+day = 88
+title = "Borrowed colour"
+minutes = 30
+gate = "borrow"
+
+[[step]]
+kind = "free"
+exercise = "borrowed"
+seconds = 90
+text = "C, F, F minor, C. Listen for the moment the F turns minor: one note, a semitone down."
+
+[[step]]
+kind = "read"
+text = """
+A major key can **borrow** chords from its minor twin, for colour. The favourite is the **minor 4**: in C, F minor in place of F. One note changes — the chord's middle note slides down a semitone, A to A flat — and the warmth of the 4 turns bittersweet, like a memory. It's often heard straight after the ordinary 4, sliding home to 1.
+
+Another borrowing, the chord on the flattened seventh note (B flat in C), sounds bright and open, and turns up often in rock.
+
+When you borrow a chord, the melody has to agree: an A sung over F minor clashes. Move it to A flat, or to another note of the new chord.
+"""
+
+[[step]]
+kind = "make"
+id = "borrow"
+tool = "song"
+text = "Find a 4 chord in song 7's chorus — ideally before its last phrase — and make it minor: move its middle note down a semitone in the part editor. Then fix any melody note that clashes."
+minutes = 10
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["chord-tones:75", "ends-home:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = "Now the words. Your mood words from yesterday are a good place to find a title: the chords have already told you how the song feels."
+
+[[step]]
+kind = "make"
+id = "chorus7-words"
+tool = "lyrics"
+text = "Choose song 7's title, set it, and write the chorus's four lines — let the borrowed chord fall under the line with the most feeling."
+minutes = 10
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["title:hook", "lines:hook:4", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – chorus'. One line: the words that sit over the borrowed chord."
+targets = ["items:1"]
+
+[[exercise]]
+id = "borrowed"
+tempo = 72
+meter = [4, 4]
+chords = { key = "C", progression = "I IV iv I", hand = "left", pattern = "blocked" }

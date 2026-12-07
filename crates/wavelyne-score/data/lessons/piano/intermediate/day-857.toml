@@ -1,0 +1,75 @@
+day = 857
+title = "Sevenths for three keys"
+minutes = 25
+gate = "a7-857"
+
+[[step]]
+kind = "review"
+item = "day-856/lan-856"
+text = "Warm up: Lantern Song, bars 1–4."
+
+[[step]]
+kind = "read"
+text = """
+Every major key has its own dominant seventh, built on its fifth note. Today, three that belong to your pieces: **A7** leads home to D (the Gigue), **E flat 7** to A flat (the hymn), and **B flat 7** to E flat — listen for it in bars 4 and 12 of Lantern Song.
+
+On a black-key root there is no single rule for the fingers. Watch the hands on the stage, copy their fingering, and keep it the same every time you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bb7-857"
+text = "B flat 7, right hand: watch the fingering."
+
+[[step]]
+kind = "try"
+exercise = "bb7-857"
+text = "Your turn, slowly, the same fingers every time."
+
+[[step]]
+kind = "try"
+exercise = "eb7-857"
+text = "E flat 7, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "a7-857"
+text = "A7, right hand, in time: 1-2-3-4, thumb under."
+
+[[step]]
+kind = "timed"
+exercise = "gig-857"
+text = "The Gigue's second half, from ♩ = 72."
+
+[[exercise]]
+id = "bb7-857"
+tempo = 72
+arpeggio = { key = "Bb", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "eb7-857"
+tempo = 72
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "left", span = "octave", chord = "dominant-7" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "a7-857"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+arpeggio = { key = "A", mode = "major", octaves = 2, hand = "right", span = "octave", chord = "dominant-7" }
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "gig-857"
+tempo = 72
+meter = [6, 8]
+pickup = 1
+ladder = { from = 72, to = 84, step = 4 }
+right = "E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 70 }

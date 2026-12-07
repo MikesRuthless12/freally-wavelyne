@@ -1,0 +1,59 @@
+day = 557
+title = "Evening Lake: into C minor"
+minutes = 25
+gate = "lake-9-12-ht"
+
+[[step]]
+kind = "review"
+item = "day-556/lake-9-12-rh"
+text = "Warm up: bars 9–12, right hand."
+
+[[step]]
+kind = "read"
+text = "The left hand in bars 9–12 keeps its bass-then-chord pattern, but bar 12 changes chord at the half bar. Two chords, two pedal changes."
+
+[[step]]
+kind = "try"
+exercise = "lake-9-12-lh"
+text = "Bars 9–12, left hand, with the pedal."
+
+[[step]]
+kind = "break"
+text = "Rest your hands for a moment."
+
+[[step]]
+kind = "timed"
+exercise = "lk557-bb"
+text = "B♭ major, two octaves, hands together, up to ♩ = 80."
+
+[[step]]
+kind = "try"
+exercise = "lake-9-12-ht"
+text = "Bars 9–12, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "lake-9-12-ht"
+text = "In time, the tune singing over the chords."
+
+[[exercise]]
+id = "lake-9-12-lh"
+tempo = 60
+meter = [4, 4]
+left = "C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "lk557-bb"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lake-9-12-ht"
+tempo = 56
+meter = [4, 4]
+right = "Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3"
+left = "C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1"
+check = { window = 75, balance = 8, pedal = "legato" }

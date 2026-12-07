@@ -1,0 +1,408 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "nola-bounce-1990s-87-vocal-chant",
+  "type": "producer",
+  "name": "NOLA Bounce 1990s · 87 BPM · vocal chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "nola-bounce"
+  ],
+  "era": "1995–2000",
+  "genres": [
+    "rap",
+    "southern rap",
+    "g-funk",
+    "soul"
+  ],
+  "relatedGenres": [
+    "nola-bounce",
+    "g-funk",
+    "rnb-2000s",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 80,
+      "max": 96,
+      "mode": 87
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "mixolydian",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.9,
+      "velocityVar": 0.14
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3",
+      "syncopation": 0.2,
+      "tresilloBias": 0.06,
+      "offbeat8thShare": 0.08
+    },
+    "snare": {
+      "offSnare": {
+        "prob": 0.22,
+        "pos": [
+          "2&"
+        ]
+      },
+      "ghost": {
+        "prob": 0.14,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.22,
+          0.38
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.36,
+      "velocities": {
+        "main": [
+          0.66,
+          0.86
+        ],
+        "ghost": [
+          0.32,
+          0.5
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.11,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.12,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "tambourine": true,
+      "lanes": [
+        "shaker"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -8
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "velocityRampRange": [
+        50,
+        96
+      ],
+      "rampJitter": 24,
+      "descendProb": 0.44,
+      "gapProb": 0.57
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "legato",
+      "slideProb": 0.05,
+      "register": [
+        20,
+        32
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.46,
+      "seventh": 0.4,
+      "ninth": 0.14
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        5,
+        3,
+        1
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      8
+    ]
+  },
+  "melody": {
+    "register": [
+      59,
+      83
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8,
+        2
+      ],
+      "weights": [
+        4,
+        2,
+        1
+      ]
+    },
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "question_answer",
+    "motifPitchCount": [
+      4,
+      7
+    ],
+    "intervals": {
+      "step": 0.5,
+      "third": 0.4,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.24,
+      "descend": 0.34,
+      "arch": 0.42
+    },
+    "chordToneBias": 0.76,
+    "colorTones": [
+      3,
+      6
+    ],
+    "halfStepDissonance": 0.04,
+    "emptyBarBias": 0.05,
+    "octaveJumpProb": 0.24,
+    "timbreHint": "vocal_chant"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.55,
+      0.8
+    ],
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "octave_echo",
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.7,
+    "register": [
+      26,
+      43
+    ],
+    "glideProb": 0.09,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "m3"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "1",
+        "5",
+        "b7"
+      ]
+    ],
+    "anticipationProb": 0.16
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "bridge",
+          "hook",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "intro": {
+        "values": [
+          4,
+          8
+        ],
+        "weights": [
+          2,
+          3
+        ]
+      },
+      "verse": 16,
+      "hook": 8,
+      "bridge": [
+        4,
+        8
+      ],
+      "outro": {
+        "values": [
+          4,
+          8
+        ],
+        "weights": [
+          2,
+          3
+        ]
+      }
+    },
+    "sectionRules": {
+      "outro": {
+        "parts": [
+          "melody",
+          "countermelody",
+          "chords"
+        ],
+        "density": 0.5,
+        "decay": true
+      }
+    },
+    "transitions": {
+      "fillBeforeSection": true,
+      "dropOutBeats": {
+        "prob": 0.55,
+        "beats": 2
+      },
+      "switchUpProb": 0.09
+    }
+  }
+}

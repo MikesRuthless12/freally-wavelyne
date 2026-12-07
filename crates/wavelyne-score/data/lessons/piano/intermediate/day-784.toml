@@ -1,0 +1,48 @@
+day = 784
+title = "Review: sevenths and songs"
+minutes = 25
+review = true
+gate = "moor784"
+
+[[step]]
+kind = "read"
+text = "Review Day: the week's arpeggios, two pieces from the last stretch so they don't go cold, and a performance of Moorings at Dusk."
+
+[[step]]
+kind = "review"
+item = "day-783/d7-783-g2"
+text = "The G seventh, hands together."
+
+[[step]]
+kind = "review"
+item = "day-782/d7-782-c"
+text = "The C seventh, right hand."
+
+[[step]]
+kind = "review"
+item = "day-772/hail772"
+text = "Hailstones."
+
+[[step]]
+kind = "review"
+item = "day-777/conc777-sara"
+text = "The Sarabande in G minor."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "moor784"
+text = "Moorings at Dusk, in the pedal colour you prefer."
+
+[[exercise]]
+id = "moor784"
+tempo = 72
+meter = [3, 4]
+breathe = [8]
+rit = 2
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q | Ab5 q., F5 e, Db5 q | Eb5 h, C5 q | F5 q., Db5 e, Bb4 q | Bb4 h, G4 q | Ab4 q, C5 q, F5 q | Ab5 h, F5 q | G5 q, Eb5 q, Db5 q | C5 h."
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | Db3+F3+Ab3 h. 5+3+1 | C3+Eb3+Ab3 h. 5+3+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 50, balance = 10, pedal = "legato" }

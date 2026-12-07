@@ -1,0 +1,80 @@
+day = 142
+title = "A gospel song"
+minutes = 30
+gate = "gospel-song"
+
+[[step]]
+kind = "review"
+item = "day-141/rnb-song"
+text = "Warm up: the R&B song."
+
+[[step]]
+kind = "read"
+text = """
+Today, an up-tempo **gospel** song in **C**. It has both of gospel's favourite bass moves: the **chromatic climb**, C, D, E♭, E into F, and F, F#, into G; and the **walk-down**, C, B, A, G.
+
+The first four bars carry the climbs: **C, C to F, F, F to G**. Learn them first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gospel-walkup"
+view = "front"
+text = "The first four bars: the chromatic climbs."
+
+[[step]]
+kind = "timed"
+exercise = "gospel-walkup"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, stand, and clap on two and four for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+The rest of the eight bars: **G**, walking back to C, then the walk-down, C, B, A, G, in half notes, and F and G leading home. The song is the eight bars twice, and a last C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gospel-song"
+view = "front"
+text = "The whole gospel song."
+
+[[step]]
+kind = "timed"
+exercise = "gospel-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "gospel-song"
+text = "One take, with joy."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 142: a gospel song. Tomorrow, country.
+"""
+
+[[exercise]]
+id = "gospel-walkup"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 88, to = 116, step = 4 }
+bass = "4:8 q, 3:7 q, 3:10 q, 3:7 q | 4:8 q, 4:10 q, 3:6 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 3:8 q, 3:9 q, 3:9 q | 3:10 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "gospel-song"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 92, to = 124, step = 4 }
+bass = "4:8 q, 3:7 q, 3:10 q, 3:7 q | 4:8 q, 4:10 q, 3:6 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 3:8 q, 3:9 q, 3:9 q | 3:10 q, 2:9 q, 3:10 q, 4:7 q | 4:8 h, 4:7 h | 4:5 h, 4:3 h | 3:8 h, 3:10 q, 4:7 q | 4:8 q, 3:7 q, 3:10 q, 3:7 q | 4:8 q, 4:10 q, 3:6 q, 3:7 q | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:8 q, 3:8 q, 3:9 q, 3:9 q | 3:10 q, 2:9 q, 3:10 q, 4:7 q | 4:8 h, 4:7 h | 4:5 h, 4:3 h | 3:8 h, 3:10 h | 4:8 w"
+check = { window = 90 }

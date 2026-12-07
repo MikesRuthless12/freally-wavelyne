@@ -1,0 +1,211 @@
+day = 120
+title = "Checkpoint: the end of the Elementary section"
+minutes = 40
+checkpoint = true
+gate = "final-piece"
+
+[[step]]
+kind = "read"
+text = """
+A hundred and twenty Days. Today is the Elementary section's checkpoint: a look back over everything, in five parts. First the pulse and the rhythms you read; then the uneven bars; then two hands and the polyrhythms; then memory and recovery; and last, a final piece.
+
+The click gives very little help today, sometimes none. That's the point: the beat now lives in you. Rest between the parts, and take each one calmly.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-pulse"
+reps = 2
+text = "The pulse alone: quarters, halves and a whole note, with no click after the count-in."
+
+[[step]]
+kind = "timed"
+exercise = "cp-dotted-sixteenths"
+reps = 2
+text = "Dotted rhythms and sixteenths, with the count-in only."
+
+[[step]]
+kind = "timed"
+exercise = "cp-swing"
+reps = 2
+text = "Swing and syncopation, with the click every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "cp-triplets"
+reps = 2
+text = "Triplets among eighths and quarters, with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "cp-compound"
+reps = 2
+text = "Six-eight, felt in two, with the click on beat one."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the uneven bars."
+
+[[step]]
+kind = "timed"
+exercise = "cp-five"
+reps = 2
+text = "Five, grouped three and two, the accents on each group's first note."
+
+[[step]]
+kind = "timed"
+exercise = "cp-seven"
+reps = 2
+text = "Seven, grouped two, two, three, with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "cp-hands"
+reps = 2
+text = "Two hands, two jobs: in turn, holding, sharing sixteenths and syncopating. The click every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "cp-two-three"
+reps = 2
+text = "Two against three across the bar, with the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "cp-three-four"
+reps = 2
+text = "Three against four across the bar, with the click on beat one."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "watch"
+exercise = "cp-echo"
+memory = true
+text = "Memory: listen to two bars."
+
+[[step]]
+kind = "timed"
+exercise = "cp-echo"
+memory = true
+text = "Play them back, in time, without the sheet."
+
+[[step]]
+kind = "timed"
+exercise = "cp-recovery"
+reps = 2
+text = "Recovery: when the stage stops the music, keep counting and come back in at the next bar line."
+
+[[step]]
+kind = "perform"
+exercise = "final-piece"
+text = "The final piece: twelve bars, two hands, the count-in and then only you. One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the Elementary section. Think back to Day 1: one key, one finger, quarter notes with a click on every beat. Since then you've counted dotted rhythms and sixteenths, pushed across bar lines, swung, played in threes and sixes and sevens, given each hand its own job, and set two against three and three against four. And the click has stepped back, stage by stage, until today it was mostly gone.
+
+What carries on from here is the count. Keep saying it, keep listening to where your notes land, and keep taking the click away. A steady beat is the most useful thing a musician owns, and now it's yours.
+"""
+
+[[exercise]]
+id = "cp-pulse"
+tempo = 80
+meter = [4, 4]
+click = "none"
+rhythm = { key = "C4", pattern = "q q q q | q q h | h h | q q q q | h q q | q q q q | h h | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "cp-dotted-sixteenths"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q. e q q | s s s s q h | e. s e. s q q | q. e h | e s s s s e q q | s e s q q q | q. e e. s q | w" }
+
+[[exercise]]
+id = "cp-swing"
+tempo = 96
+meter = [4, 4]
+click = "bar-two"
+swing = true
+rhythm = { key = "C4", pattern = "e e e e q q | e q e h | q e e e q e | re e re e h | e e q e e q | e q e q q | e e e e e q e | q rq h" }
+
+[[exercise]]
+id = "cp-triplets"
+tempo = 72
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "t t t q t t t q | e e t t t q q | t t t t t t h | q t t t h" }
+
+[[exercise]]
+id = "cp-compound"
+tempo = 90
+meter = [6, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q e q e | e e e q. | q. q e | h. | e e e e e e | q e e e e | q. q. | h." }
+
+[[exercise]]
+id = "cp-five"
+tempo = 80
+meter = [5, 4]
+click = "one"
+right = "C4 q >, C4 q, C4 q, C4 q >, C4 q | C4 h. >, C4 h > | C4 q >, C4 e, C4 e, C4 q, C4 q >, C4 q | C4 h. >, C4 h >"
+
+[[exercise]]
+id = "cp-seven"
+tempo = 72
+meter = [7, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q. | q e e q. | e e e e e e e | q q q." }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-hands"
+tempo = 72
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "re e re e re e re e | q q q q | q. e q q | e q e h | rs s rs s rs s rs s rs s rs s rs s rs s | q q q q | e q e q q | q rh.", left = "q q q q | e q e q q | w | h h | e e e e e e e e | re e re e q q | w | q rh.", left_key = "C3" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "cp-two-three"
+tempo = 60
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-three-four"
+tempo = 52
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h.", left = "e. e. e. e. | e. e. e. e. | e. e. e. e. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q s e s q q | e q e h" }
+
+[[exercise]]
+id = "cp-recovery"
+tempo = 76
+meter = [4, 4]
+click = "one"
+drop = true
+rhythm = { key = "C4", pattern = "q q e e q | q. e h | e q e q q | t t t q h | q e e q q | s s e q h | e. s q e. s q | w" }
+
+[[exercise]]
+id = "final-piece"
+tempo = 72
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | re e re e re e re e | s s e q h | t t t q t t t q | q s e s q q | e. s e. s q q | h. rq | q q q q | e q e q q | e e e e e e q | q rh.", left = "h h | w | q q q q | h h | q q q q | h h | w | h. rq | e q e q q | q q q q | h h | q rh.", left_key = "C3" }
+check = { held = 0.8 }

@@ -1,0 +1,46 @@
+day = 455
+title = "Review: up to speed"
+minutes = 25
+review = true
+gate = "mk-455"
+
+[[step]]
+kind = "read"
+text = "Review Day: the chords in both hands, the scales at their new speed, the two dances — and the Mountain King as a performance, from tiptoe to roar."
+
+[[step]]
+kind = "review"
+item = "day-449/inv-am-both"
+text = "A minor's positions, both hands."
+
+[[step]]
+kind = "review"
+item = "day-453/bb-68"
+text = "B♭ major, hands together."
+
+[[step]]
+kind = "review"
+item = "day-451/lm-451"
+text = "Lamplight Minuet."
+
+[[step]]
+kind = "review"
+item = "day-452/hb-drop"
+text = "Harbour Bourrée, with a stop to recover from."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "mk-455"
+text = "The Mountain King: very soft and staccato at the start, growing all the way to the last chord."
+
+[[exercise]]
+id = "mk-455"
+tempo = 100
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "both"
+check = { window = 60, dynamics = "crescendo" }

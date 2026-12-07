@@ -1,0 +1,59 @@
+day = 104
+title = "Recovering in a polyrhythm"
+minutes = 25
+gate = "poly-drop"
+
+[[step]]
+kind = "review"
+item = "day-069/come-back-in"
+text = "Warm up: the music stops, you keep counting, and you come back in at the next bar line."
+
+[[step]]
+kind = "read"
+text = """
+Today the stage stops the music at a random bar while you play two against three. Your job is the same as before: keep counting silently, and come back in, both hands, at the next bar line.
+
+In a polyrhythm the bar line is the only place both hands play together, so it's the natural place to come back. Keep the right hand's three beats going in your head through the silence, and land "one" with both hands at once.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "drop-warm"
+text = "Two against three with the click on every beat. When the music stops, count on and come back on “one”."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely and roll your shoulders."
+
+[[step]]
+kind = "watch"
+exercise = "poly-drop"
+text = "The piece: two against three, some bars of three against four, the click on beat one only."
+
+[[step]]
+kind = "timed"
+exercise = "poly-drop"
+text = "When the music stops, don't stop counting. Come back in together at the next bar line."
+
+[[step]]
+kind = "perform"
+exercise = "poly-drop"
+text = "One take. Whatever happens, keep the count and come back on “one”."
+
+[[exercise]]
+id = "drop-warm"
+tempo = 56
+meter = [3, 4]
+click = "all"
+drop = true
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "poly-drop"
+tempo = 54
+meter = [3, 4]
+click = "one"
+drop = true
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | q. q. | e. e. e. e. | e. e. e. e. | q. q. | q. q. | e. e. e. e. | h.", left_key = "C3" }
+check = { window = 100 }

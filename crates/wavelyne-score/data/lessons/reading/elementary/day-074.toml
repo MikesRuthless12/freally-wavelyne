@@ -1,0 +1,72 @@
+day = 74
+title = "Eyes ahead"
+minutes = 25
+gate = "ahead-read"
+
+[[step]]
+kind = "review"
+item = "day-073/fingers-read"
+text = "Warm up: the piece with crossings."
+
+[[step]]
+kind = "read"
+text = """
+The distance between where your eyes are and where your hands are is your **reading span**. Beginners read the note they're playing. Fluent readers are a beat, a bar, even two bars ahead — so when the hands arrive, they already know what's there.
+
+Today the tempo pushes your eyes forward. Each time you pass, the next take is a little quicker. You can't keep up by reading the note under your fingers; you have to be looking ahead.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ahead-read"
+text = "First, read it slowly and learn its shape."
+
+[[step]]
+kind = "timed"
+exercise = "ahead-read"
+text = "Now in time. Each pass nudges the tempo up: keep your eyes a beat ahead, then a bar."
+
+[[step]]
+kind = "break"
+text = "Look out of a window or across the room for a few seconds."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: start with your eyes on bar 1 and your hands still. When you play beat one, your eyes are already moving on."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another. On every long note, look a whole bar ahead."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And one more, eyes ahead all the way."
+
+[[exercise]]
+id = "ahead-read"
+tempo = 72
+meter = [3, 4]
+ladder = { from = 66, to = 90, step = 6 }
+right = "C5 q 3, B4 e 2, C5 e 3, D5 q 4 | E5 h 5, C5 q 3 | D5 q. 4, C5 e 3, B4 q 2 | A4 h. 1 | B4 q 2, C5 e 3, D5 e 4, E5 q 5 | F5 h 5, D5 q 3 | C5 q 2, B4 e 1, C5 e 2, B4 q 1 | A4 h. 1"
+left = "A2 h. | C3 h. | D3 h. | A2 h. | E3 h. | D3 h. | E3 h. | A2 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 741 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 742 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 80
+sight = { seed = 743 }
+check = { notes = 0.85, window = 100 }

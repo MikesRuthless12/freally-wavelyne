@@ -1,0 +1,32 @@
+day = 96
+title = "Verse two, restless still"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a stopped watch. The hands frozen at one time, the cold back, the strap's creases, what happened at that minute."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 keeps Verse 1's restless shape — the same seven lines, the same uneven lengths, the late starts in the same places — so it sings to the same melody and keeps the same unease. Only the content moves on.
+
+Count the syllables of each line against its partner in Verse 1. **Syllables** in the grade means most sung lines fill their bar's notes (leaving at most two free) and no word is split by a rest.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Open Lyric ten. Write Verse 2, line for line the shape of Verse 1, a step further on, then sing the Pre-Chorus words again before the second Hook."
+targets = ["grade:syllables", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play both verses back to back. If one line of Verse 2 settles where its partner in Verse 1 was restless, decide whether you mean it: a single settled line can be the moment something changes."

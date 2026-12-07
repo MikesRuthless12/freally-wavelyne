@@ -1,0 +1,48 @@
+day = 70
+title = "Review: the rock arrangement, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the rock song gets finished. It opens on its riff, the bass and chords play the riff in unison, the verse is tight and the hook open, a bar of stops leads into the last hook, a solo peaks before a dip, and the ending makes its statement.
+
+Play it as a listener would, then close the gaps between your plan and the result.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your rock song. Play it from the top without stopping, and mark any moment that doesn't do what your plan says."
+start = { style = "rock", seed = 64, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes, then save the song as 'Rock — finished'. Check wants the first hook above the first verse in energy, the grade's Section contrast, a part sitting out between two sections it plays in, and an intro of eight bars or fewer."
+minutes = 12
+targets = ["energy:hook:verse", "grade:contrast", "drop-out", "intro:8"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write your plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "notebook"
+text = "Two or three sentences: how does the rock rhythm section's way of making a hook differ from the R&B song's?"
+targets = ["words:30"]

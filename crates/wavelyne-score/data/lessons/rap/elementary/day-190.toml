@@ -1,0 +1,44 @@
+day = 190
+title = "Counting the portfolio"
+minutes = 25
+gate = "song-list"
+
+[[step]]
+kind = "read"
+text = """
+Ten Days to the Elementary checkpoint. At R200 you'll review a portfolio: at least ten finished rap songs, a concept song among them, and a feature verse. This week is for making sure every song in it is really finished, and for going back to the very first one with everything you know now.
+
+Start by counting. A finished song has all its sections, words in every one that needs them, every rapped bar tapped, and a version saved. A song that's nearly finished is worth an afternoon; an abandoned sketch can stay a sketch.
+"""
+
+[[step]]
+kind = "make"
+id = "song-list"
+tool = "notebook"
+minutes = 10
+text = "List every rap song in your portfolio, one per line: its title, its style and whether it's finished. Mark the concept songs, and add a line for the feature verse."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "break"
+text = "A short break. Look at the list from across the room for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Read the list back. Count the finished songs. If any are nearly finished, they go on this week's list — R193 is set aside for them. Then find your first finished rap song, from the Beginner section. Tomorrow you'll open it again.
+"""
+
+[[step]]
+kind = "make"
+id = "week-list"
+tool = "notebook"
+text = "Write this week's list: the songs to finish, and the title of your first finished rap song."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "first-listen"
+tool = "flow"
+text = "Open your first finished rap song and play it from the top, just listening. Save a version called 'original' before anything changes."
+targets = ["song"]

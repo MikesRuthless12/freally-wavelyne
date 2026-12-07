@@ -1,0 +1,88 @@
+day = 112
+title = "Review: legato through the boxes"
+minutes = 25
+review = true
+gate = "review-boxes"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week the legato moves spread out: hammer-ons up the box and pull-offs down it, a swung blues lick, open-string legato in E, the second box with slides between the two, and hammer-ons inside chords. Each comes back now, then a phrase that travels between the boxes.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/hammer-lick"
+text = "The hammer-on lick."
+
+[[step]]
+kind = "review"
+item = "day-107/box-pulls"
+text = "Pull-offs down the box."
+
+[[step]]
+kind = "review"
+item = "day-108/blues-lick"
+text = "The blues lick, swung."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out."
+
+[[step]]
+kind = "review"
+item = "day-109/open-legato"
+text = "The E minor pentatonic with the open strings."
+
+[[step]]
+kind = "review"
+item = "day-110/box-two"
+text = "The second box."
+
+[[step]]
+kind = "review"
+item = "day-111/chord-hammers"
+text = "D, A, C and G, each blooming with a hammer-on."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is four bars. Bar one climbs the first box with hammer-ons and **slides up into the second**. Bar two hammers and pulls on string 2 up there, then slides back down string 3. Bar three falls through the first box with pull-offs to the A on string 4; bar four hammers and pulls on string 5 and pulls off to the low A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-boxes"
+view = "side"
+text = "Listen once, following the slides between the boxes."
+
+[[step]]
+kind = "timed"
+exercise = "review-boxes"
+text = "With the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-boxes"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next: legato in triplets and sixteenths, faster lines from the same few moves.
+"""
+
+[[exercise]]
+id = "review-boxes"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "4:5 e 1, 4:7 e 3 H, 3:5 e 1, 3:7 e 3 H, 3:9 q 3 S, r q | 2:8 e 2, 2:10 e 4 H, 2:8 e 2 P, 3:9 e 3, 3:7 h 3 S | 1:8 e 4, 1:5 e 1 P, 2:8 e 4, 2:5 e 1 P, 3:7 e 3, 3:5 e 1 P, 4:7 q 3 | 5:5 e 1, 5:7 e 3 H, 5:5 e 1 P, 6:8 e 4, 6:5 h 1 P"
+check = { window = 100 }

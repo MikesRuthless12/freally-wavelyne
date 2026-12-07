@@ -1,0 +1,68 @@
+day = 57
+title = "Three in a beat"
+minutes = 25
+gate = "first-triplets"
+
+[[step]]
+kind = "review"
+item = "day-012/first-eighths"
+text = "Warm up: two to a beat, “one-and, two-and”."
+
+[[step]]
+kind = "read"
+text = """
+You've split the beat into two (eighths) and into four (sixteenths). Split it into three and you get a **triplet**: three equal notes in one beat, joined by a bracket with a small 3 over it.
+
+Count "one-trip-let, two-trip-let". The first syllable lands on the beat, and all three are the same length. You heard triplets hiding inside swing last week; today all three of them are played.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-steps"
+slow = true
+text = "One to a beat, then three to a beat, then a whole bar of threes. The beat itself never moves."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-steps"
+text = "Say “one-trip-let” smoothly as you play, one syllable per note."
+
+[[step]]
+kind = "read"
+text = """
+The usual slip is to crowd the first two notes together and leave a gap before the next beat, so the triplet sounds like a gallop. Keep the three even and let the next number arrive on its own. Saying the count out loud is the quickest cure.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-triplets"
+text = "Eight bars of triplets mixed with quarters and halves."
+
+[[step]]
+kind = "timed"
+exercise = "first-triplets"
+text = "Each time you pass, the tempo rises a little. Three even notes in every bracket."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your hands, and sit back down tall."
+
+[[step]]
+kind = "perform"
+exercise = "first-triplets"
+text = "One take without stopping, the triplets round and even."
+
+[[exercise]]
+id = "triplet-steps"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | t t t q t t t q | t t t t t t t t t t t t | w" }
+
+[[exercise]]
+id = "first-triplets"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 64, step = 4 }
+rhythm = { key = "C4", pattern = "t t t q t t t q | t t t t t t h | q t t t q t t t | w | t t t t t t t t t q | h t t t q | q q t t t q | w" }

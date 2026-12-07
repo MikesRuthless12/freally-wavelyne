@@ -1,0 +1,123 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "producer",
+  "tier": "standard",
+  "id": "jazz-1930s-166-horn-section",
+  "name": "Jazz 1930s · 166 BPM · horn section",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1935–1984",
+  "genres": [
+    "jazz",
+    "swing",
+    "big band"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 66,
+      "max": 166,
+      "mode": 166
+    },
+    "keys": {
+      "values": [
+        "Bb",
+        "F",
+        "Db"
+      ],
+      "weights": [
+        2,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "blues",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "open_legato"
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.28
+      }
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "III",
+          "VI",
+          "II",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "iii",
+          "VI",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.44,
+      "seventh": 0.56,
+      "ninth": 0
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "timbreHint": "horn_section"
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "figure_with_gaps"
+      ],
+      "weights": [
+        6,
+        2
+      ]
+    }
+  }
+}

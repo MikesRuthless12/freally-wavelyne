@@ -1,0 +1,63 @@
+day = 15
+title = "Three beats in one note"
+minutes = 20
+gate = "dotted-half"
+
+[[step]]
+kind = "review"
+item = "day-010/waltz-three"
+text = "Warm up in three: the waltz from Day 10."
+
+[[step]]
+kind = "read"
+text = """
+A **dot** after a note makes it half as long again. A half note lasts two beats; a **dotted half note** lasts two plus one: three beats.
+
+In 3/4 a dotted half fills the whole bar: press on "one", hold through "two, three". In 4/4 it leaves one beat over, for a quarter note before or after it. Either way, count every beat you hold.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dotted-half-three"
+view = "side"
+text = "In three: some bars are one long note, held for all three beats."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-half-three"
+text = "Count “ONE, two, three” and keep the key down to the very end of each dotted half."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang and gently shake them loose."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-half"
+text = "In four: a dotted half and a quarter share each bar, in either order."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-half"
+text = "Count all four beats out loud. When the quarter comes first, the dotted half starts on beat two."
+
+[[step]]
+kind = "perform"
+exercise = "dotted-half"
+text = "One take through, every long note held its full three beats."
+
+[[exercise]]
+id = "dotted-half-three"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h. | q q q | h. | h q | q q q | h. | h q | h." }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "dotted-half"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h. q | q h. | h. q | w | q q h | h. q | q h. | w" }
+check = { window = 120, held = 0.8 }

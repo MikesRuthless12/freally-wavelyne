@@ -1,0 +1,249 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-127-disco-strings",
+  "type": "producer",
+  "name": "House 1990s · 127 BPM · disco strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1996-present",
+  "genres": [
+    "house",
+    "french house",
+    "disco",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "funk",
+    "dance-pop",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 122,
+      "max": 129,
+      "mode": 127
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    },
+    "humanize": {
+      "quantizeStrength": 0.86,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 3,
+        "clap": 4,
+        "closedHat": 5,
+        "openHat": 5,
+        "shaker": 7,
+        "conga": 8,
+        "perc": 8
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        2,
+        7
+      ],
+      "ghost": {
+        "prob": 0.26,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.2,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "conga",
+        "shaker",
+        "perc",
+        "rim",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2,
+      "tambourine": true
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      88
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.58,
+      "third": 0.3,
+      "leap": 0.12
+    },
+    "contour": {
+      "riff": 0.32,
+      "descend": 0.28,
+      "arch": 0.4
+    },
+    "chordToneBias": 0.74,
+    "halfStepDissonance": 0.06,
+    "endVariation": true,
+    "octaveJumpProb": 0.1,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "disco_strings"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "iii",
+          "vi",
+          "ii"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "VI",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.08,
+      "seventh": 0.46,
+      "ninth": 0.46
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        52,
+        86
+      ],
+      "topVoiceStepwise": true,
+      "adjacentSecondProb": 0.24
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.18
+  },
+  "bassline": {
+    "followRootsProb": 0.78,
+    "register": [
+      28,
+      48
+    ],
+    "glideProb": 0.1,
+    "passingTones": [
+      "P5",
+      "M3",
+      "M2",
+      "M6",
+      "m7",
+      "P8"
+    ],
+    "anticipationProb": 0.22
+  }
+}

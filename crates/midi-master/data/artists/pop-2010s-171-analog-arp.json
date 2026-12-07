@@ -1,0 +1,186 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2010s-171-analog-arp",
+  "type": "artist",
+  "name": "Pop 2010s · 171 BPM · analog arp",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2020s"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "rnb",
+    "pop"
+  ],
+  "relatedGenres": [
+    "pop-2020s",
+    "trap-soul",
+    "dance-pop"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 60,
+      "max": 171,
+      "mode": 171
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "lockTo808": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.1
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "early-2010s minor-key r&b",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 60,
+          "max": 85,
+          "mode": 72
+        },
+        "halfTime": false
+      },
+      "melody": {
+        "timbreHint": "drowned_sample",
+        "densityPerBar": [
+          1,
+          3
+        ]
+      },
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.05
+        }
+      },
+      "countermelody": {
+        "densityRatio": 0.2
+      }
+    },
+    {
+      "name": "synthwave",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 160,
+          "max": 175,
+          "mode": 171
+        },
+        "halfTime": true
+      },
+      "melody": {
+        "timbreHint": "analog_arp",
+        "densityPerBar": [
+          6,
+          10
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": "1_per_bar"
+      },
+      "countermelody": {
+        "densityRatio": 0.55
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "analog_arp"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "v",
+          "VI",
+          "III"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85
+  }
+}

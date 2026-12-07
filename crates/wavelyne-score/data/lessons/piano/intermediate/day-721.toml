@@ -1,0 +1,46 @@
+day = 721
+title = "Review: short and light"
+minutes = 25
+review = true
+gate = "mk721"
+
+[[step]]
+kind = "read"
+text = "Review Day: the week's staccato scales, an old tune played lighter than before, and a performance of the Mountain King that grows from a whisper."
+
+[[step]]
+kind = "review"
+item = "day-715/stac715-lh"
+text = "E major staccato, left hand."
+
+[[step]]
+kind = "review"
+item = "day-716/stac716-csm"
+text = "C sharp minor staccato, hands together."
+
+[[step]]
+kind = "review"
+item = "day-718/stac718-fm"
+text = "F minor staccato, hands together."
+
+[[step]]
+kind = "review"
+item = "day-111/peddlers-both"
+text = "Korobeiniki. Try its quarter notes a little detached this time."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "mk721"
+text = "The Mountain King: start very softly and grow louder bar by bar."
+
+[[exercise]]
+id = "mk721"
+tempo = 96
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "both"
+check = { window = 60, dynamics = "crescendo", touch = { right = "staccato" } }

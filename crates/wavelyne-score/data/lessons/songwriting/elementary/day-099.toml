@@ -1,0 +1,49 @@
+day = 99
+title = "Balance first"
+minutes = 30
+gate = "balance"
+
+[[step]]
+kind = "read"
+text = """
+The Song view shapes a demo by choosing what plays. The **Mixer** shapes how it sounds. Over the next days you'll practise a songwriter's mix on a loop in your song's style — the loop stands in for the song, and your song's own mix is never changed.
+
+Balance comes first: how loud each part is against the others. The songwriter's rule is that the melody leads. Start with every fader down, bring the Melody up to a comfortable level, then add each other part until it supports without covering.
+
+Check prints the loop through your mix and measures each strip's loudness; today the Melody should come out at least 3 loudness units above every other part.
+
+Leave room at the top. The master meter shows the **peak**, the loudest instant, in dBFS; 0 is the ceiling. Today's target keeps the print's peak at −6 dBFS or below — headroom, so nothing distorts.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Pull every fader down. Bring up the Melody first, then the Drums, Bass, Chords and Counter in turn, each until it supports the Melody without covering it."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["lead:melody:3", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears: two minutes of quiet."
+
+[[step]]
+kind = "read"
+text = "Ears tire, and a tired ear wants everything louder. Turn the monitor volume down and listen again: at a low level, the balance is easier to judge, and the melody should still lead."
+
+[[step]]
+kind = "make"
+id = "balance-quiet"
+tool = "mixer"
+text = "Listen at a low volume. Adjust whichever part disappears or pokes out."
+minutes = 4
+start = { style = "pop-60s-70s", seed = 787, bars = 8 }
+targets = ["lead:melody:3", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: the order you brought the faders up in, and the part that was hardest to place."
+targets = ["items:1"]

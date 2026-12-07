@@ -1,0 +1,97 @@
+day = 31
+title = "Accents that move"
+minutes = 25
+gate = "moving-accents"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. You can play full beats, fills and three rudiments; now comes **control**: notes at different heights inside the beat, quieter notes, decorated notes, and the busy, syncopated grooves they make possible. From today the timing window is a little narrower, too: aim for the middle of every click.
+
+It starts with accents. On Day 3 you learned two heights, the full stroke and the tap. Inside a fast stream of sixteenths, each stroke also has to **prepare the next one**, and that gives four kinds of stroke:
+
+- a **full** stroke starts high and bounces back up high;
+- a **down** stroke starts high and **stops low**: an accent with taps after it;
+- a **tap** starts low and stays low;
+- an **up** stroke starts low and **lifts high**: the tap just before an accent.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the accent on every beat: single strokes in sixteenths, the right hand accenting each "one", "two", "three" and "four". Each accent is a down stroke, stopping low for the taps; the right hand's tap on each "and" is an up stroke, lifting for the next accent.
+
+Watch the drummer's right stick on the stage from the side: a down stroke on every number, an up stroke on every "and", while the left taps low between them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-on-beat"
+view = "side"
+text = "From the side: an accent on every beat, the right stick stopping low after it and lifting before the next."
+
+[[step]]
+kind = "try"
+exercise = "accent-on-beat"
+text = "Wait mode: down stroke, tap, up stroke, tap."
+
+[[step]]
+kind = "timed"
+exercise = "accent-on-beat"
+text = "In time, counting “one-e-and-a”. Loud on the numbers, every other note low."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake both hands out loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the accent moves through the beat, a bar at a time: on the numbers, then on every "e", then on every "and", then on every "a". The sticking stays R L R L, so the accent passes from the right hand to the left and back.
+
+The "e" and the "a" belong to the **left hand**, so bars two and four are its turn to accent. If the accents blur, stop and play just the accented notes, then put the taps back in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "moving-accents"
+view = "front"
+text = "Four bars: the accent on the numbers, the “e”s, the “and”s, then the “a”s."
+
+[[step]]
+kind = "try"
+exercise = "moving-accents"
+text = "Wait mode: say the count and lean on the accented word."
+
+[[step]]
+kind = "timed"
+exercise = "moving-accents"
+text = "Four bars, a little faster each time you pass. Accents high, taps low."
+
+[[step]]
+kind = "perform"
+exercise = "moving-accents"
+text = "One take, start to finish, every accent clearly louder than the taps."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 31: four kinds of stroke, and accents anywhere in the beat. Tomorrow the snare gets a third height, softer than a tap: the ghost note.
+"""
+
+[[exercise]]
+id = "accent-on-beat"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "moving-accents"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | xXxx xXxx xXxx xXxx | xxXx xxXx xxXx xxXx | xxxX xxxX xxxX xxxX", sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL" }
+check = { window = 100, accents = "written" }

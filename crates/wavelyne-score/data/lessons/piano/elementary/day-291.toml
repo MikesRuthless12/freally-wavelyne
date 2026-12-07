@@ -1,0 +1,60 @@
+day = 291
+title = "Ode to Joy in three keys"
+minutes = 25
+gate = "ode-f"
+
+[[step]]
+kind = "review"
+item = "day-290/trans-chords"
+text = "Warm up: tune and chords in G."
+
+[[step]]
+kind = "read"
+text = "Beethoven's Ode to Joy, which you played in the Beginner section, in its own key and then moved: down to F, and up to A. The sheet shows the first; your ears and the shape do the rest."
+
+[[step]]
+kind = "try"
+exercise = "ode-home"
+text = "As written."
+
+[[step]]
+kind = "try"
+exercise = "ode-f"
+memory = true
+text = "Moved down a step: start a whole step lower."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ode-a"
+memory = true
+text = "Moved up a step."
+
+[[exercise]]
+id = "ode-home"
+tempo = 96
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "ode-f"
+tempo = 96
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+shift = -2
+check = { window = 80 }
+
+[[exercise]]
+id = "ode-a"
+tempo = 96
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+shift = 2
+check = { window = 80 }

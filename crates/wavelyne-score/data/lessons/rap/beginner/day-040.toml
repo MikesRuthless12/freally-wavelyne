@@ -1,0 +1,59 @@
+day = 40
+title = "The map of gears"
+minutes = 25
+gate = "gear-fix"
+
+[[step]]
+kind = "review"
+item = "day-039/mixed-gears"
+text = "Warm up: gears switching inside the bar."
+
+[[step]]
+kind = "read"
+text = """
+Look at Song 2's first verse on the flow grid as a whole: sixteen rows, each showing its subdivision. That is the verse's **map of gears**.
+
+A switch with no reason in the words can sound like showing off: the rhythm changes but nothing else does. A switch that arrives exactly where the words turn (a new thought, a list, a punch of emotion) sounds inevitable. Today you check each switch against its words.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gear-ladder"
+text = "Three bars, three gears: eighths, triplets, sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "gear-ladder"
+text = "Tap the ladder, letting each gear settle before the next."
+
+[[step]]
+kind = "make"
+id = "gear-map"
+tool = "notebook"
+text = "One line for each block of the verse: the gears it uses, and what the words are doing at each switch."
+targets = ["items:4"]
+
+[[step]]
+kind = "break"
+text = "Close your eyes, and hear the verse's gears in your head once."
+
+[[step]]
+kind = "make"
+id = "gear-fix"
+tool = "flow"
+text = "Rewrite the bar where a switch feels least connected to its words, either moving the switch or changing the words, then tap the whole verse in one take."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:16", "on-four:6", "fits", "pocket:50"]
+
+[[step]]
+kind = "read"
+text = """
+Save the verse as *Song 2, verse 1*. The pocket number on a verse with triplets will sit a little higher than on a verse of straight sixteenths, because triplets fall between the grid's cells; compare it with your own earlier takes, not with Song 1.
+"""
+
+[[exercise]]
+id = "gear-ladder"
+tempo = 100
+ladder = { from = 90, to = 120, step = 10 }
+rhythm = { key = "C4", pattern = "e e e e e e e e | t t t t t t t t t t t t | s s s s s s s s s s s s s s s s" }
+check = { window = 60 }

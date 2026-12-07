@@ -1,0 +1,45 @@
+day = 194
+title = "Endings"
+minutes = 30
+gate = "ending"
+
+[[step]]
+kind = "read"
+text = """
+How a song ends is the last thing a listener hears, and often what they remember. Rap songs tend to end in one of a few ways.
+
+**On the hook**: the last line of the last hook repeated, the final time alone. **The spoken outro**: a few plain words over the beat, as if the speaker turned to the room. **The hard stop**: the last word, then nothing — the beat cut with it. **The beat alone**: the words finish and the music plays out, sometimes with a part dropping away every few bars.
+
+Each says something different. A hard stop says *that's all*. The beat alone says *the world goes on*. The repeated hook says *remember this*.
+"""
+
+[[step]]
+kind = "make"
+id = "endings-list"
+tool = "notebook"
+text = "Go through your portfolio list and write how each song ends now — or 'no ending' where it simply stops at the last hook."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "ending"
+tool = "flow"
+text = "Choose a song with no ending and give it an Outro in one of the four ways. Tap any words you add."
+targets = ["has:outro", "fits"]
+
+[[step]]
+kind = "break"
+text = "A short break. Then play the last minute of the song you changed."
+
+[[step]]
+kind = "read"
+text = """
+For an ending with the beat alone, switch parts off in the Outro — the drums first, or the bass — so the music thins out as it goes. Switching a part off in one section keeps its clip, so nothing is lost if you change your mind.
+"""
+
+[[step]]
+kind = "make"
+id = "ending-note"
+tool = "notebook"
+text = "Save a version called 'ending'. Write the ending you chose and what it says about the song."
+targets = ["items:1"]

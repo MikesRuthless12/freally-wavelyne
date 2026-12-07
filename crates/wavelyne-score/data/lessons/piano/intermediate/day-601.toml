@@ -1,0 +1,53 @@
+day = 601
+title = "After the rehearsal"
+minutes = 25
+gate = "weak601"
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's summaries point at the weakest spots. For many players it's the end of the Bourrée: the sixteenths of bar 15 and the cadence after them.
+
+Fix a weak spot by going smaller and slower: just those bars, at a tempo where they're clean three times in a row, then up the ladder. Then put them back into the piece.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bourree-15-16"
+text = "Bars 15–16, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "weak601"
+text = "Bars 13–16, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "An item the spaced review has picked for you."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And another."
+
+[[exercise]]
+id = "bourree-15-16"
+tempo = 60
+meter = [4, 4]
+right = "E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+left = "E3 q 1, E2 q 5, A2 q 2, B2 q 1 | E2 h. 5, r q"
+check = { window = 75 }
+
+[[exercise]]
+id = "weak601"
+tempo = 72
+meter = [4, 4]
+ladder = { from = 72, to = 96, step = 6 }
+right = "E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+left = "E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 1, E2 q 5, A2 q 2, B2 q 1 | E2 h. 5, r q"
+check = { window = 65 }

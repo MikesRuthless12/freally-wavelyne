@@ -1,0 +1,105 @@
+day = 9
+title = "Touch: smooth and short, loud and soft"
+minutes = 25
+gate = "balanced"
+
+[[step]]
+kind = "review"
+item = "day-008/together-fifth"
+text = "Warm up: yesterday's hands-together line."
+
+[[step]]
+kind = "read"
+text = """
+The same notes can sound completely different depending on how you touch them. Today we explore that.
+
+A curved line over notes — a **slur** — means play them **legato**, smooth and joined. A dot over or under a note means **staccato**: short and detached. For staccato, let the key bounce up straight away, with a light flick from the wrist, as if the key were hot.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "short-tune-staccato"
+view = "side"
+text = "From the side: a small bounce from the wrist, the fingertip leaving the key at once."
+
+[[step]]
+kind = "read"
+text = """
+Between soft and loud there are shades. From quietest to loudest: *p* (soft), *mp* (moderately soft), *mf* (moderately loud), *f* (loud). We'll play one short tune four ways: smooth and soft, smooth and loud, short and soft, short and loud.
+"""
+
+[[step]]
+kind = "try"
+exercise = "short-tune-legato-soft"
+text = "Smooth and soft — legato, *p*."
+
+[[step]]
+kind = "try"
+exercise = "short-tune-legato-loud"
+text = "Smooth and loud — legato, *f*."
+
+[[step]]
+kind = "try"
+exercise = "short-tune-staccato"
+text = "Short and soft — staccato, *p*."
+
+[[step]]
+kind = "try"
+exercise = "short-tune-staccato-loud"
+text = "Short and loud — staccato, *f*."
+
+[[step]]
+kind = "break"
+text = "Shake out your wrists — staccato is light work, but it is still work."
+
+[[step]]
+kind = "read"
+text = """
+When the hands play together, the melody should sing above the accompaniment. That's called **balance**: the right hand a little louder, the left hand a little softer, so the tune comes through.
+"""
+
+[[step]]
+kind = "try"
+exercise = "balanced"
+text = "Yesterday's piece again, with the left hand softer than the right."
+
+[[step]]
+kind = "timed"
+exercise = "balanced"
+text = "In time, keeping the balance: the melody on top."
+
+[[exercise]]
+id = "short-tune-legato-soft"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1"
+check = { touch = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "short-tune-legato-loud"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1"
+check = { touch = "legato", soft_loud = "loud" }
+
+[[exercise]]
+id = "short-tune-staccato"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1"
+check = { touch = "staccato", soft_loud = "soft" }
+
+[[exercise]]
+id = "short-tune-staccato-loud"
+tempo = 66
+meter = [4, 4]
+right = "E4 q 3, F4 q 4, G4 q 5, F4 q 4 | E4 q 3, D4 q 2, C4 h 1"
+check = { touch = "staccato", soft_loud = "loud" }
+
+[[exercise]]
+id = "balanced"
+tempo = 56
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, D4 q 2, F4 q 4 | E4 q 3, D4 q 2, C4 h 1 | E4 q 3, F4 q 4, G4 q 5, E4 q 3 | D4 q 2, D4 q 2, C4 h 1"
+left = "C3+G3 w 5+1 | C3+G3 w 5+1 | C3+G3 w 5+1 | C3+G3 w 5+1"
+check = { window = 120, balance = 10, spread = 60 }

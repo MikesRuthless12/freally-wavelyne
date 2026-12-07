@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-117-disco-strings",
+  "type": "artist",
+  "name": "Disco 1970s · 117 BPM · disco strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "disco"
+  ],
+  "era": "1974-present",
+  "genres": [
+    "disco",
+    "soul"
+  ],
+  "relatedGenres": [
+    "disco",
+    "dance-pop",
+    "funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 129,
+      "mode": 117
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Dm",
+        "F#m",
+        "D",
+        "Bb"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.25,
+      "seventh": 0.65,
+      "ninth": 0.1
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "bVII",
+          "bIII"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "los angeles 1978",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 112,
+          "max": 120,
+          "mode": 117
+        }
+      },
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.55,
+          "velocities": {
+            "main": [
+              0.72,
+              0.95
+            ]
+          }
+        },
+        "percs": {
+          "lanes": [
+            "conga",
+            "perc"
+          ]
+        }
+      }
+    },
+    {
+      "name": "new york 1975",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 120,
+          "max": 129,
+          "mode": 126
+        }
+      },
+      "drums": {
+        "snare": {
+          "clusterProb": 0.4,
+          "clusterHits": [
+            2,
+            2
+          ]
+        },
+        "percs": {
+          "lanes": [
+            "conga"
+          ]
+        }
+      },
+      "arrangement": {
+        "sectionBars": {
+          "intro": 8,
+          "verse": 32,
+          "hook": 32,
+          "outro": 16
+        }
+      }
+    }
+  ]
+}

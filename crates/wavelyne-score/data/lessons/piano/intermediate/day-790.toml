@@ -1,0 +1,63 @@
+day = 790
+title = "Kite Sonatina: the second subject"
+minutes = 25
+gate = "kite790-rh"
+
+[[step]]
+kind = "review"
+item = "day-788/kite788-a"
+text = "Warm up: bars 1–8, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bar 9 is the **second subject**: a new tune, now in A major, and gentler than the first — sing it rather than announce it. Its long-short rhythm, a dotted quarter then an eighth, gives it a lilt.
+
+Two runs to learn: bar 11 climbs the A major scale in sixteenths, thumb under after C sharp; bar 15 curls around C sharp and comes down. Bar 16 is the end of the exposition — one held A, then silence.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite790-c"
+text = "Bars 9–12, right hand. Thumb under after C sharp in the run."
+
+[[step]]
+kind = "try"
+exercise = "kite790-d"
+text = "Bars 13–16, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite790-rh"
+text = "Bars 9–16, right hand, singing."
+
+[[step]]
+kind = "timed"
+exercise = "kite790-rh"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "kite790-c"
+tempo = 56
+meter = [4, 4]
+right = "E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite790-d"
+tempo = 56
+meter = [4, 4]
+right = "E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite790-rh"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 72, step = 4 }
+right = "E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h"
+check = { window = 60 }

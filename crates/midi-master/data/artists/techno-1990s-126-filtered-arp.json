@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "techno-1990s-126-filtered-arp",
+  "type": "artist",
+  "name": "Techno 1990s · 126 BPM · filtered arp",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "techno"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "techno",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "techno"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 130,
+      "mode": 126
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.54
+    },
+    "humanize": {
+      "timingJitterMs": {
+        "bass808": 7
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 1
+    },
+    "snare": {
+      "stack": [
+        "clap"
+      ],
+      "reverb": "short"
+    },
+    "hihat": {
+      "fill": {
+        "figure": "triplet_burst",
+        "subdivision": "16T",
+        "prob": 0.25,
+        "at": [
+          "every_4_bars"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tom",
+        "conga",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        10
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "motifPitchCount": [
+      5,
+      10
+    ],
+    "monophonicBias": 1,
+    "chordToneBias": 0.3,
+    "timbreHint": "filtered_arp"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 16,
+      "verse": 32,
+      "hook": 16,
+      "bridge": 16,
+      "outro": 16
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.9,
+        "beats": 8
+      },
+      "switchUpProb": 0.05
+    }
+  }
+}

@@ -1,0 +1,72 @@
+day = 926
+title = "Only three diminished sevenths"
+minutes = 25
+gate = "dim-c-926"
+
+[[step]]
+kind = "review"
+item = "day-925/gsm-l-925"
+text = "Warm up: G sharp minor, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Because a diminished seventh is built of equal steps, there are only three different ones: on C, on C sharp and on D. Every other is one of these spelled another way — the one on E flat, F sharp or A is the C chord again, starting elsewhere.
+
+Learn those three and you know them all. Today each one broken over two octaves; then the melodic minor of G sharp.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dim-c-926"
+text = "The diminished seventh on C, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "dim-c-926"
+text = "In time."
+
+[[step]]
+kind = "try"
+exercise = "dim-cs-926"
+text = "On C sharp: watch the stage's fingering and copy it."
+
+[[step]]
+kind = "try"
+exercise = "dim-d-926"
+text = "On D, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gsmm-926"
+text = "G sharp melodic minor, right hand: up melodic, down natural."
+
+[[exercise]]
+id = "dim-c-926"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "C", mode = "minor", octaves = 2, hand = "right", span = "octave", chord = "diminished-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "dim-cs-926"
+tempo = 66
+arpeggio = { key = "C#", mode = "minor", octaves = 2, hand = "right", span = "octave", chord = "diminished-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "dim-d-926"
+tempo = 66
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "left", span = "octave", chord = "diminished-7" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "gsmm-926"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "G#", mode = "melodic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }

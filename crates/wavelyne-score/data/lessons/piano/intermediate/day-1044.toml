@@ -1,0 +1,66 @@
+day = 1044
+title = "The Romantic waltz"
+minutes = 25
+gate = "aw-1"
+
+[[step]]
+kind = "timed"
+exercise = "bm1044"
+text = "Warm up: B harmonic minor, two octaves, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A Romantic **waltz** is a dance in three with a lilt: beat one is the floor, beats two and three float. The left hand does the dancing — a bass note on one, a light chord on two and three — while the right hand sings.
+
+**Autumn Waltz** is in B minor. Today the first eight bars: the left hand's pattern alone, then the tune, then together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "aw-l1"
+text = "The left hand alone: bass, chord, chord."
+
+[[step]]
+kind = "try"
+exercise = "aw-r1"
+text = "The tune, bars 1–8."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "aw-1"
+text = "Together, bars 1–8: one strong, two and three light."
+
+[[exercise]]
+id = "bm1044"
+tempo = 100
+ladder = { from = 88, to = 104, step = 4 }
+scale = { key = "B", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "aw-l1"
+tempo = 108
+meter = [3, 4]
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i", hand = "left", pattern = "waltz" }
+check = { window = 70, accents = "one" }
+
+[[exercise]]
+id = "aw-r1"
+tempo = 108
+meter = [3, 4]
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q"
+check = { window = 70 }
+
+[[exercise]]
+id = "aw-1"
+tempo = 108
+meter = [3, 4]
+ladder = { from = 88, to = 108, step = 10 }
+chords = { key = "B", mode = "minor", progression = "i iv V7 i VI iv V7 i", hand = "left", pattern = "waltz" }
+right = "F#5 h, D5 q | E5 q., G5 e, B4 q | A#4 h, C#5 q | B4 h, F#4 q | G4 q., A4 e, B4 q | E5 h, D5 q | C#5 q, E5 q, A#4 q | B4 h, A4 q"
+check = { window = 70, accents = "one" }

@@ -1,0 +1,47 @@
+day = 966
+title = "Review: the Prelude at tempo"
+minutes = 25
+review = true
+gate = "pre-966"
+
+[[step]]
+kind = "read"
+text = "Review Day. Items from the fortnight, then a take of the Prelude at its new tempo."
+
+[[step]]
+kind = "review"
+item = "day-958/ebmm-958"
+text = "E flat melodic minor."
+
+[[step]]
+kind = "review"
+item = "day-961/bc-961"
+text = "B major in contrary motion."
+
+[[step]]
+kind = "review"
+item = "day-962/db-962"
+text = "D flat major."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "pre-966"
+text = "Prelude in B flat minor: one take."
+
+[[exercise]]
+id = "pre-966"
+tempo = 80
+meter = [4, 4]
+rit = 1
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h | Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 60, pedal = "legato" }

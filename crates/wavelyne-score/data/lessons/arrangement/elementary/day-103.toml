@@ -1,0 +1,46 @@
+day = 103
+title = "Lifting the last chorus"
+minutes = 30
+gate = "lift"
+
+[[step]]
+kind = "read"
+text = """
+A key change lifts the last chorus by moving everything up. The same feeling can come from register and harmony: the backing an octave higher, a second harmony note added, the melody's highest phrase raised where it stays singable.
+
+The bridge you stripped on Day 99 makes this work. After almost nothing, the last chorus arrives with more than the first one had.
+"""
+
+[[step]]
+kind = "make"
+id = "lift"
+tool = "song"
+text = "Carry on with your R&B song: make the last hook's clips unique, move its counter up an octave, and add a second harmony note where it fits; if the song has fewer than three hooks, Duplicate the last one first. Check counts the hooks, and wants the first hook above the first bridge in energy."
+start = { style = "rnb-2000s", seed = 99, song = true }
+minutes = 12
+targets = ["grade:hookReturns", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Play the bridge into the last hook, then the first hook, back to back. The last should be the larger of the two. If they sound the same size, lift one more thing in the last hook: its melody's highest phrase up an octave, if it stays in a comfortable range.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "song"
+text = "Play the first hook and the last hook back to back, and add one more lift to the last if they sound the same size."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Last chorus lift'. One line: list what the last hook has that the first doesn't."
+targets = ["items:1"]

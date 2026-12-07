@@ -1,0 +1,55 @@
+day = 654
+title = "A round in 6/8"
+minutes = 25
+gate = "mice654"
+
+[[step]]
+kind = "review"
+item = "day-653/jig-all653"
+text = "Warm up: Hilltop Jig."
+
+[[step]]
+kind = "read"
+text = """
+A round in 6/8: Three Blind Mice, moved into E major. The stage starts the tune, and you come in two bars later with the same tune, so you hear it against itself.
+
+Keep your own beat, and don't follow the other voice. If you lose your place, listen for the bar lines and join in again.
+"""
+
+[[step]]
+kind = "try"
+exercise = "mice-rh654"
+text = "Three Blind Mice in E, right hand, alone first."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "mice654"
+text = "The round: come in two bars after the stage."
+
+[[step]]
+kind = "review"
+item = "day-282/row-round"
+text = "Row, Row, Row Your Boat — the first round you played."
+
+[[exercise]]
+id = "mice-rh654"
+tempo = 84
+shift = 4
+classic = "three-blind-mice"
+bars = [1, 16]
+hands = "right"
+check = { window = 80 }
+
+[[exercise]]
+id = "mice654"
+tempo = 84
+shift = 4
+round = 2
+classic = "three-blind-mice"
+bars = [1, 16]
+hands = "right"
+check = { window = 75 }

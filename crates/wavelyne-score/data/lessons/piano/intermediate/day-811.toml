@@ -1,0 +1,51 @@
+day = 811
+title = "The sonatina's sevenths, hands together"
+minutes = 25
+gate = "d7-811-a"
+
+[[step]]
+kind = "review"
+item = "day-803/d7-803-a"
+text = "Warm up: the A seventh, right hand."
+
+[[step]]
+kind = "read"
+text = "The sonatina lives on two dominant sevenths: A seventh, which leads to its home key D, and E seventh, which leads to A in the exposition. Today the A seventh and the D seventh hands together over two octaves. Listen to how each one hangs in the air at the top and bottom, waiting to resolve."
+
+[[step]]
+kind = "try"
+exercise = "d7-811-d"
+text = "The D seventh, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-811-d"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "d7-811-a"
+text = "The A seventh, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "d7-811-a"
+text = "In time, up the ladder. The hands meet exactly on every note."
+
+[[exercise]]
+id = "d7-811-d"
+tempo = 56
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "d7-811-a"
+tempo = 56
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "A", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }

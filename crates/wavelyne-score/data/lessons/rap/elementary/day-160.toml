@@ -1,0 +1,52 @@
+day = 160
+title = "Polishing the feature"
+minutes = 30
+gate = "polish"
+
+[[step]]
+kind = "read"
+text = """
+A feature is heard right next to the host's verse, so listeners compare. That makes every bar count: a feature with four empty bars feels longer than one with none, even at the same length.
+
+Polish in two passes. First, **filler**, which you hunted in Song 3: *just*, *really*, *like*, *kind of*, *you know*. Each one you cut frees a syllable for something that matters, or a rest. Second, **the two quietest bars**: the bars you'd skip if you were listening. Rewrite them so they carry a picture, a rhyme or a turn.
+"""
+
+[[step]]
+kind = "make"
+id = "filler-hunt"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: copy out every filler word in your feature with its bar number. Then name your two quietest bars."
+targets = ["items:2", "timer"]
+
+[[step]]
+kind = "make"
+id = "polish"
+tool = "flow"
+text = "Save a version called 'before polish'. Cut the filler you listed, rewrite your two quietest bars, and tap every changed bar."
+start = { style = "ny-drill", seed = 155, song = true }
+targets = ["fits", "cliches:1", "bars:verse:16"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Then come back to the diff."
+
+[[step]]
+kind = "read"
+text = """
+Open the diff between 'before polish' and now. It shows the words line by line, old against new. Read the changed bars in pairs. Usually the new one is tighter. Sometimes the old one had a rhythm or a sound the new one lost; then bring that piece back into the new bar, or type the old bar back in.
+"""
+
+[[step]]
+kind = "make"
+id = "diff-choice"
+tool = "flow"
+text = "For each changed pair in the diff, keep the stronger bar — or join the best of both — and tap anything you change."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "polish-note"
+tool = "notebook"
+text = "Save a version called 'polished'. Write how many syllables of filler you cut, and one bar as it was and as it is."
+targets = ["items:2"]

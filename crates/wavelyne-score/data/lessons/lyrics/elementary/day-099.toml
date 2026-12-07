@@ -1,0 +1,38 @@
+day = 99
+title = "Looking back"
+minutes = 30
+gate = "stock-take"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about your notebook itself: its pages of keys and kettles and suitcases, the oldest page, the one you'd least like anyone to read."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Six lyrics so far in this section, and they don't sound alike. An AAA song with a refrain. An AABA song with a bridge in the middle. A verse–chorus song spoken to *you*. A verse–chorus song with a bridge, built from images. A story told in the third person. A song whose shape carries its feeling.
+
+That's three forms and three points of view already. Today you take stock, and choose one to make better.
+"""
+
+[[step]]
+kind = "make"
+id = "stock-take"
+tool = "notebook"
+text = "One line for each of Lyrics five to ten: its form, its point of view, and one thing it does in craft terms."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "revise-one"
+tool = "lyrics"
+text = "Open the one of the six you'd most like to improve, save a named version, and make one rewrite — the change you've known it needed."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Look at your stock-take for what's missing. A form you haven't tried twice, a person you haven't written in since its first time: those are good places to point the next lyric."

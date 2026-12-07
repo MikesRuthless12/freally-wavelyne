@@ -1,0 +1,86 @@
+day = 68
+title = "A blues in E: the walking boogie"
+minutes = 25
+gate = "blues-in-e"
+
+[[step]]
+kind = "review"
+item = "day-067/seventh-groove"
+text = "Warm up: the seventh groove."
+
+[[step]]
+kind = "read"
+text = """
+The other classic blues bass line walks the whole dominant-seventh chord with its sixth: **root, third, fifth, sixth, flat seventh, sixth, fifth, third**, eight swung eighths that climb and fall back in every bar. It's called the **boogie**.
+
+In **E**, in the open position, the line starts on the open E: G# at the E string's fret 4, B and C# on the A string, the open D, then back down. On **A** it starts on the open A and touches the open G at the top. On **B** it lies in the first position, starting at the A string's fret 2.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "boogie-shape"
+view = "side"
+text = "The boogie on E and on A."
+
+[[step]]
+kind = "timed"
+exercise = "boogie-shape"
+text = "In time, swung. Let the open strings ring right up to the next note."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole twelve-bar blues in **E**: **E, E, E, E, A, A, E, E, B, A, E, B**, and a last E. The form is the same as in A, just in a new key. Count the bars as you go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-in-e"
+view = "front"
+text = "Twelve bars of walking boogie in E."
+
+[[step]]
+kind = "try"
+exercise = "blues-in-e"
+text = "Wait mode once, for the B bars."
+
+[[step]]
+kind = "timed"
+exercise = "blues-in-e"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "blues-in-e"
+text = "One time round, and the last E."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 68: the walking boogie. Tomorrow, the blues in a minor key.
+"""
+
+[[exercise]]
+id = "boogie-shape"
+tempo = 76
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+bass = "4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 3:0 e, 3:4 e, 2:2 e, 2:4 e, 1:0 e, 2:4 e, 2:2 e, 3:4 e | 3:0 e, 3:4 e, 2:2 e, 2:4 e, 1:0 e, 2:4 e, 2:2 e, 3:4 e | 4:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "blues-in-e"
+tempo = 84
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 112, step = 4 }
+bass = "4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 3:0 e, 3:4 e, 2:2 e, 2:4 e, 1:0 e, 2:4 e, 2:2 e, 3:4 e | 3:0 e, 3:4 e, 2:2 e, 2:4 e, 1:0 e, 2:4 e, 2:2 e, 3:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 3:2 e, 2:1 e, 2:4 e, 1:1 e, 1:2 e, 1:1 e, 2:4 e, 2:1 e | 3:0 e, 3:4 e, 2:2 e, 2:4 e, 1:0 e, 2:4 e, 2:2 e, 3:4 e | 4:0 e, 4:4 e, 3:2 e, 3:4 e, 2:0 e, 3:4 e, 3:2 e, 4:4 e | 3:2 e, 2:1 e, 2:4 e, 1:1 e, 1:2 e, 1:1 e, 2:4 e, 2:1 e | 4:0 w"
+check = { window = 100 }

@@ -1,0 +1,70 @@
+day = 725
+title = "One scale, two touches"
+minutes = 25
+gate = "sc725-fm"
+
+[[step]]
+kind = "review"
+item = "day-724/rag724"
+text = "Warm up: the rag with its lighter bass."
+
+[[step]]
+kind = "read"
+text = "A technique Day. Each key twice: once legato and quick, once staccato and a little slower. Switching between them keeps both touches honest — and moving from item to item, rather than drilling one for ten minutes, makes them stick better."
+
+[[step]]
+kind = "timed"
+exercise = "sc725-e"
+text = "E major, hands together, legato, up the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "sc725-e-stac"
+text = "E major again, staccato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sc725-fm"
+text = "F harmonic minor, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "sc725-csm-stac"
+text = "C sharp harmonic minor, staccato."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "A minute of anything you like in E major — a tune, chords, or the rag's opening moved into E."
+
+[[exercise]]
+id = "sc725-e"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc725-e-stac"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "sc725-fm"
+tempo = 76
+ladder = { from = 76, to = 88, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc725-csm-stac"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }

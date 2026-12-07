@@ -1,0 +1,48 @@
+day = 1169
+title = "Review: bursts, turns and the thumb"
+minutes = 25
+review = true
+gate = "q18-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: this week's technique, then the toccata's first part as a performance — slow, but whole.
+"""
+
+[[step]]
+kind = "review"
+item = "day-1164/pivot"
+text = "The thumb pivot."
+
+[[step]]
+kind = "review"
+item = "day-1165/turns"
+text = "Hands taking turns."
+
+[[step]]
+kind = "review"
+item = "day-1166/king"
+text = "The Mountain King, as fast as it stays clean."
+
+[[step]]
+kind = "review"
+item = "day-1163/d-ht"
+text = "D major, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "q18-take"
+text = "Quicksilver bars 1 to 8 at ♩ = 52, without stopping."
+
+[[exercise]]
+id = "q18-take"
+tempo = 52
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e"
+check = { window = 50 }

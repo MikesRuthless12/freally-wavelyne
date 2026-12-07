@@ -1,0 +1,102 @@
+day = 30
+title = "Checkpoint: the end of the Beginner section"
+minutes = 30
+checkpoint = true
+gate = "first-study"
+
+[[step]]
+kind = "read"
+text = """
+Thirty Days. Today is the Beginner section's checkpoint: a look back over everything, in four parts and a performance. The fingers taking turns on the open strings; reading at sight; a melody over three strings; two voices with forte and piano; and the study you learned yesterday, whole.
+
+Take your time between the parts. Look at each one before you play, sit tall, and count.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-open"
+text = "The thumb and the fingers in turn over the open strings: rest strokes, i and m alternating."
+
+[[step]]
+kind = "timed"
+exercise = "cp-sight"
+text = "A line you have never seen: look for a few seconds, then play it in time without stopping."
+
+[[step]]
+kind = "timed"
+exercise = "cp-melody"
+text = "A melody over the three treble strings, in phrases, with eighth notes."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the next part."
+
+[[step]]
+kind = "review"
+item = "day-027/valley-song"
+text = "Two voices: Valley Song, a bass on every first beat and the melody in front. Forte for eight bars, then piano."
+
+[[step]]
+kind = "break"
+text = "A last short rest before the study. Shake out your hands and settle the guitar on your left thigh."
+
+[[step]]
+kind = "read"
+text = """
+The study: sixteen bars, the first half forte in two voices, the second half piano, climbing to the G above the staff and coming home to a long A.
+
+Look through it once more, then play it from start to finish without stopping.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-study"
+view = "front"
+text = "Listen once, following the sheet."
+
+[[step]]
+kind = "perform"
+exercise = "first-study"
+text = "Sixteen bars, forte then piano. Start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the Beginner section. On Day 1 you sat with the guitar for the first time and played the open basses with the thumb. Now you play rest strokes with i and m, read nine notes from the staff over three strings in the first position, play melodies in phrases with eighths and dotted rhythms, and play two voices at once with forte and piano.
+
+Next comes the Elementary section: the bass strings' own notes in the first position, sharps and naturals, and then melodies with the thumb playing a bass beneath them, in three and six beats to the bar.
+"""
+
+[[exercise]]
+id = "cp-open"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "6:0 q, 3:0 e i, 2:0 e m, 1:0 q i, 2:0 q m | 5:0 q, 3:0 e i, 2:0 e m, 1:0 e i, 2:0 e m, 3:0 q i | 4:0 q, 3:0 q i, 2:0 e m, 1:0 e i, 2:0 q m | 6:0 h, 1:0 h i"
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-sight"
+tempo = 60
+meter = [4, 4]
+click = "all"
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h"], seed = 31 }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-melody"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "G3 q, A3 q, B3 q, D4 q | C4 e, B3 e, A3 q, G3 h | B3 q, C4 q, D4 q, F4 q | E4 e, D4 e, C4 q, D4 h | G4 q, F4 q, E4 q, D4 q | C4 q., B3 e, A3 h | B3 q, D4 q, C4 e, B3 e, A3 q | G3 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "first-study"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 64, step = 4 }
+right = "A2+A3 q, C4 e, B3 e, A3 q, E4 q | E2+B3 q, D4 e, C4 e, B3 q, G3 q | A2+C4 q, E4 e, D4 e, C4 q, A3 q | E2+B3 h, E2+E4 h | D3+F4 q, E4 e, D4 e, C4 q, D4 q | A2+E4 q, D4 e, C4 e, B3 q, A3 q | E2+B3 q, C4 q, D4 q, B3 q | A2+A3 w | A2+C4 q, D4 q, E4 q, F4 q | G4 h, E4 h | D3+F4 q, E4 e, D4 e, C4 q, D4 q | E2+E4 h, B3 h | A2+C4 e, D4 e, E4 e, F4 e, G4 q, E4 q | D3+F4 q, D4 q, E2+B3 q, D4 q | A2+C4 q, B3 e, A3 e, E2+G3 q, B3 q | A2+A3 w"
+check = { window = 120, dynamics = "echo" }

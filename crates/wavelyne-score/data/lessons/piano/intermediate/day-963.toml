@@ -1,0 +1,54 @@
+day = 963
+title = "Snowfall Waltz: rubato"
+minutes = 25
+gate = "wal-963"
+
+[[step]]
+kind = "review"
+item = "day-962/fs-962"
+text = "Warm up: F sharp major."
+
+[[step]]
+kind = "read"
+text = """
+A waltz breathes. The middle of a phrase may press forward a little and its end relax — small breaths after bars 4, 8 and 12, and a real slowing in the last two bars.
+
+The left hand follows the right: when the tune lingers, the oom-pah-pah lingers with it. Then a diminished seventh, hands together, to finish.
+"""
+
+[[step]]
+kind = "try"
+exercise = "wal-963"
+text = "The whole waltz, breathing with the phrases."
+
+[[step]]
+kind = "timed"
+exercise = "wal-963"
+text = "In time from ♩ = 120."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "dim-963"
+text = "The diminished seventh on D, hands together."
+
+[[exercise]]
+id = "wal-963"
+tempo = 120
+meter = [3, 4]
+ladder = { from = 120, to = 128, step = 4 }
+rit = 2
+breathe = [4, 8, 12]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "dim-963"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }

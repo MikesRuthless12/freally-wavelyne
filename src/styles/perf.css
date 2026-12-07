@@ -1,0 +1,381 @@
+/*
+ * ⛔⛔ THE PERFORMANCE METER — TASK-638, the titlebar's line and its ▾ detail.
+ *
+ * ⚠ **On the bar's ground** (the owner's TASK-638: *"on the bar's ground, in the
+ * kit's styles"*): no display window, so its figures keep AA on the ground in
+ * both themes — the value in the first ink, the label in the second, the
+ * audio figure amber near the line and red once a block was late (both ≥ 4.5:1
+ * on the ground, light and dark). The bars are four segments: an outline off, a
+ * fill on — shape as well as colour.
+ *
+ * ⛔ Every `:hover` is followed by `:not(:disabled)` (`disabled.hover.test.ts`),
+ * and the ▾ wears the fleet's four looks (`toggles.test.ts`): gray, white under
+ * the pointer, Freally green open — its own `:hover` on the open rule.
+ */
+
+/* ── The line ─────────────────────────────────────────────────────────────── */
+.wavelyne-perf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* One figure: its label, its value, its bar. */
+.wavelyne-perf-figure {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wavelyne-perf-label {
+  color: var(--color-text-2);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ⛔ Tabular mono digits: a figure changing must not shuffle the line. */
+.wavelyne-perf-value {
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⚠ The audio figure near the line, and once a block was late: the value's
+ * ink, beside the bar's — the number is the information either way. */
+.wavelyne-perf-figure[data-tone='near'] .wavelyne-perf-value {
+  color: var(--color-warning);
+}
+
+.wavelyne-perf-figure[data-tone='late'] .wavelyne-perf-value {
+  color: var(--color-error);
+}
+
+/* The drawing's │: a 1 px rule with the kit's lit edge. */
+.wavelyne-perf-rule {
+  flex: none;
+  inline-size: 1px;
+  block-size: 16px;
+  background: var(--color-ctl-line);
+  box-shadow: 1px 0 0 var(--kit-lit-edge);
+}
+
+/* ── The four-segment bar ─────────────────────────────────────────────────── */
+.wavelyne-perf-bar {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 1px;
+  block-size: 10px;
+}
+
+.wavelyne-perf-seg {
+  box-sizing: border-box;
+  inline-size: 4px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 1px;
+  background: transparent;
+}
+
+.wavelyne-perf-seg[data-state='lit'] {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-perf-bar[data-tone='near'] .wavelyne-perf-seg[data-state='lit'] {
+  border-color: var(--color-warning);
+  background: var(--color-warning);
+}
+
+.wavelyne-perf-bar[data-tone='late'] .wavelyne-perf-seg[data-state='lit'] {
+  border-color: var(--color-error);
+  background: var(--color-error);
+}
+
+/* ⛔ The audio thread's longest block of the second, as a tick across the bar. */
+.wavelyne-perf-tick {
+  position: absolute;
+  inset-block: -2px;
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background: var(--color-text);
+  pointer-events: none;
+}
+
+/* ── The ▾: a dense cap, the fleet's four looks ───────────────────────────── */
+.wavelyne-perf-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--hit-target-min);
+  block-size: var(--hit-target-min);
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  box-shadow: inset 0 1px 0 var(--kit-cap-hi);
+  color: var(--color-text-2);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.wavelyne-perf-toggle:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+/* ⛔ Open is on: Freally green, and it outranks the hover — its own `:hover`. */
+.wavelyne-perf-toggle[data-on='true'],
+.wavelyne-perf-toggle[data-on='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-perf-toggle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-perf-toggle > svg {
+  inline-size: 12px;
+  block-size: 12px;
+  pointer-events: none;
+}
+
+/* ── The detail ───────────────────────────────────────────────────────────── */
+.wavelyne-perf-detail {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  inline-size: min(36rem, calc(100vw - var(--space-4)));
+  max-block-size: min(40rem, calc(100vh - var(--titlebar-height) - var(--space-4)));
+  overflow: auto;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-menu-bg);
+  box-shadow: var(--kit-raise);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: default;
+}
+
+.wavelyne-perf-detail:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.wavelyne-perf-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+}
+
+.wavelyne-perf-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.wavelyne-perf-section {
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* The kit's engraved label. */
+.wavelyne-perf-heading,
+.wavelyne-perf-subheading {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wavelyne-perf-subheading {
+  letter-spacing: 0.06em;
+}
+
+.wavelyne-perf-note {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-2);
+}
+
+.wavelyne-perf-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.wavelyne-perf-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.wavelyne-perf-row > dt {
+  color: var(--color-text-2);
+}
+
+.wavelyne-perf-row > dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last 60 seconds: three small graphs. */
+.wavelyne-perf-graphs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.wavelyne-perf-graph {
+  margin: 0;
+}
+
+.wavelyne-perf-graph-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-block-end: var(--space-1);
+  color: var(--color-text-2);
+  font-size: 12px;
+}
+
+/* ⚠ The legend's line: solid for the first series, dotted for the second (the plot kit's
+ * dotted line) — a shape, never the colour alone. */
+.wavelyne-perf-legend {
+  padding-inline-start: 14px;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 10px 2px;
+}
+
+.wavelyne-perf-legend[data-series='first'] {
+  background-image: linear-gradient(var(--color-primary-ink), var(--color-primary-ink));
+}
+
+.wavelyne-perf-legend[data-series='second'] {
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary-ink) 62%, var(--color-text-2)) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.wavelyne-perf-plot {
+  display: block;
+  inline-size: 100%;
+  block-size: 48px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 5px;
+  background: var(--color-well);
+}
+
+/* ⚠ The drawing box is stretched to the graph's width: its lines keep their own weight. */
+.wavelyne-perf-plot path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Every process, by name. */
+.wavelyne-perf-processes {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.wavelyne-perf-processes th,
+.wavelyne-perf-processes td {
+  padding-block: 2px;
+  text-align: start;
+  font-weight: 400;
+}
+
+.wavelyne-perf-processes thead th {
+  color: var(--color-text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.wavelyne-perf-processes td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* The heaviest tracks and devices. */
+.wavelyne-perf-heavy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.wavelyne-perf-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-perf-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-2);
+}
+
+.wavelyne-perf-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-perf-on {
+  color: var(--color-text-2);
+}
+
+.wavelyne-perf-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Each of the machine's threads, a small upright bar. */
+.wavelyne-perf-threads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-perf-thread {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  inline-size: 8px;
+  block-size: 24px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.wavelyne-perf-thread-fill {
+  inline-size: 100%;
+  background: var(--color-primary-ink);
+}

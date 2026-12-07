@@ -1,0 +1,82 @@
+day = 50
+title = "Question and answer: bass and treble"
+minutes = 20
+gate = "question-answer"
+
+[[step]]
+kind = "review"
+item = "day-049/song-in-d"
+text = "Warm up with Song in D."
+
+[[step]]
+kind = "read"
+text = """
+For three weeks the left hand has been learning the bass strings. Now the bass and the treble start to talk to each other, the way they will in every piece from here on.
+
+Today's study of our own is a **question and answer**. The thumb asks a question in the bass, climbing the notes of a chord; the fingers answer an octave or two higher, in the treble, with the same chord's notes. Four questions, four answers, and the last answer is a pinch, both voices together.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Make the two voices sound different. The thumb's questions are warm and round; the fingers' answers are bright and clear. Keep the beat steady across every hand-over: the answer comes in exactly on time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "question-answer"
+view = "front"
+text = "Listen once: the bass asks, the treble answers."
+
+[[step]]
+kind = "try"
+exercise = "question-answer"
+text = "Wait mode: read each low and high note."
+
+[[step]]
+kind = "timed"
+exercise = "question-answer"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, open and close both hands, and shake them out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now play it with the click on **beat one only**. The other beats are yours to keep, and the hand-overs between thumb and fingers are where the beat likes to slip.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "question-answer-one"
+text = "The click on one: keep beats two, three and four yourself."
+
+[[step]]
+kind = "perform"
+exercise = "question-answer"
+text = "One take from start to finish: warm questions, bright answers."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 50: the bass and the treble in conversation. From tomorrow they play at the same time: melodies with a thumb bass under them.
+"""
+
+[[exercise]]
+id = "question-answer"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 58, to = 74, step = 4 }
+right = "C3 q, E3 q, G3 q, E3 q | C4 q, E4 q, G4 h | G2 q, B2 q, D3 q, B2 q | B3 q, D4 q, G4 h | A2 q, C3 q, E3 q, C3 q | A3 q, C4 q, E4 h | D3 q, B2 q, G2 q, B2 q | C3+C4 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "question-answer-one"
+tempo = 66
+meter = [4, 4]
+click = "one"
+right = "C3 q, E3 q, G3 q, E3 q | C4 q, E4 q, G4 h | G2 q, B2 q, D3 q, B2 q | B3 q, D4 q, G4 h | A2 q, C3 q, E3 q, C3 q | A3 q, C4 q, E4 h | D3 q, B2 q, G2 q, B2 q | C3+C4 w"
+check = { window = 100 }

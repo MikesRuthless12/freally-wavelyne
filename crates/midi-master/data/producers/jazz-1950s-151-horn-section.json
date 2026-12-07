@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "producer",
+  "tier": "standard",
+  "id": "jazz-1950s-151-horn-section",
+  "name": "Jazz 1950s · 151 BPM · horn section",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1954–1973",
+  "genres": [
+    "jazz",
+    "hard bop",
+    "soul jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 160,
+      "mode": 151
+    },
+    "keys": {
+      "values": [
+        "Fm"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "swing": {
+      "grid": "8th",
+      "amount": 0.5
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "backbeat_24",
+      "backbeat": true
+    },
+    "ride": {
+      "swing": false
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.23,
+      "ninth": 0.75
+    },
+    "voicing": {
+      "register": [
+        48,
+        72
+      ]
+    }
+  },
+  "melody": {
+    "straightEighthsProb": 0.8,
+    "timbreHint": "horn_section"
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "pedal_vamp",
+        "figure_with_gaps"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "cellShapes": [
+      [
+        "1",
+        "5"
+      ]
+    ],
+    "passingTones": [],
+    "register": [
+      28,
+      47
+    ]
+  },
+  "arrangement": {
+    "sectionBars": {
+      "verse": [
+        24,
+        24
+      ],
+      "hook": [
+        24,
+        24
+      ]
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.96,
+        "beats": 4
+      }
+    }
+  }
+}

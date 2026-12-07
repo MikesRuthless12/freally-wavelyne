@@ -1,0 +1,105 @@
+day = 118
+title = "Rehearsal"
+minutes = 30
+gate = "rehearsal"
+
+[[step]]
+kind = "read"
+text = """
+Two Days from now is the Elementary checkpoint. Today is a rehearsal: a short tour of the kinds of task it holds, each with a little more help from the click than the checkpoint will give. Tomorrow is a review Day, and then the checkpoint itself.
+
+Treat each task as a quick check-up. If one feels shaky, make a note of it; tomorrow's review is the place to give it extra time.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "rehearse-swing"
+text = "Swing and syncopation, the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "rehearse-compound"
+text = "Six-eight, felt in two, the click on beat one."
+
+[[step]]
+kind = "timed"
+exercise = "rehearse-seven"
+text = "Seven, grouped two, two, three, the click on beat one."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room once, and come back to the keys."
+
+[[step]]
+kind = "timed"
+exercise = "rehearse-poly"
+text = "Three in the right hand, two or four in the left, the click on beat one."
+
+[[step]]
+kind = "watch"
+exercise = "rehearse-echo"
+memory = true
+text = "Two bars to remember. Listen for the syncopation."
+
+[[step]]
+kind = "timed"
+exercise = "rehearse-echo"
+memory = true
+text = "Play both bars back, in time."
+
+[[step]]
+kind = "perform"
+exercise = "rehearsal"
+text = "Eight bars, two hands, the click every other bar. One take without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the rehearsal. Whatever felt hardest today, play it once more tomorrow, slowly, before the review. Then rest: a rested player keeps a steadier beat.
+"""
+
+[[exercise]]
+id = "rehearse-swing"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+swing = true
+rhythm = { key = "C4", pattern = "e e q e e q | e q e h | re e re e q q | q e e h" }
+
+[[exercise]]
+id = "rehearse-compound"
+tempo = 90
+meter = [6, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q e q e | e e e q. | q. e e e | h." }
+
+[[exercise]]
+id = "rehearse-seven"
+tempo = 72
+meter = [7, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q. | q e e q. | e e e e q. | q q q." }
+check = { window = 100 }
+
+[[exercise]]
+id = "rehearse-poly"
+tempo = 56
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h.", left = "q. q. | e. e. e. e. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "rehearse-echo"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e q e q q | q. e h" }
+
+[[exercise]]
+id = "rehearsal"
+tempo = 72
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q. e q q | s e s q h | t t t q q q | e q e q q | re e re e re e re e | e. s e. s h | q s e s q q | w", left = "h h | w | q q q q | h h | q q q q | w | h h | w", left_key = "C3" }
+check = { held = 0.8 }

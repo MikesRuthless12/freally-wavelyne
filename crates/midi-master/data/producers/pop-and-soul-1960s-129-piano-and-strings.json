@@ -1,0 +1,190 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-129-piano-and-strings",
+  "type": "producer",
+  "name": "Pop and Soul 1960s · 129 BPM · piano and strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1962–1972",
+  "genres": [
+    "pop",
+    "soul",
+    "rock"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "rock",
+    "disco"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 85,
+      "max": 145,
+      "mode": 129
+    },
+    "keys": {
+      "values": [
+        "E",
+        "F",
+        "Bb",
+        "Eb",
+        "Ab",
+        "Gb",
+        "Ebm"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "stack": [
+        "snare",
+        "clap",
+        "snap"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker",
+        "snap",
+        "woodblock"
+      ],
+      "placement": "any",
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "chords": {
+    "maxChords": 6,
+    "voicing": {
+      "register": [
+        61,
+        85
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "timbreHint": "piano_and_strings"
+  },
+  "bassline": {
+    "followRootsProb": 0.2,
+    "register": [
+      26,
+      60
+    ],
+    "passingTones": [
+      "m2",
+      "M2",
+      "P5"
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "verse",
+          "bridge",
+          "chorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.04,
+        "beats": 1
+      },
+      "switchUpProb": 0.03
+    }
+  },
+  "modes": [
+    {
+      "name": "wall of sound",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 145,
+          "mode": 129
+        },
+        "keys": {
+          "values": [
+            "E",
+            "Bb",
+            "F"
+          ],
+          "weights": [
+            4,
+            3,
+            3
+          ]
+        }
+      },
+      "chords": {
+        "maxChords": 4
+      },
+      "arrangement": {
+        "transitions": {
+          "dropOutBeats": {
+            "prob": 0.02,
+            "beats": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "harmony pop",
+      "weight": 2,
+      "session": {
+        "keys": {
+          "values": [
+            "Ebm",
+            "Gb",
+            "Bb",
+            "Ab"
+          ],
+          "weights": [
+            3,
+            3,
+            2,
+            2
+          ]
+        }
+      },
+      "arrangement": {
+        "sectionRules": {
+          "intro": {
+            "parts": [
+              "bassline"
+            ],
+            "density": 0.4
+          }
+        }
+      }
+    }
+  ]
+}

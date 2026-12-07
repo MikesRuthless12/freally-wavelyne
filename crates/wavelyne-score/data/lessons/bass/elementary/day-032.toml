@@ -1,0 +1,92 @@
+day = 32
+title = "The notes on the E string"
+minutes = 25
+gate = "e-string-roots"
+
+[[step]]
+kind = "review"
+item = "day-031/chromatic-eighths"
+text = "Warm up: one finger a fret at the fifth position, in eighths."
+
+[[step]]
+kind = "read"
+text = """
+A bassist finds roots by name, so it pays to know where every note lives. Start with the E string, the home of most roots.
+
+The plain notes go **E F G A B C D E**, and between most of them there are two frets, with a sharp or flat in between. Only two pairs sit **one fret apart**: **E to F** and **B to C**. So on the E string: **E** open, **F** fret 1, **G** fret 3, **A** fret 5, **B** fret 7, **C** fret 8, **D** fret 10, and **E** again at fret 12, an octave above the open string.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The dots on the neck help: there are single dots at frets **3, 5, 7** and **9**, and a double dot at **12**. So G is on the first dot, A on the second, B on the third, and the octave on the double dot. C and D sit just past the dots at 7 and 9.
+
+To move along one string, the whole hand travels, the thumb going with it. Lead with the finger that plays the next note, and keep the finger lightly on the string as it slides, so you feel the distance.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-string-walk"
+view = "side"
+text = "Up the E string to the twelfth fret and back, naming each note."
+
+[[step]]
+kind = "try"
+exercise = "e-string-walk"
+text = "Wait mode. Say each note's name before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "e-string-walk"
+text = "In time: the hand moves on each beat, in one smooth glide."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting arm from the shoulder."
+
+[[step]]
+kind = "read"
+text = """
+Now roots by name, all on the E string: **Am, C, D, G**, eight eighths on each. A at fret 5, C at fret 8, D at fret 10, and G at fret 3, back down the neck. Look ahead to the next fret during the last two eighths of each bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-string-roots"
+view = "front"
+text = "Am, C, D and G, all on the E string."
+
+[[step]]
+kind = "timed"
+exercise = "e-string-roots"
+text = "In time, a little faster each time you pass. Land each shift on “one”."
+
+[[step]]
+kind = "perform"
+exercise = "e-string-roots"
+text = "One take: four shifts a time round, every one on time."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 32: the notes of the E string, from the open string to the octave. Tomorrow, the A string.
+"""
+
+[[exercise]]
+id = "e-string-walk"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q, 4:1 q, 4:3 q, 4:5 q | 4:7 q, 4:8 q, 4:10 q, 4:12 q | 4:12 q, 4:10 q, 4:8 q, 4:7 q | 4:5 q, 4:3 q, 4:1 q, 4:0 q | 4:0 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "e-string-roots"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 96, step = 6 }
+bass = "4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e | 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e | 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e | 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e | 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e, 4:5 e | 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e, 4:8 e | 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e, 4:10 e | 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e, 4:3 e | 4:5 w"
+check = { window = 120 }

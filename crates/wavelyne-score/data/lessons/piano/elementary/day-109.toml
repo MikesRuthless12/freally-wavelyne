@@ -1,0 +1,63 @@
+day = 109
+title = "The arpeggio over an octave"
+minutes = 25
+gate = "arp-c-rh"
+
+[[step]]
+kind = "review"
+item = "day-081/arp-fifths"
+text = "Warm up: broken chords over a fifth."
+
+[[step]]
+kind = "read"
+text = """
+Over a fifth, a broken chord fits under the five fingers. Over an **octave**, the chord's root comes back at the top: C, E, G, C. The hand opens to span it.
+
+Right hand: fingers 1, 2, 3, 5 — C, E, G, C — and back down. Left hand: 5, 4, 2, 1. The hand stretches but stays soft; let the wrist move a little towards the top note.
+
+Over two octaves, arpeggios need the thumb to pass under, like a scale — that comes later in the section.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp-c-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "arp-c-rh"
+text = "C major over an octave, right hand: 1–2–3–5."
+
+[[step]]
+kind = "try"
+exercise = "arp-c-lh"
+text = "Left hand: 5–4–2–1."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out."
+
+[[step]]
+kind = "timed"
+exercise = "arp-c-rh"
+text = "Right hand on the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "arp-c-lh"
+text = "Left hand on the ladder."
+
+[[exercise]]
+id = "arp-c-rh"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-c-lh"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "left", span = "octave" }
+check = { window = 80, touch = "legato" }

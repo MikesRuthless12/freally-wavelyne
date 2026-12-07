@@ -1,0 +1,41 @@
+day = 369
+title = "Ears: intervals"
+minutes = 25
+gate = "int369"
+
+[[step]]
+kind = "review"
+item = "day-368/rhythm368"
+text = "Warm up: a rhythm echo."
+
+[[step]]
+kind = "read"
+text = "Intervals from a second to an octave, up and down, from different starting notes. Play the second note back."
+
+[[step]]
+kind = "watch"
+exercise = "int369"
+memory = true
+text = "Listen."
+
+[[step]]
+kind = "try"
+exercise = "int369"
+memory = true
+text = "Play them back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Choose any note; sing or hum a fifth above it, then check on the keys. Then a third, a sixth, an octave."
+
+[[exercise]]
+id = "int369"
+tempo = 60
+meter = [4, 4]
+right = "D4 h 1, A4 h 5 | F4 h 1, D5 h 5 | B4 h 4, E4 h 1 | G4 h 1, A4 h 2 | C5 h 5, E4 h 1 | A4 h 1, A5 h 5"
+check = { window = 200 }

@@ -1,0 +1,50 @@
+day = 79
+title = "A whole song from a chart"
+minutes = 30
+gate = "whole-song"
+
+[[step]]
+kind = "review"
+item = "day-078/transpose-e"
+text = "Warm up: the chart in E."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the checkpoint. Today is a dress rehearsal: a whole song in numbers, in G, with an intro, a verse, a channel, a chorus and a tag.
+
+**Intro** 1 4 · **Verse** 1 5 6- 4, 1 5 4 4 · **Channel** 2- 3- 4 57 · **Chorus** 1 5 6- 4, 1 5 4_57 1 · **Tag** 4 4- 1 1
+
+Scan it before you play: where the sections start, the split bar near the end of the chorus, the borrowed 4- in the tag.
+"""
+
+[[step]]
+kind = "try"
+exercise = "whole-song"
+text = "The whole song, at your own pace. Say each section's name as you reach it."
+
+[[step]]
+kind = "break"
+text = "A real break: stand, walk about, come back fresh."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 79
+text = "A last practice read before the checkpoint. Scan the whole chart first, then read it once through in time, tapping the beat."
+
+[[step]]
+kind = "perform"
+exercise = "whole-song"
+text = "The performance: the whole song, start to finish, without stopping. If a chord slips, keep the beat and catch the next bar."
+
+[[step]]
+kind = "read"
+text = """
+Twenty-six bars, five sections, a split bar, a 57 and a borrowed chord, all from a page of numbers. That's what session players do every day.
+"""
+
+[[exercise]]
+id = "whole-song"
+tempo = 88
+chords = { key = "G", numbers = "1 4 1 5 6- 4 1 5 4 4 2- 3- 4 57 1 5 6- 4 1 5 4_57 1 4 4- 1 1", hand = "left", pattern = "blocked" }

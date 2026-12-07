@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-1990s-136-synth-brass",
+  "type": "producer",
+  "name": "Baltimore Club 1990s · 136 BPM · synth brass",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "1990s–present",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 133,
+      "max": 143,
+      "mode": 136
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": false,
+      "stack": [
+        "snare"
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "shaker"
+      ],
+      "densityPerBar": [
+        8,
+        12
+      ]
+    },
+    "hihat": {
+      "rolls": {
+        "freqPerBar": 0
+      }
+    },
+    "fills": {
+      "smallEveryBars": 32,
+      "bigEveryBars": 32
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0
+    }
+  },
+  "melody": {
+    "timbreHint": "synth_brass"
+  },
+  "modes": [
+    {
+      "name": "house-rework",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 124,
+          "max": 127,
+          "mode": 126
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+day = 762
+title = "Two dances in three"
+minutes = 25
+gate = "min762"
+
+[[step]]
+kind = "review"
+item = "day-761/sara761"
+text = "Warm up: the Sarabande in G minor."
+
+[[step]]
+kind = "read"
+text = """
+The sarabande and the **minuet** are both dances in three from the same years, and they could hardly be more different. The sarabande is slow and grave, its weight on beat two. The minuet is graceful and lighter on its feet, and its weight is plainly on beat one: ONE two three, ONE two three.
+
+You played the Minuet in G as you began the Elementary section. Play it again now with a clear first beat in every bar and light second and third beats. Then, if you like, play the sarabande's first bar straight after it and feel the step change.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "min762"
+text = "Minuet in G."
+
+[[step]]
+kind = "try"
+exercise = "min762-rh"
+text = "The tune, bars 1–8. A clear first beat."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "min762"
+text = "The whole minuet, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "min762"
+text = "In time, up the ladder. Every bar leads from beat one."
+
+[[exercise]]
+id = "min762-rh"
+tempo = 96
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "right"
+check = { window = 60 }
+
+[[exercise]]
+id = "min762"
+tempo = 96
+ladder = { from = 92, to = 112, step = 4 }
+classic = "minuet-in-g"
+bars = [1, 16]
+hands = "both"
+check = { window = 60, accents = "one" }

@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2010s-124-organ-stab",
+  "type": "artist",
+  "name": "House 2010s · 124 BPM · organ stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "house",
+    "chicago house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "dance-pop",
+    "pop-2020s",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 114,
+      "max": 130,
+      "mode": 124
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Bbm"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.92,
+      "velocityVar": 0.16
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        4
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.62,
+      "velocities": {
+        "main": [
+          0.72,
+          0.94
+        ],
+        "ghost": [
+          0.44,
+          0.66
+        ]
+      },
+      "openHat": {
+        "prob": 0.95,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "cowbell",
+        "tambourine",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -2
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "structure": "call_response",
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.24,
+      "arch": 0.26
+    },
+    "chordToneBias": 0.78,
+    "endVariation": true,
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "organ_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.16,
+      "seventh": 0.58,
+      "ninth": 0.26
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        79
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.14
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "register": [
+      31,
+      50
+    ],
+    "glideProb": 0.06,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.12
+  }
+}

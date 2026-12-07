@@ -1,0 +1,54 @@
+day = 510
+title = "The Sonatina at ♩ = 80"
+minutes = 25
+gate = "so-80"
+
+[[step]]
+kind = "review"
+item = "day-509/read509a"
+text = "Warm up: thirds and sixths in G."
+
+[[step]]
+kind = "read"
+text = """
+The Sonatina climbs towards its performance tempo: ♩ = 80 today. At this speed the runs will want to rush. Keep them exactly in time — four sixteenths to each beat of the Alberti bass, no more.
+
+First the third run, bars 15–16, which has had the least practice. Then the whole movement up the ladder.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-run3"
+text = "Bars 15–16, both hands: the run up D7 to the pause."
+
+[[step]]
+kind = "timed"
+exercise = "so-run3"
+text = "Bars 15–16 in time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "so-80"
+text = "The whole movement, up the ladder to ♩ = 80."
+
+[[exercise]]
+id = "so-run3"
+tempo = 64
+meter = [4, 4]
+ladder = { from = 64, to = 80, step = 4 }
+right = "A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1"
+left = "F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "so-80"
+tempo = 68
+meter = [4, 4]
+ladder = { from = 68, to = 80, step = 4 }
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2 | F#5 q. 3, E5 e 2, D5 h 1 | E5 e. 2, F#5 s 3, G5 e. 4, E5 s 2, C#5 h 1 | D5 e. 2, E5 s 3, F#5 e. 4, G5 s 5, F#5 q 4, D5 q 2 | E5 s 3, F#5 s 4, E5 s 3, D5 s 2, C#5 s 1, D5 s 2, E5 s 3, C#5 s 1, D5 h 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, D#5 e 2, E5 e 3, B4 q 1 | C5 e 2, E5 e 4, D5 e 3, C5 e 2, B4 e 1, C5 e 2, A4 q 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | C5 h 2, A4 h 1 | D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | B4 q. 3, A4 e 2, G4 h 1 | A4 e. 2, B4 s 3, C5 e. 4, A4 s 2, F#4 h 1 | G4 e. 2, A4 s 3, B4 e. 4, C5 s 5, B4 q 4, G4 q 2 | A4 s 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1, G4 s 2, A4 s 3, F#4 s 1, G4 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, C#3 e 5, A3 e 1, G3 e 2, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, A3 e 1, G3 e 2, A3 e 1, D3+A3 h 5+1 | G2 e 5, E3 e 1, B2 e 3, E3 e 1, G2 e 5, E3 e 1, B2 e 3, E3 e 1 | A2 e 5, E3 e 1, C3 e 3, E3 e 1, A2 e 5, E3 e 1, C3 e 3, E3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, D2 h 5 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, G2+B2+D3 h 5+3+1"
+check = { window = 60 }

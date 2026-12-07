@@ -1,0 +1,32 @@
+day = 65
+title = "Assonance, closer up"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a dance floor before anyone arrives. The sticky patch, the lights testing, the bass you feel in the floor before you hear it."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+**Assonance** matches the vowel and nothing after it: *late / same*, *home / rope*, *time / ride*. Vowels count by sound, not by letter: *blood* and *love* share a vowel; *blood* and *food* don't.
+
+Assonance barely closes a line at all, and that's what it's for. It ties lines together without stopping them, keeps a section rolling, and widens your choice of words enormously: when the perfect rhyme would say something you don't mean, the vowel alone may find the word you do.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Open Lyric seven and resize every Verse to eight bars. Write Verse 1 to your *you* — eight lines, with assonance tying at least one pair of line ends."
+targets = ["bars:verse:8", "lines:verse:8", "pov:verse:second", "rhyme:assonance", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse into the Hook. The assonance pairs keep the Verse moving; the Hook's rhymes should feel firmer beside them."

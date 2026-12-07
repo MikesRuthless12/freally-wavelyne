@@ -1,0 +1,42 @@
+day = 590
+title = "Ears: tunes and chords"
+minutes = 25
+gate = "ear590-mel"
+
+[[step]]
+kind = "review"
+item = "day-585/blues-mem-all"
+text = "Warm up: the blues from memory."
+
+[[step]]
+kind = "read"
+text = """
+Listening, as a checkpoint asks it: hear a short tune and play it back; hear a chord and say whether it's major or minor.
+
+Sing each question in your head before you play. If your inner voice has it, your fingers will find it.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear590-mel"
+text = "Two-bar tunes in G: listen, then play each one back. The first note is lit."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear590-third"
+text = "A chord sounds: play its third, the middle note. A major third sounds bright, a minor third darker."
+
+[[exercise]]
+id = "ear590-mel"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 5901, count = 4, key = "G", bars = 2, span = 5, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "ear590-third"
+tempo = 60
+ear = { kind = "third", seed = 5902, count = 6, qualities = ["major", "minor"] }

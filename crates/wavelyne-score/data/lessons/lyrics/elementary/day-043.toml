@@ -1,0 +1,41 @@
+day = 43
+title = "Perfect rhyme, closer up"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a shop window at closing time. The light going off in sections, the reflection taking over, the shutter's rattle."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Perfect rhyme again, at closer range. One-syllable rhymes are the easiest to hear: *door / floor*. Two-syllable rhymes match the stressed vowel and everything after it, with the stress in the same place: *SHAD-ow / MEAD-ow*, *BRO-ken / SPO-ken*. Three-syllable rhymes are rarer and often sound playful: *CAR-ry-ing / MAR-ry-ing*.
+
+Rhyme the stressed syllable, not the ending. *WALK-ing / TALK-ing* rhyme; *WALK-ing / SING-ing* share only *-ing*.
+
+A rhyming dictionary is a fine place to brainstorm. It lists the candidates; you choose. A word that rhymes is only useful if it's also the word the line needs.
+"""
+
+[[step]]
+kind = "make"
+id = "worksheet"
+tool = "notebook"
+text = "Take three words from your refrain or near it. Under each, list perfect rhymes of one, two and three syllables — the odd ones too."
+targets = ["items:15"]
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five and write Verse 2: eight lines, the refrain last, and at least one two-syllable perfect rhyme in it."
+targets = ["rhyme:perfect", "fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "The check now runs the cliché scan too, and allows one stock phrase or stock rhyme pair. A flag only says *this is common*: swap it for something from today's object writing, or keep it and mark it intended."

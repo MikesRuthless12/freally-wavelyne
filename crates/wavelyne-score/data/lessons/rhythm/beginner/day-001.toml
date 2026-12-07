@@ -1,0 +1,79 @@
+day = 1
+title = "The beat"
+minutes = 20
+gate = "steady-quarters"
+
+[[step]]
+kind = "read"
+text = """
+Welcome. For these Days you play one key, Middle C (the C nearest the middle of the keyboard), and the app listens to *when* you play it. Not which notes: when. Rhythm is the part of music you feel in your feet.
+
+Under almost all music there is a steady **beat**, or **pulse**: the thing you nod your head to. It doesn't speed up or slow down; it just keeps going, evenly, like a clock. Today you find it and play along with it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Rest the tip of your right hand's middle finger (finger 3) on Middle C. Press the key down on a click and let it rise again before the next one: a small, easy movement from the knuckle, not a lift of the whole arm.
+
+A note that lasts one beat is a **quarter note**. Count the beats out loud as you play, one number on each: "one, two, three, four", then back to "one". Counting aloud isn't something you grow out of. Musicians count all their lives.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarter-taps"
+view = "side"
+text = "Listen and watch: one note on every click, each the same length and the same loudness."
+
+[[step]]
+kind = "free"
+seconds = 45
+text = "Before you play, tap the beat on your knee and count “one, two, three, four” out loud, round and round, until it feels like walking."
+
+[[step]]
+kind = "timed"
+exercise = "quarter-taps"
+text = "Now on Middle C, with the click: press exactly on each click and count out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out, and walk a few steps round the room in time: left, right, left, right."
+
+[[step]]
+kind = "read"
+text = """
+Steady matters more than fast. When the click and your note sound as one, you are **on the beat**. If you hear your note just before the click, you are rushing; just after it, you are dragging. Both happen to everyone. Listen, and nudge the next note into place.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "steady-quarters"
+text = "Eight bars of quarter notes. Each time you pass, the tempo rises a little."
+
+[[step]]
+kind = "perform"
+exercise = "steady-quarters"
+text = "One take from start to finish without stopping, the count going out loud all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1. You found the beat, kept it, and counted it aloud. Tomorrow some of the notes get longer.
+"""
+
+[[exercise]]
+id = "quarter-taps"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q" }
+check = { window = 150 }
+
+[[exercise]]
+id = "steady-quarters"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q" }
+check = { window = 120 }

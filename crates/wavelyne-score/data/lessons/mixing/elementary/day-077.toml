@@ -1,0 +1,51 @@
+day = 77
+title = "From loop to reference"
+minutes = 30
+review = true
+gate = "beat-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The whole path in one session on a fresh boom-bap beat: a reference listened to first, a mix built from the drums, a mix print with headroom, a reference print at the streaming reference, and a comparison at matched loudness.
+"""
+
+[[step]]
+kind = "make"
+id = "reference-first"
+tool = "notebook"
+text = "Play a boom-bap reference and write the five checklist items for it, one a line."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "beat-mix"
+tool = "mixer"
+text = "The mix print: from the drums up, the drums at least 1 LU ahead, a steady centred bass, the Master at 0 dB and peaks at −6 dBFS or under."
+start = { style = "boom-bap", seed = 77, bars = 8 }
+targets = ["lead:drums:1", "comp:bass", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "beat-reference"
+tool = "mixer"
+text = "The reference print: about −14 LUFS within 1 LU, true peak at −1 dBTP or under. Compare with your reference at matched loudness."
+start = { style = "boom-bap", seed = 77, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "review-note"
+tool = "notebook"
+text = "One line: the biggest difference left between your mix and the reference, and whether you chose it."
+targets = ["words:10"]
+
+[[step]]
+kind = "read"
+text = """
+From here to the end of the section, each Day takes one style and mixes it the way that style tends to be mixed, in words and in practice.
+"""

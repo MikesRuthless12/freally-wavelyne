@@ -1,0 +1,79 @@
+day = 146
+title = "Octaves and ghosts: getting ready for slap"
+minutes = 30
+gate = "pre-slap-groove"
+
+[[step]]
+kind = "review"
+item = "day-145/read-page"
+text = "Warm up with the page you read yesterday."
+
+[[step]]
+kind = "read"
+text = """
+After the Elementary section comes **slap**: the thumb striking the low strings, the fingers popping the high ones. Its grooves are built from three things you already know: **octaves**, **ghost notes** and **sixteenths**. Today you play a slap-style groove fingerstyle, so the notes and the rhythm are in your hands before the technique changes.
+
+The core figure: the root, a ghost on the same string, then its octave two strings up. In slap the thumb will play the root and the ghost, a finger will pop the octave.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-ghost-drill"
+view = "front"
+text = "Root, ghost, octave, ghost, on the open E."
+
+[[step]]
+kind = "timed"
+exercise = "octave-ghost-drill"
+text = "In time. Ghosts soft, octaves bright."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now the groove, on the open **E** and **A**: root, ghost, octave, a rest, the root, the octave, then root, ghost, octave again and a little climb, G and A or C and D. **E, E, A, E**, twice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pre-slap-groove"
+view = "front"
+text = "The slap-style groove, fingerstyle."
+
+[[step]]
+kind = "timed"
+exercise = "pre-slap-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pre-slap-groove"
+text = "One take, tight and bouncing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 146. Tomorrow is the last review Day of the Elementary section.
+"""
+
+[[exercise]]
+id = "octave-ghost-drill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 s, 4:0 s x, 2:2 s, 4:0 s x, 4:0 s, 4:0 s x, 2:2 s, 4:0 s x, 4:0 s, 4:0 s x, 2:2 s, 4:0 s x, 4:0 s, 4:0 s x, 2:2 s, 4:0 s x | 3:0 s, 3:0 s x, 1:2 s, 3:0 s x, 3:0 s, 3:0 s x, 1:2 s, 3:0 s x, 3:0 s, 3:0 s x, 1:2 s, 3:0 s x, 3:0 s, 3:0 s x, 1:2 s, 3:0 s x | 4:0 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "pre-slap-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 100, step = 4 }
+bass = "4:0 e, 4:0 s x, 2:2 s, r s, 4:0 s, 2:2 e, 4:0 s, 4:0 s x, 2:2 s, 4:0 s, 4:3 e, 3:0 e | 4:0 e, 4:0 s x, 2:2 s, r s, 4:0 s, 2:2 e, 4:0 s, 4:0 s x, 2:2 s, 4:0 s, 4:3 e, 3:0 e | 3:0 e, 3:0 s x, 1:2 s, r s, 3:0 s, 1:2 e, 3:0 s, 3:0 s x, 1:2 s, 3:0 s, 3:3 e, 2:0 e | 4:0 e, 4:0 s x, 2:2 s, r s, 4:0 s, 2:2 e, 4:0 s, 4:0 s x, 2:2 s, 4:0 s, 4:3 e, 3:0 e | 4:0 e, 4:0 s x, 2:2 s, r s, 4:0 s, 2:2 e, 4:0 s, 4:0 s x, 2:2 s, 4:0 s, 4:3 e, 3:0 e | 4:0 e, 4:0 s x, 2:2 s, r s, 4:0 s, 2:2 e, 4:0 s, 4:0 s x, 2:2 s, 4:0 s, 4:3 e, 3:0 e | 3:0 e, 3:0 s x, 1:2 s, r s, 3:0 s, 1:2 e, 3:0 s, 3:0 s x, 1:2 s, 3:0 s, 3:3 e, 2:0 e | 4:0 e, 4:0 s x, 2:2 s, r s, 4:0 s, 2:2 e, 4:0 s, 4:0 s x, 2:2 s, 4:0 s, 4:3 e, 3:0 e | 4:0 q, r q, r h"
+check = { window = 90 }

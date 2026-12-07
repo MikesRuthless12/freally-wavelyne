@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2010s-112-stacked-vocal-pad",
+  "type": "artist",
+  "name": "Funk 2010s · 112 BPM · stacked vocal pad",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "modern funk",
+    "nu-disco",
+    "soul"
+  ],
+  "relatedGenres": [
+    "funk",
+    "house",
+    "dance-pop",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 124,
+      "mode": 112
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "aeolian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.9,
+      "velocityVar": 0.16
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      67,
+      88
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "articulation": "legato",
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "stacked_vocal_pad"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.48,
+      "ninth": 0.38
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      52
+    ],
+    "glideProb": 0.04,
+    "anticipationProb": 0.25,
+    "passingTones": [
+      "P8",
+      "P5"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+day = 183
+title = "Verse two to your own tune"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pair of ice skates hung up by their laces. The blades' edge, the stiff leather, the rink's cold breath, the first wobbly push away from the side."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Duplicate the first Verse and its melody comes too. Now you are writing to a given melody again, only this time it is your own, and you are not allowed to change it.
+
+That is harder than it sounds. In verse 1 you shaped the notes to fit the words; in verse 2 the words must fit the notes. Count the notes in each bar, find the long ones and the high ones, and let the old problem guide the new words: verse 2 moves on, later, elsewhere, deeper.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 14
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and duplicate the first Verse. Write verse 2 to your own melody, a step on from verse 1, without changing a single note."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Hum verse 1's melody with verse 2's words in your head, then stretch."
+
+[[step]]
+kind = "read"
+text = "If a line of verse 2 refuses to fit, check whether the problem is the line or the note. If you truly need a change, make it to both Verses, so they still share one melody."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two verses, one tune*. One line: the bar that was hardest to fit, and how you did it."
+targets = ["words:12"]

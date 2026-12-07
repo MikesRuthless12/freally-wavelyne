@@ -17,6 +17,8 @@ import '../../i18n';
 
 import type { ArrangementView } from '../../bindings/ArrangementView';
 
+import { emptyView } from '../../test/arrangement';
+
 const { callBackendResult } = vi.hoisted(() => ({
   callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve({ value: undefined } as { value?: unknown; error?: string }),
@@ -34,25 +36,8 @@ vi.mock('../../lib/backend', () => ({
 const { resetArrangementForTest, useArrangement } = await import('../../state/arrangement');
 const { Arrangement } = await import('./Arrangement');
 
-const PPQ = 960;
-const BAR = PPQ * 4;
-
 function view(overrides: Partial<ArrangementView> = {}): ArrangementView {
-  return {
-    tracks: [],
-    lengthTicks: BAR * 40,
-    contentEndTicks: BAR * 40,
-    maxLengthTicks: BAR * 4000,
-    maxLengthMinutes: 120,
-    ppq: PPQ,
-    tempoMap: [{ tick: 0, bpm: 120, curve: 'instant' }],
-    timeSigMap: [{ tick: 0, numerator: 4, denominator: 4 }],
-    loopSpan: { start: 0, end: BAR * 4, enabled: false },
-    markers: [],
-    settings: { snapTicks: 0, metronome: false, scale: { root: 0, kind: 'major' }, seed: 0 },
-    lengthSeconds: 80,
-    ...overrides,
-  };
+  return emptyView({ ...overrides });
 }
 
 function seed(overrides: Partial<ArrangementView> = {}): void {
@@ -88,10 +73,13 @@ describe('the metre', () => {
     seed();
     render(<Arrangement />);
 
+    // ⛔ THE LAYOUT PASS (TASK-437I): one of twelve is a dropdown — the field
+    // shows the metre, its list chooses one.
     const picker = screen.getByTestId('arrangement-metre');
-    expect(picker).toHaveValue('4/4');
+    expect(picker).toHaveTextContent('4/4');
 
-    fireEvent.change(picker, { target: { value: '6/8' } });
+    fireEvent.click(picker);
+    fireEvent.click(screen.getByRole('option', { name: '6/8' }));
 
     const map = sentMap();
     expect(map).not.toBeNull();
@@ -101,7 +89,7 @@ describe('the metre', () => {
   it('⛔ it draws what the PROJECT says, so undo moves it too', () => {
     seed({ timeSigMap: [{ tick: 0, numerator: 7, denominator: 8 }] });
     render(<Arrangement />);
-    expect(screen.getByTestId('arrangement-metre')).toHaveValue('7/8');
+    expect(screen.getByTestId('arrangement-metre')).toHaveTextContent('7/8');
   });
 
   it('⚠ a metre the stock list does not have is offered rather than silently redrawn', () => {
@@ -109,6 +97,6 @@ describe('the metre', () => {
     // would be a control that lies about the session it is in.
     seed({ timeSigMap: [{ tick: 0, numerator: 11, denominator: 16 }] });
     render(<Arrangement />);
-    expect(screen.getByTestId('arrangement-metre')).toHaveValue('11/16');
+    expect(screen.getByTestId('arrangement-metre')).toHaveTextContent('11/16');
   });
 });

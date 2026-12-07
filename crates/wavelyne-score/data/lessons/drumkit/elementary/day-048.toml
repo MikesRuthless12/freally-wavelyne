@@ -1,0 +1,92 @@
+day = 48
+title = "A linear groove"
+minutes = 25
+gate = "linear-groove"
+
+[[step]]
+kind = "review"
+item = "day-046/funk-ghosts"
+text = "Warm up with the ghost-note funk groove."
+
+[[step]]
+kind = "read"
+text = """
+In every beat so far, limbs have landed together: a hat with the kick, a hat with the snare. A **linear** groove is the opposite: **no two notes ever sound at once**. Every sixteenth has exactly one sound on it, a hat, a snare or a kick, and the groove becomes a single line passed from limb to limb.
+
+Linear grooves sound slippery and light, and they're a favourite of funk and of fusion drummers. They're also a fine test of your count, because no limb can lean on another.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The hands play almost hand to hand: the right on the hats, the left on the snare, **R L R L**, with the left's notes mostly ghosts and an accent on "two" and "four". Where the kick plays, the hands simply leave a gap.
+
+First the hands alone, with the gaps where the kick will go: "**one**" (rest), then right, left, right; and so on. Say the count and listen for the holes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-hands"
+view = "top"
+text = "From above: the hands alone, right on the hats, left on the snare, gaps where the kick goes."
+
+[[step]]
+kind = "try"
+exercise = "linear-hands"
+text = "Wait mode: follow the sticking, R on the hats, L on the snare."
+
+[[step]]
+kind = "timed"
+exercise = "linear-hands"
+text = "In time, slowly, counting every sixteenth."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, close your eyes, and say “one-e-and-a” slowly for two bars."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick fills the gaps: on "one", on the "a" of two and on the "e" of three. Every sixteenth of the bar now has one note, and only one.
+
+If two limbs start to land together, slow right down and say every note's name: "kick, hat, ghost, hat, snare, hat, ghost, kick…". The line is only linear when it's perfectly even.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-groove"
+view = "front"
+text = "The linear groove: one sound on every sixteenth."
+
+[[step]]
+kind = "timed"
+exercise = "linear-groove"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "linear-groove"
+text = "One take, start to finish: an even line, every note in its own place."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 48: a linear groove, one limb at a time. Tomorrow is a review Day, and the day after, the checkpoint.
+"""
+
+[[exercise]]
+id = "linear-hands"
+tempo = 64
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = ".x.x .x.. x..x .x.x | .x.x .x.. x..x .x.x", snare = "..g. X.g. ..g. X.g. | ..g. X.g. ..g. X.g.", sticking = "RLR LRL RLR LRLR  RLR LRL RLR LRLR" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "linear-groove"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = ".x.x .x.. x..x .x.x | .x.x .x.. x..x .x.x | .x.x .x.. x..x .x.x | .x.x .x.. x..x .x.x", snare = "..g. X.g. ..g. X.g. | ..g. X.g. ..g. X.g. | ..g. X.g. ..g. X.g. | ..g. X.g. ..g. X.g.", kick = "x... ...x .x.. .... | x... ...x .x.. .... | x... ...x .x.. .... | x... ...x .x.. ....", sticking = "RLR LRL RLR LRLR  RLR LRL RLR LRLR  RLR LRL RLR LRLR  RLR LRL RLR LRLR" }
+check = { window = 100, accents = "written" }

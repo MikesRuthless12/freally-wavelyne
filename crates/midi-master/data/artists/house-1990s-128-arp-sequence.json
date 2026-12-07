@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-128-arp-sequence",
+  "type": "artist",
+  "name": "House 1990s · 128 BPM · arp sequence",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1993-present",
+  "genres": [
+    "house",
+    "progressive house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "techno",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 130,
+      "mode": 128
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.53
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.45,
+      "velocities": {
+        "main": [
+          0.6,
+          0.82
+        ],
+        "ghost": [
+          0.28,
+          0.46
+        ]
+      },
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "perc",
+        "ride",
+        "perc2"
+      ],
+      "densityPerBar": [
+        2,
+        7
+      ],
+      "gainOffsetDb": -5
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "fillBeforeSection": true,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "rhythm": "mirror_kick",
+    "register": [
+      26,
+      43
+    ],
+    "glideProb": 0.1,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.05,
+    "loopVerbatim": true
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "structure": "long_arc",
+    "contour": {
+      "riff": 0.35,
+      "descend": 0.3,
+      "arch": 0.35
+    },
+    "chordToneBias": 0.8,
+    "octaveJumpProb": 0.03,
+    "phraseBars": {
+      "values": [
+        8
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "arp_sequence"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.2,
+      0.45
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.06,
+      "seventh": 0.4,
+      "ninth": 0.54
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        84
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  }
+}

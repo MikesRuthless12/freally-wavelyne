@@ -1,0 +1,50 @@
+day = 184
+title = "Melody first"
+minutes = 30
+gate = "bridge-words"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a weather vane on a church roof. The rooster's rusty tail, the creak as it swings, the wind it points into, the people below who never look up."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+So far in Lyric eighteen the words came first. For the Bridge, try the other way round: a melody with no words, then words written to it, as you did with Lyric seventeen's given tune.
+
+Improvise. Play something on the keys that answers the Hook: lower where it was high, slower where it was busy, or starting somewhere unexpected. Record the take you like best into the Bridge's Melody cell. Then map it, write a dummy, and replace the dummy with real words.
+
+If the song has no Bridge yet, insert one before the last Hook. A new Bridge may have no melody at all; that's fine, you're about to give it one. **melody:bridge** checks it has notes.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-tune"
+tool = "lyrics"
+minutes = 10
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and record an improvised melody into the Bridge's Melody cell, eight bars that answer the Hook. No words yet."
+targets = ["has:bridge", "melody:bridge"]
+
+[[step]]
+kind = "break"
+text = "Play anything you like on the keys for a minute, just for the fun of it."
+
+[[step]]
+kind = "make"
+id = "bridge-words"
+tool = "lyrics"
+minutes = 10
+text = "Write four lines for the Bridge to the melody you just made: dummy first if it helps, then real words that look at the song from a new angle."
+targets = ["lines:bridge:4", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Bridge, melody first*. One line: what writing the tune first did to the words."
+targets = ["words:12"]

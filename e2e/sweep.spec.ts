@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { LOCALE_CODES } from '../src/i18n/locales';
-import { chooseLanguage, chooseTheme, openApp } from './support';
+import { NO_CURSOR, chooseLanguage, chooseTheme, openApp } from './support';
 
 /**
  * The theme and language sweep — **18 locales × 2 themes, screenshotted.**
@@ -13,7 +13,7 @@ import { chooseLanguage, chooseTheme, openApp } from './support';
  * *something*, that nothing overflows the window, and that no string came out
  * as its own key.
  *
- * ⚠ It runs at 1280×720 — the minimum window Ronin supports. German, Russian
+ * ⚠ It runs at 1280×720 — the minimum window Wavelyne supports. German, Russian
  * and Vietnamese are where strings clip, and they clip at the smallest size
  * first.
  */
@@ -82,7 +82,7 @@ for (const locale of LOCALE_CODES) {
       await chooseTheme(page, theme);
 
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
-      await expect(page.getByTestId('app-name')).toBeVisible();
+      await expect(page.getByTestId('title-name')).toBeVisible();
       // ⛔ The strip has to say something in every one of the eighteen. It is
       // outside the prose comparison below — see the note on `englishProse` —
       // so this is the only thing asserting it rendered at all.
@@ -121,7 +121,7 @@ for (const locale of LOCALE_CODES) {
       ).toBeLessThanOrEqual(0);
 
       await testInfo.attach(`${locale}-${theme}.png`, {
-        body: await page.screenshot({ fullPage: false }),
+        body: await page.screenshot({ fullPage: false, style: NO_CURSOR }),
         contentType: 'image/png',
       });
     });
@@ -161,6 +161,6 @@ test.describe('reduced motion', () => {
 
     // …and the window still works. A reduced-motion path that renders nothing
     // is not an accessibility feature.
-    await expect(page.getByTestId('app-name')).toBeVisible();
+    await expect(page.getByTestId('title-name')).toBeVisible();
   });
 });

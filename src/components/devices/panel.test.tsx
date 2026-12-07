@@ -36,6 +36,7 @@ function param(over: Partial<PanelParam>): PanelParam {
     taper: 'linear',
     decimals: 1,
     choices: [],
+    choiceKeys: [],
     value: 0,
     travel: 0.8333333333333334,
     readout: '0.0 dB',
@@ -49,20 +50,26 @@ function param(over: Partial<PanelParam>): PanelParam {
 function panelOf(params: readonly PanelParam[]): DevicePanelView {
   return {
     id: 'device-1',
-    typeId: 'vise',
-    name: 'Vise',
+    // ⚠ Not one of the flagship faces' devices (`OWN_CONTROLS`): those draw their own controls,
+    // and this file is about the panel's generic grid (TASK-635).
+    typeId: 'ducker',
+    name: 'Wavelyne Compressor',
     whatItIs: 'clean compressor, four modelled circuits',
     latencySamples: 0,
     latencyMs: 0,
     params: [...params],
     // ⚠ A compressor draws no frequency curve — see `DeviceCurve`, which is
     // explicit that an empty curve and a flat one are different claims.
+    // ⚠ A plain face — TASK-101. A fixture that declared a picture would be
+    // asserting about a device that does not exist.
+    face: { visual: 'none', width: 'normal', headline: 3 },
     curve: [],
     reductionDb: 0,
     correlation: null,
-    // ⚠ A compressor moves no notes — `Yield` is the one device that does.
+    // ⚠ A compressor moves no notes — `Wavelyne Range Avoid` is the one device that does.
+    transfer: [],
     movedNotes: null,
-    // ⚠ And it refuses none — `Press` is the one that can.
+    // ⚠ And it refuses none — `Wavelyne MPE Shaper` is the one that can.
     voiceOverflow: null,
   };
 }
@@ -154,6 +161,72 @@ describe('the panel', () => {
     expect(screen.getByTestId('param-cell').tagName).toBe('SELECT');
   });
 
+  it('draws a control its device says does nothing disabled, and says why', async () => {
+    // ⛔⛔ The owner's rule: no control may be dead. Wavelyne Guitar Amp on Crunch with its
+    // cabinet Paired ignored the microphone and the room while the panel left them live
+    // (TASK-653 §5.1). The DEVICE says which and why (`idleKey`, its English the fallback);
+    // the panel draws each disabled — a knob, a list and a switch alike — says why, and
+    // nothing moves it. A control the device hears is drawn as ever.
+    const onParam = vi.fn();
+    const why = 'Paired on Crunch is its own fixed 4×12; choose a cabinet to place a microphone';
+    const idle = { idleKey: 'pairedCabinetFixed', idle: why };
+    render(
+      <DevicePanel
+        panel={panelOf([
+          param({ id: 'distance', name: 'Mic Distance', labelKey: 'micDistance', ...idle }),
+          param({
+            id: 'mic',
+            name: 'Mic Type',
+            labelKey: 'micType',
+            choices: ['Dynamic', 'Condenser', 'Ribbon'],
+            choiceKeys: ['dynamic', 'condenser', 'ribbon'],
+            min: 0,
+            max: 2,
+            value: 0,
+            taper: 'stepped',
+            ...idle,
+          }),
+          param({
+            id: 'solo',
+            name: 'Mic Solo',
+            labelKey: 'micSolo',
+            choices: ['Off', 'On'],
+            choiceKeys: ['off', 'on'],
+            min: 0,
+            max: 1,
+            value: 0,
+            taper: 'stepped',
+            ...idle,
+          }),
+          param({ id: 'gain', name: 'Gain' }),
+        ])}
+        enabled
+        onBypass={() => {}}
+        onParam={onParam}
+      />,
+    );
+    const said = new RegExp(why);
+    const knob = screen.getByTestId('param-distance');
+    expect(knob).toHaveAttribute('aria-disabled', 'true');
+    expect(knob).toHaveAccessibleDescription(said);
+    expect(knob.closest('.wavelyne-device-cell')).toHaveAttribute('data-idle', 'true');
+    knob.focus();
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    expect(screen.getByTestId('param-mic')).toBeDisabled();
+    expect(screen.getByTestId('param-mic')).toHaveAccessibleDescription(said);
+    expect(screen.getByTestId('param-solo')).toBeDisabled();
+    expect(screen.getByTestId('param-solo')).toHaveAccessibleDescription(said);
+    await userEvent.click(screen.getByTestId('param-solo'));
+    expect(onParam).not.toHaveBeenCalled();
+    // ⚠ The presence half: the heard control beside them still turns.
+    const gain = screen.getByTestId('param-gain');
+    expect(gain).not.toHaveAttribute('aria-disabled');
+    expect(gain.closest('.wavelyne-device-cell')).not.toHaveAttribute('data-idle');
+    gain.focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onParam).toHaveBeenCalled();
+  });
+
   it('sends the VALUE and not the travel when a selector moves', async () => {
     const onParam = vi.fn();
     render(
@@ -201,6 +274,6 @@ describe('the panel', () => {
         onParam={() => {}}
       />,
     );
-    expect(screen.getByTestId('device-panel-vise')).toHaveAttribute('data-enabled', 'false');
+    expect(screen.getByTestId('device-panel-ducker')).toHaveAttribute('data-enabled', 'false');
   });
 });

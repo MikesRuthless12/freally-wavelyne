@@ -1,0 +1,69 @@
+day = 75
+title = "No click at all"
+minutes = 25
+gate = "no-click"
+
+[[step]]
+kind = "review"
+item = "day-060/count-in-only"
+text = "Warm up: dotted quarters with only the count-in."
+
+[[step]]
+kind = "read"
+text = """
+The last stage of the click: none. The count-in still counts you in, and the app still measures every note against the tempo, but there's no click at all from the first note on. Your own count is the metronome now.
+
+Count out loud at first. Later, the count moves into your head, and later still it simply becomes how you feel the music.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "none-quarters"
+text = "Day 1's quarter notes, with no click. Be the click yourself."
+
+[[step]]
+kind = "timed"
+exercise = "none-dotted"
+text = "Day 31's dotted quarters, with no click. Hold each long note to its very end."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room in a steady beat, and sit down again."
+
+[[step]]
+kind = "read"
+text = """
+What usually happens without a click is a slow creep: a little faster with every bar, or slower on the long notes. You won't feel it from inside. Listen to yourself as if you were someone else, and ask: is that beat the same as the one I started with?
+"""
+
+[[step]]
+kind = "timed"
+exercise = "no-click"
+text = "Day 65's lilt in 6/8, with no click. Two big beats in every bar, the same from first to last."
+
+[[step]]
+kind = "perform"
+exercise = "no-click"
+text = "One take without stopping and without a click, steady from first bar to last."
+
+[[exercise]]
+id = "none-quarters"
+tempo = 72
+meter = [4, 4]
+click = "none"
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q" }
+
+[[exercise]]
+id = "none-dotted"
+tempo = 72
+meter = [4, 4]
+click = "none"
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | q q h | q. e q q | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "no-click"
+tempo = 84
+meter = [6, 8]
+click = "none"
+rhythm = { key = "C4", pattern = "q e q e | q. q e | e e e q e | q. q. | q e e e e | e q q e | q e q e | h." }

@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-162-treated-sample",
+  "type": "artist",
+  "name": "Jungle 1990s · 162 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1992-1998",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 155,
+      "max": 170,
+      "mode": 162
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.9
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.75,
+        "vel": [
+          0.2,
+          0.55
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.8
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rim",
+        "tom",
+        "tomLow",
+        "conga",
+        "shaker",
+        "perc",
+        "perc2"
+      ],
+      "densityPerBar": [
+        8,
+        14
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 1,
+      "bigEveryBars": 4
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "register": [
+      24,
+      36
+    ],
+    "glideProb": 0.25,
+    "anticipationProb": 0.5,
+    "cellShapes": [
+      [
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "7"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      78
+    ],
+    "articulation": "staccato",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "timbreHint": "treated_sample"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.4,
+      "ninth": 0.1
+    },
+    "impliedByRiff": true
+  }
+}

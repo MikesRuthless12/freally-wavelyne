@@ -1,0 +1,47 @@
+day = 116
+title = "The catalogue"
+minutes = 30
+gate = "catalogue"
+
+[[step]]
+kind = "read"
+text = """
+Eight songs is a catalogue. Writers keep track of theirs: what each song is, where it lives, what state it's in. It's practical — you can find things — and it shows you your own habits, the things you always do and the things you never try.
+
+Today you write yours out, then look at it as if it were someone else's.
+"""
+
+[[step]]
+kind = "make"
+id = "catalogue"
+tool = "notebook"
+text = "A line per song, songs 1 to 8: title, form, the way in, the style it started from, and the name of its latest version."
+minutes = 10
+targets = ["items:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+Now read the catalogue for patterns. Where do your titles usually sit — first line, last line? Which way in do you reach for? How long are your choruses? Which section do your rewrites change most?
+
+A habit isn't a fault. But a habit you can see is one you can choose to break.
+"""
+
+[[step]]
+kind = "make"
+id = "habits"
+tool = "notebook"
+text = "Three lines: three habits the catalogue shows — and next to one of them, a way to break it in a future song."
+minutes = 6
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Five titles for the bank, each the kind you never write."
+targets = ["items:5"]

@@ -1,0 +1,66 @@
+day = 61
+title = "A duet with the stage"
+minutes = 20
+gate = "ode-duet"
+
+[[step]]
+kind = "review"
+item = "day-012/ode-to-joy"
+text = "Warm up: Ode to Joy, the melody you played on Day 12."
+
+[[step]]
+kind = "read"
+text = """
+Music is often played with someone else. Today the stage is your partner: it plays a **second part**, a bass line in long notes, while you play the melody. A **duet**.
+
+Playing with a partner asks for something new: **listening while you play**. Your part has to fit the other in time, so the beat belongs to both of you. If you slip, don't stop: find the beat again and join back in, the way a partner would.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ode-duet"
+view = "front"
+slow = true
+text = "Listen first, slowly: the melody on top, the stage's bass line underneath."
+
+[[step]]
+kind = "watch"
+exercise = "ode-duet"
+view = "front"
+text = "Now at tempo. Listen to how the two parts fit together."
+
+[[step]]
+kind = "try"
+exercise = "ode-duet"
+text = "Wait mode: you play the melody, the stage plays the bass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, shake your hands out, and hum the bass line once to yourself."
+
+[[step]]
+kind = "timed"
+exercise = "ode-duet"
+text = "In time with the stage, a little faster each time you pass. Listen to the bass as you play."
+
+[[step]]
+kind = "perform"
+exercise = "ode-duet"
+text = "One take with your partner, start to finish, together to the last note."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 61: your first duet. Tomorrow a waltz, with the stage keeping the three-time underneath you.
+"""
+
+[[exercise]]
+id = "ode-duet"
+tempo = 66
+meter = [4, 4]
+click = "all"
+along = "left"
+ladder = { from = 58, to = 74, step = 4 }
+right = "E4 q, E4 q, F4 q, G4 q | G4 q, F4 q, E4 q, D4 q | C4 q, C4 q, D4 q, E4 q | E4 q., D4 e, D4 h | E4 q, E4 q, F4 q, G4 q | G4 q, F4 q, E4 q, D4 q | C4 q, C4 q, D4 q, E4 q | D4 q., C4 e, C4 h"
+left = "C3 h, G2 h | B2 h, G2 h | A2 h, F2 h | G2 h, G2 h | C3 h, G2 h | B2 h, G2 h | A2 h, G2 h | C3 w"
+check = { window = 100, hand = "right" }

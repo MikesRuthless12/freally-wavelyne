@@ -1,0 +1,83 @@
+day = 56
+title = "Review: styles and syncopation"
+minutes = 25
+review = true
+gate = "week-eight-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: reggae, soul, country, the bossa nova, reading ties, and a line of your own. Each comes back once; then a new pop-soul line in A major, full of syncopation.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/one-drop-line"
+text = "Reggae: space and the one drop."
+
+[[step]]
+kind = "review"
+item = "day-051/soul-line"
+text = "The soul line."
+
+[[step]]
+kind = "review"
+item = "day-052/country-walks"
+text = "Country walks."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-053/bossa-line"
+text = "The bossa nova."
+
+[[step]]
+kind = "review"
+item = "day-055/model-line"
+text = "The model line."
+
+[[step]]
+kind = "read"
+text = """
+The new line: **A, F#m, D, E**, in the fourth position, the index at fret 4. Each bar has the same rhythm: the root on one, a rest on two, the root again on the “and” of two, then three eighths through the chord's notes, and the next root **pushed** onto the last “and”. Under D the push is a chromatic step, D# into E; at the very end, G# leads home to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-eight-line"
+view = "front"
+text = "A, F#m, D, E: syncopated and pushed."
+
+[[step]]
+kind = "try"
+exercise = "week-eight-line"
+text = "Wait mode first, for the notes and the ties."
+
+[[step]]
+kind = "timed"
+exercise = "week-eight-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-eight-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Eight weeks. Next week: **arpeggios**, the notes of a chord one after another, major and minor, and the sixth that gave early rock and roll its bounce.
+"""
+
+[[exercise]]
+id = "week-eight-line"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 108, step = 4 }
+bass = "4:5 q, r e, 4:5 e, 3:4 e, 3:7 e, 3:4 e, 2:4 e ~ | 2:4 q, r e, 2:4 e, 3:7 e, 3:4 e, 3:7 e, 3:5 e ~ | 3:5 q, r e, 3:5 e, 2:4 e, 2:7 e, 3:6 e, 3:7 e ~ | 3:7 q, r e, 3:7 e, 4:7 e, 3:7 e, 4:7 e, 4:5 e ~ | 4:5 q, r e, 4:5 e, 3:4 e, 3:7 e, 3:4 e, 2:4 e ~ | 2:4 q, r e, 2:4 e, 3:7 e, 3:4 e, 3:7 e, 3:5 e ~ | 3:5 q, r e, 3:5 e, 2:4 e, 2:7 e, 3:6 e, 3:7 e ~ | 3:7 q, r e, 3:7 e, 2:6 e, 3:7 e, 4:7 e, 4:4 e | 4:5 w"
+check = { window = 120 }

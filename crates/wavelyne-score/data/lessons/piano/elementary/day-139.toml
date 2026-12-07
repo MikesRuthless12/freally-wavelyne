@@ -1,0 +1,53 @@
+day = 139
+title = "Garden Minuet, complete"
+minutes = 25
+gate = "garden"
+
+[[step]]
+kind = "review"
+item = "day-138/garden-b"
+text = "Warm up: bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+Today the halves join. Practise the seam first — bars 7 to 10 — then play the whole minuet.
+
+In a dance of this time, the first half and the second half were each usually played twice. Do that today if you have the energy: it's good practice at keeping concentration through a longer piece.
+"""
+
+[[step]]
+kind = "try"
+exercise = "garden-seam"
+text = "The seam: bars 7–10."
+
+[[step]]
+kind = "try"
+exercise = "garden"
+text = "The whole minuet."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "garden"
+text = "The whole minuet on the ladder."
+
+[[exercise]]
+id = "garden-seam"
+tempo = 80
+meter = [3, 4]
+right = "B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3"
+left = "D3 h. 1 | G2 h. 5 | D3 h 1, C3 q 2 | B2 h 3, G2 q 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "garden"
+tempo = 80
+ladder = { from = 72, to = 104, step = 8 }
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 e 3, C5 e 4, D5 q 5, G4 q 1 | A4 h. 2 | B4 q 3, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 q 2, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, A4 q 2 | G4 h. 1 | D5 q 5, C5 e 4, B4 e 3, C5 q 4 | B4 q 3, A4 e 2, G4 e 1, B4 q 3 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | D5 h. 5 | G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | B4 q 3, A4 e 2, B4 e 3, A4 q 2 | G4 h. 1"
+left = "G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | B2 q 3, A2 q 4, G2 q 5 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h. 1 | G2 h. 5 | D3 h 1, C3 q 2 | B2 h 3, G2 q 5 | C3 h 2, A2 q 4 | D3 q 1, C3 q 2, A2 q 4 | G2 h 5, B2 q 3 | C3 q 2, D3 h 1 | D3 h. 1 | G2 h. 5"
+check = { window = 80, held = 0.85 }

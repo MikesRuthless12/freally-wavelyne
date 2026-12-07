@@ -1,0 +1,46 @@
+day = 185
+title = "The last chorus lifts"
+minutes = 30
+gate = "rnb-last"
+
+[[step]]
+kind = "make"
+id = "rnb-adlibs"
+tool = "notebook"
+minutes = 4
+text = "Four answers the singer could throw into the last chorus: a word, a phrase, a sound."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+In R&B the last chorus is the summit. It often runs twice as long, the counter-melody answers every line, a part that sat out the bridge comes back, and the melody reaches a note it hasn't touched before.
+
+A key change up a step is a classic move in the genre. A Handscore song keeps one key, so here the lift comes from length, parts, answers, and that one new high note.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-last"
+tool = "song"
+minutes = 10
+text = "Double the last chorus to sixteen bars, bring back every part that sat out the bridge, and give its second half the song's highest note."
+targets = ["drop-out", "peak:hook", "grade:hookReturns", "energy:hook:bridge"]
+
+[[step]]
+kind = "read"
+text = """
+Play the bridge into the last chorus. The return should feel bigger than any chorus before it. If it doesn't, read the energy readout: is the last chorus the highest number in the song?
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-last-words"
+tool = "lyrics"
+minutes = 6
+text = "Type the chorus words into the doubled last chorus, with one answer from your list in a gap."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *summit*."

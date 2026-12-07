@@ -1,0 +1,170 @@
+day = 1297
+title = "The last full rehearsal"
+minutes = 40
+gate = "fr-ll"
+
+[[step]]
+kind = "read"
+text = """
+The last full rehearsal: technique, pieces, sight-reading and listening, in the checkpoint's order. After today, no more run-throughs — just keeping warm.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t-bb"
+text = "B flat major in sixteenths, hands together, up to ♩ = 60."
+
+[[step]]
+kind = "timed"
+exercise = "t-csm"
+text = "C sharp harmonic minor, hands together, in eighths."
+
+[[step]]
+kind = "timed"
+exercise = "t-e3"
+text = "E major a third apart."
+
+[[step]]
+kind = "timed"
+exercise = "t-gm6"
+text = "G harmonic minor a sixth apart: the left hand from B flat, the right from G."
+
+[[step]]
+kind = "timed"
+exercise = "t-chrom"
+text = "The chromatic scale from E flat, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-arp"
+text = "The A flat major arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-d7"
+text = "The dominant seventh on D — D, F sharp, A, C — hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-fsdim"
+text = "The diminished seventh on F sharp — F sharp, A, C, E flat — hands together."
+
+[[step]]
+kind = "break"
+text = "A break before the pieces."
+
+[[step]]
+kind = "perform"
+exercise = "fr-quick"
+text = "Piece A: Quicksilver."
+
+[[step]]
+kind = "perform"
+exercise = "fr-ll"
+text = "Piece B: Last Light."
+
+[[step]]
+kind = "break"
+text = "Breathe."
+
+[[step]]
+kind = "perform"
+exercise = "fr-lamp"
+text = "Piece C: Night Window."
+
+[[step]]
+kind = "perform"
+exercise = "fr-read"
+text = "Sight-reading: eight bars."
+
+[[step]]
+kind = "ask"
+exercise = "fr-cad"
+text = "Listening: cadences."
+
+[[exercise]]
+id = "t-bb"
+tempo = 60
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-csm"
+tempo = 116
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-e3"
+tempo = 100
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-gm6"
+tempo = 100
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-chrom"
+tempo = 116
+scale = { key = "Eb", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-arp"
+tempo = 100
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-d7"
+tempo = 92
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-fsdim"
+tempo = 92
+arpeggio = { key = "F#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fr-quick"
+tempo = 88
+meter = [2, 4]
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | E5 s 4, A4 s 1, C5 s 2, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1 | D5 s 4, G#4 s 1, B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1 | C5 s 3, A4 s 1, B4 s 2, G#4 s 1, A4 e 2, r e | r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e | C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1 | A4 s 1, B4 s 2, C5 s 3, D5 s 1, E5 s 2, F5 s 3, G#5 s 4, A5 s 5 | F5 s 4, D5 s 2, A4 s 1, D5 s 2, E5 s 4, B4 s 2, G#4 s 1, B4 s 2 | G#4+B4+E5 e 1+2+5 >, r e, G#4+B4+D5 e 1+2+4 >, r e | A4+C5+E5+A5 q 1+2+3+5 >, r q"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, F3 e 3, A3 e 1, F3 e 3 | E2 e 5, B2 e 3, D3 e 1, B2 e 3 | A2 e 5, E3 e 2, A2 e 5, r e | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2 | A2 e 5, E3 e 2, A3 e 1, E3 e 2 | D3 e 5, A3 e 1, E3 e 4, B3 e 1 | E2+E3 e 5+1 >, r e, E2+E3 e 5+1 >, r e | A1+A2 q 5+1 >, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "fr-ll"
+tempo = 66
+meter = [3, 4]
+breathe = [8, 16]
+rit = 2
+right = "(Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4) | (G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 e 3, D5 e 1 | Eb5 h. 2) | (Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2) | (C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1) | (Bb4 h 2, C5 e 3, D5 e 4 | Eb5 q. 5, D5 e 4, C5 q 3 | Bb4 q 2, Ab4 q 1, F4 q 3 | G4 h. 4) | (G4 q 1, C5 q 2, Eb5 q 3 | Ab5 h 5, G5 e 4, F5 e 3 | Eb5 q. 2, D5 e 1, F5 q 3 | Eb5 h. 2)"
+left = "Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, Ab2 e, D3 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 q | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | Ab2 e 5, Eb3 e, C4 e, Eb3 e, Ab3 e, Eb3 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 e, Bb2 e, Eb3 e, Bb2 e | C2 e 5, G2 e, Eb3 e, G2 e, C3 e, G2 e | Ab1 e 5, Eb2 e, C3 e, Eb2 e, Ab2 e, Eb2 e | Bb1 e 5, F2 e, D3 e, F2 e, Ab2 e, F2 e | Eb2 e 5, Bb2 e, G3 h"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "fr-lamp"
+tempo = 66
+meter = [4, 4]
+swing = true
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1 | A4 h. 3, r e, C5 e 1 | Eb5 q. 3, D5 e 2, C5 q 1, A4 q 3 | D5 q 1, F5 q 3, A5 h 5 | Ab5 q. 4, F5 e 2, Db5 h 1 | C5 q 1, E5 q 2, G5 q. 4, E5 e 2 | F#5 q. 3, E5 e 2, C5 h 1 | Bb4 q 2, D5 q 3, E5 q 4, G5 q 5 | F5 w 4"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1 | E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "fr-read"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12971, marks = true }
+check = { window = 90 }
+
+[[exercise]]
+id = "fr-cad"
+tempo = 80
+ear = { kind = "progression", seed = 12972, count = 4, key = "Bb", progressions = ["I IV V I", "I vi ii V", "I ii V vi", "I V IV I"], range = ["C3", "C5"] }

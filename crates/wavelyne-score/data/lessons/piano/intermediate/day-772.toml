@@ -1,0 +1,61 @@
+day = 772
+title = "Polishing the film cue and the study"
+minutes = 25
+gate = "hail772"
+
+[[step]]
+kind = "review"
+item = "day-770/corr770"
+text = "Warm up: Corridor at Midnight with its swell."
+
+[[step]]
+kind = "read"
+text = """
+Polishing means working on the hardest few bars, not playing the whole piece again and again. Two spots today.
+
+In Corridor at Midnight, bars 7–10 are the loudest — and loud chords tend to spread, the fingers arriving one after another. Drop the whole hand into each chord so all three notes speak at once. In Hailstones, bars 5 and 6 repeat every note; at speed, the key must rise fully between the two notes. Keep the bounce small and quick.
+"""
+
+[[step]]
+kind = "try"
+exercise = "corr772-peak"
+text = "Corridor at Midnight, bars 7–10: full chords, perfectly together."
+
+[[step]]
+kind = "timed"
+exercise = "hail772-rep"
+text = "Hailstones, bars 5–6, up the ladder. Every repeated note clearly heard."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "hail772"
+text = "Hailstones, the whole study, at ♩ = 84."
+
+[[exercise]]
+id = "corr772-peak"
+tempo = 69
+meter = [4, 4]
+right = "C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5"
+left = "A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5"
+check = { window = 50, spread = 30 }
+
+[[exercise]]
+id = "hail772-rep"
+tempo = 76
+meter = [2, 4]
+ladder = { from = 76, to = 92, step = 4 }
+right = "B4 e 5, B4 e 5, A4 e 4, A4 e 4 | G4 e 3, G4 e 3, F#4 e 2, F#4 e 2"
+left = "E3 e 5, E3 e 5, F#3 e 4, F#3 e 4 | G3 e 3, G3 e 3, A3 e 2, A3 e 2"
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "hail772"
+tempo = 84
+meter = [2, 4]
+right = "E4 e 1, G4 e 3, B4 e 5, G4 e 3 | F#4 e 2, A4 e 4, B4 q 5 | G4 e 3, B4 e 5, A4 e 4, F#4 e 2 | G4 e 3, F#4 e 2, E4 q 1 | B4 e 5, B4 e 5, A4 e 4, A4 e 4 | G4 e 3, G4 e 3, F#4 e 2, F#4 e 2 | F#4 e 2, A4 e 4, G4 e 3, F#4 e 2 | E4 q 1 >, r q"
+left = "B3 e 1, G3 e 3, E3 e 5, G3 e 3 | A3 e 2, F#3 e 4, E3 q 5 | G3 e 3, E3 e 5, F#3 e 4, A3 e 2 | G3 e 3, A3 e 2, B3 q 1 | E3 e 5, E3 e 5, F#3 e 4, F#3 e 4 | G3 e 3, G3 e 3, A3 e 2, A3 e 2 | A3 e 2, F#3 e 4, G3 e 3, A3 e 2 | E3 q 5 >, r q"
+check = { window = 50, spread = 40, touch = "staccato" }

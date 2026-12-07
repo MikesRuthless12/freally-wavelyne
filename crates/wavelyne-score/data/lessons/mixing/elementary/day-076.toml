@@ -1,0 +1,46 @@
+day = 76
+title = "An old mix, a new ear"
+minutes = 30
+gate = "remix-52"
+
+[[step]]
+kind = "read"
+text = """
+Three weeks ago, on Day 52, you mixed a rock loop from front to back. Since then you have learned the master, loudness, true peak and referencing. Today you mix the same loop again from the start, this time with a rock reference beside it and a reference print at the end.
+
+Do not try to remember what you did. Mix it as you would now, and notice which decisions come out the same and which do not. The ones that change are where your ears have grown.
+"""
+
+[[step]]
+kind = "make"
+id = "reference-first"
+tool = "notebook"
+text = "Play a rock reference and write the five checklist items for it: balance, low end, width, brightness, depth."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "remix-52"
+tool = "mixer"
+text = "Mix Day 52's loop from the start, comparing with your reference at the start and after a break, not after every move. The melody leads by at least 1 LU, the chords sit wide."
+start = { style = "rock", seed = 52, bars = 8 }
+targets = ["lead:melody:1", "pan:chords:wide", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet, then compare once more."
+
+[[step]]
+kind = "make"
+id = "reference-print"
+tool = "mixer"
+text = "Bring the mix to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, and compare it with the reference at matched loudness."
+start = { style = "rock", seed = 52, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "grown"
+tool = "notebook"
+text = "Two lines: a decision that came out the same as on Day 52, and one that changed."
+targets = ["items:2"]

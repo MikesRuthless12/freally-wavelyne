@@ -1,0 +1,41 @@
+day = 71
+title = "Show, don't tell, closer up"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a burnt-out candle. The wax pooled and hardened, the black wick, the smell that lingers, the evening it lit."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+*Sad*, *lonely*, *happy*, *in love*: these **telling words** name a feeling and leave the listener nothing to do. Showing sets out what the feeling looks like and lets the listener name it themselves — *your side of the bed still made*, *a second cup still on the drainer*.
+
+One sharp detail beats three general ones. *The city at night* could be anywhere; *the chip shop's light still on at three* is somewhere. The specific detail is what makes a lyric feel true, even to someone who's never been there.
+
+This week begins Lyric eight, a verse–chorus song with a bridge, built from images.
+"""
+
+[[step]]
+kind = "make"
+id = "show"
+tool = "notebook"
+text = "Five feeling words, and under each, two images that show it without naming it — ten images in all."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Start a new song from today's example — this is Lyric eight. Resize each Verse to eight bars, then write Verse 1 with no feeling words at all: only what the listener could see, hear, smell, taste or touch."
+targets = ["bars:verse:8", "lines:verse:8", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = "Read Verse 1 aloud and ask: how does the singer feel? If the answer is clear and no line says it, the verse is showing. If you can't tell, one more precise detail usually does it."

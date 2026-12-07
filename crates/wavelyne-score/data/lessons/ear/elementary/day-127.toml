@@ -1,0 +1,48 @@
+day = 127
+title = "Eight-chord progressions"
+minutes = 25
+gate = "prog-long"
+
+[[step]]
+kind = "review"
+item = "day-126/tune-six-eight-g"
+text = "Warm up: six-eight tunes in G."
+
+[[step]]
+kind = "read"
+text = """
+Eight chords now: two phrases joined end to end. Most often the first four chords set up a loop, and the last four find their way home with a cadence.
+
+Chunk it: four and four. Hold the first phrase in your memory as one loop you recognise — the fifties loop, the pop loop, the backbone — then listen to how the second phrase closes. You know every piece already; today is about joining them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-long"
+memory = true
+text = "Listen to a few eight-chord progressions."
+
+[[step]]
+kind = "ask"
+exercise = "prog-long"
+text = "Eight chords: play the bass line back, one note a bar."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around for a moment."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-both-d"
+text = "Any interval, rising or falling, from the lit note."
+
+[[exercise]]
+id = "prog-long"
+tempo = 76
+ear = { kind = "progression", seed = 1271, count = 3, progressions = ["I vi IV V I IV V I", "I V vi IV I IV V I", "I IV I V vi IV V I"] }
+
+[[exercise]]
+id = "int-all-both-d"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1272, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }

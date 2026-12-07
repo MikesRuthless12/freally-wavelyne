@@ -1,0 +1,82 @@
+day = 20
+title = "The look before you play"
+minutes = 25
+gate = "look-piece"
+
+[[step]]
+kind = "review"
+item = "day-019/shape-read"
+text = "Warm up: the piece of shapes."
+
+[[step]]
+kind = "read"
+text = """
+You've been taking a short look before each sight-reading. Today it becomes a routine, the same every time — about ten seconds:
+
+1. **Time:** the time signature. Three beats in a bar, or four?
+2. **Place:** the first note, and where your hand goes.
+3. **Shape:** the highest and lowest notes, and the runs and skips between.
+4. **Length:** the long notes and the rests.
+
+Then choose a beat you can keep all the way through, count one bar in your head, and go.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Use the whole look: time, place, shape, length. Then play it through."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "The same look, on a new line."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then let them relax."
+
+[[step]]
+kind = "read"
+text = """
+The most common sight-reading mistake is choosing a tempo that's too fast. Pick one slow enough for the hardest bar, and play the easy bars at that same speed. A steady, slow performance is far better than a quick one that stops.
+"""
+
+[[step]]
+kind = "try"
+exercise = "look-piece"
+text = "Give this piece the full look first: where it starts, and where the rests are. Then read it."
+
+[[step]]
+kind = "timed"
+exercise = "look-piece"
+text = "In time with the click."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "One last fresh line. The look, a bar counted in, and no stopping."
+
+[[exercise]]
+id = "look-piece"
+tempo = 66
+meter = [3, 4]
+right = "D5 h 5, C5 q 4 | B4 q 3, A4 q 2, r q | G4 q 1, A4 q 2, B4 q 3 | C5 h. 4 | B4 q 3, r q, D5 q 5 | C5 q 4, B4 q 3, A4 q 2 | B4 h 3, A4 q 2 | G4 h. 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 201 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 202 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 66
+sight = { seed = 203 }
+check = { notes = 0.8, window = 150 }

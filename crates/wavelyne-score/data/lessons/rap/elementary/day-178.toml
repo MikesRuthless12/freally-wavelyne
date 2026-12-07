@@ -1,0 +1,42 @@
+day = 178
+title = "The same bars in the bounce"
+minutes = 30
+gate = "club-sketch"
+
+[[step]]
+kind = "review"
+item = "day-127/bounce"
+text = "Warm up with the Jersey club bounce from R127."
+
+[[step]]
+kind = "read"
+text = """
+The third beat is **Jersey club**: about 140 beats a minute with the bouncing kick, three even then two crowded at the back of the bar. On R129 you learned to leave the back of the bar to the kicks.
+
+So your eight bars meet a new demand: finish early. Lines that ran to beat four now want to end by beat three. Some bars will split in two — half a line here, the rest in the next bar. Others will lose their last word. And some lines might become calls, waiting for an answer.
+"""
+
+[[step]]
+kind = "make"
+id = "club-sketch"
+tool = "flow"
+text = "Start a new sketch from today's 8-bar Jersey club loop, type your eight bars over it, and re-flow them so most end by beat three. Tap them."
+start = { style = "jersey-club", seed = 178, bars = 8 }
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Stand up and bounce your knees to the kick pattern for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid's right-hand side. On the lo-fi loop your syllables probably reached across the bar; here the back half should be mostly empty. Count the bars that still spill. Each one is either a bar you chose to let run — or one the bounce hasn't reached yet.
+"""
+
+[[step]]
+kind = "make"
+id = "club-note"
+tool = "notebook"
+text = "Save a version called 'club'. Write how many bars end by beat three, and which line changed most to get there."
+targets = ["items:2"]

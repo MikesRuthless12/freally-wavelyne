@@ -1,0 +1,90 @@
+day = 16
+title = "A on the third string, and Au clair de la lune"
+minutes = 25
+gate = "au-clair"
+
+[[step]]
+kind = "review"
+item = "day-015/g-b-c-read"
+text = "Warm up: the open G among the second string's notes."
+
+[[step]]
+kind = "read"
+text = """
+The third string's fretted note is **A**: **finger 2** at the second fret, in the **second space** of the staff, just above the G's line.
+
+It is the first note for finger 2, and it follows the rule: one finger for each fret. Keep fingers 1 and 3 hovering over their frets while finger 2 plays, so the hand stays in the first position.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-a-tab"
+view = "front"
+text = "G and A on the third string, with the B and C above them."
+
+[[step]]
+kind = "try"
+exercise = "g-a-tab"
+text = "Now you, in Wait mode. Finger 2 for the A."
+
+[[step]]
+kind = "timed"
+exercise = "g-a-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now **Au clair de la lune**, an old French song, in our own arrangement. It has three phrases of four bars. The first and the last are the same; the middle one steps down to the third string's A and G before the tune comes back.
+
+Every phrase ends on a whole note. Let it ring for all four beats while you count, and get the left hand ready for the next phrase.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "au-clair"
+view = "front"
+text = "Listen once: three phrases, the last like the first."
+
+[[step]]
+kind = "try"
+exercise = "au-clair"
+text = "Wait mode: read each note from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "au-clair"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "au-clair"
+text = "One take from start to finish, the whole notes held their full length."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 16: A, and a song over three strings. Tomorrow all eight notes from the open G up to the G above the staff.
+"""
+
+[[exercise]]
+id = "g-a-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "3:0 q 0 i, 3:2 q 2 m, 2:0 q 0 i, 3:2 q 2 m | 3:0 q 0 i, 3:2 q 2 m, 2:0 h 0 i | 2:1 q 1 m, 2:0 q 0 i, 3:2 q 2 m, 3:0 q 0 i | 3:2 h 2 m, 3:0 h 0 i"
+check = { window = 120 }
+
+[[exercise]]
+id = "au-clair"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+right = "C4 q, C4 q, C4 q, D4 q | E4 h, D4 h | C4 q, E4 q, D4 q, D4 q | C4 w | D4 q, D4 q, D4 q, D4 q | A3 h, A3 h | D4 q, C4 q, B3 q, A3 q | G3 w | C4 q, C4 q, C4 q, D4 q | E4 h, D4 h | C4 q, E4 q, D4 q, D4 q | C4 w"
+check = { window = 120 }

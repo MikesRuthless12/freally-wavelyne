@@ -1,0 +1,45 @@
+day = 199
+title = "Fixing the weak spots"
+minutes = 25
+gate = "g1-weak"
+
+[[step]]
+kind = "review"
+item = "day-198/g1-bourree"
+text = "Warm up: the Bourrée."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's run showed you where each piece wobbles — the course marked the bars. Today, practise only those bars: slowly, hands separately if needed, three correct in a row, then back into the piece with two bars either side.
+
+Then the course's own pick: the items your progress says are weakest.
+"""
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The item that needs it most."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And the next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "g1-weak"
+text = "Danny Boy again, after the fixing."
+
+[[exercise]]
+id = "g1-weak"
+tempo = 66
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+rit = 2
+check = { window = 80, balance = 10, pedal = "legato" }

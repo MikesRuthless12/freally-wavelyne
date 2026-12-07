@@ -1,0 +1,38 @@
+day = 93
+title = "Song 7, start to end"
+minutes = 30
+gate = "song7"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes, on something in song 7's world you haven't written about yet."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Song 7 has all its sections. Today you hear it as a whole and let the grade's measurements point at what's left. Four of them matter most for a chords-first song: whether the chorus comes back three times, whether it stands apart from the verses, whether the song repeats and varies, and whether the melody — written over all those chord changes — still fits a voice.
+"""
+
+[[step]]
+kind = "make"
+id = "song7"
+tool = "lyrics"
+text = "Play song 7 through, Check it, and work through the first notes Check gives, one at a time."
+minutes = 14
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["grade:hookReturns", "grade:contrast", "grade:variety", "grade:melodyRange"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and rest your ears."
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – v1'. Two lines: what the chords gave this song that a title-first song might not have, and what they made harder."
+targets = ["items:2"]

@@ -1,0 +1,58 @@
+day = 98
+title = "Review: the concept song's first draft"
+minutes = 30
+review = true
+gate = "concept-draft"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The concept song now has two verses, a bridge with the turn, and a last hook that completes the frame. This week added pivot words, a deliberate lean, a deeper second verse, the bridge, the turned hook and a cold read. First the drills, then the whole draft.
+
+One new check: *verse–chorus–bridge form*, verses and hooks alternating with a bridge before a last hook.
+"""
+
+[[step]]
+kind = "review"
+item = "day-092/pivot"
+text = "The pivot word."
+
+[[step]]
+kind = "review"
+item = "day-093/lean"
+text = "On the grid, then leaning."
+
+[[step]]
+kind = "review"
+item = "day-095/bridge-space"
+text = "The bridge with room in it."
+
+[[step]]
+kind = "review"
+item = "day-096/final-hook"
+text = "The last hook's held ending."
+
+[[step]]
+kind = "break"
+text = "A short rest before the draft."
+
+[[step]]
+kind = "make"
+id = "concept-draft"
+tool = "flow"
+text = "Play the concept song from the top, retake anything the Check points to, and save it as *Concept, draft 1*."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["form:verse-chorus-bridge", "title:hook", "fits", "pocket:35"]
+
+[[step]]
+kind = "read"
+text = """
+The draft is complete as a song, and still open as a concept: a frame like this often has a third verse in it, and the coming Days will find it.
+"""
+
+[[step]]
+kind = "make"
+id = "draft-note"
+tool = "notebook"
+text = "Two lines: what a first-time listener should feel at the turn, and what the frame still has left to show."
+targets = ["words:25"]

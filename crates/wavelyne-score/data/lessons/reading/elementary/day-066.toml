@@ -1,0 +1,102 @@
+day = 66
+title = "Triads in A minor"
+minutes = 25
+gate = "minor-triad-piece"
+
+[[step]]
+kind = "review"
+item = "day-065/harmonic-a"
+text = "Warm up: the harmonic minor scale of A."
+
+[[step]]
+kind = "read"
+text = """
+Triads have colours. Listen first, and sort these four chords into dark and bright.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triads-am"
+memory = true
+text = "Four chords in A minor. Three sound dark; one, near the end, sounds bright and restless."
+
+[[step]]
+kind = "read"
+text = """
+The dark ones are **minor** triads: A minor (A, C, E) and D minor (D, F, A). The bright one is **E major**: E, G♯, B — the G♯ you met yesterday, borrowed to lead home.
+
+On the page every triad is the same snowman: three lines or three spaces. Read the root at the bottom, then check for an accidental — a ♯ on the middle note turns E minor into E major.
+"""
+
+[[step]]
+kind = "try"
+exercise = "triads-am"
+text = "Left hand: the four chords. Read the root, see the snowman, check for a sharp."
+
+[[step]]
+kind = "try"
+exercise = "triads-am-rh"
+text = "Right hand: the same chords higher up, two to a bar."
+
+[[step]]
+kind = "timed"
+exercise = "triads-am-rh"
+text = "In time, all three notes together."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then relax them."
+
+[[step]]
+kind = "try"
+exercise = "minor-triad-piece"
+text = "A tune in A minor over left-hand triads. Read the tune; read each chord once, at its bar line."
+
+[[step]]
+kind = "timed"
+exercise = "minor-triad-piece"
+text = "In time, the tune singing over the chords."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "triads-am"
+tempo = 60
+meter = [4, 4]
+left = "A2+C3+E3 w 5+3+1 | D3+F3+A3 w 5+3+1 | E2+G#2+B2 w 5+3+1 | A2+C3+E3 w 5+3+1"
+check = { spread = 60 }
+
+[[exercise]]
+id = "triads-am-rh"
+tempo = 63
+meter = [4, 4]
+right = "A4+C5+E5 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G#4+B4 h 1+3+5, A4+C5+E5 h 1+3+5 | D4+F4+A4 h 1+3+5, E4+G#4+B4 h 1+3+5 | A4+C5+E5 w 1+3+5"
+check = { spread = 60 }
+
+[[exercise]]
+id = "minor-triad-piece"
+tempo = 72
+meter = [3, 4]
+right = "E5 q 5, D5 q 4, C5 q 3 | B4 h 2, A4 q 1 | D5 q. 4, C5 e 3, B4 q 2 | C5 h. 3 | A4 q 1, C5 q 3, E5 q 5 | F5 h 5, D5 q 3 | B4 q 2, G#4 q 1, B4 q 2 | A4 h. 1"
+left = "A2+C3+E3 h. 5+3+1 | E2+G#2+B2 h. 5+3+1 | D3+F3+A3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | A2+C3+E3 h. 5+3+1 | D3+F3+A3 h. 5+3+1 | E2+G#2+B2 h. 5+3+1 | A2+C3+E3 h. 5+3+1"
+check = { balance = 5, spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 661 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 662 }
+check = { notes = 0.85, window = 100 }

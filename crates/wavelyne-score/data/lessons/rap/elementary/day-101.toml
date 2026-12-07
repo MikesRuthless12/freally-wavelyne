@@ -1,0 +1,71 @@
+day = 101
+title = "The verse is a climb"
+minutes = 30
+gate = "verse-three-open"
+
+[[step]]
+kind = "make"
+id = "growing-list"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list ten things that grow as they go — a queue, a rumour, a storm, a crowd. Four minutes, and no crossing out."
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the second half of Elementary. Over the next hundred Days you will finish the concept song, write more songs in more styles, and write a **feature verse**: a verse made to fit someone else's song.
+
+The concept song comes first. It has two verses, a bridge with its turn and a last hook that completes the frame — and on R100 you planned its third verse, the frame's last act. This week you write that verse, and the craft is **building**. You know the landmarks: a landing at bar 8, a turn at bar 9, the strongest line at bar 16. A building verse climbs between them too, bar by bar.
+
+Each block takes a step up. Block one sets the scene. Block two raises the stakes. Block three turns and climbs from a new angle. Block four pays off: the sharpest picture, the busiest rhyme, the line a listener repeats. Three things push the climb: what you say (the stakes rise), how much you rhyme (the rhyme thickens), and how busy the rhythm is (more syllables, or tighter ones).
+"""
+
+[[step]]
+kind = "make"
+id = "block-jobs"
+tool = "notebook"
+text = "Copy your Verse 3 plan from R100, one line per block, and add to each line how that block climbs above the one before."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Put Verse 3 where your plan puts the frame's last act — often straight after the Bridge's turn, just before the last Hook, or after the second Hook if the turn must come last. Insert a section, make it a Verse of sixteen bars, and move it into place.
+
+The Check looks at three things today: every verse is sixteen bars, every line fits its taps, and your pocket averages within 50 milliseconds of the grid — or holds the lean the frame asked for on R93.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-three-open"
+tool = "flow"
+text = "Open the concept song, insert Verse 3 where your plan puts it, and write bars 1 to 8 — blocks one and two — from your plan. Tap them."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your hands, and say bar 8 aloud once without the beat."
+
+[[step]]
+kind = "read"
+text = """
+The Check describes; it never judges. If a note says a bar is long by two syllables, that is a fact about the bar, not a verdict on the line. Fix it, or — if you broke it on purpose — mark it intended and it passes.
+
+One rewrite move for today. Bar 8 closes block two, so it should sound like a door shutting: a stressed word landing on beat four, then a breath before block three.
+"""
+
+[[step]]
+kind = "make"
+id = "bar-eight"
+tool = "flow"
+text = "Rewrite bar 8 of Verse 3 so its last stressed word lands on beat four with a little space after it. Tap it again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "why-block-two"
+tool = "notebook"
+text = "Save a version called 'Verse 3, front'. Then write one line: what does block two do that block one doesn't?"
+targets = ["items:1"]

@@ -1,0 +1,45 @@
+day = 126
+title = "Review: the climb so far"
+minutes = 30
+review = true
+gate = "climb"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Lyric fourteen now climbs twice: Verse, Pre-Chorus, Hook and post-chorus, and again. Today you read its shape like a map and fix what pulls the wrong way.
+
+On the lyric lane, each section carries its scheme label. Read them in order as the song plays: steady, leaning, landing, chanting, steady, leaning, landing.
+"""
+
+[[step]]
+kind = "make"
+id = "shape-map"
+tool = "notebook"
+minutes = 6
+text = "Play Lyric fourteen from the top. One line per section, in order: its line count, its scheme label, and whether it sits, leans or lands."
+targets = ["timer", "items:6"]
+
+[[step]]
+kind = "make"
+id = "climb"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen and fix any section whose shape pulls against its step: a Verse that leans, a Pre-Chorus that sits, a Hook that won't land."
+targets = ["has:pre-chorus", "title:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes up and moving. Climb a flight of stairs if there's one nearby."
+
+[[step]]
+kind = "read"
+text = "Play the whole song once more without stopping. Notice whether the second climb feels like a repeat or like going higher. Next week the song gets a Bridge and an ending."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two climbs*. One line: the section you changed today and the step it belongs to."
+targets = ["words:12"]

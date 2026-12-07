@@ -1,0 +1,91 @@
+day = 57
+title = "The half-time shuffle"
+minutes = 25
+gate = "half-time-shuffle"
+
+[[step]]
+kind = "review"
+item = "day-056/review-shuffle"
+text = "Warm up with Review Day's eight bars: triplets, shuffles and the double shuffle."
+
+[[step]]
+kind = "read"
+text = """
+In **half time** the backbeat comes only once a bar, on **beat three**, instead of on two and four. The hats keep the same shuffle, so the tempo hasn't changed, but the groove feels twice as wide and twice as heavy.
+
+The **half-time shuffle** is one of the great grooves of rock and blues-rock: a lazy, rolling shuffle on top, a big snare on three, and something whispering in between.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Start with the bones. The right hand shuffles on the hats, the kick plays the 1 and the "let" of two, and the snare lands once, accented, on three.
+
+On the stage the drummer's left hand rests low for most of the bar and rises only for the big stroke on three. Let that stroke be the loudest thing in the bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-time-plain"
+view = "front"
+text = "Two bars: the shuffle on the hats, one big snare in each bar."
+
+[[step]]
+kind = "try"
+exercise = "half-time-plain"
+text = "In Wait mode. Count “1-let, 2-let, THREE-let, 4-let”."
+
+[[step]]
+kind = "timed"
+exercise = "half-time-plain"
+text = "With the click on two and four: they fall where the snare doesn't, so let the click carry you."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and slowly roll your wrists in circles, both ways."
+
+[[step]]
+kind = "read"
+text = """
+Now the whisper. The left hand plays a **ghost note** on the **middle triplet**, the "trip" you've been leaving out, of beats one, two and four: in the gaps of the hats' shuffle. So the hands never strike together except on beat three, and together they fill in every triplet but a few.
+
+The ghosts must be really soft, barely off the head, or the groove turns busy. Bars two and four move the kick around a little; the hands stay the same.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-time-shuffle"
+text = "Four bars of the half-time shuffle, ghost notes and all."
+
+[[step]]
+kind = "timed"
+exercise = "half-time-shuffle"
+text = "Faster as you pass. The ghosts whisper, the three shouts."
+
+[[step]]
+kind = "perform"
+exercise = "half-time-shuffle"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the half-time shuffle, a groove that takes years to make perfect and is a joy from the first week. Tomorrow we leave the backbeat behind altogether and play **swing** on the ride.
+"""
+
+[[exercise]]
+id = "half-time-plain"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x", snare = "... ... X.. ... | ... ... X.. ...", kick = "x.. ..x ... ... | x.. ..x ... ..." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "half-time-shuffle"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 12, hat = "x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x", snare = ".g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. .g. | .g. .g. X.. .g.", kick = "x.. ..x ... ... | x.. ... ..x ..x | x.. ..x ... ... | x.. ..x ... ..x" }
+check = { window = 100, accents = "written" }

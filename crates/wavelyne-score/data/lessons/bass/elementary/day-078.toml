@@ -1,0 +1,80 @@
+day = 78
+title = "The gallop and the reverse gallop"
+minutes = 25
+gate = "reverse-gallop"
+
+[[step]]
+kind = "review"
+item = "day-077/week-eleven-groove"
+text = "Warm up with the E minor groove from the review Day."
+
+[[step]]
+kind = "read"
+text = """
+Two sixteenth figures carry a huge amount of music. The **gallop**, an eighth and two sixteenths, “**one**, and-a”, drives hard rock and metal like hooves on a road. The **reverse gallop**, two sixteenths and an eighth, “**one**-e, and”, is lighter and bouncier, and turns up in pop and dance music.
+
+First the gallop on **Em, C, D, Em**: the open E, then C and D in the third position, index on C and little finger on D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gallop-rock"
+view = "front"
+text = "Gallops through Em, C, D and Em."
+
+[[step]]
+kind = "timed"
+exercise = "gallop-rock"
+text = "In time. Keep the two sixteenths as strong as the eighth."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake your plucking hand loose."
+
+[[step]]
+kind = "read"
+text = """
+Now the reverse gallop, two quick notes and a longer one, on **A, D, E, A** up the neck. It starts each beat with a pair of sixteenths: the fingers go **i m**, then **i** on the eighth. Count “**one**-e and, **two**-e and”.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "reverse-gallop"
+view = "front"
+text = "Reverse gallops through A, D, E and A."
+
+[[step]]
+kind = "timed"
+exercise = "reverse-gallop"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "reverse-gallop"
+text = "One take, light and even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 78: two sixteenth figures. Tomorrow, the note you don't quite play: the **ghost note**.
+"""
+
+[[exercise]]
+id = "gallop-rock"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 104, step = 4 }
+bass = "4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s | 3:3 e 1, 3:3 s 1, 3:3 s 1, 3:3 e 1, 3:3 s 1, 3:3 s 1, 3:3 e 1, 3:3 s 1, 3:3 s 1, 3:3 e 1, 3:3 s 1, 3:3 s 1 | 3:5 e 4, 3:5 s 4, 3:5 s 4, 3:5 e 4, 3:5 s 4, 3:5 s 4, 3:5 e 4, 3:5 s 4, 3:5 s 4, 3:5 e 4, 3:5 s 4, 3:5 s 4 | 4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s, 4:0 h | 4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s, 4:0 e, 4:0 s, 4:0 s | 3:3 e 1, 3:3 s 1, 3:3 s 1, 3:3 e 1, 3:3 s 1, 3:3 s 1, 3:3 e 1, 3:3 s 1, 3:3 s 1, 3:3 e 1, 3:3 s 1, 3:3 s 1 | 3:5 e 4, 3:5 s 4, 3:5 s 4, 3:5 e 4, 3:5 s 4, 3:5 s 4, 3:5 e 4, 3:5 s 4, 3:5 s 4, 3:5 e 4, 3:5 s 4, 3:5 s 4 | 4:0 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "reverse-gallop"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 72, to = 104, step = 4 }
+bass = "4:5 s, 4:5 s, 4:5 e, 4:5 s, 4:5 s, 2:7 e, 4:5 s, 4:5 s, 4:5 e, 4:5 s, 4:5 s, 3:7 e | 3:5 s, 3:5 s, 3:5 e, 3:5 s, 3:5 s, 1:7 e, 3:5 s, 3:5 s, 3:5 e, 3:5 s, 3:5 s, 2:7 e | 3:7 s, 3:7 s, 3:7 e, 3:7 s, 3:7 s, 1:9 e, 3:7 s, 3:7 s, 3:7 e, 3:7 s, 3:7 s, 2:9 e | 4:5 s, 4:5 s, 4:5 e, 4:5 s, 4:5 s, 2:7 e, 4:5 s, 4:5 s, 4:5 e, 4:5 s, 4:5 s, 3:7 e | 4:5 s, 4:5 s, 4:5 e, 4:5 s, 4:5 s, 2:7 e, 4:5 s, 4:5 s, 4:5 e, 4:5 s, 4:5 s, 3:7 e | 3:5 s, 3:5 s, 3:5 e, 3:5 s, 3:5 s, 1:7 e, 3:5 s, 3:5 s, 3:5 e, 3:5 s, 3:5 s, 2:7 e | 3:7 s, 3:7 s, 3:7 e, 3:7 s, 3:7 s, 1:9 e, 3:7 s, 3:7 s, 3:7 e, 3:7 s, 3:7 s, 2:9 e | 4:5 w"
+check = { window = 100 }

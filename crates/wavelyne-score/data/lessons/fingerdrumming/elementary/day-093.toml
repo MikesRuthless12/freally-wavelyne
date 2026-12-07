@@ -1,0 +1,78 @@
+day = 93
+title = "The paradiddle groove with the kick"
+minutes = 25
+gate = "para-groove-four"
+
+[[step]]
+kind = "review"
+item = "day-092/para-groove-hands"
+text = "Warm up: the paradiddle groove, hands only."
+
+[[step]]
+kind = "read"
+text = """
+Now add the kick on one and three, played with a **thumb**. It lands with a right-hand hat each time, so on those two moments two fingers drop together.
+
+Start slowly. The hands already know the groove; let the thumb join them without changing anything else.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "para-groove-kick"
+view = "top"
+slow = true
+text = "At half speed: the groove with the kick on one and three."
+
+[[step]]
+kind = "try"
+exercise = "para-groove-kick"
+text = "In Wait mode: thumb and hat together on one and three."
+
+[[step]]
+kind = "timed"
+exercise = "para-groove-kick"
+text = "In time, the ghost notes still soft."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms out wide, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Four bars now, and the second and fourth bars have one more kick, on the “and” of three, again with a hat. A groove that changes a little every other bar is a **two-bar phrase**, and that's how most real grooves are built: a statement, then an answer.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "para-groove-four"
+text = "Four bars, the kick answering itself every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "para-groove-four"
+text = "Faster as you pass, three levels all the way."
+
+[[step]]
+kind = "perform"
+exercise = "para-groove-four"
+text = "One take of the groove, start to finish."
+
+[[exercise]]
+id = "para-groove-kick"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... ....", snare = ".g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg", hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x..", sticking = "-RLRR LRLL -RLRR LRLL -RLRR LRLL -RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "para-groove-four"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. ....", snare = ".g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg | .g.. X.gg .g.. X.gg", hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x..", sticking = "-RLRR LRLL -RLRR LRLL -RLRR LRLL -RL-RR LRLL -RLRR LRLL -RLRR LRLL -RLRR LRLL -RL-RR LRLL" }
+check = { window = 80, accents = "written" }

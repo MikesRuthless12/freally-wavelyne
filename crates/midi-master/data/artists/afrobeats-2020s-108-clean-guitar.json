@@ -1,0 +1,244 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-108-clean-guitar",
+  "type": "artist",
+  "name": "Afrobeats 2020s · 108 BPM · clean guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "afrobeats",
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "uk-drill",
+    "afroswing",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 115,
+      "mode": 108
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "Fm",
+        "Cm",
+        "Em",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "conga",
+        "rim",
+        "tom"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      53,
+      72
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "chordToneBias": 0.74,
+    "contour": {
+      "riff": 0.5,
+      "descend": 0.35,
+      "arch": 0.15
+    },
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.3,
+      0.5
+    ],
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.6,
+      0.8
+    ],
+    "register": [
+      28,
+      48
+    ]
+  },
+  "modes": [
+    {
+      "name": "afro",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 115,
+          "mode": 108
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2a"
+          ]
+        }
+      },
+      "countermelody": {
+        "styles": {
+          "values": [
+            "arp",
+            "answer_lick"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "drill",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 138,
+          "max": 146,
+          "mode": 142
+        },
+        "halfTime": true
+      },
+      "drums": {
+        "snare": {
+          "placement": "drill_3_4",
+          "offGridMs": [
+            0,
+            4
+          ]
+        },
+        "hihat": {
+          "base": {
+            "values": [
+              "16th",
+              "16T"
+            ],
+            "weights": [
+              4,
+              2
+            ]
+          },
+          "continuous": true,
+          "fillDensity": 0.6,
+          "rolls": {
+            "vocab": {
+              "values": [
+                "16T",
+                "32"
+              ],
+              "weights": [
+                3,
+                2
+              ]
+            },
+            "positions": [
+              "phrase_end",
+              "bar_4"
+            ],
+            "freqPerBar": 0.5,
+            "velocityRamp": true
+          }
+        },
+        "percs": {
+          "lanes": [
+            "shaker",
+            "conga",
+            "tom"
+          ],
+          "densityPerBar": [
+            2,
+            5
+          ],
+          "gainOffsetDb": -6
+        },
+        "bass808": {
+          "role": "bassline",
+          "sustain": "legato",
+          "slideProb": 0.85,
+          "slidesPer4Bars": [
+            3,
+            4
+          ],
+          "slideIntervals": {
+            "values": [
+              "P5",
+              "m3",
+              "P8"
+            ],
+            "weights": [
+              3,
+              3,
+              2
+            ]
+          },
+          "register": [
+            24,
+            40
+          ],
+          "distortion": "medium"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+day = 42
+title = "Review: back to the four"
+minutes = 30
+review = true
+gate = "perfect-close"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Before Lyric five goes any further, go back to the four lyrics you finished in the first section. Heard again a few weeks on, they'll tell you things you couldn't hear while you were writing them.
+"""
+
+[[step]]
+kind = "make"
+id = "listen-back"
+tool = "notebook"
+text = "Play Lyric one to Lyric four in turn. For each, copy one line you'd keep exactly as it is and one you'd rewrite now, with a word on why."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+One thing to carry into Lyric five: the line before the refrain. A **perfect rhyme** between them makes the refrain click shut, like a key turning, and the listener hears the verse end. In AAA the refrain arrives at the same spot in every verse, so that click becomes something the listener waits for.
+"""
+
+[[step]]
+kind = "make"
+id = "perfect-close"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five. Make the seventh line of Verse 1 end on a perfect rhyme with the refrain, then play the Verse and listen for the click."
+targets = ["rhyme:perfect", "fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version, then one line here: what the new seventh line changed."
+targets = ["words:12"]

@@ -1,0 +1,97 @@
+day = 36
+title = "The major scale shape"
+minutes = 25
+gate = "c-major-line"
+
+[[step]]
+kind = "review"
+item = "day-035/week-five-line"
+text = "Warm up with the line in D."
+
+[[step]]
+kind = "read"
+text = """
+In the Beginner section, each scale had its own fingering, built around open strings. Now you'll learn a **shape**: a pattern of fingers that plays a major scale from any root, anywhere on the neck.
+
+Put the **middle finger** on the root, here **C** at the E string's fret 8, with the index on fret 7: one finger a fret, frets 7 to 10. Then:
+
+- on the E string: the **middle** (C) and the **little** finger (D);
+- on the A string: **index, middle, little** (E, F, G);
+- on the D string: **index, ring, little** (A, B, C).
+"""
+
+[[step]]
+kind = "read"
+text = """
+Say it as fingers: **2-4, 1-2-4, 1-3-4**. Learn that and you know every major scale: move the middle finger to another root and the same shape plays that key.
+
+Listen for the two half steps, E to F and B to C. They are where the fingers sit side by side.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-major-shape"
+view = "side"
+text = "C major in the shape: 2-4, 1-2-4, 1-3-4, up and down."
+
+[[step]]
+kind = "try"
+exercise = "c-major-shape"
+text = "Wait mode: say the fingers as you play, “two, four; one, two, four…”."
+
+[[step]]
+kind = "timed"
+exercise = "c-major-shape"
+text = "In time, even and steady."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your fretting fingers back gently."
+
+[[step]]
+kind = "read"
+text = """
+Now a line from the shape through **C, Am, F, G**, a note a beat. Each bar starts on its chord's root and walks around the shape, and the G bar climbs the last four notes of the scale back up to C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "c-major-line"
+view = "front"
+text = "A melodic line in C, all in the seventh position."
+
+[[step]]
+kind = "timed"
+exercise = "c-major-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "c-major-line"
+text = "One take, the hand still in its shape."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 36: the major scale shape. Tomorrow you move it to new keys.
+"""
+
+[[exercise]]
+id = "c-major-shape"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:8 q 2, 4:10 q 4, 3:7 q 1, 3:8 q 2 | 3:10 q 4, 2:7 q 1, 2:9 q 3, 2:10 q 4 | 2:10 q 4, 2:9 q 3, 2:7 q 1, 3:10 q 4 | 3:8 q 2, 3:7 q 1, 4:10 q 4, 4:8 q 2 | 4:8 w 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "c-major-line"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:8 q 2, 3:7 q 1, 3:10 q 4, 3:7 q 1 | 2:7 q 1, 3:10 q 4, 3:7 q 1, 3:8 q 2 | 3:8 q 2, 2:7 q 1, 2:10 q 4, 2:7 q 1 | 3:10 q 4, 2:7 q 1, 2:9 q 3, 2:10 q 4 | 4:8 q 2, 3:7 q 1, 3:10 q 4, 3:7 q 1 | 2:7 q 1, 3:10 q 4, 3:7 q 1, 3:8 q 2 | 3:8 q 2, 2:7 q 1, 2:10 q 4, 2:7 q 1 | 3:10 q 4, 2:7 q 1, 2:9 q 3, 2:10 q 4 | 4:8 w 2"
+check = { window = 120 }

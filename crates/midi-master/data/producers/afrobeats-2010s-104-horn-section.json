@@ -1,0 +1,170 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-104-horn-section",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 104 BPM · horn section",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-fusion"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "funk",
+    "neo-soul",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 115,
+      "mode": 104
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "aeolian",
+        "major"
+      ],
+      "weights": [
+        5,
+        4,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.62,
+      "velocityVar": 0.3
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.42
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "tomLow",
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        8,
+        13
+      ],
+      "gainOffsetDb": -1
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      82
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "horn_section"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": [
+      0.6,
+      0.9
+    ],
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "ii°",
+          "V",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.66,
+    "passingTones": [
+      "M2",
+      "P4",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.4
+  }
+}

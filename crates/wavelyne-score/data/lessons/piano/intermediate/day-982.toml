@@ -1,0 +1,62 @@
+day = 982
+title = "The Prelude from memory"
+minutes = 25
+gate = "pre-982"
+
+[[step]]
+kind = "review"
+item = "day-981/danny-981"
+text = "Warm up: the Londonderry Air in G flat."
+
+[[step]]
+kind = "read"
+text = """
+The Prelude is a list of chords, one a bar: B flat minor, E flat minor, F7, B flat minor; G flat, E flat minor, A diminished, B flat minor; A flat 7, D flat, G flat, E diminished; E flat minor, F7, B flat minor, B flat major.
+
+Say the list through once. The right hand's shape is the same in every bar, so the chord is all you need to remember.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pre-a-982"
+memory = true
+text = "Bars 1–8 from memory."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "pre-982"
+memory = true
+text = "The whole Prelude from memory, in time."
+
+[[step]]
+kind = "perform"
+exercise = "rd-982"
+text = "Sight-reading in B major, in three."
+
+[[exercise]]
+id = "pre-a-982"
+tempo = 80
+meter = [4, 4]
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h"
+check = { window = 60, pedal = "legato" }
+
+[[exercise]]
+id = "pre-982"
+tempo = 80
+meter = [4, 4]
+rit = 1
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h | Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 60, pedal = "legato" }
+
+[[exercise]]
+id = "rd-982"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "B", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9821 }
+check = { window = 80 }

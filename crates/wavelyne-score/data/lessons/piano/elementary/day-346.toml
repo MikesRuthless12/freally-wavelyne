@@ -1,0 +1,45 @@
+day = 346
+title = "Performing: the end"
+minutes = 25
+gate = "end-elise"
+
+[[step]]
+kind = "review"
+item = "day-336/elise-review"
+text = "Warm up: Für Elise."
+
+[[step]]
+kind = "read"
+text = "**Finishing.** The last note isn't the end — the silence after it is. Hold the final note or chord its full length (longer, if there's a fermata), lift the hands gently, let the pedal up last, and stay still for a moment before you move."
+
+[[step]]
+kind = "try"
+exercise = "end-elise"
+text = "The last four bars of Für Elise, with a full ending."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "elise-perf"
+text = "The whole piece: start, middle, end."
+
+[[exercise]]
+id = "end-elise"
+tempo = 63
+classic = "fur-elise"
+bars = [14, 17]
+hands = "both"
+rit = 1
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "elise-perf"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

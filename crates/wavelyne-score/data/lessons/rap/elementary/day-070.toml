@@ -1,0 +1,56 @@
+day = 70
+title = "Review: Song 4, finished"
+minutes = 30
+review = true
+gate = "song-four"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Song 4's finishing Day. Two weeks of punchlines and wordplay: setup and payoff, the turn word held back, double meanings, sound-alikes, flipped sayings, comparisons and a picture carried through a block. First the drills, then the finishing pass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-064/two-meanings"
+text = "One word, two meanings."
+
+[[step]]
+kind = "review"
+item = "day-065/sound-alike"
+text = "Sounds like: *sole* and *soul*."
+
+[[step]]
+kind = "review"
+item = "day-066/flip"
+text = "The flipped saying."
+
+[[step]]
+kind = "review"
+item = "day-067/like-a"
+text = "The comparison."
+
+[[step]]
+kind = "break"
+text = "A short rest before the finishing pass."
+
+[[step]]
+kind = "make"
+id = "song-four"
+tool = "flow"
+text = "Play Song 4 from the top, sharpen any payoff whose turn word comes too early, retake anything the Check points to, and save it as *Song 4, finished*."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits", "pocket:35"]
+
+[[step]]
+kind = "make"
+id = "payoff-list"
+tool = "notebook"
+text = "List Song 4's payoffs at bars 8 and 16 of each verse, and name the kind of turn each one uses."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Wit is the one thing in Song 4 the app cannot measure. If you can, play it to someone and watch their face at bars 8 and 16; that tells you more than any check. Next week: a song that tells a story.
+"""

@@ -1,0 +1,306 @@
+# ⛔ Wavelyne Transient Shaper's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "transient_shaper"
+category = "drums"
+
+[[preset]]
+name = "Kick Front Snap"
+tags = { type = ["kick"], genre = ["edm"], character = ["punchy"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 8.0
+sustain = -4.0
+fast_time = 2.0
+output = -8.5
+
+[[preset]]
+name = "Kick Long Boom"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["boomy"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 2.0
+sustain = 7.0
+slow_time = 250.0
+output = 2.2
+
+[[preset]]
+name = "Snare Crack Sharpened"
+tags = { type = ["snare"], genre = ["rock"], character = ["cracking"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 9.0
+sustain = -2.0
+attack_shape = 1.0
+output = -7.5
+
+[[preset]]
+name = "Snare Body Ring Longer"
+tags = { type = ["snare"], genre = ["indie"], character = ["roomy"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = -2.0
+sustain = 8.0
+slow_time = 200.0
+sustain_sensitivity = 70.0
+output = 3.4
+
+[[preset]]
+name = "Toms Tight And Dry"
+tags = { type = ["toms"], genre = ["funk"], character = ["dry"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 3.0
+sustain = -10.0
+slow_time = 80.0
+output = -8.8
+
+[[preset]]
+name = "Kit Punch All Round"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 6.0
+sustain = 0.0
+fast_time = 3.0
+output = -3.6
+
+[[preset]]
+name = "Kit Softened Edges"
+tags = { type = ["drum bus"], genre = ["jazz"], character = ["soft"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = -8.0
+sustain = 2.0
+attack_shape = 3.0
+output = 3.3
+
+[[preset]]
+name = "Room Bloom"
+tags = { type = ["room"], genre = ["ambient"], character = ["roomy"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = -4.0
+sustain = 10.0
+slow_time = 300.0
+output = 2.5
+
+[[preset]]
+name = "Room Tightened"
+tags = { type = ["room"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 0.0
+sustain = -12.0
+slow_time = 60.0
+output = -7.6
+
+[[preset]]
+name = "Loop Smack"
+tags = { type = ["drum loop"], genre = ["hip-hop"], character = ["smacking"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 12.0
+sustain = -3.0
+mix = 70.0
+attack_shape = 1.0
+output = -8.6
+
+[[preset]]
+name = "Loop Dusty Rounded"
+tags = { type = ["drum loop"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = -10.0
+sustain = 4.0
+attack_shape = 2.0
+attack_time = 60.0
+output = 4.5
+
+[[preset]]
+name = "Low Weight High Click"
+tags = { type = ["drum bus"], genre = ["house"], character = ["defined"] }
+macros = [{ label = "Low Attack", param = "band1_attack" }, { label = "High Attack", param = "band2_attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 2.0
+crossover_1 = 150.0
+band1_attack = 5.0
+band2_attack = 9.0
+output = -4.6
+
+[[preset]]
+name = "Lows Soft Highs Snappy"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["crisp"] }
+macros = [{ label = "Low Attack", param = "band1_attack" }, { label = "High Attack", param = "band2_attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 2.0
+crossover_1 = 200.0
+band1_attack = -6.0
+band2_attack = 8.0
+output = -1.0
+
+[[preset]]
+name = "Three Band Kit Shaper"
+tags = { type = ["drum bus"], genre = ["metal"], character = ["aggressive"] }
+macros = [{ label = "Low Attack", param = "band1_attack" }, { label = "High Attack", param = "band2_attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 3.0
+crossover_1 = 120.0
+crossover_2 = 2000.0
+band1_attack = 6.0
+band2_attack = -3.0
+band3_attack = 9.0
+output = -2.7
+
+[[preset]]
+name = "Four Band Even Punch"
+tags = { type = ["drum bus"], genre = ["edm"], character = ["punchy"] }
+macros = [{ label = "Low Attack", param = "band1_attack" }, { label = "High Attack", param = "band2_attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 4.0
+crossover_1 = 100.0
+crossover_2 = 800.0
+crossover_3 = 5000.0
+band1_attack = 4.0
+band2_attack = 3.0
+band3_attack = 3.0
+band4_attack = 4.0
+output = -2.2
+
+[[preset]]
+name = "Click Lift Up Top"
+tags = { type = ["drum loop"], genre = ["edm"], character = ["clicky"] }
+macros = [{ label = "High Attack", param = "band2_attack" }, { label = "Sensitivity", param = "attack_sensitivity" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 2.0
+attack_sensitivity = 70.0
+crossover_1 = 1000.0
+band1_attack = 0.0
+band2_attack = 8.0
+output = -0.6
+
+[[preset]]
+name = "Smear Softener"
+tags = { type = ["synth"], genre = ["ambient"], character = ["smooth"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+bands = 3.0
+sustain = 3.0
+attack_shape = 3.0
+attack_time = 120.0
+crossover_1 = 400.0
+crossover_2 = 4000.0
+band1_attack = -3.0
+band2_attack = -8.0
+band3_attack = -12.0
+output = 2.8
+
+[[preset]]
+name = "Mid Tails Cut, Sides Kept"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 0.0
+sustain = -10.0
+slow_time = 70.0
+channel_mode = 1.0
+output = -6.1
+
+[[preset]]
+name = "Bass Pluck Definition"
+tags = { type = ["bass"], genre = ["funk"], character = ["defined"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 7.0
+sustain = -2.0
+sidechain_hpf = 80.0
+fast_time = 4.0
+output = -5.9
+
+[[preset]]
+name = "Bass Sustain Fill"
+tags = { type = ["bass"], genre = ["soul"], character = ["full"] }
+macros = [{ label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 0.0
+sustain = 6.0
+slow_time = 300.0
+output = 2.6
+
+[[preset]]
+name = "Acoustic Pick Forward"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["detailed"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 6.0
+sustain = -1.0
+sidechain_hpf = 200.0
+output = -3.8
+
+[[preset]]
+name = "Piano Hammer Softened"
+tags = { type = ["piano"], genre = ["classical"], character = ["gentle"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = -6.0
+sustain = 2.0
+attack_shape = 3.0
+output = 2.8
+
+[[preset]]
+name = "Vocal Consonants Forward"
+tags = { type = ["vocal"], genre = ["pop"], character = ["clear"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Sensitivity", param = "attack_sensitivity" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 5.0
+sustain = 0.0
+attack_sensitivity = 60.0
+sidechain_hpf = 300.0
+output = -1.0
+
+[[preset]]
+name = "Parallel Snap Blend"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 15.0
+sustain = -6.0
+mix = 40.0
+attack_shape = 1.0
+output = -7.2
+
+[[preset]]
+name = "Snare Sharp Attack Short Tail"
+tags = { type = ["snare"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Sustain", param = "sustain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+attack = 12.0
+sustain = -8.0
+attack_shape = 1.0
+output = -12.8

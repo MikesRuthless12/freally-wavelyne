@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afroswing-2010s-107-steel-pan",
+  "type": "producer",
+  "name": "Afroswing 2010s · 107 BPM · steel pan",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afroswing"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "afroswing",
+    "afrobeats",
+    "dancehall"
+  ],
+  "relatedGenres": [
+    "afroswing",
+    "afrobeats",
+    "afro-house",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 118,
+      "mode": 107
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.35,
+      "tresilloBias": 0.7
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true,
+      "offSnare": {
+        "pos": [
+          "2",
+          "4"
+        ],
+        "prob": 0.55
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "triangle"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        5,
+        10
+      ],
+      "gainOffsetDb": -3
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "followRootsProb": 0.75,
+    "rhythm": "mirror_kick",
+    "register": [
+      30,
+      50
+    ],
+    "anticipationProb": 0.4,
+    "passingTones": [
+      "P8",
+      "P5",
+      "M3"
+    ],
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      64,
+      84
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "structure": "call_response",
+    "chordToneBias": 0.78,
+    "timbreHint": "steel_pan"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.35,
+      "seventh": 0.45,
+      "ninth": 0.2
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

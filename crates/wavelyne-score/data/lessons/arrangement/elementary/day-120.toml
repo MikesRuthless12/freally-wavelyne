@@ -1,0 +1,53 @@
+day = 120
+title = "Study a UK garage track"
+minutes = 30
+gate = "intro"
+
+[[step]]
+kind = "read"
+text = """
+This week: UK garage. Its drums skip. The hi-hats swing late, and the kick often dodges the even beats, landing just off them: a pattern called **two-step**. The hooks are built from short, chopped stabs, and the bass carries a lot of the weight, often more than the melody does.
+
+Its form already counts in eights and sixteens, so this time you start from something club-shaped and sharpen it.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the garage track you'll arrange this week, and play it through once."
+start = { style = "uk-garage", seed = 120, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+Compare your notes with last week's house track. Garage moves faster and in shorter steps: its breakdowns are shorter, and its changes come round more often. Solo the Drums and the Bass together in a hook and listen to how the two lock: the swing lives between them.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and let your shoulders loosen."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your plan for this track: one line per section with its bars and an energy number."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Strip the intro to the drums alone, so the bass arrives with verse 1 and announces it. Check allows one part in the intro, and wants more in verse 1."
+minutes = 5
+targets = ["parts:intro:1", "more-parts:verse:intro"]

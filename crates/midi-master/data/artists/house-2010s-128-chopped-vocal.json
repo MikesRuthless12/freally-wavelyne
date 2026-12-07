@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2010s-128-chopped-vocal",
+  "type": "artist",
+  "name": "House 2010s · 128 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "house",
+    "tech house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "techno",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 123,
+      "max": 137,
+      "mode": 128
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        5
+      ],
+      "ghost": {
+        "prob": 0.14,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.24,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.6,
+      "velocities": {
+        "main": [
+          0.66,
+          0.9
+        ],
+        "ghost": [
+          0.34,
+          0.54
+        ]
+      },
+      "openHat": {
+        "prob": 0.92,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tom",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "gainOffsetDb": -1
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      79
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.8,
+      "descend": 0.14,
+      "arch": 0.06
+    },
+    "chordToneBias": 0.86,
+    "loopVerbatim": true,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "chopped_vocal"
+  },
+  "countermelody": {
+    "densityRatio": 0.16
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.5,
+      "ninth": 0.1
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        76
+      ]
+    },
+    "susSubstitutionProb": 0.06
+  },
+  "bassline": {
+    "followRootsProb": 0.9,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.06,
+    "loopVerbatim": true
+  }
+}

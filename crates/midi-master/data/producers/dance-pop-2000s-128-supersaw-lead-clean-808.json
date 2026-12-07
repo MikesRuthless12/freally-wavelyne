@@ -1,0 +1,226 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dance-pop-2000s-128-supersaw-lead-clean-808",
+  "type": "producer",
+  "name": "Dance Pop 2000s · 128 BPM · supersaw lead, clean sub",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dance-pop"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "dance",
+    "pop"
+  ],
+  "relatedGenres": [
+    "dance-pop",
+    "house",
+    "funk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 128,
+      "mode": 128
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3,
+      "openHat": {
+        "prob": 0.7,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "32nd"
+      ],
+      "velocityRampRange": [
+        40,
+        127
+      ]
+    }
+  },
+  "modes": [
+    {
+      "name": "bloghouse",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 118,
+          "max": 128,
+          "mode": 124
+        }
+      },
+      "melody": {
+        "timbreHint": "electro_saw",
+        "densityPerBar": [
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "name": "big-room",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 126,
+          "max": 130,
+          "mode": 128
+        }
+      },
+      "melody": {
+        "timbreHint": "supersaw_lead",
+        "densityPerBar": [
+          5,
+          9
+        ]
+      }
+    },
+    {
+      "name": "funk-wav",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 115,
+          "mode": 108
+        }
+      },
+      "melody": {
+        "timbreHint": "portamento_lead",
+        "densityPerBar": [
+          4,
+          8
+        ]
+      },
+      "chords": {
+        "extensions": [
+          "7",
+          "9"
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.7,
+    "timbreHint": "supersaw_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.45,
+    "styles": {
+      "values": [
+        "arp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9
+  }
+}

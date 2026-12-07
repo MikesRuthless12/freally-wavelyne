@@ -1,0 +1,48 @@
+day = 66
+title = "The three chords in F"
+minutes = 25
+gate = "primary-f"
+
+[[step]]
+kind = "review"
+item = "day-065/g-tune"
+text = "Warm up: the tune in G."
+
+[[step]]
+kind = "read"
+text = """
+In **F major**: I is **F** (F–A–C), IV is **B♭** (B♭–D–F), V7 is **C7** (C–E–G–B♭).
+
+The shapes are the same once more. Little finger on the F below Middle C: F–A–C for F; keep the little finger and move up to F–B♭–D for B♭; then E–B♭–C for C7. Watch the black key in the middle of the last two.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "primary-f"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "primary-f"
+text = "F, B♭, C7, F."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "primary-f"
+text = "In time."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play I–IV–V7–I in C, then in G, then in F. Same shapes, three homes."
+
+[[exercise]]
+id = "primary-f"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+chords = { key = "F", progression = "I IV V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, held = 0.8 }

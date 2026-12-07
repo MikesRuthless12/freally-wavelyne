@@ -1,0 +1,46 @@
+day = 20
+title = "A stage plan"
+minutes = 25
+gate = "to-the-plan"
+
+[[step]]
+kind = "read"
+text = """
+Picture the loop as a small band on a stage, seen from the best seat in the room. Where does each player stand? The bass and the drums are usually at the back in the middle; the lead stands at the front, centre; the others spread to either side.
+
+Drawing that picture before touching a knob turns panning from fiddling into a plan. Today the loop is a lo-fi hip-hop beat: think of it as a small room, with the players close together.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write a stage plan: one line per part, saying where it stands, such as \"chords: a little left, middle distance\"."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "to-the-plan"
+tool = "mixer"
+text = "Balance the loop, then pan each part to your plan. Keep the bass and drums centred, and put the chords and counter at least 30 out on opposite sides."
+start = { style = "lofi-hiphop", seed = 20, bars = 8 }
+targets = ["pan:bass:centre", "pan:drums:centre", "pan:chords:wide", "pan:counter:wide"]
+
+[[step]]
+kind = "break"
+text = "A minute away, then listen with your eyes closed."
+
+[[step]]
+kind = "make"
+id = "eyes-closed"
+tool = "mixer"
+text = "Listen with your eyes closed and point to where each part seems to be. Adjust any pan that does not match your plan."
+minutes = 3
+start = { style = "lofi-hiphop", seed = 20, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Your plan also says *near* and *far*, which panning cannot do. Depth comes later in the course, with Room and Echo. For now, left and right are enough.
+"""

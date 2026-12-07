@@ -1,0 +1,105 @@
+day = 40
+title = "Fills in triplets"
+minutes = 30
+gate = "triplet-fill-phrase"
+
+[[step]]
+kind = "review"
+item = "day-039/double-paradiddle"
+text = "Warm up with the accented double paradiddle."
+
+[[step]]
+kind = "read"
+text = """
+Triplets make great fills. After a bar of eighths, a fill in triplets suddenly **rolls**, and the change of feel tells everyone a new section is coming.
+
+The first fill fills "three" and "four" with single strokes in triplets down the toms: **R L R** on "three", **L R L** on "four", two notes on each tom. Because the last note is the left hand's, on the floor tom, the right hand is free to reach the crash on the next "one".
+
+Switching from eighths to triplets is the hard part. Count it out loud: "one-and-two-and, **three**-trip-let, **four**-trip-let", and land the crash on "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-fill"
+view = "top"
+text = "From above: half a bar of the beat, triplets down the toms, and the crash."
+
+[[step]]
+kind = "try"
+exercise = "triplet-fill"
+text = "Wait mode: follow the sticking through the fill."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-fill"
+text = "In time: “one-and-two-and, three-trip-let, four-trip-let”, crash."
+
+[[step]]
+kind = "break"
+text = "Stand up, twist gently from the waist, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+The second fill is a double paradiddle across "three" and "four": **R L R L R R**. The right hand plays its first two notes on the high tom, the first one accented, while the left stays on the snare; then the double lands on the snare, and the right hand goes straight up to the crash.
+
+Then both fills go into a phrase: a bar of the beat, the triplet fill at the end of bar two, the crash; another bar of the beat, the double paradiddle fill at the end of bar four, and the crash to land.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-fill"
+view = "front"
+text = "Half a bar of the beat, the double paradiddle fill, and the crash."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-fill"
+text = "In time, saying “pa-ra-pa-ra-did-dle” through the fill."
+
+[[step]]
+kind = "watch"
+exercise = "triplet-fill-phrase"
+view = "front"
+text = "Five bars: the beat, the triplet fill, the beat, the double paradiddle fill, and the crash."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-fill-phrase"
+text = "Five bars, a little faster each time you pass. The click is on two and four."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-fill-phrase"
+text = "One take, start to finish, every switch into triplets clean."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 40: fills in triplets, from single strokes and from the double paradiddle. Tomorrow the flam goes round the kit.
+"""
+
+[[exercise]]
+id = "triplet-fill"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 24, hat = "x..x.. x..x.. ...... ...... | ...... ...... ...... ......", snare = "...... x..... ...... ...... | ...... ...... ...... ......", tom1 = "...... ...... x.x... ...... | ...... ...... ...... ......", tom2 = "...... ...... ....x. x..... | ...... ...... ...... ......", tom3 = "...... ...... ...... ..x.x. | ...... ...... ...... ......", crash = "...... ...... ...... ...... | x..... ...... ...... ......", kick = "x..... ...... ...... ...... | x..... ...... ...... ......", sticking = "- - - - -  RLR LRL  R" }
+check = { window = 100 }
+
+[[exercise]]
+id = "paradiddle-fill"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 24, hat = "x..x.. x..x.. ...... ...... | ...... ...... ...... ......", snare = "...... x..... ..x... x.x.x. | ...... ...... ...... ......", tom1 = "...... ...... X...x. ...... | ...... ...... ...... ......", crash = "...... ...... ...... ...... | x..... ...... ...... ......", kick = "x..... ...... ...... ...... | x..... ...... ...... ......", sticking = "- - - - -  RLR LRR  R" }
+check = { window = 100 }
+
+[[exercise]]
+id = "triplet-fill-phrase"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 60, to = 72, step = 4 }
+kit = { steps = 24, hat = "x..x.. x..x.. x..x.. x..x.. | x..x.. x..x.. ...... ...... | ...x.. x..x.. x..x.. x..x.. | x..x.. x..x.. ...... ...... | ...... ...... ...... ......", snare = "...... x..... ...... x..... | ...... x..... ...... ...... | ...... x..... ...... x..... | ...... x..... ..x... x.x.x. | ...... ...... ...... ......", tom1 = "...... ...... ...... ...... | ...... ...... x.x... ...... | ...... ...... ...... ...... | ...... ...... X...x. ...... | ...... ...... ...... ......", tom2 = "...... ...... ...... ...... | ...... ...... ....x. x..... | ...... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... ......", tom3 = "...... ...... ...... ...... | ...... ...... ...... ..x.x. | ...... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... ......", crash = "...... ...... ...... ...... | ...... ...... ...... ...... | x..... ...... ...... ...... | ...... ...... ...... ...... | x..... ...... ...... ......", kick = "x..... ...... x..x.. ...... | x..... ...... ...... ...... | x..... ...... x..x.. ...... | x..... ...... ...... ...... | x..... ...... ...... ......", sticking = "- - - - - - - - - -  - - - - - RLR LRL  - - - - - - - - - -  - - - - - RLR LRR  R" }
+check = { window = 100 }

@@ -1,0 +1,88 @@
+day = 57
+title = "Six-eight: two big beats of three"
+minutes = 20
+gate = "row-your-boat"
+
+[[step]]
+kind = "review"
+item = "day-056/little-waltz"
+text = "Warm up with Little Waltz."
+
+[[step]]
+kind = "read"
+text = """
+In **6/8** there are six eighth notes in a bar, grouped in two threes: “**ONE** two three **FOUR** five six”. It feels like two big, rolling beats, each split in three, the swing of a boat or a rocking cradle.
+
+A **dotted quarter** fills one big beat, three eighths. A quarter followed by an eighth fills one too, long-short, a little lilt. Count all six eighths at first; when it feels steady, feel only the two big beats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-pulse"
+view = "front"
+text = "The 6/8 rhythms on open strings: dotted quarters, long-short, and six even eighths."
+
+[[step]]
+kind = "try"
+exercise = "six-eight-pulse"
+text = "Now you, in Wait mode, counting “one two three four five six”."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-pulse"
+text = "With the click: lean on one and four."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and rock gently from side to side for a few slow bars: one, four, one, four."
+
+[[step]]
+kind = "read"
+text = """
+Now an old round, **Row, Row, Row Your Boat**, in our own arrangement in 6/8. Its first bars roll in long-short rhythms; in its second half, “merrily, merrily”, every big beat is three even eighths on one note, coming down from the high G to the open G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "row-your-boat"
+view = "front"
+text = "Listen once and feel the two big beats in every bar."
+
+[[step]]
+kind = "try"
+exercise = "row-your-boat"
+text = "Wait mode: read the long-short rhythms."
+
+[[step]]
+kind = "timed"
+exercise = "row-your-boat"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "row-your-boat"
+text = "One take from start to finish, rolling in two."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 57: six-eight. Tomorrow a piece in six-eight with a thumb bass rocking under it.
+"""
+
+[[exercise]]
+id = "six-eight-pulse"
+tempo = 60
+meter = [6, 8]
+click = "all"
+picking = "fingers"
+tab = "6:0 q., 1:0 q. | 6:0 q, 2:0 e, 1:0 q, 2:0 e | 5:0 e, 2:0 e, 1:0 e, 5:0 e, 2:0 e, 1:0 e | 6:0 q., 1:0 q. | 4:0 q, 3:0 e, 2:0 q, 1:0 e | 6:0 h."
+check = { window = 100 }
+
+[[exercise]]
+id = "row-your-boat"
+tempo = 66
+meter = [6, 8]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "G3 q., G3 q. | G3 q, A3 e, B3 q. | B3 q, A3 e, B3 q, C4 e | D4 h. | G4 e, G4 e, G4 e, D4 e, D4 e, D4 e | B3 e, B3 e, B3 e, G3 e, G3 e, G3 e | D4 q, C4 e, B3 q, A3 e | G3 h."
+check = { window = 100 }

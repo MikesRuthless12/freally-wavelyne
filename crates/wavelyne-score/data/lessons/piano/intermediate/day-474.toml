@@ -1,0 +1,62 @@
+day = 474
+title = "Reading in thirds"
+minutes = 25
+gate = "read474b"
+
+[[step]]
+kind = "review"
+item = "day-473/arp-f-ht"
+text = "Warm up: the F arpeggio, both hands."
+
+[[step]]
+kind = "read"
+text = """
+Two notes at once in one hand. A **third** looks like a little snowman on the stave: both note heads on neighbouring lines, or in neighbouring spaces. Learn to see the pair as one shape, and read the bottom note — the top one is always a third above.
+
+The right hand plays thirds with 1 and 3, 2 and 4, or 3 and 5. Press both fingers together, so the two notes sound as one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read474a"
+text = "Four bars of thirds in C. Look first, then play."
+
+[[step]]
+kind = "perform"
+exercise = "read474b"
+text = "Four bars of thirds in G — first time through, keep going."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a moment."
+
+[[step]]
+kind = "read"
+text = "Ears: the stage plays a third, both notes together. Play it back — and listen whether it is a major third, bright, or a minor third, darker."
+
+[[step]]
+kind = "ask"
+exercise = "ear474"
+text = "Play back each third."
+
+[[exercise]]
+id = "read474a"
+tempo = 63
+meter = [4, 4]
+right = "C4+E4 q 1+3, D4+F4 q 2+4, E4+G4 q 3+5, D4+F4 q 2+4 | C4+E4 h 1+3, E4+G4 h 3+5 | D4+F4 q 2+4, E4+G4 q 3+5, D4+F4 q 2+4, C4+E4 q 1+3 | D4+F4 h 2+4, C4+E4 h 1+3"
+left = "C3 w 5 | C3 h 5, G3 h 1 | B2 w 5 | C3 w 5"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "read474b"
+tempo = 63
+meter = [4, 4]
+right = "G4+B4 q 1+3, A4+C5 q 2+4, B4+D5 q 3+5, A4+C5 q 2+4 | B4+D5 h 3+5, G4+B4 h 1+3 | A4+C5 h 2+4, F#4+A4 h 1+3 | G4+B4 w 1+3"
+left = "G2 w 5 | B2 h 3, G2 h 5 | D3 h 1, C3 h 2 | B2 w 3"
+check = { window = 80, spread = 60 }
+
+[[exercise]]
+id = "ear474"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "interval", intervals = ["m3", "M3"], direction = "together", count = 6, seed = 4741, range = ["C4", "C5"] }

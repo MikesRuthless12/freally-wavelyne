@@ -1,0 +1,156 @@
+day = 203
+title = "Checkpoint: Grade 1 level"
+minutes = 40
+review = true
+checkpoint = true
+gate = "g1-danny"
+
+[[step]]
+kind = "read"
+text = """
+The Grade 1 checkpoint. Five parts, as in an exam: technique, three pieces, sight-reading, ears — and, as always, how you sit.
+
+Take your time between parts. If something goes wrong, keep going: a checkpoint, like a concert, is about the whole performance, not one note. If any part isn't there yet, the course gives you a few Days on exactly that and you come back to it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g1-g-two"
+text = "Technique: G major, two octaves, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "g1-am-lh"
+text = "A harmonic minor, two octaves, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "g1-c-together"
+text = "C major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "g1-arp"
+text = "The D minor arpeggio, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "g1-chromatic"
+text = "The chromatic scale from C, left hand."
+
+[[step]]
+kind = "break"
+text = "A break before the pieces."
+
+[[step]]
+kind = "perform"
+exercise = "g1-bourree"
+text = "Piece A: Bourrée in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "g1-danny"
+text = "Piece B: Danny Boy."
+
+[[step]]
+kind = "break"
+text = "Breathe. One more piece."
+
+[[step]]
+kind = "perform"
+exercise = "g1-clockwork"
+text = "Piece C: Clockwork."
+
+[[step]]
+kind = "perform"
+exercise = "g1-sight"
+text = "Sight-reading: six bars you've never seen."
+
+[[step]]
+kind = "watch"
+exercise = "g1-echo"
+memory = true
+text = "Ears: listen to the tune."
+
+[[step]]
+kind = "try"
+exercise = "g1-echo"
+memory = true
+text = "Play it back."
+
+[[step]]
+kind = "read"
+text = """
+And how you sit: forearms level, feet flat, shoulders easy, wrists level. A last look in the side view.
+
+That's the Grade 1 checkpoint. Since Day 91 you've added two-octave scales, hands-together scales, arpeggios, the chromatic scale, two voices, the Classical style, voicing, the pedal with the harmony, and listening. Next comes the road to Grade 2.
+"""
+
+[[exercise]]
+id = "g1-g-two"
+tempo = 60
+scale = { key = "G", mode = "major", octaves = 2, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-am-lh"
+tempo = 60
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-c-together"
+tempo = 60
+scale = { key = "C", mode = "major", octaves = 1, hand = "both", length = "e" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "g1-arp"
+tempo = 66
+arpeggio = { key = "D", mode = "minor", octaves = 1, hand = "right", span = "octave" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-chromatic"
+tempo = 60
+scale = { key = "C", mode = "chromatic", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "g1-bourree"
+tempo = 96
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 80, held = 0.85 }
+
+[[exercise]]
+id = "g1-danny"
+tempo = 66
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+rit = 2
+check = { window = 80, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "g1-clockwork"
+tempo = 92
+meter = [4, 4]
+right = "G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, G4 q 1 | A4 e 2, C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 e 2, B4 q 3 | D5 q 5, r q, G4 q 1, r q | G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | G4 q 1, r q, r h"
+left = "G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | A2 h 4, D3 h 1 | G2 h 5, D3 h 1 | G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | C3 h 2, D3 h 1 | G2 w 5"
+check = { window = 80, touch = { right = "staccato", left = "legato" } }
+
+[[exercise]]
+id = "g1-sight"
+tempo = 63
+meter = [3, 4]
+read = { hand = "right", position = "G", bars = 6, lengths = ["q", "h", "h."], seed = 2031 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g1-echo"
+tempo = 66
+read = { hand = "right", position = "C", bars = 2, lengths = ["q", "h"], seed = 2032 }
+check = { window = 200 }

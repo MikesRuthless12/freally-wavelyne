@@ -19,8 +19,8 @@
  *
  * ## ⛔ Nothing here could sound a note until the live seam existed
  *
- * `ronin_audio::midi` was built, tested and referenced by no crate outside
- * `ronin-audio` — nothing in the product ever opened a MIDI port — and
+ * `wavelyne_audio::midi` was built, tested and referenced by no crate outside
+ * `wavelyne-audio` — nothing in the product ever opened a MIDI port — and
  * `NoteBank` is filled only by the playback worker, from clips. So there was no
  * path from a gesture to an instrument at all. `note_play` / `note_release` /
  * `note_all_off` are that path, and a hardware controller will share it.
@@ -38,6 +38,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { callBackend, callBackendResult } from '../../../lib/backend';
+import { pitchName } from '../../../lib/notes';
+import { actionFor, isTyping } from '../../../lib/shortcuts';
+import { useMixer } from '../../../state/mixer';
 import { usePreferences } from '../../../state/preferences';
 
 import { MacroRow } from './MacroRow';
@@ -50,7 +53,6 @@ import {
   clampStart,
   keyAt,
   layout,
-  noteName,
   typedNote,
   velocityAt,
   type KeyBox,
@@ -117,18 +119,72 @@ export function Keyboard() {
   const open = usePreferences((state) => state.keyboardOpen);
   const update = usePreferences((state) => state.update);
 
+  /**
+   * ⛔⛔ **THE INSTRUMENT THIS BOARD WOULD PLAY, AND THE WHOLE SHELL DEPENDS ON
+   * IT** — owner instruction, 2026-09-15: *"ensure that the virtual keyboard
+   * doesn't show unless there is an instrument being used for the clip."*
+   *
+   * ⚠ **`armed_instrument_panel` already answers exactly that question** and it
+   * is the right one to ask: its own header records that "armed" was the wrong
+   * question and the honest answer is *the armed track if there is one and the
+   * selected track otherwise*. ▶ `null` means neither carries an instrument, so
+   * a key press would reach nothing — and a keyboard that sounds nothing is a
+   * control that answers every gesture with silence.
+   *
+   * ⛔ **Read HERE and passed down, not read in both places.** `Board` needs the
+   * same panel for its macro row, and two components asking the same command
+   * would be two answers to "is there an instrument" that can disagree — the
+   * shape this project has recorded as trap 30.
+   *
+   * ⚠ **This does NOT undo the empty-state fix above it.** A producer who has
+   * just put an instrument on a track and has no clip yet still gets a board:
+   * the condition is the instrument, not the clip. What goes away is a keyboard
+   * over an audio track, which is the case the owner is naming.
+   */
+  const [armed, setArmed] = useState<ArmedPanel | null>(null);
+
+  // ⚠ **Read at call time, not subscribed to** — the same rule `laneOfSelection`
+  // follows: a store read inside a fetch is not a re-render dependency, and the
+  // effect below is what re-reads when the selection moves.
+  const refresh = useCallback(
+    (): Promise<void> =>
+      callBackendResult<ArmedPanel | null>('armed_instrument_panel', {
+        selected: useMixer.getState().selected,
+      }).then((answer) => {
+        setArmed(answer.value ?? null);
+      }),
+    [],
+  );
+
+  // ⚠ **Re-read when the selection changes**, or the board would keep showing
+  // the instrument of whichever track happened to be selected on mount.
+  const selected = useMixer((store) => store.selected);
+  useEffect(() => {
+    void refresh();
+  }, [refresh, selected]);
+
+  // ⛔ **Nothing at all — not a disabled board, not an empty one, and not the
+  // toggle either.** ▶ The toggle exists so a producer who closed the board can
+  // reopen it; on a track with no instrument there is nothing to open, and a
+  // control that reveals an empty thing is worse than no control.
+  //
+  // ⚠ **Also `null` while the first read is in flight**, deliberately: a board
+  // that appeared and then vanished would be worse than one that arrived a beat
+  // late, and the arrival is one IPC round trip.
+  if (armed === null) return null;
+
   return (
-    <div className="ronin-keys-shell" data-testid="keyboard-shell">
+    <div className="wavelyne-keys-shell" data-testid="keyboard-shell">
       {/* ⛔ **The toggle stays whether the board is open or not.** A control
           that disappeared with the thing it controls would leave a closed
           keyboard with no way back — which is how a persisted "off" becomes a
           feature the producer has lost rather than one they put away. */}
       <button
         type="button"
-        className="ronin-keys-toggle"
+        className="wavelyne-keys-toggle"
         data-testid="keys-toggle"
         aria-expanded={open}
-        aria-controls="ronin-virtual-keyboard"
+        aria-controls="wavelyne-virtual-keyboard"
         title={open ? t('editor.keys.hide') : t('editor.keys.show')}
         onClick={() => {
           update({ keyboardOpen: !open });
@@ -144,6 +200,7 @@ export function Keyboard() {
           key={`${start}:${octaves}`}
           start={start}
           octaves={octaves}
+          armed={armed}
           onStart={setStart}
           onOctaves={setOctaves}
         />
@@ -155,25 +212,24 @@ export function Keyboard() {
 interface BoardProps {
   readonly start: number;
   readonly octaves: OctaveRange;
+  /**
+   * ⛔ **The instrument being played, from the shell.** ⚠ Never `null` here:
+   * the shell renders no board at all without one — see its gate.
+   */
+  readonly armed: ArmedPanel;
   readonly onStart: (start: number) => void;
   readonly onOctaves: (octaves: OctaveRange) => void;
 }
 
-function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
+function Board({ start, octaves, armed, onStart, onOctaves }: BoardProps) {
   const { t } = useTranslation();
   const surface = useRef<HTMLDivElement>(null);
-  /**
-   * ⛔ **The armed track's instrument, for the macro row above the board.**
-   *
-   * ⚠ Fetched rather than derived from the rack: the rack shows whichever
-   * device was last clicked, and the row is about the instrument being PLAYED.
-   * See `armed_instrument_panel`.
-   */
-  const [armed, setArmed] = useState<ArmedPanel | null>(null);
   /** Which notes are down, so a key lights and releases exactly once. */
   const [held, setHeld] = useState<ReadonlySet<number>>(() => new Set());
   /** Which note each pointer is on, so a drag across the board re-triggers. */
   const pointers = useRef(new Map<number, number>());
+  /** Which note each typed key sounded, by `KeyboardEvent.code`. */
+  const typed = useRef(new Map<string, number>());
 
   const keys = useMemo(() => layout(start, octaves), [start, octaves]);
 
@@ -202,44 +258,49 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
   // closed roll all arrive here.
   useEffect(() => panic, []);
 
-  /**
-   * ⛔ **Re-read the armed instrument.**
-   *
-   * ⚠ Called on mount and after every macro move, because a control's readout
-   * is made by the backend — reading it back is what keeps the knob's label and
-   * the DSP's value from becoming two opinions.
-   */
-  const refresh = useCallback(() => {
-    void callBackendResult<ArmedPanel | null>('armed_instrument_panel', {}).then((answer) => {
-      setArmed(answer.value ?? null);
-    });
-  }, []);
-
-  useEffect(refresh, [refresh]);
-
   // ⛔ **The typing bed.** ⚠ On the WINDOW, because a producer typing notes is
   // not going to keep the board focused — and guarded on `repeat`, or holding a
   // key machine-guns note-ons at the OS's repeat rate.
   useEffect(() => {
     const onDown = (event: KeyboardEvent): void => {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target;
-      // ⚠ Never while somebody is typing into a field — a track name with an
-      // `a` in it would play a note per letter.
-      if (target instanceof HTMLElement) {
-        const tag = target.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) return;
-      }
+      // ⛔⛔ **THE SHARED GUARD, NOT A LOCAL `tagName` TEST.**
+      //
+      // ▶ This was a hand-rolled `INPUT || TEXTAREA || isContentEditable` check
+      // and it missed `<select>` entirely. With the snap or track-kind select
+      // focused, typing letters to jump between its options played a MIDI note
+      // per letter. Being a `tagName` test on the target rather than a
+      // `closest()` walk, it also missed anything nested inside a
+      // contenteditable.
+      //
+      // ⚠ `MixerRack.tsx` records killing this exact pattern once already;
+      // this was the survivor. Found by `/simplify`, 2026-09-16.
+      if (isTyping(event.target)) return;
+      // ⛔⛔ **A KEY THAT IS A SHORTCUT IS THE SHORTCUT'S** — CRA7.
+      //
+      // ▶ `B`, `V`, `P`, `F`, `G` and `Shift`+`V`/`C`/`D` are notes here AND
+      // chords in the shortcut table, and both listen on the window — so the
+      // outcome depended on which listener registered first. Dispatcher first:
+      // the key did both, a tool changed AND a note sounded. Board first: this
+      // `preventDefault`ed, the dispatcher's `defaultPrevented` guard stood
+      // down, and the chord died for as long as the keyboard was open. ⚠ The
+      // bed yields either way — to a key the table maps to an action, and to one
+      // somebody else has already claimed — so the order stops mattering.
+      if (event.defaultPrevented || actionFor(event) !== undefined) return;
       const note = typedNote(event.code, start);
       if (note === null) return;
       event.preventDefault();
+      // ⚠ Remembered by the physical key, so its release lets up the note THIS
+      // press sounded — and a key the bed yielded releases nothing.
+      typed.current.set(event.code, note);
       // ⚠ A typed note has no travel to read a velocity from, so it takes a
       // firm default rather than a guess.
       down(note, 100);
     };
     const onUp = (event: KeyboardEvent): void => {
-      const note = typedNote(event.code, start);
-      if (note === null) return;
+      const note = typed.current.get(event.code);
+      if (note === undefined) return;
+      typed.current.delete(event.code);
       up(note);
     };
     window.addEventListener('keydown', onDown);
@@ -293,7 +354,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
   const highest = clampStart(start + 12, octaves);
 
   return (
-    <div className="ronin-keys" id="ronin-virtual-keyboard" data-testid="virtual-keyboard">
+    <div className="wavelyne-keys" id="wavelyne-virtual-keyboard" data-testid="virtual-keyboard">
       {/* ⛔⛔ **THE SOUND RACK, ABOVE THE BOARD** — owner instruction,
           2026-08-29: *"it needs to be above the virtual piano, so that you can
           change the [reverb, delay and drive] separately as well as the pitch
@@ -304,23 +365,15 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
           ⛔ **It draws nothing unless the armed instrument's pitch can be
           modulated** — owner, 2026-09-02. `MacroRow` owns that decision so
           there is one place it is made; see its header. */}
-      <MacroRow
-        armed={armed}
-        onChange={(index, value) => {
-          if (armed === null) return;
-          void callBackend('device_set_param', {
-            track: armed.track,
-            device: armed.device,
-            index,
-            value,
-          }).then(refresh);
-        }}
-      />
+      {/* ⛔ Its six knobs are the track's strip — Room, Echo, Heat and Pitch
+          Mod as well as Gain and Pan since 2026-10-10 — so it moves them
+          through the mixer's doors itself; see its header. */}
+      <MacroRow armed={armed} />
 
-      <div data-fluid-row className="ronin-keys-bar">
+      <div data-fluid-row className="wavelyne-keys-bar">
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="keys-down"
           disabled={lowest === start}
           title={t('editor.keys.down')}
@@ -330,12 +383,12 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
         >
           −
         </button>
-        <span className="ronin-keys-range" data-testid="keys-range">
+        <span className="wavelyne-keys-range" data-testid="keys-range">
           {t('editor.keys.range', { octaves })}
         </span>
         <button
           type="button"
-          className="ronin-roll-button"
+          className="wavelyne-roll-button"
           data-testid="keys-up"
           disabled={highest === start}
           title={t('editor.keys.up')}
@@ -345,10 +398,10 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
         >
           +
         </button>
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.keys.octaves')}</span>
+        <label className="wavelyne-roll-field">
+          <span className="wavelyne-strip-input-label">{t('editor.keys.octaves')}</span>
           <select
-            className="ronin-roll-select"
+            className="wavelyne-roll-select"
             data-testid="keys-octaves"
             value={octaves}
             onChange={(event) => {
@@ -368,7 +421,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
 
       <div
         ref={surface}
-        className="ronin-keys-board"
+        className="wavelyne-keys-board"
         data-testid="keys-board"
         role="application"
         aria-label={t('editor.keys.board')}
@@ -386,7 +439,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
             // what `classes.defined.test.ts` can see: that gate reads
             // `className="…"` literals, so a ternary hides both class names
             // from it and they report as orphans.
-            className="ronin-key"
+            className="wavelyne-key"
             data-note={key.note}
             data-black={key.black}
             data-held={held.has(key.note)}
@@ -420,7 +473,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
               second announcement per key would make the board unreadable.
             */}
             <span
-              className="ronin-key-name"
+              className="wavelyne-key-name"
               // ⚠ **A data attribute, not a second class name** — the house style
               // the key itself uses, and the one `classes.defined.test.ts` can
               // see. A ternary over two class strings hides both from that gate
@@ -429,7 +482,7 @@ function Board({ start, octaves, onStart, onOctaves }: BoardProps) {
               data-landmark={key.note % 12 === 0}
               aria-hidden="true"
             >
-              {noteName(key.note)}
+              {pitchName(key.note)}
             </span>
           </span>
         ))}

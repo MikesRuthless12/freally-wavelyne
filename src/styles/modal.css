@@ -8,7 +8,7 @@
  * including the ones that look like they do not need to.
  */
 
-.ronin-modal-scrim {
+.wavelyne-modal-scrim {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -17,8 +17,9 @@
   justify-content: center;
   padding: var(--space-6);
   /* ⚠ Not `--color-bg` at an opacity: the ground behind a modal has to darken
-   * in **both** themes, and the light theme's background is nearly white. */
-  background: rgb(0 0 0 / 45%);
+   * in **both** themes, and the light theme's background is nearly white.
+   * ⛔ The Freally UI kit's `--scrim`, which is that answer per theme. */
+  background: var(--scrim);
   /* ⛔⛔ **THE DAW BEHIND A MODAL IS BLURRED, NOT JUST DARKENED.**
    *
    * ▶ Owner instruction, 2026-08-29: *"when any modal shows over the DAW, the
@@ -35,22 +36,107 @@
    *
    * ⚠ The saturation drop goes with the blur: a blurred but fully saturated
    * arrangement still pulls the eye with colour. */
-  backdrop-filter: blur(6px) saturate(0.7);
   -webkit-backdrop-filter: blur(6px) saturate(0.7);
+  backdrop-filter: blur(6px) saturate(0.7);
+}
+
+/* ⛔⛔ **THE CRASH REPORT STOPS SHORT OF THE TITLEBAR** — CRB17.
+ *
+ * ▶ The window is borderless, so the titlebar's ✕ is the only way to close it.
+ * A report that covered it would leave a producer whose panel throws on every
+ * render with no way out but the task manager — the boundary keeps the bar
+ * mounted, and this keeps it reachable. ⚠ Two heights, because a detached
+ * panel's bar is the region header's height, not the application's. */
+.wavelyne-modal-scrim[data-below-titlebar='app'] {
+  top: var(--titlebar-height);
+}
+
+.wavelyne-modal-scrim[data-below-titlebar='panel'] {
+  top: calc(var(--ruler-height) * var(--ui-scale));
 }
 
 /* ⚠ **A viewer who has asked for less motion still gets the separation.**
  * `backdrop-filter` is not motion, but it is a heavy compositing effect on a
- * low-powered machine, and the scrim alone already says "this is modal". */
+ * low-powered machine, and the scrim alone already says "this is modal" — the
+ * kit's scrim is drawn to stand on its own, as Freally Flipcopy's does. */
 @media (prefers-reduced-motion: reduce) {
-  .ronin-modal-scrim {
-    backdrop-filter: none;
+  .wavelyne-modal-scrim {
     -webkit-backdrop-filter: none;
-    background: rgb(0 0 0 / 62%);
+    backdrop-filter: none;
   }
 }
 
-.ronin-modal {
+/* …and under the producer's own Reduce (Settings ▸ Appearance, TASK-F01). */
+html[data-motion='reduce'] .wavelyne-modal-scrim {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ⛔⛔ **A dialog is the Freally UI kit's glass** (owner, 2026-10-06: *"just
+ * like Flipcopy"*): the room seen through it, the thread of green along its top
+ * edge, the chassis's light and shadow round it.
+ *
+ * ⚠ Inside the blurring scrim the glass's own blur has little to do — the
+ * scrim's `backdrop-filter` makes it the root the dialog's backdrop stops at —
+ * so what reads is the glass's 84 % face over the already-blurred room. It is
+ * still declared, so a dialog over the unblurred scrim (reduced motion) or over
+ * none at all is glass rather than a hole.
+ *
+ * ⛔⛔ **ONE GLASS, AND EVERY FLOAT JOINS THIS LIST** — the menus, the File
+ * menu's recovery offer and problem, the clip menu and the track-colour picker
+ * are the same glass (*"glass, as every menu is"*, the Freally UI kit). Each
+ * used to write the recipe out again, and the copies had already drifted: the
+ * two arrangement popovers had lost `-webkit-backdrop-filter`, so on an older
+ * Mac they were glass with nothing blurred behind them
+ * (`backdrop.prefix.test.ts`). ⚠ Joining the selector list rather than
+ * duplicating it means the shape cannot drift; each float's own rule keeps only
+ * where it sits and how it lays out, and none sets these properties again. */
+.wavelyne-modal,
+.wavelyne-menu-popover,
+.wavelyne-recovery,
+.wavelyne-problem,
+.wavelyne-clip-menu,
+.wavelyne-track-colours {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-float);
+  background:
+    var(--chassis-lit) top center / 100% 1px no-repeat,
+    var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--chassis-shadow), var(--shadow-float);
+}
+
+/* ⛔⛔ **THE SOLID FLOAT** — the walkthrough's card (`tutorial.css`) and the
+ * hit-readiness grade (`grade.css`). M2's `/simplify`, 2026-10-30: each wrote
+ * the recipe out. ⚠ The surface, not glass: both are read beside the work while
+ * it moves, and words over a blurred, moving arrangement are words that
+ * shimmer. Each float's own rule keeps only where it sits and how it lays out,
+ * the glass list's rule, and none sets these properties again. */
+.wavelyne-float {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+}
+
+/* Its bar: what it is at the start, its count or ✕ at the end. */
+.wavelyne-float-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wavelyne-float-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wavelyne-modal {
   position: relative;
   z-index: 51;
   display: flex;
@@ -58,13 +144,9 @@
   height: min(620px, 100%);
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-float);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-float);
 }
 
-.ronin-modal-header {
+.wavelyne-modal-header {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -73,13 +155,13 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.ronin-modal-title {
+.wavelyne-modal-title {
   margin: 0;
   color: var(--color-text);
   font-size: calc(var(--text-h2) * var(--ui-type-scale));
 }
 
-.ronin-modal-close {
+.wavelyne-modal-close {
   display: inline-flex;
   min-width: var(--hit-target-min);
   min-height: var(--hit-target-min);
@@ -91,63 +173,75 @@
   color: var(--color-text-2);
 }
 
-.ronin-modal-close:hover {
+.wavelyne-modal-close:hover:not(:disabled) {
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
-.ronin-modal-body {
+.wavelyne-modal-body {
   display: flex;
   min-height: 0;
   flex: 1;
 }
 
 /* ── The section list ──────────────────────────────────────────────────────*/
-.ronin-settings-nav {
+/*
+ * ⛔⛔ **THE KIT'S RAIL, LAID DOWN THE SIDE** — THE LAYOUT PASS, TASK-437I
+ * (`design-system/freally-wavelyne/MASTER.md` § 2, *Tabs*). The rail inside
+ * the nav is the kit's `Tabs` (`.wavelyne-kit-tabs`, `.wavelyne-kit-well`; each
+ * section an `.wavelyne-kit-tab`, the chosen one a raised cap with a lit LED:
+ * shape as well as colour), laid down the side by its own `aria-orientation`
+ * because thirteen sections in eighteen languages do not fit across the dialog.
+ * Only its place is Settings' own.
+ */
+.wavelyne-settings-nav {
   display: flex;
   overflow-y: auto;
-  width: calc(var(--space-8) * 3);
+  inline-size: calc(var(--space-8) * 3);
   flex: none;
   flex-direction: column;
-  padding: var(--space-2);
-  gap: 2px;
-  border-inline-end: 1px solid var(--color-border);
-  background: var(--color-bg);
+  align-self: stretch;
+  margin: var(--space-2);
+  margin-inline-end: 0;
 }
 
-.ronin-settings-tab {
-  min-height: var(--hit-target-min);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-2);
-  /* ⚠ `start`, not `left`. RTL is real. */
-  text-align: start;
-  font-size: calc(var(--text-small) * var(--ui-type-scale));
+/* The kit's rail fills its place (its column and its tabs are the kit's). */
+.wavelyne-settings-nav > .wavelyne-kit-tabs {
+  flex: 1 0 auto;
 }
 
-.ronin-settings-tab:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-/* ⛔ The selected section differs in background AND in a leading rule, not in
- * colour alone. */
-.ronin-settings-tab[aria-selected='true'] {
-  background: var(--color-surface-2);
-  box-shadow: inset 2px 0 0 var(--color-primary);
-  color: var(--color-primary);
-}
-
-.ronin-settings-panel {
+.wavelyne-settings-panel {
   min-width: 0;
   flex: 1;
   overflow-y: auto;
   padding: var(--space-4) var(--space-5);
 }
 
-.ronin-settings-group {
+/*
+ * ⛔⛔ **THE SETTINGS BAR** (the owner, 2026-11-17, Freally Sourcerer's): Restore Defaults at the
+ * start; OK, Cancel and Apply at the end, on the dialog's foot, a rule above it. ⚠ It wraps rather
+ * than squeeze a key: eighteen languages' words for *Restore Defaults* are not one width.
+ */
+.wavelyne-settings-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* ⚠ A write that failed: said where the keys are, in the warning's ink. */
+.wavelyne-settings-bar-note {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-small);
+}
+
+.wavelyne-settings-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -159,11 +253,50 @@
  * ⚠ No fixed width: § F-35 forbids a pixel width on anything that can be the
  * last item in a row, and a settings section always is.
  */
-.ronin-settings-section {
+.wavelyne-settings-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
+}
+
+/*
+ * ⛔⛔ **A HEADING OR A LINE, AND ITS SMALL ICONS AT THE END** — THE LAYOUT PASS,
+ * TASK-437I (`MASTER.md` § 3, rule 4): *Add folder…* at the end of Plugins'
+ * heading, *Refresh* at the end of the MIDI input's line. The words take the
+ * room and wrap; the icons keep theirs.
+ */
+.wavelyne-settings-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.wavelyne-settings-head > :first-child {
+  min-inline-size: 0;
+  flex: 1;
+  margin: 0;
+}
+
+/* ⚠ A run of lesser actions: icons and worded text buttons side by side. */
+.wavelyne-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ⛔ A group's engraved label (`.wavelyne-kit-eng`) wraps inside Settings rather
+ * than running out of the panel in a long language (MASTER § 3, rule 9). */
+.wavelyne-settings-panel .wavelyne-kit-eng {
+  white-space: normal;
+}
+
+/* ⛔ What this machine can do: the family's tick or cross before each fact, in
+ * the row's own colour, sitting on the line. */
+.wavelyne-settings-panel .wavelyne-can-row > svg {
+  vertical-align: -2px;
 }
 
 /*
@@ -173,7 +306,7 @@
  * shouts as loudly as the setting it explains makes the panel harder to read
  * rather than easier.
  */
-.ronin-settings-help {
+.wavelyne-settings-help {
   color: var(--color-text-2);
   font-size: var(--text-small);
   margin: 0;
@@ -183,20 +316,20 @@
  * ⛔ A refusal, in the producer's own words. `--color-error`, because a folder
  * that would not be added is a thing that did not happen.
  */
-.ronin-settings-problem {
+.wavelyne-settings-problem {
   color: var(--color-error);
   font-size: var(--text-small);
   margin: 0;
 }
 
-.ronin-readout {
+.wavelyne-readout {
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: calc(var(--text-small) * var(--ui-type-scale));
   font-variant-numeric: tabular-nums;
 }
 
-.ronin-about-name {
+.wavelyne-about-name {
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-display);
@@ -204,26 +337,26 @@
 }
 
 /* ── Shortcuts ─────────────────────────────────────────────────────────────*/
-.ronin-shortcut-table {
+.wavelyne-shortcut-table {
   width: 100%;
   border-collapse: collapse;
   text-align: start;
 }
 
-.ronin-shortcut-table th,
-.ronin-shortcut-table td {
+.wavelyne-shortcut-table th,
+.wavelyne-shortcut-table td {
   padding: var(--space-2) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   text-align: start;
   font-size: calc(var(--text-small) * var(--ui-type-scale));
 }
 
-.ronin-shortcut-action {
+.wavelyne-shortcut-action {
   color: var(--color-text);
   font-weight: 400;
 }
 
-.ronin-shortcut-chord {
+.wavelyne-shortcut-chord {
   min-width: calc(var(--space-8) + var(--space-4));
   min-height: var(--hit-target-min);
   padding: var(--space-1) var(--space-3);
@@ -237,26 +370,13 @@
 
 /* ⛔ Capturing differs in the ring as well as the colour, and the button's text
  * changes to "Press a key" — three signals, one of which is words. */
-.ronin-shortcut-chord[data-capturing='true'] {
-  border-color: var(--color-primary);
+.wavelyne-shortcut-chord[data-capturing='true'] {
+  border-color: var(--color-primary-ink);
   box-shadow: var(--glow-primary);
-  color: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
-.ronin-shortcut-reset {
-  min-width: var(--hit-target-min);
-  min-height: var(--hit-target-min);
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-2);
-}
-
-.ronin-shortcut-reset:disabled {
-  opacity: 0.3;
-}
-
-.ronin-shortcut-conflict {
+.wavelyne-shortcut-conflict {
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-error);
@@ -266,13 +386,37 @@
 }
 
 /* ── Credits ───────────────────────────────────────────────────────────────*/
-.ronin-credits {
+
+/*
+ * ⛔ § F-30's six categories, each under its own heading.
+ *
+ * ⚠ Before this the panel was one flat list of 926 rows, and three of the six
+ * required categories — the plug-in SDK, the codecs, the icon set — were in it
+ * without being *visible* as categories. A reader could not tell they were
+ * represented, which on the page that is the evidence behind "100 % free
+ * forever" is the same as their not being there.
+ */
+.wavelyne-credits-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+}
+
+.wavelyne-credits-group-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  font-weight: 600;
+}
+
+.wavelyne-credits {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ronin-credit {
+.wavelyne-credit {
   display: flex;
   gap: var(--space-3);
   padding-block: 2px;
@@ -280,7 +424,7 @@
   font-size: calc(var(--text-micro) * var(--ui-type-scale));
 }
 
-.ronin-credit-name {
+.wavelyne-credit-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -289,8 +433,27 @@
   white-space: nowrap;
 }
 
-.ronin-credit-version,
-.ronin-credit-licence {
+/*
+ * ⛔ The author, which § F-30 asks for by name — *"every third-party
+ * component, its licence and its author"* — and which this panel did not show
+ * at all until TASK-122.
+ *
+ * ⚠ It is empty for every npm package, because `package-lock.json` carries no
+ * author field and the alternatives are a platform-dependent `node_modules`
+ * read or a network call. An empty cell is the honest rendering of "the graph
+ * does not say"; the column still holds its width so the rows stay aligned.
+ */
+.wavelyne-credit-authors {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-credit-version,
+.wavelyne-credit-licence {
   color: var(--color-text-2);
   font-family: var(--font-mono);
 }
@@ -304,7 +467,7 @@
  * gets written. Rather than carve an exception into a gate that guards
  * something else entirely, this uses the older form, which works identically
  * and needs no exception. */
-.ronin-visually-hidden {
+.wavelyne-visually-hidden {
   position: absolute;
   overflow: hidden;
   width: 1px;
@@ -316,52 +479,12 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * The first-run agreement — § F-27.
- *
- * ⛔ Above everything, including the splash and the titlebar. It is the one
- * surface in Ronin that is deliberately impossible to get past: no dismiss, no
- * `Esc`, and a scrim that covers the window rather than dimming it.
+ * The first-run agreement — § F-27 — is the fleet's EULA form (TASK-679N): its look is
+ * `src/eula-kit/css/eula.css` (above everything, the window's opaque ground, no dismiss).
+ * ⚠ The two rules below stay for the problem report, which shows its text the same way.
  * ───────────────────────────────────────────────────────────────────────── */
-/* ⚠ Worn **with** `.ronin-modal-scrim`, which carries the six declarations the
- * two share. Only the two that differ live here — and both are deliberate. */
-.ronin-eula-scrim {
-  /* ⛔ Above everything, including the splash and the titlebar. */
-  z-index: 300;
-  /* ⚠ Opaque, not translucent. A first-run gate you can read the application
-   * through invites the user to try to reach it. */
-  background: var(--color-bg);
-}
-
-/* ⚠ Worn with `.ronin-modal`. The float's border, radius, surface and shadow
- * are the product's, not this dialog's — written out again, a change to the
- * float had to be made in two places and one of them would be missed. */
-.ronin-eula {
-  width: min(820px, 100%);
-  height: min(680px, 100%);
-}
-
-.ronin-eula-inert {
-  /* ⚠ `height` and not just `min-height`: it beats both `.ronin-modal`'s
-   * `min(620px, 100%)` and `.ronin-eula`'s, so the declined card is the size of
-   * its own words rather than a full-height dialog with three lines in it. */
-  height: auto;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  text-align: center;
-}
-
-.ronin-eula-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-5);
-}
-
-/* ⚠ The agreement is Markdown and it is shown as plain text on purpose:
- * rendering it would put a Markdown parser between a legal document and the
- * person agreeing to it, and any renderer bug becomes a clause nobody can
- * read. `pre-wrap` keeps the line breaks the file has and still wraps. */
-.ronin-eula-pre {
+/* ⚠ The report's text, plain: `pre-wrap` keeps its line breaks and still wraps. */
+.wavelyne-eula-pre {
   margin: 0;
   color: var(--color-text-2);
   font-family: var(--font-mono);
@@ -371,7 +494,7 @@
   word-break: break-word;
 }
 
-.ronin-eula-actions {
+.wavelyne-eula-actions {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -380,30 +503,13 @@
   border-top: 1px solid var(--color-border);
 }
 
-.ronin-eula-agree,
-.ronin-eula-decline {
-  min-height: var(--hit-target-min);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
-.ronin-eula-agree {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-bg);
-}
-
-/* ⛔ Disabled until the text has been read to the end, and it looks disabled —
- * a button that is greyed and still pressable is worse than either. */
-.ronin-eula-agree:disabled {
-  border-color: var(--color-border);
-  background: var(--color-surface-2);
-  color: var(--color-text-3);
-  opacity: 0.6;
+/* ⛔⛔ **THE REPORT'S THREE ICONS** — THE LAYOUT PASS, TASK-437I: *Copy*, *Save a
+ * copy* and *Email it* side by side, 4 px apart (MASTER § 2, the cap), before
+ * the dialog's one rendered key. */
+.wavelyne-report-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 /* ───────────────────────────────────────────────────────────────────
@@ -414,7 +520,7 @@
  * somebody about a blank panel is how they learn to ignore the notice that
  * matters.
  * ────────────────────────────────────────────────────────────────── */
-.ronin-crash-notice {
+.wavelyne-crash-notice {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -424,8 +530,145 @@
   background: var(--color-surface-2);
 }
 
-.ronin-crash-actions {
+.wavelyne-crash-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
+}
+
+/* ───────────────────────────────────────────────────────────────────
+ * The changelog of an offered update — TASK-128, § F-32.
+ *
+ * ⛔ **`pre-wrap`, because the text is a release note somebody wrote with line
+ * breaks in it** and collapsing them turns a list of changes into one
+ * paragraph. ⚠ `word-break` as well: the note comes off the network and a
+ * single unbroken 400-character token would otherwise push the dialog wider
+ * than the window.
+ *
+ * ⚠ It is a `<p>` and React escapes it. There is deliberately no markdown
+ * renderer anywhere near this string.
+ * ────────────────────────────────────────────────────────────────── */
+/*
+ * ⛔ **THE LAUNCH UPDATE DIALOG.**
+ *
+ * ⚠ `.wavelyne-modal`'s 900x620 is right for Settings and far too big for a
+ * question with two buttons -- it would open a near-full-screen panel over the
+ * arrangement to say one version number. ▶ `height: auto` so it is as tall as
+ * what it holds, and the notes keep their own `max-height` and scroll.
+ */
+.wavelyne-update-prompt {
+  width: min(520px, 100%);
+  height: auto;
+  max-height: min(620px, 100%);
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.wavelyne-update-notes {
+  margin: 0;
+  max-height: 12rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text-2);
+  /* ⚠ The same `--ui-type-scale` every other description carries, so a producer
+     who scaled the interface up gets a changelog they can read too. */
+  font-size: calc(var(--text-small) * var(--ui-type-scale));
+  line-height: 1.5;
+}
+
+/* ⛔ THE SESSION CARD — TASK-121, § F-31.
+ *
+ * ⚠ The preview is scaled DOWN to fit the dialog while the canvas itself stays
+ * 1200×630. What is posted is the full-size render, never what is on screen. */
+
+/* ⛔⛔ **THE CARD IS SIZED BY ITS CONTENT, NOT BY SETTINGS' SHELL.**
+ *
+ * `.wavelyne-modal` is `height: min(620px, 100%)` — a fixed frame that is right for
+ * Settings, which has a nav and panels that fill it. The session card dropped
+ * its four children straight into that frame, so it rendered 900×620 around
+ * ~500px of content: a third of the dialog was dead white space, and with
+ * `.wavelyne-modal` carrying no padding of its own the title sat flush in the
+ * corner and the actions hard against the edge. Found by driving the shipped
+ * app on 2026-09-09; every one of 153 e2e tests was green over it. */
+/*
+ * ⚠ **Sized to the picture, not to the frame.** ▶ The preview is a 1200×630
+ * card — a 1.9:1 letterbox — so a dialog wide enough to look like Settings put
+ * a strip of artwork in the middle of a lot of empty panel. ⛔ 560 is the width
+ * at which the preview, its one toggle and the two buttons read as one object.
+ */
+.wavelyne-modal-card {
+  width: min(560px, 100%);
+  height: auto;
+  max-height: min(560px, 100%);
+}
+
+/* ⚠ The card dialog's own heading: one step down from a settings modal, because
+   what matters here is the picture underneath it, not the label above it. */
+.wavelyne-modal-card .wavelyne-modal-title {
+  font-size: calc(var(--text-h3) * var(--ui-type-scale));
+}
+
+/* ⚠ The project's name beside the heading, quiet enough not to compete with it
+   and long enough to be worth truncating. */
+.wavelyne-card-which {
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The padded, scrolling middle — the card's equivalent of a settings panel. */
+.wavelyne-card-body {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  /* ⚠ Tighter than a settings panel: there is one control in here. */
+  padding: var(--space-3);
+}
+
+.wavelyne-card-preview {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-card-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+  gap: var(--space-2);
+}
+
+/* ⚠ The rendered switch (`Toggle`, owner 2026-10-06): one column, so the
+ * switch's own row lays out its label, its word and its pill. */
+.wavelyne-card-toggle {
+  display: grid;
+  gap: var(--space-1) var(--space-2);
+  margin-block: var(--space-3) 0;
+}
+
+/* ⛔ § F-31: the room code's warning is INLINE, on the toggle, not in a
+ * tooltip — the switch's own description, under its label, so a screen reader
+ * says it with the switch — and it is drawn in the warning tone, as the card's
+ * other notices are. */
+.wavelyne-card-toggle .wavelyne-toggle-description {
+  color: var(--color-warning);
+}
+
+/* ⚠ The card's notices — a refused copy, a saved file, a problem. They span
+ * both columns, so each sits under what it is about rather than beside it. */
+.wavelyne-card-warning {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-micro);
 }

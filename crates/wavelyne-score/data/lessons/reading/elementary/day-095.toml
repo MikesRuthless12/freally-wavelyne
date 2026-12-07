@@ -1,0 +1,82 @@
+day = 95
+title = "Accents in both hands"
+minutes = 25
+gate = "accent-both"
+
+[[step]]
+kind = "review"
+item = "day-054/accent-tune"
+text = "Warm up: the first accent tune, from Day 54."
+
+[[step]]
+kind = "read"
+text = """
+An accent on beat one just makes the beat stronger. An accent somewhere else — on beat two, or on an "and" — makes the rhythm kick against the beat. That kick is what makes a lot of dance music move.
+
+In your look, find each accent and its beat. Then play it louder without rushing it: an accent is a weight, not a hurry.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-both"
+text = "Listen: accents away from beat one, the left hand steady underneath."
+
+[[step]]
+kind = "try"
+exercise = "accent-both"
+text = "Read it slowly. The marked notes louder; the beat itself unchanged."
+
+[[step]]
+kind = "timed"
+exercise = "accent-both"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "accent-bass"
+text = "Now the accents are in the left hand, under a smooth right hand."
+
+[[step]]
+kind = "timed"
+exercise = "accent-bass"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "accent-both"
+tempo = 76
+meter = [4, 4]
+right = "D4 q 1, F#4 q 3 >, E4 q 2, G4 q 4 > | F#4 e 3, G4 e 4 >, A4 q 5, F#4 h 3 | G4 q 4, E4 q 2 >, F#4 q 3, D4 q 1 > | E4 e 2, F#4 e 3 >, E4 q 2, D4 h 1"
+left = "D3 h 5, A3 h 1 | D3 h 5, A3 h 1 | G3 h 2, D3 h 5 | A3 h 1, D3 h 5"
+
+[[exercise]]
+id = "accent-bass"
+tempo = 76
+meter = [4, 4]
+right = "(F#4 h 3, E4 h 2 | D4 h 1, E4 h 2 | F#4 h 3, G4 h 4 | F#4 w 3)"
+left = "D3 q 5 >, A3 q 1, F#3 q 3 >, A3 q 1 | D3 q 5 >, A3 q 1, F#3 q 3 >, A3 q 1 | G3 q 2 >, D3 q 5, E3 q 4 >, D3 q 5 | D3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 951 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 952 }
+check = { notes = 0.85, window = 100 }

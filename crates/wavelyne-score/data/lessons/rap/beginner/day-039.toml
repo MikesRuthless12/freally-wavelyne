@@ -1,0 +1,58 @@
+day = 39
+title = "Switching inside the bar"
+minutes = 30
+gate = "mixed-bars"
+
+[[step]]
+kind = "review"
+item = "day-038/sprint"
+text = "Warm up: the sprint and the calm bar after it."
+
+[[step]]
+kind = "read"
+text = """
+So far each bar of Song 2 has kept one subdivision. A flow can also switch *inside* a bar: two beats of triplets, then two of sixteenths; or easy eighths with a quick run into beat four. Switching inside the bar is how a flow seems to stretch and squeeze time, and it is where many of the most surprising rhythms in rap come from.
+
+The words lead. A phrase of three short words wants a triplet; a list of quick details wants sixteenths; a statement wants eighths and room. Write the words first, then let each phrase choose its gear.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "mixed-gears"
+slow = true
+text = "At half speed: two beats of triplets, a beat of sixteenths, two eighths; then eighths, a triplet, a run and a landing."
+
+[[step]]
+kind = "try"
+exercise = "mixed-gears"
+text = "Tap it at your own pace; count each beat's subdivision under your breath."
+
+[[step]]
+kind = "timed"
+exercise = "mixed-gears"
+text = "Now in time with the click."
+
+[[step]]
+kind = "make"
+id = "mixed-bars"
+tool = "flow"
+text = "Write bars 13 to 16 of Song 2's verse, switching subdivision inside at least two of the bars and landing bar 16 roomy; tap the whole verse."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:16", "bars:verse:16", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Song 2's first verse is written: eighths, then triplets, a sprint, and mixed gears to finish. Save it as *Song 2, verse 1 draft*. Tomorrow you listen to the whole map of gears and fix the switch that fits least.
+"""
+
+[[exercise]]
+id = "mixed-gears"
+tempo = 120
+ladder = { from = 100, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "t t t t t t s s s s e e | e e t t t s s s s q" }
+check = { window = 60 }

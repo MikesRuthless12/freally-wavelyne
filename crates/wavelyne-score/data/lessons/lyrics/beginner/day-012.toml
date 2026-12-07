@@ -1,0 +1,50 @@
+day = 12
+title = "Titles and hooks"
+minutes = 30
+gate = "title-chorus"
+
+[[step]]
+kind = "read"
+text = """
+A **title** is the handle the listener carries the song home by. The ones that stick are short, easy to say and concrete. Ideas for finding them:
+
+- a common phrase with a twist: *Lost and Found Out*
+- a contradiction: *Quiet Fireworks*
+- an image: *Two Cups on the Drainer*
+- a question: *Who Moved the Clocks?*
+
+The title lives in the chorus, and it lands best on a strong beat and a long or high note. Said again and again, it becomes the **hook**: the part the listener can't help singing back.
+"""
+
+[[step]]
+kind = "make"
+id = "titles"
+tool = "notebook"
+minutes = 8
+text = "Ten titles, one to a line, as fast as they come. Try each of the four ways at least once, and borrow from your object writing."
+targets = ["timer", "items:10"]
+
+[[step]]
+kind = "read"
+text = """
+Pick the title that makes you want to know more. Before you write a line of its chorus, fill a **rhyme worksheet**: put the title's last important word at the top, then list words that rhyme with it, rung by rung — perfect, family, additive or subtractive, assonance, consonance. Many writers use a rhyming dictionary here, as a list to choose from, never as the writer. A full worksheet gives you choices before you need them.
+"""
+
+[[step]]
+kind = "make"
+id = "worksheet"
+tool = "notebook"
+text = "Your worksheet: the title's key word, then at least ten rhymes for it, from at least three rungs of the ladder, each labelled with its rung."
+targets = ["items:10"]
+
+[[step]]
+kind = "make"
+id = "title-chorus"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 12, song = true }
+text = "Start a new song from today's example — this is Lyric one. Set your title, then write four lines under the first Hook with the title in them, its stressed syllable on a strong beat and, if you can, a long or high note."
+targets = ["lines:hook:4", "title:hook", "fits", "stress:70"]
+
+[[step]]
+kind = "read"
+text = "Play the Hook a few times and say the title along with it. Tomorrow you write the verses that lead to it, and on Day 14 the whole song comes together."

@@ -1,0 +1,84 @@
+day = 89
+title = "Legato in a groove"
+minutes = 25
+gate = "legato-funk"
+
+[[step]]
+kind = "review"
+item = "day-088/glide-line"
+text = "Warm up: the hip-hop line with its glides."
+
+[[step]]
+kind = "read"
+text = """
+Hammer-ons, pull-offs and slides together make a line **flow**: some notes plucked, some started by the fretting hand alone. Funk and neo-soul players mix them constantly. The plucking hand plays fewer notes, and the ones it does play stand out.
+
+Today's groove packs all three into one bar of A minor: A, then A hammered to B; C, then B pulled to A; D, then E pulled to D; G, then a slide up to A.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "legato-cell"
+view = "side"
+text = "One bar with all three legato moves, slowly."
+
+[[step]]
+kind = "try"
+exercise = "legato-cell"
+text = "Wait mode: which notes are plucked, and which aren't?"
+
+[[step]]
+kind = "timed"
+exercise = "legato-cell"
+text = "In time, until it flows."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+The whole groove: **Am, Am, Dm, Am**, then **Am, Am, Dm, Em**, and A. On Dm the same moves a string higher; on Em, two frets higher than Dm. The slides at the ends of the bars carry the line into the next one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "legato-funk"
+view = "front"
+text = "The legato funk groove."
+
+[[step]]
+kind = "timed"
+exercise = "legato-funk"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "legato-funk"
+text = "One take, flowing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 89: legato in a groove. Tomorrow, hammer-ons and pull-offs on the staff.
+"""
+
+[[exercise]]
+id = "legato-cell"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 4:5 w 1"
+check = { window = 100 }
+
+[[exercise]]
+id = "legato-funk"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 3:5 e 1, 3:5 s 1, 3:7 s 3 H, 3:8 e 4, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 s 3, 2:5 s 1 P, 1:5 e 1, 1:7 e 1 S | 4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 3:5 e 1, 3:5 s 1, 3:7 s 3 H, 3:8 e 4, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 s 3, 2:5 s 1 P, 1:5 e 1, 1:7 e 1 S | 3:7 e 1, 3:7 s 1, 3:9 s 3 H, 3:10 e 4, 3:9 s 3, 3:7 s 1 P, 2:7 e 1, 2:9 s 3, 2:7 s 1 P, 1:7 e 1, 1:9 e 1 S | 4:5 w 1"
+check = { window = 100 }

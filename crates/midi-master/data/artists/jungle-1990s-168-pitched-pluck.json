@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-168-pitched-pluck",
+  "type": "artist",
+  "name": "Jungle 1990s · 168 BPM · pitched pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1993-2000",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 160,
+      "max": 176,
+      "mode": 168
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.95,
+      "velocityVar": 0.18,
+      "timingJitterMs": {
+        "kick": 1,
+        "snare": 1,
+        "closedHat": 1,
+        "openHat": 1,
+        "ride": 2,
+        "perc": 2
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.8
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.6,
+        "vel": [
+          0.15,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.55
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "ride",
+        "perc",
+        "perc2",
+        "shaker",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "gainOffsetDb": -4
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32nd",
+        "32t",
+        "16t"
+      ],
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 3
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "register": [
+      24,
+      36
+    ],
+    "glideProb": 0.05,
+    "anticipationProb": 0.2,
+    "cellShapes": [
+      [
+        "1"
+      ],
+      [
+        "1",
+        "1"
+      ]
+    ],
+    "loopVerbatim": true
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "articulation": "staccato",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "timbreHint": "pitched_pluck"
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.4,
+      "ninth": 0.2
+    },
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,49 @@
+day = 56
+title = "Review: the bass, section by section"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the bass gets finished. This week it locked to the kick, held roots in the verse and moved in the hook, held a pedal, sat out a breakdown chorus, cleared its own floor and walked into the hook.
+
+Like the drums last week, the bass gets a chart of its own, one line per section.
+"""
+
+[[step]]
+kind = "make"
+id = "chart"
+tool = "notebook"
+text = "Write your bass chart: one line per section with what the bass does there, such as 'Pre-chorus — pedal on the home note, walk up into the hook'."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your R&B song. Play it with the Bass and Drums soloed, chart beside you, and mark any section where the bass doesn't match it."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before the last fixes."
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last bass fixes with every part playing, then save the song as 'R&B — bass'. Check looks for a part sitting out between two sections it plays in, the first hook above the first verse, and the grade's Section contrast."
+minutes = 10
+targets = ["drop-out", "energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "week"
+tool = "notebook"
+text = "Two or three sentences: which bass move changed the song most this week, and in which section do you hear it?"
+targets = ["words:30"]

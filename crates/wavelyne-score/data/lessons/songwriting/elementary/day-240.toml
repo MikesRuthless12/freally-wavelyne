@@ -1,0 +1,52 @@
+day = 240
+title = "Elementary checkpoint: the portfolio"
+minutes = 40
+checkpoint = true
+gate = "checkpoint-pf"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary checkpoint. Nothing new is taught today; this is a look back at what you have made. The Elementary portfolio is:
+
+- twelve finished songs in all, from the Beginner and Elementary sections together;
+- in at least two genres;
+- including story songs and title-first songs;
+- one written to a brief;
+- each with a final named version and a demo made in Handscore — the song played with all its parts;
+- each with its craft report, and the checks you broke on purpose marked intended.
+
+Songwriters at this stage can write a whole song in a genre on purpose, make its sections do different jobs, fit words to music, rewrite with reasons, and deliver on time.
+"""
+
+[[step]]
+kind = "make"
+id = "checkpoint-pf"
+tool = "notebook"
+minutes = 10
+text = "List your twelve finished songs, one to a line: the title, the genre, and how it began — from a title, a story, a groove or a brief."
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "checkpoint-song"
+tool = "song"
+minutes = 8
+text = "Open the song you would play to someone first, and play it from start to finish."
+targets = ["fits", "grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "checkpoint-self"
+tool = "notebook"
+minutes = 12
+text = "Describe three of your songs against the three levels — complete, crafted, effective — in craft words, not verdicts."
+targets = ["words:150"]
+
+[[step]]
+kind = "read"
+text = """
+That is Elementary. You began this section with a handful of short songs, and you finish it with a portfolio across six genres, a song written to a brief and a deadline, and the habit of rewriting with reasons.
+
+The next section goes further: genres in more depth, more briefs, writing with someone else by sharing files, and melodies built on other modes. Before you begin it, take a day away from writing. Then come back and play your portfolio from the top.
+"""

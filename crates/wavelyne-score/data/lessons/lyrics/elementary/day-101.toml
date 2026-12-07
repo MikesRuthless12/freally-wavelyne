@@ -1,0 +1,69 @@
+day = 101
+title = "A refrain that turns"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a tip jar on a café counter. The coins inside, the handwritten label, the clink, who drops something in and who looks away."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A refrain comes back word for word, and in Lyric five it gathered weight each time. Today's refrain is built to do more: to **turn**, meaning something new each time it returns.
+
+Take *keep the change*. In verse 1 it is said across a café counter, a small kindness. In verse 2 it is said to someone who has grown into a new person: stay like this. In verse 3 it is what the speaker tells themself after a loss they can't undo. Three words, three meanings, and the verses do all the turning.
+
+Turning refrains are often everyday phrases with a second life: a word with two senses, a saying that can be taken literally, an instruction that can be heard as a plea.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Until now each bar has held one line. A line can also take two bars: type its first half on one bar and its second half on the next, and end the line with a mark (a comma, a full stop, a question mark). In a section that has marks, a bar whose words end without one runs on into the next, so the two bars count as one line.
+
+This song speaks to *you*, but the *you* is the speaker: someone talking to themself, as people do in a mirror or on the walk home. It can sound like a pep talk, a warning, or a confession held at arm's length.
+"""
+
+[[step]]
+kind = "make"
+id = "phrases"
+tool = "notebook"
+minutes = 5
+text = "Five everyday phrases that can mean two things, one to a line. Choose one for your title, and under it write a meaning for each of three verses."
+targets = ["timer", "items:8"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 10
+start = { style = "pop-2020s", seed = 101, song = true }
+text = "Start a new song from today's example and make the first Verse eight bars. Write four lines, two bars each, to yourself as you; the fourth line is the refrain in its first meaning, and it goes in the title field too."
+targets = ["lines:verse:4", "pov:verse:second", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say your refrain three ways, as a kindness, a plea and a shrug. Listen to it change."
+
+[[step]]
+kind = "read"
+text = "Play the Verse. The line just before the refrain decides which meaning the listener hears. Call it the **hinge**: its last few words point the refrain one way and not another."
+
+[[step]]
+kind = "make"
+id = "hinge"
+tool = "lyrics"
+text = "Rewrite the third line so it tips the refrain into its first meaning and no other. Play the last two lines together."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version, *Lyric eleven, verse 1*. One line: which meaning your hinge points to, and which words do the pointing."
+targets = ["words:12"]

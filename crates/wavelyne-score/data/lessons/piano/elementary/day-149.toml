@@ -1,0 +1,52 @@
+day = 149
+title = "Questions and answers, Classical style"
+minutes = 25
+gate = "son-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-148/alberti-speed"
+text = "Warm up: the Alberti bass."
+
+[[step]]
+kind = "read"
+text = """
+Classical tunes are built from **phrases** that pair up like a question and its answer. The question ends somewhere unfinished — often on the V chord, a **half cadence**. The answer comes home to I, a **full cadence**.
+
+This is the opening of the **Sonatina in C** you'll learn over the next four weeks. Bars 1–4 ask; bars 5–8 answer. The right hand sits in C position an octave up: thumb on the C above Middle C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "son-a"
+text = "Listen for bar 4 hanging in the air, and bar 8 coming home."
+
+[[step]]
+kind = "try"
+exercise = "son-a-rh"
+text = "Bars 1–8, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "son-a-rh"
+text = "Bars 1–8, right hand, in time."
+
+[[exercise]]
+id = "son-a-rh"
+tempo = 84
+ladder = { from = 76, to = 108, step = 8 }
+meter = [4, 4]
+right = "E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "son-a"
+tempo = 100
+meter = [4, 4]
+right = "E5 q 3, G5 q 5, E5 q 3, C5 q 1 | D5 q 2, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5, E5 q 3 | D5 w 2 | E5 q 3, G5 q 5, E5 q 3, C5 q 1 | F5 q 4, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 h 5"
+check = { window = 80, balance = 10 }

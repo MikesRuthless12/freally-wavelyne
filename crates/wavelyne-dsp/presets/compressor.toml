@@ -1,0 +1,1984 @@
+# ⛔ Wavelyne Compressor's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "compressor"
+category = "mix"
+
+[[preset]]
+name = "Vocal Even Opto Ride"
+tags = { type = ["vocal"], genre = ["pop"], character = ["smooth"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Make-Up", param = "makeup" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -28.0
+ratio = 3.0
+attack = 10.0
+release = 300.0
+knee = 10.0
+makeup = 4.0
+output = 5.0
+
+[[preset]]
+name = "Vocal FET Grab"
+tags = { type = ["vocal"], genre = ["rock"], character = ["aggressive"] }
+macros = [{ label = "Input", param = "input" }, { label = "Ratio", param = "ratio" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -24.0
+ratio = 4.0
+attack = 0.4
+release = 90.0
+knee = 3.0
+makeup = 5.0
+sense = 0.0
+output = 3.9
+
+[[preset]]
+name = "Vocal Upfront Pop"
+tags = { type = ["vocal"], genre = ["pop"], character = ["upfront"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+threshold = -30.0
+ratio = 4.0
+attack = 4.0
+release = 80.0
+makeup = 6.0
+sidechain_hpf = 120.0
+output = 3.0
+
+[[preset]]
+name = "Vocal Gentle Leveler"
+tags = { type = ["vocal"], genre = ["folk"], character = ["natural"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -26.0
+ratio = 2.0
+attack = 20.0
+release = 250.0
+knee = 12.0
+makeup = 2.0
+output = 2.6
+
+[[preset]]
+name = "Vocal Rap Tight Control"
+tags = { type = ["vocal"], genre = ["hip-hop"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -30.0
+ratio = 6.0
+attack = 2.0
+release = 60.0
+knee = 4.0
+makeup = 7.0
+sidechain_hpf = 150.0
+output = 2.0
+
+[[preset]]
+name = "Vocal Breathy And Close"
+tags = { type = ["vocal"], genre = ["r&b"], character = ["intimate"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Make-Up", param = "makeup" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+threshold = -28.0
+ratio = 3.0
+attack = 6.0
+release = 400.0
+makeup = 6.0
+character = 5.0
+drive = 6.0
+sidechain_hpf = 150.0
+output = -1.8
+
+[[preset]]
+name = "Vocal Belt Held Down"
+tags = { type = ["vocal"], genre = ["soul"], character = ["controlled"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Ratio", param = "ratio" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -20.0
+ratio = 8.0
+attack = 1.5
+release = 120.0
+knee = 6.0
+makeup = 4.0
+sense = 0.0
+output = 1.7
+
+[[preset]]
+name = "Vocal Tube Warm Glue"
+tags = { type = ["vocal"], genre = ["jazz"], character = ["warm"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -24.0
+ratio = 2.5
+attack = 25.0
+release = 350.0
+makeup = 3.0
+character = 3.0
+drive = 6.0
+output = -0.3
+
+[[preset]]
+name = "Vocal Broadcast Dense"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["dense"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Make-Up", param = "makeup" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+threshold = -36.0
+ratio = 8.0
+attack = 3.0
+release = 100.0
+makeup = 9.0
+sidechain_hpf = 100.0
+auto_release = 1.0
+character = 1.0
+drive = 8.0
+output = 0.1
+
+[[preset]]
+name = "Vocal Podcast Even Talker"
+tags = { type = ["spoken voice"], genre = ["podcast"], character = ["even"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -32.0
+ratio = 3.0
+attack = 8.0
+release = 200.0
+makeup = 5.0
+sidechain_hpf = 90.0
+expander_threshold = -55.0
+output = 3.5
+
+[[preset]]
+name = "Vocal Voice-Over Polish"
+tags = { type = ["voice-over"], genre = ["film"], character = ["polished"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Make-Up", param = "makeup" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+threshold = -28.0
+ratio = 3.0
+attack = 6.0
+release = 150.0
+makeup = 5.0
+character = 5.0
+drive = 3.0
+output = 2.7
+
+[[preset]]
+name = "Vocal Two Stage Opto"
+tags = { type = ["vocal"], genre = ["pop"], character = ["silky"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -26.0
+ratio = 3.0
+attack = 4.0
+release = 500.0
+makeup = 6.0
+voicing = 1.0
+output = 4.3
+
+[[preset]]
+name = "Vocal FET All Ratios Rage"
+tags = { type = ["vocal"], genre = ["punk"], character = ["aggressive"] }
+macros = [{ label = "Input", param = "input" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -30.0
+ratio = 20.0
+attack = 0.2
+release = 60.0
+limit = 1.0
+makeup = 8.0
+mix = 70.0
+character = 4.0
+drive = 10.0
+output = -3.4
+
+[[preset]]
+name = "Vocal Backing Stack Glue"
+tags = { type = ["backing vocals"], genre = ["pop"], character = ["blended"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -30.0
+ratio = 4.0
+attack = 15.0
+release = 180.0
+makeup = 5.0
+sidechain_hpf = 200.0
+output = -0.4
+
+[[preset]]
+name = "Vocal Choir Smooth"
+tags = { type = ["choir"], genre = ["orchestral"], character = ["smooth"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+threshold = -26.0
+ratio = 2.0
+attack = 30.0
+release = 600.0
+makeup = 3.0
+output = 3.7
+
+[[preset]]
+name = "Vocal Lead Grit"
+tags = { type = ["vocal"], genre = ["rock"], character = ["gritty"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -22.0
+ratio = 6.0
+attack = 1.0
+release = 80.0
+makeup = 4.0
+character = 4.0
+drive = 8.0
+output = -1.9
+
+[[preset]]
+name = "Vocal Ad Lib Squash"
+tags = { type = ["vocal"], genre = ["trap"], character = ["squashed"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -38.0
+ratio = 10.0
+attack = 0.5
+release = 50.0
+makeup = 12.0
+sidechain_hpf = 200.0
+output = 4.9
+
+[[preset]]
+name = "Vocal Lookahead Clean Peaks"
+tags = { type = ["vocal"], genre = ["pop"], character = ["transparent"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -22.0
+ratio = 3.0
+attack = 1.0
+release = 120.0
+lookahead = 4.0
+makeup = 3.0
+knee = 8.0
+output = 3.5
+
+[[preset]]
+name = "Vocal Hold And Release"
+tags = { type = ["vocal"], genre = ["indie"], character = ["natural"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Hold", param = "hold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+threshold = -28.0
+ratio = 4.0
+attack = 2.0
+release = 150.0
+hold = 60.0
+makeup = 4.0
+character = 2.0
+drive = 5.0
+output = 6.1
+
+[[preset]]
+name = "Vocal Dialogue Level"
+tags = { type = ["dialogue"], genre = ["film"], character = ["controlled"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -34.0
+ratio = 2.5
+attack = 10.0
+release = 300.0
+makeup = 4.0
+sidechain_hpf = 200.0
+range = 12.0
+channel_mode = 2.0
+output = 2.0
+
+[[preset]]
+name = "Kick Snap Attack"
+tags = { type = ["kick"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -20.0
+ratio = 4.0
+attack = 25.0
+release = 80.0
+makeup = 3.0
+output = -0.6
+
+[[preset]]
+name = "Kick Tight Short Body"
+tags = { type = ["kick"], genre = ["edm"], character = ["tight"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -24.0
+ratio = 6.0
+attack = 8.0
+release = 40.0
+sense = 0.0
+makeup = 4.0
+output = 1.7
+
+[[preset]]
+name = "Kick Fat Opto"
+tags = { type = ["kick"], genre = ["hip-hop"], character = ["fat"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -30.0
+ratio = 4.0
+attack = 15.0
+release = 200.0
+makeup = 4.0
+character = 3.0
+drive = 9.0
+output = 3.4
+
+[[preset]]
+name = "Kick Knock FET"
+tags = { type = ["kick"], genre = ["trap"], character = ["knocking"] }
+macros = [{ label = "Input", param = "input" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -26.0
+ratio = 8.0
+attack = 3.0
+release = 50.0
+makeup = 5.0
+character = 4.0
+drive = 4.0
+output = 0.4
+
+[[preset]]
+name = "Kick Long Sustain"
+tags = { type = ["kick"], genre = ["techno"], character = ["long"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -26.0
+ratio = 3.0
+attack = 12.0
+release = 300.0
+makeup = 3.0
+output = 4.8
+
+[[preset]]
+name = "Snare Crack And Ring"
+tags = { type = ["snare"], genre = ["rock"], character = ["cracking"] }
+macros = [{ label = "Attack", param = "attack" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -24.0
+ratio = 5.0
+attack = 12.0
+release = 120.0
+makeup = 4.0
+output = 1.5
+
+[[preset]]
+name = "Snare Fat Squash"
+tags = { type = ["snare"], genre = ["indie"], character = ["fat"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -30.0
+ratio = 12.0
+attack = 0.5
+release = 70.0
+makeup = 8.0
+mix = 80.0
+dry = -6.0
+character = 4.0
+drive = 6.0
+output = -3.8
+
+[[preset]]
+name = "Snare Pop Polish"
+tags = { type = ["snare"], genre = ["pop"], character = ["polished"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+threshold = -22.0
+ratio = 3.0
+attack = 6.0
+release = 90.0
+makeup = 3.0
+character = 5.0
+drive = 4.0
+output = -0.5
+
+[[preset]]
+name = "Snare Room Bloom"
+tags = { type = ["snare"], genre = ["soul"], character = ["roomy"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -26.0
+ratio = 4.0
+attack = 20.0
+release = 600.0
+makeup = 5.0
+output = 3.5
+
+[[preset]]
+name = "Snare Tight Funk"
+tags = { type = ["snare"], genre = ["funk"], character = ["tight"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -20.0
+ratio = 4.0
+attack = 3.0
+release = 45.0
+makeup = 3.0
+sense = 0.0
+output = 0.8
+
+[[preset]]
+name = "Toms Big Boom"
+tags = { type = ["toms"], genre = ["cinematic"], character = ["huge"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -28.0
+ratio = 5.0
+attack = 15.0
+release = 400.0
+makeup = 6.0
+character = 3.0
+drive = 5.0
+output = 2.9
+
+[[preset]]
+name = "Overheads Smashed Wash"
+tags = { type = ["overheads"], genre = ["indie"], character = ["trashy"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -36.0
+ratio = 20.0
+attack = 0.3
+release = 150.0
+limit = 1.0
+makeup = 12.0
+mix = 60.0
+output = 4.0
+
+[[preset]]
+name = "Room Mic Crushed"
+tags = { type = ["room"], genre = ["rock"], character = ["crushed"] }
+macros = [{ label = "Input", param = "input" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -40.0
+ratio = 20.0
+attack = 0.1
+release = 100.0
+limit = 1.0
+makeup = 14.0
+character = 4.0
+drive = 6.0
+output = 3.4
+
+[[preset]]
+name = "Room Mic Breathing"
+tags = { type = ["room"], genre = ["alternative"], character = ["breathing"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+threshold = -22.0
+ratio = 4.0
+attack = 1.0
+release = 350.0
+makeup = 8.0
+output = 3.4
+
+[[preset]]
+name = "Drum Bus Punch Glue"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -20.0
+ratio = 4.0
+attack = 10.0
+release = 100.0
+makeup = 3.0
+sidechain_hpf = 80.0
+output = -0.7
+
+[[preset]]
+name = "Drum Bus Smack"
+tags = { type = ["drum bus"], genre = ["hip-hop"], character = ["smacking"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -26.0
+ratio = 6.0
+attack = 15.0
+release = 60.0
+makeup = 5.0
+character = 4.0
+drive = 5.0
+output = -0.6
+
+[[preset]]
+name = "Drum Bus Vintage Tube"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -22.0
+ratio = 3.0
+attack = 20.0
+release = 250.0
+makeup = 3.0
+character = 3.0
+drive = 7.0
+output = -1.3
+
+[[preset]]
+name = "Drum Bus Breakbeat Crunch"
+tags = { type = ["drum bus"], genre = ["drum and bass"], character = ["crunchy"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -30.0
+ratio = 8.0
+attack = 1.0
+release = 80.0
+makeup = 8.0
+character = 4.0
+drive = 9.0
+mix = 75.0
+output = -1.7
+
+[[preset]]
+name = "Drum Bus Lo-Fi Squeeze"
+tags = { type = ["drum bus"], genre = ["lo-fi"], character = ["dusty"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -30.0
+ratio = 6.0
+attack = 25.0
+release = 500.0
+makeup = 7.0
+character = 2.0
+drive = 10.0
+
+[[preset]]
+name = "Bass Pick Attack"
+tags = { type = ["bass"], genre = ["rock"], character = ["defined"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -24.0
+ratio = 4.0
+attack = 20.0
+release = 100.0
+makeup = 3.0
+character = 4.0
+drive = 5.0
+sidechain_hpf = 60.0
+output = -0.8
+
+[[preset]]
+name = "Bass Slap Control"
+tags = { type = ["bass"], genre = ["funk"], character = ["controlled"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Ratio", param = "ratio" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -22.0
+ratio = 8.0
+attack = 0.5
+release = 70.0
+makeup = 4.0
+output = 2.2
+
+[[preset]]
+name = "Bass Synth Solid"
+tags = { type = ["synth bass"], genre = ["house"], character = ["solid"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -24.0
+ratio = 6.0
+attack = 5.0
+release = 60.0
+makeup = 4.0
+sense = 1.0
+output = 1.3
+
+[[preset]]
+name = "Bass Reese Squash"
+tags = { type = ["synth bass"], genre = ["drum and bass"], character = ["dense"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -32.0
+ratio = 12.0
+attack = 2.0
+release = 90.0
+makeup = 9.0
+character = 4.0
+drive = 7.0
+output = -1.4
+
+[[preset]]
+name = "Bass Tube Round"
+tags = { type = ["bass"], genre = ["jazz"], character = ["round"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -24.0
+ratio = 3.0
+attack = 25.0
+release = 300.0
+makeup = 3.0
+character = 2.0
+drive = 12.0
+sense = 1.0
+output = -2.8
+
+[[preset]]
+name = "Bass DI Limit Peaks"
+tags = { type = ["bass"], genre = ["metal"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -16.0
+ratio = 10.0
+attack = 0.5
+release = 60.0
+makeup = 2.0
+lookahead = 2.0
+output = 1.2
+
+[[preset]]
+name = "Bass Lows Untouched Highs Even"
+tags = { type = ["bass"], genre = ["pop"], character = ["balanced"] }
+macros = [{ label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -30.0
+ratio = 5.0
+attack = 3.0
+release = 120.0
+makeup = 3.0
+sidechain_hpf = 400.0
+output = 1.9
+
+[[preset]]
+name = "Clean Guitar Sustain"
+tags = { type = ["electric guitar"], genre = ["country"], character = ["sustained"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -26.0
+ratio = 4.0
+attack = 4.0
+release = 500.0
+makeup = 7.0
+sense = 1.0
+output = 1.5
+
+[[preset]]
+name = "Clean Guitar Squash Funk"
+tags = { type = ["electric guitar"], genre = ["funk"], character = ["squashed"] }
+macros = [{ label = "Input", param = "input" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -34.0
+ratio = 10.0
+attack = 0.3
+release = 80.0
+makeup = 10.0
+output = 6.5
+
+[[preset]]
+name = "Distorted Guitar Tamed"
+tags = { type = ["electric guitar"], genre = ["metal"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -26.0
+ratio = 2.0
+attack = 10.0
+release = 100.0
+makeup = 1.0
+sidechain_hpf = 300.0
+character = 1.0
+drive = 5.0
+output = -0.4
+
+[[preset]]
+name = "Acoustic Strum Even"
+tags = { type = ["acoustic guitar"], genre = ["folk"], character = ["even"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -26.0
+ratio = 3.0
+attack = 15.0
+release = 300.0
+makeup = 3.0
+character = 5.0
+drive = 2.0
+output = 5.5
+
+[[preset]]
+name = "Acoustic Pick Definition"
+tags = { type = ["acoustic guitar"], genre = ["pop"], character = ["defined"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -28.0
+ratio = 4.0
+attack = 25.0
+release = 150.0
+makeup = 4.0
+sidechain_hpf = 250.0
+character = 5.0
+drive = 5.0
+output = -2.7
+
+[[preset]]
+name = "Guitar Bus Glue"
+tags = { type = ["guitar bus"], genre = ["rock"], character = ["glued"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -26.0
+ratio = 2.5
+attack = 30.0
+release = 200.0
+makeup = 2.0
+character = 1.0
+drive = 7.0
+sidechain_hpf = 100.0
+output = -0.6
+
+[[preset]]
+name = "Guitar Shoegaze Swell"
+tags = { type = ["electric guitar"], genre = ["shoegaze"], character = ["swelling"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+threshold = -26.0
+ratio = 3.0
+attack = 12.0
+release = 900.0
+makeup = 4.0
+clip_guard = 1.0
+output = 4.7
+
+[[preset]]
+name = "Piano Transparent Control"
+tags = { type = ["piano"], genre = ["classical"], character = ["transparent"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -28.0
+ratio = 2.0
+attack = 15.0
+release = 250.0
+makeup = 2.0
+knee = 12.0
+channel_mode = 1.0
+stereo_link = 40.0
+output = 4.7
+
+[[preset]]
+name = "Piano Pop Forward"
+tags = { type = ["piano"], genre = ["pop"], character = ["forward"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -28.0
+ratio = 4.0
+attack = 8.0
+release = 120.0
+makeup = 5.0
+output = 3.7
+
+[[preset]]
+name = "Electric Piano Bark Hold"
+tags = { type = ["electric piano"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -26.0
+ratio = 4.0
+attack = 10.0
+release = 250.0
+makeup = 5.0
+character = 3.0
+drive = 6.0
+output = 0.6
+
+[[preset]]
+name = "Organ Rotary Even"
+tags = { type = ["organ"], genre = ["gospel"], character = ["even"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -30.0
+ratio = 3.0
+attack = 20.0
+release = 300.0
+makeup = 3.0
+character = 3.0
+drive = 7.0
+output = 1.6
+
+[[preset]]
+name = "Synth Lead Upfront"
+tags = { type = ["synth lead"], genre = ["edm"], character = ["upfront"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -26.0
+ratio = 6.0
+attack = 1.0
+release = 60.0
+makeup = 6.0
+character = 5.0
+drive = 4.0
+output = 0.5
+
+[[preset]]
+name = "Pluck Transient Keep"
+tags = { type = ["pluck"], genre = ["house"], character = ["snappy"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -26.0
+ratio = 5.0
+attack = 10.0
+release = 80.0
+makeup = 4.0
+output = 2.3
+
+[[preset]]
+name = "Supersaw Wall Dense"
+tags = { type = ["supersaw"], genre = ["trance"], character = ["dense"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -30.0
+ratio = 6.0
+attack = 1.0
+release = 150.0
+makeup = 7.0
+sense = 1.0
+character = 4.0
+drive = 6.0
+output = 1.2
+
+[[preset]]
+name = "Synth Bus Analog Glue"
+tags = { type = ["synth bus"], genre = ["synthwave"], character = ["glued"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -22.0
+ratio = 3.0
+attack = 15.0
+release = 200.0
+makeup = 3.0
+character = 1.0
+drive = 6.0
+output = -1.0
+
+[[preset]]
+name = "Arp Even Velocity"
+tags = { type = ["arpeggio"], genre = ["techno"], character = ["even"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -32.0
+ratio = 6.0
+attack = 2.0
+release = 40.0
+makeup = 6.0
+output = 7.1
+
+[[preset]]
+name = "Brass Section Punch"
+tags = { type = ["brass"], genre = ["funk"], character = ["punchy"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -24.0
+ratio = 4.0
+attack = 4.0
+release = 100.0
+makeup = 4.0
+output = 4.1
+
+[[preset]]
+name = "Horns Warm Squeeze"
+tags = { type = ["brass"], genre = ["jazz"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -26.0
+ratio = 3.0
+attack = 15.0
+release = 350.0
+makeup = 3.0
+character = 3.0
+drive = 4.0
+output = 4.4
+
+[[preset]]
+name = "Orchestra Peak Guard"
+tags = { type = ["orchestral"], genre = ["orchestral"], character = ["transparent"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -14.0
+ratio = 3.0
+attack = 5.0
+release = 400.0
+makeup = 1.0
+knee = 18.0
+lookahead = 5.0
+output = 1.4
+
+[[preset]]
+name = "Mix Bus Two dB Glue"
+tags = { type = ["mix bus"], genre = ["pop"], character = ["glued"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -24.0
+ratio = 2.0
+attack = 30.0
+release = 300.0
+makeup = 2.0
+sidechain_hpf = 60.0
+character = 1.0
+drive = 4.0
+output = 0.3
+
+[[preset]]
+name = "Mix Bus Auto Release Glue"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["glued"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -18.0
+ratio = 4.0
+attack = 10.0
+release = 300.0
+makeup = 3.0
+auto_release = 1.0
+sidechain_hpf = 90.0
+output = -1.9
+
+[[preset]]
+name = "Mix Bus Vari Tube"
+tags = { type = ["mix bus"], genre = ["soul"], character = ["thick"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -20.0
+ratio = 2.0
+attack = 30.0
+release = 500.0
+makeup = 2.0
+character = 3.0
+drive = 3.0
+
+[[preset]]
+name = "Mix Bus Opto Smooth"
+tags = { type = ["mix bus"], genre = ["r&b"], character = ["smooth"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -26.0
+ratio = 2.0
+attack = 20.0
+release = 400.0
+makeup = 2.0
+character = 3.0
+drive = 5.0
+output = 3.1
+
+[[preset]]
+name = "Mix Bus Punch Preserve"
+tags = { type = ["mix bus"], genre = ["hip-hop"], character = ["punchy"] }
+macros = [{ label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 4.0
+threshold = -24.0
+ratio = 4.0
+attack = 30.0
+release = 150.0
+makeup = 2.0
+sidechain_hpf = 160.0
+output = -0.4
+
+[[preset]]
+name = "Mix Bus Loud Pop"
+tags = { type = ["mix bus"], genre = ["edm"], character = ["loud"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+threshold = -30.0
+ratio = 6.0
+attack = 10.0
+release = 100.0
+makeup = 5.0
+character = 5.0
+drive = 9.0
+output = -0.1
+
+[[preset]]
+name = "Mix Bus Rock Crunch"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["crunchy"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -22.0
+ratio = 4.0
+attack = 3.0
+release = 120.0
+makeup = 4.0
+character = 4.0
+drive = 4.0
+output = 0.4
+
+[[preset]]
+name = "Mix Bus Low Knee Gentle"
+tags = { type = ["mix bus"], genre = ["jazz"], character = ["transparent"] }
+macros = [{ label = "Knee", param = "knee" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -28.0
+ratio = 1.5
+attack = 30.0
+release = 400.0
+makeup = 1.0
+knee = 20.0
+channel_mode = 1.0
+stereo_link = 0.0
+output = 2.5
+
+[[preset]]
+name = "Mix Bus Dance Tight"
+tags = { type = ["mix bus"], genre = ["house"], character = ["tight"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -20.0
+ratio = 4.0
+attack = 1.0
+release = 60.0
+makeup = 4.0
+sidechain_hpf = 150.0
+output = -1.9
+
+[[preset]]
+name = "Master Transparent Touch"
+tags = { type = ["mastering"], genre = ["any"], character = ["transparent"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -24.0
+ratio = 1.5
+attack = 30.0
+release = 300.0
+makeup = 1.0
+knee = 12.0
+lookahead = 3.0
+channel_mode = 2.0
+output = 2.0
+
+[[preset]]
+name = "Master Gentle Density"
+tags = { type = ["mastering"], genre = ["pop"], character = ["dense"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+threshold = -20.0
+ratio = 2.0
+attack = 20.0
+release = 200.0
+makeup = 2.0
+oversampling = 1.0
+output = 0.5
+
+[[preset]]
+name = "Master Vari Tube Warmth"
+tags = { type = ["mastering"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -18.0
+ratio = 1.5
+attack = 30.0
+release = 600.0
+makeup = 1.0
+character = 3.0
+drive = 4.0
+oversampling = 1.0
+output = -0.3
+
+[[preset]]
+name = "Master Rock Energy"
+tags = { type = ["mastering"], genre = ["rock"], character = ["energetic"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -20.0
+ratio = 3.0
+attack = 10.0
+release = 150.0
+makeup = 3.0
+auto_release = 1.0
+
+[[preset]]
+name = "Master Electronic Weight"
+tags = { type = ["mastering"], genre = ["edm"], character = ["heavy"] }
+macros = [{ label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -26.0
+ratio = 3.0
+attack = 20.0
+release = 120.0
+makeup = 2.0
+sidechain_hpf = 250.0
+output = -0.8
+
+[[preset]]
+name = "Master Mid Only Glue"
+tags = { type = ["mastering"], genre = ["any"], character = ["focused"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 8.0
+threshold = -20.0
+ratio = 2.0
+attack = 25.0
+release = 250.0
+makeup = 1.0
+channel_mode = 2.0
+output = 1.2
+
+[[preset]]
+name = "Master Loud Modern"
+tags = { type = ["mastering"], genre = ["trap"], character = ["loud"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -26.0
+ratio = 4.0
+attack = 5.0
+release = 80.0
+makeup = 5.0
+lookahead = 2.0
+output = 3.1
+
+[[preset]]
+name = "Parallel Drums New York"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["huge"] }
+macros = [{ label = "Dry Blend", param = "dry" }, { label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -40.0
+ratio = 20.0
+attack = 0.2
+release = 120.0
+limit = 1.0
+makeup = 14.0
+dry = 0.0
+output = -2.1
+
+[[preset]]
+name = "Parallel Drums Subtle Thick"
+tags = { type = ["drum bus"], genre = ["pop"], character = ["thick"] }
+macros = [{ label = "Dry Blend", param = "dry" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -34.0
+ratio = 8.0
+attack = 1.0
+release = 100.0
+makeup = 8.0
+dry = -3.0
+
+[[preset]]
+name = "Parallel Vocal Thickener"
+tags = { type = ["vocal"], genre = ["pop"], character = ["thick"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -38.0
+ratio = 12.0
+attack = 0.5
+release = 80.0
+makeup = 10.0
+mix = 35.0
+output = 2.4
+
+[[preset]]
+name = "Parallel Room Smash"
+tags = { type = ["room"], genre = ["indie"], character = ["trashy"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -44.0
+ratio = 20.0
+attack = 0.1
+release = 300.0
+limit = 1.0
+makeup = 16.0
+mix = 30.0
+character = 4.0
+drive = 8.0
+output = 1.5
+
+[[preset]]
+name = "Parallel Piano Body"
+tags = { type = ["piano"], genre = ["ballad"], character = ["full"] }
+macros = [{ label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 6.0
+threshold = -36.0
+ratio = 6.0
+attack = 30.0
+release = 700.0
+makeup = 10.0
+mix = 50.0
+character = 3.0
+drive = 8.0
+output = 1.4
+
+[[preset]]
+name = "Parallel Tube Saturated Blend"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["saturated"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -34.0
+ratio = 6.0
+attack = 10.0
+release = 300.0
+makeup = 9.0
+mix = 45.0
+character = 3.0
+drive = 12.0
+
+[[preset]]
+name = "Pump Four To The Floor"
+tags = { type = ["pumping"], genre = ["house"], character = ["pumping"] }
+macros = [{ label = "Threshold", param = "threshold" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+threshold = -22.0
+ratio = 6.0
+attack = 1.0
+release = 220.0
+makeup = 8.0
+output = 3.4
+
+[[preset]]
+name = "Pump Heavy Breathing"
+tags = { type = ["pumping"], genre = ["edm"], character = ["breathing"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+threshold = -22.0
+ratio = 6.0
+attack = 0.2
+release = 400.0
+makeup = 10.0
+output = 4.4
+
+[[preset]]
+name = "Pump French Filter Era"
+tags = { type = ["pumping"], genre = ["house"], character = ["bouncy"] }
+macros = [{ label = "Release", param = "release" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+threshold = -24.0
+ratio = 6.0
+attack = 0.5
+release = 160.0
+makeup = 10.0
+character = 2.0
+drive = 6.0
+output = -2.9
+
+[[preset]]
+name = "Pump Short Duck"
+tags = { type = ["pumping"], genre = ["techno"], character = ["rhythmic"] }
+macros = [{ label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 9.0
+threshold = -26.0
+ratio = 6.0
+attack = 0.5
+release = 90.0
+makeup = 6.0
+sidechain_hpf = 30.0
+output = 8.6
+
+[[preset]]
+name = "Squash Everything"
+tags = { type = ["effect"], genre = ["experimental"], character = ["crushed"] }
+macros = [{ label = "Input", param = "input" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -50.0
+ratio = 20.0
+attack = 0.05
+release = 40.0
+limit = 1.0
+makeup = 18.0
+output = 17.3
+
+[[preset]]
+name = "Gritty Overdriven Comp"
+tags = { type = ["effect"], genre = ["industrial"], character = ["distorted"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -30.0
+ratio = 8.0
+attack = 1.0
+release = 80.0
+makeup = 6.0
+character = 4.0
+drive = 18.0
+character_position = 1.0
+output = -0.5
+
+[[preset]]
+name = "Lift Quiet Details"
+tags = { type = ["upward"], genre = ["any"], character = ["detailed"] }
+macros = [{ label = "Lift", param = "upward_expansion" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+threshold = -30.0
+ratio = 2.0
+attack = 10.0
+release = 200.0
+range = 9.0
+clip_guard = 1.0
+
+[[preset]]
+name = "Lift Room Tail Up"
+tags = { type = ["upward"], genre = ["ambient"], character = ["roomy"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 5.0
+threshold = -46.0
+ratio = 3.0
+attack = 20.0
+release = 400.0
+range = 14.0
+clip_guard = 1.0
+sidechain_hpf = 400.0
+output = -0.3
+
+[[preset]]
+name = "Lift Plus Peak Control"
+tags = { type = ["upward"], genre = ["podcast"], character = ["even"] }
+macros = [{ label = "Lift", param = "upward_expansion" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+threshold = -30.0
+ratio = 3.0
+attack = 5.0
+release = 150.0
+upward_expansion = 100.0
+makeup = 3.0
+character = 5.0
+drive = 3.0
+output = -6.4
+
+[[preset]]
+name = "Peak Catcher Fast"
+tags = { type = ["peak"], genre = ["any"], character = ["transparent"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -12.0
+ratio = 20.0
+attack = 0.1
+release = 50.0
+lookahead = 2.0
+limit = 1.0
+output = 1.4
+
+[[preset]]
+name = "Peak Catcher Brickwall"
+tags = { type = ["peak"], genre = ["broadcast"], character = ["controlled"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -14.0
+ratio = 20.0
+attack = 0.05
+release = 30.0
+lookahead = 5.0
+limit = 1.0
+knee = 0.0
+output = 2.1
+
+[[preset]]
+name = "Peak Catcher Soft Knee"
+tags = { type = ["peak"], genre = ["any"], character = ["smooth"] }
+macros = [{ label = "Knee", param = "knee" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 1.0
+threshold = -16.0
+ratio = 10.0
+attack = 0.5
+release = 80.0
+lookahead = 3.0
+knee = 12.0
+output = 3.7
+
+[[preset]]
+name = "Peak Catcher Clip Guarded"
+tags = { type = ["peak"], genre = ["edm"], character = ["loud"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -18.0
+ratio = 12.0
+attack = 0.2
+release = 60.0
+makeup = 4.0
+clip_guard = 1.0
+output = 0.9
+
+[[preset]]
+name = "Mid Side Centre Glue"
+tags = { type = ["mid/side"], genre = ["pop"], character = ["focused"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -30.0
+ratio = 5.0
+attack = 15.0
+release = 200.0
+makeup = 2.0
+channel_mode = 1.0
+stereo_link = 0.0
+output = 6.0
+
+[[preset]]
+name = "Side Only Tamer"
+tags = { type = ["mid/side"], genre = ["rock"], character = ["controlled"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -42.0
+ratio = 8.0
+attack = 10.0
+release = 150.0
+channel_mode = 3.0
+
+[[preset]]
+name = "Side Ducked By Centre"
+tags = { type = ["mid/side"], genre = ["edm"], character = ["wide"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -26.0
+ratio = 4.0
+attack = 5.0
+release = 120.0
+channel_mode = 5.0
+
+[[preset]]
+name = "Centre Ducked By Sides"
+tags = { type = ["mid/side"], genre = ["ambient"], character = ["wide"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 3.0
+threshold = -44.0
+ratio = 6.0
+attack = 20.0
+release = 250.0
+channel_mode = 4.0
+output = 4.9
+
+[[preset]]
+name = "Drum Room Valve Crush"
+tags = { type = ["room"], genre = ["rock"], character = ["saturated"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -32.0
+ratio = 12.0
+attack = 0.3
+release = 120.0
+makeup = 8.0
+mix = 60.0
+character = 3.0
+drive = 12.0
+output = -1.9
+
+[[preset]]
+name = "Bass Grit Drive"
+tags = { type = ["bass"], genre = ["rock"], character = ["gritty"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -26.0
+ratio = 6.0
+attack = 2.0
+release = 80.0
+makeup = 4.0
+character = 4.0
+drive = 12.0
+output = -1.3
+
+[[preset]]
+name = "Mix Bus Circuit Colour"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["coloured"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -24.0
+ratio = 2.0
+attack = 30.0
+release = 300.0
+makeup = 2.0
+character = 1.0
+drive = 10.0
+
+[[preset]]
+name = "Snare Valve Bloom"
+tags = { type = ["snare"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -28.0
+ratio = 4.0
+attack = 15.0
+release = 300.0
+makeup = 4.0
+character = 3.0
+drive = 10.0
+
+[[preset]]
+name = "Vintage Desk Hum Glue"
+tags = { type = ["mix bus"], genre = ["lo-fi"], character = ["vintage"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -26.0
+ratio = 3.0
+attack = 10.0
+release = 200.0
+makeup = 3.0
+circuit_noise = 2.0
+character = 1.0
+drive = 8.0
+output = 0.3
+
+[[preset]]
+name = "Hot Circuit Smash Blend"
+tags = { type = ["drum bus"], genre = ["industrial"], character = ["crushed"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -34.0
+ratio = 20.0
+attack = 0.2
+release = 100.0
+limit = 1.0
+makeup = 10.0
+mix = 45.0
+character = 1.0
+drive = 16.0
+output = -2.8
+
+[[preset]]
+name = "Valve Overdriven Vocal"
+tags = { type = ["vocal"], genre = ["blues"], character = ["overdriven"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -28.0
+ratio = 3.0
+attack = 10.0
+release = 200.0
+makeup = 3.0
+character = 3.0
+drive = 16.0
+
+[[preset]]
+name = "Grit Destroyed Drums"
+tags = { type = ["drum bus"], genre = ["industrial"], character = ["destroyed"] }
+macros = [{ label = "Drive", param = "drive" }, { label = "Mix", param = "mix" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -30.0
+ratio = 8.0
+attack = 1.0
+release = 80.0
+makeup = 6.0
+mix = 50.0
+character = 4.0
+drive = 20.0
+output = 0.6
+
+[[preset]]
+name = "Circuit Before The Gain"
+tags = { type = ["mix bus"], genre = ["rock"], character = ["driven"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -26.0
+ratio = 4.0
+attack = 10.0
+release = 150.0
+makeup = 3.0
+character = 1.0
+drive = 10.0
+character_position = 1.0
+
+[[preset]]
+name = "Valve Before The Gain"
+tags = { type = ["vocal"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 1.0
+threshold = -28.0
+ratio = 3.0
+attack = 10.0
+release = 300.0
+makeup = 3.0
+character = 3.0
+drive = 10.0
+character_position = 1.0
+output = 2.8
+
+[[preset]]
+name = "Grit Before The Gain"
+tags = { type = ["electric guitar"], genre = ["rock"], character = ["gritty"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -26.0
+ratio = 6.0
+attack = 2.0
+release = 100.0
+makeup = 4.0
+character = 4.0
+drive = 10.0
+character_position = 1.0
+output = -0.4
+
+[[preset]]
+name = "Mid Only Heavy Squeeze"
+tags = { type = ["mid/side"], genre = ["edm"], character = ["focused"] }
+macros = [{ label = "Threshold", param = "threshold" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -34.0
+ratio = 8.0
+attack = 3.0
+release = 100.0
+makeup = 6.0
+channel_mode = 2.0
+output = 6.6
+
+[[preset]]
+name = "Hiss And Hum Vintage"
+tags = { type = ["effect"], genre = ["lo-fi"], character = ["vintage"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -26.0
+ratio = 3.0
+attack = 10.0
+release = 200.0
+makeup = 3.0
+circuit_noise = 3.0
+character = 1.0
+drive = 6.0
+output = 1.3
+
+[[preset]]
+name = "Key Low Cut Steep Glue"
+tags = { type = ["mix bus"], genre = ["edm"], character = ["clean"] }
+macros = [{ label = "Key Low Cut", param = "sidechain_hpf" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 0.0
+threshold = -28.0
+ratio = 4.0
+attack = 10.0
+release = 150.0
+makeup = 3.0
+sidechain_hpf = 600.0
+output = -1.6
+
+[[preset]]
+name = "Hot Detector Squeeze"
+tags = { type = ["effect"], genre = ["pop"], character = ["dense"] }
+macros = [{ label = "Key Gain", param = "sidechain_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 2.0
+threshold = -24.0
+ratio = 3.0
+attack = 5.0
+release = 120.0
+makeup = 4.0
+sidechain_gain = 12.0
+output = 8.4
+
+[[preset]]
+name = "Valve Squeeze Parallel Drums"
+tags = { type = ["drum bus"], genre = ["soul"], character = ["thick"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 3.0
+threshold = -32.0
+ratio = 6.0
+attack = 5.0
+release = 200.0
+makeup = 8.0
+mix = 50.0
+character = 3.0
+drive = 12.0
+output = -0.4
+
+[[preset]]
+name = "Sheen Vocal Parallel"
+tags = { type = ["vocal"], genre = ["pop"], character = ["shiny"] }
+macros = [{ label = "Mix", param = "mix" }, { label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 7.0
+threshold = -32.0
+ratio = 4.0
+attack = 2.0
+release = 80.0
+makeup = 8.0
+mix = 50.0
+character = 5.0
+drive = 10.0
+output = -0.7
+
+[[preset]]
+name = "Grit Snare Edge"
+tags = { type = ["snare"], genre = ["rock"], character = ["edgy"] }
+macros = [{ label = "Drive", param = "drive" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+style = 0.0
+cell = 2.0
+threshold = -24.0
+ratio = 4.0
+attack = 5.0
+release = 90.0
+makeup = 3.0
+sidechain_hpf = 150.0
+character = 4.0
+drive = 8.0
+output = -1.6

@@ -1,0 +1,579 @@
+# ⛔ Wavelyne Width's factory library (TASK-612; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/lowend-library.mjs — edit the table there, then run it.
+[library]
+device = "width"
+category = "stereo"
+
+[[preset]]
+name = "Pad Wide Air"
+tags = { type = ["pad"], genre = ["ambient"], character = ["airy"] }
+macros = [{ label = "High", param = "high_width" }, { label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 120.0
+high_width = 190.0
+
+[[preset]]
+name = "Pad Huge"
+tags = { type = ["pad"], genre = ["cinematic"], character = ["huge"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 180.0
+high_width = 200.0
+level_match = 1.0
+
+[[preset]]
+name = "Pad Soft Spread"
+tags = { type = ["pad"], genre = ["lo-fi"], character = ["soft"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 70.0
+high_width = 90.0
+strength = 3.0
+
+[[preset]]
+name = "Keys Room"
+tags = { type = ["keys"], genre = ["pop"], character = ["roomy"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 90.0
+high_width = 60.0
+strength = 5.0
+
+[[preset]]
+name = "Keys Glossy Top"
+tags = { type = ["keys"], genre = ["r&b"], character = ["glossy"] }
+macros = [{ label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 40.0
+high_width = 160.0
+
+[[preset]]
+name = "Pluck Shimmer"
+tags = { type = ["pluck"], genre = ["edm"], character = ["bright"] }
+macros = [{ label = "High", param = "high_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 60.0
+high_width = 200.0
+strength = 3.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Pluck Narrow Focus"
+tags = { type = ["pluck"], genre = ["house"], character = ["focused"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 40.0
+high_width = 50.0
+
+[[preset]]
+name = "Lead Gentle"
+tags = { type = ["lead"], genre = ["pop"], character = ["gentle"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 30.0
+high_width = 120.0
+strength = 4.0
+
+[[preset]]
+name = "Lead Wall"
+tags = { type = ["lead"], genre = ["trance"], character = ["big"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 160.0
+high_width = 160.0
+level_match = 1.0
+
+[[preset]]
+name = "Vocal Doubled Feel"
+tags = { type = ["vocal"], genre = ["pop"], character = ["doubled"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 60.0
+high_width = 70.0
+strength = 6.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Vocal Air Only"
+tags = { type = ["vocal"], genre = ["r&b"], character = ["airy"] }
+macros = [{ label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 0.0
+high_width = 140.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Backing Vocals Wide"
+tags = { type = ["vocal"], genre = ["gospel"], character = ["wide"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 150.0
+high_width = 170.0
+strength = 5.0
+level_match = 1.0
+
+[[preset]]
+name = "Guitar Stereo Lift"
+tags = { type = ["guitar"], genre = ["rock"], character = ["lifted"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 110.0
+high_width = 100.0
+strength = 6.0
+
+[[preset]]
+name = "Guitar Acoustic Space"
+tags = { type = ["guitar"], genre = ["folk"], character = ["natural"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 80.0
+high_width = 120.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Strings Section"
+tags = { type = ["strings"], genre = ["cinematic"], character = ["wide"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 140.0
+high_width = 120.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Brass Spread"
+tags = { type = ["brass"], genre = ["funk"], character = ["bold"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 100.0
+high_width = 40.0
+strength = 4.5
+
+[[preset]]
+name = "Drum Overheads Open"
+tags = { type = ["drums"], genre = ["rock"], character = ["open"] }
+macros = [{ label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 30.0
+high_width = 130.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Hats Wide"
+tags = { type = ["drums"], genre = ["trap"], character = ["wide"] }
+macros = [{ label = "High", param = "high_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 0.0
+high_width = 200.0
+crossover2 = 7000.0
+strength = 2.0
+
+[[preset]]
+name = "Percussion Scatter"
+tags = { type = ["drums"], genre = ["afrobeats"], character = ["scattered"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 120.0
+high_width = 150.0
+strength = 7.0
+level_match = 1.0
+
+[[preset]]
+name = "Room Mics Bigger"
+tags = { type = ["drums"], genre = ["live"], character = ["roomy"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 20.0
+mid_width = 90.0
+high_width = 90.0
+strength = 6.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Synth Arp Width"
+tags = { type = ["synth"], genre = ["synthwave"], character = ["moving"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 130.0
+high_width = 110.0
+strength = 3.5
+
+[[preset]]
+name = "Synth Stab Wide"
+tags = { type = ["synth"], genre = ["house"], character = ["punchy"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 90.0
+high_width = 140.0
+strength = 2.5
+
+[[preset]]
+name = "Supersaw Wider"
+tags = { type = ["synth"], genre = ["edm"], character = ["huge"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 200.0
+high_width = 180.0
+level_match = 1.0
+strength = 5.0
+
+[[preset]]
+name = "Bass Top Width"
+tags = { type = ["bass"], genre = ["dubstep"], character = ["wide"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 120.0
+high_width = 160.0
+crossover1 = 150.0
+strength = 3.0
+
+[[preset]]
+name = "Reese Top Spread"
+tags = { type = ["bass"], genre = ["drum and bass"], character = ["wide"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 90.0
+high_width = 120.0
+crossover1 = 150.0
+strength = 2.0
+
+[[preset]]
+name = "Sub Top Only"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["focused"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 70.0
+high_width = 30.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Mix Bus Subtle"
+tags = { type = ["bus"], genre = ["any"], character = ["subtle"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 20.0
+high_width = 40.0
+
+[[preset]]
+name = "Mix Bus Open"
+tags = { type = ["bus"], genre = ["any"], character = ["open"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 80.0
+high_width = 140.0
+crossover1 = 150.0
+strength = 5.0
+
+[[preset]]
+name = "Master Air Lift"
+tags = { type = ["master"], genre = ["any"], character = ["polished"] }
+macros = [{ label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 10.0
+high_width = 70.0
+crossover2 = 8000.0
+
+[[preset]]
+name = "Master Mid Spread"
+tags = { type = ["master"], genre = ["any"], character = ["balanced"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 30.0
+high_width = 20.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Ambient Wash"
+tags = { type = ["pad"], genre = ["ambient"], character = ["washed"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 10.0
+mid_width = 160.0
+high_width = 200.0
+strength = 9.0
+level_match = 1.0
+
+[[preset]]
+name = "Drone Wide"
+tags = { type = ["pad"], genre = ["experimental"], character = ["deep"] }
+macros = [{ label = "Low", param = "low_width" }, { label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 40.0
+mid_width = 120.0
+high_width = 100.0
+strength = 8.0
+crossover1 = 120.0
+
+[[preset]]
+name = "Mono Synth To Stereo"
+tags = { type = ["synth"], genre = ["electronic"], character = ["stereo"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 140.0
+high_width = 140.0
+strength = 5.0
+crossover1 = 150.0
+level_match = 1.0
+
+[[preset]]
+name = "Mono Vocal Haze"
+tags = { type = ["vocal"], genre = ["indie"], character = ["hazy"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 90.0
+high_width = 0.0
+strength = 7.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Telephone Narrow"
+tags = { type = ["fx"], genre = ["any"], character = ["narrow"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 15.0
+high_width = 0.0
+crossover1 = 150.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Mids Only"
+tags = { type = ["fx"], genre = ["any"], character = ["warm"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 110.0
+high_width = 0.0
+crossover1 = 150.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Highs Only"
+tags = { type = ["fx"], genre = ["any"], character = ["bright"] }
+macros = [{ label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 0.0
+high_width = 180.0
+crossover2 = 6000.0
+
+[[preset]]
+name = "Wide Low Mid"
+tags = { type = ["synth"], genre = ["electronic"], character = ["thick"] }
+macros = [{ label = "Low", param = "low_width" }, { label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 60.0
+mid_width = 80.0
+high_width = 40.0
+crossover1 = 150.0
+strength = 4.0
+
+[[preset]]
+name = "Gentle Everything"
+tags = { type = ["bus"], genre = ["any"], character = ["gentle"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 10.0
+mid_width = 40.0
+high_width = 60.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Extreme Spread"
+tags = { type = ["fx"], genre = ["experimental"], character = ["extreme"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 30.0
+mid_width = 200.0
+high_width = 200.0
+strength = 10.0
+level_match = 1.0
+
+[[preset]]
+name = "Short Strength Wide"
+tags = { type = ["synth"], genre = ["pop"], character = ["tight"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 150.0
+high_width = 130.0
+strength = 1.5
+
+[[preset]]
+name = "Long Strength Wide"
+tags = { type = ["synth"], genre = ["ambient"], character = ["smeared"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 80.0
+high_width = 90.0
+strength = 8.5
+
+[[preset]]
+name = "Crossover Low Split"
+tags = { type = ["bus"], genre = ["any"], character = ["open"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 60.0
+high_width = 60.0
+crossover1 = 100.0
+crossover2 = 10000.0
+
+[[preset]]
+name = "Crossover High Split"
+tags = { type = ["bus"], genre = ["any"], character = ["focused"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 60.0
+high_width = 150.0
+crossover1 = 150.0
+crossover2 = 12000.0
+
+[[preset]]
+name = "Piano Wide Hall"
+tags = { type = ["keys"], genre = ["classical"], character = ["spacious"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 120.0
+high_width = 90.0
+strength = 6.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Organ Spread"
+tags = { type = ["keys"], genre = ["gospel"], character = ["full"] }
+macros = [{ label = "Mid", param = "mid_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 100.0
+high_width = 70.0
+strength = 4.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Choir Space"
+tags = { type = ["vocal"], genre = ["cinematic"], character = ["spacious"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 30.0
+mid_width = 140.0
+high_width = 190.0
+strength = 4.5
+level_match = 1.0
+
+[[preset]]
+name = "FX Riser Wide"
+tags = { type = ["fx"], genre = ["edm"], character = ["rising"] }
+macros = [{ label = "High", param = "high_width" }, { label = "Strength", param = "strength" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 100.0
+high_width = 200.0
+strength = 6.0
+crossover2 = 6000.0
+level_match = 1.0
+
+[[preset]]
+name = "Clap Spread"
+tags = { type = ["drums"], genre = ["house"], character = ["wide"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 70.0
+high_width = 150.0
+strength = 2.0
+crossover1 = 150.0
+
+[[preset]]
+name = "Snare Room Width"
+tags = { type = ["drums"], genre = ["pop"], character = ["roomy"] }
+macros = [{ label = "Mid", param = "mid_width" }, { label = "High", param = "high_width" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+low_width = 0.0
+mid_width = 50.0
+high_width = 90.0
+strength = 5.0
+crossover1 = 150.0

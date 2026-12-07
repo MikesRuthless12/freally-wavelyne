@@ -1,0 +1,79 @@
+day = 1230
+title = "Scales at a hundred and twenty"
+minutes = 30
+gate = "g-ht"
+
+[[step]]
+kind = "review"
+item = "day-1229/turns"
+text = "Hands taking turns."
+
+[[step]]
+kind = "read"
+text = """
+The top of the ladder: ♩ = 120 in eighths, four notes every second — two octaves up and down in eight seconds. Before you start, set the hand: fingertips on the keys, wrist level, shoulders down. Then think only of the first note and let the rest follow.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "g-ht"
+text = "G major, hands together, from ♩ = 112."
+
+[[step]]
+kind = "timed"
+exercise = "f-ht"
+text = "F major, from ♩ = 112."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "em-ht"
+text = "E harmonic minor, from ♩ = 108."
+
+[[step]]
+kind = "timed"
+exercise = "dm-ht"
+text = "D harmonic minor, from ♩ = 108."
+
+[[step]]
+kind = "timed"
+exercise = "chrom-ht"
+text = "The chromatic scale from F sharp, hands together, from ♩ = 108."
+
+[[exercise]]
+id = "g-ht"
+tempo = 112
+ladder = { from = 112, to = 120, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "f-ht"
+tempo = 112
+ladder = { from = 112, to = 120, step = 4 }
+scale = { key = "F", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "em-ht"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dm-ht"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "D", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "chrom-ht"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "F#", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

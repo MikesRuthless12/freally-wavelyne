@@ -1,0 +1,69 @@
+day = 77
+title = "Review: the first arpeggio, and an open-string prelude"
+minutes = 25
+review = true
+gate = "open-prelude"
+
+[[step]]
+kind = "read"
+text = """
+Review day. Two pieces from the checkpoint week come back, your Study in E Minor and Greensleeves with the stage, then yesterday's arpeggios, and then a short prelude of your own on the open strings.
+"""
+
+[[step]]
+kind = "review"
+item = "day-075/study-in-e-minor"
+text = "The Study in E Minor, in two voices."
+
+[[step]]
+kind = "review"
+item = "day-074/greensleeves-duet"
+text = "Greensleeves, with the stage as your partner."
+
+[[step]]
+kind = "review"
+item = "day-076/pima-em"
+text = "p, i, m, a on E minor: free strokes, every note ringing."
+
+[[step]]
+kind = "review"
+item = "day-076/pima-basses"
+text = "The thumb moving E, A, D under the same three fingers."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "read"
+text = """
+The prelude is eight bars of p, i, m, a with the thumb choosing a new bass: two bars of low E, then A, D, E and A, a bar where the thumb plays D and then A, and a last bar where **p, i, m and a pluck together**, all four at once, and ring.
+
+Play it gently, as music rather than an exercise: the bass a touch fuller than the fingers, and the last chord left to fade on its own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-prelude"
+view = "front"
+text = "Follow the music once, watching the thumb's basses."
+
+[[step]]
+kind = "timed"
+exercise = "open-prelude"
+text = "With the click on every beat."
+
+[[step]]
+kind = "perform"
+exercise = "open-prelude"
+text = "One take, and let the last chord ring."
+
+[[exercise]]
+id = "open-prelude"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 5:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 5:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 4:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 5:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 6:0+3:0+2:0+1:0 w"
+check = { window = 100 }

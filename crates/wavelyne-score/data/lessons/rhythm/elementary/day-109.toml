@@ -1,0 +1,60 @@
+day = 109
+title = "A long take without the click"
+minutes = 25
+gate = "long-no-click"
+
+[[step]]
+kind = "review"
+item = "day-106/long-reading"
+text = "Warm up: the sixteen-bar reading, with the click on beat one."
+
+[[step]]
+kind = "read"
+text = """
+Today, twelve bars with no click at all: only the count-in. A long take without a click tests one thing above all, whether your tempo stays where it started.
+
+Most players drift in two places: they hurry through the busy bars, and they cut long notes short. So treat the sixteenths and triplets calmly, and give every long note its full count. Before you start, listen to the count-in and count one more bar silently, so the tempo is yours before the first note.
+"""
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "No click: count a bar silently, then tap quarter notes on Middle C for a minute, as steady as you can. Nothing is checked; just listen."
+
+[[step]]
+kind = "watch"
+exercise = "long-no-click"
+text = "Twelve bars. Listen to the tempo, and notice how it never changes."
+
+[[step]]
+kind = "timed"
+exercise = "long-first"
+text = "The count-in only. Hold the tempo through the busy bars."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "long-no-click"
+text = "No click at all after the count-in. Give every long note its full value."
+
+[[step]]
+kind = "perform"
+exercise = "long-no-click"
+text = "One take without stopping. You are the click."
+
+[[exercise]]
+id = "long-first"
+tempo = 76
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q q q q | q. e q q | e e e e h | q e q e q | s s e s s e q q | q. e h | t t t q t t t q | h h | e q e q q | q q e e q | e. s q e. s q | w" }
+
+[[exercise]]
+id = "long-no-click"
+tempo = 76
+meter = [4, 4]
+click = "none"
+rhythm = { key = "C4", pattern = "q q q q | q. e q q | e e e e h | q e q e q | s s e s s e q q | q. e h | t t t q t t t q | h h | e q e q q | q q e e q | e. s q e. s q | w" }

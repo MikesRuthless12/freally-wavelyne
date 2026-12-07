@@ -1,0 +1,53 @@
+day = 44
+title = "The post-chorus"
+minutes = 30
+gate = "post"
+
+[[step]]
+kind = "make"
+id = "chants"
+tool = "notebook"
+text = "Warm up: from song 2's chorus words, pick three words or two-word phrases that could be chanted over and over. A line each."
+minutes = 3
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+In much pop and dance music, the chorus is followed by a short section that keeps the energy up by repeating one hook: a word, a short phrase, or a sung vowel over a figure. It's called the **post-chorus**. It gives the listener the hook once more, simpler, before the next verse.
+
+In the Song view, a post-chorus is a second, shorter Hook section straight after the chorus. Four bars is plenty: one figure, repeated each bar, with one or two words.
+"""
+
+[[step]]
+kind = "make"
+id = "post"
+tool = "lyrics"
+text = "Insert a 4-bar Hook straight after each chorus: one of your chants, repeated, on a one-bar figure that comes back every bar."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:hookStrength", "grade:hookReturns", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "Stand, nod along to the post-chorus once in your head, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+A post-chorus that sounds exactly like the chorus is just more chorus. Changing what plays under it sets it apart: drop the Chords and keep the Drums and Counter, or the other way round.
+"""
+
+[[step]]
+kind = "make"
+id = "post-2"
+tool = "song"
+text = "Switch one part off in the post-choruses that plays in the chorus before them."
+targets = ["drop-out", "grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 2 – post-chorus'. One line: which part sits out, and what that does."
+targets = ["items:1"]

@@ -1,0 +1,46 @@
+day = 142
+title = "The furthest point"
+minutes = 30
+gate = "furthest"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: an unmade bed in the afternoon. The dent in the pillow, the sheet pulled loose, the light across it, who got up and when."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The second verse has a problem, and so does the third. The last Verse is tempted to sum up: *and now I understand*, *that's how it goes*, a lesson spelled out for the listener.
+
+A summary tells the listener what to feel. An image lets them feel it. The last Verse should be the furthest point the story reaches, shown: the oldest the speaker gets, the emptiest the room, the furthest the car has driven.
+
+Look for lines in verse 3 that explain. Each one is a place for something seen instead.
+"""
+
+[[step]]
+kind = "make"
+id = "furthest"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and rewrite any line in verse 3 that sums up the song or states its lesson, so it shows the furthest point instead."
+targets = ["fits", "cliches:0", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look at the furthest thing you can see from where you sit, then close your eyes for ten seconds."
+
+[[step]]
+kind = "read"
+text = "Read verse 3's last line on its own. If it would work as a moral on a poster, it is still explaining. If it would work as a photograph, it is showing."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Furthest point*. One line: the image that ends verse 3."
+targets = ["words:12"]

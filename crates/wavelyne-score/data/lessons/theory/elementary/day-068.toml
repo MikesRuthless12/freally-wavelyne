@@ -1,0 +1,84 @@
+day = 68
+title = "Reharmonising: new chords, same tune"
+minutes = 25
+gate = "reharm-b"
+
+[[step]]
+kind = "review"
+item = "day-067/walk-up"
+text = "Warm up: walking the bass between chords."
+
+[[step]]
+kind = "read"
+text = """
+A melody note fits more than one chord. A C on top sits inside C (1), A minor (6-), F (4) and D minor seven (2-7). Change the chords under a tune and you change what it means, without touching a single note. That's **reharmonising**.
+
+Producers do it to make a second chorus feel new, a bridge feel unexpected, or a cover feel like their own. The rule of thumb: the tune's main notes — the ones on strong beats — should belong to the new chord, or lean straight into it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "reharm-a"
+text = "The stage plays a four-bar tune; you play the chords under it: 1 4 5 1, the plain way."
+
+[[step]]
+kind = "try"
+exercise = "reharm-b"
+text = "The same tune, new chords: 6- 2-7 3- 4. Not one melody note has changed — listen to the mood."
+
+[[step]]
+kind = "timed"
+exercise = "reharm-b"
+text = "In time under the tune. The last chord, 4, leaves the tune hanging: perfect for a chorus that goes round again."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Ways to reharmonise:
+
+Swap a chord for one in the same family (6- for 1, 2- for 4). Put a secondary dominant in front of a chord. Borrow — a 4- for a 4, a ♭7 before the 1. Or slide a new bass note under the chord as a slash chord.
+"""
+
+[[step]]
+kind = "try"
+exercise = "reharm-c"
+text = "A third version: 1 2-7 57 1. The 2-7 replaces the 4 — a family swap — and the 57 makes the ending stronger."
+
+[[step]]
+kind = "chart"
+style = "neo-soul"
+seed = 68
+text = "Pick one row of this chart and reharmonise it in your head: swap one chord for a family member, or put a secondary dominant before one."
+
+[[step]]
+kind = "timed"
+exercise = "reharm-c"
+text = "The third version in time."
+
+[[exercise]]
+id = "reharm-a"
+tempo = 72
+along = "right"
+right = "E4 q, G4 q, C5 h | C5 q, A4 q, F4 h | D4 q, G4 q, B4 h | C5 w"
+chords = { key = "C", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }
+check = { hand = "left" }
+
+[[exercise]]
+id = "reharm-b"
+tempo = 72
+along = "right"
+right = "E4 q, G4 q, C5 h | C5 q, A4 q, F4 h | D4 q, G4 q, B4 h | C5 w"
+chords = { key = "C", numbers = "6- 2-7 3- 4", hand = "left", pattern = "blocked" }
+check = { hand = "left" }
+
+[[exercise]]
+id = "reharm-c"
+tempo = 72
+along = "right"
+right = "E4 q, G4 q, C5 h | C5 q, A4 q, F4 h | D4 q, G4 q, B4 h | C5 w"
+chords = { key = "C", numbers = "1 2-7 57 1", hand = "left", pattern = "blocked" }
+check = { hand = "left" }

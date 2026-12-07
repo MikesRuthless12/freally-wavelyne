@@ -1,0 +1,91 @@
+day = 1
+title = "Half steps and whole steps"
+minutes = 20
+gate = "half-steps"
+
+[[step]]
+kind = "read"
+text = """
+Welcome. Everything in these Days is the theory you use when you make music: why a chord sounds bright or dark, why a bassline feels at home, how a whole song fits on one page of numbers. All of it is played on the keys, so you hear each idea as you learn it.
+
+We start with the smallest distance on the keyboard. From any key to the very next key — black or white, up or down — is a **half step**. Two half steps make a **whole step**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-steps"
+view = "top"
+text = "Watch the hand climb from C to C, every key in turn, black and white. Twelve half steps make an octave."
+
+[[step]]
+kind = "try"
+exercise = "half-steps"
+text = "Your turn: every key from C up to C and back down. Say 'half' quietly on each step if it helps."
+
+[[step]]
+kind = "read"
+text = """
+A whole step skips one key. From C, skip C♯ and land on D: a whole step. From E, skip F and land on F♯.
+
+Look at the white keys. Most neighbours have a black key between them, so they are a whole step apart. In two places there is no black key between: **E to F** and **B to C**. Those white neighbours are only a half step apart. Remember those two gaps — the next Day is built on them.
+"""
+
+[[step]]
+kind = "try"
+exercise = "whole-steps"
+text = "Whole steps only, from C: C, D, E, F♯, G♯, A♯, C. Every step skips exactly one key."
+
+[[step]]
+kind = "try"
+exercise = "white-halves"
+text = "Now the two white-key half steps, E to F and B to C, in three octaves. No black key between."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders and shake your hands out loosely."
+
+[[step]]
+kind = "try"
+exercise = "find-halves"
+text = "Find each key the stage names: E, F, B and C, the white keys with no black key on one side."
+
+[[step]]
+kind = "timed"
+exercise = "half-steps"
+text = "The half steps again, now with the click. One key on each beat, even and unhurried."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play a little line that moves only by half steps, then one that moves only by whole steps. Listen: half steps creep, whole steps float."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1: half steps, whole steps, and the two white-key half steps, E–F and B–C. Every scale and every chord you meet is built from these two distances.
+"""
+
+[[exercise]]
+id = "half-steps"
+tempo = 60
+scale = { key = "C", mode = "chromatic", octaves = 1, hand = "right", length = "q" }
+check = { window = 150 }
+
+[[exercise]]
+id = "whole-steps"
+tempo = 60
+meter = [4, 4]
+right = "C4 q, D4 q, E4 q, F#4 q | G#4 q, A#4 q, C5 h | C5 q, A#4 q, G#4 q, F#4 q | E4 q, D4 q, C4 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "white-halves"
+tempo = 60
+meter = [4, 4]
+right = "E4 h 3, F4 h 4 | B4 h 3, C5 h 4 | E5 h 3, F5 h 4 | B5 h 3, C6 h 4"
+check = { window = 150 }
+
+[[exercise]]
+id = "find-halves"
+tempo = 60
+drill = { find = ["E", "F", "B", "C"], range = ["C3", "C6"], hand = "any", count = 8 }

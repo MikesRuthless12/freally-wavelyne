@@ -1,0 +1,38 @@
+day = 49
+title = "Review: song 2's hooks"
+minutes = 25
+review = true
+gate = "song2-hooks"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Song 2 gained a counter hook, a post-chorus, a title said twice, a rhythmic chant — and a rival chorus. Today you play it as a listener would, from the top, and take stock of its hooks.
+"""
+
+[[step]]
+kind = "make"
+id = "song2-hooks"
+tool = "lyrics"
+text = "Play song 2 through and Check it. Fix the first note Check gives."
+minutes = 10
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:hookReturns", "grade:hookStrength", "grade:refrain", "title:hook"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "make"
+id = "hook-count"
+tool = "notebook"
+text = "Update Day 43's list: every hook in song 2 now, by kind, a line each. Then save 'Song 2 – v3'."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "one-too-many"
+tool = "notebook"
+text = "One line: if a listener could keep only one of those hooks, which would it be?"
+targets = ["items:1"]

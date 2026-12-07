@@ -1,0 +1,59 @@
+day = 624
+title = "Cadences in G and D; 6/8 again"
+minutes = 25
+gate = "cad624-d"
+
+[[step]]
+kind = "review"
+item = "day-623/e623-ht"
+text = "Warm up: E major, hands together."
+
+[[step]]
+kind = "read"
+text = "The cadence shape moves to any key: the thumb on the key note, then down a half step to the leading note; the fourth finger up to the fourth note of the scale; the fifth finger staying on the fifth note."
+
+[[step]]
+kind = "try"
+exercise = "cad624-g"
+text = "G, D7, G."
+
+[[step]]
+kind = "try"
+exercise = "cad624-d"
+text = "D, A7, D."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = "6/8 again: six eighth notes in a bar, felt as two beats of three — \"**one**-two-three **four**-five-six\". Count six to start, then let it rock in two."
+
+[[step]]
+kind = "perform"
+exercise = "read624"
+text = "Eight bars in 6/8, both hands."
+
+[[exercise]]
+id = "cad624-g"
+tempo = 60
+meter = [4, 4]
+right = "G3+B3+D4 h 1+3+5, F#3+C4+D4 h 1+4+5 | G3+B3+D4 w 1+3+5"
+left = "G2 h 1, D2 h 5 | G2 w 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "cad624-d"
+tempo = 60
+meter = [4, 4]
+right = "D4+F#4+A4 h 1+3+5, C#4+G4+A4 h 1+4+5 | D4+F#4+A4 w 1+3+5"
+left = "D3 h 1, A2 h 5 | D3 w 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "read624"
+tempo = 80
+meter = [6, 8]
+read = { hand = "both", position = "G", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 6241 }
+check = { window = 90 }

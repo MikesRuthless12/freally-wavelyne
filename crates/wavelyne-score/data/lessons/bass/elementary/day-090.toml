@@ -1,0 +1,52 @@
+day = 90
+title = "Reading hammer-ons and pull-offs"
+minutes = 25
+gate = "read-legato"
+
+[[step]]
+kind = "review"
+item = "day-089/legato-funk"
+text = "Warm up: the legato funk groove."
+
+[[step]]
+kind = "read"
+text = """
+On the staff, a hammer-on or a pull-off is a **curved line** joining two notes of different pitch, and the TAB marks it **H** or **P**. A slide is a straight line between the notes. The rule for reading them: pluck the first note under the curve, and let the fretting hand play the rest.
+
+Today's line is in **E minor**, in the first position, with the open strings: the hammer-ons go from an open string to fret 2, or from fret 2 to fret 3, and the pull-offs come back down.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-legato"
+text = "Wait mode: read the curves as well as the notes."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a minute."
+
+[[step]]
+kind = "timed"
+exercise = "read-legato"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-legato"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 90: legato on the staff. Ninety Days: you've come a long way from the open strings. Tomorrow is the review Day for the legato week.
+"""
+
+[[exercise]]
+id = "read-legato"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:0 e, 4:2 e 2 H, 4:3 q 4, 3:0 e, 3:2 e 2 H, 3:3 q 4 | 2:0 e, 2:2 e 2 H, 2:0 e P, 3:2 e 2, 3:0 h | 4:3 e 4, 4:2 e 2 P, 4:0 e P, 3:0 e, 3:2 q 2, 2:0 q | 4:0 w | 3:0 e, 3:2 e 2 H, 3:3 e 4 H, 2:0 e, 2:2 q 2, 2:0 q | 1:0 e, 1:2 e 2 H, 1:0 e P, 2:2 e 2, 2:0 h | 3:3 e 4, 3:2 e 2 P, 3:0 e P, 4:3 e 4, 4:2 q 2, 4:0 q | 4:0 w"
+check = { window = 100 }

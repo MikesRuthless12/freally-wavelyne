@@ -1,0 +1,67 @@
+day = 89
+title = "The paradiddle on your own"
+minutes = 20
+gate = "paradiddle-alone"
+
+[[step]]
+kind = "review"
+item = "day-088/paradiddle-fast"
+text = "Warm up: paradiddles, a little quicker."
+
+[[step]]
+kind = "read"
+text = """
+You know how the click steps back. Today it does so under the paradiddle: first it sounds only on beat one of every other bar, then only for the count-in.
+
+Without the click, the accents are your beat. In sixteenths they land on every click, so if you keep them steady, you've kept time.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-bar-two"
+text = "The click on beat one of every other bar."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the count-in only. Count out loud from the first hit to the last, and let the accents carry the beat.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-alone"
+text = "The count-in, then only you. Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-alone"
+text = "One take: four bars, steady to the end."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a checkpoint: the three rudiments on their own, around the kit and inside a groove. Nothing new, just these three weeks' work in one sitting.
+"""
+
+[[exercise]]
+id = "paradiddle-bar-two"
+tempo = 80
+meter = [4, 4]
+click = "bar-two"
+fingers = "index"
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "paradiddle-alone"
+tempo = 84
+meter = [4, 4]
+click = "first"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx | Xxxx Xxxx Xxxx Xxxx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }

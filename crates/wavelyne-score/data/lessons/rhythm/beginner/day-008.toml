@@ -1,0 +1,69 @@
+day = 8
+title = "Beat one"
+minutes = 20
+gate = "beat-one"
+
+[[step]]
+kind = "review"
+item = "day-007/week-one-piece"
+text = "Warm up with last week's performance piece."
+
+[[step]]
+kind = "read"
+text = """
+Music is written in **bars**, short boxes of beats separated by **bar lines**. The two numbers at the start, one above the other, are the **time signature**. In **4/4** the top number says each bar has four beats, and the bottom number says each beat is a quarter note.
+
+Beats aren't all equal. The first beat of every bar, beat **one**, is the strongest: it's where the bar lands, and where a dancer steps hardest. Count "ONE, two, three, four", leaning a little on "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lean-on-one"
+view = "side"
+text = "The mark over each first note (>) is an accent. Hear beat one a little louder each time."
+
+[[step]]
+kind = "timed"
+exercise = "lean-on-one"
+text = "Play beat one a little louder than the other three: a lean, not a thump."
+
+[[step]]
+kind = "break"
+text = "Roll your wrists slowly one way, then the other."
+
+[[step]]
+kind = "read"
+text = """
+Now the accents aren't marked, and the notes change length. Every bar still starts on a note, and that note is the strongest one in the bar. Feel the bar begin each time you say "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "beat-one"
+text = "Eight bars of mixed lengths, each starting with a slightly stronger beat one."
+
+[[step]]
+kind = "timed"
+exercise = "beat-one"
+text = "Count “ONE, two, three, four” and let every first beat be the strongest note of its bar."
+
+[[step]]
+kind = "perform"
+exercise = "beat-one"
+text = "One take through, every bar beginning with a clear beat one."
+
+[[exercise]]
+id = "lean-on-one"
+tempo = 76
+meter = [4, 4]
+click = "all"
+right = "C4 q >, C4 q, C4 q, C4 q | C4 q >, C4 q, C4 q, C4 q | C4 q >, C4 q, C4 q, C4 q | C4 q >, C4 q, C4 q, C4 q"
+check = { window = 120, accents = "one" }
+
+[[exercise]]
+id = "beat-one"
+tempo = 76
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q q | h q q | q q h | w | h h | q q q q | h q q | w" }
+check = { window = 120, held = 0.8, accents = "one" }

@@ -1,0 +1,94 @@
+day = 23
+title = "Bass and melody, read from the staff"
+minutes = 25
+gate = "thumb-song"
+
+[[step]]
+kind = "review"
+item = "day-022/pinch-melody"
+text = "Warm up: the pinch on every first beat."
+
+[[step]]
+kind = "read"
+text = """
+Today you read both parts from the staff. The bass notes are the open strings the thumb played on Day 1, written low: the **A** string's note on the second ledger line below the staff, the low **E** under three ledger lines, and the **D** in the space just below the staff.
+
+They look far down, but there is no left-hand finger to find: the thumb plays them open. Read them by their shape: a lot of ledger lines is the low E, two is the A, none is the D.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the bass and melody **take turns**: the thumb on beats one and three, a finger on two and four. The bass changes every bar, A, E, D, and then A again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "turns"
+view = "front"
+text = "The thumb on one and three, the fingers on two and four."
+
+[[step]]
+kind = "try"
+exercise = "turns"
+text = "Wait mode: read the bass notes by their ledger lines."
+
+[[step]]
+kind = "timed"
+exercise = "turns"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, stretch your fingers wide, and let them relax."
+
+[[step]]
+kind = "read"
+text = """
+Now a song of our own for thumb and fingers: on every first beat a pinch, a bass with a melody note above it, then the melody carries on alone. It's in **A minor**, a darker, quieter colour than the bright tunes so far, and it comes home to a long A at the end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-song"
+view = "front"
+text = "Listen once, hearing the bass under the melody."
+
+[[step]]
+kind = "try"
+exercise = "thumb-song"
+text = "Wait mode: read both notes of each pinch."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-song"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumb-song"
+text = "One take from start to finish, the basses ringing under the melody."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 23: bass and melody, both read from the staff. Tomorrow the melody moves in eighths over a ringing bass.
+"""
+
+[[exercise]]
+id = "turns"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "5:0 q, 1:0 q, 5:0 q, 2:1 q 1 | 6:0 q, 2:0 q, 6:0 q, 3:0 q | 4:0 q, 1:1 q 1, 4:0 q, 2:3 q 3 | 5:0 q, 2:1 q 1, 1:0 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "thumb-song"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 68, step = 4 }
+right = "A2+A3 q, C4 q, E4 q, C4 q | E2+B3 q, D4 q, C4 q, B3 q | D3+F4 q, E4 q, D4 q, F4 q | A2+E4 h, C4 q, A3 q | A2+C4 q, E4 q, A3 q, C4 q | D3+D4 q, F4 q, E4 q, D4 q | E2+B3 q, D4 q, C4 q, B3 q | A2+A3 w"
+check = { window = 120 }

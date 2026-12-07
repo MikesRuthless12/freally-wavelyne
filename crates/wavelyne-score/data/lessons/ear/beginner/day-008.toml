@@ -1,0 +1,60 @@
+day = 8
+title = "Silence counts"
+minutes = 20
+gate = "clap-rests"
+
+[[step]]
+kind = "review"
+item = "day-007/echo-around"
+text = "Warm up: echoes above and below home."
+
+[[step]]
+kind = "read"
+text = """
+A **rest** is a silent beat, and it is counted exactly like a note. A quarter rest lasts one beat; a half rest lasts two. The silences in a rhythm shape it as much as the sounds do.
+
+When you tap a rhythm back, keep counting through the rests. The usual mistake is to come in early, because silence feels longer than it is. Count it, and let the beat carry you to the next note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rest-taps"
+text = "Tap these bars on Middle C, counting every beat aloud — the silent ones too."
+
+[[step]]
+kind = "watch"
+exercise = "clap-rests"
+memory = true
+text = "Listen to a few rhythms with rests in them."
+
+[[step]]
+kind = "ask"
+exercise = "clap-rests"
+text = "Tap each rhythm back. Hold still through the rests, and come in right on the beat."
+
+[[step]]
+kind = "break"
+text = "Sit back, let your hands drop to your lap, and count four slow beats in your head."
+
+[[step]]
+kind = "ask"
+exercise = "higher-g"
+text = "Higher or lower, now in G and over a whole octave: G up to the G above."
+
+[[exercise]]
+id = "rest-taps"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q q rq | q rq q q | h rh | q q rh" }
+check = { window = 150 }
+
+[[exercise]]
+id = "clap-rests"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 81, count = 6, rhythms = ["q q q rq", "q rq q q", "h rh", "q q rh", "q rq h", "h q rq"] }
+
+[[exercise]]
+id = "higher-g"
+tempo = 72
+ear = { kind = "higher", seed = 82, count = 8, key = "G", range = ["G4", "G5"] }

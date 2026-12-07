@@ -1,0 +1,56 @@
+day = 737
+title = "The tritone"
+minutes = 25
+gate = "tri737"
+
+[[step]]
+kind = "review"
+item = "day-736/clock736-swell"
+text = "Warm up: Corridor at Midnight with its swell."
+
+[[step]]
+kind = "read"
+text = """
+Inside every diminished triad is the interval that makes it uneasy: the **tritone**, three whole tones wide, exactly half an octave. B up to F is one. It splits the octave in two, so it sounds the same whether you go up or down — it never feels settled.
+
+Its resolution is beautifully simple: both notes move a semitone, in opposite directions. B rises to C while F falls to E, and the tension melts into a major third. Today, that move in five keys, then the tritone by ear.
+"""
+
+[[step]]
+kind = "try"
+exercise = "tri737"
+text = "Tritones and their resolutions in C, G, D, F and B flat. Both notes move by a semitone."
+
+[[step]]
+kind = "timed"
+exercise = "tri737"
+text = "In time. Lean into each tritone, relax into each resolution."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "ear737"
+memory = true
+text = "Listen: fourths, fifths and tritones, two notes played together."
+
+[[step]]
+kind = "ask"
+exercise = "ear737"
+text = "One at a time: play both notes back. The tritone is the one that won't sit still."
+
+[[exercise]]
+id = "tri737"
+tempo = 63
+meter = [4, 4]
+ladder = { from = 63, to = 75, step = 4 }
+right = "B3+F4 h 1+4, C4+E4 h 1+3 | F#4+C5 h 1+4, G4+B4 h 1+3 | C#4+G4 h 1+4, D4+F#4 h 1+3 | E4+Bb4 h 1+4, F4+A4 h 1+3 | A4+Eb5 h 1+4, Bb4+D5 h 1+3"
+check = { window = 70, spread = 40 }
+
+[[exercise]]
+id = "ear737"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "interval", intervals = ["P4", "TT", "P5"], direction = "together", seed = 7371, count = 6 }

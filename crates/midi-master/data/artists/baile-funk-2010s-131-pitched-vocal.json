@@ -1,0 +1,112 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-131-pitched-vocal",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 131 BPM · pitched vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2013-present",
+  "genres": [
+    "funk carioca",
+    "pop",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "reggaeton",
+    "dance-pop",
+    "dominican-dembow"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 133,
+      "mode": 131
+    },
+    "halfTime": false
+  },
+  "melody": {
+    "register": [
+      57,
+      76
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "structure": "long_arc",
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "articulation": "legato",
+    "octaveJumpProb": 0.1,
+    "emptyBarBias": 0.04,
+    "timbreHint": "pitched_vocal"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.5,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "timbale",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        7,
+        11
+      ]
+    }
+  }
+}

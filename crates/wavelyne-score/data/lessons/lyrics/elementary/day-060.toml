@@ -1,0 +1,32 @@
+day = 60
+title = "The bridge turns"
+minutes = 30
+gate = "b"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a lift stuck between floors. The hum that stops, the mirrored walls, the button you press again anyway."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+The B section is where an AABA song turns round. It changes the angle — the why behind the A's, the other person's side, a different time — and it changes shape as well: shorter or longer lines, a different rhyme scheme, an odd number of lines. The listener feels that change of shape before they've followed a single word.
+
+A B section usually ends unsettled, leaning towards the last A. Five lines in eight bars leave three bars with no words: room for the tune to breathe before it heads home.
+"""
+
+[[step]]
+kind = "make"
+id = "b"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Open Lyric six and write the Bridge: five lines, a new angle on the title's idea, in a shape unlike the A's."
+targets = ["lines:bridge:5", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play from the second A through the Bridge. Does the Bridge sound like somewhere else? If it sounds like a third A, change its line lengths first, then its rhymes."

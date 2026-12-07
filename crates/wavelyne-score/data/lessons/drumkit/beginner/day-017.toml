@@ -1,0 +1,84 @@
+day = 17
+title = "The paradiddle becomes a beat"
+minutes = 25
+gate = "paradiddle-groove"
+
+[[step]]
+kind = "review"
+item = "day-016/paradiddle-sixteenths"
+text = "Warm up with accented paradiddles in sixteenths on the snare."
+
+[[step]]
+kind = "read"
+text = """
+A rudiment isn't only practice. Spread across the kit, it becomes music. Today the paradiddle splits between two instruments: the **right hand plays the hats** and the **left hand plays the snare**, crossed as in every beat, while the sticking stays exactly R L R R L R L L.
+
+Listen to what happens. The left hand's accents fall on "two" and "four", so the snare's loudest notes land right on the backbeat, and the other notes swirl around it. The right hand's accents fall on "one" and "three", on the hats.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-split"
+view = "top"
+text = "From above: the paradiddle split, the right stick on the hats, the left on the snare."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-split"
+text = "Wait mode: say “pa-ra-did-dle” and let each hand stay on its own instrument."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-split"
+text = "In time, slowly, with the accents."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, roll your shoulders back a few times, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick joins on "one" and "three", landing with the right hand's accents. That's a full beat built from a rudiment: it rolls along with more motion than the plain rock beat, and drummers use it to lift a song's busier sections.
+
+If the hands get lost, stop the kick, find the paradiddle again, then add the foot back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-groove"
+view = "front"
+text = "The paradiddle beat: hands split, the kick on one and three."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-groove"
+text = "Four bars, a little faster each time you pass. Accents on every beat."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 17: a rudiment turned into a beat. Tomorrow you'll leave the snare and the hats and meet the toms.
+"""
+
+[[exercise]]
+id = "paradiddle-split"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "X.xx .x.. X.xx .x.. | X.xx .x.. X.xx .x..", snare = ".x.. X.xx .x.. X.xx | .x.. X.xx .x.. X.xx", sticking = "RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL" }
+check = { window = 150, accents = "written" }
+
+[[exercise]]
+id = "paradiddle-groove"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 68, step = 4 }
+kit = { steps = 16, hat = "X.xx .x.. X.xx .x.. | X.xx .x.. X.xx .x.. | X.xx .x.. X.xx .x.. | X.xx .x.. X.xx .x..", snare = ".x.. X.xx .x.. X.xx | .x.. X.xx .x.. X.xx | .x.. X.xx .x.. X.xx | .x.. X.xx .x.. X.xx", kick = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ....", sticking = "RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL" }
+check = { window = 120, accents = "written" }

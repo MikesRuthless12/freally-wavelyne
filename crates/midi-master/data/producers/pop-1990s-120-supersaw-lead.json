@@ -1,0 +1,221 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-1990s-120-supersaw-lead",
+  "type": "producer",
+  "name": "Pop 1990s · 120 BPM · supersaw lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2000s"
+  ],
+  "era": "1997-present",
+  "genres": [
+    "pop"
+  ],
+  "relatedGenres": [
+    "pop-2000s",
+    "pop-2020s",
+    "dance-pop"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 130,
+      "mode": 120
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.3,
+      "lockTo808": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "modes": [
+    {
+      "name": "pop-rock stomp",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 130,
+          "mode": 118
+        }
+      },
+      "melody": {
+        "timbreHint": "rock_guitar",
+        "densityPerBar": [
+          5,
+          9
+        ]
+      }
+    },
+    {
+      "name": "edm-pop drop",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 124,
+          "max": 130,
+          "mode": 128
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "syncopation": 0
+        }
+      },
+      "melody": {
+        "timbreHint": "supersaw_lead",
+        "densityPerBar": [
+          6,
+          10
+        ]
+      }
+    },
+    {
+      "name": "80s synth-funk",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 160,
+          "max": 175,
+          "mode": 171
+        },
+        "halfTime": true
+      },
+      "melody": {
+        "timbreHint": "analog_arp",
+        "densityPerBar": [
+          6,
+          10
+        ]
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      68,
+      92
+    ],
+    "chordToneBias": 0.75,
+    "intervals": {
+      "step": 0.76,
+      "third": 0.16,
+      "leap": 0.08
+    },
+    "octaveJumpProb": 0.12,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "supersaw_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.9
+  }
+}

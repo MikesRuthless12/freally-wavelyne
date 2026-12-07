@@ -1,0 +1,72 @@
+day = 424
+title = "Weathervane"
+minutes = 25
+gate = "wv1-rh"
+
+[[step]]
+kind = "review"
+item = "day-423/wtk-a"
+text = "Warm up: We Three Kings, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+**Weathervane** is a little dance in 3/8, in G major. It begins with an **upbeat**, a single eighth before the first full bar, so count "three" before you play it. In bars 6 and 7 the tune spins round in sixteenths, like a weathervane caught by a gust.
+
+Count "one and two and three and" while you learn it. Later the bar will feel like one swing, with the upbeat lifting into it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "wv1"
+text = "Listen for the lift of the upbeat and the spin in bars 6 and 7."
+
+[[step]]
+kind = "try"
+exercise = "wv1-rh"
+text = "Bars 1–8, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "wv1-rh"
+text = "In time, up the ladder. The sixteenths light, the long notes held."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "wv1-lh"
+text = "The left hand: a bass note and an answer in most bars."
+
+[[step]]
+kind = "try"
+exercise = "wv1"
+text = "Both hands, slowly."
+
+[[exercise]]
+id = "wv1-rh"
+tempo = 60
+meter = [3, 8]
+pickup = 1
+ladder = { from = 56, to = 76, step = 4 }
+right = "D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 q 3, G4 e 1 | A4 q. 2 | B4 e 3, C5 e 4, D5 e 5 | C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 e 2 | A4 s 2, B4 s 3, A4 s 2, G4 s 1, F#4 e 3 | G4 q. 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "wv1-lh"
+tempo = 60
+meter = [3, 8]
+pickup = 1
+left = "r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | G2 q 5, B2 e 3 | A2 q. 4 | G2 q 5, B2 e 3 | C3 q. 2 | D3 q 1, C3 e 2 | B2 q. 3"
+check = { window = 80 }
+
+[[exercise]]
+id = "wv1"
+tempo = 56
+meter = [3, 8]
+pickup = 1
+right = "D5 e 5 | B4 q 3, G4 e 1 | A4 e 2, B4 e 3, C5 e 4 | B4 q 3, G4 e 1 | A4 q. 2 | B4 e 3, C5 e 4, D5 e 5 | C5 s 4, D5 s 5, C5 s 4, B4 s 3, A4 e 2 | A4 s 2, B4 s 3, A4 s 2, G4 s 1, F#4 e 3 | G4 q. 1"
+left = "r e | G2 q 5, D3 e 1 | F#2 q 5, C3 e 1 | G2 q 5, B2 e 3 | A2 q. 4 | G2 q 5, B2 e 3 | C3 q. 2 | D3 q 1, C3 e 2 | B2 q. 3"
+check = { window = 80 }

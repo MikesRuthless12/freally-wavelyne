@@ -1,0 +1,105 @@
+/*
+ * ⛔ Wavelyne Glide's face — TASK-449. THE LAYOUT PASS's look: the bars and the step as segmented
+ * switches, the lane as one well per bar, each step a cap drawn as what it does (a ramp, a level
+ * line, a gap) — shape as well as colour. ⚠ The lane runs left to right in every language, as the
+ * roll's time axis does; the rest is logical properties.
+ */
+.wavelyne-glide-face {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-glide-face > [role='group'] {
+  display: grid;
+  gap: 8px;
+}
+
+.wavelyne-glide-bar-row,
+.wavelyne-glide-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-glide-rule {
+  align-items: center;
+}
+
+.wavelyne-glide-lane {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  direction: ltr;
+}
+
+.wavelyne-glide-bar {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-glide-step {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 36px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--color-cap-top), var(--color-cap-bot));
+  color: var(--color-text-2);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+/* Every beat's first step: a lit edge under it, so the bar reads at a glance. */
+.wavelyne-glide-step[data-beat='true'] {
+  box-shadow: inset 0 -2px 0 var(--color-ctl-line);
+}
+
+.wavelyne-glide-step:hover:not(:disabled) {
+  border-color: var(--color-ctl-line-hover);
+  color: var(--color-text);
+}
+
+.wavelyne-glide-step[data-value='slide'] {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-glide-step[data-value='hold'] {
+  color: var(--color-text);
+}
+
+.wavelyne-glide-step:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.wavelyne-glide-shape {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2px;
+  stroke-linecap: square;
+}
+
+.wavelyne-glide-step[data-value='skip'] .wavelyne-glide-shape {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.wavelyne-glide-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}

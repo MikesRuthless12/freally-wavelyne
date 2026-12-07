@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2010s-155-chiptune-lead",
+  "type": "artist",
+  "name": "Rage 2010s · 155 BPM · chiptune lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rage"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "rap",
+    "rage",
+    "trap"
+  ],
+  "relatedGenres": [
+    "rage",
+    "trap",
+    "emo-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 170,
+      "mode": 155
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.7
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": true
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.75,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16",
+            "32",
+            "16T"
+          ],
+          "weights": [
+            4,
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 1
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.3,
+      "register": [
+        19,
+        33
+      ],
+      "distortion": "medium"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32nd",
+        "16th"
+      ],
+      "velocityRampRange": [
+        40,
+        127
+      ],
+      "gapProb": 0.12
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "register": [
+      76,
+      100
+    ],
+    "chordToneBias": 0.6,
+    "octaveJumpProb": 0.3,
+    "timbreHint": "chiptune_lead"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "arp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+day = 243
+title = "Loch Lomond with both hands"
+minutes = 25
+gate = "loch"
+
+[[step]]
+kind = "review"
+item = "day-242/loch-rh"
+text = "Warm up: Loch Lomond's tune."
+
+[[step]]
+kind = "read"
+text = "The left hand's chords change once or twice a bar; the pedal changes with them. Keep it soft and wide under the tune."
+
+[[step]]
+kind = "try"
+exercise = "loch-lh"
+text = "The left hand and the pedal."
+
+[[step]]
+kind = "try"
+exercise = "loch"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "loch"
+text = "On the ladder."
+
+[[exercise]]
+id = "loch-lh"
+tempo = 72
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [1, 17]
+hands = "left"
+check = { spread = 40, pedal = "legato" }
+
+[[exercise]]
+id = "loch"
+tempo = 72
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [1, 17]
+hands = "both"
+ladder = { from = 66, to = 84, step = 6 }
+check = { window = 80, balance = 10, pedal = "legato" }

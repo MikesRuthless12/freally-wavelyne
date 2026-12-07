@@ -1,0 +1,68 @@
+day = 83
+title = "Greensleeves with both hands"
+minutes = 25
+gate = "greensleeves-both"
+
+[[step]]
+kind = "review"
+item = "day-082/greensleeves-rh"
+text = "Warm up: Greensleeves, right hand."
+
+[[step]]
+kind = "read"
+text = """
+Today the left hand joins Greensleeves with one chord a bar — Am, G, Am, E, and so on — held while the tune moves. Use the legato pedal and change it with each chord.
+
+Then some sight-reading in A minor. Remember: in your look first, find the G♯s.
+"""
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-lh"
+text = "The left hand's chords alone, with the pedal."
+
+[[step]]
+kind = "watch"
+exercise = "greensleeves-both"
+
+[[step]]
+kind = "try"
+exercise = "greensleeves-both"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "greensleeves-both"
+text = "In time."
+
+[[step]]
+kind = "try"
+exercise = "sight-am"
+text = "Sight-reading in A minor."
+
+[[exercise]]
+id = "greensleeves-lh"
+tempo = 76
+classic = "greensleeves"
+bars = [1, 9]
+hands = "left"
+check = { spread = 40, pedal = "legato" }
+
+[[exercise]]
+id = "greensleeves-both"
+tempo = 76
+ladder = { from = 72, to = 92, step = 4 }
+classic = "greensleeves"
+bars = [1, 9]
+hands = "both"
+check = { window = 120, spread = 60, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "sight-am"
+tempo = 60
+read = { hand = "right", position = "Am", bars = 4, lengths = ["q", "h", "e"], seed = 831 }
+check = { window = 120 }

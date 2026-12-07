@@ -1,0 +1,202 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-1990s-88-acoustic-guitar-twang-guitar-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Country Pop 1990s · 88 BPM · acoustic guitar twang guitar, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "1993-2012",
+  "genres": [
+    "country-pop",
+    "country",
+    "producer"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "pop-2000s",
+    "country-shuffle"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 62,
+      "max": 125,
+      "mode": 88
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic"
+      ],
+      "weights": [
+        8,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.77,
+      "velocityVar": 0.18,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 5,
+        "shaker": 6
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        108,
+        124
+      ],
+      "main": [
+        68,
+        88
+      ],
+      "ghost": [
+        24,
+        38
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "syncopation": 0.11,
+      "offbeat8thShare": 0.13
+    },
+    "snare": {
+      "crossStickVerses": true,
+      "ghost": {
+        "prob": 0.16,
+        "pos": [
+          "1a",
+          "3a"
+        ],
+        "vel": [
+          0.14,
+          0.3
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.15,
+      "openHat": {
+        "prob": 0.21,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tambourine",
+        "tomLow",
+        "rim"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -5,
+      "tambourine": true
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 8,
+      "fillBeforeSection": true
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.71,
+      "seventh": 0.25,
+      "ninth": 0.04
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        5
+      ]
+    },
+    "susSubstitutionProb": 0.42
+  },
+  "melody": {
+    "register": [
+      52,
+      78
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "intervals": {
+      "step": 0.82,
+      "third": 0.16,
+      "leap": 0.02
+    },
+    "contour": {
+      "riff": 0.12,
+      "descend": 0.32,
+      "arch": 0.56
+    },
+    "chordToneBias": 0.87,
+    "octaveJumpProb": 0.02,
+    "articulation": "legato",
+    "emptyBarBias": 0.12
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.44,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.89,
+    "register": [
+      28,
+      44
+    ],
+    "passingTones": [
+      "P5",
+      "M2",
+      "M3"
+    ],
+    "anticipationProb": 0.13
+  }
+}

@@ -1,0 +1,54 @@
+day = 31
+title = "Chant it or sing it"
+minutes = 25
+gate = "sung-hook"
+
+[[step]]
+kind = "review"
+item = "day-030/refrain-tap"
+text = "Warm up: the eight-bar hook rhythm."
+
+[[step]]
+kind = "read"
+text = """
+A **chanted** hook stays on one note: rhythm, repetition and the crowd's voice do the work. A **sung** hook adds pitch: a few notes close together, in the song's key, usually ending on the key's home note so it sounds finished. Both are everywhere in rap, and plenty of songs chant the verse and sing the hook.
+
+To pitch a hook, record it into the hook's Melody cell on a few keys instead of one. Keep the rhythm you already tapped, choose notes near the song's home note (the Song view shows the key), and end on home. The hands play it back on the stage; sing along to yourself if you like.
+
+Two new checks: *melody in hook*, the first hook has melody notes; and *hook ends home*, its melody's last note is the key's home note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hook-tune"
+text = "A hook tune in C minor: five notes, a small range, ending on C."
+
+[[step]]
+kind = "try"
+exercise = "hook-tune"
+text = "Play it with your right hand at your own pace."
+
+[[step]]
+kind = "make"
+id = "sung-hook"
+tool = "flow"
+text = "Record Song 1's hook into its Melody cell as a short tune on a few keys near the home note, ending on home. If you would rather keep it chanted, keep it on one key and mark the home-note check intended."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["melody:hook", "ends-home:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and roll your shoulders."
+
+[[step]]
+kind = "make"
+id = "hook-choice"
+tool = "notebook"
+text = "Play the hook chanted (your *Song 1, hook* version) and sung, and write a line or two on what each does to the song."
+targets = ["words:20"]
+
+[[exercise]]
+id = "hook-tune"
+tempo = 88
+meter = [4, 4]
+right = "C4 q, C4 q, Eb4 e, F4 e, G4 q | F4 e, Eb4 e, C4 h. | C4 q, C4 q, Eb4 e, F4 e, G4 q | Bb4 e, G4 e, F4 e, Eb4 e, C4 h"

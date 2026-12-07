@@ -1,0 +1,80 @@
+day = 3
+title = "The click on two and four"
+minutes = 20
+gate = "two-four-backbeat"
+
+[[step]]
+kind = "review"
+item = "day-002/backbeat"
+text = "Warm up with the backbeat: boom, crack, boom, crack."
+
+[[step]]
+kind = "read"
+text = """
+Counting out loud can feel a little silly at first, but it's a drummer's oldest tool. When your voice says the numbers and your fingers land on them, the beat starts to live in you rather than in the click.
+
+Say every number, even on a beat where nothing is played. Today's groove has eight bars, and in bars four and eight beat three is a **rest**: a beat you count but don't play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eight-bars"
+view = "top"
+text = "Eight bars of the backbeat. In bars four and eight, “three” is a rest: counted, not played."
+
+[[step]]
+kind = "timed"
+exercise = "eight-bars"
+text = "Play along, counting every number out loud, the rest on “three” included."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back twice, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the click steps back. Until today it sounded on every beat; this time it sounds only on beats **two and four**, right with your snare. Beats one and three are yours to supply, with your kick and your voice.
+
+This is how a steady beat moves from the click into you. If the click and your snare drift apart, don't stop: keep counting, and nudge the next snare back onto it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-four-backbeat"
+text = "Listen: the click only on “two” and “four”, together with the snare."
+
+[[step]]
+kind = "timed"
+exercise = "two-four-backbeat"
+text = "Your turn. Count all four numbers out loud; the click answers you on two and four."
+
+[[step]]
+kind = "perform"
+exercise = "two-four-backbeat"
+text = "One take with the click on two and four, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 3: counting out loud, a rest counted through, and the click moving to two and four. Tomorrow a third sound joins in: the closed hi-hat.
+"""
+
+[[exercise]]
+id = "eight-bars"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 4, kick = "x.x. x.x. x.x. x... x.x. x.x. x.x. x...", snare = ".x.x .x.x .x.x .x.x .x.x .x.x .x.x .x.x", sticking = "L R L R  L R L R  L R L R  L R R  L R L R  L R L R  L R L R  L R R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "two-four-backbeat"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "index"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 4, kick = "x.x. x.x. x.x. x.x.", snare = ".x.x .x.x .x.x .x.x", sticking = "L R L R  L R L R  L R L R  L R L R" }
+check = { window = 120 }

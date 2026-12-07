@@ -1,0 +1,238 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-plugg-2020s-145-detuned-bell-gritty-808",
+  "type": "producer",
+  "name": "Dark Plugg 2020s · 145 BPM · detuned bell, gritty sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dark-plugg"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "rap",
+    "plugg",
+    "producer"
+  ],
+  "relatedGenres": [
+    "dark-plugg",
+    "rage",
+    "memphis-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 156,
+      "mode": 145
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Bm",
+        "F#m",
+        "Fm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "aeolian",
+        "phrygian"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.97,
+      "velocityVar": 0.08
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "lowPassedClap": false,
+      "layerClapOffsetMs": [
+        0,
+        2
+      ],
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.55,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32T",
+            "32"
+          ],
+          "weights": [
+            4,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "bar_4"
+        ],
+        "freqPerBar": 0.55,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.28,
+        "pos": [
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "32nd"
+      ],
+      "velocityRampRange": [
+        40,
+        104
+      ],
+      "rampJitter": 10,
+      "descendProb": 0.3,
+      "gapProb": 0.2,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.85,
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "m7",
+          "P8",
+          "m3"
+        ],
+        "weights": [
+          4,
+          3,
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "longDownGlideProb": 0.5,
+      "register": [
+        17,
+        34
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "register": [
+      74,
+      96
+    ],
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "structure": "riff_loop",
+    "loopVerbatim": true,
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "endVariation": false,
+    "chordToneBias": 0.6,
+    "octaveJumpProb": 0.06,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.15,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "octave_echo"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.98,
+      "seventh": 0.02,
+      "ninth": 0
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

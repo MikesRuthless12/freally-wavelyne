@@ -1,0 +1,45 @@
+day = 33
+title = "Makeup, and a fair comparison"
+minutes = 25
+gate = "matched-bass"
+
+[[step]]
+kind = "read"
+text = """
+A compressor only ever turns sound down, so a compressed part comes out quieter than it went in. **Makeup** turns the whole part back up afterwards, by a set number of decibels.
+
+That matters for comparing. Switch a compressor off and on without makeup, and the off version is louder, and louder seems better (Day 6). To hear what the compressor really does, set Makeup so that pressing C on and off changes nothing in loudness. Then the only difference left is the one that counts: steadiness, punch, or the lack of it.
+"""
+
+[[step]]
+kind = "make"
+id = "matched-bass"
+tool = "mixer"
+text = "Balance the loop, then compress the bass gently, about 3 dB off its loudest notes. Raise Makeup until switching C on and off sounds equally loud, keeping the print at −6 dBFS or under."
+start = { style = "rnb-2000s", seed = 33, bars = 8 }
+targets = ["comp:bass", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "read"
+text = """
+Matching by ear is hard. The Check helps: it lists each strip's loudness. Press Check with the compressor on, note the bass's loudness, switch it off and check again. When the two readings are within about half an LU, the comparison is fair.
+"""
+
+[[step]]
+kind = "make"
+id = "by-numbers"
+tool = "mixer"
+text = "Match the bass's loudness with the compressor on and off by the Check's readings, adjusting Makeup until they agree within half an LU. Finish with it on."
+start = { style = "rnb-2000s", seed = 33, bars = 8 }
+targets = ["comp:bass", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "fair-note"
+tool = "notebook"
+text = "One line: at matched loudness, what did the compressor change in the bass?"
+targets = ["words:10"]

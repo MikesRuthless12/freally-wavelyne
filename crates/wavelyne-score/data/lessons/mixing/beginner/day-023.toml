@@ -1,0 +1,48 @@
+day = 23
+title = "Cut before boost"
+minutes = 25
+gate = "cut-the-honk"
+
+[[step]]
+kind = "read"
+text = """
+When a part sounds wrong, there are two ways to fix it with EQ: boost what is missing, or cut what is in the way. Mixers reach for the cut first. A boost makes the part louder, and louder seems better, so it is easy to fool yourself. A cut takes away only the trouble, leaves headroom, and often lets the parts around it come through by themselves.
+
+In today's loop the counter-melody has a honky middle that pushes against the tune. The instinct is to boost the melody's Mid so it wins. Try the cut instead: the counter's Mid turned down.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Balance and pan the loop as you have learned, the melody leading."
+start = { style = "country-pop", seed = 23, bars = 8 }
+targets = ["lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "cut-the-honk"
+tool = "mixer"
+text = "Turn the counter's Mid down, 3 to 6 dB, until the melody comes clear of it; the Check reads whether that band is cut. Keep the melody at least 1 LU above every other strip."
+start = { style = "country-pop", seed = 23, bars = 8 }
+targets = ["eq:counter:mid-cut", "lead:melody:1"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "boost-instead"
+tool = "mixer"
+text = "For comparison: put the counter's Mid back to 0 and boost the melody's Mid instead, until the melody is just as clear. Listen, then go back to the cut."
+minutes = 3
+start = { style = "country-pop", seed = 23, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "cut-note"
+tool = "notebook"
+text = "One line: how the boost sounded compared with the cut, beyond being louder."
+targets = ["words:10"]

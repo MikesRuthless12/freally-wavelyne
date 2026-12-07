@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ⛔⛔ THE macOS USAGE STRINGS — TASK-109A.
+
+  ⛔⛔ WITHOUT THESE, macOS DOES NOT DENY THE CAPTURE. IT KILLS THE PROCESS.
+  TCC terminates an application that reaches for a camera or a microphone with
+  no usage description in its bundle — so the symptom is not a refused stream
+  and a message, it is Freally Wavelyne vanishing the instant somebody presses the
+  microphone button, with a crash report nobody can read.
+
+  ⚠ Tauri merges this file into the generated Info.plist for macOS bundles. It
+  is referenced from `bundle.macOS.files` in tauri.conf.json, and the gate in
+  tests/the_bundle_carries_the_sandbox.rs couples the two — a plist nothing
+  references is a mechanism with no caller in a config file where no compiler
+  can see it, and that is this project's most-recorded defect.
+
+  ⛔ ENGLISH ONLY, AND IT IS A WRITTEN EXCEPTION, NOT AN OVERSIGHT.
+  Owner's decision, 2026-09-09. This product ships eighteen locales with a
+  parity gate over them, and that gate will never look at this file: Tauri has
+  no configuration key for <lang>.lproj/InfoPlist.strings, so localising these
+  two sentences needs a post-bundle step nobody has budgeted. The exception is
+  recorded in docs/product-roadmap.md's Phase 9.5 decision block.
+
+  ⚠ THE PROSE MATTERS. macOS shows these sentences verbatim in the system
+  permission dialog, and they are the only place Wavelyne can say why it is
+  asking. Both name the collaborator rather than the feature, because "for
+  WebRTC" is not a reason a producer can weigh.
+-->
+<plist version="1.0">
+  <dict>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Freally Wavelyne uses your microphone so the other producers in your session can hear you talk (your voice goes straight to them and never to a server), and to record what you play: your takes, and Wavelyne Retro Record's last minutes, kept only in this computer's memory until you save them.</string>
+
+    <key>NSCameraUsageDescription</key>
+    <string>Freally Wavelyne uses your camera so the other producers in your session can see you. Your video goes straight to them and never to a server.</string>
+  </dict>
+</plist>

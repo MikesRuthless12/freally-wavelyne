@@ -1,0 +1,159 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2010s-148-bright-pluck",
+  "type": "artist",
+  "name": "Rage 2010s · 148 BPM · bright pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "rap",
+    "rage",
+    "trap"
+  ],
+  "relatedGenres": [
+    "rage",
+    "cloud-rap",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 119,
+      "max": 152,
+      "mode": 148
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "continuous": false,
+      "fillDensity": 0.55,
+      "rolls": {
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.3,
+        "velocityRamp": true,
+        "burstOnly": true
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "distortion": "light",
+      "clipping": false,
+      "slideProb": 0.2,
+      "slidesPer4Bars": [
+        0,
+        1
+      ],
+      "slideIntervals": {
+        "values": [
+          "P8"
+        ],
+        "weights": [
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    },
+    "percs": {
+      "densityPerBar": [
+        2,
+        5
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "chordToneBias": 0.82,
+    "timbreHint": "bright_pluck"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "vi"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        2,
+        4
+      ],
+      "verse": 16,
+      "hook": 16
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.7,
+        "beats": 2
+      },
+      "switchUpProb": 0
+    }
+  }
+}

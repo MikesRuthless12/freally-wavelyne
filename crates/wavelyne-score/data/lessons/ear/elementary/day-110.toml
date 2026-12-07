@@ -1,0 +1,48 @@
+day = 110
+title = "Two, five, one in F"
+minutes = 25
+gate = "prog-two-five-f"
+
+[[step]]
+kind = "review"
+item = "day-109/tune-waltz-am"
+text = "Warm up: minor waltz tunes."
+
+[[step]]
+kind = "read"
+text = """
+ii–V–I in F: G minor, C, F. Some questions start on ii, some on home, and one stops on V.
+
+When a question starts on ii, there's no home chord to lean on at first. Listen to the whole phrase before you play: by the end you'll have heard home, and you can work backwards from it. Two chords before home is ii; the one just before is V.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-two-five-f"
+memory = true
+text = "Listen to a few progressions in F."
+
+[[step]]
+kind = "ask"
+exercise = "prog-two-five-f"
+text = "Play each bass line back, in F."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few breaths."
+
+[[step]]
+kind = "ask"
+exercise = "tune-wide-g"
+text = "Wide tunes in G, from G up to F sharp. The first note of each bar is lit."
+
+[[exercise]]
+id = "prog-two-five-f"
+tempo = 72
+ear = { kind = "progression", seed = 1101, count = 4, key = "F", progressions = ["ii V I", "I ii V I", "I vi ii V"], range = ["D2", "D5"] }
+
+[[exercise]]
+id = "tune-wide-g"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1102, count = 5, bars = 2, span = 7, lengths = ["q", "e", "h"], key = "G" }

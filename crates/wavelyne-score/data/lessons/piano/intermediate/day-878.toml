@@ -1,0 +1,76 @@
+day = 878
+title = "Lantern Song from memory: the first half"
+minutes = 25
+gate = "lan-878"
+
+[[step]]
+kind = "review"
+item = "day-877/gig-877b"
+text = "Warm up: the Gigue."
+
+[[step]]
+kind = "read"
+text = """
+Playing from memory frees your eyes and ears for the sound. Memory holds best with several roots: the shape of the hand, the sound of the tune, and the harmony — E flat, A flat, E flat, B flat 7 in the first four bars.
+
+Say the chords to yourself before you play. Then play bars 1 to 8 without the music, four bars at a time.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lan-878a"
+memory = true
+text = "Bars 1–4 from memory."
+
+[[step]]
+kind = "try"
+exercise = "lan-878b"
+memory = true
+text = "Bars 5–8 from memory."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "lan-878"
+memory = true
+text = "Bars 1–8 from memory, in time."
+
+[[step]]
+kind = "perform"
+exercise = "rd-878"
+text = "Sight-reading in E flat, in three."
+
+[[exercise]]
+id = "lan-878a"
+tempo = 58
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, Ab5 q 4, Eb5+C6 h 1+5 | Bb5 q. 4, G5 e 2, Eb5 q 1, G5 q 3 | Ab4+F5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "lan-878b"
+tempo = 58
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "lan-878"
+tempo = 58
+meter = [4, 4]
+breathe = [4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, Ab5 q 4, Eb5+C6 h 1+5 | Bb5 q. 4, G5 e 2, Eb5 q 1, G5 q 3 | Ab4+F5 h. 1+5, r q | Bb4 q 1, Eb5 q 2, G5 q. 4, F5 e 3 | Eb5 q 1, G5 q 3, C6 q. 5, Bb5 e 4 | C6 q. 5, Bb5 e 4, A5 q 3, C6 q 5 | D5+Bb5 h. 1+5, r q"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, G2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2 | Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2 | Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | C3 e 5, G3 e 2, C4 e 1, G3 e 2, C3 e 5, G3 e 2, C4 e 1, G3 e 2 | F2 e 5, C3 e 2, Eb3 e 1, C3 e 2, F2 e 5, C3 e 2, Eb3 e 1, C3 e 2 | Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2, Bb2 e 5, F3 e 2, Bb3 e 1, F3 e 2"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "rd-878"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "h", "h.", "e"], range = 8, seed = 8781 }
+check = { window = 80 }

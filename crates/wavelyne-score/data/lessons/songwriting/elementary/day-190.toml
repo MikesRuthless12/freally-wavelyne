@@ -1,0 +1,41 @@
+day = 190
+title = "Rock: the riff is the hook"
+minutes = 30
+gate = "rock-start"
+
+[[step]]
+kind = "make"
+id = "rock-titles"
+tool = "notebook"
+minutes = 4
+text = "Six short, hard titles of one or two words, the kind you could shout across a room."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Rock songs often start from a **riff**: a short figure, usually on guitar or bass, that the whole song hangs on. It can open the song, come back between sections, sit under the chorus, and be the thing people hum on the way home — a hook without words.
+
+The harmony is often plain and strong: **power chords**, just a root and a fifth, played loud. The form is verse–chorus, often with an instrumental **solo** where a bridge would be, and the arrangement swings between quiet and loud.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-start"
+tool = "song"
+minutes = 8
+start = { style = "rock", seed = 190, song = true }
+text = "Start a new song from today's rock example and shape it: an intro of four bars for the riff, eight-bar verses, and a bridge before the last chorus."
+targets = ["intro:4", "bars:verse:8", "form:verse-chorus-bridge"]
+
+[[step]]
+kind = "make"
+id = "rock-title"
+tool = "notebook"
+minutes = 2
+text = "Choose one title from your list and write it on a line of its own."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *amp on*. Tomorrow, the riff."

@@ -1,0 +1,67 @@
+day = 453
+title = "E minor and B♭ at speed"
+minutes = 25
+gate = "em-72"
+
+[[step]]
+kind = "review"
+item = "day-452/hb-452"
+text = "Warm up: Harbour Bourrée."
+
+[[step]]
+kind = "read"
+text = "The other two keys: E minor up to ♩ = 72, and B♭ — the newest fingering — a little behind it, up to ♩ = 68. Then a read in B♭ while the key is in your fingers, and the trolls a little faster."
+
+[[step]]
+kind = "timed"
+exercise = "em-72"
+text = "E minor, hands together, to ♩ = 72."
+
+[[step]]
+kind = "timed"
+exercise = "bb-68"
+text = "B♭ major, hands together, to ♩ = 68."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read453"
+text = "Sight-reading in B♭: name the two flats, then go."
+
+[[step]]
+kind = "timed"
+exercise = "mk-453"
+text = "The Mountain King, up the ladder: staccato above, legato below."
+
+[[exercise]]
+id = "em-72"
+tempo = 63
+scale = { key = "E", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 63, to = 72, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "bb-68"
+tempo = 60
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 60, to = 68, step = 4 }
+check = { window = 60, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "read453"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "h", "e"], range = 6, seed = 4531 }
+check = { window = 90 }
+
+[[exercise]]
+id = "mk-453"
+tempo = 88
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "both"
+ladder = { from = 88, to = 108, step = 4 }
+check = { window = 60, touch = { right = "staccato", left = "legato" } }

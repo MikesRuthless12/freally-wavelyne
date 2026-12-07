@@ -1,0 +1,99 @@
+day = 40
+title = "Ledger lines round Middle C"
+minutes = 25
+gate = "low-treble-read"
+
+[[step]]
+kind = "review"
+item = "day-039/along-piece"
+text = "Warm up: play along with the stage's left hand."
+
+[[step]]
+kind = "read"
+text = """
+The space between the staves belongs to both hands. Middle C has its own short **ledger line**, and the notes near it borrow more.
+
+Below the treble staff: Middle C on one ledger line, B just under it, A on a second ledger line. Above the bass staff: Middle C on one ledger line, D just over it, E on a second. The right hand reads them from the treble, the left from the bass — the same keys written two ways.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ledger-drill-right"
+text = "Right hand: notes hanging below the treble staff. Count the ledger lines down from Middle C."
+
+[[step]]
+kind = "try"
+exercise = "ledger-drill-left"
+text = "Left hand: notes climbing above the bass staff. Count up from Middle C's ledger line."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "low-treble-read"
+text = "Right thumb on the A below Middle C. The whole tune lives on the ledger lines under the treble staff."
+
+[[step]]
+kind = "timed"
+exercise = "low-treble-read"
+text = "In time."
+
+[[step]]
+kind = "try"
+exercise = "high-bass-read"
+text = "Left little finger on G, in the top space of the bass staff. This tune climbs over the staff onto its ledger lines."
+
+[[step]]
+kind = "timed"
+exercise = "high-bass-read"
+text = "In time, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in F: the look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "ledger-drill-right"
+tempo = 54
+meter = [4, 4]
+drill = { find = ["A3", "B3", "C4", "D4"], hand = "right", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "ledger-drill-left"
+tempo = 54
+meter = [4, 4]
+drill = { find = ["B3", "C4", "D4", "E4"], hand = "left", count = 12 }
+check = { window = 150 }
+
+[[exercise]]
+id = "low-treble-read"
+tempo = 63
+meter = [4, 4]
+right = "C4 q 3, B3 q 2, A3 q 1, B3 q 2 | C4 h 3, E4 h 5 | D4 q 4, C4 e 3, B3 e 2, C4 q 3, A3 q 1 | B3 q 2, D4 q 4, C4 h 3 | E4 q 5, D4 q 4, C4 q 3, B3 q 2 | A3 h 1, C4 h 3 | B3 e 2, C4 e 3, D4 q 4, B3 q 2, C4 q 3 | A3 w 1"
+
+[[exercise]]
+id = "high-bass-read"
+tempo = 63
+meter = [4, 4]
+left = "G3 q 5, B3 q 3, C4 q 2, D4 q 1 | C4 h 2, A3 h 4 | B3 q 3, C4 e 2, D4 e 1, C4 q 2, B3 q 3 | A3 w 4 | B3 q 3, D4 q 1, C4 q 2, A3 q 4 | B3 h 3, G3 h 5 | A3 e 4, B3 e 3, C4 q 2, B3 q 3, A3 q 4 | G3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 401 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 402 }
+check = { notes = 0.85, window = 120 }

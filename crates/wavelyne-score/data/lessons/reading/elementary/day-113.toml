@@ -1,0 +1,82 @@
+day = 113
+title = "Long notes in six-eight"
+minutes = 25
+gate = "six-ties"
+
+[[step]]
+kind = "review"
+item = "day-112/sixteen-week-piece"
+text = "Warm up: the review piece in six-eight."
+
+[[step]]
+kind = "read"
+text = """
+In 6/8 a whole bar of sound is a **dotted half note**: six eighths, two big beats. And notes can be tied over the bar line, just as in four, so a note might sound for a bar and a half.
+
+Long notes are where readers lose count. Keep the eighths ticking in your head — "one two three four five six" — right through every held note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-ties"
+text = "Listen, counting six. Some notes ring right across the bar line."
+
+[[step]]
+kind = "try"
+exercise = "six-ties"
+text = "Read it slowly. Hold each tied note to the end of its second part — don't strike it again."
+
+[[step]]
+kind = "timed"
+exercise = "six-ties"
+text = "In time, counting through every long note."
+
+[[step]]
+kind = "break"
+text = "Sit back and breathe out slowly."
+
+[[step]]
+kind = "try"
+exercise = "six-rests"
+text = "Now the silences: a whole big beat's rest, and rests of a single eighth. Count them as carefully as the notes."
+
+[[step]]
+kind = "timed"
+exercise = "six-rests"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "six-ties"
+tempo = 66
+meter = [6, 8]
+right = "E5 q, D5 e, C5 q. ~ | C5 q., E5 q. | G5 h. ~ | G5 q., F5 q. | E5 q, F5 e, G5 q, E5 e | D5 h. ~ | D5 q., B4 q. | C5 h."
+left = "C3 h. | A2 h. | E3 h. | D3 h. | C3 h. | G2 h. | G2 h. | C3 h."
+
+[[exercise]]
+id = "six-rests"
+tempo = 66
+meter = [6, 8]
+right = "C5 e, E5 e, G5 e, r q. | A5 q, r e, G5 q, r e | F5 e, E5 e, D5 e, r e, E5 e, F5 e | E5 q., r q. | G5 e, r e, E5 e, C5 q, E5 e | D5 h. | r q., B4 e, C5 e, D5 e | C5 h."
+left = "C3 h. | F3 h. | G2 h. | C3 h. | E3 h. | G2 h. | G2 h. | C3 h."
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 1131 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 1132 }
+check = { notes = 0.85, window = 100 }

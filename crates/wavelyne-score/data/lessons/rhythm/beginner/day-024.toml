@@ -1,0 +1,57 @@
+day = 24
+title = "Eighths in three"
+minutes = 20
+gate = "three-four-eighths"
+
+[[step]]
+kind = "review"
+item = "day-023/long-and-short"
+text = "Warm up: long notes and quick ones side by side."
+
+[[step]]
+kind = "read"
+text = """
+In three, eighths count the same way as in four: "ONE-and, two-and, three-and". A bar full of eighths has six of them. The strong "one" still leads each bar, even when it is only an eighth long.
+
+Give the first note of every bar a little weight, and the waltz will keep its sway even when the notes get quicker.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-four-eighths"
+text = "Eight bars in three with eighths in different places. Count along with the stage."
+
+[[step]]
+kind = "timed"
+exercise = "three-four-eighths"
+text = "Count “ONE-and, two-and, three-and”, leaning on each “one”, the eighths even."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway in three for a few bars, then sit back down."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-on-one"
+text = "Day 10's waltz, with the click on “one” only. You keep “two” and “three” in place."
+
+[[step]]
+kind = "perform"
+exercise = "three-four-eighths"
+text = "Today's rhythm in one take, each bar's “one” leading."
+
+[[exercise]]
+id = "three-four-eighths"
+tempo = 80
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e q q | q e e q | e e e e q | h. | q q e e | e e q q | e e e e e e | h." }
+check = { window = 120, held = 0.8, accents = "one" }
+
+[[exercise]]
+id = "waltz-on-one"
+tempo = 80
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q | h q | q q q | q h | h q | q rq q | h q | h rq" }
+check = { window = 120, held = 0.8 }

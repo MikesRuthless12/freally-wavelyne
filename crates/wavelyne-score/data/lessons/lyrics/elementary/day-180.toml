@@ -1,0 +1,46 @@
+day = 180
+title = "Notes that belong"
+minutes = 30
+gate = "belong"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a fruit stall in the rain. The awning sagging with water, the stacked oranges, the paper bags going soft, the seller's cold hands."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Under every bar of your melody there is a chord. A melody note that belongs to that chord, one of its own notes, sounds stable and sure. A note that doesn't belong sounds like it is passing through on its way somewhere.
+
+Both are useful. The strong beats, beat one and beat three, usually want **chord tones**, so the melody feels anchored. The notes between them can wander.
+
+A new target: **chord-tones:60** checks that at least 60 in every 100 of the melody's strong-beat notes are chord tones. To find a chord's notes, solo the Chords row and play along on the keys until you match it.
+"""
+
+[[step]]
+kind = "make"
+id = "belong"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and look at the notes your Hook puts on beats one and three. Move any that clash with their chord to a chord tone close by, keeping the shape you gave the line."
+targets = ["chord-tones:60", "fits"]
+
+[[step]]
+kind = "break"
+text = "Play the chord under your title on the keys, and hum each of its notes in turn."
+
+[[step]]
+kind = "read"
+text = "Play the Hook. Where a strong-beat note still doesn't belong, ask whether you want the tension. A clash on the title can be the moment the listener remembers; mark it intended if so."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Anchored*. One line: a note you moved to the chord, and one you kept outside it on purpose."
+targets = ["words:12"]

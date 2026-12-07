@@ -1,0 +1,38 @@
+day = 12
+title = "Fifteen minutes, faders only"
+minutes = 30
+gate = "long-balance"
+
+[[step]]
+kind = "read"
+text = """
+Today is a longer balance, on purpose. With fifteen minutes on one loop you will find yourself moving a fader up, then back down to nearly where it was. That is normal: a balance settles by small corrections, and the time spent listening between moves matters more than the moves.
+
+When the time is up, play a finished house record you know, at your usual listening volume, then your loop. Most streaming players already bring tracks to a similar loudness, which makes the comparison fairer. Do not try to copy it. Notice where its kick, its bass and its top line sit against each other, and where yours sit.
+"""
+
+[[step]]
+kind = "make"
+id = "long-balance"
+tool = "mixer"
+text = "Fifteen minutes with faders only: start from silence, build from the melody, and keep refining. Finish with the melody at least 1 LU above every other strip and the print at −6 dBFS or under."
+minutes = 15
+start = { style = "house", seed = 12, bars = 8 }
+targets = ["timer", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from all sound."
+
+[[step]]
+kind = "make"
+id = "against-record"
+tool = "notebook"
+text = "Play a finished house record, then your loop. Write three lines comparing them: the kick, the bass, and the top line."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+A finished record has been through many stages yours has not, so it will sound bigger. What you are looking for is direction: if its bass sits much higher against its kick than yours, that is worth knowing. Tomorrow you work in smaller steps still.
+"""

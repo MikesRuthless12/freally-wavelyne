@@ -1,0 +1,55 @@
+day = 125
+title = "The two-stroke study, played as music"
+minutes = 25
+gate = "two-strokes-concert"
+
+[[step]]
+kind = "review"
+item = "day-124/two-strokes"
+text = "Warm up: the study, with the click on “one”."
+
+[[step]]
+kind = "read"
+text = """
+Today the study is a performance. Give each part its own character:
+
+- the opening **p**, the free-stroke melody light and flowing, with a small breath after bar four;
+- the middle **f** and singing, the rest-stroke melody in front, a breath after bar twelve;
+- the return **p** again, slowing into the last E minor and holding it.
+
+Choose a tone colour for each part too, if you like: warm near the neck for the outer parts, over the sound hole for the middle. The click gives only the count-in.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "two-strokes-concert"
+text = "Count-in only. Three parts, three characters."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths."
+
+[[step]]
+kind = "perform"
+exercise = "two-strokes-concert"
+text = "One take, as a performance."
+
+[[step]]
+kind = "read"
+text = """
+That's the free stroke and planting. Your right hand now has both strokes and knows when to use each: rest strokes to make a melody sing, free strokes for arpeggios, chords and crossings; and it plants its fingers to prepare a note and to stop one.
+
+Next the left hand has its turn: **slurs**, notes the left hand sounds by itself, hammering on and pulling off.
+"""
+
+[[exercise]]
+id = "two-strokes-concert"
+tempo = 80
+meter = [3, 4]
+click = "first"
+picking = "fingers"
+key = "Em"
+breathe = [4, 12]
+rit = 2
+tab = "6:0+1:0 q p+a, 1:2 e i free, 1:3 e m free, 1:2 e i free, 1:0 e m free | 5:0+2:1 q p+m, 2:0 e i free, 2:1 e m free, 2:3 e i free, 2:1 e m free | 5:2+1:2 q p+a, 1:0 e i free, 2:4 e m free, 1:0 e i free, 1:2 e m free | 6:0+1:0 h. p+a | 5:3+1:0 e p+a rest, 3:0 e i free, 2:1 e m free, 3:0 e i free, 2:1 e m free, 3:0 e i free | 5:0+1:0 e p+a rest, 3:2 e i free, 2:1 e m free, 3:2 e i free, 2:1 e m free, 3:2 e i free | 5:2+1:2 e p+a rest, 3:2 e i free, 2:0 e m free, 3:2 e i free, 2:0 e m free, 3:2 e i free | 6:0+1:3 e p+a rest, 3:0 e i free, 2:0 e m free, 3:0 e i free, 2:0 e m free, 3:0 e i free | 5:3+1:3 e p+a rest, 3:0 e i free, 2:1 e m free, 3:0 e i free, 2:1 e m free, 3:0 e i free | 5:0+1:0 e p+a rest, 3:2 e i free, 2:1 e m free, 3:2 e i free, 2:1 e m free, 3:2 e i free | 5:2+1:2 e p+a rest, 3:2 e i free, 2:0 e m free, 3:2 e i free, 2:0 e m free, 3:2 e i free | 5:2+1:2 e p+a rest, 3:2 e i free, 2:0 e m free, 3:2 e i free, 2:0 e m free, 3:2 e i free | 6:0+1:0 q p+a, 1:2 e i free, 1:3 e m free, 1:2 e i free, 1:0 e m free | 5:0+2:1 q p+m, 2:0 e i free, 2:1 e m free, 2:3 e i free, 2:1 e m free | 5:2+1:2 q p+a, 1:0 e i free, 2:4 e m free, 1:0 e i free, 1:2 e m free | 6:0+5:2+4:2+3:0+2:0+1:0 h."
+check = { window = 100 }

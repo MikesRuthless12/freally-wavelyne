@@ -1,0 +1,197 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2010s-113-organ-and-piano-16th-note-hats-ii",
+  "type": "producer",
+  "name": "Amapiano 2010s · 113 BPM · organ and piano, 16th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "amapiano",
+    "african",
+    "dance"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afro-house",
+    "house",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 110,
+      "max": 116,
+      "mode": 113
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.06,
+      "tresilloBias": 0.05,
+      "offbeat8thShare": 0.04
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.68,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "snap",
+        "pedalHat"
+      ],
+      "densityPerBar": [
+        5,
+        8
+      ],
+      "placement": "any",
+      "gainOffsetDb": -5
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.6,
+    "register": [
+      26,
+      41
+    ],
+    "glideProb": 0.5,
+    "anticipationProb": 0.26,
+    "cellShapes": [
+      [
+        "1",
+        "5",
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "b7",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "4",
+        "1"
+      ],
+      [
+        "1",
+        "5"
+      ]
+    ],
+    "passingTones": [
+      "P5",
+      "m7"
+    ]
+  },
+  "melody": {
+    "register": [
+      57,
+      81
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "call_response",
+    "contour": {
+      "riff": 0.42,
+      "descend": 0.3,
+      "arch": 0.28
+    },
+    "chordToneBias": 0.7,
+    "endVariation": true,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "timbreHint": "organ_and_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 4,
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        74
+      ]
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

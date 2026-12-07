@@ -1,0 +1,63 @@
+day = 73
+title = "Sixths: stretching the hand"
+minutes = 25
+gate = "sixths-rh"
+
+[[step]]
+kind = "review"
+item = "day-072/g-tune-pedal"
+text = "Warm up: the tune in G with the pedal."
+
+[[step]]
+kind = "read"
+text = """
+You know seconds, thirds, fourths and fifths. A **sixth** is one more: from C up to A, skipping four letters between. On the staff, a sixth goes from a line to a space (or a space to a line) with two notes of the other kind between them.
+
+A sixth is wider than a five-finger position, so the hand **stretches**: the thumb stays where it is and finger 5 reaches one key further. Keep the hand soft as it opens — a stretch should never feel tight.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixths-rh"
+view = "top"
+text = "From above: the hand opens from a fifth to a sixth and closes again."
+
+[[step]]
+kind = "try"
+exercise = "sixths-rh"
+text = "Fifths and sixths in the right hand: C–G, then C–A."
+
+[[step]]
+kind = "try"
+exercise = "sixths-lh"
+text = "The same in the left hand: little finger on C, the thumb stretching to A."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out."
+
+[[step]]
+kind = "try"
+exercise = "sixths-moving"
+text = "Sixths moving up the keys: both fingers step together."
+
+[[exercise]]
+id = "sixths-rh"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, G4 q 5, C4 q 1, A4 q 5 | C4+G4 h 1+5, C4+A4 h 1+5 | C4 q 1, A4 q 5, G4 q 4, E4 q 2 | C4 w 1"
+check = { window = 120, spread = 40 }
+
+[[exercise]]
+id = "sixths-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, G3 q 1, C3 q 5, A3 q 1 | C3+G3 h 5+1, C3+A3 h 5+1 | C3 q 5, A3 q 1, G3 q 2, E3 q 4 | C3 w 5"
+check = { window = 120, spread = 40 }
+
+[[exercise]]
+id = "sixths-moving"
+tempo = 56
+meter = [4, 4]
+right = "C4+A4 h 1+5, D4+B4 h 1+5 | E4+C5 h 1+5, D4+B4 h 1+5 | C4+A4 w 1+5"
+check = { window = 120, spread = 40 }

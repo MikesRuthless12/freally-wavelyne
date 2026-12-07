@@ -1,0 +1,39 @@
+day = 65
+title = "True peak"
+minutes = 25
+gate = "under-ceiling"
+
+[[step]]
+kind = "read"
+text = """
+The peak meter reads the samples, the separate measured points that make up digital sound. When those points are turned back into a smooth wave for your speakers, the wave can rise a little higher *between* two samples than either of them. That higher point is the **true peak**, measured in dBTP.
+
+It matters most when a mix is turned into a streaming file, which can raise those peaks further. A common ceiling for files sent to streaming services is a true peak of at most **−1 dBTP**, so that nothing clips after conversion.
+
+Today you find how loud this trap loop can go with its true peak at −1 dBTP or under, using the Master and the compressors.
+"""
+
+[[step]]
+kind = "make"
+id = "under-ceiling"
+tool = "mixer"
+text = "Mix the loop, compressing the bass and melody to steady them, then raise the Master as far as you can while the print's true peak stays at −1 dBTP or under. The Check reads the true peak."
+start = { style = "trap", seed = 65, bars = 8 }
+targets = ["true-peak:-1", "comp:bass"]
+
+[[step]]
+kind = "make"
+id = "how-loud"
+tool = "notebook"
+text = "Write the loudness the print reached at that ceiling, in LUFS."
+targets = ["words:6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "read"
+text = """
+If the print reached −14 LUFS under that ceiling, the loop has a narrow gap between peak and loudness. If it fell short, the gap is wider, and the drums are usually why: their short hits set the peak. Tomorrow you work on that gap with the tools you have.
+"""

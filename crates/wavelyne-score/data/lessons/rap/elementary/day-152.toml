@@ -1,0 +1,54 @@
+day = 152
+title = "A title that holds the idea"
+minutes = 30
+gate = "title-spot"
+
+[[step]]
+kind = "read"
+text = """
+Now that the song exists, test its title. A concept song's title has to hold the whole road in a few words — and, ideally, mean more after the twist than before it.
+
+Three tests. Is it **sayable**: could someone ask for the song by it? Is it **specific**: does it belong to this song and no other? Does it **turn**: does the twist change what it means? A title that passes all three is rare; two out of three is a strong title.
+
+Then its place in the hook. The first line greets the listener with it. The last line spotlights it, especially if it's the hook's shortest. Somewhere in the middle, it can hide — which suits a title that only reveals itself after the twist.
+"""
+
+[[step]]
+kind = "make"
+id = "title-list"
+tool = "notebook"
+minutes = 6
+text = "Warm-up: write eight possible titles, including the one you have. Mark each with the tests it passes."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "make"
+id = "title-spot"
+tool = "flow"
+text = "Set the title you choose, place it in the Hook to greet, spotlight or hide, and fill every Hook. Tap any changed line."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["title:hook", "grade:hookReturns", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the title to the room as if introducing the song on a stage."
+
+[[step]]
+kind = "read"
+text = """
+As on the first concept song, the last hook may change one small thing the twist has earned — a word, a pronoun, a number on the countdown — while its returning line stays whole.
+"""
+
+[[step]]
+kind = "make"
+id = "last-hook"
+tool = "flow"
+text = "If the twist has earned it, change one small thing in the last Hook, keeping its returning line whole. Tap it."
+targets = ["grade:refrain", "fits"]
+
+[[step]]
+kind = "make"
+id = "title-note"
+tool = "notebook"
+text = "Save a version called 'title'. Write the title, the tests it passes, and why it sits where it does in the Hook."
+targets = ["items:2"]

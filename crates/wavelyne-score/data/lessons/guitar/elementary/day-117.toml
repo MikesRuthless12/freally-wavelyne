@@ -1,0 +1,79 @@
+day = 117
+title = "The major pentatonic, and a country lick"
+minutes = 25
+gate = "country-lick"
+
+[[step]]
+kind = "review"
+item = "day-116/call-answer"
+text = "Warm up: the call and the answer."
+
+[[step]]
+kind = "read"
+text = """
+Here's a guitarist's favourite trick. Take the minor pentatonic box you know and move it **three frets down**, to the second fret. The shape is the same, every finger in the same place, but now the box's notes are **A, B, C♯, E and F♯**: the **A major pentatonic**. Bright and open where the minor was dark, it's the sound of country, of southern rock and of a lot of happy pop solos.
+
+The home note A is now under your **little finger on string 6** at the fifth fret, under your **index on string 3** at the second, and under your **little finger on string 1** at the fifth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "major-box"
+view = "front"
+text = "The A major pentatonic box at the second fret, up and down, ending on the low A."
+
+[[step]]
+kind = "try"
+exercise = "major-box"
+text = "Your turn. Same shape as the minor box: only its place on the neck has changed."
+
+[[step]]
+kind = "timed"
+exercise = "major-box"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Country lead guitar loves legato. Today's lick hammers up strings 3 and 2, pulls back down to the A on string 3; then hammers up strings 4 and 3 and **slides** string 3 from the fourth fret to the sixth, out of the box, onto C♯. Bar three walks back down with pull-offs, and the lick lands on the low A.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "country-lick"
+text = "The country lick, four bars, bright and even."
+
+[[step]]
+kind = "perform"
+exercise = "country-lick"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the major pentatonic, the minor box's bright twin. Tomorrow you start learning a twelve-bar legato solo for Day 120.
+"""
+
+[[exercise]]
+id = "major-box"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "6:2 e 1, 6:5 e 4, 5:2 e 1, 5:4 e 3, 4:2 e 1, 4:4 e 3, 3:2 e 1, 3:4 e 3 | 2:2 e 1, 2:5 e 4, 1:2 e 1, 1:5 e 4, 1:2 e 1, 2:5 e 4, 2:2 e 1, 3:4 e 3 | 3:2 e 1, 4:4 e 3, 4:2 e 1, 5:4 e 3, 5:2 e 1, 6:5 e 4, 6:2 q 1 | 6:5 w 4"
+check = { window = 100 }
+
+[[exercise]]
+id = "country-lick"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "pick"
+ladder = { from = 64, to = 84, step = 4 }
+tab = "3:2 e 1, 3:4 e 3 H, 2:2 e 1, 2:5 e 4 H, 2:2 e 1 P, 3:4 e 3, 3:2 q 1 P | 4:2 e 1, 4:4 e 3 H, 3:2 e 1, 3:4 e 3 H, 3:6 q 3 S, 2:5 q 2 | 2:5 e 2, 2:2 e 1 P, 3:4 e 3, 3:2 e 1 P, 4:4 e 3, 4:2 e 1 P, 5:4 q 3 | 6:5 w 4"
+check = { window = 100 }

@@ -1,0 +1,51 @@
+day = 35
+title = "Review: Song 1, finished"
+minutes = 30
+review = true
+gate = "song-one"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and a finishing Day. This week Song 1 got its hook, chanted or sung, a second verse that moves, and a shape from intro to last hook. First the drills, then the places you noted yesterday, then Song 1 saved as finished.
+"""
+
+[[step]]
+kind = "review"
+item = "day-029/chant"
+text = "The chanted hook."
+
+[[step]]
+kind = "review"
+item = "day-030/refrain-tap"
+text = "Eight bars, the phrase said twice."
+
+[[step]]
+kind = "review"
+item = "day-033/into-hook"
+text = "The landing into the hook."
+
+[[step]]
+kind = "break"
+text = "A short rest before the finishing pass."
+
+[[step]]
+kind = "make"
+id = "song-one"
+tool = "flow"
+text = "Play Song 1 from the top, rework the places where your attention drifted, retake any bar the Check points to, and save it as *Song 1, finished*."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "song-one-note"
+tool = "notebook"
+text = "Three lines on Song 1: what it says, what its flow does, and one thing you would do differently next time."
+targets = ["words:40"]
+
+[[step]]
+kind = "read"
+text = """
+Song 1 is a complete rap song: two sixteen-bar verses, a hook that returns, an intro, every bar written and tapped. Next week a new song in a new style, and flows that change gear: eighths, triplets and sixteenths.
+"""

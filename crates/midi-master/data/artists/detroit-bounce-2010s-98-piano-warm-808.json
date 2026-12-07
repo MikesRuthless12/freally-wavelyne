@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "detroit-bounce-2010s-98-piano-warm-808",
+  "type": "artist",
+  "name": "Detroit Bounce 2010s · 98 BPM · piano, warm sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "detroit-bounce"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "rap",
+    "michigan rap",
+    "flint"
+  ],
+  "relatedGenres": [
+    "detroit-bounce",
+    "michigan-offgrid",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 92,
+      "max": 105,
+      "mode": 98
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.7,
+      "velocityVar": 0.26
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "ghost": {
+        "prob": 0.18,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.2,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.18,
+      "rolls": {
+        "freqPerBar": 0
+      }
+    },
+    "bass808": {
+      "role": "counter_riff",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "light"
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 32,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      8,
+      14
+    ],
+    "articulation": "staccato",
+    "chordToneBias": 0.4,
+    "timbreHint": "piano"
+  },
+  "countermelody": {
+    "registerOffset": 24,
+    "fillGapsOnly": false
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.84,
+      "seventh": 0.14,
+      "ninth": 0.02
+    },
+    "voicing": {
+      "style": "open",
+      "topVoiceStepwise": false,
+      "register": [
+        53,
+        79
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

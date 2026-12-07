@@ -1,0 +1,102 @@
+day = 48
+title = "Two notes at once"
+minutes = 25
+gate = "dyad-piece"
+
+[[step]]
+kind = "review"
+item = "day-047/waltz-g"
+text = "Warm up: the waltz in G."
+
+[[step]]
+kind = "read"
+text = """
+Until now each hand played one note at a time. Today a hand plays two together. Listen first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dyads-lh"
+memory = true
+text = "Listen: the left hand strikes two notes at once — some close together, some wide apart."
+
+[[step]]
+kind = "read"
+text = """
+Notes played together are written **stacked**, one above the other on the same stem. Read them from the bottom up: find the lower note, then see the interval to the upper one by its shape.
+
+Two notes on neighbouring lines — or neighbouring spaces — are a **third**. Two lines with one line between are a **fifth**. Two notes side by side, one on a line and one in the space next to it, are a **second** — the heads sit shoulder to shoulder.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dyads-lh"
+text = "Left hand, C position. Read each pair bottom up: lower note, then the interval."
+
+[[step]]
+kind = "try"
+exercise = "dyads-rh"
+text = "Right hand: thirds climbing and falling. Both fingers land at exactly the same moment."
+
+[[step]]
+kind = "timed"
+exercise = "dyads-rh"
+text = "In time, the two notes of each pair perfectly together."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers, then let them curl."
+
+[[step]]
+kind = "try"
+exercise = "dyad-piece"
+text = "In G: the right hand's tune over the left hand's fifths and thirds. Read the pairs as shapes."
+
+[[step]]
+kind = "timed"
+exercise = "dyad-piece"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. The look first, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "dyads-lh"
+tempo = 63
+meter = [4, 4]
+left = "C3+G3 h 5+1, C3+E3 h 5+3 | D3+F3 h 4+2, E3+G3 h 3+1 | C3+E3 h 5+3, D3+G3 h 4+1 | C3+G3 w 5+1"
+check = { spread = 60 }
+
+[[exercise]]
+id = "dyads-rh"
+tempo = 63
+meter = [4, 4]
+right = "C4+E4 q 1+3, D4+F4 q 2+4, E4+G4 h 3+5 | D4+F4 q 2+4, C4+E4 q 1+3, D4+F4 h 2+4 | E4+G4 q 3+5, D4+F4 q 2+4, C4+E4 q 1+3, D4+F4 q 2+4 | C4+E4 w 1+3"
+check = { spread = 60 }
+
+[[exercise]]
+id = "dyad-piece"
+tempo = 66
+meter = [3, 4]
+right = "B4 q 3, A4 q 2, G4 q 1 | D5 h 5, C5 q 4 | B4 q 3, C5 e 4, B4 e 3, A4 q 2 | G4 h. 1 | A4 q 2, B4 q 3, C5 q 4 | B4 h 3, A4 q 2 | B4 e 3, A4 e 2, G4 q 1, F#4 q 1 | G4 h. 1"
+left = "G2+D3 h. 5+1 | G2+B2 h. 5+3 | G2+D3 h. 5+1 | C3+E3 h. 2+1 | A2+C3 h. 4+2 | G2+D3 h. 5+1 | A2+D3 h. 4+1 | G2+B2 h. 5+3"
+check = { spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 481 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 482 }
+check = { notes = 0.85, window = 120 }

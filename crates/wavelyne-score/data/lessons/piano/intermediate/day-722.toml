@@ -1,0 +1,55 @@
+day = 722
+title = "Smooth against short"
+minutes = 25
+gate = "ls722-a"
+
+[[step]]
+kind = "review"
+item = "day-720/hail720"
+text = "Warm up: Hailstones, hands together."
+
+[[step]]
+kind = "read"
+text = """
+You've played legato in one hand and staccato in the other in pieces. Now try it in a scale, where there's nowhere to hide: two octaves, hands together, the right hand perfectly smooth while the left hand bounces.
+
+Your hands want to copy each other. The way through is to listen to one hand at a time: first make sure the legato hand really joins its notes, then turn your attention to the staccato hand's shortness. Slow is fine. Then swap.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ls722-a"
+text = "E major: right hand legato, left hand staccato."
+
+[[step]]
+kind = "timed"
+exercise = "ls722-a"
+text = "In time, up the ladder. Keep each hand's touch its own."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ls722-b"
+text = "B flat major, swapped: right hand staccato, left hand legato."
+
+[[step]]
+kind = "timed"
+exercise = "ls722-b"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "ls722-a"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, touch = { right = "legato", left = "staccato" } }
+
+[[exercise]]
+id = "ls722-b"
+tempo = 60
+ladder = { from = 60, to = 76, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 70, touch = { right = "staccato", left = "legato" } }

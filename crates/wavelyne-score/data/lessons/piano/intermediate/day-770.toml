@@ -1,0 +1,47 @@
+day = 770
+title = "Review: ten weeks"
+minutes = 25
+review = true
+gate = "corr770"
+
+[[step]]
+kind = "read"
+text = "Review Day, ten weeks into this stretch. The sarabande's lean, a staccato scale, the tune in A flat with its ties, the tritone — and a performance of the film cue, with its swell."
+
+[[step]]
+kind = "review"
+item = "day-764/sara764"
+text = "The sarabande: step, bow, rise."
+
+[[step]]
+kind = "review"
+item = "day-765/st765-csm"
+text = "C sharp minor, staccato."
+
+[[step]]
+kind = "review"
+item = "day-766/sync766-ab"
+text = "The anticipations in A flat."
+
+[[step]]
+kind = "review"
+item = "day-737/tri737"
+text = "Tritones and their resolutions."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "corr770"
+text = "Corridor at Midnight: from a whisper, up to bars 8–10, and back to silence."
+
+[[exercise]]
+id = "corr770"
+tempo = 69
+meter = [4, 4]
+rit = 1
+right = "D4+F4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | E4+G4+C#5 h 1+2+5, F4+A4+D5 h 1+2+5 | D4+F4+Bb4 h 1+2+5, D4+F4+Bb4 h 1+2+5 | D4+G4+Bb4 h 1+3+5, E4+G4+Bb4 h 1+3+5 | C#4+E4+A4 h 1+2+5, C#4+E4+A4 h 1+2+5 | C#4+E4+G4 h 1+2+4, C#4+E4+A4 h 1+2+5 | F4+A4+D5 h 1+2+5, F4+A4+D5 h 1+2+5 | B3+D4+G#4 h 1+2+5, C#4+E4+A4 h 1+2+5 | E4+G4+Bb4 h 1+3+5, D4+F4+A4 h 1+3+5 | D4+F4+A4 w 1+3+5"
+left = "D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | Bb2 q 1, F2 q 5, Bb2 q 1, F2 q 5 | G2 q 1, D2 q 5, Bb2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | A2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | B2 q 1, E2 q 5, A2 q 1, E2 q 5 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | D2+D3 w 5+1"
+check = { window = 50, spread = 40, dynamics = "swell" }

@@ -1,0 +1,154 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-120-horn-stab",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 120 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1965–1970",
+  "genres": [
+    "funk",
+    "soul",
+    "r&b"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "funk"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 135,
+      "mode": 120
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.55
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.75
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "offSnare": {
+        "pos": [
+          "4&"
+        ],
+        "prob": 0.5
+      },
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1e",
+          "1a",
+          "2e",
+          "2a",
+          "3e",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.14,
+          0.3
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true
+    }
+  },
+  "bassline": {
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      57
+    ],
+    "passingTones": [
+      "m3",
+      "d5",
+      "m7",
+      "P8"
+    ]
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "bVII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "voicing": {
+      "register": [
+        58,
+        82
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "riff_loop",
+    "articulation": "staccato",
+    "timbreHint": "horn_stab"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "hook",
+          "hook",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 2,
+      "hook": 16,
+      "outro": 16
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "switchUpProb": 0.02
+    }
+  }
+}

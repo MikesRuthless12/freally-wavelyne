@@ -1,0 +1,53 @@
+day = 31
+title = "What a compressor does"
+minutes = 25
+gate = "first-squeeze"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. It begins with the tool mixers talk about most.
+
+A **compressor** turns a part down automatically when it gets loud and leaves it alone when it is quiet. The loud and soft moments end up closer together, so the part is steadier and easier to place in a mix.
+
+Each part's strip has one, in the row under its knobs (press Knobs if you cannot see it). It is off until you press its **C** key. Beside the key, a small light glows while the compressor is turning the sound down; hold the pointer over it to read by how much.
+
+Two knobs decide when and how much. **Threshold** is the level where it starts to work: anything louder is turned down, anything quieter is left alone. **Ratio** is how firmly: at 2:1, a note that goes 4 dB over the threshold comes out only 2 dB over.
+"""
+
+[[step]]
+kind = "make"
+id = "first-squeeze"
+tool = "mixer"
+text = "Switch on the melody's compressor with its C key, set Ratio to 2:1, and lower Threshold until the light flickers on the loudest notes only. The Check reads whether the compressor is on."
+start = { style = "pop-2020s", seed = 31, bars = 8 }
+targets = ["comp:melody"]
+
+[[step]]
+kind = "make"
+id = "watch-light"
+tool = "mixer"
+text = "Watch the light as the melody plays. Which notes make it glow, and which leave it dark?"
+minutes = 2
+start = { style = "pop-2020s", seed = 31, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "squashed"
+tool = "mixer"
+text = "Exaggerate it: Threshold down to −40 dB and Ratio to 8:1, and listen to the melody flattened. Then return to your gentle setting."
+minutes = 3
+start = { style = "pop-2020s", seed = 31, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "two-melodies"
+tool = "notebook"
+text = "Two lines: the melody compressed gently, and the melody squashed hard, each described in your own words."
+targets = ["items:2"]

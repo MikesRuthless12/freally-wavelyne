@@ -1,0 +1,53 @@
+day = 120
+title = "Three steps up"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a ladder leaning against a wall. The rungs under your feet, the wobble, the view from the top step, the hand that holds it steady."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Lyric fourteen is built as a climb in three steps: Verse, Pre-Chorus, Hook. Each step gets its own shape on purpose.
+
+The **Verse** sits still: matched lines, a settled rhyme scheme, plain facts. The **Pre-Chorus** leans: an odd number of lines, uneven lengths, open rhymes, a question. The **Hook** lands: even lines, matched lengths, closed rhymes, and the title in the spotlight.
+
+You met the Pre-Chorus in Lyric seven. This time the whole climb is planned, and you start at the top, with the Hook, so the other two steps know where they are heading.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Start a new song from today's example. Write the first Hook as four lines, two bars each, rhymed AABB, with the title as its last line."
+targets = ["lines:hook:4", "title:last", "scheme:hook:AABB", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up, reach as high as you can, hold it for five seconds, and let go."
+
+[[step]]
+kind = "read"
+text = "A Hook lands hardest when its lines are close in length and its last pair closes with a perfect rhyme. Look at the four lines' syllable counts on the lane: within a syllable or two of each other, they will feel matched."
+
+[[step]]
+kind = "make"
+id = "matched"
+tool = "lyrics"
+text = "Bring the four Hook lines within two syllables of each other, and close the last pair with a perfect rhyme."
+targets = ["rhyme:perfect", "stress:85", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric fourteen, Hook*. One line: what makes this Hook feel settled, in your own words."
+targets = ["words:12"]

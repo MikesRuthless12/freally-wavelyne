@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-107-marimba-pluck-sparse-hats",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 107 BPM · marimba pluck, sparse hats",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "afrobeats",
+    "afropop"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "pop-2020s",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "Bb",
+        "D",
+        "Am"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "woodblock",
+        "conga",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      79
+    ],
+    "densityPerBar": [
+      5,
+      8
+    ],
+    "chordToneBias": 0.74,
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.25,
+      "arch": 0.2
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        1
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "susSubstitutionProb": 0.2
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.75,
+      0.9
+    ],
+    "rhythm": "mirror_kick",
+    "glideProb": 0.02
+  }
+}

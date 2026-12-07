@@ -1,0 +1,70 @@
+day = 62
+title = "Pushes: chords that come early"
+minutes = 25
+gate = "push-bars"
+
+[[step]]
+kind = "review"
+item = "day-061/one-seven-four"
+text = "Warm up: 1 17 4 4-, 1 67 2-7 57."
+
+[[step]]
+kind = "read"
+text = """
+On a Nashville chart, a **push** is written as **>** above the number. It means: play that chord an eighth note early, on the "and" just before the beat. A push on the first chord of a bar lands on the "and" of beat 4 in the bar before, and the chord carries on over the bar line.
+
+Some charts draw a "<" or a small arrow instead; it means the same thing. And a push can be written out in notes, as an eighth tied over the bar line. Pushes give a song its forward lean: the band hits the new chord before you expect it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "push-bars"
+text = "1, then a pushed 4, a pushed 5 and a pushed 1. Each new chord arrives on the 'and' of four and is held over the bar line."
+
+[[step]]
+kind = "try"
+exercise = "push-bars"
+text = "Your turn. Count 'one and two and three and four AND' — the new chord goes on that last 'and', then hold it."
+
+[[step]]
+kind = "timed"
+exercise = "push-bars"
+text = "In time with the click. Don't play again on the downbeat: the pushed chord is already sounding."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Pushes happen inside split bars too. When two chords share a bar and the second is pushed, it arrives on the "and" of beat 2 instead of on beat 3.
+"""
+
+[[step]]
+kind = "try"
+exercise = "push-split"
+text = "Four split bars, the second chord pushed each time: 1 then 4, 5 then 1, 6- then 4, 5 then 1. The second chord lands on the 'and' of two."
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 62
+text = "Look for > above any number: each one comes an eighth early. Tap the beat and say each pushed number just before its bar line."
+
+[[step]]
+kind = "timed"
+exercise = "push-split"
+text = "The pushed split bars in time. Early, but exactly early."
+
+[[exercise]]
+id = "push-bars"
+tempo = 72
+meter = [4, 4]
+left = "C3+E3+G3 h. 5+3+1, r e, C3+F3+A3 e 5+2+1 ~ | C3+F3+A3 h 5+2+1, r q, r e, B2+D3+G3 e 5+3+1 ~ | B2+D3+G3 h. 5+3+1, r e, C3+E3+G3 e 5+3+1 ~ | C3+E3+G3 w 5+3+1"
+
+[[exercise]]
+id = "push-split"
+tempo = 72
+meter = [4, 4]
+left = "C3+E3+G3 q. 5+3+1, C3+F3+A3 e 5+2+1 ~, C3+F3+A3 h 5+2+1 | B2+D3+G3 q. 5+3+1, C3+E3+G3 e 5+3+1 ~, C3+E3+G3 h 5+3+1 | A2+C3+E3 q. 5+3+1, A2+C3+F3 e 5+3+1 ~, A2+C3+F3 h 5+3+1 | B2+D3+G3 q. 5+3+1, C3+E3+G3 e 5+3+1 ~, C3+E3+G3 h 5+3+1"

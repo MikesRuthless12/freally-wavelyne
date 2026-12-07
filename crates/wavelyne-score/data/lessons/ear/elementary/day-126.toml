@@ -1,0 +1,53 @@
+day = 126
+title = "Review: minor keys, high and low"
+minutes = 25
+review = true
+gate = "tune-six-eight-g"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: every chord upside down, quick rhythms in three, long tunes in F, E minor progressions, minor tunes with nothing lit, and two-bar six-eight. Visit each, then play six-eight tunes in G.
+"""
+
+[[step]]
+kind = "review"
+item = "day-120/chord-all-inv"
+text = "Every chord, upside down."
+
+[[step]]
+kind = "review"
+item = "day-122/tune-four-f-wide"
+text = "Long tunes in F."
+
+[[step]]
+kind = "review"
+item = "day-123/prog-em-all"
+text = "E minor progressions."
+
+[[step]]
+kind = "review"
+item = "day-125/clap-six-eight-two"
+text = "Two-bar rhythms in six-eight."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "watch"
+exercise = "tune-six-eight-g"
+memory = true
+text = "Six-eight tunes in G, from G up to E. Listen to a few."
+
+[[step]]
+kind = "ask"
+exercise = "tune-six-eight-g"
+text = "Play each tune back with its lilt. The first note of each bar is lit."
+
+[[exercise]]
+id = "tune-six-eight-g"
+tempo = 96
+meter = [6, 8]
+given = "first"
+ear = { kind = "melody", seed = 1261, count = 5, bars = 2, span = 6, lengths = ["q", "e", "q."], key = "G" }

@@ -1,0 +1,84 @@
+day = 19
+title = "Reading eighth notes and rests"
+minutes = 20
+gate = "read-groove"
+
+[[step]]
+kind = "review"
+item = "day-018/rock-stops"
+text = "Warm up: rock eighths with stops."
+
+[[step]]
+kind = "read"
+text = """
+Today the staff shows rhythm as well as notes. A filled note with a stem is a **quarter note**, a beat. Two eighth notes joined by a **beam** fill one beat together. A **quarter rest** looks like a small lightning bolt; an **eighth rest** like a little 7 with a dot.
+
+Read the rhythm first: before you play a bar, tap it on your leg and count it, “one and two and…”. Then play the notes in that rhythm.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "read-rhythms"
+view = "front"
+text = "Watch the sheet as it plays: quarters, eighths, a rest, all in the first position."
+
+[[step]]
+kind = "try"
+exercise = "read-rhythms"
+text = "Wait mode: read each bar from the staff, notes and rhythm."
+
+[[step]]
+kind = "timed"
+exercise = "read-rhythms"
+text = "In time, reading ahead, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes, and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+Now a groove to read in A minor. Each bar starts with the same rhythm: two eighths, an eighth rest, an eighth, “**one and (rest) two**”. The rest makes the groove: stop the note right on it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-groove"
+text = "Wait mode first: read the notes."
+
+[[step]]
+kind = "timed"
+exercise = "read-groove"
+text = "In time, from the staff."
+
+[[step]]
+kind = "perform"
+exercise = "read-groove"
+text = "One take, reading from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 19: reading eighth notes and rests. Tomorrow your first scale: A minor, all in the first position.
+"""
+
+[[exercise]]
+id = "read-rhythms"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 72, step = 4 }
+bass = "3:0 q, 3:0 e, 3:0 e, 3:2 q 2, 3:3 q 4 | 2:0 h, 2:0 e, 2:2 e 2, 2:3 q 4 | 1:0 q, r q, 2:3 q 4, 2:2 q 2 | 2:0 e, 2:0 e, 3:3 e 4, 3:2 e 2, 3:0 h | 4:3 q 4, 4:3 e 4, 4:1 e 1, 4:0 q, r q | 3:0 e, 3:0 e, 3:2 e 2, 3:3 e 4, 2:0 q, 2:2 q 2 | 2:3 q 4, 2:2 q 2, 2:0 q, 3:3 q 4 | 3:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "read-groove"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 80, step = 4 }
+bass = "3:0 e, 3:0 e, r e, 3:0 e, 2:2 q 2, 3:3 q 4 | 2:0 e, 2:0 e, r e, 2:0 e, 1:2 q 2, 2:3 q 4 | 4:3 e 4, 4:3 e 4, r e, 4:3 e 4, 2:0 q, 3:2 q 2 | 3:0 e, 3:0 e, r e, 3:0 e, 3:0 h | 3:0 e, 3:0 e, r e, 3:0 e, 2:2 q 2, 3:3 q 4 | 2:0 e, 2:0 e, r e, 2:0 e, 1:2 q 2, 2:3 q 4 | 4:3 e 4, 4:3 e 4, r e, 4:3 e 4, 2:0 q, 3:2 q 2 | 3:0 w"
+check = { window = 150 }

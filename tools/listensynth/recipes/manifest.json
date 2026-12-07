@@ -1,0 +1,92 @@
+{
+  "bass-line.wav": {
+    "bytes": 1440044,
+    "peak_dbfs": -6,
+    "samples": 480000,
+    "sha256": "dfac7a92be9778a29b8ac550a01ab7c7bc289b5b2069cca7a9cfb72096145af4"
+  },
+  "guitar-chords.wav": {
+    "bytes": 3744044,
+    "peak_dbfs": -6.01,
+    "samples": 1248000,
+    "sha256": "742a6aaa3564e1f9233ebd61d0eddd0410b6195b6f3006fa3c60633c0d8112cc"
+  },
+  "kit-strokes.wav": {
+    "bytes": 1872044,
+    "peak_dbfs": -6.01,
+    "samples": 624000,
+    "sha256": "07d1387b75e84647facc2ee873edb681ce4c2df2d09f30663e48b3715b7eb1ff"
+  },
+  "loopback-click-120ms.wav": {
+    "bytes": 720044,
+    "peak_dbfs": -8.96,
+    "samples": 240000,
+    "sha256": "c8f59aa39ee053708e3f6edf6c935487abfd856553da3b13d7dd48f2bf3a8e83"
+  },
+  "loopback-click-12ms.wav": {
+    "bytes": 720044,
+    "peak_dbfs": -8.98,
+    "samples": 240000,
+    "sha256": "4aa16a37c5c5e0e030b60cbf6f01b34467b82f74ba2012360dfe7534d29df66c"
+  },
+  "loopback-click-300ms.wav": {
+    "bytes": 720044,
+    "peak_dbfs": -8.97,
+    "samples": 240000,
+    "sha256": "b6c4826d69b0561c14cd09d0f1b4f0472a9bb4e07aecce9987e485920eb0d79b"
+  },
+  "loopback-click-37.5ms.wav": {
+    "bytes": 720044,
+    "peak_dbfs": -8.94,
+    "samples": 240000,
+    "sha256": "ef9872d70461a3084a08d33005f8edc0de20dc0f78bb57ac0a900ced6e557cf7"
+  },
+  "loopback-click-3ms.wav": {
+    "bytes": 720044,
+    "peak_dbfs": -8.97,
+    "samples": 240000,
+    "sha256": "48bc9aa1c0c9d996bf1aa894100ea1af55c838bd75c709847faab18c5e5cff0d"
+  },
+  "piano-melody.wav": {
+    "bytes": 2088044,
+    "peak_dbfs": -6.08,
+    "samples": 696000,
+    "sha256": "74a8768aa6f48ae477948b5d9c6841ef02a549d5bde763da2cacb0cb3e6b1971"
+  },
+  "sine-sweep.wav": {
+    "bytes": 2520044,
+    "peak_dbfs": -6,
+    "samples": 840000,
+    "sha256": "8af6c253c6d4a56f58bcadf355546f7b20814245d97534b9d8ebb1f76bae9067"
+  },
+  "sung-scale-female.wav": {
+    "bytes": 1296044,
+    "peak_dbfs": -6,
+    "samples": 432000,
+    "sha256": "75dc50a87ecd955d4704d7d0e55b9ba80aaa7002872ef5b9e172f1559ba11f4d"
+  },
+  "sung-scale-male.wav": {
+    "bytes": 1296044,
+    "peak_dbfs": -6.01,
+    "samples": 432000,
+    "sha256": "62872077095df9f9532a78d63ffa41bb7f6cae05e3039c2afb509fdeaeb89a60"
+  },
+  "syllables-110.wav": {
+    "bytes": 1440044,
+    "peak_dbfs": -5.98,
+    "samples": 480000,
+    "sha256": "097e3558c1ee173066fd56573503352117c2f72b1bf6bceaed34df73a714ab3a"
+  },
+  "syllables-70.wav": {
+    "bytes": 2160044,
+    "peak_dbfs": -6,
+    "samples": 720000,
+    "sha256": "a096e737c325b4514d2919a4c2891589a244bf1cef1a3af6d2d23ac1b65d4331"
+  },
+  "syllables-90.wav": {
+    "bytes": 1728044,
+    "peak_dbfs": -6.01,
+    "samples": 576000,
+    "sha256": "516d51a92f4a299468f8100fc427a87739e05adcb6f341863db59abe381834b3"
+  }
+}

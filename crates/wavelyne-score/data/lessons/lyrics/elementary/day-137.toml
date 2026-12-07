@@ -1,0 +1,50 @@
+day = 137
+title = "The trap in verse two"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a pair of dice. The dots worn smooth, the rattle in a cupped hand, the roll across the table, the number nobody wanted."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+You know the second verse problem: verse 1 gets the first pictures, and verse 2 quietly says verse 1's feeling again in new ones. Here is a test for it. Swap the two Verses. If nothing breaks, verse 2 isn't moving.
+
+In Lyric fifteen the time jump is built in, but the trap is still there: verse 2 can jump twenty years and still say the same thing about the same feeling.
+
+Five moves get a verse out of the trap: **later** (time), **elsewhere** (place), **the other side** (another person's view), **deeper** (the detail behind the detail), and **because** (a consequence of verse 1).
+"""
+
+[[step]]
+kind = "make"
+id = "five-starts"
+tool = "notebook"
+minutes = 5
+text = "Five possible first lines for verse 2, one for each move: later, elsewhere, the other side, deeper, because."
+targets = ["timer", "items:5"]
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen, make the second Verse eight bars, and write verse 2 at the second moment, years on, in the present tense, using the start that moves furthest."
+targets = ["pov:verse:first", "fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Roll an imaginary pair of dice across the desk, then stand and stretch."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Verse 2*. Then swap-test it in your head: one line on what would break if the two Verses changed places."
+targets = ["words:12"]

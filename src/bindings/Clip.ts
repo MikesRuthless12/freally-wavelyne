@@ -3,6 +3,7 @@ import type { ClipContent } from "./ClipContent";
 import type { ClipId } from "./ClipId";
 import type { Fade } from "./Fade";
 import type { GainPoint } from "./GainPoint";
+import type { LyricTrackId } from "./LyricTrackId";
 import type { TrackId } from "./TrackId";
 
 /**
@@ -75,9 +76,20 @@ muted: boolean,
  * fight later.
  *
  * ⚠ **In ticks from the start of the CLIP**, not the source and not the
- * timeline — so it moves with the clip and survives a trim from the left.
+ * timeline — so it moves with the clip when the clip is MOVED.
  *
- * ⚠ Empty means unity everywhere. `serde(default)` so an older `.ronin`
+ * ⛔⛔ **It does NOT survive a change of start against the material on its
+ * own, and this line used to say it did** — CRPA13, RC review of
+ * 2026-09-24. ▶ A trim from the left, the right half of a split, a blade
+ * stroke and the tail `clear_span` keeps all move the clip's start INTO its
+ * material and advance `content_offset_ticks` to match; the envelope's
+ * ticks were left alone, so a duck drawn under one word slid onto the next.
+ * ⚠ Every builder that moves the start against the material now rebases
+ * the envelope with [`rebased_envelope`] — points before the new start are
+ * dropped and one is interpolated AT it, so the level there is exactly what
+ * it was.
+ *
+ * ⚠ Empty means unity everywhere. `serde(default)` so an older `.wavelyne`
  * opens.
  */
 gainPoints: Array<GainPoint>, 
@@ -96,7 +108,7 @@ gainPoints: Array<GainPoint>,
  * placement's level — and because [`ClipContent`] is `Eq`, which a float
  * would take away from it.
  *
- * ⚠ Zero is "no removal", which is what an older `.ronin` defaults to —
+ * ⚠ Zero is "no removal", which is what an older `.wavelyne` defaults to —
  * so a file written before this field opens and sounds as it did.
  */
 dcOffset: number, 
@@ -111,9 +123,32 @@ dcOffset: number,
  * ⚠ Zero is the ordinary case: a clip on the track's first row, which is
  * what every clip in a session that has never been comped is.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 takeLane: number, 
+/**
+ * ⛔⛔ **THE WORDS THIS TAKE WAS CUT AGAINST** — TASK-118, FR-025, § F-14.
+ *
+ * ⛔ **§ F-14 calls this `Take.lyricSnapshot`, and there is no `Take`
+ * struct in this crate.** ▶ A take *is* a clip on a numbered
+ * [`Self::take_lane`] — see `takes.rs` — so the faithful place for it is
+ * here. ⚠ **That is a translation of the spec, not a transcription of it**,
+ * and it is said out loud because the alternative reading (invent a `Take`
+ * struct) would have been a second model of a thing this crate already has.
+ *
+ * ⚠ **And it makes § F-14's headline claim free.** *"The words for a take
+ * are stored with the take, so a comp carries its own lyrics"* — a comp is
+ * a list of choices over take lanes ([`crate::takes::comp_at`]), so once
+ * each take carries its own snapshot the comp carries the right words per
+ * region with nothing else written.
+ *
+ * ⛔ **A `LyricTrackId`, not a `String`.** A foreign or unparsed id cannot
+ * be stored, and `None` is a first-class *"this take was not cut against
+ * any words"* rather than an empty string that could mean either.
+ *
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+ */
+lyricSnapshot: LyricTrackId | null, 
 /**
  * What it points at.
  */

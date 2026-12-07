@@ -1,0 +1,47 @@
+day = 163
+title = "Twelve bars in fifteen minutes"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "read"
+text = """
+Today's deadline: the rest of Verse 1 — bars 5 to 16 — in fifteen minutes. That's a bar about every seventy seconds.
+
+Three habits make it possible. **Plan the blocks in a breath**: before the timer, say aloud what blocks two, three and four will do. **Rhyme from a list**: jot a few words on the verse's sound and write towards them. **Don't go back**: if a bar is weak, leave it and write the next one. You'll get a fix pass, but not now.
+"""
+
+[[step]]
+kind = "make"
+id = "block-breath"
+tool = "notebook"
+text = "Before the clock: three lines, one each for what blocks two, three and four will do."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "flow"
+minutes = 15
+text = "Fifteen minutes: write bars 5 to 16 of Verse 1. Don't go back."
+start = { style = "uk-drill", seed = 162, song = true }
+targets = ["timer", "lines:verse:16"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around for a minute."
+
+[[step]]
+kind = "make"
+id = "tap-pass"
+tool = "flow"
+minutes = 5
+text = "Five minutes: tap all sixteen bars of Verse 1. Fix only bars that won't fit their taps."
+targets = ["timer", "fits", "pocket:50"]
+
+[[step]]
+kind = "make"
+id = "pace-note"
+tool = "notebook"
+text = "Save a version called 'verse one, timed'. Write how many bars you finished in the fifteen minutes."
+targets = ["items:1"]

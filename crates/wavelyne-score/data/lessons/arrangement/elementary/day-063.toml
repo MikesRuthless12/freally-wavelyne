@@ -1,0 +1,48 @@
+day = 63
+title = "Review: the R&B arrangement, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and the end of three weeks on one song. The drums have their layers, fills and half-time bridge. The bass locks to the kick, holds, moves, pedals and walks. The chords pad and push, sit in the middle, and hold still in the bridge. And the song ends on a vamp.
+
+Today the whole rhythm section goes on one chart, and the song gets finished.
+"""
+
+[[step]]
+kind = "make"
+id = "chart"
+tool = "notebook"
+text = "Write the rhythm-section chart: one line per section with what the drums, bass and chords each do there."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Carry on with your R&B song: play it from the top, make the last fixes until each section matches your chart and your plan, and save it as 'R&B — finished'. Check wants the first hook above the first verse and the first bridge in energy, the grade's Section contrast, and fours."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 12
+targets = ["energy:hook:verse", "energy:hook:bridge", "grade:contrast", "fours"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write your plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "diff"
+tool = "notebook"
+text = "Compare 'R&B — finished' with 'R&B — start' in the diff, then write a short paragraph on how the rhythm section changed and what each change did."
+targets = ["words:40"]

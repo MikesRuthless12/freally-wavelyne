@@ -1,0 +1,52 @@
+day = 471
+title = "The Sonatina's Alberti bass"
+minutes = 25
+gate = "so-a-lh"
+
+[[step]]
+kind = "review"
+item = "day-470/so-a-rh"
+text = "Warm up: bars 1–8, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand plays an **Alberti bass** in eighths: bottom, top, middle, top — G, D, B, D. The little finger's note carries the harmony, so give it a little weight; the thumb's repeated note stays light and quiet.
+
+In bar 6 the pattern changes to G, E, C♯, E: that C♯ leans the music towards D major, the key the first eight bars end in.
+"""
+
+[[step]]
+kind = "try"
+exercise = "so-a-lh"
+text = "Bars 1–8, left hand alone."
+
+[[step]]
+kind = "timed"
+exercise = "so-a-lh"
+text = "In time, up the ladder: even, quiet, steady."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "so-a"
+text = "Both hands, slowly: two left-hand notes under every four right-hand notes in the runs."
+
+[[exercise]]
+id = "so-a-lh"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 56, to = 76, step = 4 }
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "so-a"
+tempo = 52
+meter = [4, 4]
+right = "D5 h 5, B4 q 3, G4 q 1 | C5 e 4, B4 e 3, A4 e 2, G4 e 1, F#4 h 2 | G4 s 1, A4 s 2, B4 s 3, C5 s 1, D5 s 2, E5 s 3, F#5 s 4, G5 s 5, D5 q 3, B4 q 2 | A4 h 1, r h | D5 h 5, B4 q 3, G4 q 1 | C#5 q 4, E5 q 5, A4 h 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 s 5, F#5 q 3, D5 q 1 | E5 q 2, C#5 q 1, D5 h 2"
+left = "G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, C3 e 2, D3 e 1, F#2 e 5, D3 e 1, C3 e 2, D3 e 1 | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, r h | G2 e 5, D3 e 1, B2 e 3, D3 e 1, G2 e 5, D3 e 1, B2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, G2 e 5, E3 e 1, C#3 e 3, E3 e 1 | F#2 e 5, D3 e 1, A2 e 3, D3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1 | G2 e 5, E3 e 1, C#3 e 3, E3 e 1, F#2 e 5, D3 e 1, A2 e 3, D3 e 1"
+check = { window = 70 }

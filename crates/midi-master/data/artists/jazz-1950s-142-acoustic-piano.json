@@ -1,0 +1,106 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "jazz-1950s-142-acoustic-piano",
+  "name": "Jazz 1950s · 142 BPM · acoustic piano",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1956–1980",
+  "genres": [
+    "jazz",
+    "post-bop",
+    "modal jazz"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 142,
+      "mode": 142
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.02,
+      "seventh": 0.28,
+      "ninth": 0.7
+    },
+    "harmonicRhythm": "1_per_bar",
+    "chordDurationBeats": [
+      2,
+      4
+    ],
+    "voicing": {
+      "register": [
+        61,
+        85
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "acoustic_piano"
+  },
+  "countermelody": {
+    "fillGapsOnly": false
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "figure_with_gaps",
+        "walking"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "followRootsProb": 0.85,
+    "register": [
+      33,
+      60
+    ]
+  },
+  "modes": [
+    {
+      "name": "medium",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 118,
+          "max": 142,
+          "mode": 142
+        }
+      }
+    },
+    {
+      "name": "ballad",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 95,
+          "max": 99,
+          "mode": 95
+        }
+      }
+    }
+  ]
+}

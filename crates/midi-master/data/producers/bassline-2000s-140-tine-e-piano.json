@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2000s-140-tine-e-piano",
+  "type": "producer",
+  "name": "Bassline 2000s · 140 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2007–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 143,
+      "mode": 140
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "C#m",
+        "F#",
+        "A",
+        "B",
+        "G"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        118,
+        127
+      ],
+      "main": [
+        100,
+        117
+      ],
+      "ghost": [
+        46,
+        62
+      ]
+    },
+    "percs": {
+      "gainOffsetDb": -8
+    }
+  },
+  "bassline": {
+    "glideProb": 0.3
+  },
+  "melody": {
+    "timbreHint": "rhodes",
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "emptyBarBias": 0.24
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.8,
+      "seventh": 0.18,
+      "ninth": 0.02
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 8,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ]
+  }
+}

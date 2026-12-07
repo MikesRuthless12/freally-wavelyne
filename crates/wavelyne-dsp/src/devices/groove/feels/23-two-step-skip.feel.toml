@@ -1,0 +1,30 @@
+format_version = 1
+
+[meta]
+id = "two-step-skip"
+name = "Two-Step Skip"
+genre = ["dnb"]
+reference_bpm = 174
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "A two-step skip: the snare on two and four nearly on the grid, a late ghost, the second kick early."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.2
+
+[lane.kick]
+offset_ms = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -4, 0, 0, 0, 0, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+[lane.snare]
+offset_ms = [0, 0, 0, 0, 1, 0, 0, 9, 0, 0, 0, 0, 3, 0, 9, 0]
+vel_ratio = [1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 1, 1, 1, 0.4, 1]

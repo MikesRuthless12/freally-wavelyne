@@ -1,0 +1,41 @@
+day = 637
+title = "Review: the boat song so far"
+minutes = 25
+review = true
+gate = "barc-perf637"
+
+[[step]]
+kind = "read"
+text = "Review Day: a cadence, a broken chord, Evening Lake from Grade 3, and a take of the Barcarolle's first half."
+
+[[step]]
+kind = "review"
+item = "day-628/cad628-ab"
+text = "A♭, E♭7, A♭."
+
+[[step]]
+kind = "review"
+item = "day-626/lh626-f"
+text = "F, C7, F, broken, left hand."
+
+[[step]]
+kind = "review"
+item = "day-559/lake-all-559"
+text = "Evening Lake."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "perform"
+exercise = "barc-perf637"
+text = "River Barcarolle, bars 1–8."
+
+[[exercise]]
+id = "barc-perf637"
+tempo = 62
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 70, balance = 8, pedal = "legato" }

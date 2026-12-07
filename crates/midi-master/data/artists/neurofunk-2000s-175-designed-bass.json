@@ -1,0 +1,159 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-2000s-175-designed-bass",
+  "type": "artist",
+  "name": "Neurofunk 2000s · 175 BPM · designed bass",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "2004-2012",
+  "genres": [
+    "dnb",
+    "dubstep"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 178,
+      "mode": 175
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.15
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.35,
+      "register": [
+        17,
+        43
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "modes": [
+    {
+      "name": "neuro minor",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 172,
+          "max": 178,
+          "mode": 175
+        }
+      },
+      "chords": {
+        "harmonicRhythm": "vamp"
+      },
+      "melody": {
+        "densityPerBar": [
+          1,
+          3
+        ],
+        "timbreHint": "designed_bass"
+      }
+    },
+    {
+      "name": "complextro",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 124,
+          "max": 140,
+          "mode": 128
+        }
+      },
+      "chords": {
+        "harmonicRhythm": "1_per_bar"
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          8
+        ],
+        "timbreHint": "electro_saw"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "designed_bass"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  }
+}

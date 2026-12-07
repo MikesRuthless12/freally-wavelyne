@@ -1,0 +1,32 @@
+day = 87
+title = "The last chorus, changed"
+minutes = 30
+gate = "last-hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a village hall after a party. Stacked chairs, balloons gone soft, the smell of squash and floor polish, one person sweeping."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The chorus has stood still while the story moved. In the last one, change a single line — just one — and leave the rest word for word.
+
+Because everything else stays the same, the changed line stands out like a word in bold. *Back by Sunday* can become *gone by Sunday*, and the listener hears the whole story again in a moment.
+"""
+
+[[step]]
+kind = "make"
+id = "last-hook"
+tool = "lyrics"
+start = { style = "country-pop", seed = 80, song = true }
+text = "Open Lyric nine and save a named version. In the last Hook only, change one line so the constant lands differently; keep the title and every other line as it was."
+targets = ["title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = "Play the last two Hooks back to back. If the change slips by unnoticed, put it on the Hook's longest note, or make it the last line."

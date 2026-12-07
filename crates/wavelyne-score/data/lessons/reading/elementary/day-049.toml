@@ -1,0 +1,80 @@
+day = 49
+title = "Review: seven weeks"
+minutes = 25
+review = true
+gate = "seven-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: accidentals, a tune you know in F, the left hand's G position, the key of G, waltzes for two hands, and notes stacked in pairs.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/acc-bass"
+text = "Accidentals in the bass."
+
+[[step]]
+kind = "review"
+item = "day-045/bass-g-drill"
+text = "The low G position, note by note."
+
+[[step]]
+kind = "review"
+item = "day-047/waltz-g-2"
+text = "The waltz with a moving left hand."
+
+[[step]]
+kind = "review"
+item = "day-048/dyads-rh"
+text = "Thirds in the right hand."
+
+[[step]]
+kind = "try"
+exercise = "seven-week-piece"
+text = "A new piece in G. The look first: key, time, places, shape, length, the hardest bar."
+
+[[step]]
+kind = "timed"
+exercise = "seven-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "seven-week-piece"
+text = "Perform it: the tune singing, the pairs together, no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "seven-week-piece"
+tempo = 69
+meter = [3, 4]
+right = "G4 q 1, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 h 2 | B4 q 3, G4 q 1, A4 q 2 | B4 h. 3 | C5 q 4, B4 q 3, A4 q 2 | B4 e 3, C5 e 4, D5 h 5 | C5 q 4, A4 q 2, F#4 q 1 | G4 h. 1"
+left = "G2+D3 h. 5+1 | D3 h. 1 | G2+B2 h. 5+3 | G2 h 5, D3 q 1 | A2+C3 h. 4+2 | G2+B2 h. 5+3 | D3 h 1, C3 q 2 | G2+D3 h. 5+1"
+check = { balance = 5, spread = 60 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 491 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 492 }
+check = { notes = 0.85, window = 120 }

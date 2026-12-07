@@ -1,0 +1,35 @@
+day = 67
+title = "Verse two, still talking to you"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a car park at dawn. The frost on the windscreens, the one engine running, the birds louder than the road."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 keeps the same *you*. If verse 1 spoke to a lover and verse 2 suddenly speaks to the listener, the conversation breaks. What changes is where the conversation has got to: later that night, the next morning, or after something has been said that can't be taken back.
+
+One question helps: what does the singer finally say in verse 2 that they held back in verse 1?
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+start = { style = "dance-pop", seed = 64, song = true }
+text = "Open Lyric seven and write Verse 2: eight lines, the same *you*, the conversation moved on."
+targets = ["fits", "stress:85", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: what's said in Verse 2 that wasn't said in Verse 1."
+targets = ["words:12"]

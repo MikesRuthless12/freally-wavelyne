@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1960s-130-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1960s · 130 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1963–1997",
+  "genres": [
+    "jazz",
+    "post-bop",
+    "modal jazz"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 140,
+      "mode": 130
+    },
+    "swing": {
+      "grid": "8th",
+      "amount": 0.54
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "chromatic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "quarters_all_four",
+      "openHat": {
+        "prob": 0.35
+      }
+    },
+    "kick": {
+      "densityPerBar": [
+        5,
+        8
+      ],
+      "syncopation": 0.7
+    },
+    "snare": {
+      "offSnare": {
+        "prob": 0.5,
+        "pos": [
+          "4",
+          "4&"
+        ]
+      },
+      "clusterProb": 0.45,
+      "clusterHits": [
+        2,
+        4
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "crash"
+      ],
+      "densityPerBar": [
+        8,
+        12
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "pedal_vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "structure": "riff_loop"
+  }
+}

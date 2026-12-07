@@ -1,0 +1,153 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-128-chopped-vocal",
+  "type": "artist",
+  "name": "House 1990s · 128 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1991-present",
+  "genres": [
+    "house",
+    "tech house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 124,
+      "max": 132,
+      "mode": 128
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        108,
+        127
+      ],
+      "main": [
+        86,
+        106
+      ],
+      "ghost": [
+        36,
+        58
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.7,
+      "velocities": {
+        "main": [
+          0.72,
+          0.94
+        ],
+        "ghost": [
+          0.4,
+          0.6
+        ]
+      },
+      "openHat": {
+        "prob": 0.94,
+        "perBar": [
+          3,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "perc",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "gainOffsetDb": -1
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8",
+      "P5"
+    ],
+    "anticipationProb": 0.1
+  },
+  "melody": {
+    "register": [
+      55,
+      74
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.8,
+      "third": 0.16,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.8,
+      "descend": 0.12,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.86,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "chopped_vocal"
+  },
+  "countermelody": {
+    "densityRatio": 0.12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.45,
+      "seventh": 0.5,
+      "ninth": 0.05
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        72
+      ],
+      "topVoiceStepwise": false
+    },
+    "susSubstitutionProb": 0.06
+  }
+}

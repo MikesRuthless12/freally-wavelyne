@@ -1,0 +1,64 @@
+day = 117
+title = "Pop: the melodic counter-line"
+minutes = 25
+gate = "pop-melodic"
+
+[[step]]
+kind = "review"
+item = "day-116/jazz-waltz"
+text = "Warm up: walking in three."
+
+[[step]]
+kind = "read"
+text = """
+In a pop song the bass sometimes does more than hold the bottom: it plays a **counter-line**, a little melody that answers the singer in the gaps between phrases. The root still comes first, low and solid; then, while the singer breathes, the bass climbs up and sings back.
+
+Today in **D**: **D, A, Bm, G**. Each bar: the root as a dotted quarter and an eighth, then four eighths an octave higher, stepping down the scale toward the next chord.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-melodic"
+view = "front"
+text = "Root low, melody high: D, A, Bm, G."
+
+[[step]]
+kind = "try"
+exercise = "pop-melodic"
+text = "Wait mode once, for the jumps up the neck and back."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Play the high notes a little softer than the root and shape them like a voice: smooth, joined, with a small lift in the middle of each phrase. The root at the start of the next bar comes back strong.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "pop-melodic"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pop-melodic"
+text = "One take, singing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 117: the counter-line. Tomorrow, stamina: rock eighths at speed.
+"""
+
+[[exercise]]
+id = "pop-melodic"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 80, to = 108, step = 4 }
+bass = "3:5 q., 3:5 e, 1:7 e, 1:6 e, 1:4 e, 2:7 e | 4:5 q., 4:5 e, 2:7 e, 2:6 e, 2:4 e, 3:4 e | 4:7 q., 4:7 e, 2:9 e, 2:7 e, 2:5 e, 2:4 e | 4:3 q., 4:3 e, 3:5 e, 3:4 e, 3:2 e, 3:4 e | 3:5 q., 3:5 e, 1:7 e, 1:6 e, 1:4 e, 2:7 e | 4:5 q., 4:5 e, 2:7 e, 2:6 e, 2:4 e, 3:4 e | 4:7 q., 4:7 e, 2:9 e, 2:7 e, 2:5 e, 2:4 e | 4:3 q., 4:3 e, 3:5 e, 3:4 e, 3:2 e, 3:4 e | 3:5 w"
+check = { window = 90 }

@@ -1,0 +1,95 @@
+[package]
+name = "wavelyne-dsp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "Wavelyne's own instruments and effects — the stock device rack."
+
+[dependencies]
+# ⛔ **Every error names something.** An oversampler handed a block it was not
+# sized for says both numbers, because "it did not fit" is not actionable.
+thiserror.workspace = true
+
+# ⛔ **The parameter specs cross the Tauri seam.** Gate 8 is that the panel's
+# readout equals the DSP's value, and the only way to make that structurally
+# true is for the panel to be handed the same `min`, `max`, `default` and taper
+# the DSP clamps with — generated from the struct rather than typed twice.
+serde.workspace = true
+ts-rs.workspace = true
+
+# ⛔ **The drum packs' manifests** — `kits.rs`. Each `kit.json` is written by
+# another product's generator, so it is read as a `Value` with a named fallback
+# per field rather than through a derived struct: a field it gains must not stop
+# this one reading the file, and a field it loses must leave a kit that still
+# plays rather than one that vanishes.
+serde_json.workspace = true
+
+# ⛔ **The feels: `.feel.toml`** — Wavelyne Groove's format (TASK-445), the forty
+# factory feels and a producer's own, read as TOML the way a person writes it.
+# ⚠ Already in the graph (the lessons' Days, the drum synth's recipes): no new
+# licence, and nothing on the audio thread — a feel is read when it is chosen.
+toml.workspace = true
+
+# ⛔ **The synth core: Freally MIDI Master's own `synth`, at the workspace's
+# shared tag** (TASK-077, then TASK-312). `Wavelyne Modelled Synth` is a thin host over it and
+# authors no DSP; every sound it makes is this crate's, so that a preset made in
+# Freally MIDI Master sounds the same here.
+synth.workspace = true
+
+# ⛔ **The factory library: `freally-library`'s `presets` module, at the same
+# tag** (TASK-195, then TASK-312). The 248 instruments, the four Expansions'
+# 1,400 and the patch each one builds. `secretarium.rs` is a thin roster over
+# it and authors no catalogue: a name, a note, a family or a decay written here
+# would be a second opinion about what a Cello is, and the two products would
+# drift apart under the same names. ⚠ It links `engine` and `freally-encode`
+# too (the library is built on both); nothing in this crate calls either.
+freally-library.workspace = true
+
+# ⛔ **The Wavelyne Guitar Amp's DSP: Freally Handscore's amp, `wavelyne-amp`** (Phase
+# M1's TASK-316 brought it in; TASK-379 made it a device). `devices::amp`'s
+# `GuitarAmp` is a thin host over it and authors no DSP, so the amp the rock
+# guitars played through in Handscore is the amp here. ⚠ It has no
+# dependencies of its own and forbids `unsafe`.
+wavelyne-amp.workspace = true
+
+# ⛔ **The doubler's and the ducker's DSP: Freally Handscore's studio,
+# `wavelyne-studio`** (Phase M1's TASK-317 brought it in; Phase M6's TASK-415
+# and TASK-416 made the two devices of it). `devices::doubler` and
+# `devices::ducker` are thin hosts over its `Doubler` and `Ducker` and author
+# no DSP, so never two of the same. ⚠ No dependencies of its own with its
+# `model` feature off (the default here), and it forbids `unsafe`.
+wavelyne-studio.workspace = true
+
+# ⛔ **The drum machine's own kits: Freally Handscore's drum synthesizer,
+# `wavelyne-drumsynth`** (Phase M1's TASK-318 brought it in; TASK-380 made its
+# four electronic kits the drum machine's). `drumkits` renders a kit from its
+# written recipe the first time a machine needs it, off the audio thread — no
+# sample pack, no recording. ⚠ Its dependencies are serde, toml, libm and sha2,
+# all already in the graph, and it forbids `unsafe`.
+wavelyne-drumsynth = { path = "../../tools/drumsynth" }
+
+# ⛔ **Wavelyne Wavetable's engine: `wavelyne-wavetable`** (Phase M14, TASK-661 — the owner's
+# answer to TASK-660: Wavelyne's own crates). `devices::wavetable` is a thin host over it. ⚠ No
+# dependencies of its own, and it forbids `unsafe`; what it needs from this crate (the FFT, the
+# hosted devices) is handed in through its traits.
+wavelyne-wavetable.workspace = true
+
+# ⛔ **Wavelyne Tune's engine: `wavelyne-tune`** (TASK-1340.8: Freally Takelight's tuner, remade in
+# Wavelyne). `devices::tune` is a thin host over its `Tuner`. ⚠ It reads pitch through MIDI Master's
+# `freally-extract` (consume, never fork), which brings MIDI Master's `engine` and `freally-encode`
+# into this crate's graph: more to compile, no code of theirs run on the audio thread but the tracker.
+wavelyne-tune = { path = "../wavelyne-tune" }
+
+# ⛔ **A producer's own PNG, read as a spectrum** — Wavelyne Wavetable's spectral oscillator
+# (TASK-666): `devices::wavetable::spectral::image`. ⚠ Already in the graph (the app's Session
+# Timelapse writes with it, and the image stack brings it), so no new crate, licence row or
+# notice: MIT OR Apache-2.0, safe Rust, fuzzed upstream. Run under a byte limit, the header's
+# size checked before a pixel is decoded, and only ever off the audio thread.
+png.workspace = true
+
+[lints]
+workspace = true

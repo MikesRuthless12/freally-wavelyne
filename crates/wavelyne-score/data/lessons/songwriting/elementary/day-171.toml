@@ -1,0 +1,38 @@
+day = 171
+title = "Cut what repeats nothing"
+minutes = 30
+gate = "rw-cut"
+
+[[step]]
+kind = "read"
+text = """
+Move 3: **cut.** A line that says what another line already said. A verse that only sets the scene again. Four bars of intro nobody would miss. A section the song could live without. Cutting is the hardest move, because everything you cut cost something to write — but a shorter song that says everything is stronger than a longer one that says it twice.
+
+Cut to the shape: keep sections in fours, and listen for the first chorus arriving sooner.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-cut"
+tool = "song"
+minutes = 10
+text = "Cut at least one thing from the old song — some lines, some bars, a whole section — keeping every section in fours."
+targets = ["fours", "grade:chorusEarly", "grade:introLength"]
+
+[[step]]
+kind = "read"
+text = """
+Play the song after the cut. Did you miss what went? If you did, put it back — the named version still has it. If you didn't, it was right to go.
+"""
+
+[[step]]
+kind = "make"
+id = "rw-cut-line"
+tool = "lyrics"
+minutes = 8
+text = "Find one line that repeats a neighbour's idea and replace it with one that moves the song on."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *cut*."

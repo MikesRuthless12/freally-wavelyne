@@ -1,0 +1,92 @@
+day = 137
+title = "Two styles, no click"
+minutes = 25
+gate = "trap-alone"
+
+[[step]]
+kind = "read"
+text = """
+Style grooves carry a pulse of their own, and that helps when the click goes. Today, afrobeats and trap with nothing after the count-in.
+
+Afrobeats bounces, so keep an eye on the average: a bounce can tip into a rush. Trap is slow, and slow is harder alone: the gaps between kick and snare are long, and the hats have to carry the time across them. Lean on the hats.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "afrobeats-alone"
+text = "Afrobeats, no click after the count-in. Light, bouncing, and on the grid."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway from foot to foot on the beat for a few bars, then sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Then trap: the sixteenth hats, then the triplets. When the hats change gear the count stays the same: four sixteenths to a count, then three triplets to a count, the snare on two and four throughout.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "trap-alone"
+text = "Trap, no click, a little faster each time you pass."
+
+[[step]]
+kind = "timed"
+exercise = "triplets-alone"
+text = "The triplet hats, no click."
+
+[[step]]
+kind = "perform"
+exercise = "trap-alone"
+text = "One take of the trap groove, no click."
+
+[[step]]
+kind = "read"
+text = """
+Two styles with the time inside them. Tomorrow: fills, where time most often goes wrong.
+"""
+
+[[exercise]]
+id = "afrobeats-alone"
+tempo = 104
+meter = [4, 4]
+click = "none"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick      = "x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... ..x. .... x... | x... .... .... ...."
+sidestick = ".... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... x..x | .... x..x .... xxxx | .... .... .... ...."
+hat       = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. .... | .... .... .... ...."
+crash     = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+
+[[exercise]]
+id = "trap-alone"
+tempo = 72
+meter = [4, 4]
+click = "none"
+fingers = "full"
+ladder = { from = 64, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... ..x. .... | x... ...x .... ..x. | x... .... ..x. .... | x... ...x .... ..x. | x... .... ..x. .... | x... ...x .... ..x. | x... .... ..x. .... | x... ...x .... ..x."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx"
+
+[[exercise]]
+id = "triplets-alone"
+tempo = 72
+meter = [4, 4]
+click = "none"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 12
+kick  = "x.. ... ..x ... | x.. ..x ... ... | x.. ... ..x ... | x.. ..x ... ..."
+snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.."
+hat   = "xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx | xxx xxx xxx xxx"

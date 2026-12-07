@@ -1,0 +1,55 @@
+day = 2
+title = "Stress in words"
+minutes = 25
+gate = "stress-marks"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a coat on a hook. Ten minutes, all seven senses — what's in its pockets, how heavy it hangs, what it smells of when it's wet."
+targets = ["timer", "words:100"]
+
+[[step]]
+kind = "read"
+text = """
+A **syllable** is one beat of a word, built round one vowel sound: *coat* has one, *pock-et* two, *um-brel-la* three. Say a word of two or more syllables aloud and you'll hear it lean on one of them: WIN-dow, a-LONE, to-MOR-row, BEAU-ti-ful. That lean is **stress**. A stressed syllable is a little longer, a little louder, often a little higher. The others are **unstressed**.
+
+In a sentence, the small words — *the*, *a*, *of*, *to*, *and*, *in*, *it* — are nearly always unstressed, and the words that carry the meaning take the stresses. We'll write stresses in capitals: the COAT on the HOOK by the DOOR.
+
+A long word's stress is fixed: nobody says ba-NA-na any other way. A one-syllable word depends on the line around it. *You* is weak in "I told you so" and strong in "not me — YOU".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "spoken-line"
+text = "The rhythm of a spoken line, on one key: *I left the keys beside the door*. The louder notes are its stressed syllables."
+
+[[step]]
+kind = "try"
+exercise = "spoken-line"
+text = "Tap it on one key and say the words aloud as you go, leaning on the accented notes."
+
+[[step]]
+kind = "make"
+id = "stress-marks"
+tool = "notebook"
+text = "Copy twelve words of two or more syllables from today's object writing, one to a line, with the stressed syllable in capitals (WIN-dow, a-LONE). Then four short phrases from it, marked the same way."
+targets = ["items:16"]
+
+[[step]]
+kind = "read"
+text = """
+Say each one as if you were talking, not reciting. If you're unsure, put the word in a sentence and listen for the lean.
+
+From tomorrow the lyric lane marks the stresses under every note from its dictionary, and you can hold its marks against your own. Where you differ, the words around it are usually why.
+"""
+
+[[exercise]]
+id = "spoken-line"
+tempo = 80
+meter = [4, 4]
+pickup = 1
+right = "C4 q | C4 q >, C4 q, C4 q >, C4 q | C4 q >, C4 q, C4 h >"
+check = { window = 150 }

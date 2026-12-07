@@ -1,0 +1,45 @@
+day = 678
+title = "Your own jig"
+minutes = 25
+gate = "back678"
+
+[[step]]
+kind = "review"
+item = "day-677/ear677-cad"
+text = "Warm up: cadences by ear."
+
+[[step]]
+kind = "read"
+text = """
+Make up a jig tune of your own over the stage's left hand: E, A, B7, E, a bar each, round and round.
+
+Start with a rhythm — long-short, long-short — on one note. Then let the notes move: up the scale, down the chord. End every four bars on E, and your tune will sound finished.
+"""
+
+[[step]]
+kind = "try"
+exercise = "back678"
+text = "The left hand alone first: E, A, B7, E."
+
+[[step]]
+kind = "free"
+exercise = "back678"
+seconds = 180
+text = "The stage plays the left hand. Make up a jig above it."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "back678"
+seconds = 120
+text = "Once more: this time start high and come down to E."
+
+[[exercise]]
+id = "back678"
+tempo = 96
+meter = [6, 8]
+chords = { key = "E", progression = "I IV V7 I", hand = "left", pattern = "sixeight" }
+check = { window = 75 }

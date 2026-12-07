@@ -1,0 +1,142 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "chicago-bounce-1990s-139-chopped-soul",
+  "type": "artist",
+  "name": "Chicago Bounce 1990s · 139 BPM · chopped soul",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "chicago-bounce"
+  ],
+  "era": "1996-1998",
+  "genres": [
+    "rap",
+    "midwest",
+    "chicago"
+  ],
+  "relatedGenres": [
+    "chicago-bounce",
+    "boom-bap",
+    "g-funk",
+    "crunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 136,
+      "max": 142,
+      "mode": 139
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.94
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "syncopation": 0.7
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.8,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "freqPerBar": 0.4
+      }
+    },
+    "fills": {
+      "smallEveryBars": 2
+    },
+    "bass808": {
+      "sustain": "legato"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "chordDurationBeats": [
+      4,
+      8
+    ]
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "timbreHint": "chopped_soul"
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.88,
+    "glideProb": 0.02
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    }
+  }
+}

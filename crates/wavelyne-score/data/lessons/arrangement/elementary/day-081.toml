@@ -1,0 +1,56 @@
+day = 81
+title = "A harmony line in thirds"
+minutes = 30
+gate = "thirds"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your pop song. Play the hook twice: once with the counter's octave double, once with the Counter row muted."
+start = { style = "pop-2020s", seed = 78, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A **harmony line** follows the melody at a fixed distance, moving when it moves. A third below is the most common distance; a sixth below gives the same notes as a third above, dropped an octave. Two lines moving the same way at the same distance are in **parallel motion**. Backing voices often harmonise like this.
+
+The harmony stays in the key. To find a third below, count down three letter names, counting the melody's own note: from E, down to C; from A, down to F. Sometimes that's a major third, sometimes a minor third, and that's what keeps every note in the key.
+"""
+
+[[step]]
+kind = "make"
+id = "thirds"
+tool = "song"
+text = "Start from the octave double in the hook's Counter, bring it back to the melody's octave, and move each note to the key's note a third below the melody note above it. Check wants the hook still above verse 1 in energy."
+minutes = 12
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and come back with fresh ears."
+
+[[step]]
+kind = "read"
+text = """
+Thirds everywhere can sound sweet and constant. Harmony lines often change distance at the end of a phrase: they meet the melody on the same note, or open out to a sixth.
+
+Listen for a harmony note that clashes with the chord on a strong beat. Move it to the nearest note of the chord.
+"""
+
+[[step]]
+kind = "make"
+id = "clashes"
+tool = "song"
+text = "Play the hook with only the Melody, Counter and Chords, and fix any harmony note that clashes; let one phrase end on a unison or a sixth."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Thirds'. One line: where does your harmony line change its distance from the melody?"
+targets = ["items:1"]

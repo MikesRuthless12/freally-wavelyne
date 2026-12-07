@@ -1,0 +1,98 @@
+day = 68
+title = "The drag paradiddle, in words first"
+minutes = 25
+gate = "drag-paradiddle"
+
+[[step]]
+kind = "review"
+item = "day-067/drag-fill"
+text = "Warm up: the groove and the drag fill around the kit."
+
+[[step]]
+kind = "read"
+text = """
+Today's rudiment, the **drag paradiddle**, is made of three things you already know: an **accent**, a **drag** and a **paradiddle**. Before you play a note of it, say it.
+
+From the right: "**ACCENT, brrr-para-diddle**." The right hand plays the accent; then the left plays two graces into the paradiddle, and the paradiddle runs R L R R. Written: **R, ll R L R R**. Then the whole thing again from the left: **L, rr L R L L**.
+
+Say it a few times out loud, slowly, tapping your hands on your knees: "R, brrr-R-L-R-R. L, brrr-L-R-L-L."
+"""
+
+[[step]]
+kind = "read"
+text = """
+In time, the accent is an eighth note long, and the paradiddle's four notes are sixteenths. That's six sixteenths for each half, twelve for the whole thing, and twelve sixteenths make exactly one bar of **three beats**. So today's bars have three beats, and the click counts "one, two, three".
+
+First without the drags: just the accent and the paradiddle, R, R L R R; L, L R L L. Notice that the accent and the paradiddle's first note come from the **same hand**, an eighth apart.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "accent-paradiddle"
+view = "front"
+text = "Without the drags: the accent, then the paradiddle, from each hand in turn."
+
+[[step]]
+kind = "try"
+exercise = "accent-paradiddle"
+text = "In Wait mode. Say it as you go: “R, R-L-R-R. L, L-R-L-L.”"
+
+[[step]]
+kind = "timed"
+exercise = "accent-paradiddle"
+text = "With the click, three beats to the bar."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, stretch your fingers wide, then make loose fists, a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now add the drags. After the right hand's accent, the left hand plays its two graces right before the paradiddle's first R; after the left hand's accent, the right hand plays two graces before the first L.
+
+The grace hand is the one that's free: it played its last note a sixteenth or more before. On the stage the grace hand stays low while the other lifts for the accent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drag-paradiddle"
+text = "The drag paradiddle, two bars: R, ll R L R R; L, rr L R L L."
+
+[[step]]
+kind = "try"
+exercise = "drag-paradiddle"
+text = "In Wait mode, slowly, saying the words."
+
+[[step]]
+kind = "timed"
+exercise = "drag-paradiddle"
+text = "A little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "drag-paradiddle"
+text = "One take, every drag one sound, every accent clear."
+
+[[step]]
+kind = "read"
+text = """
+That's the drag paradiddle, learned the way every long rudiment is best learned: in words first. Tomorrow you'll put the triplet fills and the shuffle together into an eight-bar phrase, before the checkpoint.
+"""
+
+[[exercise]]
+id = "accent-paradiddle"
+tempo = 66
+meter = [3, 4]
+click = "all"
+kit = { steps = 12, snare = "X.xxxx X.xxxx | X.xxxx X.xxxx", sticking = "RRLRR LLRLL  RRLRR LLRLL" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "drag-paradiddle"
+tempo = 66
+meter = [3, 4]
+click = "all"
+ladder = { from = 54, to = 66, step = 4 }
+kit = { steps = 48, snare = "X.....ggx...x... x...x...X.....gg x...x...x...x... | X.....ggx...x... x...x...X.....gg x...x...x...x...", sticking = "RLLRLRRLRRLRLL  RLLRLRRLRRLRLL" }
+check = { window = 100, accents = "written" }

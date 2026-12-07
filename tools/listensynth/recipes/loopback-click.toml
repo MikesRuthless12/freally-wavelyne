@@ -1,0 +1,38 @@
+# loopback-click — the latency calibration's clicks as they come back (PRD
+# FR-166): eight clicks sent at `clicks`, heard `latency` later through a
+# speaker's and a microphone's `band` (`[low, high]` Hz, each edge 24 dB an
+# octave), in a small room (`rt60` seconds, `wet` dB against the direct
+# sound's energy, its first reflections seeded), over a pink `noise` floor
+# (dBFS RMS). One take per loop, `loopback-click-<id>`. A click: the
+# metronome's downbeat, as the plugin sends it (`core::listen::latency::click`:
+# 1.6 kHz from phase 0 under a squared 30 ms fade). `level` is the loudest sample
+# (dBFS). Rendered by `tools/listensynth`. Times in seconds.
+
+seed = 8
+length = 5.0
+level = -9.0
+noise = -60.0
+clicks = [0.50, 1.02, 1.55, 2.04, 2.61, 3.10, 3.66, 4.15]
+band = [200.0, 8000.0]
+rt60 = 0.25
+wet = -12.0
+
+[[take]]
+id = "3ms"
+latency = 0.003
+
+[[take]]
+id = "12ms"
+latency = 0.012
+
+[[take]]
+id = "37.5ms"
+latency = 0.0375
+
+[[take]]
+id = "120ms"
+latency = 0.12
+
+[[take]]
+id = "300ms"
+latency = 0.3

@@ -6,9 +6,35 @@ import type { Scale } from "./Scale";
  */
 export type ProjectSettings = { 
 /**
- * The grid the arrangement snaps to, in ticks. Zero is off.
+ * ⛔⛔ **THE GRID THE ARRANGEMENT SNAPS TO, AS A MODE RATHER THAN A TICK
+ * COUNT.**
+ *
+ * ▶ Wiring review, 2026-09-17. This was `snap_ticks: u64` and had **zero
+ * readers anywhere** — the `<select>` in `Arrangement.tsx` wrote a local
+ * zustand field and nothing else, so a producer's grid choice reverted to
+ * *Adaptive* on every restart and differed between the main window and each
+ * detached one, which each hold their own store.
+ *
+ * ⛔ **And a tick count could not have held the answer anyway.** The modes
+ * a producer picks from are `adaptive`, `bar`, `half`, `quarter`, `eighth`,
+ * `sixteenth`, `triplet` and `off` — see `src/lib/bars.ts`'s `SNAP_MODES`.
+ * *Adaptive* is a rule about zoom and has no fixed tick count; *triplet* and
+ * *bar* depend on the time signature in force, which changes down the
+ * timeline. Storing ticks would have frozen one answer to a question whose
+ * answer moves.
+ *
+ * ⚠ **A token, for the reason `Format` has one**: a vocabulary crossing
+ * the seam is a string, and a typo in one is a picker that silently never
+ * matches. An unknown token reads as `adaptive`, which is the default and
+ * is never wrong, only unasked for.
+ *
+ * ⚠ `serde(default)` so a `.wavelyne` written before this opens — and
+ * the field it replaces was read by nothing, so no project loses anything
+ * it had. ⛔ An absent field defaults to the **empty string**, which is
+ * not a mode either; the reader treats anything it does not know as
+ * `adaptive`, so one rule covers the empty case and the typo case at once.
  */
-snapTicks: number, 
+snap: string, 
 /**
  * Whether the metronome is on.
  */
@@ -16,19 +42,44 @@ metronome: boolean,
 /**
  * ⛔ **The session's scale** — FR-021. See [`Scale`].
  *
- * ⚠ `serde(default)` is what lets a `.ronin` written before this field
+ * ⚠ `serde(default)` is what lets a `.wavelyne` written before this field
  * existed open in this build. A project file is a document a producer may
  * have made months ago, and a missing field must be a default rather than
  * a refusal.
  */
 scale: Scale, 
 /**
+ * ⛔⛔ **NOTHING MAY BE WRITTEN OUT OF KEY** — B5-9.
+ *
+ * ▶ **Owner, 2026-09-16:** *"can i have an option to have end users only be
+ * able to play in keys with their midi keyboard or by drawing them in only
+ * within the scale that they are in so that way they never get out of key
+ * or scale?"*
+ *
+ * ⚠ **A PROJECT setting, not a preference**, and that is a decision. ▶ The
+ * scale it locks to is already one, so putting the lock beside it keeps one
+ * answer to *"what key is this session in, and is it enforced"* — and in a
+ * room every peer writes under the same rule, which a per-machine
+ * preference could not promise. A producer who wants it off for their own
+ * part turns it off, and everybody sees that they did.
+ *
+ * ⛔⛔ **IT DOES NOT REACH A DRUM-KIT TRACK**, and that exception is not
+ * optional: on a kit a pitch is a VOICE, so snapping one to the scale moves
+ * the snare to wherever C is. See `editor::in_key`.
+ *
+ * ⚠ `serde(default)` — `false` — so every `.wavelyne` written before this
+ * field opens exactly as it sounded. ▶ A migration that switched this ON
+ * would silently rewrite the accidentals in somebody's finished song the
+ * first time they touched it.
+ */
+scaleLock: boolean, 
+/**
  * ⛔⛔ **THE PROJECT'S SEED**, and there was none at all until now.
  *
- * ▶ **`ronin_dsp::device::Context::seed` is documented as *"the project's
+ * ▶ **`wavelyne_dsp::device::Context::seed` is documented as *"the project's
  * seed. Every device that draws noise takes its stream from this and its
  * own domain"*, and there was nothing to take it from.** Six note devices —
- * `Runner`, `Weight`, `Scatter`, `Hand`, `Turn`, `Approach` — call
+ * `Wavelyne Arpeggiator`, `Wavelyne Velocity`, `Wavelyne Randomizer`, `Wavelyne Humanizer`, `Wavelyne Phrase Mutate`, `Wavelyne Fill Builder` — call
  * `rng::stream(context.seed, …)`, the graph built its `Context` with
  * `..Context::default()`, and the field is zero there. Every project
  * humanised identically, on every machine, for ever.
@@ -38,7 +89,7 @@ scale: Scale,
  * cannot get back."* Changing this number is an edit in the log like any
  * other, so `Ctrl+Z` puts the take back exactly.
  *
- * ⚠ **`serde(default)` and zero is a real seed**, not "unset". A `.ronin`
+ * ⚠ **`serde(default)` and zero is a real seed**, not "unset". A `.wavelyne`
  * written before this field opens at seed 0 and sounds exactly as it did,
  * which is the only behaviour that does not change somebody's finished mix
  * when they update.
@@ -53,4 +104,39 @@ scale: Scale,
  * below 2⁵³** — see `ops::reroll_seed` — and the type is exact on both
  * sides rather than merely convenient on one.
  */
-seed: number, };
+seed: number, 
+/**
+ * ⛔⛔ **WHICH VIEW THE MIXER SHOWS: FULL OR SIMPLE** — TASK-866 (the owner,
+ * 2026-11-14: *"complex & simple view of mixer - everything (knobs and view
+ * meter), or just faders and regular meters"*).
+ *
+ * ⚠ **The project's, not the machine's**: a mix in progress is opened on
+ * its full strips and a sketch on its faders, whichever the producer left
+ * each on. Written like the snap mode beside it — one settings write, one
+ * undo press — and for the snap mode's reasons a **token**: one of
+ * [`MIXER_VIEWS`]. ⚠ `serde(default)`: a `.wavelyne` written before this
+ * opens with the empty string, which is no view, and the reader
+ * (`src/state/mixerView.ts`) shows anything it does not know as the full
+ * view — every strip as it was drawn before there was a choice.
+ */
+mixerView: string, 
+/**
+ * ⛔⛔ **EVERY EFFECT ON THE MASTER, HELD OFF AT ONCE** — TASK-869 (the
+ * owner, 2026-11-14: *"all effects on off for master"*).
+ *
+ * ▶ While this is set the master plays without its chain and with its
+ * Granular at rest: the mix as it reaches the master, and nothing after.
+ *
+ * ⛔ **It never touches a device's own switch, nor the Granular knob.** Both
+ * are READ beside this flag where the mixer is projected
+ * (`wavelyne_app::mixer`), so switching the effects back on returns
+ * exactly what was on, the device the producer had bypassed on purpose
+ * still bypassed — the rule a device group's one switch keeps
+ * ([`crate::track::DeviceGroup::enabled`]).
+ *
+ * ⚠ **Named for the unusual state**, so the default is `false` and a
+ * `.wavelyne` written before there was a key opens with every effect
+ * playing, as it was saved. ⚠ It IS the mix: a bounce hears the master as
+ * this leaves it, which is why the strip says so in words while it holds.
+ */
+masterEffectsOff: boolean, };

@@ -1,0 +1,94 @@
+day = 2
+title = "The fingers i and m, and the rest stroke"
+minutes = 20
+gate = "im-first-mixed"
+
+[[step]]
+kind = "review"
+item = "day-001/thumb-pattern"
+text = "Warm up with yesterday's thumb pattern: E, A, D, A, the hand still."
+
+[[step]]
+kind = "read"
+text = """
+Today the fingers join the thumb. The **index finger, i**, and the **middle finger, m**, play the treble strings, and they take turns: i, m, i, m. A finger never plays twice in a row. Taking turns is what lets a guitarist play fast and evenly later on, so it starts now, even at a slow tempo.
+
+Today's string is the first one, the thin high **E** nearest the floor.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Each finger plays a **rest stroke**, just as the thumb did. Curve the finger and set its tip on the string. Push through the string toward your body, moving from the big knuckle where the finger joins the hand, and let the fingertip come to rest on the next string, the B. It stays there until the other finger plays.
+
+Let the thumb rest lightly on the low E string to steady the hand. Only the fingers move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "im-first"
+view = "side"
+text = "Watch the right hand: i and m take turns, one stroke on every beat on the open high E, each finger coming to rest on the B string."
+
+[[step]]
+kind = "try"
+exercise = "im-first"
+text = "Now you: i, m, i, m on the first string, each finger coming to rest on the B string."
+
+[[step]]
+kind = "timed"
+exercise = "im-first"
+text = "With the click: one stroke on every click. Say “i, m, i, m” as you play."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar on your lap, let your hands hang loosely, and shake them out."
+
+[[step]]
+kind = "read"
+text = """
+Now some notes are longer. A **half note** lasts two beats: play it, then let it ring through the next beat while you count. A **whole note** lasts all four beats of the bar.
+
+Whatever the length, the fingers keep taking turns. If the last note was i, the next is m, even after a long note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "im-first-mixed"
+view = "side"
+text = "Halves, quarters and a whole note to finish, all on the open E. Watch i and m keep taking turns through the long notes."
+
+[[step]]
+kind = "timed"
+exercise = "im-first-mixed"
+text = "With the click, a little faster each time you pass. Count every beat, even the ones a long note covers."
+
+[[step]]
+kind = "perform"
+exercise = "im-first-mixed"
+text = "One take from start to finish: i and m in turn, every stroke coming to rest on the B string."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 2: the fingers i and m taking turns, and the rest stroke on the first string. Tomorrow the second string, and a closer look at where the right hand sits.
+"""
+
+[[exercise]]
+id = "im-first"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "1:0 q i, 1:0 q m, 1:0 q i, 1:0 q m | 1:0 q i, 1:0 q m, 1:0 q i, 1:0 q m | 1:0 q i, 1:0 q m, 1:0 q i, 1:0 q m | 1:0 h i, 1:0 h m"
+check = { window = 150 }
+
+[[exercise]]
+id = "im-first-mixed"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 56, to = 68, step = 4 }
+tab = "1:0 h i, 1:0 h m | 1:0 q i, 1:0 q m, 1:0 h i | 1:0 q m, 1:0 q i, 1:0 q m, 1:0 q i | 1:0 h m, 1:0 q i, 1:0 q m | 1:0 q i, 1:0 q m, 1:0 q i, 1:0 q m | 1:0 w i"
+check = { window = 150 }

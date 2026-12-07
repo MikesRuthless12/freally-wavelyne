@@ -1,0 +1,48 @@
+day = 388
+title = "Weak spots, Day 3"
+minutes = 25
+gate = "piece388"
+
+[[step]]
+kind = "read"
+text = "Weak spots, then the Gavotte. A weak spot fixed slowly is fixed for good; one rushed comes back."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "piece388"
+text = "The piece of the Day."
+
+[[step]]
+kind = "perform"
+exercise = "read388"
+text = "Sight-reading: eight bars."
+
+[[exercise]]
+id = "piece388"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4 w 1"
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "read388"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "F", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 4248 }
+check = { window = 100 }

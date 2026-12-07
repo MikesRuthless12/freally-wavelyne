@@ -1,0 +1,99 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "trap-2010s-116-dark-bell",
+  "type": "artist",
+  "name": "Trap 2010s · 116 BPM · dark bell",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "trap"
+  ],
+  "era": "2015-2024",
+  "genres": [
+    "rap",
+    "trap"
+  ],
+  "relatedGenres": [
+    "trap",
+    "cloud-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 124,
+      "mode": 116
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Dbm",
+        "Abm",
+        "Bbm",
+        "A"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2,
+        1
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.3,
+      "arch": 0.15
+    },
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "countermelody": {
+    "densityRatio": 0.18,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "4&",
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "perc"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ]
+    }
+  }
+}

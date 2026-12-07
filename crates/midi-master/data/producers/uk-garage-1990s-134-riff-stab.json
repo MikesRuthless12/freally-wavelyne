@@ -1,0 +1,201 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-1990s-134-riff-stab",
+  "type": "producer",
+  "name": "UK Garage 1990s · 134 BPM · riff stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "1999-2016",
+  "genres": [
+    "garage"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "house",
+    "bassline"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 140,
+      "mode": 134
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.2,
+      "lockTo808": 0.2,
+      "offbeat8thShare": 0.35
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.55,
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": 1
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        24,
+        45
+      ],
+      "distortion": "none"
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "placement": "any",
+      "gainOffsetDb": -4
+    }
+  },
+  "modes": [
+    {
+      "name": "uk-funky",
+      "weight": 3,
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "syncopation": 0.2
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          8
+        ],
+        "timbreHint": "sung_vocal"
+      }
+    },
+    {
+      "name": "2-step",
+      "weight": 3,
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            2
+          ],
+          "syncopation": 0.7
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          4
+        ],
+        "timbreHint": "riff_stab"
+      },
+      "chords": {
+        "harmonicRhythm": "vamp"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.75,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "riff_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.3
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.55,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "anticipationProb": 0.5
+  }
+}

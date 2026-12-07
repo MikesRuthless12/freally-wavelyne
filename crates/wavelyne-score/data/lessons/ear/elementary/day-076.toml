@@ -1,0 +1,59 @@
+day = 76
+title = "Three chords, many orders"
+minutes = 25
+gate = "prog-backbone"
+
+[[step]]
+kind = "review"
+item = "day-075/chord-dom7"
+text = "Warm up: major or dominant seventh."
+
+[[step]]
+kind = "read"
+text = """
+A huge amount of music — folk songs, country, rock and roll, the blues — is built on just three chords: I, IV and V. In C, they are C, F and G.
+
+Today's progressions use only those three, in different orders. That makes the bass line simple to play: C, F or G each bar. The whole question is the order. Listen to each chord's weight: I sounds at rest, IV sounds like stepping away, V sounds like leaning back towards home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-chords"
+text = "Left hand: I, IV and V in two orders. Feel the rest, the step away and the lean back."
+
+[[step]]
+kind = "watch"
+exercise = "prog-backbone"
+memory = true
+text = "Listen to a few three-chord progressions."
+
+[[step]]
+kind = "ask"
+exercise = "prog-backbone"
+text = "Four chords from I, IV and V: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Walk around for a moment, humming any bass line you like."
+
+[[step]]
+kind = "ask"
+exercise = "chord-dom7-b"
+text = "Major or dominant seventh, on a lit note."
+
+[[exercise]]
+id = "three-chords"
+tempo = 66
+meter = [4, 4]
+chords = { key = "C", progression = "I IV V I I V IV I", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "prog-backbone"
+tempo = 72
+ear = { kind = "progression", seed = 761, count = 4, progressions = ["I IV V I", "I V IV I", "I IV I V", "I I IV V"] }
+
+[[exercise]]
+id = "chord-dom7-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 762, count = 6, qualities = ["major", "dominant-7"], range = ["G3", "C6"] }

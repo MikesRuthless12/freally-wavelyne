@@ -1,0 +1,70 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-1990s-130-horn-stab-clean-808-ii",
+  "type": "producer",
+  "name": "Baltimore Club 1990s · 130 BPM · horn stab, clean sub II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "1994-2008",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 132,
+      "mode": 130
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "syncopation": 0.6,
+      "tresilloBias": 0.4,
+      "lockTo808": 0.35
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.02,
+      "register": [
+        26,
+        38
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "timbreHint": "horn_stab"
+  }
+}

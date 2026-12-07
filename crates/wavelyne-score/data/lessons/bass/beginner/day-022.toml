@@ -1,0 +1,93 @@
+day = 22
+title = "The G major scale, in the second position"
+minutes = 20
+gate = "g-major-line"
+
+[[step]]
+kind = "review"
+item = "day-021/minor-groove"
+text = "Warm up with the minor groove from the review Day."
+
+[[step]]
+kind = "read"
+text = """
+The **major scale** is the bright one: *do, re, mi, fa, so, la, ti, do*. Today, **G major**: **G A B C D E F# G**. It has one note that isn't plain: **F#**, F sharp, a fret above F, at the D string's fret 4.
+
+For this scale the hand moves to the **second position**: the index over fret 2, the middle over fret 3, the little finger over fret 4. Then every note is under a finger or on an open string, and the hand doesn't move at all.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The fingers: G with the **middle** finger at the E string's fret 3; the open A; B with the **index** at fret 2 and C with the **middle** at fret 3; the open D; E with the **index** at fret 2 and F# with the **little** finger at fret 4; and the open G.
+
+On the staff, a **sharp** sign (#) at the start of every line, on the F line, means every F is played as F#. That's the **key signature** of G major.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-major-scale"
+view = "side"
+text = "G major, up and down, in the second position."
+
+[[step]]
+kind = "try"
+exercise = "g-major-scale"
+text = "Wait mode: sing or say the notes as you play them."
+
+[[step]]
+kind = "timed"
+exercise = "g-major-scale"
+text = "In time, even and steady."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now a line in G: **G, Em, C, D**. Each chord's bar walks a few notes of the scale, so the line sings from one chord to the next. On the D bar, listen to the F#: it pulls toward G, the home note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-major-line"
+view = "front"
+text = "A melodic line through G, Em, C and D."
+
+[[step]]
+kind = "timed"
+exercise = "g-major-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "g-major-line"
+text = "One take, the hand still in the second position."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 22: G major and the second position. Tomorrow, a new rhythm: the dotted quarter, and a famous tune that uses it.
+"""
+
+[[exercise]]
+id = "g-major-scale"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 76, step = 4 }
+bass = "4:3 q 2, 3:0 q, 3:2 q 1, 3:3 q 2 | 2:0 q, 2:2 q 1, 2:4 q 4, 1:0 q | 1:0 q, 2:4 q 4, 2:2 q 1, 2:0 q | 3:3 q 2, 3:2 q 1, 3:0 q, 4:3 q 2 | 4:3 w 2"
+check = { window = 150 }
+
+[[exercise]]
+id = "g-major-line"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:3 q 2, 3:0 q, 3:2 q 1, 3:0 q | 4:0 q, 4:3 q 2, 3:0 q, 3:2 q 1 | 3:3 q 2, 3:2 q 1, 3:0 q, 4:3 q 2 | 2:0 q, 2:2 q 1, 2:4 q 4, 2:2 q 1 | 4:3 q 2, 3:0 q, 3:2 q 1, 3:0 q | 4:0 q, 4:3 q 2, 3:0 q, 3:2 q 1 | 3:3 q 2, 3:2 q 1, 3:0 q, 4:3 q 2 | 2:0 q, 3:3 q 2, 3:2 q 1, 3:0 q | 4:3 w 2"
+check = { window = 150 }

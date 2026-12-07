@@ -1,0 +1,47 @@
+day = 204
+title = "Club music: built for the floor"
+minutes = 30
+gate = "club-start"
+
+[[step]]
+kind = "make"
+id = "club-phrases"
+tool = "notebook"
+minutes = 4
+text = "Eight short phrases, two to five words each, that a room full of people could feel at the same moment."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Club tracks are built for DJs and dance floors. Everything moves in phrases of **eight, sixteen or thirty-two bars**, so that a DJ can mix one track into the next. Intros and outros are long — sixteen or thirty-two bars of beat — and the middle follows a pattern: a **build** where the energy rises, a **drop** where everything lands, a **breakdown** where the beat falls away, then another build and another drop.
+
+The writer's hook often lives in the drop rather than in a sung chorus: a short vocal phrase repeated over the full beat. In the Song view the build is a Verse, the drop a Hook and the breakdown a Bridge. Today's example is **house**: a kick on every beat, warm chords, a steady tempo around 124.
+"""
+
+[[step]]
+kind = "make"
+id = "club-start"
+tool = "song"
+minutes = 8
+start = { style = "house", seed = 204, song = true }
+text = "Start a new song from today's house example and shape it for a DJ: a sixteen-bar intro, sixteen-bar drops, and every section a multiple of four bars."
+targets = ["bars:intro:16", "bars:hook:16", "fours", "grade:introLength"]
+
+[[step]]
+kind = "read"
+text = """
+Check will say the intro is too long: sixteen bars at this tempo is over half a minute, far past the fifteen seconds intro length asks for. Here that is the point — a DJ needs those bars to mix in. Mark it intended. A rule of thumb from one genre isn't a rule in another.
+"""
+
+[[step]]
+kind = "make"
+id = "club-title"
+tool = "notebook"
+minutes = 2
+text = "Choose the phrase from your list that could carry the drop and write it as the title."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *floor*."

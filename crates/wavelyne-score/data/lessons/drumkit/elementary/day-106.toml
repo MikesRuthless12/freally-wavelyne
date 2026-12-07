@@ -1,0 +1,97 @@
+day = 106
+title = "No click at all"
+minutes = 25
+gate = "form-none"
+
+[[step]]
+kind = "review"
+item = "day-105/week-form"
+text = "Warm up: the week's piece, the count-in only."
+
+[[step]]
+kind = "read"
+text = """
+Today the click is switched off altogether. The count-in still shows you the tempo, and after it there's nothing to lean on but your own hands and feet.
+
+That's how most bands play: nobody hears a click, and the drummer *is* the time. The habits of the last weeks carry you: count the bars, keep the hats even, let the kick and the snare sit right with them, and land the fills on the beat instead of reaching for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "groove-none"
+view = "front"
+text = "Four bars of groove, the kick on one, the “and” of two and the “and” of three."
+
+[[step]]
+kind = "timed"
+exercise = "groove-none"
+text = "No click after the count-in. Steady first."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let them hang loose for a moment."
+
+[[step]]
+kind = "read"
+text = """
+The twelve-bar form, with no click. The first line on the hats, a one-beat fill closing bar four; the second on the hats again, the two-beat fill round the toms closing bar eight; the last line on the ride, opened by the right crash, and the bar-long fill closing bar twelve, into both crashes at once.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "form-none"
+view = "top"
+text = "Twelve bars and the ending. Count every bar."
+
+[[step]]
+kind = "timed"
+exercise = "form-none"
+text = "No click. Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "form-none"
+text = "One take, start to finish, the time all yours."
+
+[[step]]
+kind = "read"
+text = """
+A whole twelve-bar form with nothing but your own time. Tomorrow, the longest form yet: sixteen bars.
+"""
+
+[[exercise]]
+id = "groove-none"
+tempo = 84
+meter = [4, 4]
+click = "none"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick  = "x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. .... | x... ..x. ..x. ...."
+
+[[exercise]]
+id = "form-none"
+tempo = 84
+meter = [4, 4]
+click = "none"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ...."
+hat      = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xx.. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ...."
+kick     = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... x... .... | x... .... .... ...."
+sticking = "----------  ----------  ----------  -----------  ----------  ----------  ----------  -------------  ----------  ----------  ----------  RLRL RLRL RLRL RLRL  LR"

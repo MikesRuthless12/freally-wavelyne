@@ -1,0 +1,58 @@
+day = 1178
+title = "The whole middle"
+minutes = 30
+gate = "q916"
+
+[[step]]
+kind = "review"
+item = "day-1175/q912"
+text = "Bars 9 to 12, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Today bars 9 to 16 join up. At the joins the right hand's position changes — from thirds high up in bars 9 to 11 to sixths lower down in bar 12. Look ahead to the next shape while the last pair is still sounding, and move during the left hand's note, not after it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "q916"
+text = "Bars 9 to 16, hands together, from ♩ = 48."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "fsm-ht"
+text = "F sharp melodic minor, hands together: the sixth and seventh raised going up, lowered coming down."
+
+[[step]]
+kind = "perform"
+exercise = "card15"
+text = "B minor: A sharps in both hands."
+
+[[exercise]]
+id = "q916"
+tempo = 48
+meter = [2, 4]
+ladder = { from = 48, to = 56, step = 4 }
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "fsm-ht"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "F#", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "card15"
+tempo = 66
+meter = [3, 4]
+right = "B4 q, D5 q, F#5 q | E5 q, C#5 q, A#4 q | B4 h, D5 q | C#5 h. | D5 q, B4 q, G4 q | E4 q, G4 q, B4 q | A#4 q, C#5 q, E5 q | B4 h."
+left = "B2+F#3 h. | F#2+C#3 h. | B2+F#3 h. | F#2+C#3 h. | G2+D3 h. | E2+B2 h. | F#2+C#3 h. | B2+F#3 h."
+check = { window = 90 }

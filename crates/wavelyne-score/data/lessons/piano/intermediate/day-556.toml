@@ -1,0 +1,55 @@
+day = 556
+title = "A pedal change with every chord"
+minutes = 25
+gate = "lake-9-12-rh"
+
+[[step]]
+kind = "review"
+item = "day-555/lake-1-8"
+text = "Warm up: the first phrase of Evening Lake."
+
+[[step]]
+kind = "read"
+text = """
+A warm-up for the foot: the simplified Canon, built on a chord pattern from around 1700. Each new chord gets a pedal change — up as the chord sounds, down just after.
+
+Listen for a clean change: none of the old chord left blurring into the new one, and no dry gap between them.
+"""
+
+[[step]]
+kind = "try"
+exercise = "canon556"
+text = "The Canon, both hands, with a pedal change on every chord."
+
+[[step]]
+kind = "break"
+text = "A short break. Wiggle your toes and relax your ankle."
+
+[[step]]
+kind = "read"
+text = "Bars 9–12 of Evening Lake move to **C minor**, the relative minor of E♭: the same key signature, a darker colour. Bar 11 has a B♮, the leading note pulling up towards C."
+
+[[step]]
+kind = "try"
+exercise = "lake-9-12-rh"
+text = "Bars 9–12, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "lake-9-12-rh"
+text = "In time. Let the B♮ in bar 11 lean towards the C."
+
+[[exercise]]
+id = "canon556"
+tempo = 60
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "both"
+check = { window = 80, pedal = "legato" }
+
+[[exercise]]
+id = "lake-9-12-rh"
+tempo = 60
+meter = [4, 4]
+right = "Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3"
+check = { window = 80, touch = "legato" }

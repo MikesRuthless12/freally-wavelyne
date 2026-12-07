@@ -16,7 +16,7 @@
  *    in the editor — and if the editor is in another window, that is the window
  *    it has to open in.
  *
- * ⛔ **NEITHER BELONGS IN THE `.ronin`.** A selection is not a property of the
+ * ⛔ **NEITHER BELONGS IN THE `.wavelyne`.** A selection is not a property of the
  * song: saving it would make opening a project on another machine change what
  * that machine is looking at.
  *
@@ -35,8 +35,13 @@ import type { OpenedClip } from '../bindings/OpenedClip';
 
 export type { Attention, OpenedClip };
 
-/** ⛔ Tells every other window where the producer is looking. */
-export async function shareAttention(attention: Attention): Promise<void> {
+/**
+ * ⛔ Tells every other window where the producer is looking. ⚠ The selection and the clip only:
+ * a lesson's lyric ask rides the same attention and is Rust's to keep (`lyric_lane_ask`).
+ */
+export async function shareAttention(
+  attention: Pick<Attention, 'selected' | 'clip'>,
+): Promise<void> {
   await callBackend('set_attention', {
     selected: attention.selected,
     clip: attention.clip,

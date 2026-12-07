@@ -1,0 +1,87 @@
+day = 409
+title = "Broken inversions"
+minutes = 25
+gate = "arp-inv1-rh"
+
+[[step]]
+kind = "review"
+item = "day-408/inv-c-lh"
+text = "Warm up: C major's three positions, left hand."
+
+[[step]]
+kind = "read"
+text = """
+Break a chord into single notes and it becomes an **arpeggio**. You know the C arpeggio from C to C. Today's start from the inversions: from E — E, G, C, E — and from G — G, C, E, G. The same three notes of C major, starting from a different one.
+
+Keep the hand open over the shape, as if the chord were still being held, and let each finger fall onto its key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp-inv1-rh"
+text = "The arpeggio from E: notice the stretch between G and C."
+
+[[step]]
+kind = "try"
+exercise = "arp-inv1-rh"
+text = "Right hand, from E."
+
+[[step]]
+kind = "try"
+exercise = "arp-inv2-rh"
+text = "Right hand, from G."
+
+[[step]]
+kind = "timed"
+exercise = "arp-inv1-rh"
+text = "From E in time, the notes even and joined."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arp-inv1-lh"
+text = "Left hand, from E."
+
+[[step]]
+kind = "try"
+exercise = "arp-inv2-lh"
+text = "Left hand, from G."
+
+[[step]]
+kind = "try"
+exercise = "sw-c-lh"
+text = "Spinning Wheel, bars 9–12, left hand: an F chord in bar 10, then home."
+
+[[exercise]]
+id = "arp-inv1-rh"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "right", span = "octave", inversion = 1 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-inv2-rh"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "right", span = "octave", inversion = 2 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-inv1-lh"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "left", span = "octave", inversion = 1 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-inv2-lh"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 1, hand = "left", span = "octave", inversion = 2 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "sw-c-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | C3 q 5, A3 q 1, F3 q 2, A3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3+E3+G3 w 5+3+1"
+check = { window = 80 }

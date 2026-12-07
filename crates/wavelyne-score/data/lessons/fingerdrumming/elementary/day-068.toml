@@ -1,0 +1,85 @@
+day = 68
+title = "Loud bars, soft bars"
+minutes = 25
+gate = "chorus-to-verse"
+
+[[step]]
+kind = "review"
+item = "day-066/verse-chorus"
+text = "Warm up: the quiet verse and the loud chorus."
+
+[[step]]
+kind = "read"
+text = """
+On the verse-and-chorus Day the loudness grew gradually. Today it changes all at once, at a bar line: four bars loud, then four bars soft. Musicians call these **terraced dynamics**, like steps rather than a slope, and drummers use them all the time, when a chorus ends and the next verse drops back down.
+
+Each half stays even inside itself. The loud half isn't a crescendo, and the soft half doesn't fade: it's one level, then another.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "loud-then-soft"
+view = "side"
+text = "From the side: two loud bars on the ride, then two soft bars on the hat. Watch the finger height change."
+
+[[step]]
+kind = "try"
+exercise = "loud-then-soft"
+text = "At your own pace. High fingers on the ride, low fingers on the hat."
+
+[[step]]
+kind = "timed"
+exercise = "loud-then-soft"
+text = "With the click every other bar. The check listens for the second half clearly softer than the first."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out by your sides, then rest them palms up in your lap."
+
+[[step]]
+kind = "read"
+text = """
+The gate is a chorus going into a verse: a crash and four loud bars on the ride, ending with a one-beat fill, then four soft bars on the hat. The click counts you in and stops.
+
+The moment to watch is the drop. After a loud fill your fingers want to stay high. Land the verse's first bar at its new, quiet level straight away.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chorus-to-verse"
+text = "Eight bars: four loud on the ride, four soft on the hat, after the count-in only."
+
+[[step]]
+kind = "timed"
+exercise = "chorus-to-verse"
+text = "A little faster each time you pass. Loud and even, then soft and even."
+
+[[step]]
+kind = "perform"
+exercise = "chorus-to-verse"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's terraced dynamics: loud bars and soft bars, changing at the bar line. Tomorrow everything comes together in eight bars on your own, the last step before the checkpoint.
+"""
+
+[[exercise]]
+id = "loud-then-soft"
+tempo = 84
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", ride = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", hat = ".... .... .... .... | .... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2" }
+check = { window = 80, dynamics = "echo" }
+
+[[exercise]]
+id = "chorus-to-verse"
+tempo = 88
+meter = [4, 4]
+click = "first"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", ride = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", hat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", sticking = "L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 R2 L2 R2 L2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2" }
+check = { window = 80, dynamics = "echo" }

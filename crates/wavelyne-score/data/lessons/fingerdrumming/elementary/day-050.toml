@@ -1,0 +1,145 @@
+day = 50
+title = "Checkpoint: sixteenths, ghosts and open hats"
+minutes = 40
+checkpoint = true
+gate = "cp-final"
+
+[[step]]
+kind = "read"
+text = """
+Fifty Days. Today is a checkpoint: a look back over the Elementary section so far, in three parts. First the sixteenths, in the hat and in the kick. Then swing, ghost notes and open hats. Last, a final eight-bar groove that uses most of it.
+
+Each part is played twice in a row to pass. Rest between the parts, and take each one calmly; nothing new is asked of you today.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-hats"
+reps = 2
+text = "Sixteenth hats, index and middle, with the accents on the beat and then on the “and”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-kicks"
+reps = 2
+text = "Eighth hats, with the kick on the “a”, on the “e”, in a double, and pushing into the next bar."
+
+[[step]]
+kind = "timed"
+exercise = "cp-sixteenth-groove"
+reps = 2
+text = "Sixteenth hats over the moving kick, with the click on beat one."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room before the second part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-boom-bap"
+reps = 2
+text = "Boom-bap: swung eighths and a laid-back snare."
+
+[[step]]
+kind = "timed"
+exercise = "cp-ghosts"
+reps = 2
+text = "Ghost notes: on the “a”, on the bounce, and either side of 3. Three clear heights."
+
+[[step]]
+kind = "timed"
+exercise = "cp-open-hats"
+reps = 2
+text = "Open hats on the “and” and on the “a”, each closed right on the beat."
+
+[[step]]
+kind = "break"
+text = "A longer rest. Hands in your lap, shoulders down, a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The final groove is eight bars in four pairs: a sixteenth-note rock beat; sixteenth hats over the kick on the "a" and the "e"; eighth hats with ghost notes; and ghosts with open hats. The click is on beat one only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-final"
+text = "Follow the sheet once, counting the bar numbers."
+
+[[step]]
+kind = "perform"
+exercise = "cp-final"
+text = "The final groove: eight bars, one take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the halfway checkpoint. Think back to the start of this section: sixteenths were new, and one hand on the hat felt like plenty. Since then you've placed the kick on every sixteenth, swung your eighths, played at three heights, and opened the hat wherever you liked.
+
+Next comes the other half of a drummer's job: the fills that lead from one part of a song to the next.
+"""
+
+[[exercise]]
+id = "cp-hats"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+pads = { steps = 16, hat = "Xxxx Xxxx Xxxx Xxxx | xxXx xxXx xxXx xxXx", sticking = "R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3  R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3 R2 R3" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "cp-kicks"
+tempo = 88
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. .... | x... .... ..xx .... | x... ...x x... ...x", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L1 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2 L1" }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-sixteenth-groove"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..x. | x... ...x x... .... | x... .... .x.. ..x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-boom-bap"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+swing = true
+fingers = "index-middle"
+pads = { steps = 8, kick = "x... .x.. | x..x .x.. | x... .x.. | x..x .x..", snare = "..x. ..x. | ..x. ..x. | ..x. ..x. | ..x. ..x.", hat = "xxxx xxxx | xxxx xxxx | xxxx xxxx | xxxx xxxx", sticking = "L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 L1R2 L2R2 R2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-ghosts"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... .... x.x. ....", snare = ".... X..g .... X..g | .... Xg.. .... Xg.. | .... X..g .g.. X... | .... Xg.. .g.. X..g", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 L2 R2 L1R2 R2 L2R2 L2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L2 L1R2 L2R2 R2 L2" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "cp-open-hats"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... .... x... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x... x.x. x... | x.x. x.x. x.x. x... | xxxx xxx. xxxx xxxx | xxxx xxxx xxxx xxx.", openhat = ".... ..x. .... ..x. | .... .... .... ..x. | .... ...x .... .... | .... .... .... ...x", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "cp-final"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... ...x x... .... | x... .... .x.. ..x. | x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... .... x.x. ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... X..g .... X..g | .... Xg.. .g.. X... | .... X..g .... X... | .... Xg.. .... X...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x... x.x. x... | x.x. x.x. x.x. x.x.", openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ..x. .... ..x. | .... .... .... ...x", sticking = "L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 L1R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 L1R2 R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 L1R2 R3  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 L2 R2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L1R2 L2R2 R2 R3" }
+check = { window = 100, accents = "written" }

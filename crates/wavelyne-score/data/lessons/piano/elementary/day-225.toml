@@ -1,0 +1,55 @@
+day = 225
+title = "D major"
+minutes = 25
+gate = "d-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-223/dm-two-ht-63"
+text = "Warm up: D minor hands together."
+
+[[step]]
+kind = "read"
+text = """
+**D major** has two sharps: F♯ and C♯. It uses C major's fingering. Right hand: 1–2–3 (D, E, F♯), thumb under to G, 1–2–3–4–5 — finger 3 on F♯ and 4 on C♯. Left hand: 5–4–3–2–1 (D to A), 3 over to B, 2 on C♯, 1 on D.
+
+With two black keys, let the hand sit a little further in, so the fingers on F♯ and C♯ don't reach.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "d-scale-rh"
+text = "D major, one octave, right hand."
+
+[[step]]
+kind = "try"
+exercise = "d-scale-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "d-scale-rh"
+text = "Right hand on the ladder."
+
+[[exercise]]
+id = "d-scale-rh"
+tempo = 56
+scale = { key = "D", mode = "major", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "d-scale-lh"
+tempo = 56
+scale = { key = "D", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 80, touch = "legato" }

@@ -1,0 +1,64 @@
+day = 23
+title = "Long and short"
+minutes = 25
+gate = "long-and-short"
+
+[[step]]
+kind = "review"
+item = "day-022/rest-then-eighths"
+text = "Warm up: eighths straight after a rest."
+
+[[step]]
+kind = "read"
+text = """
+Today the longest notes and the shortest sit side by side: a whole note tied into the next bar, then a quick run of eighths. Two slips are common. The long note gets cut short because waiting feels like doing nothing, and the eighths rush because they feel like catching up.
+
+Waiting is doing something. Count through the long note with exactly the same energy as through the eighths, and the change from long to short will land in time.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "long-and-short"
+slow = true
+text = "Slowly: long held notes, then runs of eighths. Listen to how the count stays the same through both."
+
+[[step]]
+kind = "timed"
+exercise = "long-and-short"
+text = "With the click on two and four: count out loud, hold every long note to its end, keep the eighths even."
+
+[[step]]
+kind = "break"
+text = "Let your hands rest in your lap. Breathe out slowly twice."
+
+[[step]]
+kind = "read"
+text = """
+Now Day 15's dotted halves, with the click on beat one only. A dotted half in 4/4 holds through three beats with no click at all, so this is good practice in patient counting.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "dotted-half-on-one"
+text = "Click on “one” only. Count “two, three, four” clearly through every long note."
+
+[[step]]
+kind = "perform"
+exercise = "long-and-short"
+text = "One take: long and short, both in time."
+
+[[exercise]]
+id = "long-and-short"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+right = "C4 w ~ | C4 h, C4 e, C4 e, C4 e, C4 e | C4 h., C4 q ~ | C4 q, C4 e, C4 e, C4 h | C4 e, C4 e, C4 e, C4 e, C4 h ~ | C4 h, C4 h | C4 e, C4 e, C4 q, C4 e, C4 e, C4 q | C4 w"
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "dotted-half-on-one"
+tempo = 72
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "h. q | q h. | h. q | w | q q h | h. q | q h. | w" }
+check = { window = 120, held = 0.8 }

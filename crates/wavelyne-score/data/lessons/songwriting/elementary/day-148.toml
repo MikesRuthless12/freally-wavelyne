@@ -1,0 +1,51 @@
+day = 148
+title = "Trap: space around the words"
+minutes = 30
+gate = "trap-hook"
+
+[[step]]
+kind = "make"
+id = "trap-titles"
+tool = "notebook"
+minutes = 4
+text = "Six titles of two or three words, each short enough to say on one breath."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+**Trap** is a close cousin of boom-bap with a different feel: fast, rolling hi-hats, drums that move at half the pace you'd expect, and long, deep bass notes. Trap hooks are often sung, short and very repetitive, with plenty of space around each phrase.
+
+Today is a sketch, not a whole song. Start a new song from the trap example and write only its hook, then compare it with your boom-bap hook. What did each beat ask of the words?
+"""
+
+[[step]]
+kind = "make"
+id = "trap-hook"
+tool = "lyrics"
+minutes = 10
+start = { style = "trap", seed = 148, song = true }
+text = "Start a new song from today's trap example, set a title from your list, and write words for its hook melody with the title among them. Keep every bar to eight syllables or fewer."
+targets = ["title:hook", "grade:refrain", "syllables:2:8", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Keeping every bar to two to eight syllables leaves room, and the room is part of the sound: the hi-hats and the bass fill the gaps your words leave. A crowded trap hook fights its own beat.
+"""
+
+[[step]]
+kind = "make"
+id = "trap-space"
+tool = "lyrics"
+minutes = 5
+text = "Take the busiest line and cut it to about half its syllables, holding the last one over the notes it frees with underscores."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "trap-compare"
+tool = "notebook"
+minutes = 3
+text = "Two lines: how the trap hook differs from your boom-bap hook — in length, in space, in how often the title comes back."
+targets = ["items:2"]

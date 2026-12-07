@@ -1,0 +1,158 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-120-funk-guitar-chank",
+  "type": "artist",
+  "name": "Disco 1970s · 120 BPM · funk guitar chank",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "disco"
+  ],
+  "era": "1976-present",
+  "genres": [
+    "disco",
+    "funk"
+  ],
+  "relatedGenres": [
+    "disco",
+    "funk",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 110,
+      "max": 130,
+      "mode": 120
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.45,
+      "openHat": {
+        "prob": 0.9,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      11
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.7,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "funk_guitar_chank"
+  },
+  "countermelody": {
+    "densityRatio": 0.65,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "arp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "passingTones": 0.7
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-2010s-172-chopped-vocal-rolling-hats-ii",
+  "type": "producer",
+  "name": "Neurofunk 2010s · 172 BPM · chopped vocal, rolling hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "2014-2026",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk",
+    "producer"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "trap",
+    "lofi-hiphop",
+    "liquid-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 176,
+      "mode": 172
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.45
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "lockedBackbeat": true,
+      "ghost": {
+        "prob": 0.35,
+        "pos": [
+          "2e",
+          "4e"
+        ],
+        "vel": [
+          0.16,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.45,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "32T"
+          ],
+          "weights": [
+            4,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.5,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "shaker",
+        "reverse"
+      ],
+      "densityPerBar": [
+        3,
+        5
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.55,
+    "anticipationProb": 0.15,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3"
+    ]
+  },
+  "melody": {
+    "register": [
+      52,
+      76
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        8,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "contour": {
+      "riff": 0.44,
+      "descend": 0.34,
+      "arch": 0.22
+    },
+    "chordToneBias": 0.62,
+    "emptyBarBias": 0.18,
+    "timbreHint": "chopped_vocal"
+  },
+  "countermelody": {
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.2,
+      "seventh": 0.35,
+      "ninth": 0.45
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        40,
+        64
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  }
+}

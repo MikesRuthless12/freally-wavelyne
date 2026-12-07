@@ -1,0 +1,74 @@
+day = 477
+title = "Smooth in one hand, short in the other"
+minutes = 25
+gate = "ts-a"
+
+[[step]]
+kind = "review"
+item = "day-476/so-476"
+text = "Warm up: the Sonatina, bars 1–12."
+
+[[step]]
+kind = "review"
+item = "day-120/two-touches"
+text = "Two touches at once, as you first met them."
+
+[[step]]
+kind = "read"
+text = """
+Now a whole piece built on two touches: **Tiptoe Serenade**, in F major. In its first half the right hand sings a legato tune while the left hand plays a bass note and a chord, over and over, **staccato** — short and light, like someone tiptoeing under a window.
+
+Think of the two hands as two different players. The right hand's fingers stay down until the next note arrives; the left hand's leave each key almost as soon as they have played it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ts-a"
+text = "Listen: a smooth tune above, short light steps below."
+
+[[step]]
+kind = "try"
+exercise = "ts-a-lh"
+text = "The left hand alone, staccato: bounce off each key from the fingertips."
+
+[[step]]
+kind = "try"
+exercise = "ts-a-rh"
+text = "The right hand alone, legato and singing."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "ts-a"
+text = "Both hands, slowly. Keep the touches apart."
+
+[[step]]
+kind = "timed"
+exercise = "ts-a"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "ts-a-lh"
+tempo = 72
+meter = [4, 4]
+left = "F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+C3 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | G2 q 5, Bb2+D3 q 2+1, G2 q 5, Bb2+D3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, r q"
+check = { window = 70, touch = "staccato" }
+
+[[exercise]]
+id = "ts-a-rh"
+tempo = 72
+meter = [4, 4]
+right = "A4 h 3, G4 q 2, F4 q 1 | G4 q 2, A4 q 3, Bb4 h 4 | A4 q 3, C5 q 5, A4 q 3, F4 q 1 | G4 w 2 | A4 h 3, Bb4 q 4, C5 q 5 | Bb4 h 4, A4 q 3, G4 q 2 | F4 q 1, G4 q 2, A4 q 3, G4 q 2 | F4 w 1"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "ts-a"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 66, to = 88, step = 6 }
+right = "A4 h 3, G4 q 2, F4 q 1 | G4 q 2, A4 q 3, Bb4 h 4 | A4 q 3, C5 q 5, A4 q 3, F4 q 1 | G4 w 2 | A4 h 3, Bb4 q 4, C5 q 5 | Bb4 h 4, A4 q 3, G4 q 2 | F4 q 1, G4 q 2, A4 q 3, G4 q 2 | F4 w 1"
+left = "F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+C3 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | G2 q 5, Bb2+D3 q 2+1, G2 q 5, Bb2+D3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, r q"
+check = { window = 70, touch = { right = "legato", left = "staccato" } }

@@ -1,0 +1,55 @@
+day = 51
+title = "F major scale: a different fingering"
+minutes = 25
+gate = "f-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-050/g-scale-rh"
+text = "Warm up: G major, right hand."
+
+[[step]]
+kind = "read"
+text = """
+**F major** has one flat: B♭. Its right-hand fingering is different — the thumb can't land comfortably on the black B♭, so the hand plays 1–2–3–4 on F, G, A, B♭, then the thumb passes under to C, and 1–2–3–4 to the top F.
+
+The left hand plays it the usual way: 5–4–3–2–1, finger 3 crosses over onto D, then 2–1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-scale-rh"
+view = "top"
+slow = true
+text = "From above: four fingers before the thumb passes under — finger 4 on B♭."
+
+[[step]]
+kind = "try"
+exercise = "f-scale-rh"
+text = "F major scale, right hand: 1–2–3–4, thumb under, 1–2–3–4."
+
+[[step]]
+kind = "try"
+exercise = "f-scale-lh"
+text = "F major scale, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "f-scale-rh"
+text = "Right hand, in time."
+
+[[exercise]]
+id = "f-scale-rh"
+tempo = 50
+scale = { key = "F", mode = "major", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "f-scale-lh"
+tempo = 50
+scale = { key = "F", mode = "major", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }

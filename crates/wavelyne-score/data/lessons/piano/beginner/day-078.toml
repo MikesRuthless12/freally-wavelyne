@@ -1,0 +1,55 @@
+day = 78
+title = "A minor scale"
+minutes = 25
+gate = "a-minor-rh"
+
+[[step]]
+kind = "review"
+item = "day-077/sixth-piece"
+text = "Warm up: last week's piece."
+
+[[step]]
+kind = "read"
+text = """
+**A minor** is C major's relative: the same white keys, starting from A. Its natural minor scale is A, B, C, D, E, F, G, A — no sharps or flats at all.
+
+The fingering is the same as C major's. Right hand: 1–2–3, thumb under onto D, 1–2–3–4–5. Left hand: 5–4–3–2–1, finger 3 over onto F, 2–1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-minor-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "a-minor-rh"
+text = "A natural minor, right hand."
+
+[[step]]
+kind = "try"
+exercise = "a-minor-lh"
+text = "A natural minor, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-rh"
+text = "Right hand on the ladder."
+
+[[exercise]]
+id = "a-minor-rh"
+tempo = 54
+ladder = { from = 50, to = 62, step = 4 }
+scale = { key = "A", mode = "natural-minor", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "a-minor-lh"
+tempo = 54
+scale = { key = "A", mode = "natural-minor", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }

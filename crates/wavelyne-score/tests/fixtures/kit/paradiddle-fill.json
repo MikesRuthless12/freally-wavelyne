@@ -1,0 +1,44 @@
+{
+  "about": "A paradiddle fill at 100 BPM: two beats of the rock beat, then RLRR LRLL in sixteenths on beats 3 and 4, the accents on the floor tom and the first rack tom, the taps on the snare, into a crash on 1 with the kick",
+  "bpm": 100,
+  "steps": 16,
+  "hits": {
+    "36": "x...............X...............",
+    "38": "....X....ggg.ggg................",
+    "42": "x.x.x.x.........................",
+    "45": "........X.......................",
+    "49": "................X...............",
+    "50": "............X..................."
+  },
+  "plays": [
+    {
+      "options": {
+        "leftHanded": false,
+        "openHanded": false,
+        "implement": null,
+        "style": "standard"
+      },
+      "implement": "sticks",
+      "doublePedal": false,
+      "events": [
+        "0 hatClosed RH bow full",
+        "0 kick RF heelDown up",
+        "2 hatClosed RH bow full",
+        "4 hatClosed RH bow full",
+        "4 snare LH normal down",
+        "6 hatClosed RH bow up",
+        "8 tom3 RH normal down",
+        "9 snare LH normal up",
+        "10 snare RH normal tap",
+        "11 snare RH normal tap",
+        "12 tom1 LH normal down",
+        "13 snare RH normal up",
+        "14 snare LH normal tap",
+        "15 snare LH normal tap",
+        "16 crashLeft RH edge full",
+        "16 kick RF heelUp full"
+      ],
+      "hats": ["0:0"]
+    }
+  ]
+}

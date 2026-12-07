@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2000s-130-vocoder",
+  "type": "artist",
+  "name": "House 2000s · 130 BPM · vocoder",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "2002-2013",
+  "genres": [
+    "house",
+    "dance",
+    "electro house"
+  ],
+  "relatedGenres": [
+    "house",
+    "dance-pop",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 125,
+      "max": 133,
+      "mode": 130
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    },
+    "humanize": {
+      "quantizeStrength": 0.99,
+      "velocityVar": 0.05,
+      "timingJitterMs": {
+        "kick": 0,
+        "snare": 0,
+        "clap": 1,
+        "closedHat": 1,
+        "openHat": 1,
+        "perc": 2
+      }
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.35,
+      "velocities": {
+        "main": [
+          0.72,
+          0.94
+        ],
+        "ghost": [
+          0.3,
+          0.48
+        ]
+      },
+      "openHat": {
+        "prob": 0.9,
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "riser",
+        "impact"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -5
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.45,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "P8",
+      "P5",
+      "m3"
+    ],
+    "anticipationProb": 0.1
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "loopVerbatim": true,
+    "contour": {
+      "riff": 0.8,
+      "descend": 0.12,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.86,
+    "octaveJumpProb": 0.02,
+    "timbreHint": "vocoder"
+  },
+  "countermelody": {
+    "densityRatio": 0.12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.45,
+      "ninth": 0.25
+    }
+  }
+}

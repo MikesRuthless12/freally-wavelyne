@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-1990s-134-vocal-chop",
+  "type": "artist",
+  "name": "UK Garage 1990s · 134 BPM · vocal chop",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "1994-1999",
+  "genres": [
+    "garage"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "house",
+    "bassline"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 138,
+      "mode": 134
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.62
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        2
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.6
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.5
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        24,
+        43
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "vocal_chop"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 1,
+    "extensions": {
+      "triad": 0.05,
+      "seventh": 0.75,
+      "ninth": 0.15
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "anticipationProb": 0.65
+  }
+}

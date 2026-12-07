@@ -1,0 +1,138 @@
+{
+  "about": "TASK-354: the keys of Freally Handscore's 18 catalogues that did not come into Wavelyne's score namespace, and why. Not a catalogue: index.ts's glob skips this file, and score.test.ts holds that none of these keys is in any score catalogue, in any plural form. No generator is built into Wavelyne (owner, 2026-10-28): generation lives in the bundled Freally MIDI Master. A key generation shared with something that comes over was kept (chips.tempo and chips.bars, which the lessons print); a kept line that carried a generation clause beside one that stays lost the clause instead (tabs.noPart, pads.noDrums, song.empty, song.classicStays). Nothing here named the hook screen, the melody check's screening of a generation, Build your own style or Train, or Unloop's arrange this loop: Handscore's catalogues never had those strings.",
+  "groups": [
+    {
+      "why": "Generate and its session chips (PRD FR-023): Key, Scale, Tempo, Bars, Mood and the voicing are pins over a style's own choice, read only by the next Generate. TASK-356 is void: no generator is built into Wavelyne. chips.host, chips.followDaw and chips.tempoFollowing were host-DAW lines as well, and moot twice over: in a DAW of its own the tempo is the project's.",
+      "keys": [
+        "chips.auto",
+        "chips.key",
+        "chips.scale",
+        "chips.mood",
+        "chips.host",
+        "chips.bpm",
+        "chips.tempoPin",
+        "chips.tempoFollowing",
+        "chips.generate",
+        "chips.generateIn",
+        "chips.pickFirst",
+        "chips.followDaw",
+        "chips.voicing",
+        "chips.playable",
+        "chips.raw",
+        "shortcuts.groups.generate",
+        "shortcuts.generate",
+        "shortcuts.tempoFine",
+        "shortcuts.where.tempo",
+        "error.generateFailed",
+        "error.notGenerated",
+        "tabs.nothingYet"
+      ]
+    },
+    {
+      "why": "The style picker and the roster of genres, artists and producers it searches. TASK-355 is void: the style picker is Freally MIDI Master's, in the bundled plugin.",
+      "keys": [
+        "styles.search",
+        "styles.kind",
+        "styles.kinds.all",
+        "styles.kinds.genre",
+        "styles.kinds.artist",
+        "styles.kinds.producer",
+        "styles.badge.genre",
+        "styles.badge.artist",
+        "styles.badge.producer",
+        "styles.recent",
+        "styles.hint",
+        "styles.none",
+        "panel.styles",
+        "shortcuts.searchStyles",
+        "shortcuts.resultMove",
+        "shortcuts.resultGenerate",
+        "shortcuts.where.search",
+        "error.unknownStyle",
+        "session.missingStyle"
+      ]
+    },
+    {
+      "why": "Re-roll, lock, Re-Dream, seeds and the history of generations: a part's new take, the lock a new take keeps, the rack of three Dreams, a record's seed and the steps back and forward through what was generated. TASK-357 is void: MIDI Master's. TASK-393's sheet tray has no re-roll for the same reason.",
+      "keys": [
+        "seed.song",
+        "seed.take",
+        "seed.copy",
+        "seed.copied",
+        "seed.field",
+        "seed.for",
+        "seed.generate",
+        "chips.seed",
+        "history.back",
+        "history.forward",
+        "history.place",
+        "error.badSeed",
+        "error.partLocked",
+        "error.dreamFailed",
+        "tray.lock",
+        "tray.unlock",
+        "tray.reroll",
+        "rack.label",
+        "rack.take",
+        "rack.dream",
+        "rack.keep",
+        "rack.keepTitle",
+        "rack.redream",
+        "rack.redreamTitle"
+      ]
+    },
+    {
+      "why": "The Flip: a classic re-dreamed into a new song with a new melody, key and tempo. That is generation; TASK-408 sends a classic's Re-Dream through the bundled MIDI Master or leaves it out, so no flipped song is ever titled or credited here.",
+      "keys": ["rack.flip", "rack.flipTitle", "error.flipFailed", "sheets.flipped", "pdf.flipped"]
+    },
+    {
+      "why": "Song generation: a whole song generated in a style's own form (and the forms, which come from the style), a section filled, filled again or re-rolled, the song's rack of Dreams and the cell and row locks a new take keeps. TASK-359 is void: Song Mode stays in MIDI Master, and its songs are dragged in (TASK-361C).",
+      "keys": [
+        "song.generate",
+        "song.generateFor",
+        "song.pickStyle",
+        "song.form",
+        "song.formAny",
+        "song.emptyForm",
+        "song.drop",
+        "song.fill",
+        "song.reroll",
+        "song.fillAgain",
+        "song.lockRow",
+        "song.unlockRow",
+        "song.locked",
+        "song.lock",
+        "song.unlock",
+        "song.rack",
+        "song.redreamTitle",
+        "song.keepTitle"
+      ]
+    },
+    {
+      "why": "The drums generator: drums added to a song in a style, locked and re-rolled. TASK-360 is void: MIDI Master's drums, and Wavelyne records pads as it always has.",
+      "keys": [
+        "drums.generator",
+        "drums.lock",
+        "drums.reroll",
+        "drums.add.title",
+        "drums.add.key",
+        "drums.add.style",
+        "drums.add.own",
+        "drums.add.pickFirst",
+        "error.styleNoDrums"
+      ]
+    },
+    {
+      "why": "Suggest a part: the generator's ghost notes on a part's roll (the suggest_part command), and the key that keeps the next one.",
+      "keys": ["editor.suggest", "shortcuts.keepGhost"]
+    },
+    {
+      "why": "Not generation: the Trial. Every Freally product is free (164 (3, 8)) and Wavelyne has no trial, no licence key and no payment code, so nothing can ever send this refusal.",
+      "keys": ["error.trialNoExport"]
+    },
+    {
+      "why": "Not generation: host-only. How to route a track to Handscore's sidechain input in Ableton Live, FL Studio and Reaper. Wavelyne is the DAW and has no host to route through, so there is nothing to rewrite them into; listen.sidechain.intro and listen.silent.sidechain are rewritten for the input a track records from instead (TASK-405).",
+      "keys": ["listen.sidechain.ableton", "listen.sidechain.fl", "listen.sidechain.reaper"]
+    }
+  ]
+}

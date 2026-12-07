@@ -1,0 +1,38 @@
+day = 212
+title = "Syncopation"
+minutes = 25
+gate = "sync-rhythm"
+
+[[step]]
+kind = "review"
+item = "day-211/f-two-ht"
+text = "Warm up: F major hands together."
+
+[[step]]
+kind = "read"
+text = """
+Most music puts its strong, long notes on the beats. **Syncopation** moves them *off* the beat: a long note starts on an "and" and carries over the next beat. It gives music a kick — ragtime, jazz, pop and much folk music live on it.
+
+The most common pattern is **short–long–short**: an eighth, a quarter, an eighth — "one-**and**-two-and" with the quarter landing on the "and" of one and holding through beat two. Tap it slowly, counting out loud; it has to feel lopsided.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sync-rhythm"
+text = "The rhythm alone, on one key. Count \"one and two and\" out loud."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sync-rhythm"
+text = "In time, with the click."
+
+[[exercise]]
+id = "sync-rhythm"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "F4", pattern = "e q e q q | e q e h | q e q e q | w" }
+check = { window = 80 }

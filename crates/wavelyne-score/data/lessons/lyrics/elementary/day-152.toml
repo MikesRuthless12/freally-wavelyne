@@ -1,0 +1,53 @@
+day = 152
+title = "The moment the listener knows"
+minutes = 30
+gate = "verse-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a barber's chair. The cold leather, the pump under it, the cape round your neck, the mirror and the face in it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Somewhere in the ballad comes the **reveal**: the moment the listener is sure of what the narrator hasn't said. The narrator may never see it.
+
+Place it late in the verse, in the line just before the refrain, so the refrain lands right on top of it. The refrain's words don't change, but now the listener hears them as something the narrator has to keep telling themself.
+
+Show the reveal, don't announce it: an object found, a person gone, a thing done that can't be taken back.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-three"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and duplicate a Verse for a third. Write verse 3 with the reveal in its third line, just before the refrain, which stays word for word."
+targets = ["sections:3", "grade:refrain", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look in a mirror, or a dark window, for ten seconds. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Play verse 3. If the reveal is said in words like *the truth* or *I realised*, it is announced. Swap it for the thing itself: what is on the table, who isn't in the room."
+
+[[step]]
+kind = "make"
+id = "reveal-shown"
+tool = "lyrics"
+text = "Make the reveal something seen or done, not said. Keep it in the line before the refrain."
+targets = ["fits", "cliches:0"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *The reveal*. One line: what the listener knows after verse 3 that the narrator still won't say."
+targets = ["words:12"]

@@ -1,0 +1,69 @@
+day = 536
+title = "Reading with dynamics"
+minutes = 25
+gate = "read536b"
+
+[[step]]
+kind = "review"
+item = "day-535/rec535-rr"
+text = "Warm up: Rain on the Roof."
+
+[[step]]
+kind = "read"
+text = """
+Four pieces at sight, each with a dynamic marked at its start: **p** (soft), **mf** (moderately loud) or **f** (loud). In the ten seconds of looking, find the dynamic as well as the key and the time signature, and decide how it will feel in your hands before you play the first note.
+
+A sight-reading that ignores the dynamic is only half read.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read536a"
+text = "D major, both hands."
+
+[[step]]
+kind = "perform"
+exercise = "read536b"
+text = "B♭ major, both hands."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "read536c"
+text = "A major, both hands, in three."
+
+[[step]]
+kind = "perform"
+exercise = "read536d"
+text = "C minor, both hands."
+
+[[exercise]]
+id = "read536a"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "h", "e"], range = 7, marks = true, seed = 5361 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read536b"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "h", "e"], range = 6, marks = true, seed = 5362 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read536c"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "h", "h."], range = 6, marks = true, seed = 5363 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read536d"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "h", "e"], range = 6, marks = true, seed = 5364 }
+check = { window = 90 }

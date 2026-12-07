@@ -1,0 +1,39 @@
+day = 47
+title = "A scheme for every verse"
+minutes = 30
+gate = "scheme-pass"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a garden in the rain. The smell rising off the soil, the gutter overflowing, the weight of a wet leaf on your hand."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+An eight-line verse usually rhymes one of two ways: in pairs (AABB CCDD), or alternating (ABAB CDCD). Pairs feel brisk and close; alternating lines make the ear wait a line longer for each rhyme. The refrain at the end can rhyme with line 7, so the last pair clicks shut.
+
+In AAA, choose one scheme and keep it for every verse. Then the melody's matching phrases meet matching rhymes in the same places, verse after verse. That's the listener's map through a song with no chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "scheme-pass"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 41, song = true }
+text = "Open Lyric five and bring all three Verses into the same scheme, pairs or alternating. The check's rhyme reading counts the line ends that rhyme with a line just before or after them, and passes at half."
+targets = ["grade:rhyme", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "The rhyme reading goes by spelling, so a pair like *though / snow* can slip past it. If your ear says two lines rhyme, trust your ear and mark it intended."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: which scheme you chose, and what it does to the way each verse moves."
+targets = ["words:12"]

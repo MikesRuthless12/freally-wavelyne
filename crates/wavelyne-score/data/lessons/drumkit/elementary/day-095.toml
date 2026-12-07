@@ -1,0 +1,91 @@
+day = 95
+title = "Triplet fills in a straight groove"
+minutes = 25
+gate = "straight-triplet-fills"
+
+[[step]]
+kind = "review"
+item = "day-094/bar-fill"
+text = "Warm up: three bars of groove, the bar-long fill, both crashes."
+
+[[step]]
+kind = "read"
+text = """
+Back to the **straight** groove, and to triplet fills in it, as you first played them: after the eighths the fill suddenly **rolls** in three, and the change of feel tells everyone something new is coming. Today they go round all four toms, and take a whole bar.
+
+The hard part is still the switch. The hats play eighths, two to a beat; the fill plays triplets, three to a beat. Right on the beat where the fill starts, change gear: "1-and-2-and-**3**-trip-let-**4**-trip-let".
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the two-beat triplet fill you know, hand to hand, two strokes on each tom: the high tom, the second tom, the floor tom. It ends with the left hand, so the right is free for the crash.
+
+The sheet shows the switch clearly: the eighths are spaced in twos, the triplets bracketed in threes. On the stage the hands keep the same height and simply move faster as the fill begins.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "straight-triplets-two"
+view = "top"
+text = "A bar of the rock beat, two beats of it, then two beats of triplets and the crash."
+
+[[step]]
+kind = "try"
+exercise = "straight-triplets-two"
+text = "In Wait mode, hearing the change from two to three."
+
+[[step]]
+kind = "timed"
+exercise = "straight-triplets-two"
+text = "With the click. Count “3-trip-let-4-trip-let” for the fill."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, circle your wrists slowly, and shake your hands out."
+
+[[step]]
+kind = "read"
+text = """
+Now a four-bar phrase with the two-beat triplet fill in bar two, and in bar four a **bar of triplets**: three on each of the four toms, from the high tom down to the low floor tom, with the kick on every beat. It ends on the floor toms, so it lands on the **right** crash.
+
+The click is on beat one only.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "straight-triplet-fills"
+text = "Four bars and the landing: a two-beat triplet fill, then a whole bar of triplets."
+
+[[step]]
+kind = "timed"
+exercise = "straight-triplet-fills"
+text = "Faster as you pass. Change gear right on the beat."
+
+[[step]]
+kind = "perform"
+exercise = "straight-triplet-fills"
+text = "One take, both fills, both landings."
+
+[[step]]
+kind = "read"
+text = """
+Triplet fills in a straight groove: a change of gear that makes listeners sit up. Tomorrow, two new cymbals for colour, and the click steps back again.
+"""
+
+[[exercise]]
+id = "straight-triplets-two"
+tempo = 76
+meter = [4, 4]
+click = "all"
+kit = { steps = 24, hat = "x..x.. x..x.. x..x.. x..x.. | x..x.. x..x.. ...... ...... | ...... ...... ...... ......", snare = "...... x..... ...... x..... | ...... x..... ...... ...... | ...... ...... ...... ......", tom1 = "...... ...... ...... ...... | ...... ...... x.x... ...... | ...... ...... ...... ......", tom2 = "...... ...... ...... ...... | ...... ...... ....x. x..... | ...... ...... ...... ......", tom3 = "...... ...... ...... ...... | ...... ...... ...... ..x.x. | ...... ...... ...... ......", crash = "...... ...... ...... ...... | ...... ...... ...... ...... | x..... ...... ...... ......", kick = "x..... ...... x..... ...... | x..... ...... x..... ...... | x..... ...... ...... ......", sticking = "----------  -----RLRLRL  -" }
+check = { window = 100 }
+
+[[exercise]]
+id = "straight-triplet-fills"
+tempo = 84
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 24, hat = "...x.. x..x.. x..x.. x..x.. | x..x.. x..x.. ...... ...... | ...x.. x..x.. x..x.. x..x.. | ...... ...... ...... ...... | ...... ...... ...... ......", snare = "...... x..... ...... x..... | ...... x..... ...... ...... | ...... x..... ...... x..... | ...... ...... ...... ...... | ...... ...... ...... ......", tom1 = "...... ...... ...... ...... | ...... ...... x.x... ...... | ...... ...... ...... ...... | x.x.x. ...... ...... ...... | ...... ...... ...... ......", tom2 = "...... ...... ...... ...... | ...... ...... ....x. x..... | ...... ...... ...... ...... | ...... x.x.x. ...... ...... | ...... ...... ...... ......", tom3 = "...... ...... ...... ...... | ...... ...... ...... ..x.x. | ...... ...... ...... ...... | ...... ...... x.x.x. ...... | ...... ...... ...... ......", tom4 = "...... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... x.x.x. | ...... ...... ...... ......", crash = "x..... ...... ...... ...... | ...... ...... ...... ...... | x..... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... ......", crash2 = "...... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... ...... | ...... ...... ...... ...... | x..... ...... ...... ......", kick = "x..... ...... x..... ...... | x..... ...x.. x..... ...... | x..... ...... x..x.. ...... | x..... x..... x..... x..... | x..... ...... ...... ......", sticking = "----------  -----RLRLRL  ----------  RLRLRLRLRLRL  -" }
+check = { window = 80 }

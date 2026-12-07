@@ -1,0 +1,78 @@
+day = 13
+title = "Eighth notes, and I–V7–I"
+minutes = 30
+gate = "eighths-over-chords"
+
+[[step]]
+kind = "review"
+item = "day-012/triad-under-melody"
+text = "Warm up: yesterday's melody over its chords."
+
+[[step]]
+kind = "read"
+text = """
+Notes can be quicker than a beat. Two **eighth notes** share one beat — usually joined by a beam across their stems. Count them "one-and, two-and, three-and, four-and": the number on the beat, "and" exactly halfway between.
+"""
+
+[[step]]
+kind = "try"
+exercise = "eighths-rhythm"
+text = "Tap the rhythm on Middle C, counting “one-and” out loud."
+
+[[step]]
+kind = "timed"
+exercise = "eighths-rhythm"
+text = "With the click: every “and” exactly halfway."
+
+[[step]]
+kind = "read"
+text = """
+Most music moves between two chords like breathing in and out: **home** and **away**. In C, home is the C chord — call it **I**, chord one. The strongest "away" chord is **V7**, chord five with an added note.
+
+For the left hand, a comfortable V7 in C is B, F and G, played with fingers 5, 2 and 1. Starting from the C chord, only two fingers move: the little finger drops from C to B, and finger 2 moves from E up to F. Finger 1 stays on G.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "one-five-one"
+view = "top"
+text = "From above: only fingers 5 and 2 move. The thumb never leaves G."
+
+[[step]]
+kind = "try"
+exercise = "one-five-one"
+text = "I–V7–I in C, left hand: home, away, home."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk around the room once."
+
+[[step]]
+kind = "try"
+exercise = "eighths-over-chords"
+text = "A melody with eighth notes in the right hand, over I and V7 in the left."
+
+[[step]]
+kind = "timed"
+exercise = "eighths-over-chords"
+text = "In time: the eighths even, the chords together."
+
+[[exercise]]
+id = "eighths-rhythm"
+tempo = 60
+rhythm = { key = "C4", pattern = "q e e q q | e e e e h | q q e e q | w" }
+check = { window = 120 }
+
+[[exercise]]
+id = "one-five-one"
+tempo = 60
+chords = { key = "C", progression = "I V7 I V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40, held = 0.8 }
+
+[[exercise]]
+id = "eighths-over-chords"
+tempo = 60
+meter = [4, 4]
+right = "E4 q 3, D4 e 2, E4 e 3, F4 q 4, E4 q 3 | D4 q 2, C4 e 1, D4 e 2, E4 h 3 | E4 e 3, F4 e 4, G4 q 5, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3+E3+G3 w 5+3+1 | B2+F3+G3 w 5+2+1 | C3+E3+G3 h 5+3+1, B2+F3+G3 h 5+2+1 | C3+E3+G3 w 5+3+1"
+check = { window = 120, spread = 40 }

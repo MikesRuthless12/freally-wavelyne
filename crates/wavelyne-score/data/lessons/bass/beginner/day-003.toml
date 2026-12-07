@@ -1,0 +1,95 @@
+day = 3
+title = "The A string, and the thumb that moves"
+minutes = 20
+gate = "e-a-line"
+
+[[step]]
+kind = "review"
+item = "day-002/e-steps"
+text = "Warm up: E, F and G on the E string, up and back."
+
+[[step]]
+kind = "read"
+text = """
+The next string up is the **A string**. Open, it is **A**. Fret 2, with the middle finger, is **B**. Fret 3, with the little finger, is **C**. The hand sits where it sat yesterday: the index over fret 1, the middle over fret 2, the little finger and the ring together over fret 3.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Something changes in the plucking hand too. Playing the E string, your thumb rests on the pickup. Playing the A string, **move the thumb onto the E string**: it rests there, lightly, and keeps the E from humming along while you play.
+
+As your fingers move to higher strings, the thumb follows a string behind them. It is the first half of **muting**, and the biggest difference between a clean bass and a muddy one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-notes"
+view = "side"
+text = "A, B and C on the A string. Watch the thumb resting on the E string."
+
+[[step]]
+kind = "try"
+exercise = "a-notes"
+text = "Wait mode: four of each note, the thumb on the E string."
+
+[[step]]
+kind = "timed"
+exercise = "a-notes"
+text = "With the click, i m i m. Listen for the E string: it should stay silent."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now both strings in one line: up the E string, across to the A, and back down. When the line crosses to the A string, the thumb moves to the E; when it comes back to the E, the thumb goes back to the pickup. Move it without looking: it soon happens by itself.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "e-a-line"
+view = "front"
+text = "Six notes across two strings, up and back down."
+
+[[step]]
+kind = "try"
+exercise = "e-a-line"
+text = "Wait mode first: find each note, and move the thumb when the string changes."
+
+[[step]]
+kind = "timed"
+exercise = "e-a-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "e-a-line"
+text = "One take, the thumb following the fingers."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 3: three notes on the A string and a thumb that moves to keep the low string quiet. Tomorrow, the two thinner strings, D and G, and the fretting hand's half of muting.
+"""
+
+[[exercise]]
+id = "a-notes"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 q i, 3:0 q m, 3:0 q i, 3:0 q m | 3:2 q 2 i, 3:2 q 2 m, 3:2 q 2 i, 3:2 q 2 m | 3:3 q 4 i, 3:3 q 4 m, 3:3 q 4 i, 3:3 q 4 m | 3:2 q 2 i, 3:2 q 2 m, 3:0 h i"
+check = { window = 150 }
+
+[[exercise]]
+id = "e-a-line"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 76, step = 4 }
+bass = "4:0 q i, 4:1 q 1 m, 4:3 q 4 i, 3:0 q m | 3:2 q 2 i, 3:3 q 4 m, 3:2 h 2 i | 3:0 q m, 4:3 q 4 i, 4:1 q 1 m, 4:0 q i | 3:0 w m"
+check = { window = 150 }

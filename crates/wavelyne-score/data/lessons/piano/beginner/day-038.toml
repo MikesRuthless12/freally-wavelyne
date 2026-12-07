@@ -1,0 +1,45 @@
+day = 38
+title = "Phrases: music breathes"
+minutes = 25
+gate = "phrase-tune"
+
+[[step]]
+kind = "review"
+item = "day-037/transpose-d-a"
+text = "Warm up: the tune in A."
+
+[[step]]
+kind = "read"
+text = """
+Music falls into **phrases**, like sentences in speech. A long curved line over a group of bars — a phrase mark — shows one musical thought. Play it in one breath: smooth and connected, shaped toward its high point, easing off at its end.
+
+Between phrases, a tiny lift — the hand rises just a little before the next phrase starts, the way you breathe between sentences. The beat never stops, though: the lift steals a sliver from the end of the last note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "phrase-tune"
+view = "side"
+text = "From the side: the wrist lifts gently at the end of each phrase."
+
+[[step]]
+kind = "try"
+exercise = "phrase-tune"
+text = "Two four-bar phrases. Breathe between them."
+
+[[step]]
+kind = "break"
+text = "Take a slow breath in and out."
+
+[[step]]
+kind = "timed"
+exercise = "phrase-tune"
+text = "In time, shaping each phrase."
+
+[[exercise]]
+id = "phrase-tune"
+tempo = 66
+meter = [4, 4]
+right = "G4 q 1, A4 q 2, B4 q 3, C5 q 4 | D5 h 5, C5 q 4, B4 q 3 | A4 q 2, B4 q 3, A4 q 2, G4 q 1 | A4 w 2 | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, B4 q 3, A4 h 2 | B4 q 3, A4 q 2, G4 q 1, A4 q 2 | G4 w 1"
+left = "G2 w 5 | G2 w 5 | C3 w 2 | D3 w 1 | G2 w 5 | C3 w 2 | D3 w 1 | G2 w 5"
+check = { window = 120, touch = "legato" }

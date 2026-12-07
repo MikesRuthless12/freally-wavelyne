@@ -1,0 +1,92 @@
+day = 32
+title = "The fifth string: A, B and C"
+minutes = 20
+gate = "fifth-string-read"
+
+[[step]]
+kind = "review"
+item = "day-031/fourth-string-read"
+text = "Warm up: D, E and F on the fourth string, read from the staff."
+
+[[step]]
+kind = "read"
+text = """
+Below the staff, notes are written on **ledger lines**: short lines that carry the staff on downward. The fifth string, the **A** string, lives there.
+
+The open **A** sits on the **second ledger line** below the staff. Finger 2 at the second fret plays **B**, in the space just under the **first ledger line**. Finger 3 at the third fret plays **C**, on the **first ledger line** itself.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Read ledger lines by counting from the staff downward: first line, second line. Soon you'll know the shapes at a glance: one line through the note is C, a note hanging under one line is B, a note on two lines is A.
+
+The thumb plays them all, its rest stroke coming to rest on the fourth string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fifth-string-tab"
+view = "front"
+text = "A, B and C on the fifth string: open, finger 2, finger 3."
+
+[[step]]
+kind = "try"
+exercise = "fifth-string-tab"
+text = "Now you, in Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "fifth-string-tab"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down tall, the guitar's neck rising toward your eyes."
+
+[[step]]
+kind = "read"
+text = """
+Now read the fifth string's notes together with the fourth's. The line climbs from the low A up through C and D to F at the bottom of the staff, and comes back down.
+
+At the change of string from C to D, finger 3 lifts as the thumb moves to the open D: a step on the staff, a crossing on the guitar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "fifth-string-read"
+text = "Wait mode: count the ledger lines on each low note."
+
+[[step]]
+kind = "timed"
+exercise = "fifth-string-read"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "fifth-string-read"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 32: ledger lines, and A, B and C on the fifth string. Tomorrow the lowest string of all.
+"""
+
+[[exercise]]
+id = "fifth-string-tab"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "5:0 q 0, 5:2 q 2, 5:3 q 3, 5:2 q 2 | 5:0 q 0, 5:2 q 2, 5:3 h 3 | 5:3 q 3, 5:2 q 2, 5:0 q 0, 5:2 q 2 | 5:3 q 3, 5:2 q 2, 5:0 h 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "fifth-string-read"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+right = "A2 q, B2 q, C3 q, D3 q | E3 q, D3 q, C3 h | B2 q, C3 q, D3 q, E3 q | F3 h, E3 h | D3 q, C3 q, B2 q, C3 q | D3 q, B2 q, A2 h | C3 q, E3 q, D3 q, B2 q | A2 w"
+check = { window = 100 }

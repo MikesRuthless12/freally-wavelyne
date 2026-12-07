@@ -1,0 +1,45 @@
+day = 279
+title = "Chord tones on the beat"
+minutes = 25
+gate = "chord-tones"
+
+[[step]]
+kind = "review"
+item = "day-273/michael-review"
+text = "Warm up: a lead sheet."
+
+[[step]]
+kind = "read"
+text = """
+A trick of good improvisers: on beat one of each bar, play a note of that bar's chord — root, third or fifth. Between the beats, anything from the scale. The music then follows the harmony and sounds deliberate.
+
+Practise it first with a written line, then freely.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chord-tones"
+text = "A line that lands on chord tones: C, Am, F, G7."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "tones-backing"
+seconds = 120
+text = "Now your own line over the same chords: chord tones on the beat."
+
+[[exercise]]
+id = "chord-tones"
+tempo = 72
+meter = [4, 4]
+chords = { key = "C", progression = "I vi IV V7", hand = "left", pattern = "blocked" }
+right = "E4 q 3, D4 q 2, C4 q 1, D4 q 2 | C4 q 1, D4 q 2, E4 q 3, G4 q 4 | A4 q 5, G4 q 4, F4 q 3, E4 q 2 | D4 q 1, E4 q 2, F4 q 3, D4 q 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "tones-backing"
+tempo = 72
+chords = { key = "C", progression = "I vi IV V7", hand = "left", pattern = "broken" }

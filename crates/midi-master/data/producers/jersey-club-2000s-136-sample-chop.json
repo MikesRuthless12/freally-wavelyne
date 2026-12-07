@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2000s-136-sample-chop",
+  "type": "producer",
+  "name": "Jersey Club 2000s · 136 BPM · sample chop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2006-present",
+  "genres": [
+    "club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "baltimore-club",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 132,
+      "max": 140,
+      "mode": 136
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.8,
+      "lockTo808": 0.2
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.7
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        45
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.94,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        1
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "sample_chop",
+    "loopVerbatim": true,
+    "motifPitchCount": [
+      3,
+      5
+    ]
+  }
+}

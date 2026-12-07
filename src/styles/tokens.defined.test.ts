@@ -9,7 +9,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
@@ -17,6 +17,7 @@ import { isTestFile, walk } from '../test/files';
 import {
   declarationsIn,
   declaredTokens,
+  readKitCss,
   readTokensCss,
   referencedTokens,
   stripComments,
@@ -24,7 +25,8 @@ import {
 
 const SRC_DIR = join(__dirname, '..');
 const css = readTokensCss();
-const declared = declaredTokens(css);
+/** ⛔ Wavelyne's tokens and the Freally UI kit's, which `tokens.css` imports first. */
+const declared = new Set([...declaredTokens(readKitCss()), ...declaredTokens(css)]);
 
 // ⚠ Test files are excluded on purpose: they quote token names in prose and
 // in regexes — `var(--x)` in a doc comment is an example, not a reference —
@@ -45,8 +47,42 @@ const declared = declaredTokens(css);
  */
 const OUTSIDE_THE_SYSTEM = join('splash', 'window.css');
 
+/**
+ * ⛔ **The fleet's cursor kit is the fleet's, not this design system's**
+ * (TASK-339). `src/cursor-kit/` is synced byte for byte from `Freally
+ * Bugs/cursor-kit` and its stylesheet falls back on purpose through names no
+ * app declares — `--freally-cursor-color` (an override), a site's `--accent`,
+ * its own `--freally-cursor-ink` — to the `--color-primary-ink` this file does
+ * check. ⚠ The folder, not a pattern: `check-cursor-kit.mjs` refuses any file
+ * in it the kit does not have, so nothing of Wavelyne's can hide there.
+ */
+const THE_CURSOR_KIT = `${sep}cursor-kit${sep}`;
+
+/**
+ * ⛔ **The fleet's plot kit, the same** (TASK-679I). `src/plot-kit/` is synced byte for byte
+ * from `Freally Bugs/plot-kit`. Its stylesheet gives the pen its own properties (`--plot-*`,
+ * each with a default in both themes) and reads this design system's tokens through them where
+ * the app has them; an app's code reads `--plot-*` from it. ⚠ The folder, not a pattern:
+ * `check-plot-kit.mjs` refuses any file in it the kit does not have.
+ */
+const THE_PLOT_KIT = `${sep}plot-kit${sep}`;
+/** ⛔ The fleet's EULA kit (TASK-679N), synced byte for byte: its `--eula-*` are its own. */
+const THE_EULA_KIT = `${sep}eula-kit${sep}`;
+/**
+ * ⛔ The fleet's intro kit (TASK-1342), synced byte for byte: its `--freally-scan-*` are its own,
+ * set on the element by its `mountScan`.
+ */
+const THE_INTRO_KIT = `${sep}intro-kit${sep}`;
+
 const sourceFiles = walk(SRC_DIR).filter(
-  (f) => /\.(ts|tsx|css)$/.test(f) && !isTestFile(f) && !f.endsWith(OUTSIDE_THE_SYSTEM),
+  (f) =>
+    /\.(ts|tsx|css)$/.test(f) &&
+    !isTestFile(f) &&
+    !f.endsWith(OUTSIDE_THE_SYSTEM) &&
+    !f.includes(THE_CURSOR_KIT) &&
+    !f.includes(THE_PLOT_KIT) &&
+    !f.includes(THE_EULA_KIT) &&
+    !f.includes(THE_INTRO_KIT),
 );
 
 describe('tokens.defined', () => {
@@ -55,8 +91,10 @@ describe('tokens.defined', () => {
     // pass by renaming the tests too.
     for (const token of [
       '--color-bg',
-      '--light-bg',
-      '--meter-clip',
+      '--light-info',
+      '--color-primary-ink',
+      '--chassis-fill',
+      '--switch-lit',
       '--track-midi',
       '--grid-bar',
       '--peer-4',
@@ -69,7 +107,7 @@ describe('tokens.defined', () => {
       '--ease-blade',
       '--titlebar-height',
     ]) {
-      expect(declared.has(token), `tokens.css does not declare ${token}`).toBe(true);
+      expect(declared.has(token), `neither tokens.css nor the kit declares ${token}`).toBe(true);
     }
   });
 
@@ -87,7 +125,7 @@ describe('tokens.defined', () => {
     expect(missing, `undeclared tokens referenced:\n${missing.join('\n')}`).toEqual([]);
   });
 
-  it('maps every --light-* token onto a --color-* or Ronin token', () => {
+  it('maps every --light-* token onto a --color-* or Wavelyne token', () => {
     // ⛔ A `--light-*` value that nothing maps is a colour that was written and
     // never applied: the light theme silently keeps the dark value.
     const explicitLight = declarationsIn(css, ":root[data-theme='light']");
@@ -101,29 +139,20 @@ describe('tokens.defined', () => {
     expect(orphans, `--light-* tokens nothing maps: ${orphans.join(', ')}`).toEqual([]);
   });
 
-  it('maps exactly the same tokens in both light selectors', () => {
-    // ⛔ THE one-sided-edit gate. The media query and the explicit selector must
-    // carry an identical mapping; a token added to one and not the other ships a
-    // theme that is right when the OS agrees with you and wrong otherwise.
-    const byPreference = declarationsIn(css, ':root:not([data-theme])');
-    const byChoice = declarationsIn(css, ":root[data-theme='light']");
-
-    const preferenceKeys = [...byPreference.keys()].sort((a, b) => a.localeCompare(b));
-    const choiceKeys = [...byChoice.keys()].sort((a, b) => a.localeCompare(b));
-    expect(preferenceKeys).toEqual(choiceKeys);
-
-    for (const key of choiceKeys) {
-      expect(byPreference.get(key), `${key} differs between the two light selectors`).toBe(
-        byChoice.get(key),
-      );
-    }
+  it("⛔ has no colour-scheme media query: the producer's choice is the only switch", () => {
+    // The Freally UI kit's rule: dark on `:root`, light on
+    // `:root[data-theme='light']`, and what the OS prefers changes nothing on
+    // its own — *System* is resolved by `state/theme.ts`, which writes the
+    // attribute. A media-query block here would be a third theme nobody chose.
+    expect(stripComments(css)).not.toMatch(/prefers-color-scheme/);
+    expect(stripComments(readKitCss())).not.toMatch(/prefers-color-scheme/);
   });
 
   it('declares no colour value twice', () => {
     // ⚠ The light palette is named exactly once, as --light-*. Both light
     // selectors point at those names. A hex literal inside either of them means
     // somebody wrote the value a second time, and two copies drift.
-    for (const selector of [':root:not([data-theme])', ":root[data-theme='light']"]) {
+    for (const selector of [":root[data-theme='light']"]) {
       for (const [name, value] of declarationsIn(css, selector)) {
         expect(
           value,

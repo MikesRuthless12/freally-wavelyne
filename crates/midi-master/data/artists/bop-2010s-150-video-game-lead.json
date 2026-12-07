@@ -1,0 +1,186 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bop-2010s-150-video-game-lead",
+  "type": "artist",
+  "name": "Bop 2010s · 150 BPM · video game lead",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "bop"
+  ],
+  "era": "2013-2017",
+  "genres": [
+    "rap",
+    "midwest",
+    "club"
+  ],
+  "relatedGenres": [
+    "bop",
+    "chicago-drill",
+    "chicago-bounce"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 148,
+      "max": 158,
+      "mode": 150
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major_pentatonic",
+        "major",
+        "lydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.82,
+      "rolls": {
+        "freqPerBar": 0.8,
+        "velocityRamp": true
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.3
+    }
+  },
+  "chords": {
+    "maxChords": 2,
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ]
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "twoBarCellRepeat": 0.6,
+    "timbreHint": "video_game_lead"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "intro": [
+        2,
+        4
+      ]
+    },
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "melody",
+          "bass808",
+          "chords"
+        ],
+        "density": 0.9
+      }
+    },
+    "transitions": {
+      "switchUpProb": 0.08
+    }
+  },
+  "modes": [
+    {
+      "name": "hyper rage",
+      "weight": 3,
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.88
+        },
+        "bass808": {
+          "distortion": "medium"
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          7,
+          12
+        ]
+      }
+    },
+    {
+      "name": "v3",
+      "weight": 2,
+      "drums": {
+        "snare": {
+          "stack": [
+            "snare",
+            "snap"
+          ]
+        },
+        "hihat": {
+          "fillDensity": 0.62
+        },
+        "bass808": {
+          "distortion": "light"
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          8
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+day = 702
+title = "Across the bar line"
+minutes = 25
+gate = "ant702-tune"
+
+[[step]]
+kind = "review"
+item = "day-701/sync701-tune"
+text = "Warm up: yesterday's tune in A, with its ties across the beat."
+
+[[step]]
+kind = "read"
+text = """
+A tie can cross a bar line too. A note that arrives an eighth early — on the last "and" of the bar — and is held over into the next bar is called an **anticipation**. It's everywhere in pop, soul and country music: the singer reaches the word just before the band does.
+
+The danger is the new bar's first beat. Your finger is already down, so nothing new sounds on "one" — and it's tempting to rush. Let the left hand's chord land exactly on "one" while the right hand simply holds.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ant702-tap"
+text = "One key: two anticipations across the bar line. Count out loud."
+
+[[step]]
+kind = "timed"
+exercise = "ant702-tap"
+text = "With the click. Nothing new sounds on beat one of bars 2 and 4 — but the beat is still there."
+
+[[step]]
+kind = "watch"
+exercise = "ant702-tune"
+text = "A five-bar tune in E major. Every bar hands the next one its first note early."
+
+[[step]]
+kind = "break"
+text = "A short break. Look away from the screen for a moment."
+
+[[step]]
+kind = "try"
+exercise = "ant702-tune"
+text = "The tune over its chords. Each chord lands under a note you are already holding."
+
+[[step]]
+kind = "timed"
+exercise = "ant702-tune"
+text = "In time. The held notes should sound connected, never struck again."
+
+[[step]]
+kind = "perform"
+exercise = "read702"
+text = "Sight-reading: eight bars in C sharp minor, in three."
+
+[[exercise]]
+id = "ant702-tap"
+tempo = 72
+meter = [4, 4]
+right = "C5 q, C5 q, C5 q, C5 e, C5 e ~ | C5 q, C5 q, C5 h | C5 q, C5 e, C5 e, C5 q, C5 e, C5 e ~ | C5 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "ant702-tune"
+tempo = 80
+meter = [4, 4]
+ladder = { from = 64, to = 84, step = 4 }
+chords = { key = "E", progression = "I vi IV V I", hand = "left", pattern = "blocked" }
+right = "B4 q 5, G#4 q 3, A4 q 4, B4 e 5, G#4 e 3 ~ | G#4 q 3, F#4 q 2, E4 q 1, F#4 e 2, A4 e 4 ~ | A4 q 4, G#4 q 3, F#4 q 2, G#4 e 3, F#4 e 2 ~ | F#4 q 2, G#4 q 3, A4 q 4, F#4 e 2, E4 e 1 ~ | E4 w 1"
+check = { window = 70, balance = 8 }
+
+[[exercise]]
+id = "read702"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "C#m", bars = 8, lengths = ["q", "e", "h"], range = 7, seed = 7021 }
+check = { window = 90 }

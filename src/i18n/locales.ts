@@ -1,5 +1,5 @@
 /**
- * The 18 locales Ronin ships, and the one rule about their order.
+ * The 18 locales Wavelyne ships, and the one rule about their order.
  *
  * ⛔ **English first in the picker, the other 17 alphabetically, always.**
  * That ordering is asserted by `locales.test.ts` rather than left to the order

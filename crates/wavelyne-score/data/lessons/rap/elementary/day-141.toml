@@ -1,0 +1,53 @@
+day = 141
+title = "Two voices, one song"
+minutes = 30
+gate = "trade-open"
+
+[[step]]
+kind = "read"
+text = """
+This week you write a song for **two voices** — two characters trading bars, a conversation or an argument in rhyme — and you write both of them. Trading bars is one of rap's oldest forms: one voice takes four bars, the other answers with four, and the verse becomes a back-and-forth the listener follows like a scene.
+
+It also trains the skill a feature verse needs in two weeks' time: hearing another voice's flow and theme, and answering it in your own.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Two voices only sound like two if they differ on the grid. Give each its own **pocket** — one laid back, one pushing. Its own **gear** — one in eighths, the other in triplets or a bounce. Its own **rhyme sound**, and its own words: one says *reckon*, the other says *maybe*.
+
+Both voices are typed in the same words box and tapped on the same key, so keep a plan of whose bars are whose. On the grid, the two voices should look like two different handwritings.
+"""
+
+[[step]]
+kind = "make"
+id = "two-characters"
+tool = "notebook"
+minutes = 6
+text = "Invent the two voices: who each one is, what each wants, and the one thing they disagree about. Then one line each for its pocket and its gear."
+targets = ["items:5", "timer"]
+
+[[step]]
+kind = "make"
+id = "trade-open"
+tool = "flow"
+text = "Start a new song from today's boom-bap example. In Verse 1, write bars 1 to 4 in the first voice and bars 5 to 8 in the second, each in its own pocket and gear, and tap them."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Stand up. Say bar 4 as the first voice and bar 5 as the second, out loud."
+
+[[step]]
+kind = "read"
+text = """
+Put bars 1 to 4 and bars 5 to 8 side by side on the grid. Two handwritings, or one? If the shapes match — the same first cell, the same density, the same rhyme colour — the listener will hear one person talking to themselves. Change the second voice's gear or rhyme sound until the difference shows.
+"""
+
+[[step]]
+kind = "make"
+id = "voice-plan"
+tool = "notebook"
+text = "Save a version called 'two voices'. Write the bar numbers each voice owns in Verse 1, and one difference a listener would hear between them."
+targets = ["items:2"]

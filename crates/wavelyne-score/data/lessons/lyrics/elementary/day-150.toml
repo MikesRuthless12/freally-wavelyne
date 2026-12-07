@@ -1,0 +1,53 @@
+day = 150
+title = "Details that give them away"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a fishing rod propped in a hallway. The line tangled at the tip, the reel's click, the mud on the handle, the river it hasn't seen in years."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+An unreliable narrator never says *I was wrong*. The details say it for them.
+
+A thing mentioned in passing: *I was home by ten*, while the clock on the oven says gone midnight. A number that doesn't add up. What other people do: a door shut, a phone not answered, a child who won't look up. The narrator reports it and moves on; the listener notices.
+
+The rule is that the narrator never comments on the giveaway. The moment they explain it, the gap closes.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen, delete every section but the Verse (a ballad is verses only), and duplicate it. Write verse 2: the story moves on, the refrain returns word for word, and one detail quietly argues with it."
+targets = ["grade:refrain", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look round the room for one thing that tells a story about you without saying a word."
+
+[[step]]
+kind = "read"
+text = "Play verse 2 and listen only for the giveaway detail. If the narrator says anything about it, *but that's not the point*, *I know how it looks*, the explanation is doing the listener's work."
+
+[[step]]
+kind = "make"
+id = "no-comment"
+tool = "lyrics"
+text = "Cut any comment the narrator makes on the giveaway detail, and let the detail stand alone."
+targets = ["fits", "cliches:1"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Two verses*. One line: the detail that argues with the refrain."
+targets = ["words:12"]

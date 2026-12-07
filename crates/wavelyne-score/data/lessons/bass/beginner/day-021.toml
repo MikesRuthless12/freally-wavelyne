@@ -1,0 +1,85 @@
+day = 21
+title = "Review: the third week"
+minutes = 25
+review = true
+gate = "minor-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought the octave, root–fifth–octave, the waltz, rock eighths with stops, reading rhythms, and the A minor scale. Each comes back once, then a new groove in A minor uses almost all of them.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/octave-groove"
+text = "Octaves in eighths."
+
+[[step]]
+kind = "review"
+item = "day-016/r58-song"
+text = "Root, fifth and octave through a song."
+
+[[step]]
+kind = "review"
+item = "day-017/waltz-song"
+text = "The gospel waltz."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the bass down and walk around the room."
+
+[[step]]
+kind = "review"
+item = "day-018/rock-stops"
+text = "Rock eighths with stops."
+
+[[step]]
+kind = "review"
+item = "day-020/a-minor-line"
+text = "The A minor line."
+
+[[step]]
+kind = "read"
+text = """
+The new groove: **Am, F, G, Am**, then **Am, F, G, E**, and Am to end. Each bar has the same rhythm: a quarter on the root, two eighths (the root and the fifth), then the octave and the fifth as quarters. Root, fifth and octave give it its frame; the rhythm gives it its bounce.
+
+F is fretted in the first position; G in the third. Move the hand during the last note of each bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-groove"
+view = "front"
+text = "Nine bars of the new groove."
+
+[[step]]
+kind = "try"
+exercise = "minor-groove"
+text = "Wait mode first, for the moves between positions."
+
+[[step]]
+kind = "timed"
+exercise = "minor-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minor-groove"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Three weeks done. Next week: a major scale, dotted rhythms, locking in with the drummer's kick, and the first notes that **lead** from one chord to the next.
+"""
+
+[[exercise]]
+id = "minor-groove"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 64, to = 88, step = 4 }
+bass = "3:0 q, 3:0 e, 2:2 e, 1:2 q, 2:2 q | 4:1 q 1, 4:1 e 1, 3:3 e 3, 2:3 q 4, 3:3 q 3 | 4:3 q 1, 4:3 e 1, 3:5 e 3, 2:5 q 4, 3:5 q 3 | 3:0 q, 3:0 e, 2:2 e, 1:2 q, 2:2 q | 3:0 q, 3:0 e, 2:2 e, 1:2 q, 2:2 q | 4:1 q 1, 4:1 e 1, 3:3 e 3, 2:3 q 4, 3:3 q 3 | 4:3 q 1, 4:3 e 1, 3:5 e 3, 2:5 q 4, 3:5 q 3 | 4:0 q, 4:0 e, 3:2 e, 2:2 q, 3:2 q | 3:0 w"
+check = { window = 150 }

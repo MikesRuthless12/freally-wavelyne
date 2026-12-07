@@ -1,0 +1,89 @@
+day = 47
+title = "Open hats on the \"and\" of 2 and 4"
+minutes = 25
+gate = "open-and-close"
+
+[[step]]
+kind = "review"
+item = "day-046/sixteenth-ghosts"
+text = "Warm up: ghosts under sixteenth hats."
+
+[[step]]
+kind = "read"
+text = """
+In the Beginner section the hat opened once a bar, on the "and" of 4. Today it opens twice: on the "and" of 2 as well. Two open hats a bar give a groove a lift, a little "tsss" leaning into beats 3 and 1.
+
+An open hat rings until something stops it. On a drum kit the drummer's foot closes the hats; on the pads, think of the **closed hat** on the next beat as that foot. The open hat's length runs up to it, so the closed hat must land exactly on the beat, or the "tsss" comes out too short or too long.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Both hats are your right index. On the "and" of 2 it moves to the open hat pad, and on 3 it comes straight back to the closed hat. Keep the move small: the two pads are close together, so slide, don't jump.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-two-and-four"
+view = "top"
+text = "Two bars: the open hat on the “and” of 2 and of 4, the closed hat shutting it on 3 and on 1."
+
+[[step]]
+kind = "try"
+exercise = "open-two-and-four"
+text = "At your own pace. Open, then closed, then on with the eighths."
+
+[[step]]
+kind = "timed"
+exercise = "open-two-and-four"
+text = "With the click. Every closed hat after an open one lands right on the beat."
+
+[[step]]
+kind = "break"
+text = "Shake out your right hand and circle the wrist slowly, three times each way."
+
+[[step]]
+kind = "read"
+text = """
+The full groove is two bars. The first opens the hat twice and adds a kick on the "and" of 3. The second opens it only on the "and" of 4, so the groove breathes in and out: two lifts, then one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "open-and-close"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "open-and-close"
+text = "Four bars, a little faster each time you pass. Open on the “and”, closed on the beat."
+
+[[step]]
+kind = "perform"
+exercise = "open-and-close"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the open hat on the "and" of 2 and 4, closed by the hat on the beat. Tomorrow it opens on a sixteenth: the "a".
+"""
+
+[[exercise]]
+id = "open-two-and-four"
+tempo = 76
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x... .... | x... .... x... ....", snare = ".... x... .... x... | .... x... .... x...", hat = "x.x. x... x.x. x... | x.x. x... x.x. x...", openhat = ".... ..x. .... ..x. | .... ..x. .... ..x.", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "open-and-close"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... .... x... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x... x.x. x... | x.x. x.x. x.x. x... | x.x. x... x.x. x... | x.x. x.x. x.x. x...", openhat = ".... ..x. .... ..x. | .... .... .... ..x. | .... ..x. .... ..x. | .... .... .... ..x.", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 100 }

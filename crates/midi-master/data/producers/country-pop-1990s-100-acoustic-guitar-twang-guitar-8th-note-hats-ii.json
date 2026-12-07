@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-1990s-100-acoustic-guitar-twang-guitar-8th-note-hats-ii",
+  "type": "producer",
+  "name": "Country Pop 1990s · 100 BPM · acoustic guitar twang guitar, 8th-note hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "1990-2025",
+  "genres": [
+    "country-pop",
+    "country",
+    "producer"
+  ],
+  "relatedGenres": [
+    "country-pop"
+  ],
+  "confidence": "low",
+  "session": {
+    "humanize": {
+      "quantizeStrength": 0.72,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 5,
+        "snare": 6,
+        "closedHat": 6,
+        "ride": 7,
+        "perc": 7
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        104,
+        118
+      ],
+      "main": [
+        76,
+        92
+      ],
+      "ghost": [
+        34,
+        46
+      ]
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "ride",
+        "tomHigh",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "gainOffsetDb": -2,
+      "tambourine": true
+    }
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.86,
+    "rhythm": "boom_chick",
+    "register": [
+      24,
+      43
+    ],
+    "glideProb": 0.02,
+    "passingTones": [
+      "P5",
+      "M3",
+      "M6"
+    ],
+    "anticipationProb": 0.14
+  }
+}

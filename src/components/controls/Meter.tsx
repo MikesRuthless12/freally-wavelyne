@@ -22,7 +22,7 @@
  * this component's.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useReducedMotion } from '../motion/useCut';
@@ -30,13 +30,32 @@ import { useReducedMotion } from '../motion/useCut';
 import {
   CLIP_DB,
   FLOOR_DB,
+  LED_COUNT,
+  LED_STEP_DB,
   SILENT,
   advance,
+  atRest,
   bandOf,
   clearClip,
-  positionOf,
+  ledsLit,
+  peakLed,
   settle,
+  type MeterState,
 } from './ballistics';
+import { cancelFrame, requestFrame } from '../../lib/frameClock';
+
+/**
+ * ⛔⛔ **Freally Flipcopy's LED meter** (owner, 2026-10-06: *"i want the same led
+ * meters"*): 24 LEDs up the strip, bottom to top, each the dBFS it lights at —
+ * green below −12, yellow to −3, red above (`bandOf`, the owner's colours) —
+ * the peak's LED held lit, and the clip light at the top. Wavelyne's own
+ * ballistics drive it, unchanged; which LEDs are lit is `ledsLit` and
+ * `peakLed`, beside them.
+ */
+const LEDS: readonly number[] = Array.from(
+  { length: LED_COUNT },
+  (_, i) => FLOOR_DB + (i + 1) * LED_STEP_DB,
+);
 
 export function Meter({
   label,
@@ -70,6 +89,19 @@ export function Meter({
   const [state, setState] = useState(SILENT);
   const latest = useRef(level);
   latest.current = level;
+  /**
+   * ⚠ **What the meter shows, held where the loop can read it at once** — the
+   * state is its mirror for rendering. Every change goes through [[show]], so
+   * the two cannot disagree.
+   */
+  const shown = useRef(SILENT);
+  const show = (next: MeterState): void => {
+    if (next === shown.current) return;
+    shown.current = next;
+    setState(next);
+  };
+  /** ⛔ Starts the loop if it has stopped — see the loop below. */
+  const wake = useRef<() => void>(() => undefined);
 
   // ⚠ **Reduced motion stops the ballistics smoothing**, which is
   // `product-vision.md`'s own wording — the meter shows the value rather than
@@ -77,13 +109,19 @@ export function Meter({
   // `ballistics.settle`'s, not this component's.
   useEffect(() => {
     if (!reduced) return;
-    setState((previous) => settle(previous, level, performance.now()));
+    show(settle(shown.current, level, performance.now()));
   }, [reduced, level]);
 
   // ⛔ **`level` is deliberately not a dependency here.** It is meant to change
   // at audio rate, and `latest` already carries it into the callback — listing
   // it would tear the whole loop down and build it again on every frame, paying
   // a `cancelAnimationFrame` and an effect teardown per sample.
+  //
+  // ⛔⛔ **AND THE LOOP STOPS AT REST** — TASK-679D. ▶ It ran from mount to
+  // unmount: a mixer of forty strips in silence asked for forty frames a frame,
+  // stepping ballistics that had nothing to step, and the page could never idle.
+  // ⚠ At rest means silence in AND nothing lit — a peak still held must be let
+  // fall, or its marker stays lit for ever. The level moving wakes it (below).
   useEffect(() => {
     if (reduced) return;
     let frame = 0;
@@ -91,25 +129,77 @@ export function Meter({
     const tick = (now: number) => {
       const elapsed = now - previous;
       previous = now;
-      setState((current) => advance(current, latest.current, now, elapsed));
-      frame = requestAnimationFrame(tick);
+      const before = shown.current;
+      const next = advance(before, latest.current, now, elapsed);
+      show(next);
+      if (next === before && atRest(next) && !(latest.current > FLOOR_DB)) {
+        frame = 0;
+        return;
+      }
+      frame = requestFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    wake.current = () => {
+      if (frame !== 0) return;
+      previous = performance.now();
+      frame = requestFrame(tick);
+    };
+    wake.current();
     return () => {
-      cancelAnimationFrame(frame);
+      cancelFrame(frame);
+      frame = 0;
+      wake.current = () => undefined;
     };
   }, [reduced]);
+
+  // ⛔ A level that moved wakes a loop that had stopped at rest.
+  useEffect(() => {
+    wake.current();
+  }, [level]);
 
   const readout = state.level <= FLOOR_DB ? '−∞' : state.level.toFixed(1);
   // ⚠ `??`, not `||`: `false` from the engine is an answer, and `||` would
   // discard it in favour of whatever the ballistics happened to derive.
   const latched = clipped ?? state.clipped;
 
+  const lit = ledsLit(state.level);
+  const peak = peakLed(state.peak);
+  // ⛔ **The column is rebuilt only when what it shows changes.** The loop
+  // above re-renders every meter every frame, and 24 spans reconciled per strip
+  // per frame is thousands of diffs a frame on a large session for a picture
+  // that changes a few times a second. The same elements hand React nothing to
+  // diff.
+  const leds = useMemo(
+    () =>
+      LEDS.map((at, i) => (
+        <span
+          key={at}
+          className="wavelyne-meter-led"
+          aria-hidden="true"
+          data-band={bandOf(at)}
+          data-lit={i < lit || i === peak}
+        />
+      )),
+    [lit, peak],
+  );
   return (
-    <div className="ronin-meter-wrap">
+    <div className="wavelyne-meter-wrap">
+      {/* ⛔ The latch is a button, because clearing it is an action and because
+          a button is reachable from the keyboard. A marker that can only be
+          cleared with a mouse is a marker that stays lit for some users for
+          ever. ⚠ At the top, as Flipcopy's clip light is. */}
+      <button
+        type="button"
+        className="wavelyne-meter-clip"
+        data-clipped={latched}
+        aria-pressed={latched}
+        aria-label={t('controls.clearClip', { channel: label })}
+        title={t('controls.clearClip', { channel: label })}
+        onClick={() => {
+          onClearClip?.();
+          show(clearClip(shown.current));
+        }}
+      />
       <div
-        // ⛔ `meter` with the value on it. The picture below is `aria-hidden`;
-        // this element is what is announced.
         role="meter"
         aria-label={label}
         aria-valuemin={FLOOR_DB}
@@ -117,41 +207,11 @@ export function Meter({
         aria-valuenow={Math.round(state.level * 10) / 10}
         aria-valuetext={`${readout} dBFS`}
         data-testid={testId}
-        className="ronin-meter"
+        data-lit={lit}
+        className="wavelyne-meter"
       >
-        <span
-          className="ronin-meter-bar"
-          aria-hidden="true"
-          data-band={bandOf(state.level)}
-          style={{ height: `${positionOf(state.level) * 100}%` }}
-        />
-        <span
-          className="ronin-meter-peak"
-          aria-hidden="true"
-          style={{ bottom: `${positionOf(state.peak) * 100}%` }}
-        />
+        {leds}
       </div>
-
-      {/* ⛔ The latch is a button, because clearing it is an action and because
-          a button is reachable from the keyboard. A marker that can only be
-          cleared with a mouse is a marker that stays lit for some users for
-          ever. */}
-      <button
-        type="button"
-        className="ronin-meter-clip"
-        data-clipped={latched}
-        aria-pressed={latched}
-        aria-label={t('controls.clearClip', { channel: label })}
-        title={t('controls.clearClip', { channel: label })}
-        onClick={() => {
-          // ⚠ Both, always. Clearing only the engine's latch would leave the
-          // ballistics' own copy lit until the next quiet interval, and
-          // clearing only the local one would let the engine re-assert it on
-          // the very next frame.
-          onClearClip?.();
-          setState(clearClip);
-        }}
-      />
     </div>
   );
 }

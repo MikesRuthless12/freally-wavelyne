@@ -1,0 +1,54 @@
+day = 1016
+title = "Both parts at once"
+minutes = 25
+gate = "lw-both"
+
+[[step]]
+kind = "review"
+item = "day-1013/es-swell"
+text = "Warm up: Evening Song with its swell."
+
+[[step]]
+kind = "read"
+text = """
+Playing both parts of a duet yourself, one in each hand, is a good way to understand how they fit. Lantern Walk's parts lie far apart — the tune high, the secondo low — so your hands won't collide; they only have to agree on the beat.
+
+Go slowly. Notice where the tune moves while the secondo's chords stay steady, and where the tune holds a long note while the secondo keeps walking.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lw-both"
+text = "Both parts, one in each hand, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lw-both"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "perform"
+exercise = "lw-p2"
+text = "Now the primo with the stage, at ♩ = 100."
+
+[[exercise]]
+id = "lw-both"
+tempo = 76
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+check = { window = 70 }
+
+[[exercise]]
+id = "lw-p2"
+tempo = 100
+meter = [4, 4]
+along = "left"
+right = "F#5 q, A5 q, F#5 e, E5 e, D5 q | B4 q, D5 q, G5 h | A5 q, G5 e, F#5 e, E5 q, C#5 q | D5 h, A4 h | F#5 q, A5 q, D6 q, A5 q | G5 q, E5 q, B5 q, G5 q | A5 e, G5 e, F#5 e, E5 e, C#5 q, E5 q | D5 w | B5 q., A5 e, G5 q, D5 q | F#5 q., E5 e, D5 q, A4 q | G5 q, E5 q, A5 q, G5 q | F#5 h, D5 h | D5 q, F#5 q, B5 q, A5 q | G5 q, B5 q, D6 h | C#6 q, B5 e, A5 e, G5 q, E5 q | D5 w"
+left = "D3 q, F#3+A3 q, A2 q, F#3+A3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, B1 q, G2+B2 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, F#3+A3 q, D2 h | G2 q, B2+D3 q, D2 q, B2+D3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | E2 q, G2+B2 q, A2 q, C#3+G3 q | D3 q, F#3+A3 q, A2 q, F#3+A3 q | B2 q, D3+F#3 q, F#2 q, D3+F#3 q | G2 q, B2+D3 q, D2 q, B2+D3 q | A2 q, C#3+G3 q, E2 q, C#3+G3 q | D3 q, A2 q, D2 h"
+check = { window = 60 }

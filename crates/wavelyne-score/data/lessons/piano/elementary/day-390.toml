@@ -1,0 +1,48 @@
+day = 390
+title = "Weak spots, Day 5"
+minutes = 25
+gate = "piece390"
+
+[[step]]
+kind = "read"
+text = "Weak spots, then Sunday Swing and some reading."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The weakest item."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The next."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "piece390"
+text = "The piece of the Day."
+
+[[step]]
+kind = "perform"
+exercise = "read390"
+text = "Sight-reading: eight bars."
+
+[[exercise]]
+id = "piece390"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "read390"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "G", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 4250 }
+check = { window = 100 }

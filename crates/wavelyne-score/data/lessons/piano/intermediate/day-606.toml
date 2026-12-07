@@ -1,0 +1,53 @@
+day = 606
+title = "Technique: the shaky ones"
+minutes = 25
+gate = "t606-gm"
+
+[[step]]
+kind = "review"
+item = "day-600/m600-chr"
+text = "Warm up: the chromatic scale from A♭."
+
+[[step]]
+kind = "read"
+text = "The scales that slipped in the rehearsal get the extra work today. Take each at ♩ = 72 until it's clean three times, then climb to ♩ = 80. Listen especially to the thumb notes: they're the ones that bump."
+
+[[step]]
+kind = "timed"
+exercise = "t606-fsm"
+text = "F♯ harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "t606-gm"
+text = "G melodic minor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t606-arp-dm"
+text = "The D minor arpeggio."
+
+[[exercise]]
+id = "t606-fsm"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t606-gm"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t606-arp-dm"
+tempo = 66
+ladder = { from = 66, to = 72, step = 3 }
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }

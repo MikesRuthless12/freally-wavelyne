@@ -1,0 +1,96 @@
+day = 113
+title = "Linear grooves with ghost notes"
+minutes = 25
+gate = "linear-ghosts"
+
+[[step]]
+kind = "read"
+text = """
+A linear groove leaves gaps between its hits, and drummers fill some of those gaps with **ghost notes**: snare hits so soft they're felt more than heard. In a linear groove they count for even more, because each one sits alone in its slot where everyone can hear it.
+
+Today's groove fills every one of the sixteen slots: kick, hat, snare or ghost, one at a time. The backbeats are accented, the ghosts are whispers, and the kick and hats sit in between at an ordinary level. Three levels in one line.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The level comes from the finger, not the arm. An accent is a finger that starts higher and drops faster; a ghost note is a finger that starts a few millimetres above the pad and barely falls. Keep the hand still and let each finger choose its height before it moves.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-accents"
+view = "top"
+text = "First, the sixteenth groove from Day 111 with its backbeats accented. Hear the snare lift out of the line."
+
+[[step]]
+kind = "timed"
+exercise = "linear-accents"
+text = "Accents on two and four, everything else even."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out loosely, then rest them on your knees for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the ghost notes. The kick moves a little: one, the “a” of one, the “and” of two and the “and” of three. Ghost notes take the “a” of two and the “and” of four. Count it slowly and you'll find every slot filled, each by one piece.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-ghosts"
+view = "top"
+slow = true
+text = "Slowly: listen for the three levels, loud, ordinary and soft."
+
+[[step]]
+kind = "try"
+exercise = "linear-ghosts"
+text = "Wait mode: every pad in turn. Make the ghosts truly soft, even when you're not in time."
+
+[[step]]
+kind = "timed"
+exercise = "linear-ghosts"
+text = "In time. The accents clearly loud, the ghosts clearly soft."
+
+[[step]]
+kind = "perform"
+exercise = "linear-ghosts"
+text = "One take, start to finish: a single line with light and shade in it."
+
+[[step]]
+kind = "read"
+text = """
+Ghost notes are what make a groove feel alive rather than programmed. Tomorrow the linear idea moves round the toms, as a fill.
+"""
+
+[[exercise]]
+id = "linear-accents"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. .x.. .... | x..x ..x. .x.. .... | x..x ..x. .x.. .... | x..x ..x. .x.. ...."
+snare = ".... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... X..."
+hat   = ".xx. .x.x x.x. .xx. | .xx. .x.x x.x. .xx. | .xx. .x.x x.x. .xx. | .xx. .x.x x.x. .xx."
+
+[[exercise]]
+id = "linear-ghosts"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 68, to = 80, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. .... | x..x ..x. ..x. ...."
+snare = ".... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g. | .... X..g .... X.g."
+hat   = ".xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x | .xx. .x.. xx.x .x.x"

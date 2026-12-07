@@ -1,0 +1,55 @@
+day = 820
+title = "The chorale's second verse"
+minutes = 25
+gate = "chor820"
+
+[[step]]
+kind = "review"
+item = "day-810/six810"
+text = "Warm up: sixths in B flat, top note singing."
+
+[[step]]
+kind = "read"
+text = """
+Hymns are sung verse after verse, and organists often move a later verse into a different key to give it a new colour. Today Stone Bridge Chorale's second verse sits a fifth lower, in E flat major: the same shapes, darker and warmer, nearer the middle of the keyboard.
+
+Lower chords are thicker, and the tune on top competes with more resonance underneath. Lean a little more into the little finger than before, and keep the inner voices feather-light.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chor820-rh"
+text = "The second verse, right hand: the tune on top in E flat."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "chor820"
+text = "The second verse, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "chor820"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "chor820-rh"
+tempo = 60
+meter = [4, 4]
+shift = -7
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+check = { window = 60, spread = 40, top = 10 }
+
+[[exercise]]
+id = "chor820"
+tempo = 56
+meter = [4, 4]
+ladder = { from = 56, to = 68, step = 4 }
+shift = -7
+rit = 1
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w | Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+check = { window = 55, spread = 40, top = 10 }

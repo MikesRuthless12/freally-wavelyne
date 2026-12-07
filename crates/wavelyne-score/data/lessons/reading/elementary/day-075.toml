@@ -1,0 +1,66 @@
+day = 75
+title = "Sixteen bars in A minor"
+minutes = 30
+gate = "a-minor-sixteen"
+
+[[step]]
+kind = "review"
+item = "day-074/ahead-read"
+text = "Warm up: the piece that pushed your eyes ahead."
+
+[[step]]
+kind = "read"
+text = """
+Today's piece is sixteen bars, both hands — the longest yet. Don't let the length worry you: in your look, you'll find that bars 9 to 12 are exactly bars 1 to 4, and that bar 13 starts the climb of bar 5 again before turning for home.
+
+Long pieces are mostly patterns you've already read. Find them first, and the page shrinks.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-minor-sixteen"
+text = "The look first: find the returning bars. Then read it slowly, all the way through."
+
+[[step]]
+kind = "timed"
+exercise = "a-minor-sixteen"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and take a slow breath."
+
+[[step]]
+kind = "perform"
+exercise = "a-minor-sixteen"
+text = "Perform it: sixteen bars, no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor, one last time this stretch."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more. Tomorrow the left hand takes over the sight-reading."
+
+[[exercise]]
+id = "a-minor-sixteen"
+tempo = 76
+meter = [3, 4]
+right = "A4 q 1, C5 q 3, E5 q 5 | D5 q. 4, C5 e 3, B4 q 2 | C5 q 3, A4 q 1, B4 q 2 | E5 h. 5 | F5 q 5, E5 q 4, D5 q 3 | C5 q. 2, B4 e 1, C5 q 2 | B4 q 1, C5 q 2, D5 q 3 | E5 h. 4 | A4 q 1, C5 q 3, E5 q 5 | D5 q. 4, C5 e 3, B4 q 2 | C5 q 3, A4 q 1, B4 q 2 | E5 h. 5 | F5 q 5, E5 q 4, D5 q 3 | C5 q. 3, B4 e 2, A4 q 1 | B4 q 2, G#4 q 1, B4 q 2 | A4 h. 1"
+left = "A2+E3 h. 5+1 | D3+F3 h. 2+1 | A2+E3 h. 5+1 | E2+B2 h. 5+1 | D3+F3 h. 2+1 | A2+E3 h. 5+1 | G2+D3 h. 5+1 | C3+E3 h. 3+1 | A2+E3 h. 5+1 | D3+F3 h. 2+1 | A2+E3 h. 5+1 | E2+B2 h. 5+1 | D3+F3 h. 2+1 | A2+E3 h. 5+1 | E2+G#2 h. 5+3 | A2+E3 h. 5+1"
+check = { balance = 5 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 751 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 752 }
+check = { notes = 0.85, window = 100 }

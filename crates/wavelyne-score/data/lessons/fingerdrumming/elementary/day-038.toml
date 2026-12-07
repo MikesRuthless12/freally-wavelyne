@@ -1,0 +1,86 @@
+day = 38
+title = "Two kicks in a row"
+minutes = 25
+gate = "double-kick"
+
+[[step]]
+kind = "review"
+item = "day-037/kick-on-the-e"
+text = "Warm up: the kick on the “e”, just behind the beat."
+
+[[step]]
+kind = "read"
+text = """
+Two kicks a sixteenth apart make a **double**: a quick "ba-dum" that gives a groove its bounce. Today's sits on the "and" and the "a" of 3: "3-e-AND-A, 4".
+
+Both kicks are your left thumb. Don't lift it high for the second: play the first, let the thumb rebound off the pad, and catch the rebound for the second. Two small strokes, one movement.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-alone"
+slow = true
+view = "side"
+text = "Slowly, from the side: the thumb drops, bounces, and drops again."
+
+[[step]]
+kind = "try"
+exercise = "doubles-alone"
+text = "At your own pace. Make the two kicks equally loud."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-alone"
+text = "With the click. Say “3-e-AND-A” and let the thumb play the two loud syllables."
+
+[[step]]
+kind = "break"
+text = "Shake out your left hand, then press its thumb gently back toward your wrist for a few seconds."
+
+[[step]]
+kind = "read"
+text = """
+Now with the snare on 2 and 4. The second bar moves the double earlier, onto the "and-a" of 2, and adds a kick on the "and" of 3.
+
+Notice where the doubles lead: each one ends right before a snare or a beat, so it sounds like a run-up. Aim the second kick at whatever comes next.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "double-kick"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "double-kick"
+text = "Four bars, a little faster each time you pass. Keep both kicks of a double even."
+
+[[step]]
+kind = "perform"
+exercise = "double-kick"
+text = "One take, start to finish. The hat steady, the doubles bouncing."
+
+[[step]]
+kind = "read"
+text = """
+That's the double kick. Tomorrow these placements become two-bar grooves, where the second bar answers the first.
+"""
+
+[[exercise]]
+id = "doubles-alone"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... ..xx .... | x... .... ..xx ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 R2 R2 R2 L1R2 L1 R2 R2  L1R2 R2 R2 R2 R2 L1R2 L1 R2 R2" }
+check = { window = 100 }
+
+[[exercise]]
+id = "double-kick"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... ..xx .... | x... ..xx ..x. .... | x... .... ..xx .... | x... ..xx ..x. ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", sticking = "L1R2 R2 L2R2 R2 R2 L1R2 L1 L2R2 R2  L1R2 R2 L2R2 L1R2 L1 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L1 L2R2 R2  L1R2 R2 L2R2 L1R2 L1 R2 L1R2 L2R2 R2" }
+check = { window = 100 }

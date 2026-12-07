@@ -2,6 +2,7 @@
 import type { Audition } from "./Audition";
 import type { Category } from "./Category";
 import type { DeviceDomain } from "./DeviceDomain";
+import type { Face } from "./Face";
 import type { ParamSpec } from "./ParamSpec";
 import type { SampleSlot } from "./SampleSlot";
 import type { Status } from "./Status";
@@ -11,12 +12,25 @@ import type { Status } from "./Status";
  */
 export type DeviceSpec = { 
 /**
- * What `DeviceKind::Stock { type_id }` carries. ⛔ Stable for ever: it is
- * in every `.ronin` file that ever used the device.
+ * What `DeviceKind::Stock { type_id }` carries — the key a saved project,
+ * a chain preset and a recipe line store.
+ *
+ * ⛔⛔ **RENAMED ONCE, AND EVERY OLD ONE STILL READS.** ▶ The ids were
+ * codenames (`whetstone`, `vise`, `crucible`) until the owner's rename of
+ * 2026-11-12 made them the device's plain name (`eq`, `compressor`,
+ * `modelled_synth`). A project saved before it names the old id, so
+ * [`crate::renamed`] keeps every one of them and every reader that takes an
+ * id from outside the running app asks it: an old id becomes today's, never
+ * the missing-device placeholder. ⚠ A rename that skipped that table would
+ * empty every rack a producer has saved.
  */
 typeId: string, 
 /**
  * What it is called on the panel and in the browser.
+ *
+ * ⚠ **This is the only name a producer ever sees**, and it is deliberately
+ * **not translated**: a device name is a product name, the way *EQ Eight*
+ * is in every language Live ships.
  */
 name: string, 
 /**
@@ -24,7 +38,7 @@ name: string,
  * `build-audio-midi-prompts.md` § 1: *"the search index over that column is
  * not optional — it is the only thing making an evocative name usable, and
  * shipping the names without it makes the whole set worse than generic
- * ones."* A producer who types "compressor" finds `Vise`.
+ * ones."* A producer who types "compressor" finds `Wavelyne Compressor`.
  */
 whatItIs: string, 
 /**
@@ -40,6 +54,17 @@ category: Category,
  */
 status: Status, 
 /**
+ * ⛔⛔ **WHAT THIS DEVICE LOOKS LIKE** — TASK-101, and the owner's rule:
+ * *"you cannot have the same type of UI card for every Audio
+ * Effect/MIDI effect."*
+ *
+ * ⚠ **Declared here rather than decided by the front end**, because the
+ * answer depends on what the DSP measures — a device whose face said
+ * *gain reduction* while its code measured none would be an animation.
+ * See [`crate::face::Face`].
+ */
+face: Face, 
+/**
  * Its controls, **in panel order** — § 3.4, *"the Controls column of every
  * spec row is the layout."*
  */
@@ -50,10 +75,10 @@ params: Array<ParamSpec>,
  *
  * ▶ **A control is a number; a sample is not.** [`ParamSpec`] carries
  * `f64` because the audio thread may not see a `String`, so seven
- * instruments — `Flint`, `Armory`, `Bench`, `Hammer`, `Ember`, `Filings`,
- * `Salvage` — had a `Sample` row in their spec that no control could
+ * instruments — `Wavelyne Sampler`, `Wavelyne Multisampler`, `Wavelyne Drum Machine`, `Wavelyne Drum Sampler`, `Wavelyne Track Replay`, `Wavelyne Granular Player`,
+ * `Wavelyne Folder Kit` — had a `Sample` row in their spec that no control could
  * express, and were `Declared` for exactly that reason. The panel draws a
- * drop target per slot, the `.ronin` file stores a path against the slot's
+ * drop target per slot, the `.wavelyne` file stores a path against the slot's
  * `id`, and the host decodes off-thread and calls
  * [`StockDevice::load_sample`]. See [`crate::sample`].
  */
@@ -64,7 +89,7 @@ samples: Array<SampleSlot>,
  *
  * ▶ **A name and a sentence are not a sound.** The browser lists
  * seventy-five devices by an evocative name and a line of plain English,
- * and a producer deciding between `Crucible` and `Muster` cannot hear
+ * and a producer deciding between `Wavelyne Modelled Synth` and `Wavelyne Section Player` cannot hear
  * either without putting one on a track, drawing a note and pressing play.
  * This is the note to play, how hard, and for how long.
  *

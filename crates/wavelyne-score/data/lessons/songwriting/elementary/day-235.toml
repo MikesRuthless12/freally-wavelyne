@@ -1,0 +1,38 @@
+day = 235
+title = "Describing your own songs"
+minutes = 30
+gate = "self"
+
+[[step]]
+kind = "read"
+text = """
+At the checkpoint you will describe your songs in craft words. Three levels help:
+
+- **Complete**: the song is whole — every section, words that fit, the title clear.
+- **Crafted**: the sections do their jobs — the verse shows, the chorus says, the bridge turns — with contrast between them and stresses that fit the music.
+- **Effective**: every choice serves what the song is saying, and you can explain each one.
+
+Describe, don't judge. Not *it's good* or *it's weak*, but what each part does and why.
+"""
+
+[[step]]
+kind = "make"
+id = "self"
+tool = "notebook"
+minutes = 15
+text = "Choose two songs and describe each against the three levels: what makes it complete, crafted and effective, or what it still needs to be."
+targets = ["words:150"]
+
+[[step]]
+kind = "read"
+text = """
+Read your two descriptions back. Did you describe, or judge? Find any sentence that says *good* or *bad* and turn it into one that says what the song does.
+"""
+
+[[step]]
+kind = "make"
+id = "self-fix"
+tool = "notebook"
+minutes = 4
+text = "Rewrite one sentence that judged into one that describes."
+targets = ["items:1"]

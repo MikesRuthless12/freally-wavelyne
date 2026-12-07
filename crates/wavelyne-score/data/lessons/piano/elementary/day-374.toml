@@ -1,0 +1,65 @@
+day = 374
+title = "♩ = 66: the other keys"
+minutes = 25
+gate = "t374-gm"
+
+[[step]]
+kind = "review"
+item = "day-373/t373-a"
+text = "Warm up: A minor."
+
+[[step]]
+kind = "read"
+text = "D and A major, E and G minor: one octave, hands separately."
+
+[[step]]
+kind = "timed"
+exercise = "t374-d"
+text = "D major, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "t374-a"
+text = "A major, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t374-em"
+text = "E minor, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "t374-gm"
+text = "G minor, left hand."
+
+[[exercise]]
+id = "t374-d"
+tempo = 60
+scale = { key = "D", mode = "major", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t374-a"
+tempo = 60
+scale = { key = "A", mode = "major", octaves = 1, hand = "left", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t374-em"
+tempo = 60
+scale = { key = "E", mode = "harmonic-minor", octaves = 1, hand = "right", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "t374-gm"
+tempo = 60
+scale = { key = "G", mode = "harmonic-minor", octaves = 1, hand = "left", length = "e" }
+ladder = { from = 60, to = 66, step = 3 }
+check = { window = 80, touch = "legato" }

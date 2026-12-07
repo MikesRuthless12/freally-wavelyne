@@ -1,0 +1,66 @@
+day = 421
+title = "Three eighths in a bar"
+minutes = 25
+gate = "wtk-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-420/lm-420"
+text = "Warm up: Lamplight Minuet."
+
+[[step]]
+kind = "review"
+item = "day-394/p394-b"
+text = "Für Elise — listen to how its bars feel."
+
+[[step]]
+kind = "read"
+text = """
+Für Elise is written in **3/8**: three beats in a bar, each beat an eighth note. So you have played in 3/8 already, perhaps without noticing.
+
+Counted slowly, 3/8 is "one, two, three" on eighths. At a flowing tempo the three eighths join into one swinging beat a bar, a lilt rather than a march. A dotted quarter fills a whole bar; two sixteenths fill one eighth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "count38"
+text = "Listen to the lilt: one strong beat, two lighter ones."
+
+[[step]]
+kind = "timed"
+exercise = "count38"
+text = "Tap it on one key, counting \"one two three\" on the eighths."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "read"
+text = "**We Three Kings** is a carol from the 1850s in E minor and in 3/8. Its tune moves mostly as a quarter then an eighth — long, short, long, short — the rocking walk of a camel."
+
+[[step]]
+kind = "try"
+exercise = "wtk-a-rh"
+text = "Bars 1–8, right hand. Feel one swing to each bar."
+
+[[step]]
+kind = "timed"
+exercise = "wtk-a-rh"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "count38"
+tempo = 60
+meter = [3, 8]
+rhythm = { key = "C4", pattern = "e e e | q e | q. | e e e | s s e e | q e | s s s s e | q." }
+check = { window = 80 }
+
+[[exercise]]
+id = "wtk-a-rh"
+tempo = 66
+classic = "we-three-kings"
+bars = [1, 8]
+hands = "right"
+ladder = { from = 60, to = 84, step = 6 }
+check = { window = 80 }

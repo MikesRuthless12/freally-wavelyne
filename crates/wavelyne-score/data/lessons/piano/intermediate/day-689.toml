@@ -1,0 +1,42 @@
+day = 689
+title = "Silent Night from a lead sheet"
+minutes = 25
+gate = "silent-lead689"
+
+[[step]]
+kind = "review"
+item = "day-688/barc688"
+text = "Warm up: the Barcarolle."
+
+[[step]]
+kind = "read"
+text = """
+Silent Night once more, this time from a **lead sheet** in A♭: just the tune and the chord symbols.
+
+The left hand reads the symbols and plays the 6/8 pattern you know from the jig: the chord's root on the first beat, the rest of the chord on the second.
+"""
+
+[[step]]
+kind = "try"
+exercise = "silent-lead689"
+text = "Silent Night in A♭, from the lead sheet."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "silent-lead689"
+text = "In time, the tune above the left hand."
+
+[[exercise]]
+id = "silent-lead689"
+tempo = 60
+lead = true
+pattern = "sixeight"
+shift = -4
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 70, balance = 8 }

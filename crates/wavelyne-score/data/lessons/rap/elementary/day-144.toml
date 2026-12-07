@@ -1,0 +1,51 @@
+day = 144
+title = "Closer and faster"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "read"
+text = """
+In Verse 2 the conversation heats up, and the trades get shorter. Four bars each at first, then two, then a bar each, until the voices are almost on top of each other. The listener hears the argument speed up without anyone saying so.
+
+Shorter trades make the handovers come faster, so each one has less room. One word picked up from the voice before is enough. The pockets can help too: as the trades shorten, let both voices push a little ahead, as people do when they interrupt.
+"""
+
+[[step]]
+kind = "make"
+id = "trade-plan"
+tool = "notebook"
+text = "Plan Verse 2's trades: one line per block, saying who has which bars — four each, then two each, then one each."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write and tap Verse 2 with the trades getting shorter, block by block, each handover picking up a word from the voice before."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["bars:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Then play Verse 2 with your eyes closed."
+
+[[step]]
+kind = "read"
+text = """
+With one-bar trades, the two handwritings can blur. Look at bars 13 to 16 on the grid: alternate bars should still look different. If they don't, keep each voice's gear from Verse 1 — the listener knows them by it now.
+"""
+
+[[step]]
+kind = "make"
+id = "keep-apart"
+tool = "flow"
+text = "In Verse 2's last block, make each one-bar trade keep its voice's gear from Verse 1. Tap the four bars."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "trades-note"
+tool = "notebook"
+text = "Save a version called 'verse two'. Write the bar where the trades first get shorter, and how the pockets changed."
+targets = ["items:2"]

@@ -1,0 +1,584 @@
+{
+  "id": "rage-7",
+  "part": "drums",
+  "artistId": "rage",
+  "seed": "7",
+  "songSeed": "7",
+  "bars": 4,
+  "bpm": 140.0,
+  "timeSigNum": 4,
+  "timeSigDen": 4,
+  "keyRoot": 0,
+  "scale": "natural_minor",
+  "lanes": [
+    {
+      "lane": "kick",
+      "notes": [
+        {
+          "startTick": 0,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 98,
+          "modelVel": 89
+        },
+        {
+          "startTick": 1920,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 97,
+          "modelVel": 86
+        },
+        {
+          "startTick": 2400,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 95,
+          "modelVel": 87
+        },
+        {
+          "startTick": 2880,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 85,
+          "modelVel": 80
+        },
+        {
+          "startTick": 3840,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 91,
+          "modelVel": 80
+        },
+        {
+          "startTick": 5279,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 69,
+          "modelVel": 78
+        },
+        {
+          "startTick": 6720,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 74,
+          "modelVel": 82
+        },
+        {
+          "startTick": 7199,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 80,
+          "modelVel": 88
+        },
+        {
+          "startTick": 7680,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 89,
+          "modelVel": 88
+        },
+        {
+          "startTick": 8418,
+          "lenTicks": 221,
+          "pitch": 36,
+          "vel": 88,
+          "modelVel": 87
+        },
+        {
+          "startTick": 11520,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 98,
+          "modelVel": 87
+        },
+        {
+          "startTick": 11779,
+          "lenTicks": 221,
+          "pitch": 36,
+          "vel": 87,
+          "modelVel": 87
+        },
+        {
+          "startTick": 11999,
+          "lenTicks": 259,
+          "pitch": 36,
+          "vel": 102,
+          "modelVel": 89
+        }
+      ]
+    },
+    {
+      "lane": "snare",
+      "notes": [
+        {
+          "startTick": 1919,
+          "lenTicks": 259,
+          "pitch": 38,
+          "vel": 82,
+          "modelVel": 85
+        },
+        {
+          "startTick": 5761,
+          "lenTicks": 259,
+          "pitch": 38,
+          "vel": 90,
+          "modelVel": 86
+        },
+        {
+          "startTick": 9600,
+          "lenTicks": 259,
+          "pitch": 38,
+          "vel": 74,
+          "modelVel": 82
+        },
+        {
+          "startTick": 13440,
+          "lenTicks": 259,
+          "pitch": 38,
+          "vel": 67,
+          "modelVel": 77
+        },
+        {
+          "startTick": 14399,
+          "lenTicks": 130,
+          "pitch": 38,
+          "vel": 59,
+          "modelVel": 63,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 14530,
+          "lenTicks": 129,
+          "pitch": 39,
+          "vel": 65,
+          "modelVel": 71,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 14660,
+          "lenTicks": 111,
+          "pitch": 40,
+          "vel": 86,
+          "modelVel": 80,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 14769,
+          "lenTicks": 110,
+          "pitch": 41,
+          "vel": 99,
+          "modelVel": 88,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 14879,
+          "lenTicks": 130,
+          "pitch": 43,
+          "vel": 86,
+          "modelVel": 97,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 15011,
+          "lenTicks": 129,
+          "pitch": 44,
+          "vel": 117,
+          "modelVel": 105,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 15139,
+          "lenTicks": 111,
+          "pitch": 45,
+          "vel": 106,
+          "modelVel": 114,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 15251,
+          "lenTicks": 110,
+          "pitch": 46,
+          "vel": 127,
+          "modelVel": 122,
+          "articulation": "roll"
+        }
+      ]
+    },
+    {
+      "lane": "closedHat",
+      "notes": [
+        {
+          "startTick": 6719,
+          "lenTicks": 173,
+          "pitch": 42,
+          "vel": 65,
+          "modelVel": 63,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 6892,
+          "lenTicks": 160,
+          "pitch": 42,
+          "vel": 96,
+          "modelVel": 95,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 7053,
+          "lenTicks": 147,
+          "pitch": 42,
+          "vel": 116,
+          "modelVel": 127,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 8640,
+          "lenTicks": 259,
+          "pitch": 42,
+          "vel": 127,
+          "modelVel": 121
+        },
+        {
+          "startTick": 8899,
+          "lenTicks": 221,
+          "pitch": 42,
+          "vel": 62,
+          "modelVel": 58,
+          "articulation": "ghost"
+        },
+        {
+          "startTick": 9121,
+          "lenTicks": 259,
+          "pitch": 42,
+          "vel": 120,
+          "modelVel": 121
+        },
+        {
+          "startTick": 9599,
+          "lenTicks": 259,
+          "pitch": 42,
+          "vel": 110,
+          "modelVel": 102
+        },
+        {
+          "startTick": 9860,
+          "lenTicks": 221,
+          "pitch": 42,
+          "vel": 47,
+          "modelVel": 51,
+          "articulation": "ghost"
+        },
+        {
+          "startTick": 10081,
+          "lenTicks": 259,
+          "pitch": 42,
+          "vel": 120,
+          "modelVel": 114
+        },
+        {
+          "startTick": 10338,
+          "lenTicks": 221,
+          "pitch": 42,
+          "vel": 64,
+          "modelVel": 59,
+          "articulation": "ghost"
+        },
+        {
+          "startTick": 10559,
+          "lenTicks": 130,
+          "pitch": 42,
+          "vel": 66,
+          "modelVel": 63,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 10689,
+          "lenTicks": 129,
+          "pitch": 42,
+          "vel": 92,
+          "modelVel": 95,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 10818,
+          "lenTicks": 111,
+          "pitch": 42,
+          "vel": 109,
+          "modelVel": 127,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 12481,
+          "lenTicks": 259,
+          "pitch": 42,
+          "vel": 112,
+          "modelVel": 114
+        },
+        {
+          "startTick": 12740,
+          "lenTicks": 221,
+          "pitch": 42,
+          "vel": 47,
+          "modelVel": 52,
+          "articulation": "ghost"
+        },
+        {
+          "startTick": 12959,
+          "lenTicks": 259,
+          "pitch": 42,
+          "vel": 100,
+          "modelVel": 104
+        },
+        {
+          "startTick": 14399,
+          "lenTicks": 173,
+          "pitch": 42,
+          "vel": 125,
+          "modelVel": 127,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 14573,
+          "lenTicks": 160,
+          "pitch": 42,
+          "vel": 97,
+          "modelVel": 95,
+          "articulation": "roll"
+        },
+        {
+          "startTick": 14733,
+          "lenTicks": 147,
+          "pitch": 42,
+          "vel": 71,
+          "modelVel": 63,
+          "articulation": "roll"
+        }
+      ]
+    },
+    {
+      "lane": "openHat",
+      "notes": [
+        {
+          "startTick": 3619,
+          "lenTicks": 221,
+          "pitch": 46,
+          "vel": 95,
+          "modelVel": 106,
+          "articulation": "accent"
+        },
+        {
+          "startTick": 5539,
+          "lenTicks": 221,
+          "pitch": 46,
+          "vel": 127,
+          "modelVel": 115,
+          "articulation": "accent"
+        },
+        {
+          "startTick": 7459,
+          "lenTicks": 221,
+          "pitch": 46,
+          "vel": 117,
+          "modelVel": 115,
+          "articulation": "accent"
+        },
+        {
+          "startTick": 9379,
+          "lenTicks": 221,
+          "pitch": 46,
+          "vel": 114,
+          "modelVel": 110,
+          "articulation": "accent"
+        },
+        {
+          "startTick": 11299,
+          "lenTicks": 221,
+          "pitch": 46,
+          "vel": 127,
+          "modelVel": 116,
+          "articulation": "accent"
+        },
+        {
+          "startTick": 13219,
+          "lenTicks": 221,
+          "pitch": 46,
+          "vel": 99,
+          "modelVel": 110,
+          "articulation": "accent"
+        }
+      ]
+    },
+    {
+      "lane": "crash",
+      "notes": [
+        {
+          "startTick": 7680,
+          "lenTicks": 259,
+          "pitch": 49,
+          "vel": 44,
+          "modelVel": 50
+        }
+      ]
+    },
+    {
+      "lane": "riser",
+      "notes": [
+        {
+          "startTick": 10560,
+          "lenTicks": 259,
+          "pitch": 27,
+          "vel": 44,
+          "modelVel": 49
+        },
+        {
+          "startTick": 13440,
+          "lenTicks": 259,
+          "pitch": 27,
+          "vel": 53,
+          "modelVel": 52
+        }
+      ]
+    },
+    {
+      "lane": "impact",
+      "notes": [
+        {
+          "startTick": 5760,
+          "lenTicks": 259,
+          "pitch": 28,
+          "vel": 50,
+          "modelVel": 55
+        },
+        {
+          "startTick": 10560,
+          "lenTicks": 259,
+          "pitch": 28,
+          "vel": 55,
+          "modelVel": 51
+        },
+        {
+          "startTick": 11520,
+          "lenTicks": 259,
+          "pitch": 28,
+          "vel": 64,
+          "modelVel": 56
+        }
+      ]
+    },
+    {
+      "lane": "sub",
+      "notes": [
+        {
+          "startTick": 0,
+          "lenTicks": 1920,
+          "pitch": 24,
+          "vel": 96,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 1920,
+          "lenTicks": 480,
+          "pitch": 24,
+          "vel": 106,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 2400,
+          "lenTicks": 480,
+          "pitch": 24,
+          "vel": 112,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 2880,
+          "lenTicks": 960,
+          "pitch": 24,
+          "vel": 96,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 3840,
+          "lenTicks": 1440,
+          "pitch": 24,
+          "vel": 90,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 5280,
+          "lenTicks": 1440,
+          "pitch": 24,
+          "vel": 112,
+          "modelVel": 100,
+          "slideToPitch": 31,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 6720,
+          "lenTicks": 480,
+          "pitch": 24,
+          "vel": 89,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 7200,
+          "lenTicks": 480,
+          "pitch": 24,
+          "vel": 93,
+          "modelVel": 100,
+          "slideToPitch": 25,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 7680,
+          "lenTicks": 739,
+          "pitch": 24,
+          "vel": 90,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 8419,
+          "lenTicks": 3101,
+          "pitch": 24,
+          "vel": 99,
+          "modelVel": 100,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 11520,
+          "lenTicks": 259,
+          "pitch": 24,
+          "vel": 109,
+          "modelVel": 100,
+          "slideToPitch": 25,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 11779,
+          "lenTicks": 221,
+          "pitch": 24,
+          "vel": 113,
+          "modelVel": 100,
+          "slideToPitch": 31,
+          "articulation": "legato"
+        },
+        {
+          "startTick": 12000,
+          "lenTicks": 3360,
+          "pitch": 24,
+          "vel": 102,
+          "modelVel": 100,
+          "slideToPitch": 36,
+          "articulation": "legato"
+        }
+      ]
+    }
+  ],
+  "ppq": 960
+}

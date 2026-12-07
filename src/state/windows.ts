@@ -21,19 +21,20 @@
  * detail. Four bytes at frame rate; the detail once per change.
  */
 
+import { followRackAndPanel } from '../components/devices/openPanel';
 import { openEditorFor } from '../components/editors/routing';
 
-import { readAttention, type Attention } from './across';
+import { readAttention, type Attention, type OpenedClip } from './across';
 import { closeAudioEditor } from './audioEditor';
-import { closeEditor } from './editor';
+import { watchConverting } from './convert';
+import { watchExporting } from './exporting';
+import { closeEditor, refreshOpenEditors } from './editor';
 import { onSnapshot, watchMeters } from './meters';
 import { useMixer } from './mixer';
-import { refreshMixer } from './mixer';
-import { refreshRack } from './plugins';
 import { detachPanel, takePanelMask, usePanels, watchPanelVisibility } from './panels';
-import type { DetachableId } from './preferences';
+import { rereadPreferences, type DetachableId } from './preferences';
 import { refreshArrangement } from './arrangement';
-import { seamSerial } from './seam';
+import { seamSerial, whenProjectMovesUnder } from './seam';
 
 /**
  * ⛔ **Connects this window to the others.**
@@ -52,36 +53,111 @@ export function connectWindows(region: DetachableId | undefined): () => void {
   // one poller the application already runs.
   const stopMeters = watchMeters();
 
+  // ⛔⛔ **THE CONVERSION BAR IS ON THE SAME CHANNEL** — TASK-099A. It is
+  // subscribed HERE, with everything else that crosses the snapshot, because a
+  // watcher started by the component that draws the bar would stop existing the
+  // moment the arrangement was hidden — and a conversion outlives a panel
+  // switch. ⚠ Reference-counted like the rest, so it costs no extra poller.
+  const stopConverting = watchConverting();
+
+  // ⛔⛔ **AND SO IS THE EXPORT BAR** — TASK-097A, here for the same reason and
+  // with more of it: a companion export outlives every panel switch a producer
+  // can make while it runs, and it is the longest thing this application does.
+  const stopExporting = watchExporting();
+
+  // ⛔⛔ **WHAT IS OPEN FOLLOWS THE PROJECT** — IT1/CRA1/CRA9, 2026-09-24. The
+  // roll, the audio editor and a device's panel were read when opened and after
+  // their own gestures, and after nothing else — so a peer's edit, an undo or an
+  // arrangement trim left them drawing what was no longer true. ⚠ Registered
+  // HERE because every window runs this and the seam cannot import either
+  // without a cycle; every path that moves the project under this window lands
+  // through `arrangement.ts`'s `projectChanged`, and it — or `absorb`, for a
+  // peer's answer — says so through `projectMovedUnder`.
+  const stopFollowing = whenProjectMovesUnder(followTheProject);
+
   // ⚠ What this window last acted on. Module-local to the closure, because
   // every window has its own and nothing renders them.
   let seenAttention = -1;
+  // ⚠ The attention this window last read, to tell a lyric ask from a look moved.
+  let readBefore: Attention | undefined;
   let seenPanels = -1;
+  let seenPrefs = -1;
+  // ⚠ The seam counter a re-read is already in flight for, or `-1` for none.
+  let refreshingFor = -1;
 
   const stopSnapshot = onSnapshot((snapshot) => {
-    const { seam, attention, panels } = snapshot.signals;
+    const { seam, attention, panels, prefs } = snapshot.signals;
 
     // ⛔ **An edit anywhere reaches every window.** Each webview is its own
     // JavaScript context with its own stores; without this a detached mixer
     // shows the faders as they stood when it was opened, for ever, and looks
     // completely normal.
     //
-    // ⛔ **The counter counts EDITS, and so does the serial this window last
-    // absorbed** — they are the same number. So the window that made the edit is
+    // ⛔ **The counter counts CHANGES, and so does the serial this window last
+    // absorbed** — they are the same number: `with_session` publishes the
+    // session's own serial whenever a body moved it (IT1), so an undo, an open
+    // or a peer's edit in another window reaches this one too. So the window that made the edit is
     // already equal and does not re-read what it has, and a window that is
-    // behind re-reads exactly once. ⚠ A per-answer counter was the first
-    // shape and it is a feedback loop: the re-read bumped the counter that
-    // caused it, and every window chased every other at frame rate.
-    if (seam > seamSerial()) {
-      void refreshArrangement();
-      void refreshMixer();
-      // ⛔ **And the device rack** — Phase 6. It is not part of `SeamState`: a
-      // rack is one track's chain and pushing it into every answer would put a
-      // device list on every fader move. ⚠ But an edit it does not hear about
-      // is a card for a device that is no longer there — press Ctrl+Z after
-      // adding a plugin and Bypass would then send a `DeviceId` the project
-      // does not have, which the seam refuses and `callBackend` swallows, so
-      // the button silently does nothing.
-      void refreshRack(useMixer.getState().selected);
+    // behind re-reads exactly once.
+    //
+    // ⛔⛔ **"What it has" is the seam, NOT the clip window** — `/code-review`,
+    // 2026-10-28. ▶ The answer carries the tracks and not the clips, so a
+    // command that answered within a frame left its own window equal here and
+    // drawing the clips from before it. ⚠ That window's half is not this
+    // check's: every answer carries a clip revision (TASK-368A), and `absorb`
+    // fetches the window when it moves — so neither this check nor any door
+    // has to remember the clips, and a fader dragged in another window, which
+    // moves the serial and not the revision, reads none here.
+    //
+    // ⚠ A per-answer counter was the first shape and it is a feedback loop:
+    // the re-read bumped the counter that caused it, and every window chased
+    // every other at frame rate.
+    //
+    // ⚠ **One re-read per counter value, not one per frame.** Rust publishes
+    // the counter when the change lands, BEFORE it builds the reply — so every snapshot between
+    // the bump and the reply landing sees this window behind, the window that
+    // made the edit included, and each one used to start another full re-read.
+    // ⚠ The guard lifts when the re-read settles, so one that failed is asked
+    // again on the next frame exactly as before.
+    if (seam > seamSerial() && seam > refreshingFor) {
+      const target = seam;
+      refreshingFor = target;
+      // ⚠ `refreshArrangement` alone reads the whole seam: `arrangement_state`
+      // and `mixer_state` are the same `seam_state` in Rust, so a
+      // `refreshMixer` beside it was a second copy of the same answer. ⚠ It
+      // reads the clips only when their revision moved — see its note.
+      void Promise.allSettled([
+        refreshArrangement(),
+        // ⛔ **And whatever is open** — IT1. Another window's edit is a path
+        // this window's editors did not take.
+        //
+        // ⛔ **The device rack is in it** — Phase 6. It is not part of
+        // `SeamState`: a rack is one track's chain and pushing it into every
+        // answer would put a device list on every fader move. ⚠ But an edit it
+        // does not hear about is a card for a device that is no longer there —
+        // press Ctrl+Z after adding a plugin and Bypass would then send a
+        // `DeviceId` the project does not have, which the seam refuses and
+        // `callBackend` swallows, so the button silently does nothing. ⛔ It was
+        // read HERE, beside the open panel's re-read, so the panel asked about a
+        // track the same change had taken away (the M12–M14 probe): the follow
+        // now reads the rack first and the panel against it.
+        followTheProject(),
+      ]).then(() => {
+        if (refreshingFor === target) refreshingFor = -1;
+      });
+    }
+
+    // ⛔⛔ **AND ANOTHER WINDOW'S PREFERENCES** — CRS4/CRB3, RC review of
+    // 2026-09-24. ▶ Every window read the document once, at startup, so a theme
+    // or a language chosen in one never reached a detached one until it was
+    // focused. `preferences_write` moves this counter; a window whose copy
+    // differs re-reads, and its own unwritten changes still win — see
+    // `rereadPreferences`. ⚠ Not on the first frame: `loadPreferences` has
+    // just read the same document.
+    if (prefs !== seenPrefs) {
+      const first = seenPrefs === -1;
+      seenPrefs = prefs;
+      if (!first) void rereadPreferences();
     }
 
     // ⛔ **Which regions are out.** The frame must not draw a second copy of a
@@ -96,16 +172,72 @@ export function connectWindows(region: DetachableId | undefined): () => void {
     if (attention !== seenAttention) {
       seenAttention = attention;
       void readAttention().then((held) => {
-        if (held !== undefined) apply(held, region);
+        if (held === undefined) return;
+        const before = readBefore;
+        readBefore = held;
+        // ⛔⛔ **A lesson's ask for the Lyric Lane moves this counter too** (425.2, F2R6:
+        // `state/lyricLane.ts`), and is no look moved: applied again, the clip went back through
+        // the routing rule and raised a detached editor over the lesson. ⚠ Only a move that
+        // carries a new ask and nothing else is passed over — the same clip shared again is the
+        // producer bringing the editor forward, as it always was.
+        if (before !== undefined && onlyAnAsk(before, held)) return;
+        apply(held, region);
       });
     }
   });
 
   return () => {
+    stopFollowing();
     stopVisibility();
     stopSnapshot();
+    stopConverting();
+    stopExporting();
     stopMeters();
   };
+}
+
+/**
+ * ⛔ **Re-reads every editor that is open, the selected track's rack, and the
+ * device panel open on it** — the editors and the panel no-ops when nothing is.
+ * See the note where it is registered.
+ *
+ * ⛔⛔ **The rack before the panel** (the M12–M14 probe, 2026-11-14): a panel
+ * whose track or device went is closed without being asked about —
+ * `followRackAndPanel`. ⚠ Exported for its test (`gonetrack.test.tsx`), which
+ * registers it as this file does.
+ */
+export async function followTheProject(): Promise<void> {
+  await Promise.allSettled([refreshOpenEditors(), followRackAndPanel()]);
+}
+
+/**
+ * ⛔ **Whether the attention moved only by a lyric ask or a pick to paint** — a new ask or a new
+ * pick, the same selection and the same clip (F2R6; see where it is asked). ⚠ TASK-901: a
+ * pattern picked in any window moves this counter too (`state/picker.ts`), and is no look
+ * moved either: applied again, the open clip went back through the routing rule and raised a
+ * detached editor over the arrangement the producer was about to draw in.
+ */
+function onlyAnAsk(before: Attention, now: Attention): boolean {
+  return (
+    (askOf(now) !== askOf(before) || pickOf(now) !== pickOf(before)) &&
+    now.selected === before.selected &&
+    sameClip(now.clip, before.clip)
+  );
+}
+
+/** The paint pick's count an attention carries — `undefined` from a Rust that keeps none. */
+function pickOf(attention: Attention): number | undefined {
+  return (attention as { readonly paint?: { readonly picked?: number } }).paint?.picked;
+}
+
+/** The lyric ask's count an attention carries — `undefined` from a Rust that keeps none. */
+function askOf(attention: Attention): number | undefined {
+  return (attention as { readonly lyricLane?: { readonly asked?: number } }).lyricLane?.asked;
+}
+
+function sameClip(a: OpenedClip | null, b: OpenedClip | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.id === b.id && a.content === b.content && a.drumKit === b.drumKit && a.track === b.track;
 }
 
 /**
@@ -126,8 +258,15 @@ function apply(attention: Attention, region: DetachableId | undefined): void {
   }
   // ⚠ Through the ONE routing rule, with `share: false` so this window does not
   // tell everybody what it was just told.
+  // ⛔ TASK-387B: a Pattern Rack row's part carries its track.
+  const { track } = attention.clip;
   void openEditorFor(
-    { id: attention.clip.id, content: attention.clip.content, drumKit: attention.clip.drumKit },
+    {
+      id: attention.clip.id,
+      content: attention.clip.content,
+      drumKit: attention.clip.drumKit,
+      ...(track === undefined ? {} : { track }),
+    },
     false,
   );
   // ⛔ **And a detached editor raises itself** — but only while it IS detached.

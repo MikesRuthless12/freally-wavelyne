@@ -1,0 +1,64 @@
+day = 40
+title = "Checkpoint: four lyrics"
+minutes = 40
+checkpoint = true
+gate = "portfolio"
+
+[[step]]
+kind = "read"
+text = """
+Forty Days ago you wrote about a front-door key. Today is the end of the Beginner section: a look at your **portfolio**, the four lyrics you've written, set and revised. Lyric one was set to a given melody, Lyric two grew from its title, Lyric three from an object, and Lyric four was built around how its rhymes move.
+
+A checkpoint isn't an exam. You open each lyric, play it, settle what the check finds — fixing it, or marking it intended where it's as you mean it — and then say in your own words what each one does.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-one"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 12, song = true }
+text = "Open Lyric one. Play it through, press Check, and settle every note."
+targets = ["fits", "stress:80", "title:hook"]
+
+[[step]]
+kind = "make"
+id = "lyric-two"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Lyric two: play it, check it, settle every note."
+targets = ["fits", "stress:80", "title:hook"]
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, walk about, have a drink of water."
+
+[[step]]
+kind = "make"
+id = "lyric-three"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Lyric three: play it, check it, settle every note."
+targets = ["fits", "stress:80", "title:hook"]
+
+[[step]]
+kind = "make"
+id = "lyric-four"
+tool = "lyrics"
+start = { style = "country-pop", seed = 36, song = true }
+text = "Lyric four: play it, check it, settle every note."
+targets = ["fits", "stress:80", "title:hook"]
+
+[[step]]
+kind = "make"
+id = "portfolio"
+tool = "notebook"
+text = "For each lyric, two lines: one thing it does in craft terms — where its title sits, how its rhymes move, what its second verse changes — and one thing you'd try next time."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+If you'd like to keep your work or show it to someone whose ear you trust, export the portfolio as a PDF: each song's lead sheet with its words, the lyric sheet, and the craft report.
+
+Next comes the Elementary section: songs in new forms — verses with a refrain, the AABA song, verse and chorus — written from different points of view, and a lyric that tells a whole story.
+"""

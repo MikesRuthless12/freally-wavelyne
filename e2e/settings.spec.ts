@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -10,7 +12,7 @@ import type { Page } from '@playwright/test';
  * that shows a binding the application does not have is worse than no page.
  */
 
-import { openApp, paintsSomethingNew } from './support';
+import { NO_CURSOR, openApp, paintsSomethingNew } from './support';
 
 async function open(page: Page): Promise<void> {
   await openApp(page);
@@ -55,7 +57,7 @@ test.describe('the Settings modal', () => {
     // test in this file passed while the dialog was blank. Only pixels can tell.
     await openApp(page);
     const clip = { x: 420, y: 200, width: 400, height: 300 };
-    const closed = await page.screenshot({ clip });
+    const closed = await page.screenshot({ clip, style: NO_CURSOR });
 
     await page.getByTestId('panel-button-settings').click();
     await expect(page.getByTestId('settings')).toBeVisible();
@@ -86,13 +88,38 @@ test.describe('the Settings modal', () => {
     }
   });
 
-  test('says plainly when a section has nothing behind it yet', async ({ page }) => {
-    // ⛔ Honest rather than decorative. A sample-rate picker for a device Ronin
-    // cannot open looks like a bug the first time somebody changes it and
-    // nothing happens.
+  test('⛔ Settings ▸ MIDI is a real panel now, with a port list', async ({ page }) => {
+    // ⛔⛔ **This test used to assert the MIDI section was PENDING** — "nothing
+    // to set here yet" — because nothing in the product ever opened a MIDI
+    // port. TASK-034 gave it a subsystem, so the placeholder and its component
+    // are gone, and this asserts what replaced them.
+    //
+    // ⚠ **Repointed rather than deleted**, twice now: it first pointed at
+    // `audio` until TASK-097B. The rule it carried — never draw controls that
+    // change nothing — is now kept by the MIDI panel itself, which opens the
+    // port it lists.
+    await open(page);
+    await page.getByTestId('settings-tab-midi').click();
+    await expect(page.getByTestId('settings-pending')).toHaveCount(0);
+    // ⚠ A browser has no MIDI stack, so the list is "None" and the no-ports
+    // sentence — what this asserts is that the panel RENDERS.
+    await expect(page.getByTestId('midi-ports')).toBeVisible();
+    await expect(page.getByTestId('midi-port-none')).toBeChecked();
+  });
+
+  test('⛔ Settings ▸ Audio is a real panel now, and names what was granted', async ({ page }) => {
+    // ⛔⛔ **The other half of the test above, and the reason it moved.** For
+    // eight phases this tab drew an empty body while `device::enumerate`,
+    // `device::resolve` and `negotiate` sat in the engine with no caller
+    // anywhere — the ninth instance of this project's signature defect.
     await open(page);
     await page.getByTestId('settings-tab-audio').click();
-    await expect(page.getByTestId('settings-pending')).toBeVisible();
+    await expect(page.getByTestId('settings-pending')).toHaveCount(0);
+    // ⚠ **The pickers, not the values.** A browser has no audio device, so the
+    // list is empty and the granted line is absent — what this asserts is that
+    // the panel RENDERS, which is what was missing.
+    await expect(page.getByTestId('audio-device')).toBeVisible();
+    await expect(page.getByTestId('audio-mode')).toBeVisible();
   });
 
   test('traps focus, and gives it back on close', async ({ page }) => {
@@ -156,6 +183,10 @@ test.describe('the Settings modal', () => {
     await page.getByTestId('settings-tab-shortcuts').click();
 
     const row = page.getByTestId('shortcut-panel.mixer');
+    // ⚠ **Mixer is Ctrl+4, and the numbering has moved twice.** It is
+    // positional: `generators` left with the feature (TASK-099) and the Pattern
+    // Rack was added second (OWNER-B3). Explorer 1, Patterns 2, Editor 3,
+    // Mixer 4, Room 5.
     await expect(row).toHaveText(/4/);
 
     // Remap the mixer to Mod+8…
@@ -233,6 +264,39 @@ test.describe('the Settings modal', () => {
     // the real dependency graph, so the count is a real number.
     await expect(page.getByTestId('credits-count')).toBeVisible();
     await expect(page.getByTestId('credits-list').locator('li').first()).toBeVisible();
+
+    // ⛔⛔ **THE HEADLINE COUNTS WHAT SHIPS.** It said "926 components" while 360
+    // of them were Babel, ESLint and Playwright — tooling that is not in the
+    // installed application at all. The expected number is computed here from
+    // the same file the page reads, so this asserts the *rendering*, not a
+    // constant somebody typed twice.
+    // ⚠ `import.meta.url`, not `__dirname` — the spec runs as an ES module.
+    const generated = JSON.parse(
+      readFileSync(new URL('../src/assets/credits.generated.json', import.meta.url), 'utf8'),
+    ) as { entries: Array<{ name: string; dev?: boolean }> };
+    const shipped = generated.entries.filter((entry) => entry.dev !== true).length;
+    const buildOnly = generated.entries.length - shipped;
+    expect(buildOnly).toBeGreaterThan(0); // otherwise the next line proves nothing
+    await expect(page.getByTestId('credits-count')).toContainText(String(shipped));
+    await expect(page.getByTestId('credits-build-only')).toContainText(String(buildOnly));
+
+    // ⛔ § F-30's six categories are visible AS categories. Three of them — the
+    // plug-in SDK, the codecs, the icon set — were in the list without a reader
+    // being able to tell, which is the same as their not being there.
+    for (const kind of ['sdk', 'codec', 'crate', 'iconset', 'npm', 'asset']) {
+      await expect(page.getByTestId(`credits-group-${kind}`)).toBeVisible();
+    }
+
+    // ⛔ The author, which § F-30 asks for and the panel never rendered. The SDK
+    // row is the one that matters: `docs/legal/vst3-sdk.md` § 5 claims this file
+    // discharges the notice, and until TASK-122 the holder was named nowhere in
+    // it.
+    await expect(
+      page
+        .getByTestId('credits-group-sdk')
+        .locator('li', { hasText: 'VST 3 Plug-In SDK' })
+        .locator('.wavelyne-credit-authors'),
+    ).toHaveText('Steinberg Media Technologies GmbH');
   });
 
   test('tells the truth in About', async ({ page }) => {

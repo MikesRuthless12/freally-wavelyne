@@ -58,9 +58,21 @@ taper: string,
  */
 decimals: number, 
 /**
- * The labels, when this is a selector. ⚠ Empty otherwise.
+ * The labels, when this is a selector. ⚠ Empty otherwise. ⛔ In ENGLISH: the
+ * FALLBACK, as [`Self::name`] is — the panel shows [`Self::choice_keys`]'
+ * translations.
  */
 choices: Array<string>, 
+/**
+ * ⛔ **Each choice's locale key's leaf**, in [`Self::choices`]' order — the
+ * panel looks up `controlChoices.<this>` (`src/components/devices/choices.ts`).
+ *
+ * ▶ `ParamSpec::choice_key`: one key per MEANING across the roster, so `Off`
+ * is one string for every device and `Peak` the detector is not `Peak` the
+ * band's shape. ⚠ Computed here rather than slugged in TypeScript, for
+ * [`Self::label_key`]'s reason. Empty for a continuous control.
+ */
+choiceKeys: Array<string>, 
 /**
  * Where it is.
  */
@@ -92,4 +104,25 @@ readoutFine: string,
  * find. A panel inferring it from the numbers would infer it differently
  * the first time a range changed.
  */
-detent: number | null, };
+detent: number | null, 
+/**
+ * ⛔⛔ **Why this control does nothing as the device stands**, as a locale key's leaf —
+ * the panel draws it disabled, saying `controlIdle.<this>` — or `None` while it is heard.
+ *
+ * ▶ The owner's rule for every release: no control may be dead. Wavelyne Guitar Amp on
+ * Crunch with its cabinet Paired ignored the microphone and the room while the panel left
+ * them live (TASK-653 §5.1). ⚠ **From the device itself** (`StockDevice::idle`), built with
+ * these settings — never a rule the panel keeps about another device's controls.
+ * ⚠ Absent while heard, so optional on the page's side.
+ */
+idleKey?: string, 
+/**
+ * ⛔ **The same reason in English** — the FALLBACK, as [`Self::name`] is the label's.
+ */
+idle?: string, 
+/**
+ * ⛔⛔ **Taken out, its place kept** (`wavelyne_dsp::device::ParamSpec::retired`; the owner,
+ * 2026-12-05: no live patent in any app). No panel, face, card or list draws it, and its
+ * device reads nothing from it; it is here only so every other control keeps its index.
+ */
+retired?: boolean, };

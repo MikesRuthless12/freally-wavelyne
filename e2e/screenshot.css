@@ -1,0 +1,10 @@
+/*
+ * ⛔ No screenshot films the fleet's cursor (`src/cursor-kit`, TASK-339): the
+ * ring sits wherever the last click left it, which is neither what a docs
+ * picture should show nor something a pixel comparison may count —
+ * `paintsSomethingNew` would read a ring left inside its box as a dialog drawn
+ * there. Every raw screenshot takes it as `{ style: NO_CURSOR }` (`support.ts`).
+ */
+.freally-cursor {
+  visibility: hidden !important;
+}

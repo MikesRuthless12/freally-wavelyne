@@ -1,0 +1,56 @@
+day = 103
+title = "The last bar and the handoff"
+minutes = 30
+gate = "bar-sixteen"
+
+[[step]]
+kind = "make"
+id = "closers"
+tool = "notebook"
+minutes = 5
+text = "Warm-up: write five closing lines for five different verses. Each one is a whole thought that ends on a strong, stressed word."
+targets = ["items:5", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Bar 16 has two jobs. It lands the verse's point, and it hands the song over to what comes next. Writers tend to use one of three handoffs.
+
+The **stop**: the last word hits beat four, and a beat of silence follows before the next section. It sounds final, like a full stop you can hear.
+
+The **run-on**: the sentence keeps going into the next section's first words, so the verse pours straight into it.
+
+The **echo**: bar 16 rhymes with the hook's first line, so the hook arrives like an answer. *I kept the light on, I was never alone* hands over neatly to a hook that starts *Keep it close to home*.
+"""
+
+[[step]]
+kind = "make"
+id = "bar-sixteen"
+tool = "flow"
+text = "Write bar 16 of Verse 3 three ways — a stop, a run-on and an echo — and save a named version after each. Keep whichever one does what you meant."
+start = { style = "boom-bap", seed = 86, song = true }
+targets = ["bars:verse:16", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms above your head, and roll your shoulders back three times."
+
+[[step]]
+kind = "read"
+text = """
+On R96 you changed one line of the last hook so the frame completes. Now that Verse 3 comes before it, listen again. If Verse 3 already completes the frame, the hook's changed line can confirm it in fewer words — or go back to the original line, and let the familiar words carry the new meaning. If Verse 3 leaves the last step to the hook, keep the change as it is.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-after-three"
+tool = "flow"
+text = "Play Verse 3 into the last Hook and adjust the Hook's changed line if Verse 3 now does its job. Tap anything you change."
+targets = ["grade:hookReturns", "grade:refrain", "title:hook", "fits"]
+
+[[step]]
+kind = "make"
+id = "handoff-note"
+tool = "notebook"
+text = "In one line, write which handoff you kept for Verse 3 and what it does at that moment."
+targets = ["items:1"]

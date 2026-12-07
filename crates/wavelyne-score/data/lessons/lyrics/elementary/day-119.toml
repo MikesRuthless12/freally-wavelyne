@@ -1,0 +1,46 @@
+day = 119
+title = "Review: Lyric thirteen"
+minutes = 35
+review = true
+gate = "lyric-thirteen"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric thirteen gets finished: dense Verses full of internal rhymes and two-syllable chimes, an open Hook with the title first, and a break with no words before the last Hook.
+
+Play it through once, start to finish, before you change anything.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-thirteen"
+tool = "lyrics"
+minutes = 15
+start = { style = "funk", seed = 113, song = true }
+text = "Open Lyric thirteen and run the check over the whole song, from the first Verse to the last Hook."
+targets = ["form:verse-chorus-bridge", "title:first", "multis:1", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen. Hum the Hook while you're gone."
+
+[[step]]
+kind = "read"
+text = """
+Some things to ask yourself. Does the density change where you meant it to, busy in the Verses and open in the Hook? Can every line be sung at tempo without a stumble? Does the last Hook sound different after the break, though its words are the same?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric thirteen, before*. Make one rewrite where your answers pointed, and sing that line aloud to yourself at tempo."
+targets = ["fits", "syllables:1:10"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *Lyric thirteen*. One line: what today's rewrite did to the density of its section."
+targets = ["words:12"]

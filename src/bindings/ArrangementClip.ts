@@ -78,4 +78,25 @@ placements: number,
 /**
  * ⛔ Which take lane it sits on — TASK-059.
  */
-takeLane: number, };
+takeLane: number, 
+/**
+ * ⛔⛔ **WHAT ITS CONTENT IS DRAWN FROM, AS A TOKEN** — M2's `/simplify`,
+ * 2026-10-30. See [`source_revision`].
+ *
+ * ▶ The page kept every source's outline and waveform keyed by the
+ * project's one [`ArrangementView::clip_revision`], so a clip nudged, or
+ * one note written into one pattern, asked again for the outline and the
+ * waveform of every source in the window. ⛔ Per source now: it moves when
+ * what this clip's source draws moves — a pattern's notes and length, a
+ * recording's file — and never for the clip itself, so a clip move re-asks
+ * nothing and a note re-asks its own pattern alone.
+ *
+ * ⚠ **An opaque token: compare it, never order it.** Absent for a blank
+ * clip, which has no source to ask about.
+ */
+sourceRevision?: string, 
+/**
+ * ⛔⛔ **WHICH GROUP IT MOVES, MUTES AND DELETES WITH** — TASK-437S: its place in the
+ * project's clip groups, or none. ⚠ Optional on the page's side, as `locked` is.
+ */
+group?: number, };

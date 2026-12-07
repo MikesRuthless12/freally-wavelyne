@@ -1,0 +1,46 @@
+day = 97
+title = "Where the counter rests"
+minutes = 30
+gate = "story"
+
+[[step]]
+kind = "read"
+text = """
+On Day 92 you planned the counter's story. Today you check it section by section. A common story for country: the lick in the intro, rest through verse 1, a few answers in verse 2, a full line in each hook, and the lead in a solo before the last hook.
+
+The rests matter as much as the notes. A counter that never stops becomes wallpaper.
+"""
+
+[[step]]
+kind = "make"
+id = "roles"
+tool = "notebook"
+text = "Write the counter's role in each section as it is now, one line per section, beside the role your plan gave it."
+minutes = 5
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "story"
+tool = "song"
+text = "Carry on with your country song and make it follow your plan, with a solo where the counter leads (insert an 8-bar Bridge named 'Solo' before the last hook if there is none). Check wants a part sitting out between two sections it plays in, the first hook fuller than verse 1, and a bridge."
+start = { style = "country-pop", seed = 92, song = true }
+minutes = 12
+targets = ["drop-out", "more-parts:hook:verse", "has:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back."
+
+[[step]]
+kind = "read"
+text = """
+Play the whole song following only the counter. Notice how the story builds: silence, a little, more, everything, and then the lead. If a section breaks the story, look at the one before it; often the fix is a rest, not a new line.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Counter story'. Two sentences: the counter's story in your song, from first note to last."
+targets = ["words:25"]

@@ -1,0 +1,50 @@
+day = 1030
+title = "Night music: the nocturne"
+minutes = 25
+gate = "rh1030"
+
+[[step]]
+kind = "review"
+item = "day-1029/c1029-es"
+text = "Warm up: Evening Song."
+
+[[step]]
+kind = "read"
+text = """
+A **nocturne** is a night piece: a singing melody floating over a left hand that rocks in wide broken chords, all joined by the pedal. Your nocturne is **Still Water**, in D♭ major.
+
+It's in **12/8**: twelve eighth notes in a bar, grouped as four beats of three — "**one**-and-a, **two**-and-a, **three**-and-a, **four**-and-a". It feels like a slow 6/8, twice over. First the rhythms on one key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "rh1030"
+text = "The 12/8 rhythms on one key: count four beats of three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "rh1030"
+text = "In time, feeling four slow beats."
+
+[[step]]
+kind = "timed"
+exercise = "db1030"
+text = "D♭ major, two octaves, hands together: the nocturne's key."
+
+[[exercise]]
+id = "rh1030"
+tempo = 60
+meter = [12, 8]
+rhythm = { key = "Db4", pattern = "q. q. q. q. | q e q e q. q. | e e e q. h. | q. q e h. | w." }
+check = { window = 80, accents = "one" }
+
+[[exercise]]
+id = "db1030"
+tempo = 96
+ladder = { from = 84, to = 100, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

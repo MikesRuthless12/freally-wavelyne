@@ -1,0 +1,96 @@
+day = 144
+title = "A full form: the one-drop"
+minutes = 30
+gate = "one-drop-form"
+
+[[step]]
+kind = "review"
+item = "day-143/funk-chorus"
+text = "Warm up: the funk chorus on the ride and the bell."
+
+[[step]]
+kind = "read"
+text = """
+The full form in **reggae**. The verse is the one-drop: lilting hats, beat one empty, the kick and the cross-stick together on three, and the small triplet fill down the toms at the end of bar four.
+
+The chorus changes the feel completely: the **steppers**, the kick on every beat, the snare on three, the right hand on the ride. Where the one-drop floats, steppers marches. Its fill is two beats of triplets on the high tom and the floor tom, and the ending is the hits, in the lilt: on one, on the last third of two, and on four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "steppers"
+view = "front"
+text = "The steppers: the kick on every beat, the snare on three."
+
+[[step]]
+kind = "timed"
+exercise = "steppers"
+text = "In time, the click on two and four."
+
+[[step]]
+kind = "break"
+text = "Stand up, sway to the click for a few bars, and sit back down."
+
+[[step]]
+kind = "watch"
+exercise = "one-drop-form"
+view = "top"
+text = "The one-drop, the triplet fill, the steppers, the fill, the hits."
+
+[[step]]
+kind = "try"
+exercise = "one-drop-form"
+text = "In Wait mode first: feel the change from floating to marching."
+
+[[step]]
+kind = "timed"
+exercise = "one-drop-form"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "one-drop-form"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Floating, then marching, then three hits. Tomorrow, the full form in six-eight.
+"""
+
+[[exercise]]
+id = "steppers"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 76, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 12
+crash2 = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..."
+ride   = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x"
+snare  = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ..."
+kick   = "x.. x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. x.."
+
+[[exercise]]
+id = "one-drop-form"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 76, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 12
+crash      = "x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | X.. ..X ... ..."
+crash2     = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | x.. ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... X.."
+ride       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x ... ... | ... ... ... ..."
+hat        = "..x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x x.x | x.x x.x x.x ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..."
+tom1       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... x.. | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... xxx ... | ... ... ... ..."
+tom2       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... .x. | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..."
+tom3       = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..x | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... xxx | ... ... ... ..."
+snare      = "... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... ... ... | X.. ..X ... X.."
+crossstick = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ... | ... ... ... ..."
+kick       = "... ... x.. ... | ... ... x.. ... | ... ... x.. ... | ... ... x.. ... | x.. x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. x.. | x.. x.. x.. ... | x.. ..x ... x.."
+sticking   = "---------  ---------  ---------  --- -- -- RLR  ---------  ---------  ---------  ---- RLR LRL  LR LR LR"

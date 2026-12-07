@@ -1,0 +1,67 @@
+day = 551
+title = "The last stretch to Grade 3"
+minutes = 25
+gate = "lake-1-4-rh"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the last stretch of Grade 3. Over the next seventy Days you'll learn three pieces in three styles — a singing Romantic piece, a blues and a Baroque dance — bring your scales up to ♩ = 80, learn to play from memory, and finish with a checkpoint on Day 620.
+
+Today: a scale at a new speed, and the first bars of **Evening Lake**.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "lk551-a"
+text = "A major, two octaves, hands together. The ladder climbs to ♩ = 80: keep the thumbs quiet so no note bumps out."
+
+[[step]]
+kind = "read"
+text = """
+**Evening Lake** is a **character piece**: a short piece that paints one mood, the kind many nineteenth-century composers loved to write. The tune sings in the right hand. The left hand plays a low bass note, then a soft chord, and the pedal joins each one smoothly to the next.
+
+A singing tone comes from the weight of the arm sinking into the key, not from a hit. Let each melody note lean into the next, with no gap between them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lake-listen"
+text = "The whole piece at its final tempo. Listen to the tune rise and fall."
+
+[[step]]
+kind = "try"
+exercise = "lake-1-4-rh"
+text = "Bars 1–4, right hand. Hold each long note for its full value."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and let them drop."
+
+[[step]]
+kind = "timed"
+exercise = "lake-1-4-rh"
+text = "In time, legato: every note joined to the next."
+
+[[exercise]]
+id = "lk551-a"
+tempo = 68
+ladder = { from = 68, to = 80, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lake-listen"
+tempo = 66
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q | Eb5 q. 3, D5 e 2, C5 h 1 | Ab5 q. 5, G5 e 4, F5 h 3 | G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2 | G5 q 1, Eb5 q 3, F5 q 4, D5 q 2 | Eb5 w 3"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1 | C2 h 5, G2+C3+Eb3 h 5+2+1 | F2 h 5, Ab2+C3+F3 h 5+3+1 | G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+rit = 2
+breathe = [8]
+
+[[exercise]]
+id = "lake-1-4-rh"
+tempo = 60
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2"
+check = { window = 80, touch = "legato" }

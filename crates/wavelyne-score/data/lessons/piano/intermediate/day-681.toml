@@ -1,0 +1,61 @@
+day = 681
+title = "Weak bars: the Barcarolle"
+minutes = 25
+gate = "barc-fix681"
+
+[[step]]
+kind = "read"
+text = """
+For many players the Barcarolle's hard spots are bar 7, with its two chords, and bars 11–13, where the music turns through C major and back to A♭.
+
+Take them slowly, then put them back where they belong. A fixed bar only counts once it works inside the piece.
+"""
+
+[[step]]
+kind = "try"
+exercise = "barc-7-8"
+text = "Bars 7–8, hands together, slowly."
+
+[[step]]
+kind = "try"
+exercise = "barc-11-13"
+text = "Bars 11–13, hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-fix681"
+text = "Bars 9–16, up the ladder."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "An item the review has picked."
+
+[[exercise]]
+id = "barc-7-8"
+tempo = 54
+meter = [6, 8]
+right = "F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+left = "Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "barc-11-13"
+tempo = 54
+meter = [6, 8]
+right = "Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e"
+left = "Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1"
+check = { window = 75, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "barc-fix681"
+tempo = 60
+meter = [6, 8]
+ladder = { from = 60, to = 72, step = 4 }
+right = "C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 65, balance = 10, pedal = "legato" }

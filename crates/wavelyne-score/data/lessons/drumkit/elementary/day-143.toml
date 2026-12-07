@@ -1,0 +1,96 @@
+day = 143
+title = "A full form: funk"
+minutes = 30
+gate = "funk-form"
+
+[[step]]
+kind = "review"
+item = "day-142/rock-form"
+text = "Warm up: the full form in rock."
+
+[[step]]
+kind = "read"
+text = """
+The full form in **funk**. The verse is the funk groove: sixteenths on the hats, the backbeat and its ghost notes, the kick round the beat. Bar four ends with the funk fill, accents on the toms answered by ghost notes on the snare.
+
+The chorus moves the right hand to the ride: on each beat the ride, on each “and” the bell, bright and cutting. The ghost notes stay. A seven-stroke roll from the “and” of three closes the chorus, and the ending is the hits.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-chorus"
+view = "front"
+text = "The chorus groove: ride and bell, the backbeat and the ghost notes."
+
+[[step]]
+kind = "timed"
+exercise = "funk-chorus"
+text = "In time, the click on two and four. The bell clear, the ghost notes soft."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake your hands out."
+
+[[step]]
+kind = "watch"
+exercise = "funk-form"
+view = "top"
+text = "Verse, fill, chorus, the roll, the hits."
+
+[[step]]
+kind = "try"
+exercise = "funk-form"
+text = "In Wait mode first, to walk through the shape."
+
+[[step]]
+kind = "timed"
+exercise = "funk-form"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "funk-form"
+text = "One take, start to finish, like a song."
+
+[[step]]
+kind = "read"
+text = """
+The same shape, a different style: busier hands, the same job. Tomorrow, the full form in reggae.
+"""
+
+[[exercise]]
+id = "funk-chorus"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash2 = "X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride   = ".... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x..."
+bell   = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+snare  = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g"
+kick   = "x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. ..x. | x.x. ...x ..x. ..x."
+
+[[exercise]]
+id = "funk-form"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... ..X. .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X..."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... .... | .... .... .... ...."
+bell     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. .... .... | .... .... .... ...."
+hat      = ".xxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... X.X. .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... X.X. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+snare    = ".... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.g .g.g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g .g.. X..g | .... X..g ..xx xxxx | X... ..X. .... X..."
+kick     = "x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. .... | x.x. ...x .... .... | x.x. ...x ..x. .... | x.x. ...x ..x. ..x. | x.x. ...x ..x. ..x. | x.x. ...x .... .... | x... ..x. .... x..."
+sticking = "---------------------  ---------------------  ---------------------  ---------- RLRL RLRL  -------------  -------------  -------------  ------- LLRRLL  LR LR LR"

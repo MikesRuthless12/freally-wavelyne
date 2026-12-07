@@ -22,80 +22,64 @@
  * so rather than drawing an arrangement of nothing.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SNAP_MODES, type SnapMode } from '../../lib/bars';
 import type { PointerDrag } from '../../lib/pointerDrag';
 import {
-  MAX_PIXELS_PER_TICK,
-  MIN_PIXELS_PER_TICK,
   SUBTICKS_PER_TICK,
   addMarker,
+  removeMarker,
   dismissArrangementProblem,
   importAudio,
+  nextNumber,
   refreshArrangement,
-  setSnap,
-  setTempo,
-  rerollSeed,
-  setTimeSignature,
-  setTool,
+  scrollTracksTo,
   setTrackParent,
-  zoomAt,
 } from '../../state/arrangement';
 import { playheadNow, watchMeters } from '../../state/meters';
-import { TOOLS, useArrangement, useMixer } from '../../state/seam';
+import { useLaunch } from '../../state/launch';
+import { usePicker } from '../../state/picker';
+import { Launcher } from '../launch/Launcher';
+import { useArrangement, useMixer } from '../../state/seam';
 
-import { Readout } from './Readout';
-import { rowsIn, rowsOf, totalHeight } from './layout';
+import { ArrangementToolbar } from './ArrangementToolbar';
+import { ClipPicker } from './ClipPicker';
+import { ConvertBar } from './ConvertBar';
+import { DropNotice } from './DropNotice';
+import { CompanionDone, ExportBar } from './ExportBar';
+import { DismissButton } from './StatusBar';
+import { IntakeBar } from './IntakeBar';
+import { revealing, rowsIn, rowsOf, totalHeight } from './layout';
 import { Ruler } from './Ruler';
 import { Scrollbar } from './Scrollbar';
+import { SelectionSaid } from './SelectionSaid';
+import { reportCursor } from '../../lib/room/cursor';
+import { LyricLane } from '../lyrics/LyricLane';
+import { PeerCursors } from '../room/PeerCursors';
 import { Timeline } from './Timeline';
 import { TrackHeader } from './TrackHeader';
-
-/**
- * ⛔ **The metres a producer can choose from.**
- *
- * ⚠ A short list rather than two free number fields. `check` refuses a
- * denominator that is not a power of two, so a field that let a producer type
- * 4/5 would be a field whose job was to tell them no — and the metres a DAW
- * actually gets asked for fit on one screen. ⚠ A project file may carry
- * anything, so a metre that is not on this list is added to it below rather than
- * silently redrawn as one that is.
- */
-const STOCK_METRES = [
-  '4/4',
-  '3/4',
-  '2/4',
-  '6/8',
-  '9/8',
-  '12/8',
-  '5/4',
-  '7/8',
-  '5/8',
-  '2/2',
-  '3/8',
-  '7/4',
-];
+import { TrackScrollbar } from './TrackScrollbar';
+import { wheelTheArrangement } from './wheel';
+import { useWheel } from '../../lib/useWheel';
+import { loadDragSupport } from '../../state/dragout';
+import { followLyricLaneAsks, useLyricLaneAsk } from '../../state/lyricLane';
 
 export function Arrangement() {
   const { t } = useTranslation();
+  // ⚠ The element peers' cursors are measured against — see `PeerCursors`.
+  const surface = useRef<HTMLDivElement>(null);
   const view = useArrangement((state) => state.view);
-  // ⚠ The project's opening metre. `setTimeSignature` writes mark zero, which
-  // is what this field edits — a metre change part-way through is a ruler
-  // gesture and is not built (see HANDOFF).
-  const signature = view?.timeSigMap[0] ?? { tick: 0, numerator: 4, denominator: 4 };
-  const METRES = STOCK_METRES.includes(`${signature.numerator}/${signature.denominator}`)
-    ? STOCK_METRES
-    : [`${signature.numerator}/${signature.denominator}`, ...STOCK_METRES];
   const scrollY = useArrangement((state) => state.scrollY);
-  const snap = useArrangement((state) => state.snap);
-  const tool = useArrangement((state) => state.tool);
   const zoom = useArrangement((state) => state.pixelsPerTick);
   const problem = useArrangement((state) => state.problem);
+  // ⛔ OWNER-D3's whole selection and the follow toggle's *following now* are
+  // the toolbar's own reads since TASK-437I — see `ArrangementToolbar`.
   // ⚠ The same selection the mixer's strips use. Two selections would be two
   // answers to "which track am I working on".
   const selected = useMixer((state) => state.selected);
+  const pickerShown = usePicker((state) => state.shown);
+  const launcherShown = useLaunch((state) => state.shown);
   /**
    * Which header is being dragged, and which one it would fold into.
    *
@@ -108,9 +92,50 @@ export function Arrangement() {
   const [draggingHeader, setDraggingHeader] = useState<string | null>(null);
   const [overHeader, setOverHeader] = useState<string | null>(null);
 
+  /**
+   * ⛔⛔ **WHETHER THE LYRIC LANE IS DRAWN** — TASK-118, FR-025, § F-14.
+   *
+   * ⛔ **This is the whole reachability of the feature, and it is deliberately
+   * NOT a `contentFor('lyrics')` case.** ▶ `regionContent.tsx` records what
+   * happened the last time a phase's surface was written as a panel nothing
+   * mounted: `contentFor('room')` had no caller and **all of Phase 9 was
+   * unreachable** while every gate stayed green. The lane is a row of a
+   * component that is already on screen in every session, and
+   * `lyricwiring.test.tsx` renders this component and asserts the
+   * `lyrics_view` call actually happens.
+   *
+   * ⚠ Off by default: a producer who is not writing words should not lose a
+   * strip of timeline to them, and § F-14's *"never require the second window"*
+   * only asks that every mode work on one screen.
+   */
+  const [showLyrics, setShowLyrics] = useState(false);
+  // ⛔ A lesson's making step asks for the lane (TASK-402, `state/lyricLane.ts`): each new ask
+  // shows it, and this toggle still hides it again.
+  //
+  // ⛔ **Only an ask made since this arrangement mounted** — 425.2 (F2R7). ▶ Every ask ever made
+  // counted, so the arrangement mounting again (docked back from a window of its own) showed a
+  // lane the producer had hidden, from an ask long gone. ⚠ The count as it stood at mount is the
+  // last ask seen.
+  const laneAsked = useLyricLaneAsk((state) => state.asked);
+  const laneSeen = useRef(laneAsked);
+  useEffect(() => {
+    if (laneAsked === laneSeen.current) return;
+    laneSeen.current = laneAsked;
+    setShowLyrics(true);
+  }, [laneAsked]);
+  // ⛔ **And an ask made in another window** — 425.2 (F2R6): the Lessons panel is always in the
+  // application window, and this arrangement may be in a window of its own.
+  useEffect(() => followLyricLaneAsks(), []);
+
   useEffect(() => {
     // ⚠ `refreshArrangement` reads the clips too — see its note.
     void refreshArrangement();
+  }, []);
+
+  // ⛔ Whether this build can drag a file out at all — Rust's answer, asked
+  // before a single drag handle is drawn (TASK-367).
+  useEffect(() => {
+    void loadDragSupport();
   }, []);
 
   // ⛔ **The playhead comes from the meter snapshot**, so the poller has to be
@@ -118,15 +143,63 @@ export function Arrangement() {
   // reference-counted, so both surfaces asking for it is one loop.
   useEffect(() => watchMeters(), []);
 
+  // ⚠ **Memoised on the tracks, above the early return.** This component is
+  // subscribed to `scrollY`, so every wheel notch re-rendered it — and
+  // `rowsOf` rebuilt a `Row` per track, two hundred of them at FR-013's size,
+  // for a list that had not changed.
+  const tracks = view?.tracks;
+  const rows = useMemo(() => (tracks === undefined ? [] : rowsOf(tracks)), [tracks]);
+
+  /**
+   * ⛔⛔ **THE HEADER COLUMN SCROLLS THE TRACKS, AND IS THEIR VIEWPORT** — M3's
+   * closeout (2026-10-31).
+   *
+   * ▶ Held to its region, the arrangement no longer scrolls natively, and the
+   * wheel over the timeline was the only way to a track below the fold. ⚠ The
+   * wheel over the headers is the timeline's own (`wheel.ts`) — the same step
+   * and the same position — anchored at the timeline's start for a zoom.
+   * ⚠ And the column's height, measured, is how tall the tracks' viewport is:
+   * the vertical bar's whole question (`TrackScrollbar`).
+   */
+  const headers = useRef<HTMLDivElement>(null);
+  /** ⚠ A pointer is down in the column — its focus is not the keyboard's. */
+  const pressed = useRef(false);
+  const shown = view !== undefined;
+  const [viewport, setViewport] = useState(0);
+  useEffect(() => {
+    const element = headers.current;
+    if (!shown || element === null) return undefined;
+    const observer = new ResizeObserver((entries) => {
+      setViewport(entries[0]?.contentRect.height ?? element.clientHeight);
+    });
+    observer.observe(element);
+    setViewport(element.clientHeight);
+    return () => {
+      observer.disconnect();
+    };
+  }, [shown]);
+  useWheel(
+    headers,
+    (event) => {
+      event.preventDefault();
+      wheelTheArrangement(event, {
+        x: 0,
+        height: headers.current?.clientHeight ?? 0,
+        rows,
+        pixelsPerTick: zoom,
+      });
+    },
+    shown,
+  );
+
   if (view === undefined) {
     return (
-      <p className="ronin-region-empty" data-testid="arrangement-empty">
+      <p className="wavelyne-region-empty" data-testid="arrangement-empty">
         {t('arrangement.noProject')}
       </p>
     );
   }
 
-  const rows = rowsOf(view.tracks);
   const visible = rowsIn(rows, scrollY, 4096);
   /**
    * Where the playhead is, in ticks — where an import or a marker lands.
@@ -169,275 +242,202 @@ export function Arrangement() {
   };
 
   return (
-    <div className="ronin-arrangement" data-testid="arrangement">
-      <div data-fluid-row className="ronin-arr-toolbar">
-        <label className="ronin-arr-field">
-          <span className="ronin-strip-input-label">{t('arrangement.snap')}</span>
-          <select
-            value={snap}
-            aria-label={t('arrangement.snap')}
-            data-hint={t('hints.snap')}
-            data-testid="arrangement-snap"
-            onChange={(event) => {
-              setSnap(event.target.value as SnapMode);
-            }}
-          >
-            {SNAP_MODES.map((mode) => (
-              <option key={mode} value={mode}>
-                {t(`snap.${mode}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+    // ⛔ The arrangement's own keys — FL Studio's tool letters, copy and paste — answer while the
+    // focus is in here (`lib/shortcuts.ts`'s `arrangement` scope, TASK-437S).
+    <div
+      className="wavelyne-arrangement"
+      data-testid="arrangement"
+      data-shortcut-scope="arrangement"
+    >
+      {/* ⛔⛔ **THE TOOLBAR, IN THE LAYOUT PASS'S STYLE** — TASK-437I. Every
+          control it had keeps its function, name and test id; see
+          `ArrangementToolbar`. */}
+      <ArrangementToolbar
+        view={view}
+        atTick={atTick}
+        showLyrics={showLyrics}
+        onLyrics={setShowLyrics}
+        canImport={selectedIsAudio}
+        onImport={() => {
+          if (selected !== null) void importAudio(selected, atTick());
+        }}
+        onMarker={() => {
+          // ⛔ A toggle, because `removeMarker` once had no caller: a marker
+          // at the playhead comes off, else one goes on — decided at the PRESS.
+          // ⚠ `Math.round`, the rounding `addMarker` replaces by, so two
+          // presses at one playhead add and then take off the same marker.
+          const tick = Math.round(atTick());
+          const here = view.markers.find((marker) => marker.tick === tick);
+          if (here !== undefined) {
+            void removeMarker(here.tick);
+            return;
+          }
+          // ⛔ The highest number in use plus one, not the count — a marker
+          // taken off must not make the next one's name a duplicate.
+          const number = nextNumber(view.markers.map((marker) => marker.name));
+          void addMarker(tick, t('arrangement.markerName', { number }));
+        }}
+      />
 
-        <div className="ronin-arr-tools" role="group" aria-label={t('arrangement.tool')}>
-          {TOOLS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className="ronin-strip-button"
-              data-role="tool"
-              aria-pressed={tool === option}
-              aria-label={t(`tool.${option}`)}
-              title={t(`tool.${option}`)}
-              data-hint={t('hints.tool')}
-              data-testid={`arrangement-tool-${option}`}
-              onClick={() => {
-                setTool(option);
-              }}
-            >
-              {option === 'pointer' ? '⌖' : option === 'blade' ? '⁄' : '✎'}
-            </button>
-          ))}
-        </div>
+      {/* ⛔ **What a clip conversion is doing, and what it found** — TASK-099A.
+          It draws nothing when none is running and none has finished. */}
+      <ConvertBar />
 
-        <div className="ronin-arr-zoom" role="group" aria-label={t('arrangement.zoom')}>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            aria-label={t('arrangement.zoomOut')}
-            data-hint={t('hints.zoom')}
-            data-testid="arrangement-zoom-out"
-            disabled={zoom <= MIN_PIXELS_PER_TICK}
-            onClick={() => {
-              zoomAt(1 / 1.4, 0);
-            }}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            className="ronin-strip-button"
-            aria-label={t('arrangement.zoomIn')}
-            data-hint={t('hints.zoom')}
-            data-testid="arrangement-zoom-in"
-            disabled={zoom >= MAX_PIXELS_PER_TICK}
-            onClick={() => {
-              zoomAt(1.4, 0);
-            }}
-          >
-            +
-          </button>
-        </div>
+      {/* ⛔ **A file coming in as its parts, and what it found** — TASK-362. */}
+      <IntakeBar />
 
-        {/* ⛔ **Tempo and metre live on the timeline, not in a dialog.** § 6:
-            everything is in ticks and seconds are derived, so this is the one
-            number that decides what a bar is worth. */}
-        <label className="ronin-arr-field">
-          <span className="ronin-strip-input-label">{t('arrangement.tempo')}</span>
-          {/* ⛔ **It commits when the producer has FINISHED typing**, not on
-              every keystroke. Retyping 120 as 128 committed three operations —
-              three undo presses to take back — and passed through 12 BPM on the
-              way. Clearing the field to retype was impossible: `Number('')` is
-              0, the model refused it, the refusal re-rendered, and the
-              controlled value snapped back mid-keystroke. Found by the Phase
-              Gate review. ⚠ `defaultValue` with a key, so the field is the
-              producer's while they are in it and re-seeds when the project's
-              tempo changes underneath them. */}
-          <input
-            key={view.tempoMap[0]?.bpm ?? 120}
-            type="number"
-            className="ronin-arr-number"
-            min={5}
-            max={999}
-            step={0.1}
-            defaultValue={Math.round((view.tempoMap[0]?.bpm ?? 120) * 10) / 10}
-            aria-label={t('arrangement.tempo')}
-            data-hint={t('hints.tempo')}
-            data-testid="arrangement-tempo"
-            onBlur={(event) => {
-              const bpm = Number(event.target.value);
-              // ⚠ Refused rather than clamped: the model owns the range, and a
-              // clamp here would move a producer's number without saying so.
-              // ⚠ An empty field is somebody mid-edit, not a request for 0 BPM.
-              if (event.target.value.trim() !== '' && Number.isFinite(bpm)) void setTempo(bpm);
-            }}
-            onKeyDown={(event) => {
-              // ⚠ `Enter` commits without leaving the field, which is what a
-              // producer expects from a number they just typed.
-              if (event.key === 'Enter') event.currentTarget.blur();
-            }}
-          />
-        </label>
+      {/* ⛔ **What a dropped song made, and any part that lost its sound** —
+          TASK-361C. It draws nothing for a drop of one loop. */}
+      <DropNotice />
 
-        {/* ⛔ **The metre, beside the tempo, because they answer the same
-            question.** `setTimeSignature` has existed since TASK-051, the model
-            has carried the map since Phase 3, `bars.ts` reads it and the ruler
-            draws it — and **nothing in the interface could change it**. TASK-051
-            was ticked for both. */}
-        <label className="ronin-arr-field">
-          <span className="ronin-strip-input-label">{t('arrangement.metre')}</span>
-          {/* ⚠ A picker, not two number fields. The denominators a DAW
-              supports are a short list, and free-typing invites 4/5 — which the
-              model refuses, so the producer would be told no by a field that let
-              them type it. */}
-          <select
-            className="ronin-arr-select"
-            value={`${signature.numerator}/${signature.denominator}`}
-            aria-label={t('arrangement.metre')}
-            data-hint={t('hints.metre')}
-            data-testid="arrangement-metre"
-            onChange={(event) => {
-              const [top, bottom] = event.target.value.split('/');
-              const numerator = Number(top);
-              const denominator = Number(bottom);
-              if (Number.isFinite(numerator) && Number.isFinite(denominator)) {
-                void setTimeSignature(numerator, denominator);
-              }
-            }}
-          >
-            {METRES.map((metre) => (
-              <option key={metre} value={metre}>
-                {metre}
-              </option>
-            ))}
-          </select>
-        </label>
+      {/* ⛔⛔ **How far through a companion export is** — TASK-097A. It draws
+          nothing when none is running, and it is here beside the conversion bar
+          because both are long jobs a producer starts from a menu and then
+          waits on. */}
+      <ExportBar />
 
-        {/* ⛔⛔ **THE RE-ROLL, AND IT IS ON THE TIMELINE FOR A REASON.**
-
-            ▶ `ops::reroll_seed` has existed since Phase 3 and **had no
-            caller** — the seventh time this project has shipped a mechanism
-            nothing calls. Six devices draw every random decision from the
-            project's seed, and with no way to change it each of them had
-            exactly one behaviour. ⚠ Every gate that hand-made a `Context` was
-            green over it, because a hand-made context can carry any seed it
-            likes.
-
-            ⚠ **Beside the tempo, not in a dialog**, for the reason § 6 gives
-            about tempo and metre: it is a property of the song a producer
-            reaches for while listening, and one undoable step. */}
-        <button
-          type="button"
-          className="ronin-strip-button"
-          aria-label={t('arrangement.reroll')}
-          title={t('arrangement.reroll')}
-          data-hint={t('hints.reroll')}
-          data-testid="arrangement-reroll"
-          onClick={() => {
-            void rerollSeed();
-          }}
-        >
-          ⚄
-        </button>
-
-        <button
-          type="button"
-          className="ronin-strip-button"
-          aria-label={t('arrangement.addMarker')}
-          title={t('arrangement.addMarker')}
-          data-hint={t('hints.marker')}
-          data-testid="arrangement-add-marker"
-          onClick={() => {
-            void addMarker(
-              atTick(),
-              t('arrangement.markerName', { number: view.markers.length + 1 }),
-            );
-          }}
-        >
-          ⚑
-        </button>
-
-        {/* ⛔ **TASK-049's other half is the File Explorer panel**, which does
-            not exist yet. Until it does, this is what makes importing reachable
-            rather than built-and-unusable — and a picker's result is
-            trustworthy for exactly the reason a drop's is: a page can hand a
-            command any string, but it cannot pick a file for somebody. */}
-        <button
-          type="button"
-          className="ronin-strip-button"
-          aria-label={t('arrangement.importAudio')}
-          title={t('arrangement.importAudio')}
-          data-hint={t('hints.import')}
-          disabled={!selectedIsAudio}
-          data-testid="arrangement-import"
-          onClick={() => {
-            if (selected !== null) void importAudio(selected, atTick());
-          }}
-        >
-          ⇱
-        </button>
-
-        {/* ⛔ **Where the playhead is, where the track ends, and the ceiling.**
-            TASK-045A wants the limit said out loud rather than discovered at a
-            refused drop; the owner wanted the other two beside it. It runs its
-            own frame loop — see `Readout`. */}
-        <Readout view={view} />
-
-        <span className="ronin-region-fill" aria-hidden="true" />
-      </div>
+      {/* ⛔ **And what a finished one kept back or wrote anyway** — 425.2 (CR10):
+          a classic's parts kept in Wavelyne, muted parts written all the same. */}
+      <CompanionDone />
 
       {problem !== undefined && (
-        <p className="ronin-arr-problem" role="status" data-testid="arrangement-problem">
+        <p className="wavelyne-arr-problem" role="status" data-testid="arrangement-problem">
           {problem}
-          <button
-            type="button"
-            className="ronin-strip-button"
-            aria-label={t('project.dismiss')}
-            onClick={dismissArrangementProblem}
-          >
-            ✕
-          </button>
+          <DismissButton onClick={dismissArrangementProblem} />
         </p>
       )}
 
-      <div className="ronin-arr-grid">
-        <div className="ronin-arr-corner" aria-hidden="true" />
-        <Ruler />
+      {/* ⛔⛔ **THE CLIP LAUNCHER, ABOVE THE TIMELINE** — TASK-437S. The
+          toolbar's toggle shows it. */}
+      {launcherShown && <Launcher atTick={atTick} />}
 
-        <div className="ronin-arr-headers" data-testid="arrangement-headers">
-          {/* ⚠ Virtualised: only the rows on screen exist as elements, and they
+      {/* ⚠ **The row count is on the element, not in the component.** With the
+          lane hidden the grid is the three rows it has always been; with it
+          shown a fourth `--lyric-lane-height` row opens under the ruler. Doing
+          it by a CSS attribute rather than by an inline style keeps every
+          measurement in `tokens.css`, which `tokens.defined.test.ts` checks. */}
+      {/* ⛔⛔ **THE PICKER, BESIDE THE TRACKS** — TASK-437O. What can be
+          painted, the current one lit; the toolbar's toggle hides it. */}
+      <div className="wavelyne-arr-body">
+        {pickerShown && <ClipPicker />}
+        <div className="wavelyne-arr-grid" data-lyrics={showLyrics}>
+          {/* ⛔⛔ **THE ZOOM BAR, ABOVE THE TIMELINE** — TASK-437P (owner,
+            2026-11-04). It was the scrollbar under the tracks (*"i need to be
+            able to see the entire workspace if i want to, not just with
+            zoom"*); it moved up and its thumb's ends zoom. ⚠ Still in the
+            timeline's own column, so its width is the timeline's width. */}
+          <div className="wavelyne-arr-corner" aria-hidden="true" />
+          <Scrollbar />
+          <div className="wavelyne-arr-corner" aria-hidden="true" />
+          <Ruler />
+
+          {/* ⛔⛔ **THE PRODUCTION CALL SITE OF THE LYRIC LANE** — TASK-118.
+
+            ⚠ **Its own grid row, sized `auto`**, so the lane takes what it needs
+            and the timeline keeps the `minmax(0, 1fr)` it had. ⛔ The row is
+            inserted between the ruler and the headers rather than anywhere
+            below, because `layout.ts`'s `rowAt`, `hitTest` and `dropAt` all
+            convert a pointer's y into a track row measured from the top of the
+            **canvas** — a row added inside that region would make clips draw one
+            place and get grabbed from another, which is the exact failure that
+            file's header names. */}
+          {showLyrics && (
+            <>
+              <div className="wavelyne-arr-corner" aria-hidden="true" />
+              <LyricLane />
+            </>
+          )}
+
+          {/* ⛔ **A header control reached from the keyboard brings its track
+            into view** — through `scrollY`, so the canvas moves with it. The
+            column is `overflow: clip`, so the browser cannot scroll it on its
+            own and leave the headers beside the wrong clips.
+            ⚠ **Told by the press, never `:focus-visible`** (the fleet's
+            rule): a pointer's press focuses what it landed on, already on
+            screen, and moving that row would take the button away before the
+            release — and the click with it. */}
+          <div
+            ref={headers}
+            className="wavelyne-arr-headers"
+            data-testid="arrangement-headers"
+            onPointerDownCapture={() => {
+              pressed.current = true;
+            }}
+            onPointerUpCapture={() => {
+              pressed.current = false;
+            }}
+            // ⚠ And a release outside the column cannot leave it pressed: a key
+            // in it, or focus leaving it, is the keyboard's turn again.
+            onKeyDownCapture={() => {
+              pressed.current = false;
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) pressed.current = false;
+            }}
+            onFocus={(event) => {
+              if (pressed.current) return;
+              const at = (event.target as HTMLElement).closest<HTMLElement>('[data-row]');
+              const row = rows[Number(at?.dataset.row)];
+              const height = event.currentTarget.clientHeight;
+              if (row === undefined || height <= 0) return;
+              const to = revealing(row, scrollY, height);
+              if (to !== scrollY) scrollTracksTo(to, Math.max(0, totalHeight(rows) - height));
+            }}
+          >
+            {/* ⚠ Virtualised: only the rows on screen exist as elements, and they
               are offset by the scroll rather than scrolled natively — one
               scroll position for the whole surface. */}
-          <div
-            className="ronin-arr-headers-inner"
-            style={{ height: `${totalHeight(rows)}px`, transform: `translateY(${-scrollY}px)` }}
-          >
-            {visible.map((row) => (
-              <div
-                key={row.track.id}
-                style={{ position: 'absolute', top: `${row.top}px`, insetInline: 0 }}
-              >
-                <TrackHeader
-                  track={row.track}
-                  regroup={regroup}
-                  dragging={row.track.id === draggingHeader}
-                  dropTarget={row.track.id === overHeader}
-                />
-              </div>
-            ))}
+            <div
+              className="wavelyne-arr-headers-inner"
+              style={{ height: `${totalHeight(rows)}px`, transform: `translateY(${-scrollY}px)` }}
+            >
+              {visible.map((row) => (
+                <div
+                  key={row.track.id}
+                  data-row={row.index}
+                  style={{ position: 'absolute', top: `${row.top}px`, insetInline: 0 }}
+                >
+                  <TrackHeader
+                    track={row.track}
+                    regroup={regroup}
+                    dragging={row.track.id === draggingHeader}
+                    dropTarget={row.track.id === overHeader}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
+
+          {/* ⛔⛔ **THE TIMELINE, AND EVERYBODY ELSE'S POINTER OVER IT** — TASK-105.
+
+            ⚠ **The wrapper exists only so the cursors have something to be
+            positioned against.** `PeerCursors` turns the fractions a peer sent
+            into pixels of *this* element, which is the one measurement that
+            makes a shared position mean the same thing on two different
+            screens.
+
+            ⛔ **`onPointerMove` is on the wrapper and not on the canvas**, so it
+            keeps working over the clips and the playhead as well — a cursor
+            that vanished whenever it crossed a clip would be worse than none.
+            ⚠ `reportCursor` throttles and does nothing at all when nobody is in
+            the room; see `CURSOR_INTERVAL_MS`. */}
+          <div
+            ref={surface}
+            className="wavelyne-arr-surface"
+            onPointerMove={(event) => {
+              reportCursor(surface.current, event.clientX, event.clientY);
+            }}
+          >
+            <Timeline />
+            {/* ⛔ TASK-1343: what is selected, said to a screen reader as it changes. */}
+            <SelectionSaid />
+            <PeerCursors over={surface} />
+          </div>
+
+          {/* ⛔ **The tracks' own bar**, beside them in a third column that is
+            only as wide as the bar — nothing at all while every track fits. */}
+          <TrackScrollbar total={totalHeight(rows)} viewport={viewport} />
         </div>
-
-        <Timeline />
-
-        {/* ⛔ **A real horizontal scrollbar** — owner's requirement:
-            *"i need to be able to see the entire workspace if i want to, not
-            just with zoom."* ⚠ In the timeline's own grid column, so its
-            width is the timeline's width and the thumb cannot be measured
-            against anything else. */}
-        <div className="ronin-arr-corner" aria-hidden="true" />
-        <Scrollbar />
       </div>
     </div>
   );

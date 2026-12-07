@@ -1,0 +1,101 @@
+day = 62
+title = "The dotted quarter"
+minutes = 25
+gate = "dotted-read"
+
+[[step]]
+kind = "review"
+item = "day-061/minor-read"
+text = "Warm up: six bars in A minor."
+
+[[step]]
+kind = "read"
+text = """
+A new rhythm: long, then short. Listen for a note that lasts a beat and a half, with a quick one tucked in after it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dotted-tune"
+memory = true
+text = "Listen and tap the beat. Each long note spills past the next tap, and a short one catches up."
+
+[[step]]
+kind = "try"
+exercise = "dotted-tune"
+memory = true
+text = "Play it back by ear, starting on Middle C. Feel the long-short swing."
+
+[[step]]
+kind = "read"
+text = """
+A dot adds half the note's length again. A quarter is one beat, so a **dotted quarter** is one and a half. It's almost always followed by an eighth, which completes the second beat.
+
+Count it as "one — and two-and": the dotted quarter sounds on "one" and holds through "and two"; the eighth falls on the second "and". Hold the long note right up to it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "dotted-rhythm"
+text = "The rhythm alone on Middle C. Count aloud, and keep the eighth short and late."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-tune"
+text = "The tune with its music, in time."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "dotted-read"
+text = "Dotted quarters in three, in A minor, with a bass. Read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-read"
+text = "In time. Long-short, never even."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "dotted-tune"
+tempo = 72
+meter = [4, 4]
+right = "C4 q. 1, D4 e 2, E4 q 3, G4 q 5 | F4 q. 4, E4 e 3, D4 h 2 | E4 q. 3, F4 e 4, G4 q 5, E4 q 3 | D4 q. 2, E4 e 3, C4 h 1"
+
+[[exercise]]
+id = "dotted-rhythm"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w" }
+check = { window = 100 }
+
+[[exercise]]
+id = "dotted-read"
+tempo = 72
+meter = [3, 4]
+right = "A4 q. 1, B4 e 2, C5 q 3 | E5 h 5, D5 q 4 | C5 q. 3, B4 e 2, A4 q 1 | B4 h. 2 | C5 q. 3, D5 e 4, E5 q 5 | D5 q 4, B4 q 2, C5 q 3 | B4 q. 2, A4 e 1, B4 q 2 | A4 h. 1"
+left = "A2 h. 5 | A2 h. 5 | A2 h. 5 | E3 h. 1 | A2 h. 5 | D3 h. 2 | E3 h. 1 | A2 h. 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 621 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 622 }
+check = { notes = 0.85, window = 100 }

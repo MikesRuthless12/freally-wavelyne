@@ -4,33 +4,59 @@
 Run `npm run check:licences` to regenerate; `npm run ci:local` fails if this
 file and the dependency graph disagree.
 
-Freally Ronin incorporates the components below. **Every one of them is free of
-charge and permissively licensed** — that is a build gate (`deny.toml` and this
-script), not a promise. GPL and LGPL dependencies are denied outright, and a
-dependency whose licence cannot be read is a build failure rather than a
-warning.
+Freally Wavelyne is free software under the GNU AGPL, version 3 only (`LICENSE`),
+with a closed-source commercial licence on request. It incorporates the components
+below. **Every one of them is free of charge and permissively licensed** — that is a
+build gate (`deny.toml` and this script), not a promise, so a closed edition carries
+no one else's copyleft. A licence the AGPL cannot be combined with is denied outright,
+and a dependency whose licence cannot be read is a build failure rather than a warning.
 
 Each component remains governed by its own licence, and nothing in Freally
-Ronin's licence restricts any right you have under theirs.
+Wavelyne's licence restricts any right you have under theirs.
 
-**915 components** — 0BSD: 2 · Apache-2.0: 99 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 11 · BSD-3-Clause: 10 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 1 · CC0-1.0: 1 · ISC: 18 · LicenseRef-AllRightsReserved: 2 · MIT: 694 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 17 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 12 · Zlib: 18
+**662 components ship inside Freally Wavelyne.** A further 381 are build
+tooling — marked *(build only)* below — and never reach the installed
+application. 1043 in total.
 
-## Rust crates (541)
+0BSD: 2 · AGPL-3.0-only: 5 · Apache-2.0: 116 · Apache-2.0 AND ISC: 1 · Apache-2.0 AND MIT: 1 · Apache-2.0 WITH LLVM-exception: 6 · BlueOak-1.0.0: 1 · BSD-2-Clause: 12 · BSD-3-Clause: 11 · BSD-3-Clause AND MIT: 1 · CC-BY-4.0: 3 · CC0-1.0: 3 · CDLA-Permissive-2.0: 1 · ISC: 20 · MIT: 769 · MIT AND ISC: 1 · MIT AND Unicode-3.0: 1 · MIT-0: 1 · MPL-2.0: 32 · OFL-1.1: 2 · Python-2.0: 1 · Unicode-3.0: 18 · Unlicense: 13 · Zlib: 22
+
+## Plug-in SDKs (3)
+
+| Component | Version | Licence |
+|---|---|---|
+| com-scrape-types | 0.1.1 | MIT OR Apache-2.0 |
+| VST 3 Plug-In SDK | 3.8.0 | MIT |
+| vst3 | 0.3.0 | MIT OR Apache-2.0 |
+
+- **VST 3 Plug-In SDK** — Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT licence asks for exactly that and nothing more. Wavelyne ships no SDK source: the interfaces reach this binary through the pre-generated bindings inside the vst3 crate, revision v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md.
+
+## Audio codecs (4)
+
+| Component | Version | Licence |
+|---|---|---|
+| flacenc | 0.5.1 | Apache-2.0 |
+| opus-pure | 0.2.1 | BSD-3-Clause |
+| rusty_mp3 | 0.7.0 | Apache-2.0 |
+| rusty_vorbis | 0.1.1 | Apache-2.0 |
+
+## Rust crates (633)
 
 | Component | Version | Licence |
 |---|---|---|
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
 | aho-corasick | 1.1.5 | Unlicense OR MIT |
-| alloc-no-stdlib | 2.0.4 | BSD-3-Clause |
-| alloc-stdlib | 0.2.4 | BSD-3-Clause |
+| alloc-no-stdlib | 3.0.0 | BSD-3-Clause |
+| alloc-stdlib | 0.3.0 | BSD-3-Clause |
+| allocator-api2 *(build only)* | 0.2.21 | MIT OR Apache-2.0 |
 | alsa | 0.9.1 | Apache-2.0/MIT |
 | alsa-sys | 0.3.1 | MIT |
 | android_system_properties | 0.1.6 | MIT OR Apache-2.0 |
 | anyhow | 1.0.104 | MIT OR Apache-2.0 |
+| arrayvec | 0.7.8 | MIT OR Apache-2.0 |
 | ashpd | 0.11.1 | MIT |
 | async-broadcast | 0.7.2 | MIT OR Apache-2.0 |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT |
-| async-executor | 1.14.0 | Apache-2.0 OR MIT |
+| async-executor | 1.14.1 | Apache-2.0 OR MIT |
 | async-io | 2.6.0 | Apache-2.0 OR MIT |
 | async-lock | 3.4.2 | Apache-2.0 OR MIT |
 | async-process | 2.5.0 | Apache-2.0 OR MIT |
@@ -44,17 +70,20 @@ Ronin's licence restricts any right you have under theirs.
 | autocfg | 1.5.1 | Apache-2.0 OR MIT |
 | base64 | 0.21.7 | MIT OR Apache-2.0 |
 | base64 | 0.22.1 | MIT OR Apache-2.0 |
+| base64 | 0.23.1 | MIT OR Apache-2.0 |
 | bindgen | 0.72.1 | BSD-3-Clause |
 | bit-set | 0.8.0 | Apache-2.0 OR MIT |
 | bit-vec | 0.8.0 | Apache-2.0 OR MIT |
 | bitflags | 1.3.2 | MIT/Apache-2.0 |
 | bitflags | 2.13.1 | MIT OR Apache-2.0 |
+| blake3 | 1.8.7 | CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 |
 | block2 | 0.6.2 | MIT |
 | blocking | 1.7.0 | Apache-2.0 OR MIT |
-| brotli | 8.0.4 | BSD-3-Clause AND MIT |
-| brotli-decompressor | 5.0.3 | BSD-3-Clause/MIT |
+| brotli | 9.1.1 | BSD-3-Clause AND MIT |
+| brotli-decompressor | 6.2.0 | BSD-3-Clause/MIT |
 | bs58 | 0.5.1 | MIT/Apache-2.0 |
+| built | 0.7.7 | MIT |
 | bumpalo | 3.20.3 | MIT OR Apache-2.0 |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT |
 | byteorder | 1.5.0 | Unlicense OR MIT |
@@ -63,12 +92,13 @@ Ronin's licence restricts any right you have under theirs.
 | cairo-sys-rs | 0.18.2 | MIT |
 | camino | 1.2.5 | MIT OR Apache-2.0 |
 | cargo_metadata | 0.19.2 | MIT |
-| cargo_toml | 0.22.3 | Apache-2.0 OR MIT |
+| cargo_toml | 1.0.1 | Apache-2.0 OR MIT |
 | cargo-platform | 0.1.9 | MIT OR Apache-2.0 |
 | cc | 1.4.4 | MIT OR Apache-2.0 |
 | cesu8 | 1.1.0 | Apache-2.0/MIT |
 | cexpr | 0.6.0 | Apache-2.0/MIT |
-| cfb | 0.7.3 | MIT |
+| cfb | 0.14.0 | MIT |
+| cfg_aliases | 0.2.2 | MIT |
 | cfg-expr | 0.15.8 | MIT OR Apache-2.0 |
 | cfg-if | 1.0.4 | MIT OR Apache-2.0 |
 | chrono | 0.4.45 | MIT OR Apache-2.0 |
@@ -77,10 +107,11 @@ Ronin's licence restricts any right you have under theirs.
 | clack-host | 0.1.1 | MIT OR Apache-2.0 |
 | clang-sys | 1.9.1 | Apache-2.0 |
 | clap-sys | 0.5.0 | MIT/Apache-2.0 |
-| com-scrape-types | 0.1.1 | MIT OR Apache-2.0 |
 | combine | 4.6.7 | MIT |
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT |
+| constant_time_eq | 0.4.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | cookie | 0.18.2 | MIT OR Apache-2.0 |
+| core-foundation | 0.9.4 | MIT OR Apache-2.0 |
 | core-foundation | 0.10.1 | MIT OR Apache-2.0 |
 | core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 |
 | core-graphics | 0.25.0 | MIT OR Apache-2.0 |
@@ -91,14 +122,18 @@ Ronin's licence restricts any right you have under theirs.
 | coremidi-sys | 3.2.1 | MIT |
 | cpal | 0.15.3 | Apache-2.0 |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 |
+| cpufeatures | 0.3.1 | MIT OR Apache-2.0 |
+| crc | 3.4.0 | MIT OR Apache-2.0 |
+| crc-catalog | 2.5.0 | MIT OR Apache-2.0 |
 | crc32fast | 1.5.1 | MIT OR Apache-2.0 |
 | crossbeam-channel | 0.5.16 | MIT OR Apache-2.0 |
+| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 |
+| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 |
 | crossbeam-utils | 0.8.22 | MIT OR Apache-2.0 |
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 |
-| cssparser | 0.36.0 | MPL-2.0 |
-| cssparser-macros | 0.6.1 | MPL-2.0 |
-| ctor | 0.8.0 | Apache-2.0 OR MIT |
-| ctor-proc-macro | 0.0.7 | Apache-2.0 OR MIT |
+| cssparser | 0.37.0 | MPL-2.0 |
+| cssparser-macros | 0.7.1 | MPL-2.0 |
+| ctor | 1.0.13 | Apache-2.0 OR MIT |
 | darling | 0.23.0 | MIT |
 | darling_core | 0.23.0 | MIT |
 | darling_macro | 0.23.0 | MIT |
@@ -111,20 +146,18 @@ Ronin's licence restricts any right you have under theirs.
 | derive_more | 2.1.1 | MIT |
 | derive_more-impl | 2.1.1 | MIT |
 | digest | 0.10.7 | MIT OR Apache-2.0 |
-| dirs | 6.0.0 | MIT OR Apache-2.0 |
+| dirs | 7.0.0 | MIT OR Apache-2.0 |
 | dirs-sys | 0.5.0 | MIT OR Apache-2.0 |
 | dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 |
 | dlib | 0.5.3 | MIT |
 | dlopen2 | 0.8.2 | MIT |
 | dlopen2_derive | 0.4.3 | MIT |
-| dom_query | 0.27.0 | MIT |
+| dom_query | 0.28.0 | MIT |
 | downcast-rs | 1.2.1 | MIT/Apache-2.0 |
 | dpi | 0.1.2 | Apache-2.0 AND MIT |
 | dtoa | 1.0.11 | MIT OR Apache-2.0 |
 | dtoa-short | 0.3.5 | MPL-2.0 |
-| dtor | 0.3.0 | Apache-2.0 OR MIT |
-| dtor-proc-macro | 0.0.6 | Apache-2.0 OR MIT |
 | dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 |
 | dyn-clone | 1.0.20 | MIT OR Apache-2.0 |
 | either | 1.18.0 | MIT OR Apache-2.0 |
@@ -138,12 +171,15 @@ Ronin's licence restricts any right you have under theirs.
 | errno | 0.3.14 | MIT OR Apache-2.0 |
 | event-listener | 5.4.2 | Apache-2.0 OR MIT |
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT |
+| extended | 0.1.0 | MIT |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 |
 | field-offset | 0.3.6 | MIT OR Apache-2.0 |
+| filetime | 0.2.29 | MIT/Apache-2.0 |
 | find-msvc-tools | 0.1.11 | MIT OR Apache-2.0 |
 | flate2 | 1.1.9 | MIT OR Apache-2.0 |
 | fnv | 1.0.7 | Apache-2.0 / MIT |
+| foldhash *(build only)* | 0.1.5 | Zlib |
 | foldhash | 0.2.0 | Zlib |
 | foreign-types | 0.5.0 | MIT/Apache-2.0 |
 | foreign-types-macros | 0.2.4 | MIT/Apache-2.0 |
@@ -158,6 +194,9 @@ Ronin's licence restricts any right you have under theirs.
 | futures-sink | 0.3.34 | MIT OR Apache-2.0 |
 | futures-task | 0.3.34 | MIT OR Apache-2.0 |
 | futures-util | 0.3.34 | MIT OR Apache-2.0 |
+| g2gen *(build only)* | 1.2.2 | MIT/Apache-2.0 |
+| g2p *(build only)* | 1.2.2 | MIT/Apache-2.0 |
+| g2poly *(build only)* | 1.2.2 | MIT/Apache-2.0 |
 | gdk | 0.18.2 | MIT |
 | gdk-pixbuf | 0.18.5 | MIT |
 | gdk-pixbuf-sys | 0.18.0 | MIT |
@@ -166,6 +205,7 @@ Ronin's licence restricts any right you have under theirs.
 | gdkx11 | 0.18.2 | MIT |
 | gdkx11-sys | 0.18.2 | MIT |
 | generic-array | 0.14.7 | MIT |
+| gethostname | 1.1.0 | Apache-2.0 |
 | getrandom | 0.2.17 | MIT OR Apache-2.0 |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 |
 | getrandom | 0.4.3 | MIT OR Apache-2.0 |
@@ -175,26 +215,31 @@ Ronin's licence restricts any right you have under theirs.
 | glib-macros | 0.18.5 | MIT |
 | glib-sys | 0.18.1 | MIT |
 | glob | 0.3.4 | MIT OR Apache-2.0 |
+| global-hotkey | 0.8.0 | Apache-2.0 OR MIT |
 | gobject-sys | 0.18.0 | MIT |
 | gtk | 0.18.2 | MIT |
 | gtk-sys | 0.18.2 | MIT |
 | gtk3-macros | 0.18.2 | MIT |
+| hash32 | 0.3.1 | MIT OR Apache-2.0 |
 | hashbrown | 0.12.3 | MIT OR Apache-2.0 |
+| hashbrown *(build only)* | 0.15.5 | MIT OR Apache-2.0 |
 | hashbrown | 0.17.1 | MIT OR Apache-2.0 |
+| heapless | 0.8.0 | MIT OR Apache-2.0 |
 | heck | 0.4.1 | MIT OR Apache-2.0 |
 | heck | 0.5.0 | MIT OR Apache-2.0 |
 | hermit-abi | 0.5.2 | MIT OR Apache-2.0 |
 | hex | 0.4.3 | MIT OR Apache-2.0 |
-| html5ever | 0.38.0 | MIT OR Apache-2.0 |
+| html5ever | 0.39.0 | MIT OR Apache-2.0 |
 | http | 1.5.0 | MIT OR Apache-2.0 |
 | http-body | 1.1.0 | MIT |
 | http-body-util | 0.1.5 | MIT |
 | httparse | 1.10.1 | MIT OR Apache-2.0 |
 | hyper | 1.11.0 | MIT |
+| hyper-rustls | 0.27.9 | Apache-2.0 OR ISC OR MIT |
 | hyper-util | 0.1.20 | MIT |
 | iana-time-zone | 0.1.65 | MIT OR Apache-2.0 |
 | iana-time-zone-haiku | 0.1.2 | MIT OR Apache-2.0 |
-| ico | 0.5.0 | MIT |
+| ico | 0.6.0 | MIT |
 | icu_collections | 2.3.0 | Unicode-3.0 |
 | icu_locale_core | 2.3.0 | Unicode-3.0 |
 | icu_normalizer | 2.3.0 | Unicode-3.0 |
@@ -205,9 +250,11 @@ Ronin's licence restricts any right you have under theirs.
 | ident_case | 1.0.1 | MIT/Apache-2.0 |
 | idna | 1.1.0 | MIT OR Apache-2.0 |
 | idna_adapter | 1.2.2 | Apache-2.0 OR MIT |
+| include_dir | 0.7.4 | MIT |
+| include_dir_macros | 0.7.4 | MIT |
 | indexmap | 1.9.3 | Apache-2.0 OR MIT |
 | indexmap | 2.14.0 | Apache-2.0 OR MIT |
-| infer | 0.19.0 | MIT |
+| infer | 0.22.0 | MIT |
 | ipnet | 2.12.1 | MIT OR Apache-2.0 |
 | itertools | 0.13.0 | MIT OR Apache-2.0 |
 | itoa | 1.0.18 | MIT OR Apache-2.0 |
@@ -219,46 +266,59 @@ Ronin's licence restricts any right you have under theirs.
 | jiff-tzdb | 0.1.8 | Unlicense OR MIT |
 | jiff-tzdb-platform | 0.1.3 | Unlicense OR MIT |
 | jni | 0.21.1 | MIT/Apache-2.0 |
+| jni | 0.22.4 | MIT OR Apache-2.0 |
+| jni-macros | 0.22.4 | MIT OR Apache-2.0 |
 | jni-sys | 0.3.1 | MIT OR Apache-2.0 |
 | jni-sys | 0.4.1 | MIT OR Apache-2.0 |
 | jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 |
 | jobserver | 0.1.35 | MIT OR Apache-2.0 |
 | js-sys | 0.3.104 | MIT OR Apache-2.0 |
-| json-patch | 3.0.1 | MIT/Apache-2.0 |
-| jsonptr | 0.6.3 | MIT OR Apache-2.0 |
+| json-patch | 4.2.0 | MIT/Apache-2.0 |
+| jsonptr | 0.7.1 | MIT OR Apache-2.0 |
 | keyboard-types | 0.7.0 | MIT OR Apache-2.0 |
+| keyboard-types | 0.8.3 | MIT OR Apache-2.0 |
+| lazy_static | 1.5.1 | MIT OR Apache-2.0 |
 | libappindicator | 0.9.0 | Apache-2.0 OR MIT |
 | libappindicator-sys | 0.9.0 | Apache-2.0 OR MIT |
 | libc | 0.2.189 | MIT OR Apache-2.0 |
 | libdbus-sys | 0.2.7 | Apache-2.0/MIT |
 | libloading | 0.7.4 | ISC |
 | libloading | 0.8.9 | ISC |
+| libm | 0.2.16 | MIT |
 | libredox | 0.1.20 | MIT |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | litemap | 0.8.3 | Unicode-3.0 |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 |
 | log | 0.4.34 | MIT OR Apache-2.0 |
+| lru *(build only)* | 0.12.5 | MIT |
 | mach2 | 0.4.3 | BSD-2-Clause OR MIT OR Apache-2.0 |
-| markup5ever | 0.38.0 | MIT OR Apache-2.0 |
+| markup5ever | 0.39.0 | MIT OR Apache-2.0 |
+| md-5 | 0.10.6 | MIT OR Apache-2.0 |
 | memchr | 2.8.3 | Unlicense OR MIT |
 | memoffset | 0.9.1 | MIT |
 | midir | 0.10.4 | MIT |
+| midly | 0.5.3 | Unlicense |
 | mime | 0.3.17 | MIT OR Apache-2.0 |
 | minimal-lexical | 0.2.1 | MIT/Apache-2.0 |
+| minisign-verify | 0.3.0 | MIT |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 |
 | mio | 1.2.2 | MIT |
-| muda | 0.19.3 | Apache-2.0 OR MIT |
+| muda | 0.20.0 | Apache-2.0 OR MIT |
 | ndk | 0.8.0 | MIT OR Apache-2.0 |
 | ndk | 0.9.0 | MIT OR Apache-2.0 |
 | ndk-context | 0.1.1 | MIT OR Apache-2.0 |
 | ndk-sys | 0.5.0+25.2.9519653 | MIT OR Apache-2.0 |
 | ndk-sys | 0.6.0+11769913 | MIT OR Apache-2.0 |
 | new_debug_unreachable | 1.0.6 | MIT |
+| nix | 0.31.3 | MIT |
 | nom | 7.1.3 | MIT |
+| ntapi | 0.4.3 | Apache-2.0 OR MIT |
 | num_enum | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
 | num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 |
+| num-complex | 0.4.6 | MIT OR Apache-2.0 |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 |
 | num-derive | 0.4.2 | MIT OR Apache-2.0 |
+| num-integer | 0.1.47 | MIT OR Apache-2.0 |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 |
 | objc2 | 0.6.4 | MIT |
 | objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
@@ -269,10 +329,13 @@ Ronin's licence restricts any right you have under theirs.
 | objc2-core-image | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-core-location | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-core-text | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
+| objc2-core-video | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-encode | 4.1.0 | MIT |
 | objc2-exception-helper | 0.1.1 | Zlib OR Apache-2.0 OR MIT |
 | objc2-foundation | 0.3.2 | MIT |
+| objc2-io-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
+| objc2-osa-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-quartz-core | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-ui-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | objc2-user-notifications | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
@@ -280,9 +343,10 @@ Ronin's licence restricts any right you have under theirs.
 | oboe | 0.6.1 | Apache-2.0 |
 | oboe-sys | 0.6.1 | Apache-2.0 |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 |
+| openssl-probe | 0.2.1 | MIT OR Apache-2.0 |
 | option-ext | 0.2.0 | MPL-2.0 |
-| opus-pure | 0.2.1 | BSD-3-Clause |
 | ordered-stream | 0.2.0 | MIT OR Apache-2.0 |
+| osakit | 0.3.1 | MIT OR Apache-2.0 |
 | pango | 0.18.3 | MIT |
 | pango-sys | 0.18.0 | MIT |
 | parking | 2.2.1 | Apache-2.0 OR MIT |
@@ -298,7 +362,6 @@ Ronin's licence restricts any right you have under theirs.
 | piper | 0.2.5 | MIT OR Apache-2.0 |
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 |
 | plist | 1.10.0 | MIT |
-| png | 0.17.16 | MIT OR Apache-2.0 |
 | png | 0.18.1 | MIT OR Apache-2.0 |
 | polling | 3.11.0 | Apache-2.0 OR MIT |
 | pollster | 0.4.0 | Apache-2.0/MIT |
@@ -308,12 +371,14 @@ Ronin's licence restricts any right you have under theirs.
 | powerfmt | 0.2.0 | MIT OR Apache-2.0 |
 | ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 |
 | precomputed-hash | 0.1.1 | MIT |
+| primal-check | 0.3.4 | MIT OR Apache-2.0 |
 | proc-macro-crate | 1.3.1 | MIT OR Apache-2.0 |
 | proc-macro-crate | 2.0.2 | MIT OR Apache-2.0 |
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 |
 | proc-macro-error | 1.0.4 | MIT OR Apache-2.0 |
 | proc-macro-error-attr | 1.0.4 | MIT OR Apache-2.0 |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 |
+| qrcode | 0.14.1 | MIT OR Apache-2.0 |
 | quick-xml | 0.41.0 | MIT |
 | quote | 1.0.47 | MIT OR Apache-2.0 |
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
@@ -322,29 +387,46 @@ Ronin's licence restricts any right you have under theirs.
 | rand_chacha | 0.9.0 | MIT OR Apache-2.0 |
 | rand_core | 0.9.5 | MIT OR Apache-2.0 |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib |
+| rayon | 1.12.0 | MIT OR Apache-2.0 |
+| rayon-core | 1.13.0 | MIT OR Apache-2.0 |
+| realfft | 3.5.0 | MIT |
 | redox_syscall | 0.5.18 | MIT |
 | redox_users | 0.5.2 | MIT |
 | ref-cast | 1.0.27 | MIT OR Apache-2.0 |
 | ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 |
 | regex | 1.13.1 | MIT OR Apache-2.0 |
 | regex-automata | 0.4.18 | MIT OR Apache-2.0 |
+| regex-lite | 0.1.9 | MIT OR Apache-2.0 |
 | regex-syntax | 0.8.11 | MIT OR Apache-2.0 |
 | reqwest | 0.13.4 | MIT OR Apache-2.0 |
 | rfd | 0.16.0 | MIT |
+| ring | 0.17.14 | Apache-2.0 AND ISC |
+| rqrr *(build only)* | 0.9.3 | (MIT OR Apache-2.0) AND ISC |
+| rubato | 0.15.0 | MIT |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT |
+| rustfft | 6.4.1 | MIT OR Apache-2.0 |
 | rustix | 1.1.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
+| rustls | 0.23.46 | Apache-2.0 OR ISC OR MIT |
+| rustls-native-certs | 0.8.4 | Apache-2.0 OR ISC OR MIT |
+| rustls-pki-types | 1.15.1 | MIT OR Apache-2.0 |
+| rustls-platform-verifier | 0.7.0 | MIT OR Apache-2.0 |
+| rustls-platform-verifier-android | 0.1.1 | MIT OR Apache-2.0 |
+| rustls-webpki | 0.103.16 | ISC |
 | rustversion | 1.0.23 | MIT OR Apache-2.0 |
-| rusty_mp3 | 0.7.0 | Apache-2.0 |
 | same-file | 1.0.6 | Unlicense/MIT |
+| schannel | 0.1.29 | MIT |
 | schemars | 0.8.22 | MIT |
 | schemars | 0.9.0 | MIT |
 | schemars | 1.2.2 | MIT |
 | schemars_derive | 0.8.22 | MIT |
 | scoped-tls | 1.0.1 | MIT/Apache-2.0 |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 |
-| selectors | 0.36.1 | MPL-2.0 |
+| security-framework | 3.7.0 | MIT OR Apache-2.0 |
+| security-framework-sys | 2.17.0 | MIT OR Apache-2.0 |
+| selectors | 0.38.0 | MPL-2.0 |
 | semver | 1.0.28 | MIT OR Apache-2.0 |
+| seq-macro | 0.3.6 | MIT OR Apache-2.0 |
 | serde | 1.0.229 | MIT OR Apache-2.0 |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 |
 | serde_derive | 1.0.229 | MIT OR Apache-2.0 |
@@ -363,7 +445,9 @@ Ronin's licence restricts any right you have under theirs.
 | shlex | 1.3.0 | MIT OR Apache-2.0 |
 | shlex | 2.0.1 | MIT OR Apache-2.0 |
 | signal-hook-registry | 1.4.8 | MIT OR Apache-2.0 |
+| simd_cesu8 | 1.2.0 | Apache-2.0 OR MIT |
 | simd-adler32 | 0.3.10 | MIT |
+| simdutf8 | 0.1.5 | MIT OR Apache-2.0 |
 | siphasher | 1.0.3 | MIT/Apache-2.0 |
 | slab | 0.4.12 | MIT |
 | smallvec | 1.15.2 | MIT OR Apache-2.0 |
@@ -372,30 +456,52 @@ Ronin's licence restricts any right you have under theirs.
 | soup3 | 0.5.0 | MIT |
 | soup3-sys | 0.5.0 | MIT |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 |
+| static_vcruntime | 3.0.0 | MIT OR Apache-2.0 OR Zlib |
+| strength_reduce | 0.2.4 | MIT OR Apache-2.0 |
 | string_cache | 0.9.0 | MIT OR Apache-2.0 |
 | string_cache_codegen | 0.6.1 | MIT OR Apache-2.0 |
 | strsim | 0.11.1 | MIT |
-| swift-rs | 1.0.8 | MIT OR Apache-2.0 |
+| subtle | 2.6.1 | BSD-3-Clause |
+| swift-rs | 1.0.9 | MIT OR Apache-2.0 |
+| symphonia | 0.6.1 | MPL-2.0 |
+| symphonia-bundle-flac | 0.6.1 | MPL-2.0 |
+| symphonia-bundle-mp3 | 0.6.1 | MPL-2.0 |
+| symphonia-codec-adpcm | 0.6.1 | MPL-2.0 |
+| symphonia-codec-alac | 0.6.1 | MPL-2.0 |
+| symphonia-codec-pcm | 0.6.1 | MPL-2.0 |
+| symphonia-codec-vorbis | 0.6.1 | MPL-2.0 |
+| symphonia-common | 0.6.1 | MPL-2.0 |
+| symphonia-core | 0.6.1 | MPL-2.0 |
+| symphonia-format-isomp4 | 0.6.1 | MPL-2.0 |
+| symphonia-format-ogg | 0.6.1 | MPL-2.0 |
+| symphonia-format-riff | 0.6.1 | MPL-2.0 |
+| symphonia-metadata | 0.6.1 | MPL-2.0 |
 | syn | 1.0.109 | MIT OR Apache-2.0 |
 | syn | 2.0.119 | MIT OR Apache-2.0 |
 | syn | 3.0.4 | MIT OR Apache-2.0 |
 | sync_wrapper | 1.0.2 | Apache-2.0 |
 | synstructure | 0.13.2 | MIT |
+| sysinfo | 0.40.3 | MIT |
+| system-configuration | 0.7.0 | MIT OR Apache-2.0 |
+| system-configuration-sys | 0.6.0 | MIT OR Apache-2.0 |
 | system-deps | 6.2.2 | MIT OR Apache-2.0 |
-| tao | 0.35.3 | Apache-2.0 |
+| tao | 0.37.2 | Apache-2.0 |
 | tao-macros | 0.1.4 | MIT OR Apache-2.0 |
+| tar | 0.4.46 | MIT OR Apache-2.0 |
 | target-lexicon | 0.12.16 | Apache-2.0 WITH LLVM-exception |
-| tauri | 2.11.5 | Apache-2.0 OR MIT |
-| tauri-build | 2.6.3 | Apache-2.0 OR MIT |
-| tauri-codegen | 2.6.3 | Apache-2.0 OR MIT |
-| tauri-macros | 2.6.3 | Apache-2.0 OR MIT |
-| tauri-plugin | 2.6.3 | Apache-2.0 OR MIT |
+| tauri | 2.12.5 | Apache-2.0 OR MIT |
+| tauri-build | 2.7.4 | Apache-2.0 OR MIT |
+| tauri-codegen | 2.7.4 | Apache-2.0 OR MIT |
+| tauri-macros | 2.7.4 | Apache-2.0 OR MIT |
+| tauri-plugin | 2.7.2 | Apache-2.0 OR MIT |
 | tauri-plugin-dialog | 2.7.2 | Apache-2.0 OR MIT |
 | tauri-plugin-fs | 2.5.1 | Apache-2.0 OR MIT |
+| tauri-plugin-global-shortcut | 2.4.1 | Apache-2.0 OR MIT |
 | tauri-plugin-single-instance | 2.4.3 | Apache-2.0 OR MIT |
-| tauri-runtime | 2.11.3 | Apache-2.0 OR MIT |
-| tauri-runtime-wry | 2.11.4 | Apache-2.0 OR MIT |
-| tauri-utils | 2.9.3 | Apache-2.0 OR MIT |
+| tauri-plugin-updater | 2.14.1 | Apache-2.0 OR MIT |
+| tauri-runtime | 2.12.2 | Apache-2.0 OR MIT |
+| tauri-runtime-wry | 2.12.3 | Apache-2.0 OR MIT |
+| tauri-utils | 2.10.2 | Apache-2.0 OR MIT |
 | tauri-winres | 0.3.6 | MIT |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 |
 | tendril | 0.5.1 | MIT OR Apache-2.0 |
@@ -411,12 +517,11 @@ Ronin's licence restricts any right you have under theirs.
 | tinyvec | 1.12.0 | Zlib OR Apache-2.0 OR MIT |
 | tinyvec_macros | 0.1.1 | MIT OR Apache-2.0 OR Zlib |
 | tokio | 1.53.1 | MIT |
+| tokio-rustls | 0.26.5 | MIT OR Apache-2.0 |
 | tokio-util | 0.7.19 | MIT |
 | toml | 0.8.2 | MIT OR Apache-2.0 |
-| toml | 0.9.12+spec-1.1.0 | MIT OR Apache-2.0 |
 | toml | 1.1.4+spec-1.1.0 | MIT OR Apache-2.0 |
 | toml_datetime | 0.6.3 | MIT OR Apache-2.0 |
-| toml_datetime | 0.7.5+spec-1.1.0 | MIT OR Apache-2.0 |
 | toml_datetime | 1.1.1+spec-1.1.0 | MIT OR Apache-2.0 |
 | toml_edit | 0.19.15 | MIT OR Apache-2.0 |
 | toml_edit | 0.20.2 | MIT OR Apache-2.0 |
@@ -430,28 +535,25 @@ Ronin's licence restricts any right you have under theirs.
 | tracing | 0.1.44 | MIT |
 | tracing-attributes | 0.1.31 | MIT |
 | tracing-core | 0.1.36 | MIT |
-| tray-icon | 0.24.2 | MIT OR Apache-2.0 |
+| transpose | 0.2.3 | MIT OR Apache-2.0 |
+| tray-icon | 0.25.1 | MIT OR Apache-2.0 |
 | try-lock | 0.2.5 | MIT |
 | ts-rs | 11.1.0 | MIT |
 | ts-rs-macros | 11.1.0 | MIT |
+| typed-path | 0.13.0 | MIT OR Apache-2.0 |
 | typeid | 1.0.3 | MIT OR Apache-2.0 |
 | typenum | 1.20.1 | MIT OR Apache-2.0 |
 | uds_windows | 1.2.1 | MIT |
-| unic-char-property | 0.9.0 | MIT/Apache-2.0 |
-| unic-char-range | 0.9.0 | MIT/Apache-2.0 |
-| unic-common | 0.9.0 | MIT/Apache-2.0 |
-| unic-ucd-ident | 0.9.0 | MIT/Apache-2.0 |
-| unic-ucd-version | 0.9.0 | MIT/Apache-2.0 |
 | unicode-ident | 1.0.24 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 |
+| untrusted | 0.9.0 | ISC |
 | url | 2.5.8 | MIT OR Apache-2.0 |
 | urlencoding | 2.1.3 | MIT |
-| urlpattern | 0.3.0 | MIT |
+| urlpattern | 0.6.0 | MIT |
 | utf8_iter | 1.0.4 | Apache-2.0 OR MIT |
 | uuid | 1.25.0 | Apache-2.0 OR MIT |
 | version_check | 0.9.5 | MIT/Apache-2.0 |
 | version-compare | 0.2.1 | MIT |
-| vst3 | 0.3.0 | MIT OR Apache-2.0 |
 | vswhom | 0.1.0 | MIT |
 | vswhom-sys | 0.1.3 | MIT |
 | walkdir | 2.5.0 | Unlicense/MIT |
@@ -471,19 +573,22 @@ Ronin's licence restricts any right you have under theirs.
 | wayland-sys | 0.31.11 | MIT |
 | web_atoms | 0.2.6 | MIT OR Apache-2.0 |
 | web-sys | 0.3.104 | MIT OR Apache-2.0 |
+| web-time | 1.1.0 | MIT OR Apache-2.0 |
 | webkit2gtk | 2.0.2 | MIT |
 | webkit2gtk-sys | 2.0.2 | MIT |
-| webview2-com | 0.38.2 | MIT |
+| webpki-root-certs | 1.0.9 | CDLA-Permissive-2.0 |
+| webview2-com | 0.39.1 | MIT |
 | webview2-com-macros | 0.8.1 | MIT |
-| webview2-com-sys | 0.38.2 | MIT |
+| webview2-com-sys | 0.39.1 | MIT |
 | winapi | 0.3.9 | MIT/Apache-2.0 |
 | winapi-i686-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 |
 | winapi-util | 0.1.11 | Unlicense OR MIT |
 | winapi-x86_64-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 |
-| window-vibrancy | 0.6.0 | Apache-2.0 OR MIT |
+| window-vibrancy | 0.8.1 | Apache-2.0 OR MIT |
 | windows | 0.54.0 | MIT OR Apache-2.0 |
 | windows | 0.56.0 | MIT OR Apache-2.0 |
 | windows | 0.61.3 | MIT OR Apache-2.0 |
+| windows | 0.62.2 | MIT OR Apache-2.0 |
 | windows_aarch64_gnullvm | 0.42.2 | MIT OR Apache-2.0 |
 | windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 |
 | windows_aarch64_gnullvm | 0.53.1 | MIT OR Apache-2.0 |
@@ -508,11 +613,13 @@ Ronin's licence restricts any right you have under theirs.
 | windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 |
 | windows_x86_64_msvc | 0.53.1 | MIT OR Apache-2.0 |
 | windows-collections | 0.2.0 | MIT OR Apache-2.0 |
+| windows-collections | 0.3.2 | MIT OR Apache-2.0 |
 | windows-core | 0.54.0 | MIT OR Apache-2.0 |
 | windows-core | 0.56.0 | MIT OR Apache-2.0 |
 | windows-core | 0.61.2 | MIT OR Apache-2.0 |
 | windows-core | 0.62.2 | MIT OR Apache-2.0 |
 | windows-future | 0.2.1 | MIT OR Apache-2.0 |
+| windows-future | 0.3.2 | MIT OR Apache-2.0 |
 | windows-implement | 0.56.0 | MIT OR Apache-2.0 |
 | windows-implement | 0.60.2 | MIT OR Apache-2.0 |
 | windows-interface | 0.56.0 | MIT OR Apache-2.0 |
@@ -520,12 +627,15 @@ Ronin's licence restricts any right you have under theirs.
 | windows-link | 0.1.3 | MIT OR Apache-2.0 |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 |
 | windows-numerics | 0.2.0 | MIT OR Apache-2.0 |
+| windows-numerics | 0.3.1 | MIT OR Apache-2.0 |
+| windows-registry | 0.6.1 | MIT OR Apache-2.0 |
 | windows-result | 0.1.2 | MIT OR Apache-2.0 |
 | windows-result | 0.3.4 | MIT OR Apache-2.0 |
 | windows-result | 0.4.1 | MIT OR Apache-2.0 |
 | windows-strings | 0.4.2 | MIT OR Apache-2.0 |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 |
 | windows-sys | 0.45.0 | MIT OR Apache-2.0 |
+| windows-sys | 0.52.0 | MIT OR Apache-2.0 |
 | windows-sys | 0.59.0 | MIT OR Apache-2.0 |
 | windows-sys | 0.60.2 | MIT OR Apache-2.0 |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 |
@@ -533,16 +643,20 @@ Ronin's licence restricts any right you have under theirs.
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 |
 | windows-targets | 0.53.5 | MIT OR Apache-2.0 |
 | windows-threading | 0.1.0 | MIT OR Apache-2.0 |
+| windows-threading | 0.2.1 | MIT OR Apache-2.0 |
 | windows-version | 0.1.7 | MIT OR Apache-2.0 |
 | winnow | 0.5.40 | MIT |
-| winnow | 0.7.15 | MIT |
 | winnow | 1.0.4 | MIT |
 | winreg | 0.55.0 | MIT |
 | wit-bindgen | 0.57.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT |
 | writeable | 0.6.4 | Unicode-3.0 |
-| wry | 0.55.1 | Apache-2.0 OR MIT |
+| wry | 0.57.1 | Apache-2.0 OR MIT |
 | x11 | 2.21.0 | MIT |
 | x11-dl | 2.21.0 | MIT |
+| x11rb | 0.13.2 | MIT OR Apache-2.0 |
+| x11rb-protocol | 0.13.2 | MIT OR Apache-2.0 |
+| xattr | 1.6.1 | MIT OR Apache-2.0 |
+| xkeysym | 0.2.1 | MIT OR Apache-2.0 OR Zlib |
 | yoke | 0.8.3 | Unicode-3.0 |
 | yoke-derive | 0.8.2 | Unicode-3.0 |
 | zbus | 5.19.0 | MIT |
@@ -553,20 +667,29 @@ Ronin's licence restricts any right you have under theirs.
 | zerocopy-derive | 0.8.56 | BSD-2-Clause OR Apache-2.0 OR MIT |
 | zerofrom | 0.1.8 | Unicode-3.0 |
 | zerofrom-derive | 0.1.7 | Unicode-3.0 |
+| zeroize | 1.9.0 | Apache-2.0 OR MIT |
 | zerotrie | 0.2.5 | Unicode-3.0 |
 | zerovec | 0.11.8 | Unicode-3.0 |
 | zerovec-derive | 0.11.6 | Unicode-3.0 |
+| zip | 9.1.3 | MIT |
 | zmij | 1.0.23 | MIT |
 | zvariant | 5.15.0 | MIT |
 | zvariant_derive | 5.15.0 | MIT |
 | zvariant_utils | 4.2.0 | MIT |
 
-## npm packages (372)
+## Icon sets (1)
+
+| Component | Version | Licence |
+|---|---|---|
+| lucide-react | 1.34.0 | ISC |
+
+## npm packages (388)
 
 | Component | Version | Licence |
 |---|---|---|
 | @adobe/css-tools *(build only)* | 4.5.0 | MIT |
 | @asamuzakjp/css-color *(build only)* | 3.2.0 | MIT |
+| @axe-core/playwright *(build only)* | 4.13.0 | MPL-2.0 |
 | @babel/code-frame *(build only)* | 7.29.7 | MIT |
 | @babel/compat-data *(build only)* | 7.29.7 | MIT |
 | @babel/core *(build only)* | 7.29.7 | MIT |
@@ -592,6 +715,7 @@ Ronin's licence restricts any right you have under theirs.
 | @csstools/css-color-parser *(build only)* | 3.1.0 | MIT |
 | @csstools/css-parser-algorithms *(build only)* | 3.0.5 | MIT |
 | @csstools/css-tokenizer *(build only)* | 3.0.4 | MIT |
+| @dimforge/rapier3d-compat *(build only)* | 0.12.0 | Apache-2.0 |
 | @emnapi/core *(build only)* | 1.11.1 | MIT |
 | @emnapi/runtime *(build only)* | 1.11.1 | MIT |
 | @emnapi/wasi-threads *(build only)* | 1.2.2 | MIT |
@@ -643,6 +767,11 @@ Ronin's licence restricts any right you have under theirs.
 | @napi-rs/lzma-linux-x64-gnu *(build only)* | 1.5.1 | MIT |
 | @napi-rs/wasm-runtime *(build only)* | 1.1.4 | MIT |
 | @playwright/test *(build only)* | 1.62.1 | Apache-2.0 |
+| @reticlehq/babel-plugin *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/browser *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/core *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/react *(build only)* | 2.14.0 | Apache-2.0 |
+| @reticlehq/vite-plugin *(build only)* | 2.14.0 | Apache-2.0 |
 | @rolldown/pluginutils *(build only)* | 1.0.0-rc.3 | MIT |
 | @rollup/rollup-android-arm-eabi *(build only)* | 4.62.5 | MIT |
 | @rollup/rollup-android-arm64 *(build only)* | 4.62.5 | MIT |
@@ -685,23 +814,24 @@ Ronin's licence restricts any right you have under theirs.
 | @tailwindcss/oxide-win32-arm64-msvc *(build only)* | 4.3.3 | MIT |
 | @tailwindcss/oxide-win32-x64-msvc *(build only)* | 4.3.3 | MIT |
 | @tailwindcss/vite *(build only)* | 4.3.3 | MIT |
-| @tauri-apps/api *(build only)* | 2.11.1 | Apache-2.0 OR MIT |
-| @tauri-apps/cli *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-darwin-arm64 *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-darwin-x64 *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-linux-arm-gnueabihf *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-linux-arm64-gnu *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-linux-arm64-musl *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-linux-riscv64-gnu *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-linux-x64-gnu *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-linux-x64-musl *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-win32-arm64-msvc *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-win32-ia32-msvc *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
-| @tauri-apps/cli-win32-x64-msvc *(build only)* | 2.11.4 | Apache-2.0 OR MIT |
+| @tauri-apps/api *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-darwin-arm64 *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-darwin-x64 *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-linux-arm-gnueabihf *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-linux-arm64-gnu *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-linux-arm64-musl *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-linux-riscv64-gnu *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-linux-x64-gnu *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-linux-x64-musl *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-win32-arm64-msvc *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-win32-ia32-msvc *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
+| @tauri-apps/cli-win32-x64-msvc *(build only)* | 2.12.4 | Apache-2.0 OR MIT |
 | @testing-library/dom *(build only)* | 10.4.1 | MIT |
 | @testing-library/jest-dom *(build only)* | 6.9.1 | MIT |
 | @testing-library/react *(build only)* | 16.3.2 | MIT |
 | @testing-library/user-event *(build only)* | 14.6.6 | MIT |
+| @tweenjs/tween.js *(build only)* | 23.1.3 | MIT |
 | @tybys/wasm-util *(build only)* | 0.10.2 | MIT |
 | @types/aria-query *(build only)* | 5.0.4 | MIT |
 | @types/babel__core *(build only)* | 7.20.5 | MIT |
@@ -715,6 +845,9 @@ Ronin's licence restricts any right you have under theirs.
 | @types/node *(build only)* | 22.20.1 | MIT |
 | @types/react | 19.2.18 | MIT |
 | @types/react-dom *(build only)* | 19.2.5 | MIT |
+| @types/stats.js *(build only)* | 0.17.4 | MIT |
+| @types/three *(build only)* | 0.186.0 | MIT |
+| @types/webxr *(build only)* | 0.5.24 | MIT |
 | @typescript-eslint/eslint-plugin *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/parser *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/project-service *(build only)* | 8.68.0 | MIT |
@@ -726,13 +859,13 @@ Ronin's licence restricts any right you have under theirs.
 | @typescript-eslint/utils *(build only)* | 8.68.0 | MIT |
 | @typescript-eslint/visitor-keys *(build only)* | 8.68.0 | MIT |
 | @vitejs/plugin-react *(build only)* | 5.2.0 | MIT |
-| @vitest/expect *(build only)* | 4.1.11 | MIT |
-| @vitest/mocker *(build only)* | 4.1.11 | MIT |
-| @vitest/pretty-format *(build only)* | 4.1.11 | MIT |
-| @vitest/runner *(build only)* | 4.1.11 | MIT |
-| @vitest/snapshot *(build only)* | 4.1.11 | MIT |
-| @vitest/spy *(build only)* | 4.1.11 | MIT |
-| @vitest/utils *(build only)* | 4.1.11 | MIT |
+| @vitest/expect *(build only)* | 4.1.12 | MIT |
+| @vitest/mocker *(build only)* | 4.1.12 | MIT |
+| @vitest/pretty-format *(build only)* | 4.1.12 | MIT |
+| @vitest/runner *(build only)* | 4.1.12 | MIT |
+| @vitest/snapshot *(build only)* | 4.1.12 | MIT |
+| @vitest/spy *(build only)* | 4.1.12 | MIT |
+| @vitest/utils *(build only)* | 4.1.12 | MIT |
 | acorn *(build only)* | 8.18.0 | MIT |
 | acorn-jsx *(build only)* | 5.3.2 | MIT |
 | agent-base *(build only)* | 7.1.4 | MIT |
@@ -743,6 +876,7 @@ Ronin's licence restricts any right you have under theirs.
 | argparse *(build only)* | 2.0.1 | Python-2.0 |
 | aria-query *(build only)* | 5.3.0 | Apache-2.0 |
 | assertion-error *(build only)* | 2.0.1 | MIT |
+| axe-core *(build only)* | 4.13.0 | MPL-2.0 |
 | balanced-match *(build only)* | 4.0.4 | MIT |
 | balanced-match *(build only)* | 1.0.2 | MIT |
 | baseline-browser-mapping *(build only)* | 2.11.19 | Apache-2.0 |
@@ -757,7 +891,7 @@ Ronin's licence restricts any right you have under theirs.
 | color-name *(build only)* | 1.1.4 | MIT |
 | concat-map *(build only)* | 0.0.1 | MIT |
 | convert-source-map *(build only)* | 2.0.0 | MIT |
-| cross-spawn *(build only)* | 7.0.6 | MIT |
+| cross-spawn *(build only)* | 7.1.2 | MIT |
 | css.escape *(build only)* | 1.5.1 | MIT |
 | cssstyle *(build only)* | 4.6.0 | MIT |
 | csstype | 3.2.3 | MIT |
@@ -794,6 +928,7 @@ Ronin's licence restricts any right you have under theirs.
 | fast-json-stable-stringify *(build only)* | 2.1.0 | MIT |
 | fast-levenshtein *(build only)* | 2.0.6 | MIT |
 | fdir *(build only)* | 6.5.0 | MIT |
+| fflate *(build only)* | 0.8.3 | MIT |
 | file-entry-cache *(build only)* | 8.0.0 | MIT |
 | find-up *(build only)* | 5.0.0 | MIT |
 | flat-cache *(build only)* | 4.0.1 | MIT |
@@ -848,9 +983,9 @@ Ronin's licence restricts any right you have under theirs.
 | lodash.merge *(build only)* | 4.6.2 | MIT |
 | lru-cache *(build only)* | 10.4.3 | ISC |
 | lru-cache *(build only)* | 5.1.1 | ISC |
-| lucide-react | 1.34.0 | ISC |
 | lz-string *(build only)* | 1.5.0 | MIT |
 | magic-string *(build only)* | 0.30.21 | MIT |
+| meshoptimizer *(build only)* | 1.1.1 | MIT |
 | min-indent *(build only)* | 1.0.1 | MIT |
 | minimatch *(build only)* | 10.2.6 | BlueOak-1.0.0 |
 | minimatch *(build only)* | 3.1.5 | ISC |
@@ -894,15 +1029,16 @@ Ronin's licence restricts any right you have under theirs.
 | shebang-command *(build only)* | 2.0.0 | MIT |
 | shebang-regex *(build only)* | 3.0.0 | MIT |
 | siginfo *(build only)* | 2.0.0 | ISC |
-| source-map-js *(build only)* | 1.2.1 | BSD-3-Clause |
+| source-map-js *(build only)* | 1.2.2 | BSD-3-Clause |
 | stackback *(build only)* | 0.0.2 | MIT |
-| std-env *(build only)* | 4.3.0 | MIT |
+| std-env *(build only)* | 4.2.0 | MIT |
 | strip-indent *(build only)* | 3.0.0 | MIT |
 | strip-json-comments *(build only)* | 3.1.1 | MIT |
 | supports-color *(build only)* | 7.2.0 | MIT |
 | symbol-tree *(build only)* | 3.2.4 | MIT |
 | tailwindcss *(build only)* | 4.3.3 | MIT |
 | tapable *(build only)* | 2.3.3 | MIT |
+| three | 0.186.1 | MIT |
 | tinybench *(build only)* | 2.9.0 | MIT |
 | tinyexec *(build only)* | 1.3.1 | MIT |
 | tinyglobby *(build only)* | 0.2.17 | MIT |
@@ -920,8 +1056,9 @@ Ronin's licence restricts any right you have under theirs.
 | update-browserslist-db *(build only)* | 1.3.1 | MIT |
 | uri-js *(build only)* | 4.4.1 | BSD-2-Clause |
 | use-sync-external-store | 1.6.0 | MIT |
-| vite *(build only)* | 7.3.6 | MIT |
-| vitest *(build only)* | 4.1.11 | MIT |
+| vexflow | 4.2.5 | MIT |
+| vite *(build only)* | 7.3.7 | MIT |
+| vitest *(build only)* | 4.1.12 | MIT |
 | void-elements | 3.1.0 | MIT |
 | w3c-xmlserializer *(build only)* | 5.0.0 | MIT |
 | webidl-conversions *(build only)* | 7.0.0 | BSD-2-Clause |
@@ -931,16 +1068,76 @@ Ronin's licence restricts any right you have under theirs.
 | which *(build only)* | 2.0.2 | ISC |
 | why-is-node-running *(build only)* | 2.3.0 | MIT |
 | word-wrap *(build only)* | 1.2.5 | MIT |
-| ws *(build only)* | 8.21.3 | MIT |
+| ws *(build only)* | 8.23.1 | MIT |
 | xml-name-validator *(build only)* | 5.0.0 | Apache-2.0 |
 | xmlchars *(build only)* | 2.2.0 | MIT |
 | yallist *(build only)* | 3.1.1 | ISC |
 | yocto-queue *(build only)* | 0.1.0 | MIT |
+| zod *(build only)* | 3.25.76 | MIT |
 | zustand | 5.0.15 | MIT |
 
-## Artwork and assets (2)
+## Artwork and assets (14)
 
 | Component | Version | Licence |
 |---|---|---|
-| Freally Ronin application mark | 1 | LicenseRef-AllRightsReserved |
-| Freally Ronin splash artwork | 1 | LicenseRef-AllRightsReserved |
+| Android Open Source Project keyboard word list (LatinIME en_wordlist.combined) | as packed in src/lyrics/dictionary/en.dic | Apache-2.0 |
+| AutoEq headphone model names | commit 7ae0f56d53074872b028649617a22bbb4232feb7 | MIT |
+| Bravura music font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
+| CMU Pronouncing Dictionary (cmudict) | 1993-2015 | BSD-2-Clause |
+| Freally Wavelyne application icon | 1 | AGPL-3.0-only |
+| Freally Wavelyne panel glyphs and wordmark | 1 | AGPL-3.0-only |
+| Freally Wavelyne splash animation | 1 | AGPL-3.0-only |
+| Groove MIDI Dataset (statistics derived from it) | 1.0.0 | CC-BY-4.0 |
+| Petaluma Script text font (inside VexFlow) | vexflow 4.2.5 | OFL-1.1 |
+| Roboto Slab text font (inside VexFlow) | vexflow 4.2.5 | Apache-2.0 |
+| The lesson starts (statistics from E-GMD, WaivOps and PDMX) | shared-v28 | CC-BY-4.0 |
+| The stage’s instrument and hand models | 1 | AGPL-3.0-only |
+| The stage’s studio light | 1 | AGPL-3.0-only |
+| word-list (Sindre Sorhus; its words by Loren Brichter) | as packed in src/lyrics/dictionary/en.dic | MIT |
+
+- **Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)** — Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md.
+- **AutoEq headphone model names** — Copyright (c) 2018-2022 Jaakko Pasanen, MIT License. The names of the 522 over-ear headphone models the headphone correction dialog offers (crates/wavelyne-app/data/headphones-autoeq.txt), listed from that commit’s results: names only, no measurement is in this repository or the app. A model’s curve is fetched from that commit only when the producer asks for it and has allowed it. Headphone names are their makers’ trademarks, used only to say which headphone a curve is for.
+- **Bravura music font (inside VexFlow)** — Copyright (C) 2015, Steinberg Media Technologies GmbH. The notes, clefs, rests and marks on the sheets, carried inside VexFlow (its Bravura-only entry) as glyph outlines. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
+- **CMU Pronouncing Dictionary (cmudict)** — Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Modified: lower case, the first pronunciation of each word only, each phoneme packed to one character (crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it.
+- **Freally Wavelyne application icon** — Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, Wavelyne’s since 2026-11-17. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md.
+- **Freally Wavelyne panel glyphs and wordmark** — Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font.
+- **Freally Wavelyne splash animation** — Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md.
+- **Groove MIDI Dataset (statistics derived from it)** — Google LLC / Magenta; Gillick, Roberts, Engel, Eck and Bamman, "Learning to Groove with Inverse Sequence Transformations", ICML 2019; licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Freally MIDI Master’s engine (linked here) carries medians and percentiles measured over it (engine/data/humanize/groove.json): notes mapped onto its own lane names, deviations measured against a 16th-note grid and centred on each performance’s median, reduced to one row per lane per style. No performance, phrase, bar or note of the dataset is reproduced.
+- **Petaluma Script text font (inside VexFlow)** — Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md.
+- **Roboto Slab text font (inside VexFlow)** — Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with every VexFlow entry, as glyph outlines.
+- **The lesson starts (statistics from E-GMD, WaivOps and PDMX)** — The 271 starting songs and loops the lessons open were generated by Freally MIDI Master’s engine from its genre style models, whose drum and chord distributions were measured from: the Expanded Groove MIDI Dataset (E-GMD), Google LLC / Magenta, https://magenta.withgoogle.com/datasets/e-gmd; WaivOps, a crowdsourced project managed by Patchbanks, https://www.patchbanks.com/waivops/; and PDMX, Phillip Long et al., "PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing" (arXiv:2409.10831), https://zenodo.org/records/15571083. Each is licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: reduced to genre-level distributions; no performance, loop, score or note of any corpus is reproduced.
+- **The stage’s instrument and hand models** — Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md.
+- **The stage’s studio light** — Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). No borrowed HDRI. See ATTRIBUTION.md.
+- **word-list (Sindre Sorhus; its words by Loren Brichter)** — The words that count as spelled right in the Lyric Lane. The package is MIT; its words are dedicated to the public domain (CC0 1.0). See ATTRIBUTION.md.
+
+## In the repository, never in the app (5)
+
+Guidance and skills for working on Freally Wavelyne with Claude Code: never compiled, never linked, never in the installed application.
+
+| Component | Licence |
+|---|---|
+| Behaviour guidelines for Claude Code | MIT |
+| The `frontend-design` skill | Apache-2.0 |
+| The `security-audit` skill | MIT |
+| The `ui-ux-pro-max` skill | MIT |
+| Reticle’s guidance for Claude Code | Apache-2.0 |
+
+- **Behaviour guidelines for Claude Code** — `.claude/CLAUDE.md` is the `CLAUDE.md` of *andrej-karpathy-skills* by forrestchang, word for word (checked by its SHA-256 on 2026-12-05), under the MIT License as that project states it (its README’s *License* section and its `.claude-plugin/plugin.json`; the project has no `LICENSE` file and gives no copyright line). Source: <https://github.com/multica-ai/andrej-karpathy-skills> (formerly `forrestchang/andrej-karpathy-skills`). The MIT License’s text, as it applies to that file:
+
+  > Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  > documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+  > the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+  > permit persons to whom the Software is furnished to do so, subject to the following conditions:
+  >
+  > The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+  > the Software.
+  >
+  > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+  > WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+  > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+- **The `frontend-design` skill** — `.claude/skills/frontend-design/` is the `frontend-design` skill of Anthropic’s skills repository, word for word (both files checked by their SHA-256 on 2026-12-05), under the Apache License 2.0, whose text is beside it in `LICENSE.txt`. Source: <https://github.com/anthropics/skills/tree/main/skills/frontend-design>.
+- **The `security-audit` skill** — `.claude/skills/security-audit-skill-main/` is the `security-audit` skill by Cloudflare, Inc., under the MIT License, its text and copyright notice (Copyright (c) 2025-2026 Cloudflare, Inc.) beside it in `LICENSE`. Source: <https://github.com/cloudflare/security-audit-skill>.
+- **The `ui-ux-pro-max` skill** — `.claude/skills/ui-ux-pro-max/` is the `ui-ux-pro-max` skill by Next Level Builder, installed from its commit `ccce51c` (`INSTALLED-FROM.txt`), under the MIT License, its text and copyright notice (Copyright (c) 2024 Next Level Builder) beside it in `LICENSE`. **Modified:** a partial copy, some of whose files (`SKILL.md` and several data tables among them) differ from that commit’s. Source: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>.
+- **Reticle’s guidance for Claude Code** — `.claude/commands/reticle.md`, `RETICLE.md` and the top of the root `CLAUDE.md` (up to its own section *⛔ Reticle cannot verify this product’s real window*, which is the project’s) were written into the repository by Reticle’s `init` (the `@reticlehq/server` package), under the Apache License 2.0. Its NOTICE: *Reticle, Copyright (c) 2026 Reticle Labs.* The licence’s text: <https://www.apache.org/licenses/LICENSE-2.0> (a copy is also in `.claude/skills/frontend-design/LICENSE.txt`). Source: <https://github.com/reticlehq/reticle>.

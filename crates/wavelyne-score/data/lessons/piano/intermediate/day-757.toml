@@ -1,0 +1,57 @@
+day = 757
+title = "Sarabande: decorating the first half"
+minutes = 25
+gate = "sara757-rh"
+
+[[step]]
+kind = "review"
+item = "day-755/sara755-a"
+text = "Warm up: the first half, plain, both voices."
+
+[[step]]
+kind = "read"
+text = """
+Now the decorations go in. A mordent on the long D in bar 1 and on the long E flat in bar 5. A turn around the A in bars 3 and 7, ending on a held A. And at the half-way cadence, bar 8, a trill on F sharp that starts from the G above.
+
+Every ornament starts *on* the beat and takes the main note's time — it doesn't push the beat later. Play each bar plain once, then decorated, so your ear keeps the plain line underneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sara757-rh"
+slow = true
+text = "Bars 1–8 with ornaments, slowly."
+
+[[step]]
+kind = "try"
+exercise = "sara757-rh"
+text = "Bars 1–8, right hand, decorated. Light fingers on the sixteenths."
+
+[[step]]
+kind = "timed"
+exercise = "sara757-rh"
+text = "In time, up the ladder. The beat never waits for an ornament."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read757"
+text = "Sight-reading: eight bars in B flat major."
+
+[[exercise]]
+id = "sara757-rh"
+tempo = 56
+meter = [3, 4]
+ladder = { from = 56, to = 66, step = 4 }
+right = "Bb4 q, D5 s, Eb5 s, D5 q. | Eb5 q, C5 h | C5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | Bb4 q, G4 h | G5 q, Eb5 s, F5 s, Eb5 q. | C5 q, Eb5 h | D5 q, Bb4 s, A4 s, G4 s, A4 s ~, A4 q | G4 s, F#4 s, G4 s, F#4 s ~, F#4 h"
+check = { window = 60 }
+
+[[exercise]]
+id = "read757"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 7571 }
+check = { window = 90 }

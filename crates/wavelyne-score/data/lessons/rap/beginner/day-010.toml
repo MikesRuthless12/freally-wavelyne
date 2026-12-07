@@ -1,0 +1,61 @@
+day = 10
+title = "Every other bar"
+minutes = 25
+gate = "abab-four"
+
+[[step]]
+kind = "review"
+item = "day-008/march"
+text = "Warm up: the four AABB bars, *up at six and the sky's still grey*."
+
+[[step]]
+kind = "read"
+text = """
+In **ABAB** the rhymes alternate: bar 1 rhymes with bar 3, bar 2 with bar 4. The ear holds the first sound across a whole bar, waiting, then gets two clicks in a row at the end. It feels woven rather than marched.
+
+*RAIN on the ROOF, I can HEAR it DRUM*
+*PUD-dles are WIDE on the WALK to SCHOOL*
+*WAIT for the BUS and the BUS won't COME*
+*STAND in the SHEL-ter and KEEP it COOL*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "weave"
+text = "Hear *drum* wait a bar for *come*, and *school* for *cool*."
+
+[[step]]
+kind = "timed"
+exercise = "weave"
+text = "Tap the four bars and say them; feel the two clicks arrive together at the end."
+
+[[step]]
+kind = "make"
+id = "abab-four"
+tool = "flow"
+text = "Clear the verse and write four bars about the weather on a day you remember, rhyming ABAB with every rhyme on four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["scheme:verse:ABAB", "on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then make a loose fist, three times."
+
+[[step]]
+kind = "read"
+text = """
+Here is something to try. Swap bars 2 and 3 and the same four lines become AABB: nothing changes but the order, and the feel moves from woven to marched. Save the verse as *ABAB* first, so you can compare.
+"""
+
+[[step]]
+kind = "make"
+id = "swapped"
+tool = "flow"
+text = "Swap bars 2 and 3 so the verse reads AABB, tap it again, then play both versions and keep the order you prefer."
+targets = ["fits", "pocket:45"]
+
+[[exercise]]
+id = "weave"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e q | e s s e s s e e q | e s s e s s e e q | e s s e s s e e q" }

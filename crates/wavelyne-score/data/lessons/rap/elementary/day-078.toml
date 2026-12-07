@@ -1,0 +1,55 @@
+day = 78
+title = "UK drill: slide and stab"
+minutes = 25
+gate = "drill-sketch"
+
+[[step]]
+kind = "read"
+text = """
+This week is a tour: four styles, four tempos, four sets of habits. Each Day starts a short **sketch** in a new style, and at the end of the week one sketch grows into Song 6. Every sketch stays in your portfolio.
+
+First, **UK drill**. Around 141 beats a minute with a half-time feel, the snare on beat three. Its bass is a sliding sub bass that plays its own tune rather than following the kick, and the kicks often land on the off-beat eighths. The hi-hats switch between straight sixteenths and groups of triplets.
+
+Flows over it answer the drums: phrases that start off the beat, short stabbing phrases with gaps between, and switches between straight and triplet inside a bar. Its songs often lean on long verses and few hooks.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drill-stab"
+text = "Off-beat stabs that run into the end of the bar, then triplets switching to straight sixteenths."
+
+[[step]]
+kind = "try"
+exercise = "drill-stab"
+text = "Tap it at your own pace; count the rests in the first bar carefully."
+
+[[step]]
+kind = "timed"
+exercise = "drill-stab"
+text = "Now in time with the click."
+
+[[step]]
+kind = "make"
+id = "drill-sketch"
+tool = "flow"
+text = "Ask for today's example, a generated UK drill song, and write an eight-bar sketch in its first verse with off-beat starts, short stabs and at least one switch between straight and triplet; tap it in."
+start = { style = "uk-drill", seed = 78, song = true }
+targets = ["lines:verse:8", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Stand up and nod along to the drill beat, feeling the snare on three."
+
+[[step]]
+kind = "make"
+id = "drill-note"
+tool = "notebook"
+text = "Write two lines: what the drill beat pushed your words to do, and what felt unlike anything you had written before."
+targets = ["words:20"]
+
+[[exercise]]
+id = "drill-stab"
+tempo = 141
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "re e re e e e e e | t t t t t t s s s s q" }
+check = { window = 60 }

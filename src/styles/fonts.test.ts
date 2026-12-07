@@ -1,7 +1,7 @@
 /**
  * § F-24 — OS-native typography.
  *
- * ⛔ Ronin ships no font file and references no font CDN. The system stack is
+ * ⛔ Wavelyne ships no font file and references no font CDN. The system stack is
  * guaranteed present for every script the OS supports, so no locale can render
  * a box instead of a character — and there is nothing to license, vendor,
  * subset or ship. This is the one deliberate divergence from Freally MIDI
@@ -15,7 +15,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
@@ -44,7 +44,7 @@ const GENERICS = new Set([
 ]);
 
 /**
- * ⚠ `system-ui` and its `ui-*` siblings are generics too, and Ronin puts them
+ * ⚠ `system-ui` and its `ui-*` siblings are generics too, and Wavelyne puts them
  * **first** on purpose — they are the whole point of the stack. The rule that
  * matters is the *last* entry, and that nothing follows the terminal generic.
  */
@@ -103,7 +103,16 @@ describe('fonts', () => {
     // load it from.
     // ⚠ One walk, not two. This enumerated the whole repository twice to answer
     // two questions about the same list.
-    const tree = walk(ROOT);
+    //
+    // ⚠ **The application, not the website.** `docs/kit/` is the Freally site
+    // kit (owner, 2026-10-04: every Freally site in one design), copied
+    // byte-identical into every site and refused by its own manifest check if
+    // edited here. It serves its two fonts (Inter and JetBrains Mono, SIL OFL,
+    // licences beside them) from the site itself — never a font host, which is
+    // still checked below for everything else — and none of it is in the
+    // installer.
+    const KIT = join(ROOT, 'docs', 'kit') + sep;
+    const tree = walk(ROOT).filter((file) => !file.startsWith(KIT));
     const offenders: string[] = [];
     for (const file of tree) {
       if (!/\.(css|ts|tsx|html)$/.test(file)) continue;

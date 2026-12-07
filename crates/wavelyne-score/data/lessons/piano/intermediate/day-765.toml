@@ -1,0 +1,65 @@
+day = 765
+title = "Staccato at ♩ = 84"
+minutes = 25
+gate = "st765-ab"
+
+[[step]]
+kind = "review"
+item = "day-741/t741-ab"
+text = "Warm up: A flat major, staccato, where you left it."
+
+[[step]]
+kind = "read"
+text = "Four staccato scales, pushed towards ♩ = 84. At this speed the bounce is tiny — barely a lift from the wrist — and the fingers stay almost touching the keys. Evenness first, speed second: if the notes start to clump into groups, go back down a rung."
+
+[[step]]
+kind = "timed"
+exercise = "st765-e"
+text = "E major, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "st765-csm"
+text = "C sharp harmonic minor, hands together, staccato."
+
+[[step]]
+kind = "break"
+text = "A short break. Shake out your wrists."
+
+[[step]]
+kind = "timed"
+exercise = "st765-ab"
+text = "A flat major, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "st765-fm"
+text = "F harmonic minor, hands together, staccato."
+
+[[exercise]]
+id = "st765-e"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "st765-csm"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "st765-ab"
+tempo = 76
+ladder = { from = 76, to = 84, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "st765-fm"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 55, spread = 40, touch = "staccato" }

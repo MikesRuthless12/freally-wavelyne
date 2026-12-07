@@ -1,0 +1,95 @@
+day = 18
+title = "The thumbs"
+minutes = 25
+gate = "thumbs-beat"
+
+[[step]]
+kind = "review"
+item = "day-005/basic-beat"
+text = "Warm up with the basic beat on your two index fingers."
+
+[[step]]
+kind = "read"
+text = """
+Your left index finger has been doing two jobs, the kick and the snare. Today it hands the kick to your **left thumb**. The thumb is strong, sits low and is always close by, so it makes a natural kick finger, and it leaves the index finger free to stay over the snare.
+
+The thumb plays like the fingers: a small drop from its base, landing on the side of its tip, and straight back up. The wrist stays still.
+"""
+
+[[step]]
+kind = "read"
+text = """
+This is where the Performance layout shines: its kick sits on the two middle pads of the bottom row, right under the thumbs, with the snare just above. In Default the kick is the bottom-left pad, a longer reach; follow the hands on the stage, or try Performance today and feel the difference.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-backbeat"
+view = "top"
+text = "The left hand alone: the thumb on the kick, the index finger on the snare."
+
+[[step]]
+kind = "try"
+exercise = "thumb-backbeat"
+text = "Wait mode: thumb, finger, thumb, finger. Let each one rest over its own pad."
+
+[[step]]
+kind = "timed"
+exercise = "thumb-backbeat"
+text = "In time: the backbeat from one hand, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Rub your palms together for a few seconds, then let your hands rest."
+
+[[step]]
+kind = "read"
+text = """
+Now your right index finger joins with the hats, and the basic beat is back with three fingers instead of two: the left thumb on the kick, the left index on the snare, the right index on the hats. Each finger has its own drum, and nothing has to travel.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumbs-beat"
+slow = true
+text = "Watch the three fingers, each over its own pad."
+
+[[step]]
+kind = "try"
+exercise = "thumbs-beat"
+text = "Wait mode first: on the beats the stage waits for both pads."
+
+[[step]]
+kind = "timed"
+exercise = "thumbs-beat"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "thumbs-beat"
+text = "One take with the thumb on the kick, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 18: the thumb on the kick, and a finger for every drum. Tomorrow the thumb takes on the kicks between the beats.
+"""
+
+[[exercise]]
+id = "thumb-backbeat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 4, kick = "x.x. x.x.", snare = ".x.x .x.x", sticking = "L1 L2 L1 L2  L1 L2 L1 L2" }
+check = { window = 120 }
+
+[[exercise]]
+id = "thumbs-beat"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x.", hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2" }
+check = { window = 120 }

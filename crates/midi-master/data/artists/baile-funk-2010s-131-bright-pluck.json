@@ -1,0 +1,118 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-131-bright-pluck",
+  "type": "artist",
+  "name": "Baile Funk 2010s · 131 BPM · bright pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2012-2019",
+  "genres": [
+    "funk carioca",
+    "rnb",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "rnb-2000s",
+    "dance-pop",
+    "reggaeton"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 134,
+      "mode": 131
+    },
+    "halfTime": false
+  },
+  "melody": {
+    "register": [
+      48,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "long_arc",
+    "intervals": {
+      "step": 0.72,
+      "third": 0.2,
+      "leap": 0.08
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "articulation": "legato",
+    "endVariation": true,
+    "octaveJumpProb": 0.12,
+    "emptyBarBias": 0.02,
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "triangle"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ]
+    }
+  }
+}

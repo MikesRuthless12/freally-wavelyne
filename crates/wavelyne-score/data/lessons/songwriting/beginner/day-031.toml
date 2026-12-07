@@ -1,0 +1,55 @@
+day = 31
+title = "The second A says more"
+minutes = 30
+gate = "a2"
+
+[[step]]
+kind = "make"
+id = "next"
+tool = "notebook"
+text = "Warm up: three things that could happen just after the moment in your first A, a line each."
+minutes = 3
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+The second A sings the same tune with new words. It has the verse's job: move on. Same melody, same last line, but the first three lines take the listener a step further — a later moment, a closer look, a consequence.
+
+Because the tune doesn't change, the words have to fit its stresses. A line that worked in the first A tells you where the strong beats are; the new line has to put its heavy syllables in the same places.
+
+Today the A sections rhyme in pairs: lines one and two together, lines three and four together — **AABB**. That means the title, your fourth line, rhymes with the third line in every A.
+"""
+
+[[step]]
+kind = "make"
+id = "a2"
+tool = "lyrics"
+text = "Rework the first A to rhyme in pairs, then write the second A's words over the same tune: new detail, the same last line, rhyming the same way."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["scheme:verse:AABB", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, then read the second A aloud once."
+
+[[step]]
+kind = "read"
+text = """
+Read the second A against the tune, syllable by syllable. The stress marks under each note show where a heavy syllable has landed on a light beat. Swapping a word is usually enough: "remember" for "recall", "the window" for "a window".
+"""
+
+[[step]]
+kind = "make"
+id = "a2-2"
+tool = "lyrics"
+text = "Wherever the second A puts a stressed syllable on a weak beat, swap the word for one that fits the tune's stresses."
+targets = ["stress:75", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: what the second A tells the listener that the first didn't."
+targets = ["items:1"]

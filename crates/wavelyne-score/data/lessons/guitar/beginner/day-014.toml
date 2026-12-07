@@ -1,0 +1,90 @@
+day = 14
+title = "Review: three chords"
+minutes = 25
+review = true
+gate = "week-two-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week your fretting hand learned to hold whole shapes: Em, A and D, each tested string by string, then strummed on the beat and changed in time. Today each comes back once, then a new song.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/em-quarters"
+text = "Em on the beat."
+
+[[step]]
+kind = "review"
+item = "day-009/a-quarters"
+text = "A, from the A string."
+
+[[step]]
+kind = "review"
+item = "day-011/d-quarters"
+text = "D, from the D string."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the guitar down and shake out your hands."
+
+[[step]]
+kind = "review"
+item = "day-010/em-a-bars"
+text = "Em to A."
+
+[[step]]
+kind = "review"
+item = "day-012/a-d-bars"
+text = "A to D, with the guide finger."
+
+[[step]]
+kind = "review"
+item = "day-013/three-chord-song"
+text = "The three-chord song."
+
+[[step]]
+kind = "read"
+text = """
+Today's song has a new rhythm: two quarter-note strums, then a half note that rings for two beats — "**down, down, down-hold**". The held strum gives you a moment to breathe, and to get ready for the change.
+
+It opens on Em, goes through D and A, and comes home to Em. In bar 7, A and D share the bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-two-song"
+view = "front"
+text = "Eight bars: down, down, down-hold."
+
+[[step]]
+kind = "try"
+exercise = "week-two-song"
+text = "Wait mode first, to learn the chords' order."
+
+[[step]]
+kind = "timed"
+exercise = "week-two-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-two-song"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's two weeks: single notes on three strings, three chords and the changes between them. Next week, two more chords, and the strumming hand starts moving up as well as down.
+"""
+
+[[exercise]]
+id = "week-two-song"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+2+3+0+0+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 h 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 h 0+1+2+3+0 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 h 0+2+3+0+0+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 h 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 w 0+2+3+0+0+0"
+check = { window = 150 }

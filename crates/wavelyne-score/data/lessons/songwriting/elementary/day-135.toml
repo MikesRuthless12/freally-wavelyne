@@ -1,0 +1,50 @@
+day = 135
+title = "A bridge that sounds different"
+minutes = 30
+gate = "bridge-sound"
+
+[[step]]
+kind = "free"
+exercise = "turn"
+seconds = 90
+text = "Over the loop, play your chorus's first phrase, then try it again starting on a different note. Listen to how new chords under an old phrase change it."
+
+[[step]]
+kind = "read"
+text = """
+A bridge changes how the song sounds, not only what it says. The usual moves: take parts away (a bridge with only chords and melody feels like a quiet room after a party), move the melody to another register, change its rhythm to longer or shorter notes, start on a chord other than home.
+
+The energy usually dips in the bridge so the last chorus can climb back. The **form** target reads the song's sections in order: *verse-chorus-bridge* means verses and choruses with a bridge before a last chorus. The **parts** target asks that no more than a given number of parts play in a kind of section.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-sound"
+tool = "song"
+minutes = 10
+text = "Switch parts off in the bridge until three or fewer play, and record a bridge melody that sits somewhere the verse and the chorus don't."
+targets = ["form:verse-chorus-bridge", "parts:bridge:3", "melody:bridge", "energy:hook:bridge"]
+
+[[step]]
+kind = "read"
+text = """
+**Drop-out** passes when a part sits out a section between two that it plays in. Drums that stop for the bridge and come back for the last chorus are the commonest example, and their return is often the biggest moment in the song.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge-gap"
+tool = "song"
+minutes = 5
+text = "Let one part sit out the bridge and come back for the last chorus."
+targets = ["drop-out"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *bridge*. Play from the second chorus to the end and listen for the return."
+
+[[exercise]]
+id = "turn"
+tempo = 100
+meter = [4, 4]
+chords = { key = "C", progression = "IV V iii vi", hand = "left", pattern = "blocked" }

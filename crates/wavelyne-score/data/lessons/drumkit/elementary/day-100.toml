@@ -1,0 +1,98 @@
+day = 100
+title = "The twelve-bar form"
+minutes = 30
+gate = "twelve-bar-form"
+
+[[step]]
+kind = "review"
+item = "day-099/eight-bar-form"
+text = "Warm up: the eight-bar form, verse to chorus."
+
+[[step]]
+kind = "read"
+text = """
+A hundred Days. Today's form is **twelve bars**: three four-bar phrases, each ending with a fill, and each fill a little bigger than the last.
+
+The first phrase ends with a **one-beat** fill on the rack toms, landing on the left crash. The second ends with a **two-beat** fill, four on the snare and then down the floor toms, landing on the right crash, which opens the chorus. The third phrase is that chorus on the ride, and it ends with the **bar-long** fill round the whole kit, onto both crashes.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Growing fills are one of the drummer's best tools for shaping a song: each one tells the band and the listener that the music is building. Before playing the whole form, play the three fills one after another, each in its own bar, so the hands know all three.
+
+On the stage the fills travel further each time: up on the rack toms, then down to the floor toms, then all the way round.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-fills"
+view = "front"
+text = "The three fills in a row: one beat, two beats, a whole bar."
+
+[[step]]
+kind = "try"
+exercise = "three-fills"
+text = "In Wait mode, slowly through all three."
+
+[[step]]
+kind = "timed"
+exercise = "three-fills"
+text = "With the click on beat one. Land each one on its crash."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room once, and sit back down ready."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole twelve-bar form and its landing, with the click on the first beat of every other bar. Count the bars out loud all the way: "**ONE**-two-three-four … **TWELVE**-two-three-four".
+
+Then once from memory, the sheet hidden, the way you'd play it with a band.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "twelve-bar-form"
+text = "Twelve bars: three phrases, three growing fills."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-bar-form"
+text = "Faster as you pass. Count the bars."
+
+[[step]]
+kind = "timed"
+exercise = "twelve-bar-form"
+memory = true
+reps = 1
+text = "Now from memory: the sheet is hidden. Let the fills tell you where you are."
+
+[[step]]
+kind = "perform"
+exercise = "twelve-bar-form"
+text = "One take, the whole form, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 100, and a twelve-bar form from memory. Think how far the hands and feet have come: shuffles and swing, the ride and its bell, brushes and rods, and now fills of every length round the whole kit. Next the click steps back further still, until the time is all yours.
+"""
+
+[[exercise]]
+id = "three-fills"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "x.x. x.x. x.x. .... | ..x. x.x. .... .... | ..x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", snare = ".... x... .... .... | .... x... xxxx .... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", tom1 = ".... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x.x. .... | x... .... x... .... | x... .... x.x. .... | x... x... x... x... | x... .... .... ....", sticking = "-------RLRL  -----RLRLRLRL  ----------  RLRLRLRLRLRLRLRL  LR" }
+check = { window = 100 }
+
+[[exercise]]
+id = "twelve-bar-form"
+tempo = 92
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 80, to = 92, step = 4 }
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx .... | .... X... .... X... | .... X... .... X... | .... X... .... X... | xxxx .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", kick = "x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... x... x... x... | x... .... .... ....", sticking = "----------  ----------  ----------  -------RLRL  ----------  ----------  ----------  -----RLRLRLRL  ----------  ----------  ----------  RLRLRLRLRLRLRLRL  LR" }
+check = { window = 80, accents = "written" }

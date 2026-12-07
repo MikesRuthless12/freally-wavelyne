@@ -1,0 +1,149 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "disco-1970s-128-analog-sequencer",
+  "type": "producer",
+  "name": "Disco 1970s · 128 BPM · analog sequencer",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "disco"
+  ],
+  "era": "1977-present",
+  "genres": [
+    "disco",
+    "dance"
+  ],
+  "relatedGenres": [
+    "disco",
+    "house",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 110,
+      "max": 130,
+      "mode": 128
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.4,
+      "openHat": {
+        "prob": 0.85,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      8,
+      14
+    ],
+    "register": [
+      64,
+      92
+    ],
+    "chordToneBias": 0.9,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "moog_sequencer"
+  },
+  "countermelody": {
+    "densityRatio": 0.35,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick",
+        "octave_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        6,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "bIII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 3
+      }
+    ],
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.95
+  }
+}

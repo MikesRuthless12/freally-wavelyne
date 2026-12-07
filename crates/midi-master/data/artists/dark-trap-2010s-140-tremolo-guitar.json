@@ -1,0 +1,245 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-trap-2010s-140-tremolo-guitar",
+  "type": "artist",
+  "name": "Dark Trap 2010s · 140 BPM · tremolo guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dark-trap"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "rap",
+    "horrorcore",
+    "underground",
+    "trap metal"
+  ],
+  "relatedGenres": [
+    "dark-trap",
+    "chicago-drill",
+    "cloud-rap",
+    "metal",
+    "phonk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "scales": {
+      "values": [
+        "phrygian",
+        "locrian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        112,
+        127
+      ],
+      "main": [
+        104,
+        111
+      ],
+      "ghost": [
+        72,
+        88
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "syncopation": 0.5,
+      "tresilloBias": 0.7
+    },
+    "snare": {
+      "transient": "hard",
+      "ghost": {
+        "prob": 0.18,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.4,
+          0.55
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.4,
+      "velocities": {
+        "main": [
+          0.5,
+          0.75
+        ],
+        "ghost": [
+          0.28,
+          0.44
+        ]
+      },
+      "rolls": {
+        "freqPerBar": 0.3
+      }
+    },
+    "percs": {
+      "lanes": [
+        "crash",
+        "impact",
+        "reverse",
+        "riser"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -3
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.15,
+      "distortion": "saturated",
+      "distortionWet": [
+        0.5,
+        0.75
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      88
+    ],
+    "densityPerBar": [
+      8,
+      16
+    ],
+    "structure": "riff_loop",
+    "twoBarCellRepeat": true,
+    "intervals": {
+      "step": 0.8,
+      "third": 0.14,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.28,
+      "arch": 0.12
+    },
+    "halfStepDissonance": 0.5,
+    "chordToneBias": 0.4,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "tremolo_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.35,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "bell_echo",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.92,
+      "seventh": 0.07,
+      "ninth": 0.01
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        46,
+        68
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "modes": [
+    {
+      "name": "straight",
+      "weight": 4,
+      "session": {
+        "halfTime": false
+      },
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24"
+        }
+      }
+    },
+    {
+      "name": "half-time",
+      "weight": 3,
+      "session": {
+        "halfTime": true
+      },
+      "drums": {
+        "snare": {
+          "placement": "halftime_3"
+        },
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          6,
+          12
+        ]
+      }
+    }
+  ]
+}

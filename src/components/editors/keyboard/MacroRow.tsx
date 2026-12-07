@@ -3,7 +3,7 @@
  *
  * ▶ Owner instruction, 2026-09-01: *"i want the same 'Drive', 'Reverb' pitch
  * modulation type of knobs above the virtual keyboard that 'Freally MIDI
- * Master' has inside of 'Freally Ronin's Piano roll as well"*. That rack is the
+ * Master' has inside of 'Freally Wavelyne's Piano roll as well"*. That rack is the
  * plugin's `partFx`, and TASK-195 § 4 is this.
  *
  * ## ⛔ The words are the plugin's, not the DSP's
@@ -33,15 +33,22 @@
  * pill is where a producer now learns which instruments have it, and both read
  * the same `has_pitch_mod`, so they cannot disagree.
  *
- * ## ⛔ Nothing here is a fifth piece of state
+ * ## ⛔⛔ All six are the TRACK'S STRIP — one control, two views
  *
- * Four of the six are `registry::MACRO_PARAMS` — the last four controls of
- * whichever instrument the armed track carries — so they persist in the
- * `.ronin` file, travel in a chain preset and appear in a pasteable recipe
- * string with no new machinery.
+ * ▶ Owner, 2026-10-10: *"do i really need all these knobs here on the mixer
+ * panels for each different track? don't i have this below my piano rolls"*.
+ * Room, Echo, Heat and Pitch Mod were the instrument's four macro parameters
+ * (`registry::MACRO_PARAMS`), while the mixer strip carried a Room, an Echo, a
+ * Heat and a Pitch Mod of its own (`strip.rs`) — two reverbs under one name on
+ * every instrument track. ⛔ Now the rack's four ARE the strip's: the same value
+ * the mixer's knob grid draws, moved through the same `setStripFx`, saved,
+ * undone, heard by every peer and automatable as the strip's. ⚠ The strip's
+ * Pitch Mod is `synth::pitch_fx::PitchFx` itself and its effects run
+ * in the family's order, so a part's sound keeps its shape. The instrument's own
+ * macros are still its parameters, on its device face.
  *
  * ⛔ **And Gain and Pan are the TRACK's**, not a second pair. The plugin's rack
- * carries them because a generator there has no mixer strip; Ronin has one, and
+ * carries them because a generator there has no mixer strip; Wavelyne has one, and
  * a second gain beside it would be two controls doing one job — which this
  * codebase's own rule says will eventually disagree. So these two move the strip
  * through `mixer_set_gain` / `mixer_set_pan`, and the mixer and the rack show
@@ -50,22 +57,29 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { setGain, setPan } from '../../../state/mixer';
+import { setGain, setPan, setStripFx, useMixer } from '../../../state/mixer';
 import { Knob } from '../../controls/Knob';
-import { travelFromValue, valueFromTravel } from '../../devices/taper';
+import { PAN_TYPED, formatPan } from '../../mixer/pan';
+import { STRIP_FX } from '../../mixer/stripFx';
 
 import type { ArmedPanel } from '../../../bindings/ArmedPanel';
 
 /**
- * ⛔ The four that come from the instrument, in the order the registry declares
- * them, each with the word the plugin uses for it.
+ * ⛔ The strip's four effects the rack draws, in the plugin's order (reverb,
+ * delay, drive, pitch), each with the word the plugin uses for it. Ranges,
+ * steps and readings are the strip's own table (`mixer/stripFx.ts`).
  */
-const MACROS = [
-  { id: 'macro_reverb', word: 'reverb' },
-  { id: 'macro_delay', word: 'delay' },
-  { id: 'macro_drive', word: 'drive' },
-  { id: 'macro_pitch', word: 'pitchMod' },
-] as const;
+const RACK = (
+  [
+    { field: 'room', word: 'reverb' },
+    { field: 'echo', word: 'delay' },
+    { field: 'heat', word: 'drive' },
+    { field: 'pitchMod', word: 'pitchMod' },
+  ] as const
+).flatMap(({ field, word }) => {
+  const knob = STRIP_FX.find((each) => each.field === field);
+  return knob === undefined ? [] : [{ knob, word }];
+});
 
 /**
  * ⛔ **How far the Gain knob travels**, in decibels.
@@ -87,12 +101,20 @@ export interface MacroRowProps {
    * would be a second place that could pick differently.
    */
   readonly armed: ArmedPanel | null;
-  /** Moves one of the instrument's own controls, by its index in its list. */
-  readonly onChange: (index: number, value: number) => void;
 }
 
-export function MacroRow({ armed, onChange }: MacroRowProps) {
+export function MacroRow({ armed }: MacroRowProps) {
   const { t } = useTranslation();
+
+  // ⛔⛔ **GAIN AND PAN, READ FROM THE STRIP ITSELF** — IB4. ▶ They drew from
+  // `armed.gainDb` / `armed.pan`, a snapshot read when the track was selected
+  // and never again — so the fader, or these very knobs, moved the strip and
+  // the rack stayed where it was. ⚠ The header calls these a VIEW over the
+  // mixer strip; this is what makes that true. Above the gate, because a hook
+  // may not follow an early return.
+  const strip = useMixer((store) =>
+    armed === null ? undefined : store.strips.find((each) => each.trackId === armed.track),
+  );
 
   // ⛔⛔ **THE GATE.** Not drawn at all on an instrument whose pitch cannot be
   // modulated — the owner's instruction above. `pitchMod` is answered by
@@ -100,46 +122,30 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
   // on.
   if (armed === null || !armed.pitchMod) return null;
 
-  // ⚠ Indexed against the FULL list, because that index is what the backend
-  // takes — `device_set_param` addresses a control by its position.
-  const macros = MACROS.flatMap(({ id, word }) => {
-    const index = armed.panel.params.findIndex((param) => param.id === id);
-    if (index === -1) return [];
-    const param = armed.panel.params[index];
-    if (param === undefined) return [];
-    return [{ param, index, word }];
-  });
-
   return (
     <div
       data-fluid-row
-      className="ronin-macro-row"
+      className="wavelyne-macro-row"
       data-testid="macro-row"
       role="group"
       aria-label={t('editor.sound.label')}
     >
-      {macros.map(({ param, index, word }) => (
+      {RACK.map(({ knob, word }) => (
+        // ⛔⛔ **The strip's own effect**, the same value the mixer's knob grid
+        // draws — see the header. Zero is the stage switched out.
         <Knob
-          key={param.id}
+          key={knob.field}
           // ⛔ **The plugin's word, not the DSP's name.** See the header.
           label={t(`editor.sound.${word}`)}
-          // ⛔⛔ **IN TRAVEL, exactly as `DevicePanel` does it.** A knob's value
-          // here is 0..1 and the taper turns it back into the parameter's own
-          // units. ⚠ Doing it any other way would be a second opinion about
-          // what a knob's position means, and the two would disagree the first
-          // time a logarithmic control appeared in the row.
-          value={param.travel}
-          min={0}
-          max={1}
-          defaultValue={travelFromValue(param, param.default)}
-          step={0.01}
-          testId={`macro-${param.id}`}
-          // ⛔ The readouts the BACKEND made, so the row and the device card
-          // cannot format the same number differently.
-          format={(_value, fine) => (fine ? param.readoutFine : param.readout)}
-          detent={param.detent === null ? undefined : travelFromValue(param, param.detent)}
-          onChange={(travel) => {
-            onChange(index, valueFromTravel(param, travel));
+          value={strip?.fx?.[knob.field] ?? 0}
+          min={knob.min}
+          max={knob.max}
+          defaultValue={0}
+          step={knob.step}
+          format={knob.format}
+          testId={`macro-${knob.field}`}
+          onChange={(value) => {
+            void setStripFx(armed.track, knob.field, value);
           }}
         />
       ))}
@@ -148,7 +154,8 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
           are a view over the track rather than two more device parameters. */}
       <Knob
         label={t('editor.sound.gain')}
-        value={armed.gainDb}
+        // ⚠ The snapshot only until the mixer has answered — see IB4 above.
+        value={strip?.gainDb ?? armed.gainDb}
         min={GAIN_MIN_DB}
         max={GAIN_MAX_DB}
         defaultValue={0}
@@ -165,19 +172,19 @@ export function MacroRow({ armed, onChange }: MacroRowProps) {
       />
       <Knob
         label={t('editor.sound.pan')}
-        value={armed.pan}
+        value={strip?.pan ?? armed.pan}
         min={-1}
         max={1}
         defaultValue={0}
         step={0.01}
         testId="macro-pan"
         // ⚠ `C` at centre, then `L`/`R` with the percentage — the reading every
-        // DAW uses, and the one the mixer strip already shows.
-        format={(value) => {
-          const at = Math.round(Math.abs(value) * 100);
-          if (at === 0) return 'C';
-          return `${value < 0 ? 'L' : 'R'}${at}`;
-        }}
+        // DAW uses, and ONE formatter with the mixer strip's, so the two cannot
+        // read one pan two ways.
+        format={formatPan}
+        // ⛔ **CRB6: typed in the same percentage.** `50` is R50, not the far
+        // right — see `PAN_TYPED`.
+        typed={PAN_TYPED}
         detent={0}
         onChange={(value) => {
           void setPan(armed.track, value);

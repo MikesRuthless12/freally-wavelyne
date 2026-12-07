@@ -1,0 +1,64 @@
+day = 755
+title = "Sarabande: two plain voices"
+minutes = 25
+gate = "sara755-a"
+
+[[step]]
+kind = "review"
+item = "day-754/sara754-rh"
+text = "Warm up: the plain tune, bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Put the two voices together, still plain. Listen to them as two singers: the bass is not an accompaniment but a second line with its own shape, walking down from G to D over the first four bars, then down again to the low D at bar 8.
+
+Bar 8 ends the first half on a D major chord — the dominant — so the music sounds open, like a question waiting for the second half to answer it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sara755-a"
+text = "Bars 1–8, both voices, plain and slow."
+
+[[step]]
+kind = "timed"
+exercise = "sara755-a"
+text = "In time, up the ladder. Both voices smooth and singing."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "sara755-b-rh"
+text = "A first look at bars 9–16, the plain tune."
+
+[[step]]
+kind = "perform"
+exercise = "read755"
+text = "Sight-reading: eight bars in G minor, in three."
+
+[[exercise]]
+id = "sara755-a"
+tempo = 56
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "Bb4 q, D5 h | Eb5 q, C5 h | C5 q, A4 h | Bb4 q, G4 h | G5 q, Eb5 h | C5 q, Eb5 h | D5 q, A4 h | F#4 h."
+left = "G3 h, F3 q | Eb3 h, C3 q | D3 h, C3 q | Bb2 h, G2 q | Eb3 h, Eb2 q | C3 h. | D3 h. | D2 h."
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "sara755-b-rh"
+tempo = 60
+meter = [3, 4]
+right = "D5 q, F5 h | Eb5 q, C5 h | D5 q, Bb4 h | Bb4 q, Eb5 h | Eb5 q, G5 h | D5 q, C5 h | Bb4 q, A4 h | G4 h."
+check = { window = 70 }
+
+[[exercise]]
+id = "read755"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 7551 }
+check = { window = 90 }

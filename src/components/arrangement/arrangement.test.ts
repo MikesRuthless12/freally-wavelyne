@@ -103,7 +103,7 @@ const FOUR_FOUR: TimeSigMark[] = [{ tick: 0, numerator: 4, denominator: 4 }];
 describe('the ruler', () => {
   it('counts bars from one, never from zero', () => {
     // ⚠ Bar 0 beat 0 is an off-by-one waiting to reach a ruler, a locator and a
-    // bounce range. `ronin_audio::transport` counts from one too.
+    // bounce range. `wavelyne_audio::transport` counts from one too.
     expect(barBeatAt(0, PPQ, FOUR_FOUR)).toEqual({ bar: 1, beat: 1 });
     expect(barBeatAt(BAR, PPQ, FOUR_FOUR)).toEqual({ bar: 2, beat: 1 });
     expect(barBeatAt(BAR + PPQ * 2, PPQ, FOUR_FOUR)).toEqual({ bar: 2, beat: 3 });
@@ -417,6 +417,9 @@ function recorder(): { ctx: CanvasRenderingContext2D; recorded: Recorded } {
     lineTo: () => recorded.calls.push('lineTo'),
     closePath: () => recorded.calls.push('closePath'),
     fill: () => recorded.calls.push('fill'),
+    // ⛔ TASK-679I: a waveform is the fleet kit's paths (its band filled, its edges stroked).
+    stroke: () => recorded.calls.push('stroke'),
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
     rect: () => recorded.calls.push('rect'),
     clip: () => recorded.calls.push('clip'),
     setLineDash: () => recorded.calls.push('setLineDash'),
@@ -433,7 +436,8 @@ const PALETTE: Palette = {
   gridBeat: '#444444',
   text: '#eeeeee',
   textMuted: '#888888',
-  primary: '#a855f7',
+  primary: '#91f029',
+  primaryInk: '#2d6a06',
   signal: '#22d3ee',
   trackAudio: '#22d3ee',
   trackMidi: '#a855f7',
@@ -462,6 +466,7 @@ function frame(overrides: Partial<Frame> = {}): Frame {
     drawing: null,
     blade: null,
     recording: null,
+    dropTarget: null,
     ...overrides,
   };
 }
@@ -581,13 +586,49 @@ describe('painting clips', () => {
             sampleRate: 48_000,
             low: [0, 40, 80, 120],
             high: [255, 200, 160, 140],
+            rms: [],
             truncated: false,
             sha256: [],
           },
         },
       }),
     );
-    expect(recorded.fills.length).toBeGreaterThan(bare.recorded.fills.length);
+    // ⛔ TASK-679I: drawn in depth by the kit's pen, its band filled and its top and foot
+    // stroked, lit: three more paths than the bare clip's frame.
+    const count = (calls: string[], name: string) => calls.filter((call) => call === name).length;
+    expect(count(recorded.calls, 'fill')).toBeGreaterThan(count(bare.recorded.calls, 'fill'));
+    expect(count(recorded.calls, 'stroke') - count(bare.recorded.calls, 'stroke')).toBe(2);
+  });
+
+  it('⛔ lights the loudness the engine measured inside the band, and none it did not', () => {
+    // ⛔ TASK-679I: the waveform in depth — the band soft, the loudness (each bucket's RMS) lit
+    // inside it. ⚠ With no loudness measured (an older engine's peaks) the band is drawn alone:
+    // the kit draws no loudness nobody measured.
+    const audio = clip({ id: 'wave', content: 'audio', sourceId: 'take-1' });
+    const fills = (rms: number[]) => {
+      const { ctx, recorded } = recorder();
+      paint(
+        ctx,
+        frame({
+          clips: [audio],
+          peaks: {
+            'take-1': {
+              framesPerPeak: 512,
+              frames: 48_000,
+              channels: 1,
+              sampleRate: 48_000,
+              low: [0, 40, 80, 120],
+              high: [255, 200, 160, 140],
+              rms,
+              truncated: false,
+              sha256: [],
+            },
+          },
+        }),
+      );
+      return recorded.calls.filter((call) => call === 'fill').length;
+    };
+    expect(fills([200, 150, 90, 40]) - fills([])).toBe(1);
   });
 });
 

@@ -1,0 +1,53 @@
+day = 119
+title = "Review: arpeggios"
+minutes = 25
+review = true
+gate = "harp"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Four weeks into Elementary: two-octave scales in four keys, hands together in C and G, six arpeggios, and pieces that move around the keyboard.
+"""
+
+[[step]]
+kind = "review"
+item = "day-113/arp-g-rh"
+text = "The G arpeggio."
+
+[[step]]
+kind = "review"
+item = "day-115/arp-dm-lh"
+text = "The D minor arpeggio, left hand."
+
+[[step]]
+kind = "review"
+item = "day-099/f-two-rh"
+text = "F major two octaves."
+
+[[step]]
+kind = "review"
+item = "day-111/peddlers-both"
+text = "Korobeiniki."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "harp"
+text = "Perform Harp Song."
+
+[[exercise]]
+id = "harp"
+tempo = 76
+meter = [3, 4]
+right = "E4 h 2, G4 q 4 | A4 h 5, F4 q 3 | D4 h 2, F4 q 4 | E4 h. 3 | C4 q 1, E4 q 2, A4 q 5 | F4 h 4, G4 q 5 | F4 q 4, E4 q 3, D4 q 2 | C4 h. 1"
+left = "C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, E3 e 4, G3 e 2, C4 e 1, G3 e 2, E3 e 4 | A2 e 5, C3 e 4, E3 e 2, A3 e 1, E3 e 2, C3 e 4 | C3 e 5, F3 e 3, A3 e 2, C4 e 1, A3 e 2, F3 e 3 | B2 e 5, D3 e 4, F3 e 2, G3 e 1, F3 e 2, D3 e 4 | C3 e 5, G3 e 2, C4 h 1"
+check = { window = 80, balance = 10, pedal = "legato" }

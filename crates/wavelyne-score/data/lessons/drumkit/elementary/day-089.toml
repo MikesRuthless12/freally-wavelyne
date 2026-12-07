@@ -1,0 +1,91 @@
+day = 89
+title = "Verse, fill, chorus"
+minutes = 25
+gate = "song-section"
+
+[[step]]
+kind = "review"
+item = "day-088/rods-song"
+text = "Warm up with rods: the whole ballad."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a checkpoint, so today puts the last three weeks into one song section, with sticks.
+
+The **verse** is quiet: eighths on the hats, the cross-stick on two and four, soft kicks, heel-down. At the end of bar four a one-beat **fill** in sixteenths on the snare, R L R L, takes you into the **chorus**: a crash, then the ride's bow on the eighths with the bell and an accented snare together on two and four, every kick heel-up.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The fill is the doorway, and the left hand has to get through it in time: from the cross-stick on two, it turns the stick back to play the fill's second and fourth notes. Then the chorus asks for everything bigger at once.
+
+On the stage everything changes at the crash: the right hand moves from the hats to the ride, the left hand from the cross-stick to a full backbeat, the right heel lifts. First just the doorway: a bar of verse, the bar with the fill, and the first bar of chorus.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "verse-to-chorus"
+view = "front"
+text = "Verse, the fill, the first bar of the chorus."
+
+[[step]]
+kind = "try"
+exercise = "verse-to-chorus"
+text = "In Wait mode, slowly through the doorway."
+
+[[step]]
+kind = "timed"
+exercise = "verse-to-chorus"
+text = "With the click. Quiet, fill, BIG."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and walk round the room once before the whole section."
+
+[[step]]
+kind = "read"
+text = """
+The whole section is eight bars and a landing: four bars of verse with the fill at the end of bar four, four bars of chorus, and a **two-beat fill** in bar eight, sixteenths on the snare on beat three, then two on the high tom and two on the floor tom on beat four, into the final crash.
+
+The click is on beat one only. Count the bars out loud, and feel the song grow at bar five.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "song-section"
+text = "Eight bars and the landing: verse, fill, chorus, fill."
+
+[[step]]
+kind = "timed"
+exercise = "song-section"
+text = "Faster as you pass. Count the bars."
+
+[[step]]
+kind = "perform"
+exercise = "song-section"
+text = "One take, the whole song section."
+
+[[step]]
+kind = "read"
+text = """
+That's a song section from quiet to big. Tomorrow's checkpoint looks back over the ride, the bell, the feet, brushes and rods.
+"""
+
+[[exercise]]
+id = "verse-to-chorus"
+tempo = 76
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x.x.x.x.x.x.x. x.x.x.x.x.x..... ................", crossstick = "....x.......x... ....x........... ................", snare = "................ ............xxxx ....X.......X...", crash = "................ ................ x...............", ride = "................ ................ ..x...x.x.x...x.", bell = "................ ................ ....x.......x...", kick = "g.......g.g..... g.......g....... X.......X.X.....", sticking = "----------  -------RLRL  ----------" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "song-section"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 16, hat = "x.x.x.x.x.x.x.x. x.x.x.x.x.x.x.x. x.x.x.x.x.x.x.x. x.x.x.x.x.x..... ................ ................ ................ ................ ................", crossstick = "....x.......x... ....x.......x... ....x.......x... ....x........... ................ ................ ................ ................ ................", snare = "................ ................ ................ ............xxxx ....X.......X... ....X.......X... ....X.......X... ....X...xxxx.... ................", tom1 = "................ ................ ................ ................ ................ ................ ................ ............xx.. ................", tom3 = "................ ................ ................ ................ ................ ................ ................ ..............xx ................", crash = "................ ................ ................ ................ x............... ................ ................ ................ x...............", ride = "................ ................ ................ ................ ..x...x.x.x...x. x.x...x.x.x...x. x.x...x.x.x...x. x.x...x......... ................", bell = "................ ................ ................ ................ ....x.......x... ....x.......x... ....x.......x... ....x........... ................", kick = "g.......g.g..... g.......g....... g.......g.g..... g.......g....... X.......X.X..... X.......X.X..... X.......X.X..... X.......X....... X...............", sticking = "----------  ----------  ----------  -------RLRL  ----------  ----------  ----------  -----RLRLRLRL  -" }
+check = { window = 80, accents = "written" }

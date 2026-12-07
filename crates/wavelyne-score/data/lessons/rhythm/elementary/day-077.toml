@@ -1,0 +1,64 @@
+day = 77
+title = "Review: big beats in threes"
+minutes = 25
+review = true
+gate = "week-eleven-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week's big beats came in threes: 9/8 and 12/8, the same rhythm spelt two ways, two hands in compound time, the click gone altogether, and echoes of long bars. Each comes back once before the piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/nine-eight"
+text = "Three big beats in 9/8."
+
+[[step]]
+kind = "review"
+item = "day-072/twelve-eight"
+text = "Four big beats in 12/8."
+
+[[step]]
+kind = "review"
+item = "day-073/twelve-eight-triplets"
+text = "The same threes, spelt in 12/8."
+
+[[step]]
+kind = "review"
+item = "day-075/no-click"
+text = "The lilt with no click at all."
+
+[[step]]
+kind = "review"
+item = "day-076/compound-echo"
+text = "The 12/8 echo, from memory."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk a few steps, and come back to the keys."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars of 12/8 for two keys: the left hand on the four big beats, the right hand in every compound shape. The click counts you in and then stops, the stage from Day 60. The left hand is the only beat you'll hear, so make it a steady one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-eleven-piece"
+text = "Follow both lines and feel the four big beats."
+
+[[step]]
+kind = "perform"
+exercise = "week-eleven-piece"
+text = "One take without stopping, the big beats as steady at the end as at the start."
+
+[[exercise]]
+id = "week-eleven-piece"
+tempo = 75
+meter = [12, 8]
+click = "first"
+rhythm = { key = "C4", pattern = "q e q e q. q. | e e e q. q e q. | q. q. e e e q e | q e q e h. | e e e e e e q. q. | q e e e e q e q. | e e e q e q e q e | w.", left = "q. q. q. q. | q. q. q. q. | q. q. q. q. | q. q. h. | q. q. q. q. | q. q. q. q. | q. q. q. q. | w.", left_key = "C3" }
+check = { held = 0.8 }

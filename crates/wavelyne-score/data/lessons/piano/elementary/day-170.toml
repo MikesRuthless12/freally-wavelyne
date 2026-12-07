@@ -1,0 +1,39 @@
+day = 170
+title = "Sforzando"
+minutes = 25
+gate = "sfz"
+
+[[step]]
+kind = "review"
+item = "day-169/accents"
+text = "Warm up: moving accents."
+
+[[step]]
+kind = "read"
+text = """
+**sf** or **sfz** — *sforzando*, "forced" — is a sudden, strong accent, often in the middle of soft music, as a surprise. Classical composers loved them; Haydn was famous for waking his listeners up this way.
+
+Today, the sonatina's opening with accents on the strong notes of its phrases, in a soft surrounding. The surprise only works if the rest stays soft.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sfz"
+text = "The opening, with accents."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sfz"
+text = "In time: soft, then the surprise, then soft again."
+
+[[exercise]]
+id = "sfz"
+tempo = 88
+meter = [4, 4]
+right = "E5 q 3 >, G5 q 5, E5 q 3, C5 q 1 | D5 q 2 >, F5 q 4, D5 h 2 | E5 q 3, F5 q 4, G5 q 5 >, E5 q 3 | D5 w 2 | E5 q 3 >, G5 q 5, E5 q 3, C5 q 1 | F5 q 4 >, E5 q 3, D5 q 2, F5 q 4 | D5 q 2, F5 q 4 >, E5 q 3, D5 q 2 | C5 w 1"
+left = "C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | B2 e 5, G3 e 1, D3 e 3, G3 e 1, B2 e 5, G3 e 1, D3 e 3, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 e 5, G3 e 1, E3 e 3, G3 e 1 | C3 e 5, A3 e 1, F3 e 2, A3 e 1, C3 e 5, A3 e 1, F3 e 2, A3 e 1 | B2 e 5, G3 e 1, F3 e 2, G3 e 1, B2 e 5, G3 e 1, F3 e 2, G3 e 1 | C3 e 5, G3 e 1, E3 e 3, G3 e 1, C3 h 5"
+check = { window = 80, balance = 8 }

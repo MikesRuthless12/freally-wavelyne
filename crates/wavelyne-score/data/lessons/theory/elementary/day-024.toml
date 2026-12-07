@@ -1,0 +1,72 @@
+day = 24
+title = "Chord jobs: home, away and tension"
+minutes = 25
+gate = "families"
+
+[[step]]
+kind = "review"
+item = "day-023/seven-dim-resolve"
+text = "Warm up: the 7° pulling home."
+
+[[step]]
+kind = "read"
+text = """
+The seven chords fall into three families, by the job they do.
+
+**Home** (the tonic family): the 1, and its stand-ins 6- and 3-, which share two notes with it. **Away** (often called the predominant family): the 4 and the 2-, which lead towards tension. **Tension** (the dominant family): the 5 and the 7°, which pull home.
+
+Most progressions travel home → away → tension → home. Swap any chord for another in its family and the journey still works, with a new colour.
+"""
+
+[[step]]
+kind = "try"
+exercise = "families"
+text = "Home, away, tension, home: 1 4 5 1. Then the same journey with stand-ins: 6- for 1, 2- for 4, then 5 and home."
+
+[[step]]
+kind = "timed"
+exercise = "families"
+text = "In time. Name each chord's family in your head as it goes by."
+
+[[step]]
+kind = "break"
+text = "Rest your hands and look out of a window for a moment."
+
+[[step]]
+kind = "read"
+text = """
+A tension chord doesn't have to resolve at once. Hold it, and the listener leans forward. Producers often hang on the 5 for two bars at the end of a pre-chorus, so the chorus lands with a thump when it finally comes home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "long-five"
+text = "A build: 2-, 4, then the 5 held for two bars. The chorus lands on 1, and runs 1 5 6- 4."
+
+[[step]]
+kind = "chart"
+style = "rnb-2000s"
+seed = 24
+text = "Take the first row of this chart and say each chord's family: home, away or tension. Does the row end with tension or at home?"
+
+[[step]]
+kind = "try"
+exercise = "families"
+memory = true
+text = "From the numbers alone, in C: 1 4 5 1, 6- 2- 5 1."
+
+[[step]]
+kind = "read"
+text = """
+Home, away, tension. From now on, when you meet a new chord, ask which job it does.
+"""
+
+[[exercise]]
+id = "families"
+tempo = 72
+chords = { key = "C", numbers = "1 4 5 1 6- 2- 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "long-five"
+tempo = 80
+chords = { key = "G", numbers = "2- 4 5 5 1 5 6- 4", hand = "left", pattern = "blocked" }

@@ -1,0 +1,124 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2010s-141-chopped-vocal",
+  "type": "producer",
+  "name": "Jersey Club 2010s · 141 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2010s-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "afrobeats",
+    "amapiano",
+    "baltimore-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 155,
+      "mode": 141
+    },
+    "keys": {
+      "values": [
+        "Db",
+        "Dbm",
+        "B",
+        "Bm",
+        "D",
+        "Bb"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2,
+        1,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "shaker",
+        "conga"
+      ]
+    }
+  },
+  "melody": {
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      1,
+      2
+    ],
+    "articulation": "staccato",
+    "twoBarCellRepeat": 0.7
+  },
+  "chords": {
+    "maxChords": 1,
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "hook"
+        ],
+        "weight": 1
+      },
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionBars": {
+      "intro": 4,
+      "verse": 8,
+      "hook": 16,
+      "outro": 4
+    }
+  },
+  "modes": [
+    {
+      "name": "club-edit",
+      "weight": 9,
+      "session": {
+        "bpm": {
+          "min": 138,
+          "max": 145,
+          "mode": 141
+        }
+      }
+    },
+    {
+      "name": "fast-edit",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 150,
+          "max": 155,
+          "mode": 155
+        }
+      }
+    }
+  ]
+}

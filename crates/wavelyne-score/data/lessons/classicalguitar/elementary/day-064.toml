@@ -1,0 +1,89 @@
+day = 64
+title = "Minuet in G: the first half"
+minutes = 25
+gate = "minuet-first"
+
+[[step]]
+kind = "review"
+item = "day-063/shepherds-tune"
+text = "Warm up with Shepherd's Tune."
+
+[[step]]
+kind = "read"
+text = """
+A **minuet** is an old court dance in three: elegant, light, with small, neat steps. The **Minuet in G** is one of the best-loved little pieces ever written, and our arrangement brings it down into the first position, in G major, with its F sharps on the first and fourth strings.
+
+Its melody is made of two kinds of bar: a quarter note followed by a run of four eighths, and a quarter note followed by two more quarters. Keep the eighths light and even, and the quarters crisp, like a dancer's steps.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet-opening"
+view = "front"
+text = "The opening four bars: two runs, each answered by quarter notes."
+
+[[step]]
+kind = "try"
+exercise = "minuet-opening"
+text = "Now you, in Wait mode. i and m taking turns through every run."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-opening"
+text = "With the click, counting “one-and, two-and, three-and”."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, shake out your hands, and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole first half, eight bars. After the opening, the runs turn downward, step by step, and the half ends on a dotted half note, the A on the third string: a pause, like a dancer's bow, before the second half.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minuet-first"
+view = "front"
+text = "Listen once: the first eight bars."
+
+[[step]]
+kind = "try"
+exercise = "minuet-first"
+text = "Wait mode: read every run."
+
+[[step]]
+kind = "timed"
+exercise = "minuet-first"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "minuet-first"
+text = "One take from start to finish, light and elegant."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 64: the Minuet's first half. Tomorrow its second half, and the whole melody.
+"""
+
+[[exercise]]
+id = "minuet-opening"
+tempo = 72
+meter = [3, 4]
+click = "all"
+key = "G"
+right = "D4 q, G3 e, A3 e, B3 e, C4 e | D4 q, G3 q, G3 q | E4 q, C4 e, D4 e, E4 e, F#4 e | G4 q, G3 q, G3 q"
+check = { window = 100 }
+
+[[exercise]]
+id = "minuet-first"
+tempo = 76
+meter = [3, 4]
+click = "all"
+key = "G"
+ladder = { from = 68, to = 88, step = 4 }
+right = "D4 q, G3 e, A3 e, B3 e, C4 e | D4 q, G3 q, G3 q | E4 q, C4 e, D4 e, E4 e, F#4 e | G4 q, G3 q, G3 q | C4 q, D4 e, C4 e, B3 e, A3 e | B3 q, C4 e, B3 e, A3 e, G3 e | F#3 q, G3 e, A3 e, B3 e, G3 e | A3 h."
+check = { window = 100 }

@@ -1,0 +1,70 @@
+day = 86
+title = "Home, away and the pull back"
+minutes = 30
+gate = "jobs"
+
+[[step]]
+kind = "read"
+text = """
+Chords have jobs. Four do most of the work in popular song:
+
+- **1 is home**: rest, arrival, the end of a sentence.
+- **4 is away**: a step outside, open and hopeful. Coming back from 4 to 1 sounds warm and settled.
+- **5 is the pull**: tension that wants to go home. A phrase that stops on 5 is a question.
+- **6- is home's shadow**: it shares two notes with 1, so it feels related, but sadder. Starting a progression on 6- gives a minor feel without leaving the key.
+
+A progression is a little drama of these jobs. 1 4 5 1 leaves home, wanders, pulls, returns. 6- 4 1 5 starts in shadow, finds home, and ends pulling — so it loops forever.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pull"
+text = "1, 4, 5, 1: away, pulled, home."
+
+[[step]]
+kind = "watch"
+exercise = "shadow"
+text = "6-, 4, 1, 5: shadow, away, home — and the pull that starts it again."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 861
+text = "A country-pop song as a chart. Count how many bars sit on 1, 4 and 5."
+
+[[step]]
+kind = "chart"
+style = "neo-soul"
+seed = 862
+text = "A neo-soul song as a chart. Notice the minor chords and the sevenths: the same jobs, in richer colours."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "jobs"
+tool = "notebook"
+text = "Write song 6's chorus chords in numbers, and beside each its job: home, away, pull or shadow."
+minutes = 5
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "two-progressions"
+tool = "notebook"
+text = "Write two four-chord progressions in numbers for a chorus: one ending on the pull, one ending home. A line each."
+targets = ["items:2"]
+
+[[exercise]]
+id = "pull"
+tempo = 80
+meter = [4, 4]
+chords = { key = "G", numbers = "1 4 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "shadow"
+tempo = 80
+meter = [4, 4]
+chords = { key = "G", numbers = "6- 4 1 5", hand = "left", pattern = "blocked" }

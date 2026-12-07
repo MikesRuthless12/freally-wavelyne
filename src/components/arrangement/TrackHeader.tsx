@@ -31,24 +31,28 @@ import {
   setMonitor,
   setMute,
 } from '../../state/mixer';
-import { useMixer } from '../../state/seam';
+import { useArrangement, useMixer } from '../../state/seam';
+import { holderOf, useTakeover } from '../../state/takeover';
 import { setArmed } from '../../state/transport';
 import { Glyph } from '../glyphs/Glyph';
 
-import { clampTrackHeight, hexOf } from './layout';
+import { TrackDragHandle } from './DragOut';
+import { CLIP_COLOURS, clampTrackHeight, hexOf } from './layout';
+import { IconButton } from '../kit/IconButton';
+import { LockToggle } from './LockToggle';
+import { HardToggle } from '../hardware/HardButton';
 
 /**
- * The colours a track may be recoloured to.
- *
- * ⚠ **A fixed palette rather than a free picker**, and `tokens.css` says why:
- * every one of these is checked for contrast in both themes, so a recoloured
- * project is still readable on somebody else's display. A free picker is how a
- * producer chooses a colour that is invisible in the light theme.
+ * ⚠ **The catalogue key for a kind**, as a lookup rather than an interpolated
+ * key: `ArrangementTrack.kind` is a plain `string` over the wire, so a template
+ * would build `mixer.kind.<anything>` and render the key itself when the roster
+ * grows a fourth kind. The fallback is what an unknown kind shows instead.
  */
-const COLOURS = [
-  0x00c8_5a5a, 0x00c8_9b5a, 0x00c8_c85a, 0x005a_c86e, 0x005a_9bc8, 0x008b_5ac8, 0x00c8_5a9b,
-  0x0078_8296,
-];
+const KIND_LABEL: Record<string, 'mixer.kind.audio' | 'mixer.kind.midi' | 'mixer.kind.group'> = {
+  audio: 'mixer.kind.audio',
+  midi: 'mixer.kind.midi',
+  group: 'mixer.kind.group',
+};
 
 export function TrackHeader({
   track,
@@ -69,6 +73,10 @@ export function TrackHeader({
 }) {
   const { t } = useTranslation();
   const selected = useMixer((state) => state.selected) === track.id;
+  // ⚠ **Subscribed to the one boolean, not to the table.** Every header in a
+  // 200-track project renders on any grant otherwise, for a change that
+  // concerns one of them.
+  const handedOut = useTakeover((state) => holderOf(state.grants, track.id) !== null);
   const [renaming, setRenaming] = useState(false);
   const [picking, setPicking] = useState(false);
 
@@ -77,7 +85,7 @@ export function TrackHeader({
 
   return (
     <div
-      className="ronin-track-header"
+      className="wavelyne-track-header"
       style={{
         height: `${height}px`,
         // ⚠ The indent is the group depth, computed in Rust where the walk is
@@ -104,9 +112,31 @@ export function TrackHeader({
         if (regroup !== undefined) startPointerDrag(event, track.id, regroup);
       }}
     >
+      {/*
+        ⛔⛔ **HANDED OUT — TASK-112, § F-02.**
+
+        ⚠ **Here as well as in the room panel, because this is where the
+        producer is when it matters.** A track whose edits are being refused
+        with nothing on it to say why reads as the application being broken;
+        the panel is on the other side of the window and may be closed.
+
+        ⛔ **A glyph and a title, not a colour.** The peer's colour says WHO,
+        and a state carried by hue alone is invisible to a producer with any of
+        the three common colour deficiencies.
+      */}
+      {handedOut ? (
+        <span
+          className="wavelyne-track-handed"
+          data-testid={`track-handed-${track.id}`}
+          title={t('room.handedOut')}
+        >
+          <Glyph name="room" size={12} />
+        </span>
+      ) : null}
+
       {/* ⛔ The kind badge: a different SHAPE per kind, not only a colour. */}
       <span
-        className="ronin-track-kind"
+        className="wavelyne-track-kind"
         style={{ color: hexOf(track.color) }}
         aria-hidden="true"
         data-kind={track.kind}
@@ -120,11 +150,11 @@ export function TrackHeader({
           ellipsis and nothing else — a track a producer cannot read is a track
           they cannot find. ⚠ A short row hides the buttons rather than the
           name, which is the same trade in the other direction. */}
-      <div className="ronin-track-body">
-        <div className="ronin-track-line">
+      <div className="wavelyne-track-body">
+        <div className="wavelyne-track-line">
           {renaming ? (
             <input
-              className="ronin-track-name-field"
+              className="wavelyne-track-name-field"
               autoFocus
               defaultValue={track.name}
               // ⛔ Owner's requirement — the same cap the mixer's field carries,
@@ -148,7 +178,7 @@ export function TrackHeader({
             />
           ) : (
             <span
-              className="ronin-track-name"
+              className="wavelyne-track-name"
               title={track.name}
               onDoubleClick={() => {
                 setRenaming(true);
@@ -158,6 +188,22 @@ export function TrackHeader({
             </span>
           )}
 
+          {/* ⛔⛔ **THE KIND, IN A WORD, NOT ONLY A SILHOUETTE.**
+          ▶ Owner, 2026-09-04: *"there needs to be a way to tell in the
+          'Arrangement View' if a track is a MIDI or Audio track as well, you
+          cannot just have 'Vocal', 'Drums', etc. it has to be labeled as either
+          MIDI or audio so you know exactly what effects you can use"*.
+          ⚠ **The shape was already there and was not enough.** The badge on the
+          left edge is a 12 px glyph behind `aria-hidden`, so it said nothing to a
+          screen reader and nothing to a producer who had not learnt it — and the
+          question it has to answer is a concrete one: *which effects can I put
+          here*. ⚠ The words are `mixer.kind.*`, which the mixer already shows and
+          all eighteen catalogues already carry, so this adds no key and cannot
+          drift from what the strip says about the same track. */}
+          <span className="wavelyne-track-kindword" data-kind={track.kind}>
+            {t(KIND_LABEL[track.kind] ?? 'mixer.kind.audio')}
+          </span>
+
           {/* ⚠ The generator badge. A MIDI track with no instrument makes no sound,
           and this is the difference a producer needs to see before they wonder
           why. */}
@@ -165,25 +211,43 @@ export function TrackHeader({
             // ⚠ **A glyph, not an abbreviation.** "INS" is English wearing a badge:
             // no other language abbreviates it that way, and every attempt to do so
             // would have needed a per-locale exemption from the translation gate.
-            // Ronin ships twelve glyphs for exactly this, and a picture needs no
+            // Wavelyne ships twelve glyphs for exactly this, and a picture needs no
             // translation. The sentence is on the title, where a screen reader and
             // a hovering pointer both find it.
-            <span className="ronin-track-badge" title={t('arrangement.hasGenerator')}>
+            <span className="wavelyne-track-badge" title={t('arrangement.hasGenerator')}>
               <Glyph name="generators" size={10} />
             </span>
           )}
 
-          <span className="ronin-region-fill" aria-hidden="true" />
+          <span className="wavelyne-region-fill" aria-hidden="true" />
+
+          {/* ⛔⛔ **THE TRACK'S LOCK** — TASK-393A. On the name's line, so a
+              short row still shows it and still offers it: a locked track
+              whose edits are refused with nothing on it to say why reads as
+              the application being broken. ⚠ Not on a group or the master:
+              they hold no notes and no clips to lock. */}
+          {(track.kind === 'audio' || track.kind === 'midi') && (
+            <LockToggle
+              track={track.id}
+              name={track.name}
+              locked={track.locked === true}
+              testId={`track-lock-${track.id}`}
+            />
+          )}
+
+          {/* ⛔⛔ **THE TRACK'S WAY OUT OF THE WINDOW** — TASK-367. Drag it to
+              the desktop or another program, as MIDI or audio; click it to
+              pick the track to go with others. ⚠ On the name's line, so a
+              short row keeps it as it keeps the name. */}
+          <TrackDragHandle track={track} />
         </div>
 
         {!short && (
-          <div className="ronin-track-buttons">
-            <button
-              type="button"
-              className="ronin-strip-button"
+          <div className="wavelyne-track-buttons">
+            <HardToggle
               data-role="mute"
-              aria-pressed={track.muted}
-              aria-label={t('mixer.mute', { channel: track.name })}
+              on={track.muted}
+              label={t('mixer.mute', { channel: track.name })}
               data-hint={t('hints.mute')}
               data-testid={`track-mute-${track.id}`}
               onClick={() => {
@@ -191,13 +255,11 @@ export function TrackHeader({
               }}
             >
               M
-            </button>
-            <button
-              type="button"
-              className="ronin-strip-button"
+            </HardToggle>
+            <HardToggle
               data-role="solo"
-              aria-pressed={track.soloed}
-              aria-label={t('mixer.solo', { channel: track.name })}
+              on={track.soloed}
+              label={t('mixer.solo', { channel: track.name })}
               data-hint={t('hints.solo')}
               data-testid={`track-solo-${track.id}`}
               onClick={(event) => {
@@ -205,13 +267,11 @@ export function TrackHeader({
               }}
             >
               S
-            </button>
-            <button
-              type="button"
-              className="ronin-strip-button"
+            </HardToggle>
+            <HardToggle
               data-role="arm"
-              aria-pressed={track.armed}
-              aria-label={t('mixer.arm', { channel: track.name })}
+              on={track.armed}
+              label={t('mixer.arm', { channel: track.name })}
               data-hint={t('hints.arm')}
               data-testid={`track-arm-${track.id}`}
               onClick={() => {
@@ -219,13 +279,11 @@ export function TrackHeader({
               }}
             >
               R
-            </button>
-            <button
-              type="button"
-              className="ronin-strip-button"
+            </HardToggle>
+            <HardToggle
               data-role="monitor"
-              aria-pressed={track.monitor}
-              aria-label={t('mixer.monitor', { channel: track.name })}
+              on={track.monitor}
+              label={t('mixer.monitor', { channel: track.name })}
               data-hint={t('hints.monitor')}
               data-testid={`track-monitor-${track.id}`}
               onClick={() => {
@@ -233,47 +291,46 @@ export function TrackHeader({
               }}
             >
               I
-            </button>
-            <button
-              type="button"
-              className="ronin-strip-button"
-              data-role="colour"
+            </HardToggle>
+            {/* ⛔ THE LAYOUT PASS (TASK-437I): the colour and the remove are the
+                kit's icon caps; M, S, R and I stay the hardware set's keys,
+                the same four the mixer's strips carry. */}
+            <IconButton
+              label={t('arrangement.recolour', { track: track.name })}
+              glyph="colour"
+              size="sm"
               aria-expanded={picking}
-              aria-label={t('arrangement.recolour', { track: track.name })}
               data-hint={t('hints.trackColour')}
-              data-testid={`track-colour-${track.id}`}
+              testId={`track-colour-${track.id}`}
               onClick={() => {
                 setPicking((open) => !open);
               }}
-            >
-              ●
-            </button>
-            <button
-              type="button"
-              className="ronin-strip-button"
-              data-role="remove"
-              aria-label={t('mixer.removeTrackNamed', { track: track.name })}
+            />
+            <IconButton
+              label={t('mixer.removeTrackNamed', { track: track.name })}
+              glyph="cancel"
+              size="sm"
               data-hint={t('hints.removeTrack')}
-              data-testid={`track-remove-${track.id}`}
+              testId={`track-remove-${track.id}`}
               onClick={() => {
                 void removeTrack(track.id);
               }}
-            >
-              ✕
-            </button>
+            />
           </div>
         )}
       </div>
 
       {picking && (
-        <div className="ronin-track-colours" role="group" aria-label={t('arrangement.colours')}>
-          {COLOURS.map((colour) => (
+        <div className="wavelyne-track-colours" role="group" aria-label={t('arrangement.colours')}>
+          {CLIP_COLOURS.map((colour) => (
             <button
               key={colour}
               type="button"
-              className="ronin-track-swatch"
+              className="wavelyne-track-swatch"
               style={{ background: hexOf(colour) }}
-              aria-label={t('arrangement.colourNumber', { number: COLOURS.indexOf(colour) + 1 })}
+              aria-label={t('arrangement.colourNumber', {
+                number: CLIP_COLOURS.indexOf(colour) + 1,
+              })}
               onClick={() => {
                 setPicking(false);
                 void edit({ do: 'setTrackColor', track: track.id, color: colour });
@@ -288,7 +345,7 @@ export function TrackHeader({
           one per pixel. */}
       <button
         type="button"
-        className="ronin-track-resize"
+        className="wavelyne-track-resize"
         aria-label={t('arrangement.resizeTrack', { track: track.name })}
         data-testid={`track-resize-${track.id}`}
         onPointerDown={(event) => {
@@ -306,6 +363,26 @@ export function TrackHeader({
           const { signal } = control;
           const heightAt = (at: PointerEvent): number =>
             clampTrackHeight(Math.round(was + (at.clientY - start)));
+          // ⛔⛔ **THE HEIGHT THE PROJECT HAS, PUT BACK ON THE ELEMENT** — CRA16.
+          //
+          // ▶ The drag writes the height straight onto the header, over the
+          // one React rendered. A landed edit re-renders it; a REFUSED one
+          // re-rendered nothing, so the header stayed at the dragged height
+          // while the project — and the canvas row beside it — kept the old
+          // one. And the cancel path used `removeProperty`, which strips
+          // React's own inline height and leaves a row sized by its content.
+          // ⚠ So both end by writing what the STORE says now, which is exactly
+          // what React renders: the new height when the edit landed, the old
+          // one when it did not.
+          const settle = (): void => {
+            const now = useArrangement
+              .getState()
+              .view?.tracks.find((each) => each.id === track.id)?.height;
+            target.parentElement?.style.setProperty(
+              'height',
+              `${now === undefined ? was : clampTrackHeight(now)}px`,
+            );
+          };
 
           target.addEventListener(
             'pointermove',
@@ -319,9 +396,11 @@ export function TrackHeader({
             (ended: PointerEvent) => {
               control.abort();
               const wanted = heightAt(ended);
-              if (wanted !== was) {
-                void edit({ do: 'setTrackHeight', track: track.id, height: wanted });
+              if (wanted === was) {
+                settle();
+                return;
               }
+              void edit({ do: 'setTrackHeight', track: track.id, height: wanted }).then(settle);
             },
             { signal },
           );
@@ -336,7 +415,7 @@ export function TrackHeader({
             'pointercancel',
             () => {
               control.abort();
-              target.parentElement?.style.removeProperty('height');
+              settle();
             },
             { signal },
           );

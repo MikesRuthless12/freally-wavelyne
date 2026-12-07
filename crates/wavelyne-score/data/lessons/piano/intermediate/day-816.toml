@@ -1,0 +1,59 @@
+day = 816
+title = "The sonatina's light and shade"
+minutes = 25
+gate = "kite816-soft"
+
+[[step]]
+kind = "review"
+item = "day-813/kite813"
+text = "Warm up: the whole movement."
+
+[[step]]
+kind = "read"
+text = """
+Classical music paints in broad areas of loud and soft. In the Kite Sonatina, the first subject is bold — forte. The second subject is soft and sweet — piano. The development grows over its long A from soft to strong, and the recapitulation repeats the plan in the home key.
+
+Two passages today. The second subject, bars 9–16, played genuinely soft, with the tune still clear over the bass. Then bars 21–24, a steady crescendo over the long A. Soft playing needs the fingers close to the keys and a slower key stroke — not a weaker, wobblier one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite816-soft"
+text = "Bars 9–16, softly, the tune still singing."
+
+[[step]]
+kind = "try"
+exercise = "kite816-grow"
+text = "Bars 21–24: start soft and grow, bar by bar."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "kite816-soft"
+text = "The soft second subject, in time."
+
+[[step]]
+kind = "timed"
+exercise = "kite816-grow"
+text = "The crescendo over the long A, in time."
+
+[[exercise]]
+id = "kite816-soft"
+tempo = 64
+meter = [4, 4]
+ladder = { from = 64, to = 76, step = 4 }
+right = "E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h"
+left = "C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | A2+E3+A3 h 5+2+1, r h"
+check = { window = 55, balance = 6, soft_loud = "soft" }
+
+[[exercise]]
+id = "kite816-grow"
+tempo = 64
+meter = [4, 4]
+ladder = { from = 64, to = 76, step = 4 }
+right = "E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 e 1 | F#5 e 3, A5 e 5, F#5 e 3, D5 e 1, F#5 e 3, A5 e 5, F#5 e 3, D5 e 1 | E5 e 3, G5 e 5, E5 e 3, C#5 e 1, E5 e 2, G5 e 4, A5 q 5 | G5 s, F#5 s, E5 s, D5 s, C#5 s, B4 s, A4 s, G4 s, E4 h"
+left = "A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, D3 e 2, F#3 e 1, D3 e 2, A2 e 5, D3 e 2, F#3 e 1, D3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 e 5, E3 e 2, G3 e 1, E3 e 2 | A2 e 5, E3 e 2, G3 e 1, E3 e 2, A2 h 5"
+check = { window = 55, dynamics = "crescendo" }

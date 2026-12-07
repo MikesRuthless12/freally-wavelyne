@@ -1,0 +1,48 @@
+day = 126
+title = "Review: independent hands"
+minutes = 25
+review = true
+gate = "clockwork"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the hands learned to disagree: one short, one smooth; slurs and the drop–lift; and two pieces built on them.
+"""
+
+[[step]]
+kind = "review"
+item = "day-120/two-touches"
+text = "Staccato over legato."
+
+[[step]]
+kind = "review"
+item = "day-121/touches-swapped"
+text = "Legato over staccato."
+
+[[step]]
+kind = "review"
+item = "day-123/questions"
+text = "Questions and Answers."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "clockwork"
+text = "Perform Clockwork."
+
+[[exercise]]
+id = "clockwork"
+tempo = 88
+meter = [4, 4]
+right = "G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, G4 q 1 | A4 e 2, C5 e 4, B4 e 3, A4 e 2, G4 e 1, A4 e 2, B4 q 3 | D5 q 5, r q, G4 q 1, r q | G4 e 1, B4 e 3, D5 e 5, B4 e 3, G4 e 1, B4 e 3, D5 q 5 | C5 e 4, A4 e 2, C5 e 4, A4 e 2, B4 q 3, D5 q 5 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, A4 e 2, G4 e 1, A4 q 2 | G4 q 1, r q, r h"
+left = "G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | A2 h 4, D3 h 1 | G2 h 5, D3 h 1 | G2 h 5, B2 h 3 | C3 h 2, B2 h 3 | C3 h 2, D3 h 1 | G2 w 5"
+check = { window = 80, touch = { right = "staccato", left = "legato" } }

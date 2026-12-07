@@ -14,12 +14,42 @@
  * is exactly the shape of the bug in the wild.
  */
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import '../../i18n';
+import i18n from '../../i18n';
 
+import type { PerfReading } from '../../bindings/PerfReading';
+import { resetPerfForTest, usePerf } from '../../state/perf';
+import { resetPreferencesForTest } from '../../state/preferences';
+
+import { LEVELS, type Level } from './perfLine';
 import { Titlebar } from './Titlebar';
+
+const GB = 1024 ** 3;
+
+/** ⚠ The approved drawing's numbers — see `PerfMeter.test.tsx`. */
+const READING: PerfReading = {
+  audio: {
+    load: { meanUs: 160, peakUs: 900, budgetUs: 5_333, blocks: 187, late: 0, frames: 256 },
+    xruns: 0,
+    sampleRate: 48_000,
+    latencyFrames: 0,
+  },
+  cpu: { app: 0.06, machine: 0.31, threads: 32 },
+  memory: {
+    app: 1.4 * GB,
+    used: 9.8 * GB,
+    available: 6.2 * GB,
+    total: 16 * GB,
+    committed: 14 * GB,
+    committedExact: true,
+  },
+  processes: [],
+  threads: [],
+  history: { audioMean: [], audioPeak: [], cpuApp: [], cpuMachine: [], ramApp: [], ramUsed: [] },
+  heaviest: null,
+};
 
 const { callBackend, hasBackend } = vi.hoisted(() => ({
   // ⚠ The parameters are declared even though the stub ignores them: without
@@ -52,6 +82,8 @@ const commands = (): string[] =>
 
 beforeEach(() => {
   callBackend.mockClear();
+  resetPerfForTest();
+  resetPreferencesForTest();
 });
 
 describe('the titlebar', () => {
@@ -106,29 +138,132 @@ describe('the titlebar', () => {
     expect(commands()).toEqual([]);
   });
 
-  it('names the product AND the build, in the bar', () => {
+  it('names the product AND the build, as plain text (TASK-1341)', () => {
     render(<Titlebar />);
-    // ⛔ **The version is part of the identity now**, and the assertion is a
-    // shape rather than a literal: hard-coding `0.0.1` here makes the release
-    // that bumps the version fail a titlebar test, and the obvious fix is to
-    // edit the number — which teaches nobody anything and finds nothing.
-    expect(screen.getByTestId('app-name')).toHaveTextContent(/^Freally Ronin v\d+\.\d+\.\d+/);
+    // ⛔ **The version is part of the identity**, and the assertion is a shape
+    // rather than a literal: hard-coding a number here makes the release that
+    // bumps the version fail a titlebar test, and the obvious fix is to edit
+    // the number — which teaches nobody anything and finds nothing.
+    const name = screen.getByTestId('title-name');
+    expect(name.querySelector('.wavelyne-title-name__name')?.textContent).toBe('Freally Wavelyne');
+    expect(name.querySelector('.wavelyne-title-name__version')?.textContent).toMatch(
+      /^v\d+\.\d+\.\d+/,
+    );
+  });
+
+  it('⛔⛔ keeps the version WITH the name, and the name nowhere else in the bar', () => {
+    // ▶ Owner, 2026-09-16: the version belongs with the name. Since TASK-1341 (2026-12-04) both
+    // are plain text in one identity block, the version beside the name.
+    render(<Titlebar />);
+    const name = screen.getByTestId('title-name');
+    expect(screen.getByTestId('app-identity')).toContainElement(name);
+    // ⛔ And nowhere else in the bar. The left-hand copy was removed on the
+    // same instruction; a second one would be two statements of one fact.
+    expect(screen.queryByTestId('app-name')).toBeNull();
+    expect(screen.queryByTestId('app-tagline')).toBeNull();
   });
 
   it('⛔ shows a real version with no backend behind it', () => {
     // ⛔ `hasBackend` is stubbed `false` in this file, which is the browser and
     // the Playwright case. Without the build-time fallback the bar reads
-    // "Freally Ronin vundefined" in `vite dev` and in every e2e screenshot —
-    // two of the three places this application is ever looked at.
+    // "vundefined" in `vite dev` and in every e2e screenshot — two of the three
+    // places this application is ever looked at.
     render(<Titlebar />);
-    expect(screen.getByTestId('app-name')).not.toHaveTextContent('undefined');
+    expect(screen.getByTestId('title-name').textContent).not.toContain('undefined');
   });
 
-  it('carries the tagline beside it', () => {
+  it('⛔⛔ puts the performance meter left of the panel buttons, after the right-hand spacer', () => {
+    // ▶ TASK-638 (the owner, 2026-11-12: *"to the left of the toggles"*).
     render(<Titlebar />);
-    expect(screen.getByTestId('app-tagline')).toHaveTextContent(
-      'Four producers. One session. No master.',
-    );
+    const meter = screen.getByTestId('perf-meter');
+    const panels = screen.getByTestId('panel-buttons');
+    const identity = screen.getByTestId('app-identity');
+    expect(meter.compareDocumentPosition(panels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(identity.compareDocumentPosition(meter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // ⚠ Right beside the panel row — nothing between them.
+    expect(meter.nextElementSibling).toBe(panels);
+    expect(meter.previousElementSibling).toHaveAttribute('data-titlebar-spacer');
+  });
+
+  it('⛔⛔ leaves the drag region only where the meter is pressable: its ▾', () => {
+    // ⛔ The figures are readouts: pressing one moves the window, as anywhere
+    // else on the bar. The ▾ is a control: pressing it must reach it.
+    render(<Titlebar />);
+    for (const id of ['perf-rate', 'perf-audio', 'perf-cpu', 'perf-ram']) {
+      callBackend.mockClear();
+      fireEvent.mouseDown(screen.getByTestId(id), { button: 0, detail: 1 });
+      expect(commands(), id).toEqual(['window_start_drag']);
+    }
+    callBackend.mockClear();
+    const open = screen.getByTestId('perf-open');
+    fireEvent.mouseDown(open, { button: 0, detail: 1 });
+    fireEvent.click(open);
+    expect(commands()).toEqual([]);
+    expect(callBackend.mock.calls.map((call) => call[0])).toContain('perf_detail');
+    expect(open).toHaveAttribute('aria-expanded', 'true');
+    // ⛔ And a press anywhere in the detail it opened — portalled out of the
+    // bar, but bubbling through it in React — never moves the window.
+    callBackend.mockClear();
+    for (const id of ['perf-detail', 'perf-processes', 'perf-threads']) {
+      fireEvent.mouseDown(screen.getByTestId(id), { button: 0, detail: 1 });
+    }
+    expect(commands()).toEqual([]);
+    expect(screen.getByTestId('perf-detail')).toBeInTheDocument();
+  });
+
+  it('⛔⛔ shortens the meter until the bar has room, in German at 1280 px — and widens it again', async () => {
+    // ▶ TASK-638: *"it fits the bar at 1280 px in German (the figures shorten
+    // before anything wraps)"*. jsdom lays nothing out, so the bar is given
+    // the measures a 1280 px window in German gives it: the two spacers have
+    // no width until the line is short enough.
+    await i18n.changeLanguage('de');
+    try {
+      usePerf.setState({ reading: READING });
+      render(<Titlebar />);
+      const bar = screen.getByTestId('titlebar');
+      const meter = screen.getByTestId('perf-meter');
+      expect(meter).toHaveAttribute('data-level', 'full');
+      const texts = new Map<string, string>();
+      let roomAt = 'compact';
+      Object.defineProperty(bar, 'clientWidth', { configurable: true, value: 1280 });
+      Object.defineProperty(bar, 'scrollWidth', { configurable: true, get: () => 1280 });
+      for (const spacer of bar.querySelectorAll<HTMLElement>('[data-titlebar-spacer]')) {
+        Object.defineProperty(spacer, 'offsetWidth', {
+          configurable: true,
+          get: () => {
+            const level = meter.getAttribute('data-level') ?? 'full';
+            texts.set(level, meter.textContent ?? '');
+            return LEVELS.indexOf(level as Level) >= LEVELS.indexOf(roomAt as Level) ? 40 : 0;
+          },
+        });
+      }
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+      });
+      expect(meter).toHaveAttribute('data-level', 'compact');
+      // ⛔ Each step is shorter than the one before: the figures shorten.
+      const full = texts.get('full') ?? '';
+      const short = texts.get('short') ?? '';
+      const compact = texts.get('compact') ?? '';
+      expect(full).toContain('von');
+      expect(short.length).toBeLessThan(full.length);
+      expect(compact.length).toBeLessThan(short.length);
+      // ⚠ What stays: every figure and its bar, and the ▾.
+      for (const id of ['perf-audio', 'perf-cpu', 'perf-ram', 'perf-open']) {
+        expect(screen.getByTestId(id), id).toBeInTheDocument();
+      }
+      for (const figure of ['perf-audio', 'perf-cpu', 'perf-ram']) {
+        expect(screen.getByTestId(figure).querySelectorAll('.wavelyne-perf-seg')).toHaveLength(4);
+      }
+      // ⚠ And when the window grows, the whole line comes back.
+      roomAt = 'full';
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+      });
+      expect(meter).toHaveAttribute('data-level', 'full');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 
   it('⚠ tells the status bar what the bar itself does', () => {

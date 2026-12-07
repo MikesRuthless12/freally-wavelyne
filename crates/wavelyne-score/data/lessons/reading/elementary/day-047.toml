@@ -1,0 +1,84 @@
+day = 47
+title = "Hands together in three"
+minutes = 25
+gate = "waltz-g"
+
+[[step]]
+kind = "review"
+item = "day-046/g-scale"
+text = "Warm up: the scale of G."
+
+[[step]]
+kind = "read"
+text = """
+In a waltz the left hand often strikes on the first beat and holds while the right hand dances above. Read the left hand once per bar, at the bar line; spend the rest of your attention on the right.
+
+Feel the lean on beat one, in both hands together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-g"
+text = "A waltz in G. Hear the strong first beat of every bar."
+
+[[step]]
+kind = "try"
+exercise = "waltz-g"
+text = "Your turn, slowly. Both hands land together on each first beat."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-g"
+text = "In time. Make each first beat the strongest."
+
+[[step]]
+kind = "break"
+text = "Sway gently in three, then sit still for a moment."
+
+[[step]]
+kind = "try"
+exercise = "waltz-g-2"
+text = "Now the left hand moves on every beat while the right holds longer notes. Read in columns."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-g-2"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G, both hands. Look first; then the lean on one, and keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Along with the stage: it plays the right hand, you read the bass."
+
+[[exercise]]
+id = "waltz-g"
+tempo = 72
+meter = [3, 4]
+right = "D5 q 5, B4 q 3, G4 q 1 | A4 e 2, B4 e 3, C5 h 4 | B4 q 3, A4 q 2, G4 q 1 | A4 h. 2 | B4 q 3, C5 e 4, B4 e 3, A4 q 2 | G4 q 1, B4 q 3, D5 q 5 | C5 q 4, A4 q 2, F#4 q 1 | G4 h. 1"
+left = "G2 h. 5 | C3 h. 2 | G2 h. 5 | D3 h. 1 | G2 h. 5 | B2 h. 3 | D3 h. 1 | G2 h. 5"
+check = { accents = "one" }
+
+[[exercise]]
+id = "waltz-g-2"
+tempo = 69
+meter = [3, 4]
+right = "B4 h 3, A4 q 2 | G4 h. 1 | C5 h 4, B4 q 3 | A4 h. 2 | B4 q 3, C5 q 4, D5 q 5 | C5 e 4, B4 e 3, A4 h 2 | B4 q 3, A4 q 2, A4 q 2 | G4 h. 1"
+left = "G2 q 5, B2 q 3, D3 q 1 | G2 q 5, B2 q 3, D3 q 1 | C3 q 2, B2 q 3, A2 q 4 | D3 h 1, A2 q 4 | G2 q 5, B2 q 3, D3 q 1 | C3 h 2, A2 q 4 | D3 h 1, C3 q 2 | G2 h. 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 471 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+along = "right"
+sight = { seed = 472 }
+check = { notes = 0.85, window = 120 }

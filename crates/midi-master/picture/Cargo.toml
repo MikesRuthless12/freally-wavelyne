@@ -1,0 +1,22 @@
+[package]
+name = "freally-window-picture"
+description = "A picture of a Freally app's own window on the clipboard, for a bug report the person sends (Windows; elsewhere the report page says how to take one)."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+# ⛔ **Why this crate exists (the owner, 2026-12-03).** A report is sent by the
+# person, as a GitHub issue or an email the report page fills in; *"as long as the
+# subject line, app name, image, etc. is the same on both"*. When Report is
+# pressed, the app puts a picture of **its own window, never the screen**, on the
+# clipboard, and the page tells the person to paste it. The person sees it before
+# anything leaves, and nothing is sent from here.
+#
+# ⛔ **No dependency.** The few Win32 calls are declared here, so this builds the
+# same in every Freally app whatever `windows` crate version that app has, and it
+# is the one shared crate that holds `unsafe` (`freally-report` forbids it).
+
+[dependencies]

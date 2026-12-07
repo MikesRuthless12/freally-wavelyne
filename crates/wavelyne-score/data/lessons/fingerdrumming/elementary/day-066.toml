@@ -1,0 +1,85 @@
+day = 66
+title = "A quiet verse, a loud chorus"
+minutes = 25
+gate = "verse-chorus"
+
+[[step]]
+kind = "review"
+item = "day-061/ride-rock"
+text = "Warm up: rock on the ride."
+
+[[step]]
+kind = "read"
+text = """
+An eight-bar phrase can have a shape, like a song does. Today's has two halves: four bars of **verse**, on the closed hat and played quietly, then four bars of **chorus**, on the ride and played loud, opened by a crash. A fill at the end of the verse lifts you from one to the other.
+
+This is how drummers make a chorus feel bigger without playing faster: a brighter cymbal, a crash, and more weight in every hit.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hat-to-ride"
+view = "top"
+text = "Two bars on the hat, then a crash and two bars on the ride."
+
+[[step]]
+kind = "try"
+exercise = "hat-to-ride"
+text = "At your own pace. The right index moves from the hat to the crash, then to the ride."
+
+[[step]]
+kind = "timed"
+exercise = "hat-to-ride"
+text = "With the click on beat one. Soft on the hat, louder on the ride."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms out wide, and let them fall loosely to your sides."
+
+[[step]]
+kind = "read"
+text = """
+The full phrase: three bars of verse on the hat and the two-beat fill; then a crash, three bars of chorus on the ride, the bar-long fill, and the landing. The click is on every other bar.
+
+The check listens for the end of the take being clearly louder than the start. Keep the verse truly quiet, fingers close to the pads, so the chorus has somewhere to go.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "verse-chorus"
+text = "The eight-bar phrase, quiet verse to loud chorus."
+
+[[step]]
+kind = "timed"
+exercise = "verse-chorus"
+text = "A little faster each time you pass. Quiet verse, lift in the fill, loud chorus."
+
+[[step]]
+kind = "perform"
+exercise = "verse-chorus"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's a verse and a chorus in eight bars, shaped by the cymbal and the loudness. Tomorrow the click steps back as far as it goes for now: the count-in, then nothing.
+"""
+
+[[exercise]]
+id = "hat-to-ride"
+tempo = 84
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", crash = ".... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "verse-chorus"
+tempo = 88
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | xxxx .... .... .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L2 R2 L2 - - - -  L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - - - - -  L1-" }
+check = { window = 80, dynamics = "crescendo" }

@@ -1,0 +1,71 @@
+day = 21
+title = "Review: accents and thumbs"
+minutes = 25
+review = true
+gate = "week-three-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week your hits got louder and softer from the finger, the crash marked the top of a phrase, and your left thumb took over the kick. Today it all comes back, then an eight-bar performance on the thumbs.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/accent-groove"
+text = "The accented backbeat."
+
+[[step]]
+kind = "review"
+item = "day-016/on-beat-groove"
+text = "Strong beats, light “and”s."
+
+[[step]]
+kind = "review"
+item = "day-017/crash-phrase"
+text = "The crash on top of the phrase."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and shake your hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-018/thumbs-beat"
+text = "The basic beat with the thumb on the kick."
+
+[[step]]
+kind = "review"
+item = "day-019/thumb-phrase"
+text = "Thumb kicks between the beats."
+
+[[step]]
+kind = "review"
+item = "day-020/thumb-feels"
+text = "Half-time and the big hit."
+
+[[step]]
+kind = "read"
+text = """
+Today's performance doesn't check loud and soft, so it plays the same on the keys or the mouse as on pads. If your pads feel how hard you strike, play it with this week's shape anyway: the backbeat strong, the "and"s light, the crash biggest of all.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-three-groove"
+view = "top"
+text = "Eight bars on the thumbs: kicks moving, two bars of half-time, and the hit to finish."
+
+[[step]]
+kind = "perform"
+exercise = "week-three-groove"
+text = "Start to finish, counting out loud, without stopping."
+
+[[exercise]]
+id = "week-three-groove"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 8, kick = "x...x... x....x.. x...x... x...x..x x....... x......x x..xx... x.......", snare = "..x...x. ..x...x. ..x...x. ..x...x. ....x... ....x... ..x...x. x.......", hat = ".xxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx .xxxxxxx xxxxxxxx xxxxxxxx ........", crash = "x....... ........ ........ ........ x....... ........ ........ x.......", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 L1R2  L1R2 R2 R2 R2 L2R2 R2 R2 R2  L1R2 R2 R2 R2 L2R2 R2 R2 L1R2  L1R2 R2 L2R2 L1R2 L1R2 R2 L2R2 R2  L1L2R2" }
+check = { window = 120 }

@@ -1,0 +1,48 @@
+day = 141
+title = "If and would"
+minutes = 30
+gate = "verse-three"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a tide coming in over sand. The water sliding further each time, the footprints filling, the line of weed, the moment you have to move."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The third moment can be in the future or in a time that never came.
+
+The **future** is a promise or a threat: *I will*, *you'll see*, *by the time the kids are grown*. It sounds certain, so it can be brave or frightening.
+
+The **conditional** imagines: *if I'd stayed in that town*, *I'd be the one who*. It is the tense of regret and of daydreams, and it lets a song visit a life the speaker didn't live.
+
+Either way, the third Verse should go furthest: the most years from verse 1, the biggest change. Today the song takes the common shape of three Verses, each followed by the Hook; **grade:hookReturns** checks the Hook comes three times.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-three"
+tool = "lyrics"
+minutes = 14
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and duplicate a Verse and a Hook so the song runs Verse, Hook three times. Write verse 3 at the third moment, in the future or the conditional, with a time signpost at its start."
+targets = ["grade:hookReturns", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Picture where you'll be this time next year. Then stand up and stretch."
+
+[[step]]
+kind = "read"
+text = "Play the whole song: three moments and the Hook after each. Listen for the Hook sounding a little different every time, though its words never change."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Three moments*. One line: whether verse 3 is a promise, a threat or a life not lived."
+targets = ["words:12"]

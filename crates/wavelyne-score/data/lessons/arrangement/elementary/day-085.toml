@@ -1,0 +1,53 @@
+day = 85
+title = "Study a trap beat"
+minutes = 30
+gate = "loop-intro"
+
+[[step]]
+kind = "read"
+text = """
+This week, the lines in a trap beat. In trap the beat's identity is often a short **melodic loop**, a figure of a bar or two played on keys, bells or a breathy lead, repeating under the whole song. The sub bass rides with the kick in the Drums row, the hi-hats roll, and the voice sits on top. Here the Melody row stands in for the rapper.
+
+Trap intros often play the loop alone, and the beat drops in by the fifth bar.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the trap beat you'll work on this week, and play it through once."
+start = { style = "trap", seed = 85, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study its lines: one line per section saying which rows carry the loop, where the counter plays, and how high each line sits against the melody."
+minutes = 8
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+Notice how much of the beat's character lives in its loop rather than in the drums. Take the loop away and the drums could belong to a hundred songs. Lines matter in trap as much as anywhere; they just repeat more.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and nod along to the loop in your head for a moment."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan the week's lines: one line per section saying what the loop, the counter and the melody will do there."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "loop-intro"
+tool = "song"
+text = "Make a four-bar intro of the loop alone: the Chords, and the Counter if it carries the loop, with every other part switched off, so the beat drops in with verse 1. Check wants an intro of four bars or fewer with at most two parts."
+minutes = 6
+targets = ["intro:4", "parts:intro:2"]

@@ -1,0 +1,391 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dance-pop-2000s-102-pitched-vocal-chop",
+  "type": "artist",
+  "name": "Dance Pop 2000s · 102 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dance-pop"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "pop",
+    "dance-pop",
+    "tropical house",
+    "electropop",
+    "pop-r&b"
+  ],
+  "relatedGenres": [
+    "dance-pop",
+    "pop-2020s",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 104,
+      "mode": 102
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "Gm",
+        "Em"
+      ],
+      "weights": [
+        2,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.56
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3",
+      "syncopation": 0.1,
+      "offbeat8thShare": 0,
+      "fourOnFloorInChorus": false
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "stack": [
+        "clap"
+      ],
+      "ghost": {
+        "prob": 0
+      }
+    },
+    "percs": {
+      "lanes": [
+        "tambourine",
+        "perc"
+      ]
+    },
+    "fills": {
+      "snareRollLadder": false,
+      "lane": "clap"
+    }
+  },
+  "melody": {
+    "register": [
+      53,
+      74
+    ],
+    "chordToneBias": 0.39,
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "III"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.75,
+      "seventh": 0.25,
+      "ninth": 0
+    },
+    "harmonicRhythm": "1_per_bar",
+    "timbreHint": "pluck_synth"
+  },
+  "bassline": {
+    "rhythm": "reese_sustain",
+    "followRootsProb": 0.95,
+    "loopVerbatim": true,
+    "timbreHint": "synth_bass"
+  },
+  "countermelody": {
+    "timbreHint": "marimba"
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "prechorus": 8,
+      "hook": 16,
+      "outro": 8
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "hook",
+          "verse",
+          "prechorus",
+          "hook",
+          "outro"
+        ],
+        "weight": 1
+      }
+    ],
+    "sectionRules": {
+      "intro": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.4
+      },
+      "verse": {
+        "parts": [
+          "chords",
+          "melody"
+        ],
+        "density": 0.6
+      },
+      "prechorus": {
+        "parts": [
+          "chords",
+          "melody",
+          "bass"
+        ],
+        "density": 0.7
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "tropical house",
+      "weight": 1
+    },
+    {
+      "name": "electropop",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 120,
+          "max": 130,
+          "mode": 130
+        },
+        "halfTime": false,
+        "swing": {
+          "grid": "16th",
+          "amount": 0.5
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        "snare": {
+          "placement": "backbeat_24",
+          "stack": [
+            "snare",
+            "clap"
+          ]
+        },
+        "hihat": {
+          "base": "8th"
+        }
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.99,
+          "seventh": 0.01,
+          "ninth": 0
+        },
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "melody": {
+        "register": [
+          55,
+          74
+        ],
+        "densityPerBar": [
+          2,
+          5
+        ],
+        "chordToneBias": 0.46,
+        "timbreHint": "sung_vocal"
+      },
+      "arrangement": {
+        "structures": [
+          {
+            "sections": [
+              "intro",
+              "verse",
+              "chorus",
+              "verse",
+              "chorus",
+              "bridge",
+              "chorus",
+              "outro"
+            ],
+            "weight": 1
+          }
+        ],
+        "sectionRules": {
+          "verse": {
+            "parts": "all"
+          }
+        }
+      }
+    },
+    {
+      "name": "pop-r&b",
+      "weight": 1,
+      "session": {
+        "bpm": {
+          "min": 120,
+          "max": 130,
+          "mode": 120
+        },
+        "halfTime": false,
+        "scales": {
+          "values": [
+            "major"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.5
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ]
+        },
+        "snare": {
+          "placement": "backbeat_24",
+          "stack": [
+            "snare",
+            "clap"
+          ]
+        },
+        "hihat": {
+          "base": "8th"
+        }
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.77,
+          "seventh": 0.01,
+          "ninth": 0.22
+        },
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "vi",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      "melody": {
+        "register": [
+          64,
+          76
+        ],
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "chordToneBias": 0.56,
+        "timbreHint": "sung_vocal"
+      },
+      "arrangement": {
+        "structures": [
+          {
+            "sections": [
+              "intro",
+              "verse",
+              "chorus",
+              "verse",
+              "chorus",
+              "bridge",
+              "chorus",
+              "outro"
+            ],
+            "weight": 1
+          }
+        ],
+        "sectionRules": {
+          "verse": {
+            "parts": "all"
+          }
+        }
+      }
+    }
+  ]
+}

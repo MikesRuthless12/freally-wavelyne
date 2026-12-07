@@ -1,0 +1,35 @@
+day = 76
+title = "Stock images"
+minutes = 30
+gate = "swap"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a postcard. The picture on the front, the handwriting on the back, the stamp, the fridge magnet holding it, who sent it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Some images turn up in so many songs that the ear has stopped seeing them: the moon, rain on the window, the open road, a broken heart, fire. Stock rhyme pairs travel with them: *fire / desire*, *heart / apart*, *eyes / skies*, *rain / pain*, *forever / together*. They're common because they once worked, and that's exactly why they've stopped working.
+
+A stock image comes back to life with a detail nobody else would notice. Not *rain on the window* but *rain finding the gap in the window seal*. Not *the open road* but *the B-road with grass up the middle*.
+"""
+
+[[step]]
+kind = "make"
+id = "swap"
+tool = "lyrics"
+start = { style = "rock", seed = 71, song = true }
+text = "Open Lyric eight and save a named version. Run the scan and swap each stock phrase or pair it finds for a detail only this song could have. If you keep one on purpose, mark it intended."
+targets = ["cliches:0", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Up to three swaps, one to a line: the stock words, an arrow, what you put in their place. If the scan found nothing, list three lines you sharpened anyway."
+targets = ["items:3"]

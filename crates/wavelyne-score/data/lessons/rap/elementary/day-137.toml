@@ -1,0 +1,46 @@
+day = 137
+title = "Taking parts away"
+minutes = 30
+gate = "breakdown"
+
+[[step]]
+kind = "read"
+text = """
+A breakdown is made by taking away. In the Song view you can switch a part off in one section: its clip is kept, silent, and comes back the moment you switch it on. Nothing is lost.
+
+One new target measures the result: **parts** counts the parts playing in each Bridge — today, two at most. Two you know join it. **Energy** compares sections on the energy readout, which scores each section from 1 to 5 from its parts, how busy and how loud they are, the drums and the highest notes: today the Hook's energy must be above the Bridge's. **Drop-out** passes when a part sits out a section between two it plays in — the drums vanishing for the Bridge and returning for the last Hook.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "song"
+text = "Switch parts off in the Bridge until two at most are playing, and read the energy readout for each section."
+start = { style = "rage", seed = 134, song = true }
+targets = ["parts:bridge:2", "energy:hook:bridge", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Play the Bridge into the last Hook once with your eyes closed, then take a minute's break."
+
+[[step]]
+kind = "read"
+text = """
+Which parts did you keep? Each choice leaves a different room. Chords alone keep the song's colour with no floor under it. Bass alone is dark and low. Drums alone keep the pulse but drop the harmony. Melody and Counter together leave two lines hanging in the air. There's no right choice — but you should be able to say what yours does.
+
+Now finish Verse 2, so every section is written before the Bridge gets its words tomorrow.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two-close"
+tool = "flow"
+text = "Write and tap bars 9 to 16 of Verse 2, with its chant returning at least once."
+targets = ["bars:verse:16", "fits"]
+
+[[step]]
+kind = "make"
+id = "kept-parts"
+tool = "notebook"
+text = "Save a version called 'breakdown'. Write the parts you kept in the Bridge and what they leave in the room."
+targets = ["items:2"]

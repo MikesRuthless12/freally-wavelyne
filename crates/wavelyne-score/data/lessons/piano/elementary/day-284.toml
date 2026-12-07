@@ -1,0 +1,36 @@
+day = 284
+title = "I Saw Three Ships with both hands"
+minutes = 25
+gate = "ships"
+
+[[step]]
+kind = "review"
+item = "day-283/ships-rh"
+text = "Warm up: the carol's tune."
+
+[[step]]
+kind = "read"
+text = "In 6/8 the left hand often plays on the two big beats only: a chord on \"one\" and on \"four\". Steady and light, so the right hand can rock."
+
+[[step]]
+kind = "try"
+exercise = "ships"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ships"
+text = "On the ladder."
+
+[[exercise]]
+id = "ships"
+tempo = 96
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "both"
+ladder = { from = 88, to = 116, step = 6 }
+check = { window = 80, balance = 10 }

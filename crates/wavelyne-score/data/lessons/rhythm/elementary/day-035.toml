@@ -1,0 +1,58 @@
+day = 35
+title = "Review: dots and two hands"
+minutes = 25
+review = true
+gate = "week-five-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. The Elementary section began with the dotted quarter, in four and in three, then gave each hand its own key. Today those come back, along with a phrase from the Beginner section, and then a two-hand performance with the click on "one".
+"""
+
+[[step]]
+kind = "review"
+item = "day-031/dotted-quarter"
+text = "Dotted quarters in four."
+
+[[step]]
+kind = "review"
+item = "day-032/dotted-in-three"
+text = "Dotted quarters in three, starting on beat one and on beat two."
+
+[[step]]
+kind = "review"
+item = "day-029/answer-phrase"
+text = "Questions and answers, shaped."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out both hands, and sit back down."
+
+[[step]]
+kind = "review"
+item = "day-033/two-hands-first"
+text = "Two hands, two keys."
+
+[[step]]
+kind = "review"
+item = "day-034/dotted-on-one"
+text = "Dotted rhythms with the click on “one”."
+
+[[step]]
+kind = "watch"
+exercise = "week-five-piece"
+text = "The performance piece: dotted rhythms in the right hand over half and whole notes in the left."
+
+[[step]]
+kind = "perform"
+exercise = "week-five-piece"
+text = "One take with the click on “one”. Both hands land together on every bar's first beat."
+
+[[exercise]]
+id = "week-five-piece"
+tempo = 72
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | h q q | q q. e q | w", left = "h h | w | h h | w | h h | w | h h | w", left_key = "C3" }
+check = { held = 0.8 }

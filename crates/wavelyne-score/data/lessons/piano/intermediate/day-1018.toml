@@ -1,0 +1,55 @@
+day = 1018
+title = "The tune in the left hand"
+minutes = 25
+gate = "cs-l1"
+
+[[step]]
+kind = "review"
+item = "day-1016/lw-both"
+text = "Warm up: Lantern Walk, both parts yourself."
+
+[[step]]
+kind = "read"
+text = """
+In **Cello Song** the melody is in the left hand, low and warm like a cello, and the right hand plays soft chords on beats two and three. It's Evening Song's balance turned upside down: the left hand sings and the right hand accompanies.
+
+The left hand is used to being the quiet one, so it needs practice at singing. Give each note weight from the arm, and join the notes as smoothly as the right hand would.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cs-l1"
+text = "Listen to the left hand's tune, bars 1–8."
+
+[[step]]
+kind = "try"
+exercise = "cs-l1"
+text = "The left-hand tune, bars 1–8."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "cs-l1"
+text = "In time: legato and full."
+
+[[step]]
+kind = "try"
+exercise = "cs-r1"
+text = "The right hand's chords alone, very soft, on beats two and three."
+
+[[exercise]]
+id = "cs-l1"
+tempo = 72
+meter = [3, 4]
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h."
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "cs-r1"
+tempo = 72
+meter = [3, 4]
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q"
+check = { window = 70, soft_loud = "soft", spread = 40 }

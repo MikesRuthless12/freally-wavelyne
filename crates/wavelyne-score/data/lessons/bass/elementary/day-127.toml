@@ -1,0 +1,83 @@
+day = 127
+title = "Reading in the seventh position"
+minutes = 25
+gate = "read-seventh-syncopated"
+
+[[step]]
+kind = "review"
+item = "day-126/week-eighteen-ballad"
+text = "Warm up with the twelve-eight ballad."
+
+[[step]]
+kind = "review"
+item = "day-036/c-major-shape"
+text = "The notes of the seventh position: C major in the shape."
+
+[[step]]
+kind = "read"
+text = """
+Today you read in the **seventh position**, the index at fret 7, the major shape from C under the hand. The same written notes you read in the first position are now in new places: the C in the second space is the E string's fret 8, the E is the A string's fret 7, the A on the top line is the D string's fret 7.
+
+Read by name, then let the shape find each note. The TAB shows the position; the staff shows the music.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-seventh"
+text = "Wait mode: read it from the staff, the hand staying at the seventh fret."
+
+[[step]]
+kind = "timed"
+exercise = "read-seventh"
+text = "In time, reading ahead."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a minute."
+
+[[step]]
+kind = "read"
+text = """
+The second line has syncopation: rests on the beat, notes on the “and”, dotted quarters, and a tie in bar four. Count every eighth as you read.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-seventh-syncopated"
+text = "Wait mode: rhythm first, then the notes."
+
+[[step]]
+kind = "timed"
+exercise = "read-seventh-syncopated"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-seventh-syncopated"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 127: reading up the neck. Tomorrow, accents: making some notes stand out.
+"""
+
+[[exercise]]
+id = "read-seventh"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:8 q, 3:7 q, 3:10 q, 2:7 q | 2:10 h, 2:9 h | 2:7 e, 2:9 e, 2:10 e, 1:7 e, 1:9 q, 1:7 q | 2:10 h, r h | 3:8 q, 2:7 q, 2:10 q, 2:7 q | 3:10 q, 2:9 q, 1:7 q, 2:9 q | 3:7 e, 3:8 e, 3:10 e, 2:7 e, 2:9 q, 4:10 q | 4:8 w"
+check = { window = 90 }
+
+[[exercise]]
+id = "read-seventh-syncopated"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 92, step = 4 }
+bass = "4:8 q, r e, 4:8 e, 3:10 e, 2:7 e, 2:10 q | 2:9 q., 2:7 e, 3:10 h | 3:8 e, 3:8 e, r e, 2:7 e, 2:10 e, 2:7 e, 3:8 q | 3:10 q, 2:9 e, 1:7 e ~, 1:7 q, r q | 3:7 q, r e, 3:7 e, 3:10 e, 2:9 e, 3:10 q | 2:7 q., 3:10 e, 3:8 h | 4:10 e, 4:10 e, 3:8 e, 2:7 e, 3:10 q, 4:7 q | 4:8 w"
+check = { window = 90 }

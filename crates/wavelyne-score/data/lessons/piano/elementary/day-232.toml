@@ -1,0 +1,57 @@
+day = 232
+title = "Arpeggios over two octaves: the right hand"
+minutes = 25
+gate = "arp2-c-rh"
+
+[[step]]
+kind = "review"
+item = "day-109/arp-c-rh"
+text = "Warm up: the C arpeggio, one octave."
+
+[[step]]
+kind = "read"
+text = """
+Over two octaves an arpeggio needs the thumb to pass under, just like a scale — but over a bigger gap. Right hand in C: 1–2–3 (C, E, G), **thumb under** to the next C, 1–2–3, then 5 on the top C. Coming down, finger 3 crosses over the thumb.
+
+The gap the thumb travels is wide, so the arm must glide sideways: lead with the elbow, and let the thumb get ready early, moving under the hand while fingers 2 and 3 play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arp2-c-rh"
+view = "top"
+slow = true
+text = "From above: the thumb travels under early, while 2 and 3 play."
+
+[[step]]
+kind = "try"
+exercise = "arp2-crossing"
+text = "The crossing alone: C–E–G–C, over and over."
+
+[[step]]
+kind = "try"
+exercise = "arp2-c-rh"
+text = "C major, two octaves, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp2-c-rh"
+text = "On the ladder."
+
+[[exercise]]
+id = "arp2-crossing"
+tempo = 60
+meter = [4, 4]
+right = "C4 e 1, E4 e 2, G4 e 3, C5 e 1, G4 e 3, E4 e 2, C4 q 1 | C4 e 1, E4 e 2, G4 e 3, C5 e 1, G4 e 3, E4 e 2, C4 q 1"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp2-c-rh"
+tempo = 54
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 50, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }

@@ -1,0 +1,46 @@
+day = 213
+title = "Verse, or no verse"
+minutes = 30
+gate = "club-verse"
+
+[[step]]
+kind = "make"
+id = "club-leads"
+tool = "notebook"
+minutes = 4
+text = "Four lines that could lead into your hook — or, if the track will have no verse, four words for how it should feel."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Some club songs have sung verses — dance-pop songs especially — and some have none at all, just the hook and the beat. A short verse over the build keeps a story going and gives the drop a reason; no verse keeps the track lean and hypnotic. Both are common. Decide which your track wants.
+
+If it wants a verse, keep it short: four lines over the build, leading into the drop.
+"""
+
+[[step]]
+kind = "make"
+id = "club-verse"
+tool = "lyrics"
+minutes = 10
+text = "Write four lines over the build that lead into the drop. If the track wants no verse, leave the build bare and mark these targets intended."
+targets = ["lines:verse:4", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Play the build into the drop with the verse, then imagine it without. Which drop lands harder? Keep that one; the named versions keep the other.
+"""
+
+[[step]]
+kind = "make"
+id = "club-verse-why"
+tool = "notebook"
+minutes = 2
+text = "One line: verse or no verse, and why."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse*."

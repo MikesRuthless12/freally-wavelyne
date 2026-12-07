@@ -1,0 +1,39 @@
+day = 89
+title = "Back to Day 30"
+minutes = 30
+gate = "remix-30"
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is the last checkpoint. Today you return to the loop of the first one, Day 30's country-pop, and mix it again with everything since: the compressor, depth, warmth, the master, loudness and referencing.
+
+Mix it fresh, in your own order, and keep it simple. Notice where you now reach for a tool you did not have then, and where you leave alone something you would once have changed.
+"""
+
+[[step]]
+kind = "make"
+id = "remix-30"
+tool = "mixer"
+text = "Mix Day 30's loop from the start: the melody compressed and leading by at least 2 LU, Room on the chords, the bass centred and steady, peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 30, bars = 8 }
+targets = ["comp:melody", "lead:melody:2", "send:chords:room", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "remix-30-print"
+tool = "mixer"
+text = "The reference print: about −14 LUFS within 1 LU, true peak at −1 dBTP or under."
+start = { style = "country-pop", seed = 30, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "then-and-now"
+tool = "notebook"
+text = "Two lines: a tool you used today that you did not have on Day 30, and something you chose to leave alone."
+targets = ["items:2"]

@@ -1,0 +1,104 @@
+day = 116
+title = "Doubles across the toms"
+minutes = 25
+gate = "doubles-toms-fill"
+
+[[step]]
+kind = "review"
+item = "day-115/eighths-fast"
+text = "Warm up: eighths on the double pedal, part way up the ladder."
+
+[[step]]
+kind = "read"
+text = """
+Back to the hands. Your **double strokes**, R R L L, now travel: one beat of doubles on each tom, high to low, the high tom, the middle tom, the floor tom and the low floor tom.
+
+Make the second stroke of every pair as strong as the first. The wrist throws the first stroke; the fingers pull the stick back down for the second. On the stage, the drummer's hands stay low, and each one moves to the next drum while the other hand plays its pair.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-toms"
+view = "top"
+slow = true
+text = "At half speed: R R L L on each tom, down the kit, twice. The kick on every beat."
+
+[[step]]
+kind = "try"
+exercise = "doubles-toms"
+text = "In Wait mode. Each pair even, each move small."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-toms"
+text = "In time, the click on every beat, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let your shoulders drop."
+
+[[step]]
+kind = "read"
+text = """
+As a fill: three bars of the double-pedal groove, the ride on every beat and eighths on the kick, then a bar of doubles down the toms, the right foot alone on every beat, and the right crash with the kick to land.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "doubles-toms-fill"
+view = "top"
+text = "Three bars of groove, the doubles fill, and the crash."
+
+[[step]]
+kind = "timed"
+exercise = "doubles-toms-fill"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "doubles-toms-fill"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Doubles round the toms: smooth, rolling and quicker than they look. Tomorrow, the feet and the hands together in a metal groove with its fill.
+"""
+
+[[exercise]]
+id = "doubles-toms"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+tom1     = "xxxx .... .... .... | xxxx .... .... ...."
+tom2     = ".... xxxx .... .... | .... xxxx .... ...."
+tom3     = ".... .... xxxx .... | .... .... xxxx ...."
+tom4     = ".... .... .... xxxx | .... .... .... xxxx"
+kick     = "x... x... x... x... | x... x... x... x..."
+sticking = "RRLL RRLL RRLL RRLL  RRLL RRLL RRLL RRLL"
+
+[[exercise]]
+id = "doubles-toms-fill"
+tempo = 88
+meter = [4, 4]
+click = "one"
+ladder = { from = 72, to = 88, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+crash2   = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."
+ride     = ".... x... x... x... | x... x... x... x... | x... x... x... x... | .... .... .... .... | .... .... .... ...."
+tom1     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | xxxx .... .... .... | .... .... .... ...."
+tom2     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... xxxx .... .... | .... .... .... ...."
+tom3     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ...."
+tom4     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ...."
+snare    = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... ...."
+kick     = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x... x... x... x... | x... .... .... ...."
+sticking = "------  ------  ------  RRLL RRLL RRLL RRLL  -"
+feet     = "RLRLRLRL  RLRLRLRL  RLRLRLRL  RRRR  R"

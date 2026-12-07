@@ -1,0 +1,56 @@
+day = 52
+title = "Who is talking to whom"
+minutes = 30
+gate = "song-three-v1-back"
+
+[[step]]
+kind = "review"
+item = "day-051/slow-and-quick"
+text = "Warm up: roomy bars and quick runs."
+
+[[step]]
+kind = "read"
+text = """
+You met **point of view** in Lyric Writing. In rap, first person is the most common: *I* telling *my* story. Song 3 does something different. It speaks to someone, so its first verse is mostly in the **second person**: *you*.
+
+Second person feels close, even private, like overhearing a letter. Every *you* reminds the listener there is someone on the other end.
+
+*YOU left your JACK-et on the BACK of the CHAIR*
+*I NEV-er MOVED it, it's STILL HANG-ing THERE*
+
+A new check: *verse speaks second person*. The first verse mostly speaks to *you*.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "letter-flow"
+text = "*You left your jacket on the back of the chair*, then *I never moved it, it's still hanging there*."
+
+[[step]]
+kind = "timed"
+exercise = "letter-flow"
+text = "Tap it with the click; both bars start with quick syllables and land on four."
+
+[[step]]
+kind = "make"
+id = "song-three-v1-back"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 3's first verse, still speaking to your person, and turn any earlier bar towards *you* if it drifted; tap the whole verse."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["lines:verse:16", "pov:verse:second", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and look at something far away."
+
+[[step]]
+kind = "read"
+text = """
+Count the *you*s and the *I*s. A verse to someone still has an *I* in it (the one who is speaking), but the weight should fall on the other person. If *I* keeps taking over, turn a line round: *I miss the way you laughed* becomes *you laughed like the room was yours*. Save a version called *Song 3, verse 1*.
+"""
+
+[[exercise]]
+id = "letter-flow"
+tempo = 80
+click = "two-four"
+rhythm = { key = "C4", pattern = "s s e s s e s s s s q | s s e e s s e s s q" }

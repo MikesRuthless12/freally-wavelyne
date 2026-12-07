@@ -20,6 +20,8 @@ import '../../i18n';
 import type { ArrangementView } from '../../bindings/ArrangementView';
 import type { MeterSnapshot } from '../../lib/meterBridge';
 
+import { idleSignals } from '../../test/snapshot';
+
 vi.mock('../../lib/backend', () => ({
   // ⚠ A window telling the other windows where the producer is looking —
   // TASK-063A. A mock must describe the whole module or every call is an
@@ -49,7 +51,7 @@ function view(): ArrangementView {
 function at(tick: number, seconds: number): MeterSnapshot {
   return {
     overflowed: false,
-    signals: { seam: 0, attention: 0, panels: 0 },
+    signals: idleSignals(),
     channels: [],
     transport: {
       position: tick * SUBTICKS_PER_TICK,

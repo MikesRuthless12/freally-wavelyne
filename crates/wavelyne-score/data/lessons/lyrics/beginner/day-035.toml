@@ -1,0 +1,41 @@
+day = 35
+title = "Review: Lyric three"
+minutes = 35
+review = true
+gate = "lyric-three"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric three comes together: a song grown from one object, carried by one picture. Today you assemble it, read the report, and revise.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-three"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Put Lyric three together: Verse, Hook, Verse, Hook, Bridge, Hook, with the Hook's words under every Hook. If an Intro, a Pre-Chorus or an Outro makes the check read the form differently and the shape is the one you mean, mark it intended."
+targets = ["form:verse-chorus-bridge", "fits", "stress:80", "title:hook", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = """
+**Form** in the check reads the order of your sections: verses and choruses taking turns, with a bridge before the last chorus.
+
+Now the questions the check can't answer. Does the picture hold from the first line to the last? Does each section show it from a new side? Is there a line where you tell the listener what the metaphor means, when the picture could do it for you?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version called *Lyric three, draft*. Revise one line your questions pointed at — most often a line that explains the metaphor instead of showing it."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "One line: what you changed, and why."
+targets = ["words:12"]

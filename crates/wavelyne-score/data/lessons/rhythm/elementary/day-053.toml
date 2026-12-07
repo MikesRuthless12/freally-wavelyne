@@ -1,0 +1,62 @@
+day = 53
+title = "The backbeat click"
+minutes = 20
+gate = "swing-backbeat"
+
+[[step]]
+kind = "review"
+item = "day-052/swing-syncopation"
+text = "Warm up: swung syncopation, the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+In swing, the drummer's hi-hat snaps shut on beats two and four: the **backbeat**. Today the click does the same. It's the two-four stage you met on Day 10, and under swing it suddenly sounds like music rather than a metronome.
+
+You supply "one" and "three"; the click answers on "two" and "four". Many players find swing easier this way. Tap your foot on one and three, and feel the click as a snap of the fingers.
+"""
+
+[[step]]
+kind = "free"
+seconds = 45
+text = "Before you play, snap or clap on “two” and “four” and say “one” and “three” out loud between them, round and round."
+
+[[step]]
+kind = "timed"
+exercise = "backbeat-pairs"
+text = "Day 50's swung pairs, with the click only on two and four."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang by your sides and swing them gently for a moment."
+
+[[step]]
+kind = "watch"
+exercise = "swing-backbeat"
+text = "Day 50's eight bars of swing, now with the backbeat click."
+
+[[step]]
+kind = "timed"
+exercise = "swing-backbeat"
+text = "Your “one” and “three” have to be as steady as the click's “two” and “four”."
+
+[[step]]
+kind = "perform"
+exercise = "swing-backbeat"
+text = "One take without stopping, swinging against the backbeat."
+
+[[exercise]]
+id = "backbeat-pairs"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+swing = true
+rhythm = { key = "C4", pattern = "e e e e e e e e | e e e e h | e e e e e e e e | w" }
+
+[[exercise]]
+id = "swing-backbeat"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+swing = true
+rhythm = { key = "C4", pattern = "e e q e e q | e e e e h | q e e q e e | e e q h | e e e e q q | q q e e q | e e e e e e q | w" }

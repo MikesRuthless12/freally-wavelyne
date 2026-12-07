@@ -1,0 +1,68 @@
+day = 71
+title = "Nine-eight"
+minutes = 25
+gate = "nine-eight"
+
+[[step]]
+kind = "review"
+item = "day-065/six-eight-lilt"
+text = "Warm up: the lilt in two big beats."
+
+[[step]]
+kind = "read"
+text = """
+Add a third group of three to 6/8 and you have **9/8**: nine eighths in three big beats. "ONE two three FOUR five six SEVEN eight nine". It's like 3/4 with every beat split into three: a waltz with a lilt in it. Some folk dances live in nine.
+
+Lean on "one", "four" and "seven". The shapes of each big beat are the ones you know from 6/8: three eighths, quarter–eighth, or one dotted quarter.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "nine-count"
+slow = true
+text = "Nine even eighths, then the three big beats, then the lilt, then long notes."
+
+[[step]]
+kind = "timed"
+exercise = "nine-count"
+text = "Count all nine out loud, leaning on one, four and seven."
+
+[[step]]
+kind = "read"
+text = """
+With three big beats the middle one is the easiest to lose. In bars where it's held over, or hidden inside a longer note, feel "four" land anyway, as clearly as "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "nine-eight"
+text = "Eight bars of 9/8, mixing all the shapes."
+
+[[step]]
+kind = "timed"
+exercise = "nine-eight"
+text = "With the full click. Three big beats in every bar."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway in three: left, right, left, then sit down again."
+
+[[step]]
+kind = "perform"
+exercise = "nine-eight"
+text = "One take without stopping, a waltz in threes."
+
+[[exercise]]
+id = "nine-count"
+tempo = 78
+meter = [9, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e e e e e e | q. q. q. | q e q e q e | h. q." }
+
+[[exercise]]
+id = "nine-eight"
+tempo = 84
+meter = [9, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e q e q e | q. e e e q. | e e e q. q e | h. q. | q. q. e e e | q e e e e q e | q e q. q e | h. q." }
+check = { held = 0.8 }

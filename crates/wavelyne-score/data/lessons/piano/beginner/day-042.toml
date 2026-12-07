@@ -1,0 +1,94 @@
+day = 42
+title = "Checkpoint: six weeks"
+minutes = 30
+review = true
+checkpoint = true
+gate = "six-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Six weeks in: a checkpoint. You know seven positions, major and minor; you read both staves, eighth notes and upbeats; you pedal, shape phrases, and grow louder and softer. Today: technique, a piece with all of it, sight-reading, and your ears.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "check-d"
+text = "D major, right hand, brisk and even."
+
+[[step]]
+kind = "timed"
+exercise = "check-f-lh"
+text = "F major, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "check-g-chords"
+text = "I–V7–I in G."
+
+[[step]]
+kind = "watch"
+exercise = "six-week-piece"
+
+[[step]]
+kind = "try"
+exercise = "six-week-piece"
+text = "Learn the checkpoint piece: an upbeat, phrases, a swell, and the pedal."
+
+[[step]]
+kind = "break"
+text = "A proper break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "six-week-piece"
+text = "Perform it, start to finish."
+
+[[step]]
+kind = "perform"
+exercise = "check-sight"
+text = "Sight-reading: four bars in G position, eighths included."
+
+[[step]]
+kind = "try"
+exercise = "check-ears"
+text = "Ears: A minor, then A major — which is which?"
+
+[[exercise]]
+id = "check-d"
+tempo = 80
+five = { key = "D", mode = "major", hand = "right", pattern = "up-down" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "check-f-lh"
+tempo = 80
+five = { key = "F", mode = "major", hand = "left", pattern = "up-down" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "check-g-chords"
+tempo = 66
+chords = { key = "G", progression = "I V7 I V7 I", hand = "left", pattern = "blocked" }
+check = { spread = 40 }
+
+[[exercise]]
+id = "six-week-piece"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+right = "D4 q 1 | E4 q 2, F4 q 3, G4 q 4 | A4 h 5, G4 q 4 | F4 q 3, E4 q 2, D4 q 1 | E4 h. 2 | F4 q 3, G4 q 4, A4 q 5 | G4 h 4, F4 q 3 | E4 q 2, D4 q 1, E4 q 2 | D4 h 1"
+left = "r q | D3+A3 h. 5+1 | F3 h. 3 | G3 h. 2 | E3 h. 4 | D3+A3 h. 5+1 | F3 h. 3 | E3+A3 h. 4+1 | D3 h 5"
+check = { window = 80, dynamics = "swell", pedal = "down-up" }
+
+[[exercise]]
+id = "check-sight"
+tempo = 60
+read = { hand = "right", position = "G", bars = 4, lengths = ["q", "h", "e"], seed = 421 }
+check = { window = 120 }
+
+[[exercise]]
+id = "check-ears"
+tempo = 66
+meter = [4, 4]
+right = "A4 q 1, B4 q 2, C5 q 3, D5 q 4 | E5 h 5, r h | A4 q 1, B4 q 2, C#5 q 3, D5 q 4 | E5 h 5, r h"

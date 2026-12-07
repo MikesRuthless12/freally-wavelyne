@@ -1,0 +1,172 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "ny-drill-2010s-147-dark-bell",
+  "type": "artist",
+  "name": "NY Drill 2010s · 147 BPM · dark bell",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "ny-drill"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap",
+    "drill"
+  ],
+  "relatedGenres": [
+    "ny-drill",
+    "uk-drill",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 142,
+      "max": 151,
+      "mode": 147
+    },
+    "halfTime": true
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.65,
+      "tresilloBias": 0.72,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "drill_3_4",
+      "layered": true,
+      "layerClapOffsetMs": [
+        1,
+        6
+      ],
+      "ghost": {
+        "prob": 0.32,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.34,
+          0.52
+        ]
+      },
+      "offGridMs": [
+        0,
+        2
+      ]
+    },
+    "hihat": {
+      "base": "tresillo",
+      "continuous": true,
+      "fillDensity": 0.8,
+      "velocities": {
+        "main": [
+          0.86,
+          1
+        ],
+        "ghost": [
+          0.42,
+          0.62
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16T"
+          ],
+          "weights": [
+            4,
+            3
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.85,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.6,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.8,
+      "slidesPer4Bars": [
+        3,
+        4
+      ],
+      "slideIntervals": {
+        "values": [
+          "P5",
+          "P8",
+          "m3"
+        ],
+        "weights": [
+          3,
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end",
+        "bar_4"
+      ],
+      "register": [
+        18,
+        30
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.62,
+      "descend": 0.3,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.76,
+    "halfStepDissonance": 0.1,
+    "octaveJumpProb": 0.03,
+    "timbreHint": "dark_bell"
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.09,
+      "ninth": 0.01
+    }
+  }
+}

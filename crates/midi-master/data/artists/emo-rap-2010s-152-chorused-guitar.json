@@ -1,0 +1,279 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "emo-rap-2010s-152-chorused-guitar",
+  "type": "artist",
+  "name": "Emo Rap 2010s · 152 BPM · chorused guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "emo-rap"
+  ],
+  "era": "2017-2021",
+  "genres": [
+    "rap",
+    "trap",
+    "emo"
+  ],
+  "relatedGenres": [
+    "emo-rap",
+    "trap",
+    "cloud-rap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 164,
+      "mode": 152
+    },
+    "halfTime": true,
+    "keys": {
+      "values": [
+        "Dbm",
+        "Bbm",
+        "Fm",
+        "F#m",
+        "Bm"
+      ],
+      "weights": [
+        5,
+        3,
+        3,
+        3,
+        4
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        7,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "2a",
+      "syncopation": 0.2,
+      "tresilloBias": 0.15,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layerClapOffsetMs": [
+        3,
+        7
+      ],
+      "ghost": {
+        "prob": 0.12,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.3,
+          0.45
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.3,
+      "velocities": {
+        "main": [
+          0.6,
+          0.85
+        ],
+        "ghost": [
+          0.55,
+          0.78
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.25,
+        "velocityRamp": true
+      },
+      "openHat": {
+        "prob": 0.35,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "reverse"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ],
+      "placement": "downbeat",
+      "gainOffsetDb": -8
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "portamentoMs": [
+        40,
+        80
+      ],
+      "slideProb": 0.55,
+      "slidesPer4Bars": [
+        1,
+        1
+      ],
+      "slidePositions": [
+        "bar_4"
+      ],
+      "register": [
+        17,
+        29
+      ],
+      "distortion": "medium"
+    }
+  },
+  "melody": {
+    "register": [
+      52,
+      76
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "intervals": {
+      "step": 0.4,
+      "third": 0.45,
+      "leap": 0.15
+    },
+    "contour": {
+      "riff": 0.45,
+      "descend": 0.35,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.88,
+    "octaveJumpProb": 0.05,
+    "timbreHint": "chorused_guitar"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": "1_per_bar",
+    "borrowed": {
+      "V": 0
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.97,
+    "rhythm": "mirror_kick",
+    "register": [
+      17,
+      29
+    ],
+    "glideProb": 0.6,
+    "passingTones": [
+      "P5",
+      "m3"
+    ]
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        4,
+        8
+      ],
+      "verse": 16,
+      "hook": 8,
+      "outro": 4
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.8,
+        "beats": 4
+      },
+      "switchUpProb": 0.05
+    }
+  }
+}

@@ -1,0 +1,38 @@
+day = 197
+title = "The craft report"
+minutes = 30
+gate = "report"
+
+[[step]]
+kind = "read"
+text = """
+Every song in your portfolio can be checked, and the Check's notes describe it in craft terms: its form, its hooks, its lines and syllables, its rhymes, its pocket, its grade. Read together, those notes become a **craft report** — a description of the songs, not a verdict on them.
+
+Today you write the report for four songs: a concept song, the song your feature verse lives in, and two more of your choice. For each, three plain facts the Check or your own ears can confirm. *Hook returns three times, first at 0:28.* *Verse 2 runs one chain through bars 9 to 16.* *Verses laid back about 20 ms; hook dead on.*
+"""
+
+[[step]]
+kind = "make"
+id = "concept-check"
+tool = "flow"
+text = "Open one of your concept songs and run the Check. Read every note before you write anything down."
+targets = ["form:verse-chorus-bridge", "title:hook", "grade:hookReturns"]
+
+[[step]]
+kind = "make"
+id = "feature-check"
+tool = "flow"
+text = "Open the host's song with your feature verse and run the Check the same way."
+targets = ["bars:verse:16", "grade:tempo", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away before writing."
+
+[[step]]
+kind = "make"
+id = "report"
+tool = "notebook"
+minutes = 10
+text = "Write the craft report: for each of the four songs, its title and three plain facts about its craft. Describe; don't grade."
+targets = ["items:16", "timer"]

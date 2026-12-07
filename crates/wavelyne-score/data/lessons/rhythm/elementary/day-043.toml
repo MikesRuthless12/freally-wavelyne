@@ -1,0 +1,68 @@
+day = 43
+title = "Off the beat"
+minutes = 25
+gate = "off-beat"
+
+[[step]]
+kind = "review"
+item = "day-019/eighth-runs"
+text = "Warm up: runs of eighths, every “and” exactly halfway."
+
+[[step]]
+kind = "read"
+text = """
+So far almost every longer note has started on a beat. Start a longer note on an "and" instead, and let it run over the next beat, and the music suddenly leans forward. That is **syncopation**: the weight lands off the beat.
+
+The commonest shape is eighth, quarter, eighth. Count "one-and, two-and": press on "one", press on its "and" and hold right through "two", then press on the "and" of two. Out loud it sounds like "ONE-AND (two) AND".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "off-beat-figure"
+slow = true
+text = "Listen for the long note that starts on “and” and carries over the next beat."
+
+[[step]]
+kind = "timed"
+exercise = "off-beat-figure"
+text = "Count every number out loud, including the one you hold through."
+
+[[step]]
+kind = "read"
+text = """
+The danger in syncopation is the beat itself. Because the long note starts early, it pulls you to move the whole count with it. Don't. The numbers stay exactly where they were; only the note has moved.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "off-beat"
+text = "Eight bars, with the off-beat figure in different places in the bar."
+
+[[step]]
+kind = "timed"
+exercise = "off-beat"
+text = "With the click on every beat: let it show you that the beat hasn't moved."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway from foot to foot in time for a few beats, then sit again."
+
+[[step]]
+kind = "perform"
+exercise = "off-beat"
+text = "One take without stopping. The held notes full length, the “ands” exactly halfway."
+
+[[exercise]]
+id = "off-beat-figure"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | e q e q q | e q e h" }
+
+[[exercise]]
+id = "off-beat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | q e q e q | w | e q e e q e | q q e q e | e q e q q | w" }

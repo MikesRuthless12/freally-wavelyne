@@ -1,0 +1,105 @@
+day = 80
+title = "p i m i, and the pinch"
+minutes = 25
+gate = "am-e-pinch"
+
+[[step]]
+kind = "review"
+item = "day-079/three-chords"
+text = "Warm up: E minor, A minor 7, C major 7."
+
+[[step]]
+kind = "read"
+text = """
+Today's chord is **A minor**, with three fingers: the **2nd** on the fourth string at the 2nd fret, the **3rd** on the third string at the 2nd fret, and the **1st** on the second string at the 1st fret. The thumb plays the open A.
+
+The first pattern is **p i m i**: the thumb, then i and m rocking back and forth between the third and second strings. The **a** finger has nothing to do; let it rest relaxed beside m rather than sticking out.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pimi-am"
+view = "front"
+text = "p i m i on A minor: i and m rocking, a relaxed."
+
+[[step]]
+kind = "timed"
+exercise = "pimi-am"
+text = "With the click. Free strokes; the chord ringing."
+
+[[step]]
+kind = "read"
+text = """
+Now the **pinch** you've known since Day 22 joins the arpeggio: the thumb and **a** pluck **at the same moment**, the bass and the top note together, as if you were picking up a coin between them. Then i, m and i follow: **p+a, i, m, i**.
+
+The pinch puts a high note on the beat over its bass, which is how a melody sits on top of an arpeggio. Squeeze both strokes into one moment; don't let the thumb arrive first.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "pinch-am"
+text = "The pinch on every beat with p and a together."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out, then rest them in your lap for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+**E major** is A minor's shape moved over by one string toward the bass: the same three fingers in the same pattern, each one string lower. The 2nd finger on the fifth string at the 2nd fret, the 3rd on the fourth string at the 2nd fret, the 1st on the third string at the 1st fret. The thumb plays the low E.
+
+Change between them with the pinch pattern: two bars of A minor, two of E, then a bar each, ending on a held A minor. Move all three fingers together, as one shape, one string across.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "am-e-pinch"
+view = "front"
+text = "The left hand moves its shape one string across, all three fingers together."
+
+[[step]]
+kind = "try"
+exercise = "am-e-pinch"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "am-e-pinch"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "am-e-pinch"
+text = "One take, the pinches together and the changes on time."
+
+[[exercise]]
+id = "pimi-am"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+shape = { chord = "Am", pattern = "p i m i", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "pinch-am"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+tab = "5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e p+a free, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free"
+check = { window = 100 }
+
+[[exercise]]
+id = "am-e-pinch"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0+1:0 e, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free, 6:0+1:0 e, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free | 6:0+1:0 e, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free, 6:0+1:0 e, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free | 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0+1:0 e, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free, 6:0+1:0 e, 3:1 e 1 i free, 2:0 e m free, 3:1 e 1 i free | 5:0+1:0 e, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 6:0+1:0 e, 3:1 e i free, 2:0 e m free, 3:1 e i free | 5:0+3:2+2:1+1:0 w 0+3+1+0"
+check = { window = 100 }

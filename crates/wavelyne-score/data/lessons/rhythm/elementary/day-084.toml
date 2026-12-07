@@ -1,0 +1,64 @@
+day = 84
+title = "Review: fives and sevens"
+minutes = 25
+review = true
+gate = "week-twelve-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the bars stopped being even: five beats, then seven eighths, each grouped in twos and threes. Today you play them all again, then a piece in seven with the click sounding only every other bar.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/five-four-three-two"
+text = "Five, grouped three and two."
+
+[[step]]
+kind = "review"
+item = "day-080/seven-eight-two-two-three"
+text = "Seven, grouped two, two, three."
+
+[[step]]
+kind = "review"
+item = "day-081/seven-eight-three-two-two"
+text = "Seven with the long group first."
+
+[[step]]
+kind = "review"
+item = "day-082/odd-hands"
+text = "Seven with two hands, the left marking the groups."
+
+[[step]]
+kind = "review"
+item = "day-083/odd-echo"
+text = "Two bars of seven from memory."
+
+[[step]]
+kind = "break"
+text = "A short rest before the piece. Shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Before you play, look through the piece and find the long note at the end of every bar: that's the group of three. The click only sounds on the first of bars one, three, five and seven, so the groups have to come from you.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "week-twelve-piece"
+text = "Count “one-two, one-two, one-two-three” in your head and keep the last group full length."
+
+[[step]]
+kind = "perform"
+exercise = "week-twelve-piece"
+text = "One take without stopping. If a bar slips, catch the next one."
+
+[[exercise]]
+id = "week-twelve-piece"
+tempo = 72
+meter = [7, 8]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q q q. | e e e e q. | q e e q. | q q e e e | q q q. | e e q e e e | q e e e e e | q q q." }
+check = { window = 100 }

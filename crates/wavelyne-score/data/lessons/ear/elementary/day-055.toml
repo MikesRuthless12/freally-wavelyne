@@ -1,0 +1,49 @@
+day = 55
+title = "Sevenths and the tritone, falling"
+minutes = 20
+gate = "int-down-sevenths"
+
+[[step]]
+kind = "review"
+item = "day-054/int-down-wide"
+text = "Warm up: falling octaves and sixths."
+
+[[step]]
+kind = "read"
+text = """
+Falling sevenths are some of the hardest intervals to hear, because they land so close to the octave. Here is a trick. Imagine the octave below the lit note first. Then hear where the second note really landed: one key above that octave is a major seventh; two keys above it is a minor seventh.
+
+The tritone, falling, is just as restless as it was rising. It doesn't settle in either direction; listen for that sour wobble.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-down-sevenths"
+memory = true
+text = "Listen to falling sevenths and tritones."
+
+[[step]]
+kind = "ask"
+exercise = "int-down-sevenths"
+text = "Play the lit note, then the seventh or the tritone below it."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and wrists, then rest them."
+
+[[step]]
+kind = "ask"
+exercise = "tune-two-wide-g"
+text = "Two-bar tunes in G, from G up to E. The first note of each bar is lit."
+
+[[exercise]]
+id = "int-down-sevenths"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 551, count = 8, intervals = ["M7", "m7", "TT"], direction = "down", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "tune-two-wide-g"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 552, count = 5, bars = 2, span = 6, lengths = ["q", "h"], key = "G" }

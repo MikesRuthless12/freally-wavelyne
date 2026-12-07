@@ -1,0 +1,72 @@
+day = 110
+title = "The whole tune, with its chords"
+minutes = 30
+gate = "grace"
+
+[[step]]
+kind = "review"
+item = "day-109/grace-first"
+text = "Warm up: the first half of the tune."
+
+[[step]]
+kind = "read"
+text = """
+Before the chords, the **melody alone**, as you played it on Day 52. Play it with **rest strokes**, alternating **i** and **m**: each finger coming to rest on the next string, full and singing. Knowing the tune by itself is what lets it sing out later, when the chords are under it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "grace-tune"
+text = "The melody alone: rest strokes, i and m alternating."
+
+[[step]]
+kind = "read"
+text = """
+The second half starts high, on the G at the 3rd fret of the first string, then follows the first half's path down; only its end is new. In the second-to-last bar, on beat three, a **G chord** under the D leads the tune home: the low G with the 3rd finger, the open D string, and the D on the second string with the 4th finger. Then the last bar: C in full, held.
+
+At the end the music slows a little (a *ritardando*) and the last chord is held as long as you like.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake your hands out."
+
+[[step]]
+kind = "watch"
+exercise = "grace"
+view = "front"
+text = "The whole tune with its chords, slowing at the end."
+
+[[step]]
+kind = "timed"
+exercise = "grace"
+text = "With the click, faster as you pass. The melody always on top."
+
+[[step]]
+kind = "perform"
+exercise = "grace"
+text = "One take, as a song."
+
+[[exercise]]
+id = "grace-tune"
+tempo = 84
+meter = [3, 4]
+pickup = 1
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "3:0 q i rest | 2:1 h m rest, 1:0 e i rest, 2:1 e m rest | 1:0 h i rest, 2:3 q m rest | 2:1 h i rest, 3:2 q m rest | 3:0 h i rest, 3:0 q m rest | 2:1 h i rest, 1:0 e m rest, 2:1 e i rest | 1:0 h m rest, 2:3 q i rest | 1:3 h. m rest | 1:3 h i rest, 1:0 q m rest | 1:3 h i rest, 1:0 e m rest, 2:1 e i rest | 1:0 h m rest, 2:3 q i rest | 2:1 h m rest, 3:2 q i rest | 3:0 h m rest, 3:0 q i rest | 2:1 h m rest, 1:0 e i rest, 2:1 e m rest | 1:0 h i rest, 2:3 q m rest | 2:1 h. i rest"
+check = { window = 100 }
+
+[[exercise]]
+id = "grace"
+tempo = 84
+meter = [3, 4]
+pickup = 1
+click = "one"
+picking = "fingers"
+key = "C"
+rit = 2
+ladder = { from = 68, to = 84, step = 4 }
+tab = "3:0 q | 5:3+3:0+2:1 h 3+0+1, 1:0 e, 2:1 e 1 | 5:3+3:0+1:0 h 3+0+0, 2:3 q 4 | 4:3+3:2+2:1 h 3+2+1, 3:2 q 2 | 5:3+3:0 h 3+0, 3:0 q | 5:3+3:0+2:1 h 3+0+1, 1:0 e, 2:1 e 1 | 5:3+3:0+1:0 h 3+0+0, 2:3 q 4 | 6:3+4:0+3:0+1:3 h. 3+0+0+4 | 6:3+3:0+1:3 h 3+0+4, 1:0 q | 5:3+3:0+1:3 h 3+0+4, 1:0 e, 2:1 e 1 | 5:3+3:0+1:0 h 3+0+0, 2:3 q 4 | 4:3+3:2+2:1 h 3+2+1, 3:2 q 2 | 5:3+3:0 h 3+0, 3:0 q | 5:3+3:0+2:1 h 3+0+1, 1:0 e, 2:1 e 1 | 5:3+3:0+1:0 h 3+0+0, 6:3+4:0+2:3 q 3+0+4 | 5:3+4:2+3:0+2:1 h. 3+2+0+1"
+check = { window = 100 }

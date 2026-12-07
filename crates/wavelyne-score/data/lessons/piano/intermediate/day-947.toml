@@ -1,0 +1,62 @@
+day = 947
+title = "D sharp minor is E flat minor"
+minutes = 25
+gate = "ebm-947"
+
+[[step]]
+kind = "review"
+item = "day-946/ebm-l-946"
+text = "Warm up: E flat minor, left hand."
+
+[[step]]
+kind = "read"
+text = """
+E flat minor has an enharmonic twin, **D sharp minor**, written with six sharps — the relative minor of F sharp major. Same keys, same fingers, different spelling.
+
+Its leading-note chord, the diminished seventh on D, pulls home to E flat minor. And because there are only three diminished sevenths, that chord is also the one on F, A flat and B.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ebm-947"
+text = "E flat harmonic minor, hands together, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "ebm-947"
+text = "In time from ♩ = 66."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "dsm-947"
+text = "D sharp melodic minor, right hand: the same keys as E flat minor's."
+
+[[step]]
+kind = "timed"
+exercise = "dim-d-947"
+text = "The diminished seventh on D, hands together."
+
+[[exercise]]
+id = "ebm-947"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Eb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "dsm-947"
+tempo = 72
+ladder = { from = 72, to = 84, step = 4 }
+scale = { key = "D#", mode = "melodic-minor", octaves = 2, hand = "right", length = "e" }
+check = { window = 60, touch = "legato" }
+
+[[exercise]]
+id = "dim-d-947"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 60, spread = 40, touch = "legato" }

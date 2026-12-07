@@ -1,0 +1,52 @@
+day = 34
+title = "Answers between the lines"
+minutes = 30
+gate = "answers"
+
+[[step]]
+kind = "read"
+text = """
+Country is full of **fills between the lines**: when the singer finishes a line, an instrument answers in the gap with a few notes, then gets out of the way for the next line. It's call and response again, played very lightly, and it makes the band sound as if it's listening to the singer.
+"""
+
+[[step]]
+kind = "make"
+id = "gaps"
+tool = "song"
+text = "Carry on with your country song. Solo the Melody in verse 2 and note where its gaps fall: the beats where the melody rests at the end of each line."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "answers"
+tool = "song"
+text = "Record a take into verse 2's Counter row: a few answering notes, played only in the melody's gaps. Verse 1 stays without answers, so the first hook still has more parts than the first verse."
+minutes = 10
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your hands and ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now tidy the take. Open verse 2's Counter clip in the part editor. Delete any note that lands on top of a melody note, and shorten any answer that runs into the next line. Fewer, cleaner answers say more than many.
+"""
+
+[[step]]
+kind = "make"
+id = "tidy"
+tool = "song"
+text = "Tidy the answers in the part editor until each one starts after the melody stops and ends before it starts again."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: how many answers did you keep, and which one do you like best?"
+targets = ["items:1"]

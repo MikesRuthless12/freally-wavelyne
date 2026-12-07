@@ -1,0 +1,44 @@
+day = 47
+title = "Let the beat breathe"
+minutes = 25
+gate = "song-two-space"
+
+[[step]]
+kind = "review"
+item = "day-046/hook-holes"
+text = "Warm up: the hook with holes."
+
+[[step]]
+kind = "read"
+text = """
+Space works at the size of a whole song too. An intro with the beat alone lets the listener settle before the first word. A part that **sits out** a section and comes back makes its return feel like an arrival: the drums dropping out for a bridge, the bass missing from the second verse until the hook.
+
+In the Song view you can switch any part off in one section, its clip kept for when you switch it back. Each section also shows an **energy** reading from 1 to 5, built from how many parts play, how dense and loud they are, and how high they reach.
+
+Three checks today. *Drop-out*: a part sits out a section between two it plays in. *Intro 8*: an intro of eight bars at most. *Hook energy above verse*: the first hook's energy reading is higher than the first verse's.
+"""
+
+[[step]]
+kind = "make"
+id = "song-two-space"
+tool = "flow"
+text = "Give Song 2 room: an intro with the beat alone, one part switched off for a whole section somewhere in the middle, and a hook that reads higher in energy than the verse."
+start = { style = "trap", seed = 3, song = true }
+targets = ["drop-out", "intro:8", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, then listen to the song from the intro to the first hook."
+
+[[step]]
+kind = "read"
+text = """
+If the hook does not read higher than the verse, look at its parts: often the verse already has everything playing, so the hook has nowhere to rise to. Switching one part off in the verse can be enough. The energy reading shows what it is made of, part by part.
+"""
+
+[[step]]
+kind = "make"
+id = "energy-note"
+tool = "notebook"
+text = "Write the energy reading of each section in order, and a line on where the song breathes."
+targets = ["words:25"]

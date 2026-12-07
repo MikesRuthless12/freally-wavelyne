@@ -1,0 +1,45 @@
+day = 236
+title = "Minor arpeggios over two octaves"
+minutes = 25
+gate = "arp2-am-rh"
+
+[[step]]
+kind = "review"
+item = "day-235/arp2-f-lh"
+text = "Warm up: the F arpeggio."
+
+[[step]]
+kind = "read"
+text = "A minor (A, C, E) and D minor (D, F, A): the same fingering as C in both hands. The thumb passes under onto the root each time."
+
+[[step]]
+kind = "try"
+exercise = "arp2-am-rh"
+text = "A minor, two octaves, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp2-dm-lh"
+text = "D minor, two octaves, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "arp2-am-rh"
+text = "A minor on the ladder."
+
+[[exercise]]
+id = "arp2-am-rh"
+tempo = 54
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "right", span = "octave" }
+ladder = { from = 50, to = 66, step = 4 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp2-dm-lh"
+tempo = 54
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "left", span = "octave" }
+check = { window = 80, touch = "legato" }

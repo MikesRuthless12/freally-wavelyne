@@ -1,0 +1,105 @@
+day = 31
+title = "Eighth notes"
+minutes = 25
+gate = "eighth-tune"
+
+[[step]]
+kind = "review"
+item = "day-027/melody-bass"
+text = "Warm up: the tune over its bass, the tune singing."
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. It starts with a new sound: notes that move twice as fast as the beat. As always, hear it before you see it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-tune"
+memory = true
+text = "Listen, and tap the beat on your knee. Some notes come two to a tap."
+
+[[step]]
+kind = "try"
+exercise = "eighth-tune"
+memory = true
+text = "Play it back by ear. It starts on E, and the quick notes are always pairs."
+
+[[step]]
+kind = "read"
+text = """
+A note half a beat long is an **eighth note**. On its own it's a quarter note with a little flag on its stem; two or more together are joined by a straight **beam** instead.
+
+Count eighths as "one and two and three and four and": the numbers fall on the beats, the "and"s exactly halfway between.
+"""
+
+[[step]]
+kind = "try"
+exercise = "eighth-rhythm"
+text = "The rhythm alone on Middle C. Count the \"and\"s out loud; the beamed pairs fill one beat each."
+
+[[step]]
+kind = "watch"
+exercise = "eighth-tune"
+text = "The tune again with its music. Find the beamed pairs."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-tune"
+text = "In time. The eighths even, neither rushed nor dragged."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms out wide, sit back down."
+
+[[step]]
+kind = "try"
+exercise = "eighth-read"
+text = "A new line with eighths, never heard. Read the beams as one beat each."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading for two hands, the kind you know. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more, right hand. Tomorrow eighths arrive in the sight-reading too."
+
+[[exercise]]
+id = "eighth-tune"
+tempo = 63
+meter = [4, 4]
+right = "E4 q 3, D4 e 2, E4 e 3, F4 q 4, E4 q 3 | D4 e 2, C4 e 1, D4 e 2, E4 e 3, D4 h 2 | E4 q 3, F4 e 4, G4 e 5, F4 q 4, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, C4 h 1"
+
+[[exercise]]
+id = "eighth-rhythm"
+tempo = 63
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q e e q | e e e e h | q e e q q | h h" }
+check = { window = 100 }
+
+[[exercise]]
+id = "eighth-read"
+tempo = 63
+meter = [4, 4]
+right = "C4 e 1, D4 e 2, E4 e 3, F4 e 4, G4 h 5 | F4 e 4, E4 e 3, D4 q 2, E4 h 3 | G4 q 5, E4 e 3, F4 e 4, G4 q 5, E4 q 3 | D4 q 2, E4 e 3, D4 e 2, C4 h 1"
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { level = 4, seed = 311 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { level = 1, seed = 312 }
+check = { notes = 0.85, window = 120 }

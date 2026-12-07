@@ -1,0 +1,76 @@
+day = 123
+title = "Hands together in D minor"
+minutes = 25
+gate = "d-minor-together"
+
+[[step]]
+kind = "review"
+item = "day-122/c-sharp-read"
+text = "Warm up: C♯ leading home."
+
+[[step]]
+kind = "read"
+text = """
+Eight-bar lines for both hands are now the daily diet. The challenge isn't any single bar; it's keeping the whole page in your head at once.
+
+Try this in the look: first read only the left hand's first note of each bar — the bass line, the skeleton. Then the right hand's shape over it. Now the page has a frame before you play a note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-minor-together"
+text = "Listen, and follow the bass line's skeleton under the tune."
+
+[[step]]
+kind = "try"
+exercise = "d-minor-together"
+text = "Read the bass skeleton first, then the tune, then play it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "d-minor-together"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and breathe out slowly."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor. Skeleton first in your look, then the tune."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another, the same way."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "And a third."
+
+[[exercise]]
+id = "d-minor-together"
+tempo = 72
+meter = [4, 4]
+right = "F4 q 3, E4 e 2, F4 e 3, G4 q 4, A4 q 5 | D4 h 1, A4 h 5 | Bb4 q 5, A4 q 4, G4 e 3, F4 e 2, E4 q 1 | F4 w 2 | A4 q 5, G4 q 4, F4 q 3, E4 q 2 | F4 q 3, D4 e 1, E4 e 2, F4 h 3 | G4 q 4, E4 q 2, C#4 q 1, E4 q 2 | D4 w 1"
+left = "D3 q 5, A3 q 1, F3 q 3, A3 q 1 | D3 q 5, A3 q 1, F3 h 3 | G2 q 5, D3 q 2, Bb2 q 4, D3 q 2 | D3 q 5, A3 q 1, F3 h 3 | F3 q 5, A3 q 3, C4 q 1, A3 q 3 | Bb2 q 5, D3 q 3, F3 h 1 | A2 q 5, E3 q 2, C#3 q 4, E3 q 2 | D3 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 1231 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 1232 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 72
+sight = { seed = 1233 }
+check = { notes = 0.85 }

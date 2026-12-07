@@ -1,0 +1,217 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1970s-121-four-part-vocal-stack",
+  "type": "artist",
+  "name": "Pop and Soul 1970s · 121 BPM · four part vocal stack",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1974–1982",
+  "genres": [
+    "pop",
+    "disco",
+    "schlager"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "disco"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 136,
+      "mode": 121
+    },
+    "keys": {
+      "values": [
+        "A",
+        "D",
+        "F#",
+        "Dm",
+        "F"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "harmonic_minor",
+        "natural_minor",
+        "mixolydian"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.05,
+      "offbeat8thShare": 0
+    },
+    "snare": {
+      "placement": "backbeat_24"
+    },
+    "percs": {
+      "lanes": [
+        "tambourine"
+      ],
+      "placement": "any"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "bVII"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.6,
+      "seventh": 0.34,
+      "ninth": 0.06
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "timbreHint": "four_part_vocal_stack"
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "rhythm": "mirror_kick",
+    "cellShapes": [
+      [
+        "1",
+        "5"
+      ]
+    ],
+    "passingTones": [
+      "P5"
+    ]
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "prechorus",
+          "chorus",
+          "verse",
+          "prechorus",
+          "chorus",
+          "bridge",
+          "chorus",
+          "outro"
+        ],
+        "weight": 2
+      }
+    ],
+    "sectionBars": {
+      "intro": 4,
+      "verse": 8,
+      "prechorus": 4,
+      "chorus": 8,
+      "outro": 8
+    },
+    "sectionRules": {
+      "prechorus": {
+        "parts": "all",
+        "density": 0.85
+      }
+    }
+  }
+}

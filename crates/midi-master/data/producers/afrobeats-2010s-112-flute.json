@@ -1,0 +1,148 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-112-flute",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 112 BPM · flute",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "afrobeats"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afroswing",
+    "amapiano"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 118,
+      "mode": 112
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "lockTo808": 0.3,
+      "tresilloBias": 0.65,
+      "velocityRange": [
+        0.82,
+        0.85
+      ]
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.75,
+      "rolls": {
+        "freqPerBar": 0.5
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.25,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "tom",
+        "tomLow"
+      ],
+      "densityPerBar": [
+        6,
+        10
+      ],
+      "placement": "any",
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      72,
+      92
+    ],
+    "chordToneBias": 0.9,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "flute"
+  },
+  "countermelody": {
+    "densityRatio": 0.15,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "arp",
+        "answer_lick",
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        6,
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

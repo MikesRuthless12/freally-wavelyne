@@ -1,0 +1,54 @@
+day = 9
+title = "Endings"
+minutes = 25
+gate = "cold-stop"
+
+[[step]]
+kind = "make"
+id = "endings"
+tool = "notebook"
+text = "Warm up: list three different ways you've heard songs end, one per line."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+The ending is the last thing a listener hears, so it colours the whole song. Four endings come up again and again.
+
+The **fade**: the band keeps playing while the volume sinks away, as if the song carried on without us. The **cold stop**: everyone stops together, usually on the home chord, the chord the song is built around. The **tag**: the hook's last line comes round once more, to underline it. And the **wind-down**: parts drop out one by one until little is left.
+"""
+
+[[step]]
+kind = "make"
+id = "fade"
+tool = "song"
+text = "Carry on with this week's song. If it has no Outro, insert one after the last hook and paste the hook's clips in; then tick 'Fade across the section' in the outro's menu and save it as 'Fade ending'. Check looks for a section of the Outro kind."
+start = { style = "pop-2020s", seed = 4, song = true }
+targets = ["has:outro"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms over your head."
+
+[[step]]
+kind = "read"
+text = """
+Now the cold stop. Untick the fade and shorten the outro to four bars. Open its Melody clip and make the last note the key's **home note**, the note the song feels settled on; then shorten the last notes of every part so they all stop together, on the same beat.
+
+A cold stop is a full stop. A fade is three dots.
+"""
+
+[[step]]
+kind = "make"
+id = "cold-stop"
+tool = "song"
+text = "Make the cold stop: no fade, a four-bar outro, its melody ending on the home note and every part stopping together; save it as 'Cold stop'. Check reads the outro's last melody note: the home note passes."
+minutes = 10
+targets = ["ends-home:outro"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Play both endings. One line on what each one leaves the listener with."
+targets = ["items:1"]

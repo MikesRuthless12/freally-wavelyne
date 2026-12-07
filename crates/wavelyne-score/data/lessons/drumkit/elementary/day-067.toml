@@ -1,0 +1,91 @@
+day = 67
+title = "Drags in a fill"
+minutes = 25
+gate = "drag-fill"
+
+[[step]]
+kind = "review"
+item = "day-066/drag-eighths"
+text = "Warm up: eighths with drags on two and four."
+
+[[step]]
+kind = "read"
+text = """
+Drags make a fill sound like it's leaning forward, each beat pulled in by its little rumble. Today's pattern: an accent and three taps in sixteenths, and a **drag into the next beat**. Said out loud: "ONE-e-and-a-brrr-TWO-e-and-a-brrr-THREE".
+
+The sixteenths are hand to hand, so the beat's last tap comes from the left hand when the right led, and the drag's graces come from the right, which is free. So the leading hand changes every beat: R L R L, rr L R L R, ll R L R L, and so on.
+"""
+
+[[step]]
+kind = "read"
+text = """
+That makes two hands swapping jobs every beat: one hand playing the accent and a tap, the other the graces and a tap. Keep the graces right next to the accent they lead into, and the taps even.
+
+On the stage the hands take turns being high: whichever hand has the accent rises, while the other stays low for its graces.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drag-sixteenths"
+view = "front"
+text = "A bar of sixteenths on the snare with drags into beats two, three and four, and the crash."
+
+[[step]]
+kind = "try"
+exercise = "drag-sixteenths"
+text = "In Wait mode, slowly. The leading hand changes every beat."
+
+[[step]]
+kind = "timed"
+exercise = "drag-sixteenths"
+text = "With the click. “ONE-e-and-a-brrr-TWO …”"
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill in a groove. A bar of the rock beat, then the drag fill moving round the kit: beat one on the snare, two on the high tom, three on the second tom, four on the floor tom, and the crash.
+
+The drag into each beat is played on the **drum it leads into**, so the grace hand gets there a moment before the accent. The first drag sits at the very end of the groove bar: after the hats' last "and", the left hand's two graces lead into the fill.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drag-fill"
+text = "A bar of groove, the drag fill around the kit, the landing."
+
+[[step]]
+kind = "timed"
+exercise = "drag-fill"
+text = "A little faster each time you pass. Each drag on the drum it leads into."
+
+[[step]]
+kind = "perform"
+exercise = "drag-fill"
+text = "One take, groove, fill and landing."
+
+[[step]]
+kind = "read"
+text = """
+Drags in a fill. Tomorrow the drag meets the paradiddle, and you'll learn the drag paradiddle by saying it before you play it.
+"""
+
+[[exercise]]
+id = "drag-sixteenths"
+tempo = 60
+meter = [4, 4]
+click = "all"
+kit = { steps = 64, snare = "X...x...x...x.gg X...x...x...x.gg X...x...x...x.gg X...x...x...x... | ................ ................ ................ ................", crash = "................ ................ ................ ................ | x............... ................ ................ ................", kick = "................ ................ ................ ................ | x............... ................ ................ ................", sticking = "RLRLRR LRLRLL RLRLRR LRLR  R" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "drag-fill"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 58, to = 66, step = 4 }
+kit = { steps = 64, hat = "x.......x....... x.......x....... x.......x....... x.......x....... | ................ ................ ................ ................ | ................ ................ ................ ................", snare = "................ x............... ................ x.............gg | X...x...x...x... ................ ................ ................ | ................ ................ ................ ................", tom1 = "................ ................ ................ ................ | ..............gg X...x...x...x... ................ ................ | ................ ................ ................ ................", tom2 = "................ ................ ................ ................ | ................ ..............gg X...x...x...x... ................ | ................ ................ ................ ................", tom3 = "................ ................ ................ ................ | ................ ................ ..............gg X...x...x...x... | ................ ................ ................ ................", crash = "................ ................ ................ ................ | ................ ................ ................ ................ | x............... ................ ................ ................", kick = "x............... ................ x.......x....... ................ | x............... x............... x............... x............... | x............... ................ ................ ................", sticking = "----------LL  RLRLRRLRLRLLRLRLRRLRLR  -" }
+check = { window = 100, accents = "written" }

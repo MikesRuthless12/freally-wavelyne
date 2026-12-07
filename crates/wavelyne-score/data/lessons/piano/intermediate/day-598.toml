@@ -1,0 +1,60 @@
+day = 598
+title = "Rehearsing reading and listening"
+minutes = 25
+gate = "read598"
+
+[[step]]
+kind = "review"
+item = "day-596/t596-eb"
+text = "Warm up: E♭ major."
+
+[[step]]
+kind = "read"
+text = "The checkpoint's last two parts: sight-reading and listening. In sight-reading the beat matters more than any single note. If a note goes wrong, let it go and keep counting."
+
+[[step]]
+kind = "perform"
+exercise = "read598"
+text = "Sight-reading: eight bars in D minor."
+
+[[step]]
+kind = "ask"
+exercise = "ear598-mel"
+text = "Listening: play each tune back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear598-third"
+text = "Major or minor: play the third."
+
+[[step]]
+kind = "ask"
+exercise = "ear598-cad"
+text = "Four chords: play the bass line."
+
+[[exercise]]
+id = "read598"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Dm", bars = 8, lengths = ["q", "h", "e", "q."], range = 8, marks = true, seed = 5981 }
+check = { window = 90 }
+
+[[exercise]]
+id = "ear598-mel"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 5982, count = 3, key = "F", bars = 2, span = 5, lengths = ["q", "h", "e"] }
+
+[[exercise]]
+id = "ear598-third"
+tempo = 60
+ear = { kind = "third", seed = 5983, count = 6, qualities = ["major", "minor"] }
+
+[[exercise]]
+id = "ear598-cad"
+tempo = 66
+ear = { kind = "progression", seed = 5984, count = 4, key = "G", progressions = ["I IV V I", "I IV I V", "I vi ii V", "I V vi I"] }

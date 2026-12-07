@@ -1,0 +1,4186 @@
+{
+  "$comment": [
+    "TASK-319A (owner, 2026-10-28: \"i want every closeout to add the features that were added to coverage.json so that way when we get to v2.0.0 and v3.0.0 it will have them all as features to be tested\").",
+    "Every feature Freally Wavelyne has, Phase 0 through M2, one entry each: id <area>.<feature>, its name, specs (the app-leg spec files that drive it, tagged @<id>) and tasks (the roadmap tasks that built it).",
+    "specs stays empty until Phase MR builds the app leg (TASK-320 to TASK-334A); that is when scripts/check-app-coverage.mjs adds the rule that every feature has its spec. Until then it holds the shape: ids unique and well-formed, every entry named and with a task.",
+    "Every closeout adds its phase’s features here (THE DEFINITION OF DONE step 5a), before v1.0.0 and after it."
+  ],
+  "features": [
+    {
+      "id": "arrange.timeline",
+      "name": "The timeline: ruler, grid, zoom, scroll and snap",
+      "specs": [],
+      "tasks": ["TASK-045"]
+    },
+    {
+      "id": "arrange.playhead",
+      "name": "The playhead, over a timeline that runs to 120 minutes",
+      "specs": [],
+      "tasks": ["TASK-045A"]
+    },
+    {
+      "id": "arrange.transport",
+      "name": "The transport: play, stop, record and locate, each on the press",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-045F", "TASK-045G"]
+    },
+    {
+      "id": "arrange.transport-lit-keys",
+      "name": "Play, Stop and Record show what the transport is doing (TASK-902), each lit from the state the engine published and never from the press: Stop while it is stopped, Play while it rolls (playing, and through a take), Record filled while a take is written and ringed while it counts in; Play and Stop carry the kit's LED pip; both themes",
+      "specs": [],
+      "tasks": ["TASK-902"]
+    },
+    {
+      "id": "arrange.playback",
+      "name": "The arrangement plays its clips (the scheduler reads the project)",
+      "specs": [],
+      "tasks": ["TASK-053A"]
+    },
+    {
+      "id": "arrange.tracks",
+      "name": "Audio and MIDI tracks: added, named, reordered, removed",
+      "specs": [],
+      "tasks": ["TASK-046"]
+    },
+    {
+      "id": "arrange.groups",
+      "name": "Track groups and folders, collapsed and opened",
+      "specs": [],
+      "tasks": ["TASK-050"]
+    },
+    {
+      "id": "arrange.markers",
+      "name": "Markers",
+      "specs": [],
+      "tasks": ["TASK-051"]
+    },
+    {
+      "id": "arrange.loop-brace",
+      "name": "The loop brace",
+      "specs": [],
+      "tasks": ["TASK-051"]
+    },
+    {
+      "id": "arrange.tempo-map",
+      "name": "The tempo map, edited",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-051"]
+    },
+    {
+      "id": "arrange.time-signature-map",
+      "name": "The time-signature map, edited",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-051"]
+    },
+    {
+      "id": "arrange.the-cut",
+      "name": "The Cut: a blade stroke splits every clip it crosses, its angle the crossfade",
+      "specs": [],
+      "tasks": ["TASK-061"]
+    },
+    {
+      "id": "arrange.session-rewind",
+      "name": "Session Rewind: the operation log scrubbed",
+      "specs": [],
+      "tasks": ["TASK-063"]
+    },
+    {
+      "id": "arrange.branch",
+      "name": "Branch: the project forked at a point in its history",
+      "specs": [],
+      "tasks": ["TASK-063"]
+    },
+    {
+      "id": "arrange.trim-cursors",
+      "name": "The trim cursors, [ and ], on a clip’s left and right edges",
+      "specs": [],
+      "tasks": ["OWNER-D2"]
+    },
+    {
+      "id": "arrange.pattern-rack",
+      "name": "The Pattern Rack: patterns built and placed as live references",
+      "specs": [],
+      "tasks": ["TASK-037A", "OWNER-B3"]
+    },
+    {
+      "id": "arrange.make-unique",
+      "name": "Make unique: a placement forked from its pattern",
+      "specs": [],
+      "tasks": ["TASK-037A", "OWNER-B3"]
+    },
+    {
+      "id": "patterns.new-row-edits",
+      "name": "Every Pattern Rack row owns a part from the start: Edit opens it at once (the roll, or the grid for a kit) and Place puts it at the playhead",
+      "specs": [],
+      "tasks": ["TASK-387B"]
+    },
+    {
+      "id": "patterns.steps",
+      "name": "Steps right in the Pattern Rack: a melodic row at its note, a drum row opened out into a step row per sound; a click or a drag is one undo step, and a step switched on plays its sound",
+      "specs": [],
+      "tasks": ["TASK-387B"]
+    },
+    {
+      "id": "patterns.place-all",
+      "name": "Place pattern: every row's part on its own track at the playhead, one undo step, linked so editing the pattern changes every placement",
+      "specs": [],
+      "tasks": ["TASK-387B"]
+    },
+    {
+      "id": "patterns.play",
+      "name": "Pattern mode: a Pattern / Song switch beside the transport; Play loops the open pattern through each row's own track, a step toggled while it plays is heard on the next pass, and the playhead draws inside the pattern",
+      "specs": [],
+      "tasks": ["TASK-387C"]
+    },
+    {
+      "id": "patterns.windows",
+      "name": "Pattern mode in every window: a rack in a window of its own follows the Pattern / Song switch, draws the playhead, and the pattern it shows is the one that loops; a refusal (a take running) clears when the take ends",
+      "specs": [],
+      "tasks": ["TASK-387C"]
+    },
+    {
+      "id": "patterns.keys",
+      "name": "Steps from the keyboard: Enter or Space on a rack step or a drum-grid cell switches it, and a velocity column is a slider the arrow keys move, written as one edit",
+      "specs": [],
+      "tasks": ["TASK-387B", "TASK-380A"]
+    },
+    {
+      "id": "patterns.rows",
+      "name": "Compact rack rows, one line each: the on/off light, pan and volume knobs that are the track's own mixer strip, where it plays into (master or a group), its name, S; steps in groups of four shaded in turn, each lit as bright as its velocity",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.add-row",
+      "name": "The \"+\" key at the rack's bottom left: a new MIDI track with an instrument chosen from the browser's shelves, its row and part in the open pattern, one undo step; or a track already in the song as a row",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.step-count",
+      "name": "The number of steps from the rack itself: dimmed steps past the end to drag the length out or in, a grip at the last step, and the bar's Steps control, each one edit; held to 256 steps and sixteen bars",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.midi-preview",
+      "name": "The MIDI in the pattern: a row whose part holds a melody its steps cannot draw shows it as a small piano roll; a double-click or Enter opens it in the editor",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "patterns.step-graph",
+      "name": "The graph under the selected row: each step's velocity, pan, fine pitch, chance and velocity range drawn and edited (a sweep is one undo step, every column a slider), the pan and fine pitch heard by the sampler-based stock instruments",
+      "specs": [],
+      "tasks": ["TASK-398C"]
+    },
+    {
+      "id": "clips.drawn",
+      "name": "Clips drawn from their own content: a waveform, the notes",
+      "specs": [],
+      "tasks": ["TASK-047"]
+    },
+    {
+      "id": "clips.move",
+      "name": "A clip moved",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.copy",
+      "name": "A clip copied (Ctrl/Cmd-drag)",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.trim",
+      "name": "A clip trimmed at either edge",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.split",
+      "name": "A clip split",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.fade",
+      "name": "A clip’s fades",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.gain",
+      "name": "A clip’s gain",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.loop",
+      "name": "A clip looped, and the loop plays",
+      "specs": [],
+      "tasks": ["TASK-048", "TASK-053A"]
+    },
+    {
+      "id": "clips.rename",
+      "name": "A clip renamed",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.colour",
+      "name": "A clip’s colour",
+      "specs": [],
+      "tasks": ["TASK-048"]
+    },
+    {
+      "id": "clips.play",
+      "name": "A clip plays: audio and MIDI",
+      "specs": [],
+      "tasks": ["TASK-053A"]
+    },
+    {
+      "id": "clips.convert-to-midi",
+      "name": "A right-clicked audio clip becomes its notes, heard through the shared extractor, where they sound even after a lead-in",
+      "specs": [],
+      "tasks": ["TASK-099A", "TASK-150C", "TASK-337", "TASK-362"]
+    },
+    {
+      "id": "clips.convert-to-audio",
+      "name": "MIDI clips rendered to audio, every selected one at once, and back with Undo",
+      "specs": [],
+      "tasks": ["TASK-099A", "OWNER-D3"]
+    },
+    {
+      "id": "editors.gestures",
+      "name": "One gesture set across the piano roll, the drum grid and automation",
+      "specs": [],
+      "tasks": ["TASK-054"]
+    },
+    {
+      "id": "editors.routing",
+      "name": "A clip opens its own kind of editor: piano roll, drum grid or audio",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "editors.piano-roll",
+      "name": "The piano roll: notes drawn, selected, moved, resized, copied and deleted",
+      "specs": [],
+      "tasks": ["TASK-055", "TASK-437D"]
+    },
+    {
+      "id": "editors.scales",
+      "name": "Scale highlight and fold, and note fold",
+      "specs": [],
+      "tasks": ["TASK-055", "TASK-057", "OWNER-B5"]
+    },
+    {
+      "id": "editors.velocity-lane",
+      "name": "The velocity lane",
+      "specs": [],
+      "tasks": ["TASK-055", "OWNER-B5"]
+    },
+    {
+      "id": "editors.cc-lanes",
+      "name": "The CC lanes",
+      "specs": [],
+      "tasks": ["TASK-055", "OWNER-B5"]
+    },
+    {
+      "id": "editors.transforms",
+      "name": "Note transforms: quantize, humanize, legato, reverse, invert, stretch, to scale, nudge, duplicate",
+      "specs": [],
+      "tasks": ["TASK-056"]
+    },
+    {
+      "id": "editors.ghost-notes",
+      "name": "Ghost notes from the rack or another clip",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.chance",
+      "name": "Per-note chance and velocity deviation",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.arp-strum-flam-chop",
+      "name": "Arpeggiate, strum, flam and chop as roll tools",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.chord-stamp",
+      "name": "The chord stamp",
+      "specs": [],
+      "tasks": ["OWNER-B5", "TASK-437R"]
+    },
+    {
+      "id": "editors.glue",
+      "name": "Glue notes",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.audition",
+      "name": "A note auditioned on click",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.multi-clip",
+      "name": "One transform across every selected clip",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.scale-lock",
+      "name": "Scale lock: notes played or drawn only in the scale",
+      "specs": [],
+      "tasks": ["OWNER-B5"]
+    },
+    {
+      "id": "editors.drum-grid",
+      "name": "The drum grid, with the same gestures",
+      "specs": [],
+      "tasks": ["TASK-057"]
+    },
+    {
+      "id": "editors.automation",
+      "name": "Automation lanes on every parameter, hosted plugins’ too: draw, pencil, line, curve",
+      "specs": [],
+      "tasks": ["TASK-058"]
+    },
+    {
+      "id": "editors.automation-modes",
+      "name": "Automation read, write, latch and touch",
+      "specs": [],
+      "tasks": ["TASK-058"]
+    },
+    {
+      "id": "editors.kata",
+      "name": "Kata: named automation shapes, stamped, with amount and variance",
+      "specs": [],
+      "tasks": ["TASK-062"]
+    },
+    {
+      "id": "editors.virtual-keyboard",
+      "name": "The virtual keyboard",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "editors.macro-row",
+      "name": "The macro row: the six knobs above the keyboard",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "editors.mouse-tools",
+      "name": "Select, Draw and Erase all at once: left-click draws, a drag moves, the right button erases, Ctrl+drag box-selects",
+      "specs": [],
+      "tasks": ["TASK-437E"]
+    },
+    {
+      "id": "editors.note-edges",
+      "name": "A note's edges: the bracket cursor over each, a drag lengthens or shortens it",
+      "specs": [],
+      "tasks": ["TASK-437E"]
+    },
+    {
+      "id": "editors.velocity-follows",
+      "name": "The velocity lane's bar follows a dragged note",
+      "specs": [],
+      "tasks": ["TASK-437E"]
+    },
+    {
+      "id": "editors.snap-grid",
+      "name": "The roll's grid draws the snap chosen, in any metre",
+      "specs": [],
+      "tasks": ["TASK-437F"]
+    },
+    {
+      "id": "editors.icon-toolbar",
+      "name": "The piano roll's icon toolbar: every control named, with its tooltip",
+      "specs": [],
+      "tasks": ["TASK-437G"]
+    },
+    {
+      "id": "editors.paint-tool",
+      "name": "The roll's Paint tool",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.mute-tool",
+      "name": "The roll's Mute tool",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.slice-tool",
+      "name": "The roll's Slice tool",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.keys-choose",
+      "name": "The tool letters choose the roll's tools",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.note-colours",
+      "name": "Note colours: sixteen colour groups, new notes in the chosen one, the notes of a colour chosen",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.clipboard",
+      "name": "The roll's cut, copy and paste",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.rotate",
+      "name": "Rotate the selected notes",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.select-tools",
+      "name": "The roll's selection menu: invert the choice, choose the muted, choose the off-beat",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.zoom-fit",
+      "name": "Zoom the roll to fit its notes",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.pan-fine-lanes",
+      "name": "The pan lane and the fine-pitch lane",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.playhead",
+      "name": "The playhead runs through the roll",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.note-names",
+      "name": "Note names drawn on the notes",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.more-tools",
+      "name": "More note tools: lengths, ends, one step, quantize",
+      "specs": [],
+      "tasks": ["TASK-437R"]
+    },
+    {
+      "id": "editors.release-lane",
+      "name": "The release velocity lane",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.mod-lanes",
+      "name": "The modulation lanes",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.slide-portamento",
+      "name": "Slide and portamento notes",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.note-properties",
+      "name": "A note's properties",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.time-selection",
+      "name": "The roll's time selection: insert, slice and insert, delete, trim",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.note-groups",
+      "name": "Note groups",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.scrub",
+      "name": "A drag in the roll's ruler scrubs the song and sounds the note there",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.follow",
+      "name": "The roll follows the playhead",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.finer-snaps",
+      "name": "The roll's finer snaps",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.roll-markers",
+      "name": "The song's markers in the roll",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.cc-lfo",
+      "name": "An LFO written into a CC lane",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "editors.roll-clipboard-keys",
+      "name": "The roll's clipboard keys",
+      "specs": [],
+      "tasks": ["TASK-437T"]
+    },
+    {
+      "id": "record.arm",
+      "name": "Record-arm, on the track header and the strip",
+      "specs": [],
+      "tasks": ["TASK-033", "TASK-045F"]
+    },
+    {
+      "id": "record.input",
+      "name": "The input chosen for a track",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.monitor",
+      "name": "Input monitoring",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.live-waveform",
+      "name": "A take's waveform drawn while it records (TASK-900): the growing clip on the armed track carries the take's own peaks as they are written (folded from the samples by the rule a finished file is scanned by), monitoring or not, from the punch-in or the count-in's handover; when the take lands the clip stands where it stood, the same peaks at the same height",
+      "specs": [],
+      "tasks": ["TASK-900"]
+    },
+    {
+      "id": "record.punch",
+      "name": "Punch in and out",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "record.metronome",
+      "name": "The metronome",
+      "specs": [],
+      "tasks": ["TASK-029"]
+    },
+    {
+      "id": "record.count-in",
+      "name": "The count-in: off by default, 3–5 seconds or 1–4 bars",
+      "specs": [],
+      "tasks": ["TASK-029", "TASK-033", "TASK-045H"]
+    },
+    {
+      "id": "record.midi-input",
+      "name": "MIDI keyboard input: channel filter, transpose, octave, pitch-bend range",
+      "specs": [],
+      "tasks": ["TASK-034"]
+    },
+    {
+      "id": "record.plugin-notes",
+      "name": "A hosted plugin’s notes recorded into a clip",
+      "specs": [],
+      "tasks": ["TASK-088C", "TASK-089"]
+    },
+    {
+      "id": "record.comping",
+      "name": "Comping with take lanes and crossfades",
+      "specs": [],
+      "tasks": ["TASK-059"]
+    },
+    {
+      "id": "record.shadow-takes",
+      "name": "Shadow Takes: unchosen takes kept, collapsed",
+      "specs": [],
+      "tasks": ["TASK-060"]
+    },
+    {
+      "id": "audioedit.clip-editor",
+      "name": "The audio clip editor: the waveform at its own zoom, down to the sample",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.gain-envelope",
+      "name": "The clip gain envelope",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.fades",
+      "name": "Fades with curve handles, and both edges",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.reverse",
+      "name": "Reverse",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.normalise",
+      "name": "Normalise",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.silence",
+      "name": "A selection silenced",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.dc-offset",
+      "name": "DC offset removed",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.transients",
+      "name": "Transient markers, detected and edited",
+      "specs": [],
+      "tasks": ["TASK-055A"]
+    },
+    {
+      "id": "audioedit.sample-rate",
+      "name": "A file at another sample rate converted, never played sharp",
+      "specs": [],
+      "tasks": ["TASK-053A", "TASK-055A"]
+    },
+    {
+      "id": "audioedit.freeze",
+      "name": "A track frozen, its plugin sandboxes released",
+      "specs": [],
+      "tasks": ["TASK-074"]
+    },
+    {
+      "id": "audioedit.bounce-in-place",
+      "name": "Bounce in place",
+      "specs": [],
+      "tasks": ["TASK-074"]
+    },
+    {
+      "id": "audioedit.pitch-move",
+      "name": "Pitch moves on an audio clip (TASK-412, FR-120): a span chosen on the waveform moved ±12 semitones and ±50 cents on the hardware set's two knobs, formants kept (TD-PSOLA from a YIN track, one set of marks for every channel), made off the audio thread into the clip's rendition with a determinate bar before the move is committed as one undoable Operation; the moved spans drawn under the waveform, Clear pitch moves in one press; saved with the project, sent to a peer as numbers (the same samples make the same audio there), heard in playback and in every export",
+      "specs": [],
+      "tasks": ["TASK-412"]
+    },
+    {
+      "id": "audioedit.stretch",
+      "name": "Pitch-preserving stretch (TASK-413, FR-121): Fit to tempo ▸ Stretch, chosen in the audio editor, follows the warp marks' tempo without moving the pitch (WSOLA, the same cuts on every channel), made off the audio thread into the clip's rendition with the bar as soon as it is chosen or its bars change; a reversed or repeating clip says why it cannot; one undoable Operation, saved, shared, heard in playback and in every export",
+      "specs": [],
+      "tasks": ["TASK-413"]
+    },
+    {
+      "id": "mixer.rack",
+      "name": "The mixer rack: a strip per track",
+      "specs": [],
+      "tasks": ["TASK-032"]
+    },
+    {
+      "id": "mixer.fader",
+      "name": "The fader: dragged, Shift for fine, double-click to unity",
+      "specs": [],
+      "tasks": ["TASK-030", "TASK-045E"]
+    },
+    {
+      "id": "mixer.pan",
+      "name": "Pan",
+      "specs": [],
+      "tasks": ["TASK-030"]
+    },
+    {
+      "id": "mixer.mute-solo",
+      "name": "Mute and solo; solo alone (every other solo out, this one in) as one undo step, as the stage's Backing off asks",
+      "specs": [],
+      "tasks": ["TASK-030", "TASK-045F", "TASK-374"]
+    },
+    {
+      "id": "mixer.sends",
+      "name": "Sends",
+      "specs": [],
+      "tasks": ["TASK-030"]
+    },
+    {
+      "id": "mixer.groups",
+      "name": "A group’s bus, with its own chain",
+      "specs": [],
+      "tasks": ["TASK-030", "TASK-050"]
+    },
+    {
+      "id": "mixer.master",
+      "name": "The master strip",
+      "specs": [],
+      "tasks": ["TASK-030"]
+    },
+    {
+      "id": "mixer.meters",
+      "name": "Green, yellow, red meters, peak hold and a latched clip light",
+      "specs": [],
+      "tasks": ["TASK-031", "TASK-032"]
+    },
+    {
+      "id": "mixer.strip-knobs",
+      "name": "The strip’s knobs, one set (TASK-423, FR-130): Low, Mid, High, Room, Echo, Heat and Pitch Mod, Freally Handscore’s Granular (0 % the dry sound, seeded so a render repeats), and its strip compressor — a switch, threshold, ratio, attack, release and makeup, with a gain-reduction light read from the engine — each saved, automatable and one undo step, folded away by the mixer’s Knobs key; the master’s one knob, Granular",
+      "specs": [],
+      "tasks": ["TASK-032", "TASK-423"]
+    },
+    {
+      "id": "mixer.select-delete",
+      "name": "A strip selected, and Delete removes its track",
+      "specs": [],
+      "tasks": ["TASK-045C"]
+    },
+    {
+      "id": "mixer.reorder",
+      "name": "Strips reordered by dragging",
+      "specs": [],
+      "tasks": ["TASK-045D"]
+    },
+    {
+      "id": "mixer.pdc",
+      "name": "Plugin-delay compensation, graph-wide",
+      "specs": [],
+      "tasks": ["TASK-072", "TASK-368B"]
+    },
+    {
+      "id": "mixer.midi-from",
+      "name": "MIDI From: a track fed by another track’s plugin output",
+      "specs": [],
+      "tasks": ["TASK-088C"]
+    },
+    {
+      "id": "mixer.loudness",
+      "name": "True-peak, LUFS and the platform table on the master",
+      "specs": [],
+      "tasks": ["TASK-124"]
+    },
+    {
+      "id": "mixer.masking-radar",
+      "name": "The Masking Radar",
+      "specs": [],
+      "tasks": ["TASK-123"]
+    },
+    {
+      "id": "mixer.analyser",
+      "name": "The analyser, live (TASK-414, FR-122): the spectrum in and out of a shown device — under every EQ's curve on its own frequency axis, and a spectrum face's own (the noise reducer, the partial resynth) — measured off the audio thread from the engine's own instance (Hann, 4,096 points, each 1/6-octave band its loudest bin, so a −20 dBFS sine reads −20 dB in its band), falling over 300 ms and not at all with reduced motion",
+      "specs": [],
+      "tasks": ["TASK-414"]
+    },
+    {
+      "id": "mixer.gr",
+      "name": "The gain-reduction needle, live (TASK-414, FR-122): every dynamics card's needle and number the gain its running device took off (the device's own report, or the gap between its levels for one that reports none — a gate, a de-esser, a transient shaper), its measured level curve with the sound riding it as a dot, and its reduction scrolling against the level in and the threshold (still with reduced motion); the ducker's from its key",
+      "specs": [],
+      "tasks": ["TASK-414"]
+    },
+    {
+      "id": "instruments.modelled-synth",
+      "name": "Wavelyne Modelled Synth: Freally MIDI Master’s 248 instruments as factory instruments",
+      "specs": [],
+      "tasks": ["TASK-077", "TASK-192", "TASK-195", "TASK-312"]
+    },
+    {
+      "id": "instruments.sampler",
+      "name": "Wavelyne Sampler",
+      "specs": [],
+      "tasks": ["TASK-078", "TASK-192"]
+    },
+    {
+      "id": "instruments.multisampler",
+      "name": "Wavelyne Multisampler",
+      "specs": [],
+      "tasks": ["TASK-078", "TASK-192"]
+    },
+    {
+      "id": "instruments.drum-machine",
+      "name": "Wavelyne Drum Machine",
+      "specs": [],
+      "tasks": ["TASK-079", "TASK-192"]
+    },
+    {
+      "id": "instruments.drum-sampler",
+      "name": "Wavelyne Drum Sampler",
+      "specs": [],
+      "tasks": ["TASK-079", "TASK-192"]
+    },
+    {
+      "id": "instruments.drums",
+      "name": "Wavelyne Drums",
+      "specs": [],
+      "tasks": ["TASK-079"]
+    },
+    {
+      "id": "instruments.cymbals",
+      "name": "Wavelyne Cymbals",
+      "specs": [],
+      "tasks": ["TASK-079"]
+    },
+    {
+      "id": "instruments.fm-percussion",
+      "name": "Wavelyne FM Percussion",
+      "specs": [],
+      "tasks": ["TASK-079"]
+    },
+    {
+      "id": "instruments.instrument-rack",
+      "name": "Wavelyne Instrument Rack",
+      "specs": [],
+      "tasks": ["TASK-192"]
+    },
+    {
+      "id": "instruments.granular-player",
+      "name": "Wavelyne Granular Player",
+      "specs": [],
+      "tasks": ["TASK-192"]
+    },
+    {
+      "id": "instruments.section-player",
+      "name": "Wavelyne Section Player",
+      "specs": [],
+      "tasks": ["TASK-192"]
+    },
+    {
+      "id": "instruments.drum-kits",
+      "name": "The eleven drum kits and their one-shots",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "instruments.pitch-mod",
+      "name": "Pitch modulation, and the browser’s pitch-mod filter",
+      "specs": [],
+      "tasks": ["TASK-195"]
+    },
+    {
+      "id": "instruments.piano-ring-out",
+      "name": "The pianos ring a released note out until a pedal change damps it",
+      "specs": [],
+      "tasks": ["TASK-150D", "TASK-338"]
+    },
+    {
+      "id": "instruments.variants",
+      "name": "Every factory preset variant plays as the library makes it, its own vibrato included, its name on the rack card",
+      "specs": [],
+      "tasks": ["TASK-361I", "TASK-361J"]
+    },
+    {
+      "id": "devices.rack",
+      "name": "The device rack: a card per device, reordered, bypassed, removed",
+      "specs": [],
+      "tasks": ["TASK-071A"]
+    },
+    {
+      "id": "devices.faces",
+      "name": "Every device its own face, and its card’s picture",
+      "specs": [],
+      "tasks": ["TASK-082", "TASK-101", "OWNER-B2"]
+    },
+    {
+      "id": "devices.live-faces",
+      "name": "Every device face drawn live (TASK-414, FR-122): an open panel's face shown to the engine while it is on screen, its device's sound copied off the audio thread without allocating (a hidden or folded card costs one load) and read on the meter's own path: an EQ's curve over the live spectrum, a compressor's and a limiter's level curve with the sound riding it and the reduction scrolling, a gate's level against its threshold, a de-esser's and a transient shaper's reduction, a saturator's dot on its transfer curve, the doubler's, the chorus' and the granular wash's vectorscope and correlation, a delay's echoes and a reverb's tail over the bar with the tail's measured fall, the ducker's reduction from its key; resting values until the engine answers; nothing scrolls with reduced motion",
+      "specs": [],
+      "tasks": ["TASK-414"]
+    },
+    {
+      "id": "devices.knob-curves",
+      "name": "Knobs draw the curve they affect while held",
+      "specs": [],
+      "tasks": ["TASK-083"]
+    },
+    {
+      "id": "devices.presets",
+      "name": "Device presets",
+      "specs": [],
+      "tasks": ["TASK-084"]
+    },
+    {
+      "id": "devices.recipe-strings",
+      "name": "Recipe strings: a device’s state as a pasteable line",
+      "specs": [],
+      "tasks": ["TASK-084"]
+    },
+    {
+      "id": "devices.chain-presets",
+      "name": "Chain presets: a whole rack saved and recalled",
+      "specs": [],
+      "tasks": ["TASK-084A"]
+    },
+    {
+      "id": "devices.racks",
+      "name": "Device racks: grouped, saved, collapsed",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.drag-into-rack",
+      "name": "A device dragged into the rack",
+      "specs": [],
+      "tasks": ["TASK-103D"]
+    },
+    {
+      "id": "devices.instrument-replaces",
+      "name": "A second instrument replaces the first",
+      "specs": [],
+      "tasks": ["TASK-103"]
+    },
+    {
+      "id": "devices.lane-fits",
+      "name": "A lane says what it is and lists only what fits it",
+      "specs": [],
+      "tasks": ["TASK-103C"]
+    },
+    {
+      "id": "devices.eq",
+      "name": "Wavelyne EQ, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-621"]
+    },
+    {
+      "id": "devices.channel-strip",
+      "name": "Wavelyne Channel Strip, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-629"]
+    },
+    {
+      "id": "devices.program-eq",
+      "name": "Wavelyne Program EQ, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-628"]
+    },
+    {
+      "id": "devices.compressor",
+      "name": "Wavelyne Compressor, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-622"]
+    },
+    {
+      "id": "devices.bus-compressor",
+      "name": "Wavelyne Bus Compressor, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-623"]
+    },
+    {
+      "id": "devices.multiband",
+      "name": "Wavelyne Multiband, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-625"]
+    },
+    {
+      "id": "devices.gate",
+      "name": "Wavelyne Gate, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-627"]
+    },
+    {
+      "id": "devices.limiter",
+      "name": "Wavelyne Limiter, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-624"]
+    },
+    {
+      "id": "devices.clipper",
+      "name": "Wavelyne Clipper, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-641"]
+    },
+    {
+      "id": "devices.transient-shaper",
+      "name": "Wavelyne Transient Shaper, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-630"]
+    },
+    {
+      "id": "devices.de-esser",
+      "name": "Wavelyne De-Esser, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-626"]
+    },
+    {
+      "id": "devices.tube-saturator",
+      "name": "Wavelyne Tube Saturator, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-641"]
+    },
+    {
+      "id": "devices.tube-saturator.auto-gain",
+      "name": "Wavelyne Tube Saturator's Auto Gain: the output held within 1 dB of the input's loudness across the drive, before the Output trim; off by default",
+      "specs": [],
+      "tasks": ["TASK-641", "TASK-679E"]
+    },
+    {
+      "id": "devices.tape",
+      "name": "Wavelyne Tape, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-641"]
+    },
+    {
+      "id": "devices.drive",
+      "name": "Wavelyne Drive, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-641"]
+    },
+    {
+      "id": "devices.wavefolder",
+      "name": "Wavelyne Wavefolder, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.amp-head",
+      "name": "Wavelyne Amp Head, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-648"]
+    },
+    {
+      "id": "devices.cabinet",
+      "name": "Wavelyne Cabinet, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-648"]
+    },
+    {
+      "id": "devices.guitar-amp",
+      "name": "Wavelyne Guitar Amp, a core effect: Freally Handscore's amp, Crunch and High Gain, on any track",
+      "specs": [],
+      "tasks": ["TASK-379", "TASK-648"]
+    },
+    {
+      "id": "devices.granular-wash",
+      "name": "Wavelyne Granular Wash, a core effect: Freally Handscore's Granular knob, one Amount from dry to the wash alone, seeded, with its stereo-field face",
+      "specs": [],
+      "tasks": ["TASK-378"]
+    },
+    {
+      "id": "devices.envelopes",
+      "name": "Wavelyne Modelled Synth's envelopes: Freally Handscore's Volume, Filter, Pitch and Pan envelopes on its voice layer — starting shapes and drawn ones (DAHDSR plus 16 points, loops, curves), A/B morph, tempo lock, tracking and triggers, drawn on the instrument's face",
+      "specs": [],
+      "tasks": ["TASK-378"]
+    },
+    {
+      "id": "devices.doubler",
+      "name": "Wavelyne Doubler (doubler), a core effect: Freally Handscore's doubler — 1 to 4 voices, detune, delay, spread, mix and a Seed, drifting from the project's seed so two prints are byte-identical; a Mix of zero passes the sound bit for bit; its stereo-field face; presets Tape Double, Wide Double, Stack and Subtle",
+      "specs": [],
+      "tasks": ["TASK-415"]
+    },
+    {
+      "id": "devices.ducker",
+      "name": "Wavelyne Ducker (ducker), a core effect keyed by another track: the card's Sidechain from names the key by track (kept by id, so a rename keeps it), taken after its devices and before its fader; depth, threshold, attack, release, hold and the key's high-pass; the key levelled with the signal whatever latency sits on either path (PDC across the key); saved, undone and shared in a room; a deleted key track said on the card and the sound passed untouched; its gain-reduction face; presets Kick Pump, Gentle Duck and Voice Over",
+      "specs": [],
+      "tasks": ["TASK-416"]
+    },
+    {
+      "id": "devices.delay",
+      "name": "Wavelyne Delay, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-642"]
+    },
+    {
+      "id": "devices.tape-echo",
+      "name": "Wavelyne Tape Echo, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-642"]
+    },
+    {
+      "id": "devices.pitch-delay",
+      "name": "Wavelyne Pitch Delay, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-646"]
+    },
+    {
+      "id": "devices.pitch-delay.morph-edit",
+      "name": "Wavelyne Pitch Delay's morph corners and shape targets edited on the face and heard under the morph and the shapes",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-646"]
+    },
+    {
+      "id": "devices.reverb",
+      "name": "Wavelyne Reverb, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-643"]
+    },
+    {
+      "id": "devices.plate",
+      "name": "Wavelyne Plate, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-643"]
+    },
+    {
+      "id": "devices.spring",
+      "name": "Wavelyne Spring, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081"]
+    },
+    {
+      "id": "devices.chorus",
+      "name": "Wavelyne Chorus, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-644"]
+    },
+    {
+      "id": "devices.phaser",
+      "name": "Wavelyne Phaser, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-644"]
+    },
+    {
+      "id": "devices.flanger",
+      "name": "Wavelyne Flanger, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-644"]
+    },
+    {
+      "id": "devices.filter",
+      "name": "Wavelyne Filter, a core effect",
+      "specs": [],
+      "tasks": ["TASK-081", "TASK-645"]
+    },
+    {
+      "id": "devices.utility",
+      "name": "Wavelyne Utility, a core effect",
+      "specs": [],
+      "tasks": ["TASK-080", "TASK-633"]
+    },
+    {
+      "id": "devices.section-compressor",
+      "name": "Wavelyne Section Compressor, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.smart-gate",
+      "name": "Wavelyne Smart Gate, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191", "TASK-627"]
+    },
+    {
+      "id": "devices.midi-modulator",
+      "name": "Wavelyne MIDI Modulator, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.harmony",
+      "name": "Wavelyne Harmony, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.stutter",
+      "name": "Wavelyne Stutter, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191", "TASK-652"]
+    },
+    {
+      "id": "devices.stutter.locks",
+      "name": "Wavelyne Stutter's per-step locks: a control held on its block only, moving with the block, one undo per move",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-652"]
+    },
+    {
+      "id": "devices.stutter.mixer",
+      "name": "Wavelyne Stutter's lane mixers: filter, frequency, resonance, mix, pan, level and timing per lane, each heard, one undo per move",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-652"]
+    },
+    {
+      "id": "devices.lo-fi",
+      "name": "Wavelyne Lo-Fi, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191", "TASK-647"]
+    },
+    {
+      "id": "devices.lo-fi.order",
+      "name": "Wavelyne Lo-Fi's module order and locks: a module moved is heard in its new place; a locked module keeps its controls through a factory preset",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-647"]
+    },
+    {
+      "id": "devices.ducking-delay",
+      "name": "Wavelyne Ducking Delay, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.resonator",
+      "name": "Wavelyne Resonator, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.transient-split",
+      "name": "Wavelyne Transient Split, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.resynth",
+      "name": "Wavelyne Resynth, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.room",
+      "name": "Wavelyne Room, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191", "TASK-643"]
+    },
+    {
+      "id": "devices.noise-reduction",
+      "name": "Wavelyne Noise Reduction, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.saturator",
+      "name": "Wavelyne Saturator, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191", "TASK-641"]
+    },
+    {
+      "id": "devices.radio",
+      "name": "Wavelyne Radio, a signature device",
+      "specs": [],
+      "tasks": ["TASK-191"]
+    },
+    {
+      "id": "devices.arpeggiator",
+      "name": "Wavelyne Arpeggiator, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.chord-builder",
+      "name": "Wavelyne Chord Builder, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.scale",
+      "name": "Wavelyne Scale, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.velocity",
+      "name": "Wavelyne Velocity, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.note-length",
+      "name": "Wavelyne Note Length, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.randomizer",
+      "name": "Wavelyne Randomizer, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.note-echo",
+      "name": "Wavelyne Note Echo, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.humanizer",
+      "name": "Wavelyne Humanizer, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.voice-leading",
+      "name": "Wavelyne Voice Leading, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.range-avoid",
+      "name": "Wavelyne Range Avoid, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.fill-builder",
+      "name": "Wavelyne Fill Builder, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.groove-extract",
+      "name": "Wavelyne Groove Extract, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.strummer",
+      "name": "Wavelyne Strummer, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.auto-comp",
+      "name": "Wavelyne Auto Comp, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.phrase-mutate",
+      "name": "Wavelyne Phrase Mutate, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "devices.mpe-shaper",
+      "name": "Wavelyne MPE Shaper, a note device",
+      "specs": [],
+      "tasks": ["TASK-080A"]
+    },
+    {
+      "id": "host.scan",
+      "name": "The plugin scan, in a throwaway process, filling the list as it goes",
+      "specs": [],
+      "tasks": ["TASK-070", "TASK-103B"]
+    },
+    {
+      "id": "host.scan-paths",
+      "name": "The scan paths: the defaults and up to five of the user’s own",
+      "specs": [],
+      "tasks": ["TASK-070A"]
+    },
+    {
+      "id": "host.sandbox",
+      "name": "Plugins out of process; a crashed one greys out with Reload",
+      "specs": [],
+      "tasks": ["TASK-067"]
+    },
+    {
+      "id": "host.clap",
+      "name": "A CLAP plugin loaded and heard",
+      "specs": [],
+      "tasks": ["TASK-066", "TASK-068"]
+    },
+    {
+      "id": "host.vst3",
+      "name": "A VST 3 plugin loaded and heard",
+      "specs": [],
+      "tasks": ["TASK-065", "TASK-066", "TASK-069"]
+    },
+    {
+      "id": "host.editor",
+      "name": "A plugin’s own window opens",
+      "specs": [],
+      "tasks": ["TASK-071", "TASK-100"]
+    },
+    {
+      "id": "host.in-graph",
+      "name": "A hosted plugin in the audio graph, its events both ways",
+      "specs": [],
+      "tasks": ["TASK-088A", "TASK-088B", "TASK-088D"]
+    },
+    {
+      "id": "host.transport",
+      "name": "The transport a hosted plugin sees",
+      "specs": [],
+      "tasks": ["TASK-103A"]
+    },
+    {
+      "id": "host.latency",
+      "name": "The rack card’s reported latency",
+      "specs": [],
+      "tasks": ["TASK-071A", "TASK-072", "TASK-368B"]
+    },
+    {
+      "id": "host.state",
+      "name": "A plugin’s state saved and restored with the project",
+      "specs": [],
+      "tasks": ["TASK-068", "TASK-069"]
+    },
+    {
+      "id": "host.missing-placeholder",
+      "name": "A missing plugin’s placeholder",
+      "specs": [],
+      "tasks": ["TASK-073", "TASK-368B"]
+    },
+    {
+      "id": "explorer.places",
+      "name": "The File Explorer, a place you navigate: places and the location bar",
+      "specs": [],
+      "tasks": ["TASK-091", "TASK-091D"]
+    },
+    {
+      "id": "explorer.user-folders",
+      "name": "The user’s own folders",
+      "specs": [],
+      "tasks": ["TASK-091D"]
+    },
+    {
+      "id": "explorer.tags",
+      "name": "Instrument tags on two axes, and the filter over both",
+      "specs": [],
+      "tasks": ["TASK-091B"]
+    },
+    {
+      "id": "explorer.preview-player",
+      "name": "The preview player: play, progress, time, loop, reverse",
+      "specs": [],
+      "tasks": ["TASK-085C", "TASK-091A"]
+    },
+    {
+      "id": "explorer.audition-instrument",
+      "name": "An instrument auditioned from the explorer",
+      "specs": [],
+      "tasks": ["TASK-091A"]
+    },
+    {
+      "id": "explorer.index",
+      "name": "The index and the waveform cache",
+      "specs": [],
+      "tasks": ["TASK-092"]
+    },
+    {
+      "id": "explorer.midi-preview",
+      "name": "A MIDI file previewed",
+      "specs": [],
+      "tasks": ["TASK-093"]
+    },
+    {
+      "id": "explorer.drop-onto-track",
+      "name": "A file dropped onto the right kind of track",
+      "specs": [],
+      "tasks": ["TASK-049"]
+    },
+    {
+      "id": "project.new",
+      "name": "A new project, from the default session",
+      "specs": [],
+      "tasks": ["TASK-041A"]
+    },
+    {
+      "id": "project.save",
+      "name": "Save",
+      "specs": [],
+      "tasks": ["TASK-040", "TASK-041"]
+    },
+    {
+      "id": "project.save-as",
+      "name": "Save As",
+      "specs": [],
+      "tasks": ["TASK-041"]
+    },
+    {
+      "id": "project.open",
+      "name": "Open, from the menu and from a file the system hands over",
+      "specs": [],
+      "tasks": ["TASK-041", "TASK-045B"]
+    },
+    {
+      "id": "project.recent",
+      "name": "Recent projects",
+      "specs": [],
+      "tasks": ["TASK-041"]
+    },
+    {
+      "id": "project.refuses-bad-files",
+      "name": "A truncated, hostile or newer-schema file refused, never misread",
+      "specs": [],
+      "tasks": ["TASK-040", "TASK-041"]
+    },
+    {
+      "id": "project.history",
+      "name": "The session history you can act on",
+      "specs": [],
+      "tasks": ["TASK-041A"]
+    },
+    {
+      "id": "project.crash-recovery",
+      "name": "Crash recovery to the moment of the crash",
+      "specs": [],
+      "tasks": ["TASK-042", "TASK-148"]
+    },
+    {
+      "id": "project.undo-redo",
+      "name": "Unlimited undo and redo",
+      "specs": [],
+      "tasks": ["TASK-039"]
+    },
+    {
+      "id": "project.export-master",
+      "name": "Export: the master, in each format",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "project.export-stems",
+      "name": "Export: stems",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "project.export-midi",
+      "name": "Export: MIDI",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "project.export-settings",
+      "name": "Settings → Export (its folder chosen only in the system’s own picker, `export-folder-choose`, or Ask each time; a folder not on this computer refused and said, S-8), and the progress a long bounce shows",
+      "specs": [],
+      "tasks": ["TASK-097A", "TASK-430A"]
+    },
+    {
+      "id": "project.companion-folder",
+      "name": "The companion folder: a project as stems and MIDI any DAW opens; a classic's melody, counter and bass never written as MIDI (425.2), and a finished export says beside the export bar which parts stayed in Wavelyne and which muted parts were written anyway, dismissable (`export-companion-done`)",
+      "specs": [],
+      "tasks": ["TASK-125", "TASK-425"]
+    },
+    {
+      "id": "project.timelapse",
+      "name": "Session Timelapse",
+      "specs": [],
+      "tasks": ["TASK-120"]
+    },
+    {
+      "id": "project.session-card",
+      "name": "The Discord session card",
+      "specs": [],
+      "tasks": ["TASK-121"]
+    },
+    {
+      "id": "room.create",
+      "name": "A room created, its code ready and said to be kept like a password",
+      "specs": [],
+      "tasks": ["TASK-099", "TASK-100"]
+    },
+    {
+      "id": "room.join",
+      "name": "A room joined by paste; peers three and four over the data channel",
+      "specs": [],
+      "tasks": ["TASK-101", "TASK-102", "TASK-116"]
+    },
+    {
+      "id": "room.stun",
+      "name": "STUN configured, disclosed and rotated",
+      "specs": [],
+      "tasks": ["TASK-103"]
+    },
+    {
+      "id": "room.diagnosis",
+      "name": "A failed connection diagnosed, and the user’s own TURN",
+      "specs": [],
+      "tasks": ["TASK-104"]
+    },
+    {
+      "id": "room.presence",
+      "name": "Presence: the roster and the peer colours",
+      "specs": [],
+      "tasks": ["TASK-105"]
+    },
+    {
+      "id": "room.cursors",
+      "name": "Live cursors in every view",
+      "specs": [],
+      "tasks": ["TASK-105"]
+    },
+    {
+      "id": "room.sync",
+      "name": "Operation sync, and an undo that is only yours",
+      "specs": [],
+      "tasks": ["TASK-106"]
+    },
+    {
+      "id": "room.chat",
+      "name": "Text chat",
+      "specs": [],
+      "tasks": ["TASK-107"]
+    },
+    {
+      "id": "room.project-transfer",
+      "name": "A joiner receives the host’s project",
+      "specs": [],
+      "tasks": ["TASK-106A"]
+    },
+    {
+      "id": "room.sample-packs",
+      "name": "Sample packs stay with their owner; a recorded take travels",
+      "specs": [],
+      "tasks": ["TASK-106B", "TASK-106D"]
+    },
+    {
+      "id": "room.pack-badge",
+      "name": "The badge: do we both own this exact pack?",
+      "specs": [],
+      "tasks": ["TASK-106C"]
+    },
+    {
+      "id": "room.voice",
+      "name": "Voice: echo cancellation, noise gate, per-peer mute, push-to-talk",
+      "specs": [],
+      "tasks": ["TASK-109"]
+    },
+    {
+      "id": "room.camera",
+      "name": "Camera tiles",
+      "specs": [],
+      "tasks": ["TASK-110"]
+    },
+    {
+      "id": "room.screen-share",
+      "name": "Screen share, one presenter",
+      "specs": [],
+      "tasks": ["TASK-111"]
+    },
+    {
+      "id": "room.takeover",
+      "name": "Takeover: a track or device handed to a peer, revocable",
+      "specs": [],
+      "tasks": ["TASK-112"]
+    },
+    {
+      "id": "room.shared-explorer",
+      "name": "The shared File Explorer, as far as it is built",
+      "specs": [],
+      "tasks": ["TASK-113"]
+    },
+    {
+      "id": "room.kumite",
+      "name": "Kumite, the battle mode",
+      "specs": [],
+      "tasks": ["TASK-114"]
+    },
+    {
+      "id": "room.split-sheet",
+      "name": "The Split Sheet",
+      "specs": [],
+      "tasks": ["TASK-115"]
+    },
+    {
+      "id": "shell.window",
+      "name": "The borderless window and its own −, □ and ✕",
+      "specs": [],
+      "tasks": ["TASK-016"]
+    },
+    {
+      "id": "shell.titlebar",
+      "name": "The title bar: menus, transport and master meter; dark in dark mode, no title",
+      "specs": [],
+      "tasks": ["TASK-016", "TASK-208"]
+    },
+    {
+      "id": "shell.performance-meter",
+      "name": "The performance meter in the title bar: rate and buffer, the audio thread, CPU and RAM against the machine's, and its ▾ detail (mean or peak, the last 60 s, every process, the heaviest tracks and devices timed while it is open, each thread and the machine's memory)",
+      "specs": [],
+      "tasks": ["TASK-638"]
+    },
+    {
+      "id": "shell.drawings",
+      "name": "Every drawing from data at the display’s standard (TASK-679I): the envelope editors, the device curves, the analysers, the automation lanes and clip waveforms, the roll’s and step lanes’ lines, the meters and the performance meter — smooth through every point with no overshoot, lit crisp lines, nothing drawn before the data; both themes photographed",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "shell.single-instance",
+      "name": "One Wavelyne: a second launch hands its file to the first",
+      "specs": [],
+      "tasks": ["TASK-036A"]
+    },
+    {
+      "id": "shell.panels",
+      "name": "The panels and the image-button row that shows and hides them",
+      "specs": [],
+      "tasks": ["TASK-017", "TASK-017A"]
+    },
+    {
+      "id": "shell.detached-panels",
+      "name": "Panels detached to a window of their own, and back",
+      "specs": [],
+      "tasks": ["TASK-063A"]
+    },
+    {
+      "id": "shell.layout",
+      "name": "The layout frame and its proportional stretch",
+      "specs": [],
+      "tasks": ["TASK-018", "TASK-018A"]
+    },
+    {
+      "id": "layout.first-run",
+      "name": "The main window opens clean: the transport, the Pattern Rack and the arrangement docked; the Mixer, the File Explorer, the Editor and the Room live in windows of their own, hidden until toggled; the Stage and the Sheets hidden; an install from before 0.10.0 moved to it once, its panel sizes kept",
+      "specs": [],
+      "tasks": ["TASK-398B"]
+    },
+    {
+      "id": "layout.popped-windows",
+      "name": "A panel in a window of its own: its titlebar button, View item and Mod+number open and hide the window (lit while it shows), the window's ✕ hides it, ⇲ docks it back in showing, ⇱ pops it out again — where each lives remembered per machine; a window first opens beside the main window, cascaded, and reopens where it was left (beside the main window again if that display is gone)",
+      "specs": [],
+      "tasks": ["TASK-398B"]
+    },
+    {
+      "id": "layout.rack-above-arrangement",
+      "name": "The Pattern Rack docked above the arrangement, both showing, a splitter between them; its toggle (button, View, Mod+2) shows and hides it there, the arrangement never hidden; popped out, the rack is not drawn over the arrangement",
+      "specs": [],
+      "tasks": ["TASK-398B", "TASK-398C"]
+    },
+    {
+      "id": "layout.editor-window-size",
+      "name": "The Editor's own window first opens at window.rs' size, 1360 × 928 since THE LAYOUT PASS (1014 before it) — the piano roll's toolbar, two octaves of notes, its automation lane and two take lanes at once (measured from the real components); docked, it keeps 260 px and scrolls",
+      "specs": [],
+      "tasks": ["TASK-398B", "TASK-437D"]
+    },
+    {
+      "id": "layout.walkthrough-lends",
+      "name": "The walkthrough docks the Explorer and the Editor into the main window while it runs, so its rings reach their rows and cards, and puts each back in its own window, shown or hidden as it was, when it closes or finishes",
+      "specs": [],
+      "tasks": ["TASK-398B", "TASK-361G"]
+    },
+    {
+      "id": "layout.windows-reopen",
+      "name": "The panel windows open at quit reopen at the next launch where they were left, once the main window is up (never under the splash, never before the agreement) and silently; one hidden at quit stays hidden, one docked in since stays docked, one left on a screen that is gone opens on one; the record is written as each window opens and hides (its own ✕ and Alt+F4 too), so a crash keeps it, and never by the walkthrough's borrowing; an older preferences file opens with every window hidden; closing the main window ends the application, its panel windows with it",
+      "specs": [],
+      "tasks": ["TASK-408A", "TASK-430A"]
+    },
+    {
+      "id": "sheets.panel",
+      "name": "The Sheets panel: its titlebar button and glyph, View ▸ Sheets and Mod+7 (rebindable), hidden by default, docked under the Stage and over the Editor, never a window of its own",
+      "specs": [],
+      "tasks": ["TASK-390", "TASK-398B"]
+    },
+    {
+      "id": "sheets.engrave",
+      "name": "Any MIDI track engraved as a sheet, every track that holds a note in the arrangement's order: treble, bass or grand staff from its range; the time signature and the key from the project's maps, changing where they change (a 4/4 → 7/8 → 3/4 song bar for bar); ties, triplets and rests; a rehearsal mark at each marker; a multi-measure rest for every run of silent bars; its words from the Lyric Lane under its notes; pages like paper, the project's name at the top and page n of N; the full score of every track and a lead sheet with chord symbols",
+      "specs": [],
+      "tasks": ["TASK-391"]
+    },
+    {
+      "id": "sheets.tab",
+      "name": "A guitar's track as the treble clef 8vb over a six-line TAB, a bass's as the bass clef over a four-line TAB (five on the 5-string): every number the stage's own fretting plan, chord diagrams where the chord changes, strum arrows, slides and hammer-ons, the slap's T and P",
+      "specs": [],
+      "tasks": ["TASK-392"]
+    },
+    {
+      "id": "sheets.drums",
+      "name": "A drum track's sheet: each piece on its line or space with its head, the hands stems up and the feet stems down, R / L / RF / LF under every hit from the kit's own plan, rimshots, cross-sticks, ghost notes and accents marked",
+      "specs": [],
+      "tasks": ["TASK-392"]
+    },
+    {
+      "id": "export.pdf",
+      "name": "File ▸ Export sheets as PDF… (and the tray's PDF key): one A4 PDF of the cover (the project's name, key, tempo, time signature, bars, its notes and each track's, a track past the bound said), the credits (writers and producers from the Ledger's authorship by the names producers gave, the unnamed counted, nothing invented), every MIDI track's sheet in the arrangement's order and the full score; saved where the operating system's own dialog says, named from the project, cancel saying nothing; a busy line page by page; a refusal or failure said; the file read back with every page",
+      "specs": [],
+      "tasks": ["TASK-396"]
+    },
+    {
+      "id": "export.print",
+      "name": "File ▸ Print sheets… (and the tray's Print key): the same pages as the PDF, the staves as vectors, through the webview's own print dialog, nothing else of the window on the paper, white in both themes; nothing to print or a failure said",
+      "specs": [],
+      "tasks": ["TASK-396"]
+    },
+    {
+      "id": "sheets.tray",
+      "name": "The sheet tray, the Sheets panel's top band and never over the view: the full score's chip first, then a chip per MIDI track that holds notes in the arrangement's order, scrolling sideways when full, each numbered as its key; each track's chip with M and S (the track's own mixer mute and solo, Ctrl-click soloing beside the others), Lock (the track's lock) and its name opening its sheet; a track past the bound naming why; the Audio ↔ MIDI slider; the PDF and Print keys; no re-roll; empty, no MIDI track to engrave",
+      "specs": [],
+      "tasks": ["TASK-393"]
+    },
+    {
+      "id": "sheets.drag",
+      "name": "A chip's drag grip drags that track's MIDI out of the window, to the desktop or another program (Wavelyne's drag-out): a click picks the track to go with others, lit green; Drag all, the full score's grip, drags every sheet's track; no grip where the build has no drag source",
+      "specs": [],
+      "tasks": ["TASK-393"]
+    },
+    {
+      "id": "sheets.reader",
+      "name": "The reader: click a sheet (its chip or its card on the desk) or press 1–9 — the tray's first nine sheets, the full score first, only while the Sheets panel shows — to open it full width inside the panel, read only, page n of N; the same number again, Esc or its back key goes back to the desk",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "sheets.page-turns",
+      "name": "The reader's pages turn by themselves while the song plays: it follows the playhead's line onto the next page, gliding, a cut under reduced motion, and says which page it is on",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "sheets.highlights",
+      "name": "The highlight is always the sounding note: every frame the reader lights the notes sounding at the playhead (the stage's rule, the mixer's own solo and mute), on a track's sheet, a lead sheet and the full score — each track's own note, never another's with the same id",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "sheets.navigator",
+      "name": "The reader's section navigator: the sheet's rehearsal marks as a list of buttons, the playhead's section marked; one pressed moves the playhead to its section, every sheet turning with it",
+      "specs": [],
+      "tasks": ["TASK-394"]
+    },
+    {
+      "id": "perf.engrave",
+      "name": "Sheets within their budget: 200 bars engraved, four sheets engraved within 150 ms on the release build, a page turned without a slow frame; the engraver loaded only when a sheet is first wanted, never at cold start; nothing of it on the audio thread",
+      "specs": [],
+      "tasks": ["TASK-397"]
+    },
+    {
+      "id": "stage.desk.sheets",
+      "name": "The stage's music desk stands the followed track's sheet — its heads the notes the hands play, a guitar's TAB from their plan, the track's words under it — lit at the sounding note, its pages turning by themselves at the motion setting's pace (a cut at Reduce)",
+      "specs": [],
+      "tasks": ["TASK-391"]
+    },
+    {
+      "id": "shell.motion",
+      "name": "The modal and panel motion: the cut",
+      "specs": [],
+      "tasks": ["TASK-021"]
+    },
+    {
+      "id": "shell.modal-blur",
+      "name": "A dialog blurs the app behind it (the owner, 2026-08-29: when any modal shows over the DAW, the background parts of the DAW should be blurred and only that modal should be visible): the scrim's blur and the glass's own are in the BUILT stylesheet, where the release build's minifier had dropped them (found and fixed with TASK-868); reduced motion still turns the scrim's blur off",
+      "specs": [],
+      "tasks": ["TASK-868"]
+    },
+    {
+      "id": "shell.themes",
+      "name": "Light, dark and System",
+      "specs": [],
+      "tasks": ["TASK-019"]
+    },
+    {
+      "id": "shell.hardware-set",
+      "name": "The hardware set: faders, knobs and keys from the playbook’s renders; the knob dark graphite with a green pointer and a thin green arc, the same knob in both themes",
+      "specs": [],
+      "tasks": ["TASK-204", "TASK-205", "TASK-387D"]
+    },
+    {
+      "id": "shell.interface-sounds",
+      "name": "Interface sounds, as long as their animations",
+      "specs": [],
+      "tasks": ["TASK-207"]
+    },
+    {
+      "id": "shell.settings",
+      "name": "The Settings modal: both panes, Esc, live apply",
+      "specs": [],
+      "tasks": ["TASK-020"]
+    },
+    {
+      "id": "shell.settings-general",
+      "name": "Settings → General",
+      "specs": [],
+      "tasks": ["TASK-020"]
+    },
+    {
+      "id": "shell.settings-audio",
+      "name": "Settings → Audio: the device, the buffer, WASAPI exclusive, a hot-plug",
+      "specs": [],
+      "tasks": ["TASK-026", "TASK-035", "TASK-097B", "TASK-097C"]
+    },
+    {
+      "id": "shell.settings-midi",
+      "name": "Settings → MIDI",
+      "specs": [],
+      "tasks": ["TASK-034"]
+    },
+    {
+      "id": "shell.settings-plugins",
+      "name": "Settings → Plugins",
+      "specs": [],
+      "tasks": ["TASK-070A"]
+    },
+    {
+      "id": "shell.settings-recording",
+      "name": "Settings → Recording",
+      "specs": [],
+      "tasks": ["TASK-033"]
+    },
+    {
+      "id": "shell.settings-appearance",
+      "name": "Settings → Appearance",
+      "specs": [],
+      "tasks": ["TASK-019"]
+    },
+    {
+      "id": "shell.frame-rate",
+      "name": "About 60 frames a second on any display (TASK-679D): everything the app steps itself (the meters, the faces, the stage, the playhead, the wordmark’s turn) paced to about 60 a second by an even division of the display’s own rate, never the 240 a fast screen offers; Settings → Appearance → Frame rate raises it to the display’s own, kept across a restart",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "shell.settings-language",
+      "name": "Settings → Language",
+      "specs": [],
+      "tasks": ["TASK-006"]
+    },
+    {
+      "id": "shell.settings-collaboration",
+      "name": "Settings → Collaboration: STUN and the user’s own TURN",
+      "specs": [],
+      "tasks": ["TASK-103", "TASK-104"]
+    },
+    {
+      "id": "shell.settings-updates",
+      "name": "Settings → Updates",
+      "specs": [],
+      "tasks": ["TASK-128"]
+    },
+    {
+      "id": "shell.locales",
+      "name": "All 18 locales, English first, the rest A–Z, right to left where the script is",
+      "specs": [],
+      "tasks": ["TASK-006", "TASK-149"]
+    },
+    {
+      "id": "shell.shortcuts",
+      "name": "The keyboard shortcuts, remapped",
+      "specs": [],
+      "tasks": ["TASK-024", "OWNER-D4"]
+    },
+    {
+      "id": "shell.status-hints",
+      "name": "The status bar’s hints, the same anywhere inside a region",
+      "specs": [],
+      "tasks": ["TASK-045I"]
+    },
+    {
+      "id": "shell.splash",
+      "name": "The splash: the Freally intro, taking no mouse (every click goes through to the apps beneath)",
+      "specs": [],
+      "tasks": ["TASK-022", "TASK-134A", "TASK-679M", "TASK-679P"]
+    },
+    {
+      "id": "shell.still-while-idle",
+      "name": "Nothing moves while idle: the wordmark and the status mark stand still, no animation runs for ever or out of sight, no frame asked for (scripts/idle-probe.mjs)",
+      "specs": [],
+      "tasks": ["TASK-679O"]
+    },
+    {
+      "id": "shell.eula",
+      "name": "The licence agreement on a first run",
+      "specs": [],
+      "tasks": ["TASK-014A", "TASK-024A", "TASK-679N"]
+    },
+    {
+      "id": "shell.crash-reports",
+      "name": "Bug and crash reports, kept on this machine",
+      "specs": [],
+      "tasks": ["TASK-024B"]
+    },
+    {
+      "id": "shell.credits",
+      "name": "The credits page, generated from the build",
+      "specs": [],
+      "tasks": ["TASK-012", "TASK-122"]
+    },
+    {
+      "id": "shell.lyric-lane",
+      "name": "The Lyric Lane",
+      "specs": [],
+      "tasks": ["TASK-118"]
+    },
+    {
+      "id": "shell.prompter",
+      "name": "The Lyric Lane’s display modes and the prompter",
+      "specs": [],
+      "tasks": ["TASK-119"]
+    },
+    {
+      "id": "shell.updater",
+      "name": "The updater: asked first, offered, safe offline",
+      "specs": [],
+      "tasks": ["TASK-128"]
+    },
+    {
+      "id": "shell.a11y",
+      "name": "Every control reachable by keyboard and named (WCAG 2.1 AA)",
+      "specs": [],
+      "tasks": ["TASK-143"]
+    },
+    {
+      "id": "shell.hidpi",
+      "name": "HiDPI and OS scaling, 100 % to 300 %",
+      "specs": [],
+      "tasks": ["TASK-144"]
+    },
+    {
+      "id": "shell.cursor",
+      "name": "The fleet cursor: a ring and its dot, on every surface including M12–M14's (every device face, Wavelyne Wavetable and its editor, the performance meter and its popover)",
+      "specs": [],
+      "tasks": ["TASK-212A", "TASK-339", "TASK-677"]
+    },
+    {
+      "id": "shell.toggles",
+      "name": "Toggles under the pointer: gray, white, green, on every surface including M12–M14's (every face's power, bypass, solo, listen, delta, link, freeze, sync and mode toggles; the Wavetable's switches; the meter's open state); every toggle has an on look",
+      "specs": [],
+      "tasks": ["TASK-212B", "TASK-340", "TASK-678"]
+    },
+    {
+      "id": "shell.version",
+      "name": "The version this build carries, on the merged ladder",
+      "specs": [],
+      "tasks": ["TASK-311"]
+    },
+    {
+      "id": "shell.about",
+      "name": "About: what this build is",
+      "specs": [],
+      "tasks": ["TASK-020", "TASK-342"]
+    },
+    {
+      "id": "perf.startup",
+      "name": "Cold start under three seconds",
+      "specs": [],
+      "tasks": ["TASK-145", "TASK-371", "TASK-679D"]
+    },
+    {
+      "id": "perf.audio-thread",
+      "name": "The audio thread at the busiest project: the 95th percentile and the longest block",
+      "specs": [],
+      "tasks": ["TASK-028", "TASK-147", "TASK-343", "TASK-384A"]
+    },
+    {
+      "id": "perf.frames",
+      "name": "The stage's frames while the busiest song plays: the median and the 5th percentile against PRD § 7, its share of the main thread, its draw calls and triangles",
+      "specs": [],
+      "tasks": ["TASK-384"]
+    },
+    {
+      "id": "perf.audio",
+      "name": "The audio thread with the stage open and the busiest song playing: its mean and peak share of the block, no late block, no xrun",
+      "specs": [],
+      "tasks": ["TASK-384"]
+    },
+    {
+      "id": "perf.timeline-fps",
+      "name": "200 tracks × 2,000 clips at 60 fps",
+      "specs": [],
+      "tasks": ["TASK-052"]
+    },
+    {
+      "id": "perf.export-speed",
+      "name": "An export’s speed against real time",
+      "specs": [],
+      "tasks": ["TASK-097"]
+    },
+    {
+      "id": "perf.studio",
+      "name": "The busiest studio within its budget (TASK-424, PRD § 7): Handscore's studio song — five parts and four vocals, every effect on every strip and every strip knob on, a ducker keyed by the drums, the delay and reverb returns, the master chain with its limiter, eight cards shown — at the audio thread's 95th percentile against a quarter of the 128-frame period with no block over it and nothing allocated; the eight cards' poll inside the frame; the masters for three destinations against four times real time — ⚠ TASK-424 open: the line itself is held by its own test, run by hand, until the owner chooses",
+      "specs": [],
+      "tasks": ["TASK-424", "TASK-425"]
+    },
+    {
+      "id": "arrange.drop-song",
+      "name": "A whole song dropped from MIDI Master's Song Mode lands as tracks, its tempo map and its sections, in one undo, and the notice says what landed; each part's preset read from MIDI Master's carrier (FF 7F at tick 0, 7D 'F' 'M' 'M' 'P', version 1, JSON preset and library) and landed on that preset",
+      "specs": [],
+      "tasks": ["TASK-361C", "TASK-361D", "TASK-398A"]
+    },
+    {
+      "id": "arrange.drop-song-sound",
+      "name": "Each part of a dropped song plays on its own preset, or on the default sound and is named",
+      "specs": [],
+      "tasks": ["TASK-361D", "TASK-361I"]
+    },
+    {
+      "id": "arrange.grade",
+      "name": "The hit-readiness grade: A to F and out of 100 from the markers and MIDI tracks, with the drop and drop-out suggestions",
+      "specs": [],
+      "tasks": ["TASK-364", "TASK-353"]
+    },
+    {
+      "id": "arrange.pattern-paint",
+      "name": "A pattern picked, then placed, painted along a lane or removed in the arrangement",
+      "specs": [],
+      "tasks": ["TASK-437O", "TASK-437Q"]
+    },
+    {
+      "id": "arrange.paint-picked-pattern",
+      "name": "A picked pattern can always be drawn (TASK-901): the pattern New pattern makes in the Pattern Rack, and any pattern pressed in the rack's list, is the pick, in this window and every other (a rack in a window of its own picks for the arrangement in the main one); the Draw tool places one copy a press on any row that can take it (a drag on an audio row still draws a blank clip), the Paint tool a stroke; the pick survives a tool change, a list read that had not caught up, and undo then redo; and where nothing is picked, the pattern has no rows, the row is the wrong kind or a clip is in the way, the status line says why",
+      "specs": [],
+      "tasks": ["TASK-901"]
+    },
+    {
+      "id": "arrange.zoom-bar",
+      "name": "The zoom bar above the arrangement: drag the thumb to scroll, either end to zoom, the wheel to zoom in and out, double-click to fit",
+      "specs": [],
+      "tasks": ["TASK-437P", "TASK-437Q"]
+    },
+    {
+      "id": "arrange.erase-tool",
+      "name": "The Erase tool: a click or a drag deletes clips",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.erase-drag-restores",
+      "name": "An erase drag puts clips back as it returns (TASK-903), MIDI Master's way: with the erase tool, or the right button with the paint or erase tool, what goes is the span from where the press began to where the pointer is now (the rectangle between the two corners, across lanes), worked out again at every move, so dragging back draws again what the span let go; nothing is written until the button comes up (one edit, one undo); back where it began nothing is erased and no edit is sent; a press that never left its clip still erases it",
+      "specs": [],
+      "tasks": ["TASK-903"]
+    },
+    {
+      "id": "arrange.mute-tool",
+      "name": "The Mute tool: a stroke mutes or unmutes every clip it crosses",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.slip-tool",
+      "name": "The Slip tool: slides a clip's content inside it, by the snap",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.zoom-selection",
+      "name": "Zoom to the selection",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.audition-clip",
+      "name": "The audition tool: a pressed clip heard alone",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.ripple-edit",
+      "name": "Ripple edit: one edge moved, the content slips at the other",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.select-copies",
+      "name": "Select every copy of a clip's source",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.chop",
+      "name": "Chop at every snap line",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.chop-transients",
+      "name": "Chop the selected audio at its transients",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.chop-regions",
+      "name": "Chop the selected audio at its file's regions",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.stretch-edge",
+      "name": "Alt and an audio clip's edge stretches it",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.clip-label",
+      "name": "A clip's name and colour",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.merge-patterns",
+      "name": "Merge the selected pattern clips into one pattern",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.copy-paste",
+      "name": "Copy the selection and paste it at the playhead",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.tool-keys",
+      "name": "The arrangement's tool letters and its copy and paste keys",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.mute-selection",
+      "name": "Mute and unmute the selection",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.quantize-starts",
+      "name": "Snap the selected clips' starts to the grid",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.clip-groups",
+      "name": "Group clips: a group moves, mutes and deletes as one",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.invert-selection",
+      "name": "Invert the selection",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.select-muted",
+      "name": "Select the muted clips",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.select-overlapping",
+      "name": "Select the overlapping clips",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.select-stacked",
+      "name": "Select the stacked clips",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.insert-time",
+      "name": "Insert the loop's length of time",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.delete-time",
+      "name": "Delete the loop's span of time",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.track-sizes",
+      "name": "Every track small, medium or large",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.clone-track",
+      "name": "Clone a track",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.auto-name",
+      "name": "Name a track from what it plays",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.move-track",
+      "name": "Move a track up or down",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.marker-jump",
+      "name": "Jump to the next or previous marker",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.marker-actions",
+      "name": "A marker's actions: loop, song start, skip and pause",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.metre-change",
+      "name": "A time signature from any bar, and the change taken off",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.picker-follows",
+      "name": "Pressing a clip makes its pattern the picked one",
+      "specs": [],
+      "tasks": ["TASK-437Q"]
+    },
+    {
+      "id": "arrange.picker-filters",
+      "name": "The picker's filters: by type, unused only, its order, and hearing an entry",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.snap-events",
+      "name": "Finer snaps and snapping to clip edges",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.zoom-bar-preview",
+      "name": "The song's clips drawn under the zoom bar",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.arrangements",
+      "name": "Several arrangements in one project, the current one played, bounced and exported",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "arrange.arrangements-merge",
+      "name": "One arrangement merged into another",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "clips.follow-the-project",
+      "name": "Every clip edit (the audio editor's, the piano roll's, a landed take) redraws that clip in the same frame, and a fader drag reads no clips",
+      "specs": [],
+      "tasks": ["TASK-368A"]
+    },
+    {
+      "id": "export.hosted",
+      "name": "An export carries every hosted plugin, run offline in its own process, and names a plugin it could not run",
+      "specs": [],
+      "tasks": ["TASK-368", "TASK-368B"]
+    },
+    {
+      "id": "export.long",
+      "name": "Exports past ten minutes (TASK-422, FR-129): the cap lifted for every file written to disk — the companion export's mix and stems, every master — each written as it renders by the one streaming writer (WAV, AIFF, FLAC, Ogg, MP3, the same bytes as before), a normalised file through a spool on disk; the writer's own buffers no bigger at twenty minutes than at one; a render held in memory (the phone's mix, a drag) keeps the ten-minute cap",
+      "specs": [],
+      "tasks": ["TASK-422"]
+    },
+    {
+      "id": "drag.midi",
+      "name": "A track, several tracks or the whole arrangement dragged out as MIDI: a .mid per part, or one type-1 file",
+      "specs": [],
+      "tasks": ["TASK-367"]
+    },
+    {
+      "id": "drag.audio",
+      "name": "A track, several tracks or the whole arrangement dragged out as audio, with the mix kept",
+      "specs": [],
+      "tasks": ["TASK-367"]
+    },
+    {
+      "id": "browser.bundled",
+      "name": "MIDI Master, Flipcopy and Takelight listed as stock plugins on a fresh profile with no scan, Add only, and loading from Common Files",
+      "specs": [],
+      "tasks": ["TASK-361A", "TASK-368B"]
+    },
+    {
+      "id": "browser.instruments",
+      "name": "The instrument browser: all 1,648 instruments (the 248 and the four Factory Expansions) on their shelves, each shelf's families as folders with counts, the family, role and pitch-mod chips, search over the whole list, in virtualised rows; every category walked and every instrument heard",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.audition",
+      "name": "Moving onto an instrument (a click, the arrows, the pointer resting on it) plays the selected MIDI track's own notes from the playhead through it, off the track; with no MIDI track, or nothing to play, its own note; leaving a row the pointer rested on stops it; a slow answer for a row already left never plays over the newer one",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.stars",
+      "name": "Stars: any of the 1,648 starred from its row (gray, white under the pointer, green on), kept across a restart, and listed in the Starred place with its count; a stars file another program holds open is said so (nothing changed, try again), never taken for damaged",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.save-sound",
+      "name": "Save a sound: the selected MIDI track's instrument with its settings, under a name and a folder, listed in My Sounds by folder, heard through the track's notes, and added to a track as one undo step",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "browser.grid-keys",
+      "name": "The instrument list and My Sounds walked from the keyboard as grids: one tab stop each; up and down move a row, selecting and playing it, in the column focus is in; left and right step between a row's cells (mirrored right to left), on an instrument's name still playing it backwards and forwards; Home and End the row's ends, with Ctrl the list's; Enter plays a name and presses an action (End then Enter adds); a disabled Add reached as its cell, saying why; each row's place in the whole list said to a reader",
+      "specs": [],
+      "tasks": ["TASK-437I"]
+    },
+    {
+      "id": "browser.chains",
+      "name": "Chains: the factory chains (Overdriven Guitar, Distortion Guitar) listed with their devices in order, found by any device in the search, and loaded onto the selected MIDI track in place of its rack as one undo step; an audio track refused in Rust's words",
+      "specs": [],
+      "tasks": ["TASK-374A"]
+    },
+    {
+      "id": "browser.pack",
+      "name": "PACK: up to 25 one-shots from any of the 1,648 instruments, each auditioned, swapped for another take and removed, and the pack exported as WAV files into a folder chosen in the system dialog, never over a file already there",
+      "specs": [],
+      "tasks": ["TASK-382"]
+    },
+    {
+      "id": "import.audio",
+      "name": "An audio file (WAV, AIFF, FLAC, MP3, M4A, OGG) comes in as its melody, chords and bass on MIDI tracks, the drums left out",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "import.midi",
+      "name": "A .mid comes in split into its parts on MIDI tracks",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "import.overlay",
+      "name": "The intake's bar: its progress, Cancel, what it found and what it could not hear, a refused format named",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "import.matching",
+      "name": "The intake's match check: a melody that matches a known one is said",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "score.seam",
+      "name": "The score bridge: each of Handscore's commands M2 answers, through the one score command; a refused one carries its fate",
+      "specs": [],
+      "tasks": ["TASK-351", "TASK-352"]
+    },
+    {
+      "id": "score.clock",
+      "name": "The score page reads Wavelyne's one clock: play, stop, the loop and the tempo map",
+      "specs": [],
+      "tasks": ["TASK-366"]
+    },
+    {
+      "id": "score.catalogs",
+      "name": "Handscore's strings in the score namespace, in all 18 languages",
+      "specs": [],
+      "tasks": ["TASK-354"]
+    },
+    {
+      "id": "generate.midi-master",
+      "name": "MIDI Master hosted on a MIDI track: it follows the tempo, a part recorded to a clip, its state saved with the project",
+      "specs": [],
+      "tasks": ["TASK-361"]
+    },
+    {
+      "id": "copy.flipcopy",
+      "name": "Flipcopy hosted: a scan from a track, and a page's MIDI dropped back as a clip",
+      "specs": [],
+      "tasks": ["TASK-361F"]
+    },
+    {
+      "id": "vocal.takelight",
+      "name": "Takelight on a recorded vocal: a chain loaded, its sidechain from the beat, the delay compensated, its state saved",
+      "specs": [],
+      "tasks": ["TASK-361H"]
+    },
+    {
+      "id": "shell.tutorial",
+      "name": "The in-app walkthrough of MIDI Master, Flipcopy and Takelight: every step reachable, its target real",
+      "specs": [],
+      "tasks": ["TASK-361G"]
+    },
+    {
+      "id": "clips.import-as-parts",
+      "name": "An audio clip's menu brings its file in as parts from the clip's start, one undo; a clip with no file is refused by name",
+      "specs": [],
+      "tasks": ["TASK-362"]
+    },
+    {
+      "id": "stage.open",
+      "name": "The stage view opens: three.js loaded the first time, under the frozen prototype and the CSP, the models standing; no WebGL2 shows the fallback naming why",
+      "specs": [],
+      "tasks": ["TASK-371", "TASK-372"]
+    },
+    {
+      "id": "stage.follow",
+      "name": "The stage follows a MIDI track: the View menu, the titlebar or Mod+6 opens it (hidden at first, a determinate bar while the models load); its header lists the MIDI tracks by name after the selected track; with none it asks for one; a drum kit stands the kit and any other track a piano (`@stage.piano.*`); its keys go down on the track's notes from the playhead, unlooped and through a tempo change",
+      "specs": [],
+      "tasks": ["TASK-372", "TASK-437J"]
+    },
+    {
+      "id": "stage.scrub",
+      "name": "A seek or a scrub snaps the stage to the new place, and hovering or dragging the arrangement's ruler shows a 280 px preview of the stage at the tick under the pointer (only while the stage is open)",
+      "specs": [],
+      "tasks": ["TASK-372"]
+    },
+    {
+      "id": "stage.loop",
+      "name": "The stage goes round the loop brace where the transport does, at loopStart to loopStart + loopTicks wherever the brace starts, playing straight on before it and from past its end, the kit's hands included",
+      "specs": [],
+      "tasks": ["TASK-372"]
+    },
+    {
+      "id": "stage.piano.grand",
+      "name": "The Grand Piano stands for a track on the factory Grand Piano, and for any melodic track whose instrument is no other of the four (none, a hosted plugin, a cello, an expansion piano); its hands play the track's notes with finger numbers 1–5 when shown",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.acoustic",
+      "name": "The Acoustic Piano stands for a track on the factory Acoustic Piano, or chosen in the stage header's Instrument picker; its hands play the track's notes",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.upright",
+      "name": "The Upright Piano stands for a track on the factory Upright Piano (a variant too), or chosen in the stage header's Instrument picker; its hands play the track's notes",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.honky-tonk",
+      "name": "The Honky-Tonk Piano stands for a track on the factory Honky-Tonk Piano, or chosen in the stage header's Instrument picker; its hands play the track's notes",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.piano.idle-fingers",
+      "name": "A piano hand's fingers with nothing to play lie on the white keys beside a chord, playing or stopped: never stood up over the keys, perched on a black key or flicking up on every beat",
+      "specs": [],
+      "tasks": ["TASK-373A"]
+    },
+    {
+      "id": "stage.labels",
+      "name": "The stage header's key names (all keys, white keys, off) and finger numbers 1–5, kept on this machine; every name fades as its key goes down",
+      "specs": [],
+      "tasks": ["TASK-373"]
+    },
+    {
+      "id": "stage.guitar.steel",
+      "name": "The steel-string Guitar stands for a track on the factory Guitar (a variant too), or chosen in the stage header's Instrument picker; its fretting and picking hands play the track's notes, strummed or picked",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.nylon",
+      "name": "The Nylon Guitar stands for a track on the factory Nylon Guitar, or chosen in the Instrument picker, held at the classical's angle and fingerpicked p-i-m-a",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.electric",
+      "name": "The Electric Guitar stands for a track on the factory Electric Guitar with no Wavelyne Guitar Amp heard after it, or chosen in the Instrument picker; picked and strummed",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.muted",
+      "name": "The Muted Guitar stands, on the electric's model, for a track on the factory Muted Guitar (through an amp or not), or chosen in the Instrument picker; every string palm-muted",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.overdriven",
+      "name": "The Overdriven Guitar (the rock guitar) stands for a track whose Electric Guitar plays into an Wavelyne Guitar Amp on Crunch, or chosen in the Instrument picker; the browser's Overdriven Guitar chain (the dry Electric Guitar into the Wavelyne Guitar Amp on Crunch at -17 dB in, then the Wavelyne Delay and the Wavelyne Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
+      "specs": [],
+      "tasks": ["TASK-374", "TASK-374A"]
+    },
+    {
+      "id": "stage.guitar.distortion",
+      "name": "The Distortion Guitar (the rock guitar) stands for a track whose Electric Guitar plays into an Wavelyne Guitar Amp on High Gain, or chosen in the Instrument picker; its Chords chugged palm-muted; the browser's Distortion Guitar chain (the dry Electric Guitar into the Wavelyne Guitar Amp on High Gain at -17 dB in, then the Wavelyne Delay and the Wavelyne Reverb) loaded onto a track and standing as it, heard at the dry guitar's level",
+      "specs": [],
+      "tasks": ["TASK-374", "TASK-374A"]
+    },
+    {
+      "id": "stage.guitar.hands",
+      "name": "A guitar's hands: the fretting hand on the planner's string, fret and finger (barres, open strings, a shift slide, hammer-ons and pull-offs with no stroke), the picking hand strumming down and up or picking a string at a time, the strings ringing from their strokes; and live on the armed track, the mouse plucking a string at its fret and every held key fretted",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.left-handed",
+      "name": "Left-handed, kept on this machine: the guitar or bass and both hands mirrored across the player's middle, the same fingers on the same frets, Side looking from the player's left, the stand, its sheets and the names on the neck never mirrored",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.frets",
+      "name": "The fret wire on the electric's, the bass guitars' and the rock guitar's necks: profile (vintage, narrow-tall, medium-jumbo, jumbo) and metal (nickel-silver, stainless steel), each neck its own, kept on this machine, switched at once with no frame dropped and nothing sent",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.guitar.plays",
+      "name": "Plays (Chords, Melody, Counter) for a guitar, the track's own reading shown until chosen, a line moved onto the neck by octaves; and Backing, the mixer's own solo: off solos the followed track alone, on lets the other tracks play along",
+      "specs": [],
+      "tasks": ["TASK-374"]
+    },
+    {
+      "id": "stage.bass.pluck",
+      "name": "The Pluck Bass stands for a track on the factory Pluck Bass, or chosen in the Instrument picker; it plays the Bass fingerstyle, index and middle with rakes, 1-2-4 low on the neck",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.bass.five-string",
+      "name": "A bass guitar on five strings (the header's Strings, 4 by default): the 5-string's model and its low B, a low line played at its own pitch where four strings move it up an octave a phrase at a time",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.bass.slap",
+      "name": "The Slap Bass stands, on the pluck bass's model, for a track on the factory Slap Bass, or chosen in the Instrument picker; the thumb slapping the low strings, the fingers popping the top two, soft short notes ghosted",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.bass.upright",
+      "name": "The Upright Bass stands on its endpin for a track on the factory Upright Bass, or chosen in the Instrument picker; fretless, plucked pizzicato with Simandl 1-2-4 fingering",
+      "specs": [],
+      "tasks": ["TASK-375"]
+    },
+    {
+      "id": "stage.pads",
+      "name": "The 16-pad controller stands for a track on the drum machine (flagged a drum kit or not), or chosen for any drum track in the Instrument picker (own, Pad controller, Drum kit); each pad coloured by its kit piece in the layout's note, lit as the song hits it and fingered by finger-drumming hands (the thumbs on the kick, the index fingers on the snare); armed, a press on a pad plays its note through the one door and every pad a held note plays lights",
+      "specs": [],
+      "tasks": ["TASK-376"]
+    },
+    {
+      "id": "stage.kit",
+      "name": "The studio kit stands for any other drum-kit track, or chosen for the drum machine's; its drummer plays every hit with sticks and feet by Handscore's sticking (crossed hands on the hats, the right foot on the kick, the left on the hi-hat pedal); the header's Left-handed switch, kept on this machine, mirrors the kit and every limb",
+      "specs": [],
+      "tasks": ["TASK-376"]
+    },
+    {
+      "id": "stage.kit.dressed",
+      "name": "The drummer as a drummer looks: each stick closed in its hand by every finger, lying across the palm; each foot in a hi-top, black canvas on a white rubber sole and toe cap, laced in white through metal eyelets to a bow, over a white sock",
+      "specs": [],
+      "tasks": ["TASK-387G"]
+    },
+    {
+      "id": "stage.view.keys",
+      "name": "The stage's view stepped from anywhere while it shows: Alt+V to the next shot, Alt+Shift+V to the one before, one step for a held key, nothing while the stage is hidden; V and Shift+V still inside it",
+      "specs": [],
+      "tasks": ["TASK-398D"]
+    },
+    {
+      "id": "stage.view.front-whole",
+      "name": "The pianos' Front on a short stage: the camera pulls back until the keyboard, the hands and the music desk are all in view, centred; an ordinary 16:10 stage keeps the keyboard filling the width",
+      "specs": [],
+      "tasks": ["TASK-387E"]
+    },
+    {
+      "id": "stage.quality.auto",
+      "name": "Auto chooses the stage's quality by its slowest frames: High kept while its 5th percentile holds 50 fps, a preset dropped only where the machine stutters, a steady 52 fps kept; the producer's own choice untouched",
+      "specs": [],
+      "tasks": ["TASK-398E"]
+    },
+    {
+      "id": "stage.webkit.still",
+      "name": "The stage plays on macOS and stands still on Linux: WKWebView animates while a song plays, WebKitGTK draws a frame per change and says why",
+      "specs": [],
+      "tasks": ["TASK-398F"]
+    },
+    {
+      "id": "stage.view.front",
+      "name": "The stage's Front shot, every stand's first: the camera cut to it as the stage opens, and a 1.4 s glide back to it from any other (a cut under reduced motion, the hands playing on)",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.view.top",
+      "name": "The stage's Top shot: V from Front (the focus in the stage) or the header's View, a 1.4 s glide clear of the instrument, the piano's lid closing under it",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.view.side",
+      "name": "The stage's Side shot: V from Top, Shift+V back from the hand shots; elsewhere in the window V is still the arrangement's pointer and Shift+V the roll's velocity lane",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.view.shots",
+      "name": "Every camera and shot in one pass: V round each stand's Front, Top, Side and hand shots (a piano's left and right hand, a guitar's fretting and picking hand, the pads' hands, the kit's hands and feet), each hand shot following its hand as it plays",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.quality",
+      "name": "The stage header's Quality, kept on this machine: Auto probes two seconds a preset from High down once any instrument stands (the pads and the kit too) and says so if it lowers it to keep the stage smooth; High, Medium and Low held",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.skin",
+      "name": "The stage header's Skin tone, 1 to 6, kept on this machine: both hands in the chosen tone at once, on every stand",
+      "specs": [],
+      "tasks": ["TASK-377"]
+    },
+    {
+      "id": "stage.webkit",
+      "name": "The stage under WebKit's rules (macOS and Linux): where the engine cannot composite in 3D (paints3d()) it stands still — a frame for each change, never for the music's every moment, the camera cut — and says why on the stage; its focus ring drawn by its own canvas (WebKit paints the page's under it); keyboard focus told by the press, never by :focus-visible in a focus handler. In WebView2 it plays on and the page rings it",
+      "specs": [],
+      "tasks": ["TASK-385"]
+    },
+    {
+      "id": "stage.a11y",
+      "name": "The stage for everyone: every header control reachable by Tab in the header's order and named; the stage named for what stands and the track it follows (kept current) and described by its view keys and, live, the keys that reach it; a live region only for a real change (Auto's lowering, the loading; never the wheels' readout); reduced motion cuts the camera while the hands play on; both themes readable; axe over every state, no violation",
+      "specs": [],
+      "tasks": ["TASK-386"]
+    },
+    {
+      "id": "live.keys",
+      "name": "Live keys: the mouse on the stage's keys, the computer-keyboard row and a MIDI keyboard play the armed track; transpose, bend range and the velocity curve in Settings ▸ MIDI reach it, and pitch bend, the mod wheel and pressure reach every device",
+      "specs": [],
+      "tasks": ["TASK-381"]
+    },
+    {
+      "id": "live.chords",
+      "name": "The Chords toggle: each key plays a chord built in the project's scale, released as struck, a shared tone held until its last key lets go",
+      "specs": [],
+      "tasks": ["TASK-381"]
+    },
+    {
+      "id": "drums.machine",
+      "name": "The drum machine (the Pad Grid's place): sixteen pads on its own kits (Sub, Floor, Neon, Wire) with three velocity layers and two takes in turn, a note off the grid on its kit's sound; each pad's sound — up to four layers by velocity or in turn, envelope, tune, pitch sweep, filter, pan, reverse and normalise — written whole as one undo step; choke groups, the hats choking by default; the one-shots panel: a kit sound heard, put on a pad or layered, and the eleven drum packs heard; the grid half (TASK-380A): each hit drawn with its velocity as its height and marked when played early or late, the selected row's velocity lane dragged as one edit, Swing 50–75 % moving the off-beat sixteenths and back exactly, a right-drag box erase put back by dragging back, rows named by the machine's pads, a lane's mute and solo heard in playback and the export, and the choke picker on a pad's row writing the pad's Choke control",
+      "specs": [],
+      "tasks": ["TASK-380", "TASK-380A"]
+    },
+    {
+      "id": "drums.machine-undo",
+      "name": "The drum machine's face across an undo or a collaborator's edit: a change made on the block shown is put on the machine's newer block as it was shown (a switch to the value seen, a layer found by what it is), never bringing an undone value back",
+      "specs": [],
+      "tasks": ["TASK-380"]
+    },
+    {
+      "id": "drums.map",
+      "name": "The Drum Map (TASK-380B): a drum track's imported rows mapped to kit pieces, non-destructively — a preset (General MIDI or one of five other drum layouts) and each row's piece changed, marked and reset, the whole map one undo step; playback, the export and the stage hear and see the mapped piece, and the drum grid draws the rows that are heard",
+      "specs": [],
+      "tasks": ["TASK-380B"]
+    },
+    {
+      "id": "drums.learn",
+      "name": "The pad controller (TASK-380C): Learn's sixteen prompts in Settings ▸ MIDI (Esc cancels, a note another pad has is asked for again), the layout and the fingers kept in midi.json with the port, and a controller's pads playing the drum machine's pads while the armed track plays one",
+      "specs": [],
+      "tasks": ["TASK-380C"]
+    },
+    {
+      "id": "devices.samplers",
+      "name": "The samplers get their files (TASK-380D): Add samples… on Wavelyne Sampler's, Wavelyne Multisampler's, Wavelyne Drum Sampler's and Wavelyne Granular Player's faces and in the drum machine's one-shots panel, a drum pack's one-shot put on a pad, a slot emptied — each one undo step, decoded off the audio thread, and heard",
+      "specs": [],
+      "tasks": ["TASK-380D"]
+    },
+    {
+      "id": "lyrics.lane",
+      "name": "One lyrics feature in the Lyric Lane (TASK-395): - splits syllables and _ holds one over a note, the split puts each syllable on its note of the linked track (ticks the truth), the fit check on each line (fits, n too many, n free, a word a rest breaks), stress marks in the lane and the prompter, each behind its toggle",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.dictionary",
+      "name": "The lyrics dictionary in the lane's line editor (TASK-395): 327,362 English words, loaded when an editor first opens; Tab completes, a word is corrected as it ends with the Spelling switch on (on in English, off otherwise, remembered per machine), a Backspace right after puts it back, the strip's suggestions; a line changed elsewhere while it is being typed keeps the draft, says what it became and offers the new words",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.draft-kept",
+      "name": "A line's unsent words survive it moving or going (TASK-408B): moved elsewhere (a peer, an Undo, an import), the editor follows the line with the draft; removed elsewhere, nothing is sent and the draft is kept, and an Undo that brings the line back reopens its editor with the draft",
+      "specs": [],
+      "tasks": ["TASK-408B"]
+    },
+    {
+      "id": "lyrics.words",
+      "name": "The producer's own words (TASK-395): Shift+Tab or the ✓ keeps a word as typed in words.json in this machine's data folder, never corrected again and known to completion",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.rhyme",
+      "name": "Rhymes and schemes in the lane (TASK-395): each line's last word coloured by its rhyme with an earlier line of its section (a marker's), each line's scheme letter and its section's scheme, stock phrases flagged common",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.flow",
+      "name": "The flow grid (TASK-395): the lane's stored syllables on the sixteenth grid bar by bar, line ends in their rhyme's colour, the syllables counted, the last beat marked, the pocket and the prosody; Rap it times the selected take on the track (a recorded vocal's onsets, or a flow tapped on one key) against the placed syllables, each cell early or late; Esc puts it away",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "lyrics.lead-sheet",
+      "name": "The Lyric Lane's Lead sheet key: the Sheets panel shown and its reader on the lane's track as a lead sheet — its melody, the lane's words under the notes (a `_` hold drawn as its extender), the chord symbols over them, its own or the first other track's that strikes chords, said which; a track with no notes says why",
+      "specs": [],
+      "tasks": ["TASK-395"]
+    },
+    {
+      "id": "tracks.lock",
+      "name": "The track lock (TASK-393A): the padlock on a track's header, its mixer strip and its sheet chip locks the track — saved with the project, one undo step, reaching every peer in a room, where each person's own changes are refused from then on (a peer's operation is always admitted, so no room splits); while locked every change made here to its notes and clips (piano roll, drum grid, rack steps and rows, arrangement place/move/trim/split/delete/copy/transpose, a drop, Record, an undo) is refused with a sentence naming the track, in the producer's language; a take already recording when the lock comes still lands; and its name, colour, fader, pan, mute and solo stay free; unlocked, they land again",
+      "specs": [],
+      "tasks": ["TASK-393A"]
+    },
+    {
+      "id": "sheets.audio-midi",
+      "name": "The Audio ↔ MIDI balance (TASK-393B): the sheet tray's slider blends the project's audio tracks against its MIDI tracks — left only the audio, right only the MIDI, the centre both at full — heard at once and gliding without a click, saved with the project, a drag one undo step, never written into a track's fader, and ignored by every export",
+      "specs": [],
+      "tasks": ["TASK-393B"]
+    },
+    {
+      "id": "lessons.panel",
+      "name": "The Lessons panel: its titlebar button and mortarboard glyph, View ▸ Lessons and Mod+8 (rebindable), hidden by default, a column of its own between the File Explorer and the centre, never a window of its own, loaded the first time it shows; the fifteen courses its first face, each opening its lessons; while a lesson is open a band says the producer's project is set aside, safe, and Back to my project puts it back (lessons_exit); the course map (Continue, the clocks, the sections, weeks and Days), Today (the day player and its lesson bar: Listen, Monitor off by default and kept per course, the privacy light lit exactly while the lesson listens, Input…), History and Classics tabs; a refusal said in the producer's language; every control around the English lesson text in all eighteen languages, right to left in Arabic",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-405", "TASK-437H"]
+    },
+    {
+      "id": "lessons.read-aloud",
+      "name": "Read Aloud (TASK-404): the reader bar swept — its switch off until turned on and kept with the progress; ⏯ reading from the lit word and pausing on it, ⏹ back to the start, ⏪ and ⏩ a sentence on a click and the highlight run while held, the pace 0.5×–2×, the computer's own English voices, the reading clock, Space and Shift+←/→ inside the panel; the karaoke highlight (the word lit inside its sentence, kept in view); no voice model shipped — the web view's voices, the bridge's tts_speak where it has none, and with neither the bar says no voice is installed (speech itself a Live-To-Do.md row)",
+      "specs": [],
+      "tasks": ["TASK-404"]
+    },
+    {
+      "id": "lessons.piano",
+      "name": "The Piano course (TASK-401): its map and a Day walked — Lessons opened (the producer's project parked, the lesson's own scratch project in its place), a Day's exercise realized as a MIDI track on the stock grand that Wavelyne's transport plays and the stage follows; Watch, Wait (the next keys from the MIDI keyboard), a timed take after the scratch's bar-1 count-in judged bar by bar, hands separately, the A/B loop, the tempo ladder, three in a row passing the Day; Continue resumes at the place kept; leaving puts the producer's project back exactly",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.reading",
+      "name": "The Reading course (TASK-401): its map and a Day walked — its notes on the stage's track, read and played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.rhythm",
+      "name": "The Rhythm course (TASK-401): its map and a Day walked — a rhythm counted in on the click and tapped in time on two keys, judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.ear",
+      "name": "The Ear course (TASK-401): its map and a Day walked — an ear drill asked question by question on the scratch's track, each answered on the keys, right first time counted, the drill judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.theory",
+      "name": "The Theory course (TASK-401): its map and a Day walked — a drill answered by any key of its name, in Wait mode and in tempo",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.songwriting",
+      "name": "The Songwriting course (TASK-401, TASK-402): its map and a Day walked — a making step opens the working song in the arrangement (its sections as markers), its check reads the arrangement",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402"]
+    },
+    {
+      "id": "lessons.lyrics",
+      "name": "The Lyric Writing course (TASK-401, TASK-402): its map and a Day walked — the working song's words on the Lyric Lane, the notebook page kept, the lyric targets checked; a making step's ask opens the Lyric Lane (or its flow grid) in the arrangement wherever it is, a popped-out window included, without raising a detached editor (425.2)",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402", "TASK-425"]
+    },
+    {
+      "id": "lessons.rap",
+      "name": "The Rap & Flow course (TASK-401, TASK-402): its map, after Lyric Writing's Day 14, and a Day walked — the flow grid's targets checked on the working song",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402"]
+    },
+    {
+      "id": "lessons.flow-take",
+      "name": "Rap & Flow's flow take (TASK-402, TASK-405): on a flow step with the course's Listen on, Rap it rolls the working song from the bar before its first placed syllable and hears the syllables through Wavelyne's own input — nothing recorded — counting them as they come; Stop settles for the last ones, times the take against the placed syllables (its pocket and each syllable's offset in its flow-grid cell), and the step's pocket target judges that take, once; a take dropped mid-way closes the input",
+      "specs": [],
+      "tasks": ["TASK-402", "TASK-405"]
+    },
+    {
+      "id": "lessons.arrangement",
+      "name": "The Arrangement course (TASK-401, TASK-402): its map and a Day walked — its making step on the arrangement's sections and parts, checked",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402", "TASK-430A"]
+    },
+    {
+      "id": "lessons.mixing",
+      "name": "The Mixing course (TASK-401, TASK-402, TASK-406): its map and a Day walked — the step's loop on Wavelyne's own mixer in the scratch project, its faders, pans, EQ, sends, compressor and mutes checked against the targets, and the targets on the print (its peak, its loudness, its true peak, a lead's loudness alone) measured on the scratch's mix rendered offline",
+      "specs": [],
+      "tasks": ["TASK-401", "TASK-402", "TASK-406"]
+    },
+    {
+      "id": "lessons.fingerdrumming",
+      "name": "The Finger Drumming course (TASK-401): its map and a Day walked — the pattern on the drum machine's track, the stage's pads, a take judged with its drift against the grid",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.drumkit",
+      "name": "The Drum Kit course (TASK-401): its map and a Day walked — the pattern on a drum track, the stage's kit and its sticking, a take judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.guitar",
+      "name": "The Guitar course (TASK-401): its map and a Day walked — the exercise on the course's guitar (the muted guitar for a palm-muted one), the neck's dots on the stage, a take judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.classicalguitar",
+      "name": "The Classical Guitar course (TASK-401): its map and a Day walked — the exercise on the nylon guitar, judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.bass",
+      "name": "The Bass course (TASK-401): its map and a Day walked — the exercise on the pluck bass (the slap bass for a slapped Day), judged",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "lessons.tools",
+      "name": "A making step opens the DAW's own tools in the lesson's scratch project (TASK-402): the working song or the step's baked start landed through the drop path (its parts on their sounds, its sections as markers), the mixer's loop, the Lyric Lane, the notebook page in the Lessons panel; the producer's project untouched, read back after",
+      "specs": [],
+      "tasks": ["TASK-402"]
+    },
+    {
+      "id": "lessons.show-me",
+      "name": "Show me (TASK-403): the step's exercise played on the stage through the transport, looped over the bars asked and slowed as asked, its marks on the timeline, grading nothing; ended, the step's own exercise back as it was",
+      "specs": [],
+      "tasks": ["TASK-403"]
+    },
+    {
+      "id": "stage.lesson-guides",
+      "name": "A lesson's guides on the stage (TASK-401): the keys a Wait run asks for next lit, the key names fading as the course goes on, a guitar lesson's dots on the neck and a finger-drumming lesson's pads, all cleared when the lesson leaves",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "stage.parts",
+      "name": "The stage plays several parts at once: All, or each ticked part alone",
+      "specs": [],
+      "tasks": ["TASK-437J"]
+    },
+    {
+      "id": "stage.piano.hands-uncrossed",
+      "name": "The piano's hands never cross if they can help it",
+      "specs": [],
+      "tasks": ["TASK-437K"]
+    },
+    {
+      "id": "lessons.grade",
+      "name": "The grade (TASK-406): a take's feedback names the bar, the beat and the fix; a making step's targets said as found, a creative target marked intended passing",
+      "specs": [],
+      "tasks": ["TASK-406"]
+    },
+    {
+      "id": "lessons.history",
+      "name": "History (TASK-407): progress, clocks, reviews, ladders and the place kept in lessons.json in Wavelyne's data folder; Handscore's stores brought over on first run and said, the originals never changed",
+      "specs": [],
+      "tasks": ["TASK-407"]
+    },
+    {
+      "id": "lessons.portfolio",
+      "name": "The portfolio (TASK-407): the working song kept between lessons, its title, its named versions with their diffs and a version restored as one undo step (its song, its words and its name), the notebook pages — every one listed in History, each opening its own Day on its step — in portfolio.json",
+      "specs": [],
+      "tasks": ["TASK-407"]
+    },
+    {
+      "id": "classics.play",
+      "name": "The classics (TASK-408): Handscore's 62 public-domain songs listed with their credits, one opened as lesson material on the stage or as tracks in the producer's project (one undo step)",
+      "specs": [],
+      "tasks": ["TASK-408"]
+    },
+    {
+      "id": "classics.locked",
+      "name": "Only a classic's chords may be dragged out (TASK-408): the melody check locks its melody, counter and bass, and every track a classic lands — as a project or in a lesson's scratch — carries the mark, so every drag-out door (a track's handle, the arrangement's, the Sheets tray's grip and Drag all; MIDI and audio) refuses all but its chords, saying why; the mark saved and reopened, undone and redone with the track; ⛔ 425.2: the mark follows the material — a classic's pattern carries it too, so a clip moved or copied to another track, a group holding a marked part, a track fed its notes through any chain of note routes, a clip converted to audio and back, and the companion export's MIDI all keep the classic in Wavelyne",
+      "specs": [],
+      "tasks": ["TASK-408", "TASK-425", "TASK-430A"]
+    },
+    {
+      "id": "passages.play",
+      "name": "The passages (TASK-408): Handscore's built-in passages listed and opened as lesson material or as tracks in the producer's project",
+      "specs": [],
+      "tasks": ["TASK-408"]
+    },
+    {
+      "id": "perf.lesson-latency",
+      "name": "A lesson's latency (TASK-401): a key from the MIDI input reaches the run on the transport within a block, and a take is judged as the page asks, measured against a threshold",
+      "specs": [],
+      "tasks": ["TASK-401"]
+    },
+    {
+      "id": "listen.input",
+      "name": "Live listening's input (TASK-405): the lesson hears the input Wavelyne records from — the device open in Settings ▸ Audio, its lanes offered as mono inputs and stereo pairs and the one chosen remembered; the privacy light on exactly while the input is open, its meter and its silence; a lesson's input never taken by the Listen dialog; nobody asking closes it within 3 s; a device with no input named as the one that needs one; nothing heard ever saved (listen.json numbers only); a refusal said in the dialog has its own dismiss key (425.2)",
+      "specs": [],
+      "tasks": ["TASK-405", "TASK-425"]
+    },
+    {
+      "id": "listen.tuner",
+      "name": "The tuner (TASK-405): the pitch heard on the chosen input, its note and how far from it in cents, against an A4 from 415 to 466 Hz, and a guitar's or a bass's nearest open string; the latency calibration — eight clicks looped back or played along with, measured and kept for that input alone",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "listen.lesson",
+      "name": "A lesson heard (TASK-405): with a course's Listen switch on, its runs judged by ear — pitch and onsets, chords, the kit's strokes, rap syllables — placed on the song's ticks less the input's latency, the metronome's own clicks told apart from the learner; the take's feedback marked judged by ear; an input that cannot open puts the run on the keys and says why",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "listen.monitor",
+      "name": "The lesson bar's Monitor switch (TASK-405, TASK-400's answer): off by default and remembered per course, the course map saying so; on, the lesson's instrument track monitors the input — the guitar's and the bass's through the stock amp — as one undo step on the lesson's project, never the producer's, and a new exercise track staged while it is on comes on monitored in the same undo step that stages it; off, the amp it put on taken away",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "perf.listen",
+      "name": "Listening within its budget (TASK-405): the analysis of every kind at most 5 % of a 128-sample block at 48 kHz (mean, on the release build), only the open lesson's detectors running, and nothing allocated — the audio thread's tap and the worker's hearing alike",
+      "specs": [],
+      "tasks": ["TASK-405"]
+    },
+    {
+      "id": "master.destinations",
+      "name": "The masters you set (TASK-417, FR-125; ⛔ numbers you set, never a platform ticked: the owner's choice of 2026-12-05 night, Landr US 9,304,988 B2): the Final check window (a titlebar key, View ▸ Final check, a window of its own like the Mixer) holds your masters, each its name, the loudness it lands on, its ceiling, how close it must land and its file (WAV, AIFF or FLAC, its rate and depth), added and removed (always one); the platforms' published figures shown below as text for reference only (whose figure, its sources and the day read), nothing set from them; Export the masters makes one per master from the same mix, each measured from its file with a mark and a word",
+      "specs": [],
+      "tasks": ["TASK-417", "TASK-437C"]
+    },
+    {
+      "id": "master.checks",
+      "name": "The car and phone checks (TASK-418, FR-126): every master made checked as a phone's speaker and a car's cabin would play it — the bass through its harmonics, the mono fold, the low end's width, the boom and the low-mid build-up — passed, or what to change, with the readings",
+      "specs": [],
+      "tasks": ["TASK-418"]
+    },
+    {
+      "id": "master.hear-as",
+      "name": "Hear it as (TASK-418, FR-126): the monitor heard as a phone, a car, a laptop, a small speaker or earbuds, level-matched, crossfaded, Flat (A) for the A/B; the approximation said beside the keys; monitoring only — built in the live stream alone, so no export, bounce or master ever carries it",
+      "specs": [],
+      "tasks": ["TASK-418", "TASK-437C"]
+    },
+    {
+      "id": "master.staircase",
+      "name": "The Loudness Staircase (TASK-419, FR-127): each section from one arrangement marker to the next measured on its own (gated integrated, BS.1770-5) against its kind's step — a target, a tolerance — and each chorus against the verse before it by the margin; the steps and the short-term line drawn; the targets kept on this machine",
+      "specs": [],
+      "tasks": ["TASK-419"]
+    },
+    {
+      "id": "master.spec-gate",
+      "name": "The Spec Gate (TASK-419, FR-127): a master, or a file picked, measured against a delivery target of thirteen rule kinds — each PASS, FAIL, WARN or N/A, a mark and a word, with its measured value, limit, margin and simplest fix; one gain for every level rule or the honest refusal; the targets (streaming loud and quiet, EBU R 128, US broadcast, CD, a distributor's WAV, custom) editable, verified by date, refused whole when bad; the report saved as HTML, JSON or PDF with the disclaimer",
+      "specs": [],
+      "tasks": ["TASK-419"]
+    },
+    {
+      "id": "mixer.suggest",
+      "name": "A suggestion on every card (TASK-420, FR-128): Suggest on each of Wavelyne's own effect panels renders what arrives at the card offline, measures it (spectrum, levels, sibilance, the stereo field, loudness) and reads it by the card's written rule — an EQ levels a resonance, rumble under the part's own floor or mud; a compressor the reduction its own crest asks; a de-esser the measured sibilance; a gate between floor and body; a limiter −1 dBTP; a delay and a room in time with the song; a width mono-safe; colour matched in level; a matter of taste says so — ⛔ never what the track is called (US 9,304,988 B2: the role table is gone) — each reason a sentence, each move from where it is to where it goes, Apply one undo step; the strip's Low, High and compressor suggested the same way in the rack; deterministic, no model",
+      "specs": [],
+      "tasks": ["TASK-420"]
+    },
+    {
+      "id": "mixer.mix-it",
+      "name": "Mix it for me and Land the master (TASK-420, FR-128; ⛔ two presses, the owner's choice of 2026-12-05 night, Landr US 9,654,869 B2): Mix it for me sets every unlocked, unmuted part's cards from its own sound and never touches the master or a fader; Land the master lands the whole mix on your first master's loudness and ceiling (a Wavelyne Limiter at the end of the master's chain, now heard); each is ONE operation, one undo puts it back; locked tracks left alone; the landing measured and said with a mark and a word; the same song mixes the same way",
+      "specs": [],
+      "tasks": ["TASK-420", "TASK-425"]
+    },
+    {
+      "id": "mixer.strip-character",
+      "name": "What the strip's Heat is made of (TASK-864, the owner's tape, tube, soft, clip): a picker under each strip's knob grid sets its Heat to the strip's own drive, Wavelyne Tape's machine, Wavelyne Tube Saturator's stage, the shared shaper's soft knee or Wavelyne Clipper's curve — each the device's own engine at the same drive, to the bit, oversampled as the device is, the strip as late as it and compensated; Heat at zero is the dry sound; Heat turned never clicks; the default is the Heat it always was, so an old project is the same to the bit; only a strip that chose a device holds its memory; saved, undone a choice a press, shared in a room and a lane",
+      "specs": [],
+      "tasks": ["TASK-864"]
+    },
+    {
+      "id": "mixer.vu-meters",
+      "name": "VU meters on the strips (TASK-865, the owner's view meters for built in, ultra-realistic): a real VU meter over every strip and the master, modelled and rendered in Blender (the housing, the lit dial card and its printed scale, the needle and its shadow, the glass), the needle on the standard's ballistics (99 % in 300 ms, a 1 to 1.5 % swing past, the same on the way down), landing on the printed mark the level means; the rack's Meters switch shows the peak ladder, the VU needle or both, remembered; 0 VU's level set in the rack (−18 dBFS by default); the reading said as a number; a meter that has arrived asks for no frames",
+      "specs": [],
+      "tasks": ["TASK-865"]
+    },
+    {
+      "id": "mixer.simple-full-view",
+      "name": "The mixer's simple and full views (TASK-866): a Simple | Full switch in the rack's Show group, kept with the project (one operation, one undo press, every window on the same view); Simple draws each strip as its name, pan, fader, plain level meter, solo, mute and arm on a narrower strip and puts the Meters and Knobs keys away; Full draws every control; switching keeps the selected strip and the strip at the row's leading edge; worked from the keyboard; both themes",
+      "specs": [],
+      "tasks": ["TASK-866"]
+    },
+    {
+      "id": "mixer.strip-comp-sources",
+      "name": "The strip compressor by source (TASK-867, the owner's comp has general, vocal, guitar, bass, synthesizer, drums): a Source picker in each strip's compressor block makes the one strip compressor listen and move the way that source needs (how the level is heard, how the attack and the release follow their knobs, the knee, how much of the ratio, where the detector is high-passed), each a style of Wavelyne Compressor's; General is the compressor it always was, to the bit; a source chosen while it is reducing never clicks; the choice is one project operation, one undo press, saved, shared and automatable",
+      "specs": [],
+      "tasks": ["TASK-867"]
+    },
+    {
+      "id": "mixer.strip-tame",
+      "name": "Tame on the strip (TASK-867, the owner's tame, a resonator for harsh frequencies): a Tame knob on each strip, on a row of its own under the compressor, puts Wavelyne Resonance's own engine last on the strip (its Smooth mode, the knob its Amount from nothing to 100 %), the strip as late as that device and compensated; off at rest, when the strip holds no engine and is no later; turned to zero the strip passes the dry sound and the engine is not run; turned up again it never drops out; the turn is one project operation, saved, undone, shared and automatable",
+      "specs": [],
+      "tasks": ["TASK-867"]
+    },
+    {
+      "id": "mixer.headphone-correction",
+      "name": "Headphone correction on the master (TASK-868, the owner's on master, a headphones toggle for picking the headphones you own): a Headphones key on the master strip, lit while a correction plays, with a badge that says it is on the monitoring path only; its dialog loads a curve file of the producer's own (the published text, or a frequency/gain list fitted to the equaliser's bands) with no network, and offers no model list and downloads nothing (the owner's choice of 2026-12-05 night, Sonarworks US 10,021,484 B2); the curve is Wavelyne EQ's own bands, zero latency or linear phase; what is heard is corrected and an export, a bounce or a stem never is; a malformed file is refused with its line",
+      "specs": [],
+      "tasks": ["TASK-868"]
+    },
+    {
+      "id": "mixer.all-effects-toggle",
+      "name": "Every effect on the master, off or on at once (TASK-869, the owner's all effects on off for master): an FX key on the master strip, lit while the master's effects play; pressed, its whole chain and its Granular are held off at once and a badge beside the unlit key says so in words; pressed again they are back exactly as they were, a device bypassed on purpose still bypassed; no device's own switch and not the Granular knob is written; one undo press; the master's Granular knob is drawn at rest while held and still turns; Mix it for me brings the effects back on when it lands",
+      "specs": [],
+      "tasks": ["TASK-869"]
+    },
+    {
+      "id": "mixsir.pair",
+      "name": "MixSir paired (TASK-437, FR-131): Send to my phone in the Room panel renders the mix and a part per track with the producer's own plugins at 48 kHz (file N of M on the export bar), starts the wavelyne-mixsir sidecar on the LAN with a one-session token, and shows the QR (dark on white, a four-module quiet zone, both themes), the address to copy, the parts and an LED word (Rendering…, Ready on your network, Stopped); the phone's page downloads the mix and the stems as WAV and MP3 that play off the network, mixes them (gain, pan, mute, solo) and exports locally; Listen at the desk streams the mix as Ogg Opus, nothing saved; Stop, pairing again, five bad tokens and the main window closing each end it; every refusal a sentence with no path (an empty song, no network, the port taken); the page says nothing of generating (TASK-437N)",
+      "specs": [],
+      "tasks": ["TASK-437"]
+    },
+    {
+      "id": "record.backroll",
+      "name": "Wavelyne Retro Record (TASK-481, FR-144): the device input and MIDI kept in RAM (30 s to 60 min; f32, i24 or i16) with a live waveform, Always / while playing / while armed, the gate at the noise floor + 9 dB and silence skipped; one key saves all, the last N seconds or a selection as a clip on a track at the tick it was played (the armed track, else a new one) or as a broadcast WAV; MIDI captured to a clip; a save while capturing loses no sample",
+      "specs": [],
+      "tasks": ["TASK-481"]
+    },
+    {
+      "id": "record.backroll-indicator",
+      "name": "Retro Record's indicator (TASK-482): an LED word with the time held and the memory, in the main window and every detached panel window, above every modal, never closable while capturing; the input's permission asked once, capture never starting by itself; the memory each length costs shown before it is picked; a bounce never feeds it",
+      "specs": [],
+      "tasks": ["TASK-482"]
+    },
+    {
+      "id": "record.backroll-wipe",
+      "name": "Retro Record's panic wipe (TASK-482): everything held zeroed and its memory given back at once; Save disabled with *Nothing is held yet*",
+      "specs": [],
+      "tasks": ["TASK-482"]
+    },
+    {
+      "id": "record.backroll-triggers",
+      "name": "Retro Record's triggers (TASK-483): the in-app key (Mod+Shift+R) and the Transport menu; a MIDI foot-switch (off, the sustain pedal, or a learned controller; one save a press, debounced); the opt-in global hotkey and tray (Settings ▸ Recording, both off by default) — the real system-wide press a Live-To-Do row",
+      "specs": [],
+      "tasks": ["TASK-483"]
+    },
+    {
+      "id": "explorer.find-similar",
+      "name": "Find Similar in the explorer (TASK-484, FR-146): a sample or a MIDI loop as the reference; the tiers (the file's and its decoded audio's BLAKE3, landmark and ratio hashes, the envelope and waveform checks, a pitch map), MIDI by step-grid edit distance (rotation, x2, x1/2) and IOI DTW; each result a score out of 100 with a plain reason; A, B and A+B auditioned in step by the measured lag",
+      "specs": [],
+      "tasks": ["TASK-484"]
+    },
+    {
+      "id": "perf.doppel-scan",
+      "name": "Find Similar's index (TASK-485): background scans on a worker pool (never the UI or audio threads), the explorer's own index kept fresh (a changed file read again, a deleted one dropped), cancel within a file; 10,000 files cold under 60 s and under 1.5 GB held at 100,000 (a Rust benchmark)",
+      "specs": [],
+      "tasks": ["TASK-485"]
+    },
+    {
+      "id": "devices.kick-carve",
+      "name": "Wavelyne Kick Carve (TASK-442, FR-132): the bass ducked by the kick's own spectrum, the kick a sidechain key, Spectrum and Bell modes, 8 presets; its lookahead held level with the mix (PDC); the key track only read",
+      "specs": [],
+      "tasks": ["TASK-442"]
+    },
+    {
+      "id": "devices.bass-unison",
+      "name": "Wavelyne Bass Unison (TASK-443, FR-133): a mono-safe reese — 2–8 detuned rotating voices over a mono sub under the crossover, 8 presets; the mono fold loses under 1 dB below the crossover",
+      "specs": [],
+      "tasks": ["TASK-443"]
+    },
+    {
+      "id": "explorer.kick-bass-match",
+      "name": "Kick and Bass Match in the explorer (TASK-444, FR-134): a kick and a folder of basses ranked the way a producer would, each with the nearest root, fifth or octave retune in cents, auditioned together; the unreadable listed last",
+      "specs": [],
+      "tasks": ["TASK-444"]
+    },
+    {
+      "id": "perf.kick-bass-match",
+      "name": "Kick and Bass Match within its budget (TASK-444): 2,000 sounds ranked under 90 s on the worker pool",
+      "specs": [],
+      "tasks": ["TASK-444"]
+    },
+    {
+      "id": "devices.groove",
+      "name": "Wavelyne Groove as a note device (TASK-445, TASK-446, FR-135): a named feel moves a clip's notes early or late with no latency (read 80 ms ahead), live input delayed by Lookahead; the 40 feels drafted for the owner's ear",
+      "specs": [],
+      "tasks": ["TASK-445", "TASK-446"]
+    },
+    {
+      "id": "devices.groove-kit",
+      "name": "Wavelyne Groove Kit as an instrument (TASK-446): the kit played in the feel, a clip's early note reaching it early through the full engine path",
+      "specs": [],
+      "tasks": ["TASK-446"]
+    },
+    {
+      "id": "devices.groove-editor",
+      "name": "Wavelyne Groove's face (TASK-447): feel A and B, Blend, Depth, the per-lane offsets and depth, Interpolate or Snap; the user library saved and recalled",
+      "specs": [],
+      "tasks": ["TASK-447"]
+    },
+    {
+      "id": "devices.groove-export",
+      "name": "A feel printed to a MIDI clip (TASK-447): the baked clip plays what the controls played",
+      "specs": [],
+      "tasks": ["TASK-447"]
+    },
+    {
+      "id": "devices.chord-trigger",
+      "name": "Wavelyne Chord Trigger (TASK-448, FR-138): one key, a whole chord with its bass — three zones, 27 shapes and 8 of the user's, latch, strum, nearest-note voice leading, 12 presets; its face's large pads, each a chord-zone or control-zone key played through the on-screen keyboard's own door to the armed track; the top row, the arrows and Enter; one- and two-switch scanning (a key, or a MIDI note or controller, learned); the user's chords built by notes, named, saved as one undo step and recalled",
+      "specs": [],
+      "tasks": ["TASK-448"]
+    },
+    {
+      "id": "devices.glide",
+      "name": "Wavelyne Glide (TASK-449, FR-139): the 808 slide by rule — seven rules, six curves, 14-bit bends landing within a cent, the RPN bend-range handshake, legato, Clamp or Split; its face's 1–4-bar Slide / Hold / Skip lane, each step pressed or keyed through the three, the bars and the step chosen, each step's time, one undo step per edit read back from the device",
+      "specs": [],
+      "tasks": ["TASK-449"]
+    },
+    {
+      "id": "perf.wave1",
+      "name": "Device wave 1 within its budgets (TASK-450): each device's CPU at its heaviest setting under the line, no allocation on its paths, its latency reported",
+      "specs": [],
+      "tasks": ["TASK-450"]
+    },
+    {
+      "id": "devices.siren",
+      "name": "Wavelyne Siren (TASK-461, FR-140): Police Wail, Air-Raid, Two-Tone and Dub; band-limited oscillators at 4×, the rotor's inertia (spin-down 0.2–12 s); Mono, Legato, Poly 8, Latch; the 16–32-step alarm pattern on the transport; two ADSRs, three LFOs, a 16-step sequence and a 12-slot matrix",
+      "specs": [],
+      "tasks": ["TASK-461"]
+    },
+    {
+      "id": "devices.dispersion-delay",
+      "name": "Wavelyne Dispersion Delay (TASK-462): 1–512 dispersive all-pass stages along the drawn curve, feedback limited inside the loop, the stereo offset, the tape delay (1 ms–2 s, wow and flutter); the face drawing the device's own group delay",
+      "specs": [],
+      "tasks": ["TASK-462"]
+    },
+    {
+      "id": "devices.siren-sounds",
+      "name": "Wavelyne Siren's sounds (TASK-463): 62 presets (siren, dub, rave stab, zap, spring) and 12 rotor models, each the same render every time, each one undo",
+      "specs": [],
+      "tasks": ["TASK-463"]
+    },
+    {
+      "id": "devices.grain-layers",
+      "name": "Wavelyne Grain Layers (TASK-464, FR-141): up to 8 sample layers in a grain engine (pitch and time apart; Draft, Normal and High), the drill, Erosion, Uplift, Fold, Fault and Unconformity; 16 voices; four LFOs, two envelopes, a 16-slot matrix; seeded",
+      "specs": [],
+      "tasks": ["TASK-464", "TASK-465", "TASK-466"]
+    },
+    {
+      "id": "devices.grain-layers-face",
+      "name": "Wavelyne Grain Layers' face and expression (TASK-465): the cross-section drawn live (WebGL2; still under WebKit and reduced motion), a slider for the drill; per-note bend, slide-to-drill and pressure from the note-expression lanes",
+      "specs": [],
+      "tasks": ["TASK-465"]
+    },
+    {
+      "id": "perf.grain-layers-face",
+      "name": "The cross-section's scene within its frame (TASK-465): under 1 ms a frame",
+      "specs": [],
+      "tasks": ["TASK-465"]
+    },
+    {
+      "id": "devices.grain-layers-samples",
+      "name": "Wavelyne Grain Layers' samples (TASK-466): taken from the explorer or a file dialog, relinked by hash, embedded in the project's chunks (reopening with the file gone), a 1 GiB budget shown; 12 factory presets from synthesized layers",
+      "specs": [],
+      "tasks": ["TASK-466"]
+    },
+    {
+      "id": "devices.storm",
+      "name": "Wavelyne Storm (TASK-467, FR-142): rain (Marshall–Palmer drops, Poisson arrivals, 8 surfaces, Minnaert bubbles), thunder (a drawn bolt, per-segment delays, ISO 9613-1 absorption) and wind on a storm map (8 zones, 4 bolts, the listener); the Rain and Storm macros; nothing loops, no sample",
+      "specs": [],
+      "tasks": ["TASK-467", "TASK-468"]
+    },
+    {
+      "id": "devices.storm-played",
+      "name": "Wavelyne Storm played (TASK-468): notes drop bubbles or strike bolts; CC 1 the storm, CC 11 the rain, CC 74 the wind, the wheel the listener's distance; its rain, thunder and wind stems rendered (stereo)",
+      "specs": [],
+      "tasks": ["TASK-468"]
+    },
+    {
+      "id": "devices.storm-presets",
+      "name": "Wavelyne Storm's presets and tiers (TASK-469): 62 presets (rain, thunder, full storm); Draft, Normal and Ultra, a tier change allocating nothing; tables built off the audio thread with no dropout",
+      "specs": [],
+      "tasks": ["TASK-469"]
+    },
+    {
+      "id": "perf.wave2",
+      "name": "Device wave 2 within its budgets (TASK-470): Siren, Dispersion Delay, Storm (each tier) and Grain Layers at their heaviest under the line, no allocation on their paths, latency reported",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "perf.wave2-siren",
+      "name": "Wavelyne Siren and Wavelyne Dispersion Delay within their budget (TASK-470): Siren at Poly 8, 4×, every modulation routed; the Dispersion Delay at 512 stages a side, at 48 and 96 kHz and with its controls turned every block; no allocation; latency declared",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "perf.wave2-storm",
+      "name": "Wavelyne Storm within its budget (TASK-470): each tier (Draft, Normal, Ultra) at its heaviest; its tables built off the audio thread with no dropout; a tier change allocating nothing; latency 0",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "perf.wave2-grain-layers",
+      "name": "Wavelyne Grain Layers within its budget (TASK-470): High at its 64-grain ceiling and each tier; the pool full and shedding, a knob turned and the tier changed mid-stream with no allocation; latency 0",
+      "specs": [],
+      "tasks": ["TASK-470"]
+    },
+    {
+      "id": "kit.disabled",
+      "name": "Every disabled control on every screen: no hover look, no action when pressed",
+      "specs": [],
+      "tasks": ["TASK-430A"]
+    },
+    {
+      "id": "kit.components",
+      "name": "The pass's components: icon button, icon toggle, dropdown, multi-select dropdown, segmented switch, tabs, panel header and tooltips",
+      "specs": [],
+      "tasks": ["TASK-437B"]
+    },
+    {
+      "id": "launch.clips",
+      "name": "Clip launch: a clip started on its boundary from its slot",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "launch.scenes",
+      "name": "Scenes: a row of clips launched together",
+      "specs": [],
+      "tasks": ["TASK-437Q", "TASK-437S"]
+    },
+    {
+      "id": "launch.stop",
+      "name": "Stopping a track's clip, or every clip, and back to the arrangement",
+      "specs": [],
+      "tasks": ["TASK-437S"]
+    },
+    {
+      "id": "launch.record",
+      "name": "The launches recorded into the arrangement",
+      "specs": [],
+      "tasks": ["TASK-437S"]
+    },
+    {
+      "id": "launch.follow-actions",
+      "name": "A scene's follow action",
+      "specs": [],
+      "tasks": ["TASK-437S"]
+    },
+    {
+      "id": "devices.sub.sub1",
+      "name": "Wavelyne Sub's Sub 1: a sine that tracks the source's pitch, with its glide, decay and Align",
+      "specs": [],
+      "tasks": ["TASK-605"]
+    },
+    {
+      "id": "devices.sub.sub2",
+      "name": "Wavelyne Sub's Sub 2: the source's band an octave or two down, at Best, Balanced or Light",
+      "specs": [],
+      "tasks": ["TASK-606"]
+    },
+    {
+      "id": "devices.sub.tone",
+      "name": "Wavelyne Sub's Tone: Tube, Tape, Transistor and Rectifier harmonics, oversampled on demand",
+      "specs": [],
+      "tasks": ["TASK-607"]
+    },
+    {
+      "id": "devices.sub.steady",
+      "name": "Wavelyne Sub's Steady: an unsteady bassline evened, band by band",
+      "specs": [],
+      "tasks": ["TASK-607"]
+    },
+    {
+      "id": "devices.sub.face",
+      "name": "Wavelyne Sub's face: its controls, the pitch it hears, the low end's analyser and a linked Width's crossovers on it",
+      "specs": [],
+      "tasks": ["TASK-607", "TASK-611"]
+    },
+    {
+      "id": "devices.width.bands",
+      "name": "Wavelyne Width's three bands, each widened with the mono sum left as it was",
+      "specs": [],
+      "tasks": ["TASK-608"]
+    },
+    {
+      "id": "devices.width.monitor",
+      "name": "Wavelyne Width's monitoring: a band soloed, the side alone, level match and the correlation",
+      "specs": [],
+      "tasks": ["TASK-609"]
+    },
+    {
+      "id": "devices.width.face",
+      "name": "Wavelyne Width's face: its bands, the goniometer, the link and its presets",
+      "specs": [],
+      "tasks": ["TASK-609", "TASK-611"]
+    },
+    {
+      "id": "devices.pair",
+      "name": "The low-end pair: Sub and Width linked across tracks on one crossover, inserted together, with their pair presets",
+      "specs": [],
+      "tasks": ["TASK-610", "TASK-612"]
+    },
+    {
+      "id": "perf.pair",
+      "name": "The low-end pair at its heaviest within its CPU budget, allocating nothing, its latency compensated",
+      "specs": [],
+      "tasks": ["TASK-613"]
+    },
+    {
+      "id": "mixsir.generate",
+      "name": "The phone's Generate: shown while the desk's MIDI Master has the command door, a press passed to it",
+      "specs": [],
+      "tasks": ["TASK-617"]
+    },
+    {
+      "id": "host.note-expression",
+      "name": "A note's own pressure, timbre, tuning and pan reaching a hosted plugin per note",
+      "specs": [],
+      "tasks": ["TASK-618"]
+    },
+    {
+      "id": "devices.eq.dynamic",
+      "name": "Wavelyne EQ's dynamic bands: each band's threshold, ratio, attack and release, above or below, on its own side-chain",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.eq.spectral",
+      "name": "Wavelyne EQ's spectral dynamics: a band working bin by bin on what rings inside it",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.eq.sketch",
+      "name": "Wavelyne EQ's sketched curve, its match, and the resonance and collision views",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.eq.instances",
+      "name": "Every Wavelyne EQ in the project seen and tuned from one instance list",
+      "specs": [],
+      "tasks": ["TASK-621"]
+    },
+    {
+      "id": "devices.compressor.circuits",
+      "name": "Wavelyne Compressor's styles to its reference's count, each named and voiced by us, its ranges widened with old lanes migrated",
+      "specs": [],
+      "tasks": ["TASK-622"]
+    },
+    {
+      "id": "devices.compressor.history",
+      "name": "Wavelyne Compressor's transfer curve and its level and reduction history",
+      "specs": [],
+      "tasks": ["TASK-622"]
+    },
+    {
+      "id": "devices.limiter.algorithms",
+      "name": "Wavelyne Limiter's eight algorithms, lookahead, channel linking, true peak and dither",
+      "specs": [],
+      "tasks": ["TASK-624"]
+    },
+    {
+      "id": "devices.limiter.multiband",
+      "name": "Wavelyne Limiter's multiband mode, each band limited from its own split",
+      "specs": [],
+      "tasks": ["TASK-624"]
+    },
+    {
+      "id": "devices.multiband.floating",
+      "name": "Wavelyne Multiband's floating bands (up to six) on dynamic, linear or minimum phase crossovers",
+      "specs": [],
+      "tasks": ["TASK-625"]
+    },
+    {
+      "id": "devices.multiband.updown",
+      "name": "Wavelyne Multiband's upward and downward compression in every band",
+      "specs": [],
+      "tasks": ["TASK-625"]
+    },
+    {
+      "id": "devices.resonance.tame",
+      "name": "Wavelyne Resonance, Tame: resonances found against the smoothed spectrum and cut only while they ring",
+      "specs": [],
+      "tasks": ["TASK-631"]
+    },
+    {
+      "id": "devices.resonance.balance",
+      "name": "Wavelyne Resonance, Balance: masked detail brought up and what dominates tamed",
+      "specs": [],
+      "tasks": ["TASK-632"]
+    },
+    {
+      "id": "devices.m12-presets",
+      "name": "Every M12 device's factory library to its primary reference's count, through the preset gate",
+      "specs": [],
+      "tasks": ["TASK-634"]
+    },
+    {
+      "id": "perf.m12",
+      "name": "M12's devices within their budgets at their heaviest settings (Wavelyne EQ at 24 linear-phase dynamic bands)",
+      "specs": [],
+      "tasks": ["TASK-636"]
+    },
+    {
+      "id": "devices.saturator.flagship",
+      "name": "Wavelyne Saturator: multiband saturation (up to six bands), its styles and its modulation",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.drive.flagship",
+      "name": "Wavelyne Drive: five drive circuits, the +20 dB switch, tone, steep and auto gain",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.tube-saturator.flagship",
+      "name": "Wavelyne Tube Saturator: the tube preamp and level stage with two inputs",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.tape.flagship",
+      "name": "Wavelyne Tape: machines, speeds, formulations, bias, wow and flutter, hiss, head bump and calibration",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.clipper.flagship",
+      "name": "Wavelyne Clipper: its curves and the level-raising soft-clip mode",
+      "specs": [],
+      "tasks": ["TASK-641"]
+    },
+    {
+      "id": "devices.tape-echo.rhythm",
+      "name": "Wavelyne Tape Echo's styles and its rhythm mode of up to 16 taps",
+      "specs": [],
+      "tasks": ["TASK-642"]
+    },
+    {
+      "id": "devices.delay.lines",
+      "name": "Wavelyne Delay's two lines, the filters in the feedback and its modulation slots",
+      "specs": [],
+      "tasks": ["TASK-642"]
+    },
+    {
+      "id": "devices.delay.taps",
+      "name": "Wavelyne Delay's multi-tap mode of up to 64 taps",
+      "specs": [],
+      "tasks": ["TASK-642"]
+    },
+    {
+      "id": "devices.reverb.eras",
+      "name": "Wavelyne Reverb's colour eras and modes, its decay-rate and post EQs, ducking and freeze",
+      "specs": [],
+      "tasks": ["TASK-643"]
+    },
+    {
+      "id": "devices.plate.sizes",
+      "name": "Wavelyne Plate's sizes and damping",
+      "specs": [],
+      "tasks": ["TASK-643"]
+    },
+    {
+      "id": "devices.room.chambers",
+      "name": "Wavelyne Room's chambers, the speaker and microphone placed",
+      "specs": [],
+      "tasks": ["TASK-643"]
+    },
+    {
+      "id": "devices.guitar-amp-suite",
+      "name": "The amp line at the amp-suite class: pedals, amps, modelled cabinets and microphones, the tuner, the gate and the doubler",
+      "specs": [],
+      "tasks": ["TASK-648"]
+    },
+    {
+      "id": "devices.idle-controls",
+      "name": "A control its device says does nothing as it stands is drawn disabled, on the open panel and on a rack card, and says why under the pointer and to a screen reader; nothing moves it, and it turns again when the choice that silenced it changes: Wavelyne Guitar Amp's microphone and room on Crunch or High Gain with the cabinet Paired and on No Cabinet, its heads-only parts (Bright, Bias and the supply) on Crunch and High Gain, and Wah Sensitivity on the pedal's wah; Wavelyne Cabinet's own-box knobs once a cabinet is chosen, and Port Tune with no port; Wavelyne Doubler's Seeded controls in Voices mode, its Voices controls in Seeded mode, and its pans in Mono",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
+      "id": "devices.guitar-amp-mix-law",
+      "name": "Wavelyne Guitar Amp's chorus, doubler, delay and spring hold the level at any Mix (within a decibel of the amp alone), each effect sitting against the amp as it always did; a Mix of zero is the pedal off; Output and the limiter after it act on the whole output, the dry side of Mix included",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
+      "id": "devices.shaper",
+      "name": "Wavelyne Shaper: a stack of drawn-curve shapers (volume, pan, filter, width, time, noise, crush, drive), synced or triggered",
+      "specs": [],
+      "tasks": ["TASK-649"]
+    },
+    {
+      "id": "devices.voice-changer",
+      "name": "Wavelyne Voice Changer: pitch and formant apart, robot, scale quantize, drive and a low-latency mode",
+      "specs": [],
+      "tasks": ["TASK-650"]
+    },
+    {
+      "id": "devices.echo-reverb",
+      "name": "Wavelyne Echo Reverb: a feedback network of long lines, its modes, shimmer and freeze",
+      "specs": [],
+      "tasks": ["TASK-651"]
+    },
+    {
+      "id": "devices.m13-presets",
+      "name": "Every M13 device's factory library to its primary reference's count, through the preset gate",
+      "specs": [],
+      "tasks": ["TASK-653"]
+    },
+    {
+      "id": "perf.m13",
+      "name": "M13's devices within their budgets at their heaviest settings",
+      "specs": [],
+      "tasks": ["TASK-655"]
+    },
+    {
+      "id": "devices.wavetable.voices",
+      "name": "Wavelyne Wavetable's voice engine: three oscillators, a sub and noise, unison to 16, mono, poly and legato, 32 voices",
+      "specs": [],
+      "tasks": ["TASK-661"]
+    },
+    {
+      "id": "devices.wavetable.warp",
+      "name": "Wavelyne Wavetable's wavetable mode and its warps",
+      "specs": [],
+      "tasks": ["TASK-662"]
+    },
+    {
+      "id": "devices.wavetable.editor",
+      "name": "Wavelyne Wavetable's wavetable editor: draw, a formula, audio and images imported",
+      "specs": [],
+      "tasks": ["TASK-663"]
+    },
+    {
+      "id": "devices.wavetable.sample",
+      "name": "Wavelyne Wavetable's Sample mode",
+      "specs": [],
+      "tasks": ["TASK-664"]
+    },
+    {
+      "id": "devices.wavetable.multisample",
+      "name": "Wavelyne Wavetable's Multisample mode, on MIDI Master's library",
+      "specs": [],
+      "tasks": ["TASK-664"]
+    },
+    {
+      "id": "devices.wavetable.granular",
+      "name": "Wavelyne Wavetable's Granular mode",
+      "specs": [],
+      "tasks": ["TASK-665"]
+    },
+    {
+      "id": "devices.wavetable.spectral",
+      "name": "Wavelyne Wavetable's Spectral mode and its spectral warps",
+      "specs": [],
+      "tasks": ["TASK-666"]
+    },
+    {
+      "id": "devices.wavetable.mixer",
+      "name": "Wavelyne Wavetable's mixer and routing",
+      "specs": [],
+      "tasks": ["TASK-667"]
+    },
+    {
+      "id": "devices.wavetable.filters",
+      "name": "Wavelyne Wavetable's two filters and their types",
+      "specs": [],
+      "tasks": ["TASK-668"]
+    },
+    {
+      "id": "devices.wavetable.mod",
+      "name": "Wavelyne Wavetable's modulation: envelopes, LFOs, macros and the matrix",
+      "specs": [],
+      "tasks": ["TASK-669"]
+    },
+    {
+      "id": "devices.wavetable.arp",
+      "name": "Wavelyne Wavetable's arpeggiator",
+      "specs": [],
+      "tasks": ["TASK-670"]
+    },
+    {
+      "id": "devices.wavetable.clips",
+      "name": "Wavelyne Wavetable's clip sequencer",
+      "specs": [],
+      "tasks": ["TASK-670"]
+    },
+    {
+      "id": "devices.wavetable.fx",
+      "name": "Wavelyne Wavetable's effects rack, Wavelyne's own devices inside; the rack's Synth Filter with Shape, Stereo and Clean Drive (live-routable)",
+      "specs": [],
+      "tasks": ["TASK-671"]
+    },
+    {
+      "id": "devices.wavetable.tuning",
+      "name": "Wavelyne Wavetable's microtuning, layers and MPE",
+      "specs": [],
+      "tasks": ["TASK-672"]
+    },
+    {
+      "id": "devices.wavetable.presets",
+      "name": "Wavelyne Wavetable's factory library to its reference's count, every category, the macros filled",
+      "specs": [],
+      "tasks": ["TASK-673"]
+    },
+    {
+      "id": "devices.wavetable.face",
+      "name": "Wavelyne Wavetable's face and its 3-D wavetable view",
+      "specs": [],
+      "tasks": ["TASK-674"]
+    },
+    {
+      "id": "perf.wavetable",
+      "name": "Wavelyne Wavetable within its budget: eight voices of three 16-voice unison oscillators, both filters and the rack",
+      "specs": [],
+      "tasks": ["TASK-675"]
+    },
+    {
+      "id": "devices.eq.face",
+      "name": "Wavelyne EQ's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.compressor.face",
+      "name": "Wavelyne Compressor's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.bus-compressor.face",
+      "name": "Wavelyne Bus Compressor's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.limiter.face",
+      "name": "Wavelyne Limiter's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.multiband.face",
+      "name": "Wavelyne Multiband's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.de-esser.face",
+      "name": "Wavelyne De Esser's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.gate.face",
+      "name": "Wavelyne Gate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.smart-gate.face",
+      "name": "Wavelyne Smart Gate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.smart-gate.readings",
+      "name": "Wavelyne Smart Gate's own readings on its face: open or closed, its detector against both thresholds, the gain it applied and the peaks in and out",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.transient-shaper.face",
+      "name": "Wavelyne Transient Shaper's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.program-eq.face",
+      "name": "Wavelyne Program Eq's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.channel-strip.face",
+      "name": "Wavelyne Channel Strip's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.utility.face",
+      "name": "Wavelyne Utility's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.resonance.face",
+      "name": "Wavelyne Resonance's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-635"]
+    },
+    {
+      "id": "devices.saturator.face",
+      "name": "Wavelyne Saturator's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.drive.face",
+      "name": "Wavelyne Drive's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.tube-saturator.face",
+      "name": "Wavelyne Tube Saturator's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.tape.face",
+      "name": "Wavelyne Tape's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.clipper.face",
+      "name": "Wavelyne Clipper's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.tape-echo.face",
+      "name": "Wavelyne Tape Echo's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.delay.face",
+      "name": "Wavelyne Delay's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.reverb.face",
+      "name": "Wavelyne Reverb's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.plate.face",
+      "name": "Wavelyne Plate's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.room.face",
+      "name": "Wavelyne Room's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.chorus.face",
+      "name": "Wavelyne Chorus's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.phaser.face",
+      "name": "Wavelyne Phaser's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.flanger.face",
+      "name": "Wavelyne Flanger's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.filter.face",
+      "name": "Wavelyne Filter's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.pitch-delay.face",
+      "name": "Wavelyne Pitch Delay's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.lo-fi.face",
+      "name": "Wavelyne Lo Fi's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.stutter.face",
+      "name": "Wavelyne Stutter's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.stutter.grid",
+      "name": "Wavelyne Stutter's step grid: the bank as the device holds it, a press paints a step or erases its block, the engine's step lit down the grid, keyboard-walkable, each edit one undo",
+      "specs": [],
+      "tasks": ["TASK-654", "TASK-652"]
+    },
+    {
+      "id": "devices.guitar-amp.face",
+      "name": "Wavelyne Guitar Amp's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.amp-head.face",
+      "name": "Wavelyne Amp Head's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.cabinet.face",
+      "name": "Wavelyne Cabinet's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.shaper.face",
+      "name": "Wavelyne Shaper's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.voice-changer.face",
+      "name": "Wavelyne Voice Changer's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.echo-reverb.face",
+      "name": "Wavelyne Echo Reverb's face on the fleet knob and the hardware set, both themes",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.hold-freeze",
+      "name": "Hold to freeze on Wavelyne Reverb and Wavelyne Echo Reverb: the tail held while the cap is, played and never written (no undo step, nothing saved, nothing sent to a room); the latched Freeze is the edit, and the hold waits under it",
+      "specs": [],
+      "tasks": ["TASK-654"]
+    },
+    {
+      "id": "devices.cards.instrument-picture",
+      "name": "Every stock instrument's card draws the note it plays, measured from the engine: its level over time, where the key comes up, the time it covers; redrawn when a control moves; an instrument that sounds nothing says so and draws no shape",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.cards.effect-picture",
+      "name": "Every stock audio effect's card draws its own picture, measured from the engine: the curve it declares over frequency, its transfer or its levels against the line of no change, else its own answer to a hit (its echoes, its tail, or the spectrum of an answer over in a blink); redrawn when a control moves; an instrument is sent no hit",
+      "specs": [],
+      "tasks": ["TASK-679C", "TASK-990"]
+    },
+    {
+      "id": "devices.no-plain-grid",
+      "name": "No stock device draws the plain control grid: every one without a face of its own wears the look face worked out from its own controls (what it is at its head, its picture, its headline knobs large, every other control in its detail, a run of alike units one at a time), every control on it and reaching the device",
+      "specs": [],
+      "tasks": ["TASK-991", "TASK-992"]
+    },
+    {
+      "id": "devices.look.live",
+      "name": "A stock device that wears the look is live while it plays: the level coming out on its display's meter, the sound now as a dot on its level curve or its transfer, the spectrum of what is sounding behind its curve, and under its display a dynamics device's reduction over the last seconds with its figure or a stereo device's goniometer and correlation; nothing of a sound is drawn at rest, and with reduced motion the figures without the moving parts",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.cards.note-phrase",
+      "name": "Every stock note device (all nineteen: the arpeggiator, the chord, scale, velocity and length devices, the echo, the humanizer, the strummer and the rest) draws a picture on its rack card and its face, measured by the engine: one phrase played through the device as it is set, the notes that went in drawn faint and the notes it sends on lit, each as strongly as it was struck, on a small roll in bars and beats; asked again and redrawn when a control moves; never sent a hit, a shape or a note",
+      "specs": [],
+      "tasks": ["TASK-679L"]
+    },
+    {
+      "id": "devices.own-faces.frame",
+      "name": "Every stock device that draws a face of its own (26 of them: the EQ, the compressors and limiter, the gates, the tape and clipper, the modulation and filter devices, the rooms, the pitch delay, lo-fi and stutter, the shaper, the wavetable and the grain layers) is drawn in the look's frame: its face in its panel's body on the look's chassis, in its family's accent, the look's display over it (the device's own picture from the engine, none over a face that draws its own), every control a cell of the look's grid (named above, a knob's value in its window) under the test id its face always had, each turned through the one door",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "arrange.waveform-depth",
+      "name": "An audio clip's waveform, and a take's while it is recorded, is drawn in depth from the engine's three figures for each slice (its lowest sample, its highest and its loudness): the band between the extremes soft, the loudness lit from the centre line inside it, a fine lit edge along its top and foot, in the clip's colour; the audio editor draws the clip the same way",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "explorer.preview-depth",
+      "name": "The Explorer's preview strip draws what it plays in depth from the engine's three figures for each column (its lowest sample, its highest and its loudness): the band between the extremes soft, the loudness lit from the centre line inside it, a fine lit edge along its top and foot; the part not yet played matte, the part played lit under the playhead",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "editors.lanes.pen",
+      "name": "The Editor's lanes are drawn in the fleet's pen: each note lane's bar (velocity, deviation, chance, pan, fine pitch, release, the mods) filled with light by level and capped at its value, never a flat block; a controller lane and the automation lane filled with light under a lit line, the automation's what the engine plays, smooth through every sample",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "devices.racks.fold",
+      "name": "Every stock device's card, collapsed, is the small card: its head, its picture, its main knobs and its Open, Reload and Remove, every card one height; its Sidechain from, its latency and its notes wait for the rack to be expanded; a main knob turned on a folded card reaches the engine, Open on it shows its face with the rack still folded, Remove takes its device off",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "shell.settings.apply",
+      "name": "Settings saves nothing until Apply or OK: a change is shown (a look on the window at once), its panel wears a dot and Apply lights, the stored document unchanged; Apply saves and stays open; OK saves and closes; Cancel, the close button, Escape and a press on the ground throw the changes away and put the window back; Restore Defaults stages the open panel's defaults; a folder to scan added only by Apply, by the picker's token",
+      "specs": [],
+      "tasks": ["TASK-676"]
+    },
+    {
+      "id": "devices.racks.select",
+      "name": "Devices grouped: a card's head pressed selects it, Ctrl adds or takes it out, Shift selects the run, a selected head lit; Ctrl+G (or the rack's Group) groups the selection, Ctrl+Shift+G takes the selected card's group apart, a group's Add takes the selected cards in; no checkbox between the cards",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.cards.head",
+      "name": "A device card's head: the hardware set's lamp is the device's switch (on its card, its group's bar and its open face), clicked to switch it off and on in the engine; beside it, where the card opens to more, the arrow that expands the card to its face (up) and retracts it (down, lit), every stock device's face carrying every one of its controls; a hosted plugin keeps its worded Open",
+      "specs": [],
+      "tasks": ["TASK-102"]
+    },
+    {
+      "id": "devices.own-faces.pen",
+      "name": "Every picture a stock device's own face draws (the EQ's curve and analyser, the compressors' transfer, key and history, the Limiter's loudness and waveform, Resonance's analyser, the band maps, the Shaper's curve, the Wavetable's table, envelopes, LFOs and filters, the rooms', the echo network's, the pitch and modulation pictures) is in the display's pen, as the look's are: its window the display's glass, every measured shape filled with the display's inks under a lit line in the family's accent, the spectra and levels a smooth curve through every measured point, the glow the dark theme's and none in the light",
+      "specs": [],
+      "tasks": ["TASK-679I"]
+    },
+    {
+      "id": "shell.hardware.meters",
+      "name": "Every level meter is a ladder of the fleet set's rendered LEDs (Freally/blender/fader.py's meter, synced by art:fader): the mixer's 24 LEDs and its clip light, the ladder beside every look display, and the older faces' bar meters as strips across; dark lenses keep their zone's tint, lit ones burn, green to yellow from -12 dBFS to red from -3; the level is the engine's and its figure stands beside it; and the kit's state lamp (every LED word, the tabs) is the set's rendered lamp, smoked when off, lit green, amber or red",
+      "specs": [],
+      "tasks": ["TASK-679K"]
+    },
+    {
+      "id": "devices.preset-worn",
+      "name": "The factory preset a device wears is the project's own record: its name under the card's and on the face, marked edited once a control moves and unmarked when it is put back, kept by a save, taken back by undo (one step for the preset and its name)",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.preset-tags",
+      "name": "The preset menu in the producer’s language (TASK-679C, the owner’s fifth note): every category and tag of the 1,381 the factory libraries write, worded in all 18 languages; a preset found by the word on screen or by the library’s English one",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "shell.no-outbound",
+      "name": "Nothing phones home: the app's own web view makes no connection outside this machine (its background networking switched off)",
+      "specs": [],
+      "tasks": ["TASK-679A"]
+    },
+    {
+      "id": "devices.doubler.voices",
+      "name": "Wavelyne Doubler's Voices mode: two or four voices, each with gain, pan, delay, detune, pitch modulation, feedback with its high-pass and an octave below; the direct sound, shelves on the voices, and meters",
+      "specs": [],
+      "tasks": ["TASK-648"]
+    },
+    {
+      "id": "shell.device-choices",
+      "name": "Every device choice (modes, styles, sync values, shapes) in the producer's language, in all 18 locales, with Arabic readouts left to right",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "project.widened-lanes",
+      "name": "An old project's automation on a control whose range was widened plays the same values after opening, from a file, a room's snapshot or an older journal",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "devices.effects-hear-notes",
+      "name": "A track's notes (clip, live keys, routed parts, after the note devices) reach the audio effects that take notes, stock and hosted",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "shell.no-overlap",
+      "name": "No text over a control or over other text, and nothing outside its panel, on every panel, face, card and Settings section, in both themes",
+      "specs": [],
+      "tasks": ["TASK-679E", "TASK-679C"]
+    },
+    {
+      "id": "shell.box-spacing",
+      "name": "Every checkbox and radio button has a space before its words (Settings: MIDI input, Export, Plugins)",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "devices.grid-named",
+      "name": "In the generic control grid every knob shows its name and its value, and each dropdown its name above it",
+      "specs": [],
+      "tasks": ["TASK-679E"]
+    },
+    {
+      "id": "devices.faces.look",
+      "name": "Every stock device's face at the approved look: the live picture, the main controls large and first, every knob named and valued, both themes",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "devices.cards.look",
+      "name": "Every rack card the face in small: the power dot, the name and the preset menu, the picture in miniature, the main knobs, one height per row",
+      "specs": [],
+      "tasks": ["TASK-679C"]
+    },
+    {
+      "id": "perf.idle",
+      "name": "Idle CPU of every Wavelyne process (app, web view, plugin sandboxes) with an empty project, stopped and hidden, within its threshold",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "perf.ram",
+      "name": "RAM of every Wavelyne process after start-up and after the demo project, within its threshold",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "perf.ram-growth",
+      "name": "RAM growth over an hour of playback and after opening and closing every face, within its threshold (no leak)",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "perf.ui-frames",
+      "name": "No UI long task over 50 ms while the transport plays the demo project; meters, faces and timeline within their draw budget",
+      "specs": [],
+      "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "browser.vocal-chains",
+      "name": "The vocal chains (TASK-679H): about eighty on the Chains shelf grouped by Rap, Singing, Backing, Spoken and Effect voices, each named in the producer's language, found by its words or any device, and loaded onto the selected audio track as one undo step",
+      "specs": [],
+      "tasks": ["TASK-679H"]
+    },
+    {
+      "id": "shell.a11y-settings",
+      "name": "Settings ▸ Accessibility: Colour vision (red-green, blue-yellow, monochrome), Contrast (system, normal, high; Windows' forced colours), Text size 100–200 % and Reduce motion, staged under OK, Apply and Cancel; the axe sweep in every colour-vision mode and both themes",
+      "specs": [],
+      "tasks": ["TASK-1343"]
+    },
+    {
+      "id": "shell.a11y-said",
+      "name": "What changes is said to a screen reader: the transport (Playing, Counting in, Recording, Stopped), a clip added, and the selection in the arrangement and the piano roll",
+      "specs": [],
+      "tasks": ["TASK-1343"]
+    },
+    {
+      "id": "devices.tune",
+      "name": "Wavelyne Tune (tune), a core effect: Freally Takelight's tuner remade in Wavelyne — a voice pulled to the nearest note of the key the producer chose (every semitone until one is chosen; no key heard from audio), retune speed, humanize, flex, Mix (21 ms) or Tracking (4 ms) with its latency reported; its face: the note sung, its cents (sharp or flat, in words) and the note it is pulled to, read live",
+      "specs": [],
+      "tasks": ["TASK-1340"]
+    }
+  ]
+}

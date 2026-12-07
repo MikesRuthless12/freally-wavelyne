@@ -1,0 +1,38 @@
+day = 167
+title = "One verse, three points of view"
+minutes = 30
+gate = "pov-drill"
+
+[[step]]
+kind = "read"
+text = """
+The person a song speaks in sets the distance between the singer and the listener. The **first person** — *I* — is a confession. The **second person** — *you* — speaks to someone, and the listener often feels it is them. The **third person** — *she*, *he*, *they* — is a story told from across the room.
+
+Today's drill: write the same verse three ways. Some lines get easier in another person, and some get harder. Hearing which is how you learn to choose.
+"""
+
+[[step]]
+kind = "make"
+id = "pov-drill"
+tool = "notebook"
+minutes = 12
+text = "Rewrite the country song's verse 1 three times — in the first, the second and the third person — four lines each."
+targets = ["items:12"]
+
+[[step]]
+kind = "read"
+text = """
+Read the three versions aloud. Which brings the listener closest? Which keeps the story clearest? There is no right one, only the one that suits this song.
+"""
+
+[[step]]
+kind = "make"
+id = "pov-pick"
+tool = "lyrics"
+minutes = 6
+text = "Try the second-person version in the song and play it. Keep it, or put back the one you prefer and mark the person target intended."
+targets = ["pov:verse:second", "fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *person*, whichever verse you keep."

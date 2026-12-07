@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2020s-155-bell-one-shot",
+  "type": "artist",
+  "name": "Rage 2020s · 155 BPM · bell one shot",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "rage"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "rap",
+    "rage"
+  ],
+  "relatedGenres": [
+    "rage",
+    "trap",
+    "plugg"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 165,
+      "mode": 155
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.25
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.7,
+      "slideIntervals": {
+        "values": [
+          "M2",
+          "m3",
+          "P5"
+        ],
+        "weights": [
+          4,
+          3,
+          2
+        ]
+      },
+      "register": [
+        17,
+        33
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.9,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        1
+      ]
+    },
+    "endVariation": false,
+    "timbreHint": "bell_one_shot",
+    "loopVerbatim": true,
+    "motifPitchCount": [
+      2,
+      3
+    ]
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

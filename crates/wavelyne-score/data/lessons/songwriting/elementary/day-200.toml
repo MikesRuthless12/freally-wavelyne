@@ -1,0 +1,36 @@
+day = 200
+title = "Day 200: the rock song, finished"
+minutes = 30
+gate = "rock-finish"
+
+[[step]]
+kind = "read"
+text = """
+Two hundred Days. Today the rock song gets finished: the riff where it belongs, the verses and choruses with their words, the solo, the ending. Then play it loud — or as loud as the room allows — from the first bar to the last.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-finish"
+tool = "song"
+minutes = 12
+text = "Fill every gap and play the song through without stopping."
+targets = ["form:verse-chorus-bridge", "grade:variety", "grade:contrast", "grade:tempo", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Read the grade. Rock often passes contrast with ease and misses something else — a solo that soars past the chorus, a melody that leaps. Mark the choices intended, and fix the accidents.
+"""
+
+[[step]]
+kind = "make"
+id = "rock-diff"
+tool = "notebook"
+minutes = 6
+text = "Open the diff between *amp on* and the song now: three changes, and why you made each."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*. That is five genres finished this section."

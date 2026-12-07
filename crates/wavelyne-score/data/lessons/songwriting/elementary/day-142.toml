@@ -1,0 +1,46 @@
+day = 142
+title = "A hook you can chant"
+minutes = 30
+gate = "hh-hook"
+
+[[step]]
+kind = "make"
+id = "hh-versions"
+tool = "notebook"
+minutes = 4
+text = "Six versions of your title line: shorter, longer, as a question, with a number in it, with a place in it, with a time of day."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+A hip-hop hook is short, rhythmic and repeated. Often it is two lines that alternate, or one line that comes back four times with a small change at the end. It sits right on the beat so a crowd can say it with you.
+
+Write it a line to a bar: eight bars, eight lines. End every line with a mark, or none of them; a mark on only some lines joins each unmarked one to the next. Keep each line short — five to ten syllables leaves room for the drums. The title goes in the hook, usually in its first line, and comes back.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-hook"
+tool = "lyrics"
+minutes = 10
+text = "Set the song's title, then write the hook: eight short lines in its eight bars, the title in the first line and back at least once more."
+targets = ["title:hook", "lines:hook:8", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Say the hook out loud over the beat, then read the counter. A line long by two or three at this tempo is usually too crowded to chant: cut it back. A line with notes free can repeat a word — in a hook, repetition is the point.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-hook-cut"
+tool = "lyrics"
+minutes = 6
+text = "Cut the hook's longest line by two syllables or more and say it over the beat again."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *hook words*."

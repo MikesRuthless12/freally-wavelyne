@@ -1,0 +1,83 @@
+day = 150
+title = "Checkpoint: the Elementary section"
+minutes = 30
+checkpoint = true
+gate = "check-both"
+
+[[step]]
+kind = "read"
+text = """
+This is a checkpoint: a run-through of what the section has covered, one item after another, with nothing new. Take each as it comes, with the routine you know. Whatever wobbles is simply what to strengthen next.
+"""
+
+[[step]]
+kind = "review"
+item = "day-146/key-tour-3"
+text = "Reading in a key with two sharps."
+
+[[step]]
+kind = "review"
+item = "day-119/seventeen-week-piece"
+text = "A piece in six-eight."
+
+[[step]]
+kind = "review"
+item = "day-142/e-minor-long"
+text = "The twenty-bar piece."
+
+[[step]]
+kind = "break"
+text = "A short break before the sight-reading."
+
+[[step]]
+kind = "perform"
+exercise = "check-major"
+text = "Sight-reading in a major key, both hands, with a dynamic. The full look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "check-six"
+text = "Sight-reading in six-eight, right hand, up high."
+
+[[step]]
+kind = "perform"
+exercise = "check-along"
+text = "Sight-reading along with the stage: it plays the left hand; you read the right."
+
+[[step]]
+kind = "perform"
+exercise = "check-both"
+text = "The last: both hands, in a minor key, eight bars. The look, a bar counted in, and no stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the Elementary section of Reading — one hundred and fifty Days. You can read both staves in eight keys, in four, three, two and six-eight, with dotted rhythms, accidentals, ledger lines above and below, chords in either hand, dynamics and the signs of phrasing. And you can sit down in front of a page you've never seen and play it through.
+
+Keep reading something new every day. That habit is the whole secret.
+"""
+
+[[exercise]]
+id = "check-major"
+tempo = 80
+sight = { level = 9, seed = 1501 }
+check = { notes = 0.9 }
+
+[[exercise]]
+id = "check-six"
+tempo = 66
+sight = { level = 10, seed = 1502 }
+check = { notes = 0.9 }
+
+[[exercise]]
+id = "check-along"
+tempo = 80
+along = "left"
+sight = { level = 11, seed = 1503 }
+check = { notes = 0.9 }
+
+[[exercise]]
+id = "check-both"
+tempo = 80
+sight = { seed = 1504 }
+check = { notes = 0.9 }

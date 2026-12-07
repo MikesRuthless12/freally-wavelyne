@@ -1,0 +1,84 @@
+day = 64
+title = "The dominant seventh"
+minutes = 25
+gate = "dom7-groove"
+
+[[step]]
+kind = "review"
+item = "day-063/week-nine-line"
+text = "Warm up: arpeggios round the A minor cycle."
+
+[[step]]
+kind = "read"
+text = """
+Add a fourth note to the major triad, the **flat seventh**, two frets below the octave, and you have a **dominant seventh** chord: A7, D7, E7. It's the chord of the blues, of funk, of rock and roll, and it always seems to want to move on.
+
+The arpeggio on **A7**, in the fourth position: A with the **middle** finger (E string, fret 5), C# with the **index** (A string, fret 4), E with the **little** finger (A string, fret 7), G with the **middle** finger (D string, fret 5), and the octave A with the **little** finger (D string, fret 7). The same shape on the A string gives D7, and from the A string's fret 7, E7.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dom7-arpeggio"
+view = "side"
+text = "Root, third, fifth, seventh: on A7, D7, E7 and A7."
+
+[[step]]
+kind = "timed"
+exercise = "dom7-arpeggio"
+text = "In time. Listen to the seventh: it leans, wanting to resolve."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands."
+
+[[step]]
+kind = "read"
+text = """
+Now a blues-rock groove from the arpeggio: **root, root, seventh, octave, fifth, root, third, fifth**, in eighths. Eight bars: **A7, A7, D7, A7, E7, D7, A7, E7**, then home. The seventh and the octave sit side by side on the D string, a whole step apart: they give the groove its bite.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dom7-groove"
+view = "front"
+text = "The dominant-seventh groove."
+
+[[step]]
+kind = "try"
+exercise = "dom7-groove"
+text = "Wait mode once, for the pattern."
+
+[[step]]
+kind = "timed"
+exercise = "dom7-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "dom7-groove"
+text = "One take, with bite."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 64: the dominant seventh. Tomorrow, the form it was made for: the twelve-bar blues.
+"""
+
+[[exercise]]
+id = "dom7-arpeggio"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 q 2, 3:4 q 1, 3:7 q 4, 2:5 q 2 | 3:5 q 2, 2:4 q 1, 2:7 q 4, 1:5 q 2 | 3:7 q 2, 2:6 q 1, 2:9 q 4, 1:7 q 2 | 4:5 q 2, 3:4 q 1, 3:7 q 4, 2:5 q 2 | 2:7 w 4"
+check = { window = 100 }
+
+[[exercise]]
+id = "dom7-groove"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:5 e, 4:5 e, 2:5 e, 2:7 e, 3:7 e, 4:5 e, 3:4 e, 3:7 e | 4:5 e, 4:5 e, 2:5 e, 2:7 e, 3:7 e, 4:5 e, 3:4 e, 3:7 e | 3:5 e, 3:5 e, 1:5 e, 1:7 e, 2:7 e, 3:5 e, 2:4 e, 2:7 e | 4:5 e, 4:5 e, 2:5 e, 2:7 e, 3:7 e, 4:5 e, 3:4 e, 3:7 e | 3:7 e, 3:7 e, 1:7 e, 1:9 e, 2:9 e, 3:7 e, 2:6 e, 2:9 e | 3:5 e, 3:5 e, 1:5 e, 1:7 e, 2:7 e, 3:5 e, 2:4 e, 2:7 e | 4:5 e, 4:5 e, 2:5 e, 2:7 e, 3:7 e, 4:5 e, 3:4 e, 3:7 e | 3:7 e, 3:7 e, 1:7 e, 1:9 e, 2:9 e, 3:7 e, 2:6 e, 2:9 e | 4:5 w"
+check = { window = 100 }

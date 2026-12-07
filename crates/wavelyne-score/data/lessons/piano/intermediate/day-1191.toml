@@ -1,0 +1,84 @@
+day = 1191
+title = "Upside down: the Gigue's second half"
+minutes = 30
+gate = "g912"
+
+[[step]]
+kind = "review"
+item = "day-1189/g18"
+text = "The Gigue, bars 1 to 8."
+
+[[step]]
+kind = "read"
+text = """
+In bar 9 the subject comes back **inverted** — upside down. Instead of climbing the chord, it falls: A, F sharp, D, A. Composers in this style loved such games.
+
+Then, in bars 11 and 12, the left hand takes the subject the right way up, in G, while the right hand holds long notes above it. Bring the left hand out a little there: it has the tune.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g912-rh"
+text = "Right hand, bars 9 to 12, with the stage's left hand."
+
+[[step]]
+kind = "try"
+exercise = "g912-lh"
+text = "The left hand alone: the subject arrives in bar 11."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "g912"
+text = "Hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "gsm-ht"
+text = "G sharp harmonic minor, hands together, from ♩ = 92."
+
+[[step]]
+kind = "perform"
+exercise = "read1191"
+text = "Sight-reading: eight bars in E flat."
+
+[[exercise]]
+id = "g912-rh"
+tempo = 56
+meter = [6, 8]
+along = "left"
+right = "A5 e 5, F#5 e 4, D5 e 2, A4 q 1, D5 e 3 | C5 e 3, A4 e 2, F#4 e 1, G4 q 2, B4 e 4 | D5 q. 4, B4 q. 2 | C5 q. 3, A4 q. 1"
+left = "D3 q. 5, F#3 q. 3 | D3 q. 4, G2 q. 5 | G2 e 5, B2 e 4, D3 e 2, G3 q 1, D3 e 2 | E3 e 1, C3 e, A2 e, F#2 q, D2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "g912-lh"
+tempo = 56
+meter = [6, 8]
+left = "D3 q. 5, F#3 q. 3 | D3 q. 4, G2 q. 5 | G2 e 5, B2 e 4, D3 e 2, G3 q 1, D3 e 2 | E3 e 1, C3 e, A2 e, F#2 q, D2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "g912"
+tempo = 56
+meter = [6, 8]
+right = "A5 e 5, F#5 e 4, D5 e 2, A4 q 1, D5 e 3 | C5 e 3, A4 e 2, F#4 e 1, G4 q 2, B4 e 4 | D5 q. 4, B4 q. 2 | C5 q. 3, A4 q. 1"
+left = "D3 q. 5, F#3 q. 3 | D3 q. 4, G2 q. 5 | G2 e 5, B2 e 4, D3 e 2, G3 q 1, D3 e 2 | E3 e 1, C3 e, A2 e, F#2 q, D2 e"
+check = { window = 50 }
+
+[[exercise]]
+id = "gsm-ht"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "read1191"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 11911, marks = true }
+check = { window = 90 }

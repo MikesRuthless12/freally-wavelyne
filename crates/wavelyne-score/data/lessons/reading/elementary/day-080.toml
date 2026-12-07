@@ -1,0 +1,92 @@
+day = 80
+title = "Two flats: B flat major"
+minutes = 25
+gate = "b-flat-read"
+
+[[step]]
+kind = "review"
+item = "day-079/bass-line-along"
+text = "Warm up: your walking bass line, with the stage's chords."
+
+[[step]]
+kind = "read"
+text = """
+A key with two flats. Listen to its scale first, starting on a black key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "b-flat-scale"
+memory = true
+text = "The scale of B♭ major, right hand. Two of its notes are black keys: the first, and one in the middle."
+
+[[step]]
+kind = "read"
+text = """
+**B♭ major** has two flats: B♭ and E♭. Its key signature puts them in that order — B♭ on the middle line of the treble staff, E♭ in the top space — and on the bass staff, B♭ on line 2 and E♭ in space 3.
+
+Flats are always added in the same order: B, E, A, D … So one flat is F major, two flats is B♭ major. In your look, count the flats and you know the key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "b-flat-scale"
+text = "The scale of B♭, right hand. Every B and every E is flat."
+
+[[step]]
+kind = "try"
+exercise = "b-flat-lh"
+text = "And the left hand, from the B♭ low on the bass staff."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "b-flat-read"
+text = "A short piece in B♭ for both hands. Key first in your look: two flats."
+
+[[step]]
+kind = "timed"
+exercise = "b-flat-read"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "b-flat-sight"
+text = "Fresh reading in B♭ for both hands — four bars. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand, in F: one flat again."
+
+[[exercise]]
+id = "b-flat-scale"
+tempo = 63
+scale = { key = "Bb", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "b-flat-lh"
+tempo = 63
+scale = { key = "Bb", mode = "major", octaves = 1, hand = "left", length = "q" }
+
+[[exercise]]
+id = "b-flat-read"
+tempo = 69
+meter = [4, 4]
+right = "Bb4 q 1, D5 q 3, F5 q 5, D5 q 3 | Eb5 q 4, D5 q 3, C5 h 2 | D5 q 3, Eb5 e 4, D5 e 3, C5 q 2, Bb4 q 1 | C5 w 2 | D5 q 3, F5 q 5, Eb5 q 4, C5 q 2 | Bb4 w 1"
+left = "Bb2 w 5 | Eb3 h 2, F3 h 1 | Bb2 w 5 | F3 w 1 | Bb2 h 5, F3 h 1 | Bb2 w 5"
+
+[[exercise]]
+id = "b-flat-sight"
+tempo = 66
+read = { hand = "both", position = "Bb", bars = 4, lengths = ["q", "h", "e"], seed = 803 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 801 }
+check = { notes = 0.85, window = 100 }

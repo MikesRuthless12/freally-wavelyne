@@ -1,0 +1,42 @@
+day = 34
+title = "Attack"
+minutes = 25
+gate = "chosen-attack"
+
+[[step]]
+kind = "read"
+text = """
+**Attack** is how quickly the compressor reacts once a note crosses the threshold, in milliseconds. It shapes the front of every note, the short burst called the **transient** that tells your ear a note has begun.
+
+With a very fast attack, about 1 ms, the compressor catches the transient itself: notes lose their edge and sound softer, rounder and further away. With a slow attack, 30 ms or more, the transient slips through before the compressor acts: notes keep their snap, and can even sound punchier than before. Between the two lies a range of shapes.
+
+Today's loop has a bass that plucks, so you will hear the front of each note change.
+"""
+
+[[step]]
+kind = "make"
+id = "three-attacks"
+tool = "mixer"
+text = "Compress the bass firmly, about 6 dB off at 4:1. Listen to Attack at 1 ms, then 10 ms, then 50 ms, matching Makeup each time."
+minutes = 6
+start = { style = "house", seed = 34, bars = 8 }
+targets = ["comp:bass", "timer"]
+
+[[step]]
+kind = "make"
+id = "attack-notes"
+tool = "notebook"
+text = "A line for each attack: what happened to the front of the bass notes."
+targets = ["items:3"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "chosen-attack"
+tool = "mixer"
+text = "Choose the attack that suits this groove, ease the compression back to 3 to 4 dB, and rebalance the bass fader."
+start = { style = "house", seed = 34, bars = 8 }
+targets = ["comp:bass", "pan:bass:centre", "peak-db:-6"]

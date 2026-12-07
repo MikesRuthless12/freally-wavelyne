@@ -1,0 +1,71 @@
+day = 30
+title = "Checkpoint: the Beginner section"
+minutes = 30
+checkpoint = true
+gate = "check-both"
+
+[[step]]
+kind = "read"
+text = """
+This is a checkpoint: a run-through of what the section has covered, one item after another, with nothing new. Take each one as it comes. If something wobbles, that's useful to know — it's what the next few Days will strengthen.
+"""
+
+[[step]]
+kind = "review"
+item = "day-011/five-drill"
+text = "Landmarks at a glance."
+
+[[step]]
+kind = "review"
+item = "day-017/rest-read"
+text = "Rests, in three."
+
+[[step]]
+kind = "review"
+item = "day-029/long-piece"
+text = "The twelve-bar piece."
+
+[[step]]
+kind = "break"
+text = "A short break before the sight-reading."
+
+[[step]]
+kind = "perform"
+exercise = "check-right"
+text = "Sight-reading, right hand, in three. Give it the full look first, then keep going to the end."
+
+[[step]]
+kind = "perform"
+exercise = "check-left"
+text = "Sight-reading, left hand."
+
+[[step]]
+kind = "perform"
+exercise = "check-both"
+text = "Sight-reading, both hands. The look, a bar counted in, and no stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the Beginner section of Reading. You can read both staves from their landmarks, count quarters, halves, wholes and their rests in four and in three, and sight-read with both hands without stopping.
+
+Next: eighth notes, new keys and their signatures, and a routine for sight-reading that will serve you for years.
+"""
+
+[[exercise]]
+id = "check-right"
+tempo = 66
+sight = { level = 3, seed = 301 }
+check = { notes = 0.85, window = 150 }
+
+[[exercise]]
+id = "check-left"
+tempo = 60
+sight = { level = 2, seed = 302 }
+check = { notes = 0.85, window = 150 }
+
+[[exercise]]
+id = "check-both"
+tempo = 60
+sight = { seed = 303 }
+check = { notes = 0.85, window = 150 }

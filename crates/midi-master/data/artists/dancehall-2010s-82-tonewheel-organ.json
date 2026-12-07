@@ -1,0 +1,306 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2010s-82-tonewheel-organ",
+  "type": "artist",
+  "name": "Dancehall 2010s · 82 BPM · tonewheel organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "reggae",
+    "dancehall",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "neo-soul",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 105,
+      "mode": 82
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "dorian",
+        "mixolydian"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.72,
+      "velocityVar": 0.24,
+      "timingJitterMs": {
+        "kick": 6,
+        "snare": 7,
+        "closedHat": 7,
+        "openHat": 7,
+        "rim": 8,
+        "perc": 9
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        1,
+        1
+      ],
+      "anchors": [
+        "3"
+      ],
+      "syncopation": 0.15,
+      "offbeat8thShare": 0.1,
+      "tresilloBias": 0
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.2,
+        "pos": [
+          "2&"
+        ],
+        "vel": [
+          0.2,
+          0.38
+        ]
+      },
+      "offGridMs": [
+        0,
+        5
+      ]
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3,
+      "openHat": {
+        "prob": 0.4,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "conga",
+        "tom"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      81
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.72,
+      "third": 0.22,
+      "leap": 0.06
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.38,
+      "arch": 0.32
+    },
+    "chordToneBias": 0.68,
+    "halfStepDissonance": 0.05,
+    "octaveJumpProb": 0.08,
+    "phraseBars": {
+      "values": [
+        4,
+        8
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "timbreHint": "hammond_organ"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.38,
+      "seventh": 0.48,
+      "ninth": 0.14
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      46
+    ],
+    "glideProb": 0.08,
+    "passingTones": [
+      "M2",
+      "m3",
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.3
+  },
+  "modes": [
+    {
+      "name": "one drop",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 68,
+          "max": 90,
+          "mode": 78
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.6
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            1,
+            1
+          ],
+          "anchors": [
+            "3"
+          ],
+          "syncopation": 0.15,
+          "offbeat8thShare": 0.1,
+          "tresilloBias": 0
+        }
+      }
+    },
+    {
+      "name": "steppers",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 80,
+          "max": 100,
+          "mode": 90
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.53
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            8,
+            8
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "syncopation": 0.1,
+          "offbeat8thShare": 0.5,
+          "tresilloBias": 0
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.4
+        }
+      },
+      "bassline": {
+        "rhythm": "offbeat_8ths",
+        "followRootsProb": 0.72,
+        "anticipationProb": 0.12
+      }
+    }
+  ]
+}

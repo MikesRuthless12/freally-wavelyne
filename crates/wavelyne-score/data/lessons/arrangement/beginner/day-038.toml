@@ -1,0 +1,48 @@
+day = 38
+title = "A new shape"
+minutes = 30
+gate = "shape"
+
+[[step]]
+kind = "read"
+text = """
+A re-arrangement changes the horizontal shape as well. Your plan opens on the hook, a cold start straight onto the song's catch. It may cut the turnaround or the solo, shorten the bridge, and finish on a tag or a cold stop.
+
+Each cut makes the song shorter and more direct. Listen for whether it still breathes.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "song"
+text = "Carry on with your re-arrangement: delete the intro and move a hook to open the song, cut any section your plan doesn't have, and end on a tag or a cold stop. Check wants no intro, the first hook within the first minute, and fours."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 12
+targets = ["intro:0", "grade:chorusEarly", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and look out of a window if you can."
+
+[[step]]
+kind = "read"
+text = """
+A re-arrangement can also cross genres: the same song with another genre's groove under it. Lock the Melody and Chords rows. Pick another style in the left panel, put its loop on stage, then use **Send the loop here** in a section's menu to fill that section's cells from it.
+
+It's optional today. Try it on the last hook alone, and keep it only if it serves your plan.
+"""
+
+[[step]]
+kind = "make"
+id = "groove"
+tool = "song"
+text = "If you like, send another style's loop into the last hook and listen to the same song in a new groove; undo it if it doesn't fit your plan."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which section did you cut, and what did the song gain or lose without it?"
+targets = ["items:1"]

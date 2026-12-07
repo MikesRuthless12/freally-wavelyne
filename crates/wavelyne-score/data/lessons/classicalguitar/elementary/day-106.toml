@@ -1,0 +1,80 @@
+day = 106
+title = "The chords of D, and A7"
+minutes = 25
+gate = "d-family"
+
+[[step]]
+kind = "review"
+item = "day-105/little-waltz"
+text = "Warm up: the little waltz."
+
+[[step]]
+kind = "read"
+text = """
+The key of **D major**: **D** is home, **G** the chord a step away, and **A7** the one that pulls home. A7 is A major with a G added: the **2nd finger** on the fourth string at the 2nd fret and the **3rd** on the second string at the 2nd fret, the third string open, the thumb on the open A.
+
+From D to A7, the **3rd finger slides** along the second string from the 3rd fret back to the 2nd, without lifting: a **guide finger**, keeping its string while the hand moves. The 2nd finger crosses to the fourth string, and the 1st lifts.
+"""
+
+[[step]]
+kind = "read"
+text = """
+A new pattern too: **p, then i and m together, then a, then i and m** again. The bass, a two-note chord on the third and second strings, the top note alone, and the two-note chord once more. It gives the accompaniment a gentle rocking.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-a7"
+view = "front"
+text = "D and A7: the 3rd finger sliding, i and m plucking together."
+
+[[step]]
+kind = "timed"
+exercise = "d-a7"
+text = "With the click. Slide the guide finger lightly, never lifting it."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar flat on your lap and let both hands hang loose."
+
+[[step]]
+kind = "read"
+text = """
+The family: **D, G, A7, D, G, D, A7** and a held D. The G is the classical guitarist's G from Day 97; the move from G to A7 is the one to practise slowly.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-family"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "d-family"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "d-family"
+text = "One take: rocking, the guide finger sliding."
+
+[[exercise]]
+id = "d-a7"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "D"
+tab = "4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3, 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3 | 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3, 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3 | 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3, 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3 | 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3, 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3 | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 100 }
+
+[[exercise]]
+id = "d-family"
+tempo = 76
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "D"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3, 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3 | 6:3 e 3 p free, 3:0+2:0 e, 1:3 e 4 a free, 3:0+2:0 e, 6:3 e 3 p free, 3:0+2:0 e, 1:3 e 4 a free, 3:0+2:0 e | 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3, 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3 | 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3, 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3 | 6:3 e 3 p free, 3:0+2:0 e, 1:3 e 4 a free, 3:0+2:0 e, 6:3 e 3 p free, 3:0+2:0 e, 1:3 e 4 a free, 3:0+2:0 e | 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3, 4:0 e p free, 3:2+2:3 e 1+3, 1:2 e 2 a free, 3:2+2:3 e 1+3 | 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3, 5:0 e p free, 3:0+2:2 e 0+3, 1:0 e a free, 3:0+2:2 e 0+3 | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 100 }

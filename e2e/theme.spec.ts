@@ -17,7 +17,7 @@ import type { Page } from '@playwright/test';
  *    faster one, none — and the theme still changes.
  */
 
-import { chooseLanguage, closeSettings, openApp, openSettings } from './support';
+import { chooseLanguage, closeSettings, openApp, openSettings, storedPreferences } from './support';
 
 const themeOf = (page: Page) => page.locator('html').getAttribute('data-theme');
 
@@ -41,13 +41,28 @@ async function pick(page: Page, theme: 'system' | 'dark' | 'light'): Promise<voi
 }
 
 test.describe('the theme', () => {
-  test('starts on system, which is the absence of the attribute', async ({ page }) => {
+  test('starts on system, worn as the theme the OS prefers — and follows it', async ({ page }) => {
+    // ⛔ The Freally UI kit has no colour-scheme media query: the attribute is
+    // the only switch, so `system` is resolved in `state/theme.ts` and written
+    // as `light` or `dark` — never as the word "system", never left off.
+    await page.emulateMedia({ colorScheme: 'dark' });
     await open(page);
-    // ⛔ `system` is the ABSENCE of `data-theme`, not `data-theme="system"`.
-    // `tokens.css` resolves the OS preference through `:root:not([data-theme])`,
-    // so writing the word would silently disable the light theme for everyone
-    // who never touches this button.
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+    await expect(page.getByTestId('settings-theme')).toHaveValue('system');
+    await expect.poll(() => themeOf(page)).toBe('dark');
+
+    // ⚠ And it follows the machine while `system` is the choice.
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(() => themeOf(page)).toBe('light');
+  });
+
+  test('an explicit choice holds whatever the OS says', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page);
+    await pick(page, 'dark');
+    await expect.poll(() => themeOf(page)).toBe('dark');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(() => themeOf(page)).toBe('dark');
   });
 
   test('remembers the choice across a relaunch', async ({ page }) => {
@@ -56,12 +71,7 @@ test.describe('the theme', () => {
     await expect.poll(() => themeOf(page)).toBe('dark');
 
     await expect
-      .poll(async () =>
-        page.evaluate(() => {
-          const raw = localStorage.getItem('freally-ronin.preferences');
-          return raw === null ? null : (JSON.parse(raw) as { theme?: string }).theme;
-        }),
-      )
+      .poll(async () => (await storedPreferences<{ theme?: string }>(page))?.theme ?? null)
       // ⛔ The *choice*, stored as the word the user picked.
       .toBe('dark');
 

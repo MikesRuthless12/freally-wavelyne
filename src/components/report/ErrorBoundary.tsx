@@ -12,19 +12,29 @@
  * automatically — charter rule 3, and what the EULA promises.
  *
  * ⚠ **A class component, and it has to be.** `componentDidCatch` has no hook
- * equivalent; React has never shipped one. This is the one place in Ronin where
+ * equivalent; React has never shipped one. This is the one place in Wavelyne where
  * a class is not a style choice.
  *
- * ⛔ **It sits outside `App`, in `main.tsx`.** The window is borderless, so
- * everything a user can press — including ✕ — is drawn by `App`. A boundary
- * *inside* it would leave a window that cannot be closed or moved.
+ * ⛔⛔ **TWO OF THEM, AND THE TITLEBAR IS BETWEEN THEM** — CRB17.
+ *
+ * ▶ This used to sit only outside `App`, in `main.tsx`, on the reasoning that
+ * the window is borderless and a boundary inside `App` would leave a window
+ * that cannot be closed. ⛔ It was exactly backwards: a throw in ANY panel
+ * replaced the whole application — titlebar and ✕ included — and when the same
+ * render threw again after *Dismiss*, the producer had a window only the task
+ * manager could close.
+ *
+ * ⚠ So `App` (and a detached `PanelWindow`) wrap everything BELOW their
+ * titlebar in one of these with `belowTitlebar`, which keeps the bar mounted
+ * and keeps the report's scrim off it. The one in `main.tsx` stays as the last
+ * resort, for a throw in the titlebar itself.
  */
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 import { callBackend } from '../../lib/backend';
 
-import { ReportDialog } from './ReportDialog';
+import { ReportDialog, type BelowTitlebar } from './ReportDialog';
 
 interface State {
   readonly failure: true | null;
@@ -32,7 +42,13 @@ interface State {
   readonly report: string | null;
 }
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+interface Props {
+  readonly children: ReactNode;
+  /** ⛔ The titlebar this boundary sits under, left uncovered — CRB17. */
+  readonly belowTitlebar?: BelowTitlebar;
+}
+
+export class ErrorBoundary extends Component<Props, State> {
   override state: State = { failure: null, report: null };
 
   static getDerivedStateFromError(): State {
@@ -70,6 +86,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <ReportDialog
         report={this.state.report}
+        belowTitlebar={this.props.belowTitlebar}
         onDismiss={() => {
           // ⚠ Dismissing puts the application back, because it never stopped —
           // this is a blank panel, not a dead process. If the same render

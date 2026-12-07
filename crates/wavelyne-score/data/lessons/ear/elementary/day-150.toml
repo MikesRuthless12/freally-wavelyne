@@ -1,0 +1,103 @@
+day = 150
+title = "Checkpoint: one hundred and fifty days"
+minutes = 30
+checkpoint = true
+gate = "final-tune"
+
+[[step]]
+kind = "read"
+text = """
+One hundred and fifty Days ago you started by telling a high note from a low one. Today's checkpoint gathers everything since: every interval, rising, falling and together; every kind of chord in every position; cadences and progressions in major and minor; long rhythms; and a long tune with nothing lit.
+
+As always, a checkpoint isn't an exam. It is a picture of where your ears are today. Take your time, use your breaks, and enjoy hearing how much you can now hear.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "final-int-both"
+text = "Intervals: any size, rising or falling, from the lit note."
+
+[[step]]
+kind = "ask"
+exercise = "final-int-together"
+text = "Intervals: any size, the two notes together."
+
+[[step]]
+kind = "ask"
+exercise = "final-chords"
+text = "Chords: every kind, in every position, on a lit bass note."
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, walk around, and give your ears a few minutes of quiet."
+
+[[step]]
+kind = "ask"
+exercise = "final-major"
+text = "Progressions and endings in C: play each bass line back."
+
+[[step]]
+kind = "ask"
+exercise = "final-minor"
+text = "Progressions and endings in A minor: play each bass line back."
+
+[[step]]
+kind = "ask"
+exercise = "final-rhythm"
+text = "Rhythms: two bars each, with dotted notes, sixteenths and syncopation."
+
+[[step]]
+kind = "break"
+text = "One more short rest before the last question."
+
+[[step]]
+kind = "ask"
+exercise = "final-tune"
+text = "Last: four-bar tunes in C, across the octave, nothing lit. Thumb on home C."
+
+[[step]]
+kind = "read"
+text = """
+That's the end of the Elementary Days. You can now hear and play back every interval, name any chord by its colour and its position, follow the progressions and cadences that hold songs together in major and minor keys, catch long rhythms full of syncopation, and play a four-bar tune back from memory.
+
+Those are the tools musicians use every day to learn songs by ear, to play with others, and to write down what they hear in their heads. Keep them sharp: a few minutes of listening on most days goes a long way.
+"""
+
+[[exercise]]
+id = "final-int-both"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1501, count = 8, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "final-int-together"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1502, count = 8, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "final-chords"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1503, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }
+
+[[exercise]]
+id = "final-major"
+tempo = 72
+ear = { kind = "progression", seed = 1504, count = 4, progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi", "I vi IV V", "I V vi IV", "ii V I"] }
+
+[[exercise]]
+id = "final-minor"
+tempo = 72
+ear = { kind = "progression", seed = 1505, count = 4, key = "Am", progressions = ["i iv V i", "i VI iv V", "i iv i V", "i iv V VI", "i iv VI V"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "final-rhythm"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1506, count = 4, rhythms = ["q. e e. s q h q q", "e q e q q e q e h", "s s e e s s q q q. e h", "re e q q e e h q q", "e. s e. s q q e q e h", "q s e s q q w"] }
+
+[[exercise]]
+id = "final-tune"
+tempo = 76
+ear = { kind = "melody", seed = 1507, count = 3, bars = 4, span = 8, lengths = ["q", "e", "h"] }

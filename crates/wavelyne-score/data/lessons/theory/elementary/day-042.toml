@@ -1,0 +1,63 @@
+day = 42
+title = "Review: inversions, slashes and basslines"
+minutes = 25
+review = true
+gate = "review-42"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: inversions, voice leading, slash chords, basslines from chord tones, approach notes and pedals — all ways of choosing *which* notes of a chord go where. Each comes back once, then a new walking bass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/inversions-f"
+text = "The F chord through its inversions."
+
+[[step]]
+kind = "review"
+item = "day-037/lead-251"
+text = "The voice-led two-five-one."
+
+[[step]]
+kind = "review"
+item = "day-038/slash-rise"
+text = "The rising bass and the 4/5."
+
+[[step]]
+kind = "review"
+item = "day-039/roots-fifths"
+text = "Roots, fifths and octaves."
+
+[[step]]
+kind = "review"
+item = "day-040/approach-chromatic"
+text = "Half-step approach notes."
+
+[[step]]
+kind = "break"
+text = "A short rest before the new bassline."
+
+[[step]]
+kind = "read"
+text = """
+A falling bass in D, eight bars, one step at a time: **1 5/7 6- 1/5 4 1/3 2- 5**. In letters: D, A over C♯, B minor, D over A, G, D over F♯, E minor, A. Every slash keeps the bass walking down.
+"""
+
+[[step]]
+kind = "try"
+exercise = "review-42"
+text = "Left hand walks down from D; right hand holds each chord, voiced close."
+
+[[step]]
+kind = "timed"
+exercise = "review-42"
+text = "In time, both hands. Let the bass line sing."
+
+[[exercise]]
+id = "review-42"
+tempo = 66
+meter = [4, 4]
+right = "D4+F#4+A4 w | C#4+E4+A4 w | B3+D4+F#4 w | A3+D4+F#4 w | B3+D4+G4 w | A3+D4+F#4 w | B3+E4+G4 w | A3+C#4+E4 w"
+left = "D3 w | C#3 w | B2 w | A2 w | G2 w | F#2 w | E2 w | A2 w"

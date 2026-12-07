@@ -1,0 +1,46 @@
+day = 28
+title = "Review: the hip-hop arrangement, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: your beat gets finished. This week you made room for the voice, layered the hook, took the sample out and brought it back, and chose an opening and an ending. Today you play it through as a listener would and close the gaps between your plan and the result.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Play your beat from the top without stopping, and note any moment where your attention drifts."
+start = { style = "boom-bap", seed = 22, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes until each readout sits within one step of your plan, then save it as 'Hip-hop — finished'. Check reads the form (verses and hooks taking turns, at least two of each), the bars of every verse and hook, and the hook above the verse."
+minutes = 10
+targets = ["form:verse-chorus", "bars:verse:16", "bars:hook:8", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:7"]
+
+[[step]]
+kind = "make"
+id = "curves"
+tool = "notebook"
+text = "Two sentences: how your hip-hop song's energy curve differs from your pop song's, and why the genre wants it that way."
+targets = ["words:25"]

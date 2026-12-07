@@ -1,0 +1,41 @@
+day = 24
+title = "The chorus sums it up"
+minutes = 30
+gate = "chorus"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a photograph. The paper, the faces, what's just outside the frame, the day it was taken."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+The chorus says the feeling your title promises, in the plainest words you have. Every line leans towards the title. Repetition isn't a weakness here; it's how a chorus is remembered.
+
+A common shape **bookends** the chorus with the title: first line and last line, with two lines between that say what it means.
+
+*Two cups on the drainer* / *one still wet from you* / *I leave it there each morning* / *two cups on the drainer*
+"""
+
+[[step]]
+kind = "make"
+id = "chorus"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Open Lyric two and write the whole first Hook: eight lines, or four sung twice, with the title as its first line and again as its last."
+targets = ["lines:hook:8", "title:first", "title:last", "fits", "stress:80"]
+
+[[step]]
+kind = "read"
+text = "Read the Hook aloud. Any line that explains the feeling instead of showing or saying it simply is a line to try cutting: if the Hook still stands without it, replace it with something you can see."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a named version. One line: which line of the Hook you'd fight to keep, and what it does."
+targets = ["words:12"]

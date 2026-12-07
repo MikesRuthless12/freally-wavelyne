@@ -1,0 +1,97 @@
+day = 9
+title = "Following the chords: Am, F, C, G"
+minutes = 20
+gate = "pop-roots-quarters"
+
+[[step]]
+kind = "review"
+item = "day-008/open-reading"
+text = "Warm up: yesterday's reading line, from the staff."
+
+[[step]]
+kind = "read"
+text = """
+Four chords carry a huge number of pop songs: **A minor, F, C** and **G**, a bar each, round and round. Today you play their roots.
+
+- **Am**: the open A string.
+- **F**: the E string, fret 1, the index.
+- **C**: the A string, fret 3, the little finger.
+- **G**: the E string, fret 3, the little finger again.
+
+From C to G the little finger simply moves across one string at the same fret. Keep the index hovering over fret 1 the whole time, so the hand never has to find its place again.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Learn the chord names as you play: say **“A minor, F, C, G”** in your head as each bar begins. A bassist who knows where the chords are going can never get lost for long.
+
+First in half notes, two to a bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-roots"
+view = "side"
+text = "Am, F, C, G, twice through, two roots to a bar."
+
+[[step]]
+kind = "try"
+exercise = "pop-roots"
+text = "Wait mode: name each chord as you find its root."
+
+[[step]]
+kind = "timed"
+exercise = "pop-roots"
+text = "In time. Have the next root ready before the bar line arrives."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now four roots to a bar. The change comes after the fourth beat: start moving the fretting finger as you pluck beat four, so it lands on the new root in time for **one**. If a change isn't ready, play the open string on beat four and keep the beat going; never stop and wait.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-roots-quarters"
+view = "front"
+text = "The same four chords, a root on every beat."
+
+[[step]]
+kind = "timed"
+exercise = "pop-roots-quarters"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pop-roots-quarters"
+text = "One take: Am, F, C, G, twice round, locked to the click."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 9: a progression of four chords, and roots that follow it. Tomorrow, twice as many notes: eighth notes, the pulse of rock and pop bass.
+"""
+
+[[exercise]]
+id = "pop-roots"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "3:0 h, 3:0 h | 4:1 h 1, 4:1 h 1 | 3:3 h 4, 3:3 h 4 | 4:3 h 4, 4:3 h 4 | 3:0 h, 3:0 h | 4:1 h 1, 4:1 h 1 | 3:3 h 4, 3:3 h 4 | 4:3 h 4, 4:3 h 4 | 3:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "pop-roots-quarters"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:0 q, 3:0 q, 3:0 q, 3:0 q | 4:1 q 1, 4:1 q 1, 4:1 q 1, 4:1 q 1 | 3:3 q 4, 3:3 q 4, 3:3 q 4, 3:3 q 4 | 4:3 q 4, 4:3 q 4, 4:3 q 4, 4:3 q 4 | 3:0 q, 3:0 q, 3:0 q, 3:0 q | 4:1 q 1, 4:1 q 1, 4:1 q 1, 4:1 q 1 | 3:3 q 4, 3:3 q 4, 3:3 q 4, 3:3 q 4 | 4:3 q 4, 4:3 q 4, 4:3 q 4, 4:3 q 4 | 3:0 w"
+check = { window = 150 }

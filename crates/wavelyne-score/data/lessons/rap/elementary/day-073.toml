@@ -1,0 +1,54 @@
+day = 73
+title = "Who tells it"
+minutes = 30
+gate = "story-turn"
+
+[[step]]
+kind = "review"
+item = "day-072/detail-run"
+text = "Warm up: the runs of detail."
+
+[[step]]
+kind = "read"
+text = """
+Who tells the story changes it. In the **first person** the teller is in the story: *I*. It feels like a confession, close and partial, and the teller can only know what they saw. In the **third person** a narrator stands outside: *she*, *he*, *they*, or a name. The listener watches the character, and the narrator can describe them in ways they could never describe themselves.
+
+*SHE counts the CHANGE with her GLOVES still ON*
+*KNOWS ev-ery REG-u-lar, KNOWS what they WANT*
+
+Song 5's first verse is told in the third person. A new check: *verse speaks third person*, the first verse mostly speaks about someone else.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "narrator"
+text = "The narrator's view: *she counts the change*, then *knows every regular*."
+
+[[step]]
+kind = "timed"
+exercise = "narrator"
+text = "Tap it with the click on two and four."
+
+[[step]]
+kind = "make"
+id = "story-turn"
+tool = "flow"
+text = "Write bars 9 to 16 of Song 5's first verse, the turn of the story, told in the third person, and turn any earlier bar to the third person if it slipped; tap the whole verse."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["lines:verse:16", "pov:verse:third", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Read the verse once as it is, then once in your head with every *she* or *he* turned into *I*. What would the character never say about themselves? Those are the lines only a narrator can give, and they are often the best in the verse. Save a version called *Song 5, verse 1*.
+"""
+
+[[exercise]]
+id = "narrator"
+tempo = 95
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e q | e s s e s s e s s q" }

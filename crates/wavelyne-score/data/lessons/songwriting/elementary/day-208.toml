@@ -1,0 +1,38 @@
+day = 208
+title = "Thinking in eights"
+minutes = 30
+gate = "club-eights"
+
+[[step]]
+kind = "read"
+text = """
+Club music changes on the eights. Every eight bars something happens: a part enters or leaves, the vocal changes, the drums switch pattern. Someone on a dance floor feels those boundaries without counting, and a change in the middle of an eight sounds like a mistake.
+
+Plan the track as a list of eight-bar events, from the first bar of the intro to the last bar of the outro.
+"""
+
+[[step]]
+kind = "make"
+id = "club-eights"
+tool = "notebook"
+minutes = 10
+text = "Write the track as eight-bar events: one line for every eight bars, saying what changes there."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "club-map"
+tool = "song"
+minutes = 10
+text = "Make the track match your list: every section a multiple of eight bars, and something changing at the start of each."
+targets = ["fours", "drop-out", "sections:6"]
+
+[[step]]
+kind = "read"
+text = """
+Play the track and count the eights in your head. If an eight passes with nothing new, switch a part on or off at the section where it starts.
+"""
+
+[[step]]
+kind = "read"
+text = "Save a named version called *eights*."

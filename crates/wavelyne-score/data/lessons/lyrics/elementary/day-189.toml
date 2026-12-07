@@ -1,0 +1,46 @@
+day = 189
+title = "Review: Lyric eighteen"
+minutes = 35
+review = true
+gate = "lyric-eighteen"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric eighteen gets finished: your own words on your own melody. A Hook shaped from speech, peaking on the title and ending home; a Verse in a lower room, sung twice; a Bridge written tune first; every syllable on its note.
+
+Play it from the top once, with the lane open, and then once more with your eyes closed.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-eighteen"
+tool = "lyrics"
+minutes = 15
+start = { style = "pop-2020s", seed = 176, song = true }
+text = "Open Lyric eighteen and run the check over the whole song, words and melody together."
+targets = ["form:verse-chorus-bridge", "peak:hook", "ends-home:hook", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Sing the Hook aloud to yourself, wherever you are."
+
+[[step]]
+kind = "read"
+text = """
+Some questions for you. Does the melody follow the speech of the words, then lift it? Is the Hook clearly a different room from the Verse? Can every line be sung in one breath? Does the title sit on the note you'd want a crowd to sing?
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric eighteen, before*. Make one rewrite, in the notes or the words, where your answers pointed."
+targets = ["fits", "grade:syllables"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *Lyric eighteen*. One line: whether today's rewrite was in the tune or the words, and why there."
+targets = ["words:12"]

@@ -1,0 +1,93 @@
+day = 108
+title = "Tunes you know, in six-eight"
+minutes = 25
+gate = "weasel-sight"
+
+[[step]]
+kind = "review"
+item = "day-107/six-patterns"
+text = "Warm up: every six-eight pattern."
+
+[[step]]
+kind = "read"
+text = """
+Many old nursery tunes are in 6/8 — the rocking feel suits them. Today, three of them at sight. Each time, read the page and let the familiar tune come out of it. If it doesn't sound right, trust the page over your memory; the version you know may not be the one written.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "boat-sight"
+text = "The first, in C: in your look, find the 6/8, the long notes and the run of eighths in the middle. Then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "mice-sight"
+text = "The second. It climbs to treble C in its middle section."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "perform"
+exercise = "weasel-sight"
+text = "The third: lots of quarter-eighth lilts, and a skip in bar 2."
+
+[[step]]
+kind = "timed"
+exercise = "weasel-along"
+text = "The same tune along with the stage's chords."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in six-eight, up high."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "boat-sight"
+tempo = 66
+classic = "row-row-row-your-boat"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "mice-sight"
+tempo = 72
+classic = "three-blind-mice"
+bars = [1, 12]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "weasel-sight"
+tempo = 72
+classic = "pop-goes-the-weasel"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "weasel-along"
+tempo = 76
+classic = "pop-goes-the-weasel"
+bars = [1, 8]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 1081 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 1082 }
+check = { notes = 0.85, window = 100 }

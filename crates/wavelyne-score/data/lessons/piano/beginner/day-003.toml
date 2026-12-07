@@ -1,0 +1,93 @@
+day = 3
+title = "Seven letters"
+minutes = 20
+gate = "find-c"
+
+[[step]]
+kind = "review"
+item = "day-002/quarters-halves"
+text = "Warm up with yesterday's long and short notes, counting out loud."
+
+[[step]]
+kind = "read"
+text = """
+Music uses only seven letter names: A, B, C, D, E, F, G. After G it starts again at A, higher up. Those seven letters repeat all along the keyboard.
+
+The black-key groups tell you where each letter lives. **C** is the white key just to the left of a group of two black keys. **D** sits between the two. **E** is just to the right of them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "find-c"
+view = "top"
+text = "From above: every C, just left of each group of two."
+
+[[step]]
+kind = "read"
+text = """
+The C closest to the middle of the keyboard — usually right in front of you, under the piano's name — is called **Middle C**. Its full name is C4: the letter, then which C it is counting from the bottom of the keyboard.
+
+Around the group of three black keys live the other letters: **F** just to its left, then **G** and **A** between its keys, and **B** just to its right.
+"""
+
+[[step]]
+kind = "try"
+exercise = "find-c"
+text = "Play every C you can find, from the bottom of the keyboard to the top — right hand above Middle C, left hand below it, finger 3."
+
+[[step]]
+kind = "try"
+exercise = "find-d-e"
+text = "Now every D, then every E."
+
+[[step]]
+kind = "try"
+exercise = "find-fgab"
+text = "And the letters around the groups of three: F, G, A and B."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a moment and stretch your fingers wide, then let them relax."
+
+[[step]]
+kind = "timed"
+exercise = "letters"
+text = "A letter drill: play any key with the name shown, before the beat comes round."
+
+[[step]]
+kind = "try"
+exercise = "exact-keys"
+text = "Now exact keys: the letter and the number. E4 is the E just above Middle C."
+
+[[step]]
+kind = "read"
+text = """
+The key names on the front of each key will start to fade as you learn them. From today, only the Cs keep their names — find the others by their place beside the black keys.
+
+One more length to finish: the **whole note** lasts four beats — a whole bar of four.
+"""
+
+[[exercise]]
+id = "find-c"
+tempo = 60
+drill = { find = ["C"], range = ["C1", "C8"], hand = "any", count = 8 }
+
+[[exercise]]
+id = "find-d-e"
+tempo = 60
+drill = { find = ["D", "E"], range = ["C1", "C8"], hand = "any", count = 10 }
+
+[[exercise]]
+id = "find-fgab"
+tempo = 60
+drill = { find = ["F", "G", "A", "B"], range = ["C2", "C7"], hand = "any", count = 12 }
+
+[[exercise]]
+id = "letters"
+tempo = 40
+drill = { find = ["C", "D", "E", "F", "G", "A", "B"], range = ["C2", "C7"], hand = "any", count = 14 }
+
+[[exercise]]
+id = "exact-keys"
+tempo = 60
+drill = { find = ["C4", "E4", "G4", "C3", "D4", "F3", "A4", "B3"], hand = "any", count = 8 }

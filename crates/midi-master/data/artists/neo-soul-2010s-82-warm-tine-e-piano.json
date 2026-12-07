@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neo-soul-2010s-82-warm-tine-e-piano",
+  "type": "artist",
+  "name": "Neo-Soul 2010s · 82 BPM · warm tine e-piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "neo-soul"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rnb"
+  ],
+  "relatedGenres": [
+    "neo-soul",
+    "trap-soul",
+    "rnb-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 95,
+      "mode": 82
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.55
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 14
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.25
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.05,
+      "register": [
+        28,
+        48
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.5,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "structure": "question_answer",
+    "timbreHint": "warm_rhodes"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII",
+          "III"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.5,
+      "ninth": 0.35
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "1_per_bar"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "passingTones": 0.7,
+    "followRootsProb": 0.45
+  }
+}

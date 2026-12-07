@@ -1,0 +1,92 @@
+day = 38
+title = "The natural sign"
+minutes = 20
+gate = "natural-melody"
+
+[[step]]
+kind = "review"
+item = "day-037/morning-in-g"
+text = "Warm up with Morning in G."
+
+[[step]]
+kind = "read"
+text = """
+A **natural**, the sign **♮**, cancels a sharp: the note goes back to its plain self. An F with a natural in front of it is plain F, at the first fret of the first string or the third fret of the fourth, even in G major.
+
+Like a sharp, a natural lasts **until the bar line**. In the next bar the key signature is back in charge, and F is F sharp again.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "f-and-f-sharp"
+view = "front"
+text = "F sharp and F side by side, on the first string and then the fourth."
+
+[[step]]
+kind = "try"
+exercise = "f-and-f-sharp"
+text = "Now you, in Wait mode: the sign in front of each F tells you which fret."
+
+[[step]]
+kind = "timed"
+exercise = "f-and-f-sharp"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake both hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Now a melody of our own in G major with one surprise: in its fifth bar, a **natural** turns the F sharp into a plain F for a moment, a darker colour, before the key signature brings F sharp back in the bars after it.
+
+Read ahead for the sign. Your left hand needs to know before the note comes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "natural-melody"
+view = "front"
+text = "Listen for the plain F in the fifth bar."
+
+[[step]]
+kind = "try"
+exercise = "natural-melody"
+text = "Wait mode: watch the key signature and the natural."
+
+[[step]]
+kind = "timed"
+exercise = "natural-melody"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "natural-melody"
+text = "One take from start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 38: the natural sign. Tomorrow a second sharp, C sharp, and a key with two sharps.
+"""
+
+[[exercise]]
+id = "f-and-f-sharp"
+tempo = 60
+meter = [4, 4]
+click = "all"
+key = "C"
+picking = "fingers"
+tab = "1:2 q 2 i, 1:1 q 1 m, 1:2 q 2 i, 1:3 q 3 m | 1:3 q 3 i, 1:2 q 2 m, 1:1 q 1 i, 1:0 q 0 m | 4:4 q 4, 4:3 q 3, 4:4 q 4, 3:0 q 0 i | 3:0 q 0 m, 4:4 q 4, 4:3 q 3, 4:2 q 2 | 4:0 w 0"
+check = { window = 100 }
+
+[[exercise]]
+id = "natural-melody"
+tempo = 64
+meter = [4, 4]
+click = "all"
+key = "G"
+ladder = { from = 56, to = 72, step = 4 }
+right = "G3 q, A3 q, B3 q, D4 q | F#4 q, E4 q, D4 h | E4 q, F#4 q, G4 q, F#4 q | E4 q, D4 q, B3 h | G4 q, F4 q, E4 q, D4 q | C4 q, E4 q, D4 h | B3 q, D4 q, F#4 q, E4 q | G4 w"
+check = { window = 100 }

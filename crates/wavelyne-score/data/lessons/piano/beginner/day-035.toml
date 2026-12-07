@@ -1,0 +1,49 @@
+day = 35
+title = "Review: five weeks"
+minutes = 25
+review = true
+gate = "twinkle"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and a new old friend: **Twinkle, Twinkle, Little Star**. Its melody reaches one key past C position — up to A — so your hand will stretch finger 5 one key further, or shift. We'll use the shift: when the tune climbs to A, finger 5 takes it and the hand leans gently right.
+"""
+
+[[step]]
+kind = "review"
+item = "day-030/f-five-lh"
+text = "F position, left hand."
+
+[[step]]
+kind = "review"
+item = "day-029/pedal-chords"
+text = "Pedalled chords."
+
+[[step]]
+kind = "review"
+item = "day-031/upbeat-tune"
+text = "The upbeat tune."
+
+[[step]]
+kind = "review"
+item = "day-024/accidentals-drill"
+text = "Sharps and flats."
+
+[[step]]
+kind = "try"
+exercise = "twinkle"
+text = "Twinkle, Twinkle, Little Star, right hand."
+
+[[step]]
+kind = "perform"
+exercise = "twinkle"
+text = "As a performance."
+
+[[exercise]]
+id = "twinkle"
+tempo = 88
+classic = "twinkle-twinkle-little-star"
+bars = [1, 12]
+hands = "right"
+check = { window = 120 }

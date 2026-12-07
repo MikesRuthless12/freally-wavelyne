@@ -1,0 +1,90 @@
+day = 11
+title = "D major: the triangle"
+minutes = 20
+gate = "d-quarters"
+
+[[step]]
+kind = "review"
+item = "day-010/em-a-bars"
+text = "Warm up: Em to A, a bar each."
+
+[[step]]
+kind = "read"
+text = """
+**D major**, written **D**, is a small triangle on the top three strings: the **first finger** on the G string (3) at fret 2, the **third finger** on the B string (2) at fret 3, and the **second finger** on the high E (1) at fret 2.
+
+Its lowest note is the open D string, so only **four strings** are strummed: the D, G, B and high E. The two thick strings stay silent.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Test it string by string. The second finger on the high E has to stand right up on its tip, or the side of the third finger will touch it. If the high E goes dull, bring the thumb a little lower behind the neck and arch the fingers more.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-strings"
+view = "side"
+text = "The D shape, and its four strings picked in turn."
+
+[[step]]
+kind = "try"
+exercise = "d-strings"
+text = "Wait mode: four clear notes from the D triangle."
+
+[[step]]
+kind = "break"
+text = "Let go of the neck, shake your hand loose, and spread the fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Now strum it, starting on the D string. A strum that starts on string 4 is a smaller movement than a full one: begin just above the D string and sweep through to the high E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-quarters"
+view = "front"
+text = "Four down-strums a bar, from the D string."
+
+[[step]]
+kind = "try"
+exercise = "d-quarters"
+text = "Wait mode: aim each strum at the D string."
+
+[[step]]
+kind = "timed"
+exercise = "d-quarters"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "d-quarters"
+text = "One take: four bars of D, four strings ringing."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 11: D major. You now have three chords. Tomorrow, the changes between them, and a finger that never lets go.
+"""
+
+[[exercise]]
+id = "d-strings"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "4:0 q, 3:2 q 1, 2:3 q 3, 1:2 q 2 | 2:3 q 3, 3:2 q 1, 4:0 q, 3:2 q 1 | 2:3 q 3, 1:2 q 2, 4:0 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "d-quarters"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "D", strum = "D . D . D . D .", bars = 4 }
+check = { window = 150 }

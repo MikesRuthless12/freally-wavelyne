@@ -1,0 +1,49 @@
+day = 657
+title = "Around the sharp keys"
+minutes = 25
+gate = "chain657"
+
+[[step]]
+kind = "review"
+item = "day-656/chain656"
+text = "Warm up: the flat keys."
+
+[[step]]
+kind = "read"
+text = "Now the sharp keys, each a fifth higher than the last: C, G, D, A, E. Notice how each new key adds one sharp, and the new sharp is always the leading note of the new key."
+
+[[step]]
+kind = "try"
+exercise = "chain657"
+text = "C, G, D, A, E."
+
+[[step]]
+kind = "timed"
+exercise = "chain657"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "jig-ladder657"
+text = "Hilltop Jig, up the ladder."
+
+[[exercise]]
+id = "chain657"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 q 1+3+5, B3+F4+G4 q 1+4+5, C4+E4+G4 h 1+3+5 | G3+B3+D4 q 1+3+5, F#3+C4+D4 q 1+4+5, G3+B3+D4 h 1+3+5 | D4+F#4+A4 q 1+3+5, C#4+G4+A4 q 1+4+5, D4+F#4+A4 h 1+3+5 | A3+C#4+E4 q 1+3+5, G#3+D4+E4 q 1+4+5, A3+C#4+E4 h 1+3+5 | E4+G#4+B4 q 1+3+5, D#4+A4+B4 q 1+4+5, E4+G#4+B4 h 1+3+5"
+left = "C3 q 1, G2 q 5, C3 h 1 | G2 q 1, D2 q 5, G2 h 1 | D3 q 1, A2 q 5, D3 h 1 | A2 q 1, E2 q 5, A2 h 1 | E3 q 1, B2 q 5, E3 h 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "jig-ladder657"
+tempo = 84
+meter = [6, 8]
+ladder = { from = 84, to = 100, step = 4 }
+chords = { key = "E", hand = "left", pattern = "sixeight", progression = "I IV I V7 I IV V7 I vi IV ii V7 I IV V7 I" }
+right = "B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, G#5 e 3, F#5 e 2, E5 e 1, C#5 e 3, A4 e 2 | G#4 e 1, B4 e 2, E5 e 3, G#5 q 5, E5 e 3 | F#5 e 5, D#5 e 4, B4 e 3, A4 q 2, F#4 e 1 | B4 e 1, E5 e 2, G#5 e 3, B5 q 5, G#5 e 3 | C#6 q 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 e 3, D#5 e 2, B4 e 1 | E5 q 2, B4 e 1, E5 q. 2 | G#4 e 1, C#5 e 2, E5 e 3, G#5 q 5, E5 e 3 | A5 e 5, E5 e 3, C#5 e 2, A4 q 1, C#5 e 2 | F#5 e 4, A5 e 5, F#5 e 4, C#5 q 2, A4 e 1 | D#5 e 3, E5 e 4, F#5 e 5, B4 q 1, D#5 e 2 | E5 q 1, G#5 e 3, B5 q 5, G#5 e 3 | A5 e 4, C#6 e 5, A5 e 4, E5 q 2, C#5 e 1 | D#5 e 2, F#5 e 3, A5 e 5, F#5 q 3, D#5 e 2 | E5 q 3, B4 e 1, E5 q. 3"
+check = { window = 70 }

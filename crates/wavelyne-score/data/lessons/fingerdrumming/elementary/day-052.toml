@@ -1,0 +1,85 @@
+day = 52
+title = "Fills on the toms"
+minutes = 25
+gate = "two-beat-fill"
+
+[[step]]
+kind = "review"
+item = "day-051/fill-on-four"
+text = "Warm up: the one-beat fill on the snare, landing on the crash."
+
+[[step]]
+kind = "read"
+text = """
+Fills get their sound from moving around the drums: high to low, the way a drummer sweeps across the kit. You met the toms in the Beginner section's fills; there are four: the **high tom**, the **mid tom**, the **low tom** and the **floor tom**, lowest of all.
+
+The toms sit in different places in the two layouts, so which hand plays which tom depends on yours: follow the stage's hands. The rule underneath is simple: each hand takes the toms on its own side, and nothing crosses over.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "around-the-toms"
+view = "top"
+text = "A bar of sixteenths around the toms, high to low, then the landing. Watch which hand takes each tom."
+
+[[step]]
+kind = "try"
+exercise = "around-the-toms"
+text = "At your own pace. Find each tom with the hand the stage shows."
+
+[[step]]
+kind = "timed"
+exercise = "around-the-toms"
+text = "With the click. Move to the next tom right on the beat, without a gap."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms out to the sides, and sit back down with your wrists up."
+
+[[step]]
+kind = "read"
+text = """
+Today's fill takes two beats: "3-e-and-a" on the snare, hand to hand, then "4-e" on the high tom and "and-a" on the mid tom, falling into the crash.
+
+Moving from the snare to the toms is where fills stumble. Keep the count steady and let the hands travel; the time doesn't wait for them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-beat-fill"
+text = "Two-bar phrases with the click on two and four, the fill on beats 3 and 4."
+
+[[step]]
+kind = "timed"
+exercise = "two-beat-fill"
+text = "A little faster each time you pass. Snare, high tom, mid tom, crash."
+
+[[step]]
+kind = "perform"
+exercise = "two-beat-fill"
+text = "One take, start to finish, every fill landing on 1."
+
+[[step]]
+kind = "read"
+text = """
+That's a two-beat fill moving onto the toms. Tomorrow the fill fills a whole bar, and the phrases grow to four bars.
+"""
+
+[[exercise]]
+id = "around-the-toms"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = ".... .... .... .... | x... .... .... ....", tom1 = "xxxx .... .... .... | .... .... .... ....", tom2 = ".... xxxx .... .... | .... .... .... ....", tom3 = ".... .... xxxx .... | .... .... .... ....", floor = ".... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | x... .... .... ...." }
+check = { window = 100 }
+
+[[exercise]]
+id = "two-beat-fill"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... .... .... | x... .... .... ....", snare = ".... x... .... x... | .... x... xxxx .... | .... x... .... x... | .... x... xxxx .... | .... .... .... ....", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1R2 R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L2 R2 L2 - - - -  L1- R2 L2R2 R2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L2 R2 L2 - - - -  L1-" }
+check = { window = 100 }

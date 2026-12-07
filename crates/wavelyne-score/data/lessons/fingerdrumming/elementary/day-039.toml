@@ -1,0 +1,96 @@
+day = 39
+title = "Two-bar grooves"
+minutes = 25
+gate = "two-bar-groove"
+
+[[step]]
+kind = "review"
+item = "day-038/double-kick"
+text = "Warm up: the double kick."
+
+[[step]]
+kind = "read"
+text = """
+Most grooves aren't one bar long but two. The first bar **asks** and the second **answers**: the same hats and snare, with the kick changing in the second bar to lead back round to the start.
+
+To keep your place, count the bar number on the 1: "ONE-e-and-a, 2-e-and-a, 3-e-and-a, 4-e-and-a, TWO-e-and-a, 2-e-and-a …". Then you always know which bar you're in.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's question bar has the kick on the "a" of 2, from Day 36. The answer bar puts a kick on the "e" of 3, then a double on the "and-a" of 4 that runs straight into the next 1. On the "and" of 4 the hat opens, as you learned in the Beginner section, and the closed hat on the next 1 shuts it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "call-and-answer"
+view = "top"
+text = "The two bars, once through. Count the bar numbers along with it."
+
+[[step]]
+kind = "try"
+exercise = "call-and-answer"
+text = "At your own pace. Bar one, then bar two."
+
+[[step]]
+kind = "timed"
+exercise = "call-and-answer"
+text = "With the click. Say the bar number out loud on each 1."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and hum the groove's kick pattern to yourself for a few breaths, hands resting."
+
+[[step]]
+kind = "read"
+text = """
+A groove you know by heart frees your eyes and your attention for listening. After a couple of takes with the sheet, you'll play it with the sheet and the pad guides hidden. If you lose it, the two bars are short: picture the answer bar's double and you'll find your way back.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "two-bar-groove"
+text = "Four bars, the click only on beat one, a little faster each time you pass."
+
+[[step]]
+kind = "timed"
+exercise = "two-bar-groove"
+memory = true
+reps = 2
+text = "Now from memory: the sheet and the guides are hidden."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play freely for a minute: keep the question bar as it is and make up your own answer bar. Any kick spots you like, as long as the hats and the snare stay put."
+
+[[step]]
+kind = "perform"
+exercise = "two-bar-groove"
+text = "One take, start to finish, the click on beat one."
+
+[[step]]
+kind = "read"
+text = """
+That's the two-bar groove: a question and an answer. Tomorrow the sixteenths come back to the hat, over these same kicks.
+"""
+
+[[exercise]]
+id = "call-and-answer"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..xx", snare = ".... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x...", openhat = ".... .... .... .... | .... .... .... ..x.", sticking = "L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 L1R2 L1" }
+check = { window = 100 }
+
+[[exercise]]
+id = "two-bar-groove"
+tempo = 88
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. ..xx | x... ...x x... .... | x... .... .x.. ..xx", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x...", openhat = ".... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... ..x.", sticking = "L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 L1R2 L1  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 L1R2 L1" }
+check = { window = 100 }

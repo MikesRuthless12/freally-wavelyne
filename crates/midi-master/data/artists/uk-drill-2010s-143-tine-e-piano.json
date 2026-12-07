@@ -1,0 +1,168 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-143-tine-e-piano",
+  "type": "artist",
+  "name": "UK Drill 2010s · 143 BPM · tine e-piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2017-present",
+  "genres": [
+    "rap",
+    "drill",
+    "trap"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "uk-underground",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 142,
+      "max": 149,
+      "mode": 143
+    },
+    "keys": {
+      "values": [
+        "Em",
+        "Bm"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "humanize": {
+      "quantizeStrength": 0.72,
+      "velocityVar": 0.22
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "halftime_3",
+      "offSnare": {
+        "pos": [
+          "4"
+        ],
+        "prob": 0.25
+      }
+    },
+    "hihat": {
+      "velocities": {
+        "main": [
+          0.58,
+          0.92
+        ],
+        "ghost": [
+          0.28,
+          0.55
+        ]
+      }
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.6,
+      "slidesPer4Bars": [
+        3,
+        4
+      ],
+      "portamentoMs": [
+        25,
+        45
+      ],
+      "longDownGlideProb": 0.5,
+      "register": [
+        22,
+        34
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      52,
+      76
+    ],
+    "densityPerBar": [
+      3,
+      5
+    ],
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "densityRatio": 0.3,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.6,
+      "seventh": 0.32,
+      "ninth": 0.08
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "kit": {
+    "preview": "drill-default"
+  }
+}

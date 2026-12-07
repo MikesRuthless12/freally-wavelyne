@@ -1,0 +1,100 @@
+day = 72
+title = "Blues licks in the box"
+minutes = 25
+gate = "blues-licks"
+
+[[step]]
+kind = "review"
+item = "day-071/shuffle-changes"
+text = "Warm up: the shuffle on A, D, A and E."
+
+[[step]]
+kind = "read"
+text = """
+Back to the A minor box at the 5th fret, now over the blues. The chords are major-sounding sevenths, the scale is minor, and the rub between the two is the blues' own sound: that's why the minor pentatonic is the blues guitarist's home.
+
+Today's licks swing, like the shuffle. The first starts on the high A, repeats it, reaches to C, and falls through G and E to the D and C on the G string, landing on the A on the D string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-lick-a"
+view = "front"
+text = "The first blues lick, swung."
+
+[[step]]
+kind = "try"
+exercise = "blues-lick-a"
+text = "Wait mode: learn its notes."
+
+[[step]]
+kind = "timed"
+exercise = "blues-lick-a"
+text = "In time, swung: long, short, long, short."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+The second lick stays low in the box: G, A, C, A, G and E, then D, E and G, and home to A. Played after the first, it answers it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-licks"
+view = "front"
+text = "Both licks: a high phrase, a low answer."
+
+[[step]]
+kind = "timed"
+exercise = "blues-licks"
+text = "In time, swung, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "blues-licks"
+text = "One take: both licks."
+
+[[step]]
+kind = "free"
+seconds = 120
+exercise = "blues-backing"
+text = "The stage shuffles the twelve bars. Play the two licks over them, then make up your own: short phrases from the box, rests between them, and land on A when the A comes back."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 72: blues licks, and your first time soloing over a blues. Tomorrow, a riff that travels through the twelve bars.
+"""
+
+[[exercise]]
+id = "blues-lick-a"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "pick"
+tab = "1:5 e 1, 1:5 e 1, 1:8 e 4, 1:5 e 1, 2:8 q 4, 2:5 q 1 | 3:7 e 3, 3:5 e 1, 4:7 q 3, r h"
+check = { window = 100 }
+
+[[exercise]]
+id = "blues-licks"
+tempo = 72
+meter = [4, 4]
+swing = true
+click = "all"
+picking = "pick"
+ladder = { from = 64, to = 88, step = 4 }
+tab = "1:5 e 1, 1:5 e 1, 1:8 e 4, 1:5 e 1, 2:8 q 4, 2:5 q 1 | 3:7 e 3, 3:5 e 1, 4:7 q 3, r h | 4:5 e 1, 4:7 e 3, 3:5 e 1, 4:7 e 3, 4:5 q 1, 5:7 q 3 | 5:5 e 1, 5:7 e 3, 4:5 q 1, 4:7 h 3"
+check = { window = 100 }
+
+[[exercise]]
+id = "blues-backing"
+tempo = 76
+meter = [4, 4]
+swing = true
+picking = "strum"
+tab = "5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3 | 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3, 4:0+3:2 e 0+1, 4:0+3:2 e 0+1, 4:0+3:4 e 0+3, 4:0+3:4 e 0+3 | 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3, 5:0+4:2 e 0+1, 5:0+4:2 e 0+1, 5:0+4:4 e 0+3, 5:0+4:4 e 0+3 | 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3, 6:0+5:2 e 0+1, 6:0+5:2 e 0+1, 6:0+5:4 e 0+3, 6:0+5:4 e 0+3"

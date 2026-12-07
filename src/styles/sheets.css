@@ -1,0 +1,414 @@
+/*
+ * ⛔⛔ **THE SHEETS PANEL** — Phase M4, TASK-393/394 (Freally Handscore's `sheettray.css` and
+ * `sheetreader.css` at `7949472`, on Wavelyne's tokens and the Freally UI kit's: nothing here names
+ * a colour of its own). Imported by `components/sheets/SheetsPanel.tsx`, as the stage's are.
+ *
+ * - ⛔ **The tray is the panel's top band, never over the view** (owner, 2026-11-02): the full
+ *   score's chip, then the tracks' chips scrolling sideways when they outrun it, then the slider
+ *   and the PDF and Print icons — which wrap under the chips where the panel is narrow.
+ * - ⛔ **THE LAYOUT PASS** (TASK-437I, direction C): the tray and the reader's bar sit on the
+ *   chassis with a lit edge under them; PDF, Print, Back and the sections are the kit's icons (its
+ *   own `kit.css`); the reader's page and section are a display window. No rendered key: the
+ *   panel is for reading.
+ * - ⛔ **Every toggle: gray off, white under the pointer, Freally green on** — under the pointer
+ *   too, each on rule with a `:hover` selector of its own so it outranks the hover
+ *   (`styles/toggles.test.ts` reads this file; `components/sheets/sheets.css.test.ts` pins it).
+ *   The chip's M, S and Lock are the hardware set's LED keys, lit in their own render.
+ * - ⛔ The fleet cursor: the hand is asked for here, never inline; the grip's grab is a cursor that
+ *   means something, so it stays the system's.
+ */
+
+.wavelyne-sheets-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* ── The tray (TASK-393) ─────────────────────────────────────────────────── */
+
+.wavelyne-sheets-tray {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--kit-chassis);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+/* ⛔ The tracks' chips: one row, scrolling sideways when full — never wrapping over the sheets. */
+.wavelyne-sheets-chips {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+}
+
+.wavelyne-sheets-chip {
+  --hard-toggle-size: var(--strip-key-size);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px 3px 3px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  border-top: 3px solid var(--color-text-3);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-float);
+}
+
+.wavelyne-sheets-chip[data-sheet='score'] {
+  border-top-color: var(--color-primary);
+}
+
+/* A track past the bound keeps its chip, and says why in the error's colour. */
+.wavelyne-sheets-chip[data-too-many] {
+  border-top-color: var(--color-error);
+}
+
+.wavelyne-sheets-chip-why {
+  padding-inline: var(--space-1);
+  color: var(--color-error);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.wavelyne-sheets-chip-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ⛔ A chip's name opens its sheet: a toggle, pressed while its sheet is open. */
+.wavelyne-sheets-chip-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 3px var(--space-2);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-2);
+  background: none;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  cursor: pointer;
+}
+
+.wavelyne-sheets-chip-name:hover:not(:disabled) {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+
+.wavelyne-sheets-chip-name[aria-pressed='true'],
+.wavelyne-sheets-chip-name[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+.wavelyne-sheets-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The key that opens the sheet (1–9), drawn as a keycap. */
+.wavelyne-sheets-key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 16px;
+  block-size: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  color: inherit;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+/* ⛔ The drag grip (TASK-393, FR-089): a toggle as the arrangement's handle is — picked or not. */
+.wavelyne-sheets-grip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 22px;
+  block-size: 24px;
+  padding: 0 3px;
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--color-text-2);
+  background: none;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.wavelyne-sheets-grip:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-text-2);
+}
+
+.wavelyne-sheets-grip[aria-pressed='true'],
+.wavelyne-sheets-grip[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+  border-color: var(--color-primary-ink);
+}
+
+.wavelyne-sheets-grip:active {
+  cursor: grabbing;
+}
+
+.wavelyne-sheets-grip-word {
+  white-space: nowrap;
+}
+
+.wavelyne-sheets-chip-name:focus-visible,
+.wavelyne-sheets-grip:focus-visible,
+.wavelyne-sheets-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* The slider and the PDF and Print icons, at the band's end — under the chips where narrow. */
+.wavelyne-sheets-tools {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ⛔ The Audio ↔ MIDI balance (TASK-393B): the rendered slider between its two words. */
+.wavelyne-sheets-balance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wavelyne-sheets-balance .wavelyne-hard-range {
+  inline-size: 8rem;
+}
+
+/* ── The desk: every sheet, small (TASK-394) ─────────────────────────────── */
+
+.wavelyne-sheets-desk {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-3);
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.wavelyne-sheets-card-item {
+  display: flex;
+}
+
+.wavelyne-sheets-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  inline-size: 166px;
+  padding: var(--space-1);
+  font: inherit;
+  color: var(--color-text-2);
+  text-align: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.wavelyne-sheets-card:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-text-2);
+}
+
+/* A sheet's first page, the paper's own shape. */
+.wavelyne-sheets-card-page {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 600 / 848;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border-radius: 2px;
+}
+
+.wavelyne-sheets-card-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.wavelyne-sheets-card-why {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  color: var(--color-error);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.wavelyne-sheets-card-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── The reader (TASK-394) ───────────────────────────────────────────────── */
+
+.wavelyne-sheets-reader {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+
+.wavelyne-sheets-reader-bar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--kit-chassis);
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-sheets-reader-name {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.wavelyne-sheets-reader-detail {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+/* ⛔ The section navigator: ONE icon that opens the menu of every section (THE LAYOUT PASS). */
+.wavelyne-sheets-sections {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ⛔ The reader's readout — the page it is on, the section the playhead is in: a display window,
+   its figures in the mono stack (direction C's display strip, one line high). */
+.wavelyne-sheets-reader-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 28px;
+  padding-inline: var(--space-2);
+  color: var(--color-display-label);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--color-display-bg);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-sheets-reader-section {
+  padding-inline-start: var(--space-2);
+  color: var(--color-display-ink);
+  border-inline-start: 1px solid var(--color-ctl-line);
+  text-shadow: var(--kit-display-glow);
+}
+
+/* A column, not a grid: a grid's rows took a page's height from its content, not its shape. */
+.wavelyne-sheets-reader-pages {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--color-bg);
+}
+
+/* A page: the paper's own shape, its canvas filling it — the panel's width, or narrower and
+   centred where its tallest line must fit the height (a full score). */
+.wavelyne-sheets-reader-page {
+  flex: none;
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border-radius: 2px;
+  box-shadow: var(--shadow-float);
+}
+
+.wavelyne-sheets-reader-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Why a sheet cannot be read: past the bound, no notes, not engraved. */
+.wavelyne-sheets-why {
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--color-text-2);
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* ⛔ § 8.11's *Empty*: no MIDI track to engrave. */
+.wavelyne-sheets-empty {
+  display: grid;
+  flex: 1 1 0;
+  place-content: center;
+  min-height: 0;
+  padding: var(--space-6);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.wavelyne-sheets-empty h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-h2);
+}
+
+.wavelyne-sheets-empty p {
+  max-width: 520px;
+  margin: 0;
+  color: var(--color-text-2);
+  line-height: 1.55;
+}

@@ -1,0 +1,79 @@
+day = 94
+title = "Paradiddles on the snare and toms"
+minutes = 25
+gate = "para-around"
+
+[[step]]
+kind = "review"
+item = "day-093/para-groove-four"
+text = "Warm up: the paradiddle groove with the kick."
+
+[[step]]
+kind = "read"
+text = """
+The paradiddle splits onto any two pads. Today the right hand goes to the **high tom** and the left stays on the snare: the same sticking as the hat groove, but now the hat's part is played on a drum.
+
+The accents stay on the first hit of each group, so they fall on the tom and the snare in turn. It makes a rolling, rumbling pattern.
+"""
+
+[[step]]
+kind = "try"
+exercise = "para-tom-snare"
+text = "In Wait mode: the right hand on the high tom, the left on the snare."
+
+[[step]]
+kind = "timed"
+exercise = "para-tom-snare"
+text = "In time, an accent on every click."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole paradiddle moves, a group to a pad: R L R R on the high tom, L R L L on the mid tom, R L R R on the low tom, L R L L on the floor tom. Each accent marks a new group and a new tom.
+
+A bar on the snare first, then the bar down the toms, the same again, and the crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "para-around"
+slow = true
+text = "At half speed: the snare, down the toms, the snare, the toms, the crash."
+
+[[step]]
+kind = "try"
+exercise = "para-around"
+text = "In Wait mode, an accent on each new tom."
+
+[[step]]
+kind = "timed"
+exercise = "para-around"
+text = "Faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "para-around"
+text = "One take, and let the crash ring."
+
+[[exercise]]
+id = "para-tom-snare"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 16, snare = ".x.. X.xx .x.. X.xx | .x.. X.xx .x.. X.xx", tom1 = "X.xx .x.. X.xx .x.. | X.xx .x.. X.xx .x..", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "para-around"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, snare = "Xxxx Xxxx Xxxx Xxxx | .... .... .... .... | Xxxx Xxxx Xxxx Xxxx | .... .... .... .... | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", tom1 = ".... .... .... .... | Xxxx .... .... .... | .... .... .... .... | Xxxx .... .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... Xxxx .... .... | .... .... .... .... | .... Xxxx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... Xxxx .... | .... .... .... .... | .... .... Xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... Xxxx | .... .... .... .... | .... .... .... Xxxx | .... .... .... ....", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL R" }
+check = { window = 80, accents = "written" }

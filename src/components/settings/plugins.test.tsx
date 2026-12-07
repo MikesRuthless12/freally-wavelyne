@@ -14,7 +14,7 @@
  *  - A blocked plugin is **shown**, with what happened and a way back.
  */
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
@@ -23,19 +23,33 @@ import type { PluginsState } from '../../bindings/PluginsState';
 import { resetBrowserForTest } from '../../state/browser';
 import { resetPreviewForTest } from '../../state/preview';
 import { resetPluginsForTest, usePlugins } from '../../state/plugins';
+import { applySettings, useSettingsDraft } from '../../state/settingsDraft';
 import { useMixer } from '../../state/seam';
-import { PluginsTab } from '../explorer/PluginsTab';
+import { ExplorerPanel } from '../explorer/ExplorerPanel';
 
 import { PluginsSection } from './PluginsSection';
 
 /**
  * ⛔ **What `browser_place` answers**, set per test.
  *
- * ⚠ Ronin's own devices reach the browser through this now, not through the
- * scan index — they have their own places. A test about finding `Vise` by the
+ * ⚠ Wavelyne's own devices reach the browser through this now, not through the
+ * scan index — they have their own places. A test about finding `Wavelyne Compressor` by the
  * word *compressor* has to go where that list is.
  */
 let placeRows: unknown = [];
+
+/**
+ * ⛔⛔ **WHAT `browser_place` ANSWERS FOR *Plugins* — KEPT IN STEP WITH THE
+ * STORE BY [`show`].**
+ *
+ * ▶ **The browser lists what the BACKEND returns**, and these four tests were
+ * green for a while against a list the component built for itself out of the
+ * plugins store. `browser_place` was being called for this place and its answer
+ * thrown away, so a filter on the backend's list changed nothing on screen and
+ * no gate could tell. Answering it here from the same fixture is what makes the
+ * mock resemble the product.
+ */
+let scannedRows: unknown = [];
 
 /** ⛔ **What `preview_browse` answers**, set per test. */
 let folderListing: unknown = { path: '', parent: null, entries: [], hasRoot: false };
@@ -45,20 +59,22 @@ const { callBackend, hasBackend, theDefaultBackend } = vi.hoisted(() => {
     // ⛔ **The browser's home screen has to come back**, or there is no *Plugins*
     // row to click and every test below selects nothing — which is the shape a
     // gate takes when it silently stops checking. The four places are what
-    // `ronin_app::preview::home` answers.
+    // `wavelyne_app::preview::home` answers.
     if (command === 'preview_browse') {
       return Promise.resolve(folderListing);
     }
     if (command === 'browser_place') {
-      return Promise.resolve(placeRows);
+      // ⚠ The real `browser_place` branches on the place too — `plugin_rows`
+      // for *Plugins*, `devices_in` for Wavelyne's own.
+      return Promise.resolve(_args?.['place'] === 'plugins' ? scannedRows : placeRows);
     }
     if (command === 'browser_home') {
       return Promise.resolve({
         places: [
-          { place: 'instruments', labelKey: 'places.instruments', count: 11 },
-          { place: 'audioEffects', labelKey: 'places.audioEffects', count: 42 },
-          { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16 },
-          { place: 'plugins', labelKey: 'places.plugins', count: 0 },
+          { place: 'instruments', labelKey: 'places.instruments', count: 11, needsNotes: true },
+          { place: 'audioEffects', labelKey: 'places.audioEffects', count: 42, needsNotes: false },
+          { place: 'midiEffects', labelKey: 'places.midiEffects', count: 16, needsNotes: true },
+          { place: 'plugins', labelKey: 'places.plugins', count: 0, needsNotes: false },
         ],
         roots: [],
       } as unknown);
@@ -104,6 +120,21 @@ function state(extra: Partial<PluginsState> = {}): PluginsState {
 
 function show(value: PluginsState): void {
   usePlugins.setState({ state: value, loaded: true, problem: undefined });
+  // ⚠ **And the browser's answer with it.** `wavelyne_app::preview::plugin_rows`
+  // is what this mirrors: the stock format is dropped, and the row carries the
+  // uid the host loads by.
+  scannedRows = value.index.plugins
+    .filter((plugin) => plugin.descriptor.format !== 'stock')
+    .map((plugin) => ({
+      typeId: plugin.descriptor.identity.uid,
+      name: plugin.descriptor.identity.name,
+      whatItIs: `${plugin.descriptor.identity.vendor} · ${plugin.descriptor.format}`,
+      canHear: false,
+      needsSample: false,
+      pitchMod: false,
+      family: '',
+      roles: [],
+    }));
 }
 
 describe('where a scan looks', () => {
@@ -117,11 +148,13 @@ describe('where a scan looks', () => {
     callBackend.mockReset();
     callBackend.mockImplementation(theDefaultBackend);
     resetPluginsForTest();
+    useSettingsDraft.setState({ staged: new Map(), restorers: new Map() });
     // ⚠ The browser is a module singleton; without this the second test
     // in this file starts wherever the first one navigated to.
     resetBrowserForTest();
     resetPreviewForTest();
     placeRows = [];
+    scannedRows = [];
     folderListing = { path: '', parent: null, entries: [], hasRoot: false };
   });
 
@@ -142,6 +175,8 @@ describe('where a scan looks', () => {
     expect(screen.getByTestId(`plugin-path-remove-${MINE}`)).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('checkbox')[0] as HTMLElement);
+    // ⚠ Staged, written by Apply (2026-11-17: Settings saves nothing until Apply or OK).
+    await act(() => applySettings());
     await waitFor(() => {
       expect(callBackend).toHaveBeenCalledWith('plugins_set_folder_enabled', {
         path: STANDARD,
@@ -164,7 +199,9 @@ describe('where a scan looks', () => {
     render(<PluginsSection />);
     const add = screen.getByTestId('plugin-path-add');
     expect(add).toBeDisabled();
-    expect((add.getAttribute('title') ?? '').toLowerCase()).toContain('five');
+    // ⛔ THE LAYOUT PASS (TASK-437I): a small icon now, so the reason is its
+    // tooltip (the kit's `data-tip`), not a `title`.
+    expect((add.getAttribute('data-tip') ?? '').toLowerCase()).toContain('five');
   });
 
   it('says how many of your own folders are left', () => {
@@ -188,12 +225,13 @@ describe('where a scan looks', () => {
 
   it('asks Rust for the picker rather than typing a path', async () => {
     // ⛔ The operating system's own folder picker, from inside a command — so
-    // it costs no capability. See `plugins_add_folder`.
+    // it costs no capability. See `plugins_pick_folder`: it chooses, and the add
+    // waits for Settings' Apply (2026-11-17).
     show(state());
     render(<PluginsSection />);
     fireEvent.click(screen.getByTestId('plugin-path-add'));
     await waitFor(() => {
-      expect(callBackend).toHaveBeenCalledWith('plugins_add_folder', undefined);
+      expect(callBackend).toHaveBeenCalledWith('plugins_pick_folder');
     });
   });
 });
@@ -223,9 +261,196 @@ describe('the plugins tab', () => {
     fireEvent.click(await screen.findByTestId('browser-place-plugins'));
   }
 
+  /**
+   * ⛔⛔ **AN AUDIO LANE IS TOLD IT CANNOT USE MIDI EFFECTS.**
+   *
+   * ▶ Owner, 2026-09-04: *"if you click on MIDI Effects when you have an Audio
+   * track selected, then it should say so somewhere"* — and explicitly not by
+   * emptying the list.
+   */
+  it('⛔ says so when the selected lane cannot use the category, and does not empty it', async () => {
+    useMixer.setState({
+      selected: TRACK,
+      strips: [{ trackId: TRACK, kind: 'audio' } as never],
+    });
+    placeRows = [
+      {
+        typeId: 'arp',
+        name: 'Arpeggiator',
+        whatItIs: '',
+        canHear: false,
+        needsSample: false,
+        pitchMod: false,
+        family: '',
+        roles: [],
+      },
+    ];
+    show(state());
+    render(<ExplorerPanel />);
+    fireEvent.click(await screen.findByTestId('browser-place-midiEffects'));
+    expect(await screen.findByTestId('browser-wrong-lane')).toBeInTheDocument();
+    // ⛔ **And the device is still listed.** Hiding Wavelyne's own is the thing the
+    // owner ruled out; the notice is the whole of the change.
+    expect(await screen.findByTestId('browser-devices')).toHaveTextContent('Arpeggiator');
+  });
+
+  /** ⚠ **And a MIDI lane is told nothing**, because there is nothing to say. */
+  it('says nothing when the lane fits the category', async () => {
+    useMixer.setState({
+      selected: TRACK,
+      strips: [{ trackId: TRACK, kind: 'midi' } as never],
+    });
+    show(state());
+    render(<ExplorerPanel />);
+    fireEvent.click(await screen.findByTestId('browser-place-midiEffects'));
+    await screen.findByTestId('browser-devices');
+    expect(screen.queryByTestId('browser-wrong-lane')).toBeNull();
+  });
+
+  /**
+   * ⛔⛔ **CHANGING LANE RE-READS THE LIST.**
+   *
+   * ▶ Owner: *"it just depends on which lane is selected"*. The backend does the
+   * filtering, so without this re-read a producer moving from an audio track to
+   * a MIDI one keeps looking at the audio track's shorter list.
+   */
+  it('⛔ re-reads the place when the selected lane changes', async () => {
+    useMixer.setState({
+      selected: TRACK,
+      strips: [{ trackId: TRACK, kind: 'audio' } as never],
+    });
+    show(state());
+    render(<ExplorerPanel />);
+    await openPlugins();
+    const before = callBackend.mock.calls.filter(([command]) => command === 'browser_place').length;
+
+    await act(async () => {
+      useMixer.setState({ strips: [{ trackId: TRACK, kind: 'midi' } as never] });
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      const after = callBackend.mock.calls.filter(
+        ([command]) => command === 'browser_place',
+      ).length;
+      expect(after).toBeGreaterThan(before);
+    });
+    // ⚠ **And it sent the NEW lane**, not the one it was mounted with.
+    const last = callBackend.mock.calls.filter(([command]) => command === 'browser_place').at(-1);
+    expect((last?.[1] as { lane?: unknown } | undefined)?.lane).toBe('midi');
+  });
+
+  /**
+   * ⛔⛔ **A PLUGIN FOUND MID-SCAN APPEARS WITHOUT NAVIGATING AWAY.**
+   *
+   * ▶ Owner: *"the plugins should load into the list as they're found not all
+   * after"*. The scanner streaming into the store is only half of that — the
+   * list draws whichever plugins `browser_place` returned, and that is fetched
+   * on navigation. **Nothing re-fetched it while a scan ran**, so a streamed
+   * plugin sat in the store, undrawn, until the producer navigated.
+   *
+   * ⚠ **No gate could see it**, because every other test in this file seeds the
+   * store *before* rendering. This one changes the store while the list is on
+   * screen, which is what a scan actually does.
+   */
+  it('⛔ draws a plugin that arrives while the list is already open', async () => {
+    const plugin = (uid: string, name: string) => ({
+      descriptor: {
+        identity: { uid, name, vendor: 'Soundlab', version: '1' },
+        format: 'vst3' as const,
+        path: `D:/Plugins/${name}.vst3`,
+        domain: 'audio' as const,
+        hasEditor: true,
+        whatItIs: '',
+      },
+      key: { path: `D:/Plugins/${name}.vst3`, modified: 1, size: 1 },
+    });
+
+    show(state({ index: { plugins: [plugin('a', 'Alpha')], blocked: [] } }));
+    render(<ExplorerPanel />);
+    await openPlugins();
+    expect(await screen.findByTestId('plugin-a')).toBeInTheDocument();
+
+    // ⚠ The scan finds a second one — the store changes under a list that is
+    // already on screen, exactly as a poll mid-walk does.
+    await act(async () => {
+      show(
+        state({
+          index: { plugins: [plugin('a', 'Alpha'), plugin('b', 'Beta')], blocked: [] },
+        }),
+      );
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByTestId('plugin-b')).toBeInTheDocument();
+    expect(screen.getByTestId('plugin-a')).toBeInTheDocument();
+  });
+
+  /**
+   * ⛔⛔ **THE ROW SHOWS THE NAME THE BACKEND SENT, NOT THE RAW DESCRIPTOR.**
+   *
+   * ▶ `plugin_rows` sets `name` to `PluginIdentity::display_name()`, which
+   * collapses `Soundlab 8BIT/1 - Soundlab 8BIT` to `Soundlab 8BIT`. The browser
+   * rendered `plugin.descriptor.identity.name` instead, so the row showed the
+   * doubled name while the window that opened from it showed the collapsed one
+   * — exactly the *"cannot match the window to the row"* symptom the collapse
+   * was added to remove.
+   *
+   * ⚠ **The rule itself is NOT re-implemented here.** This overrides the
+   * backend's answer with a value that is deliberately unlike the descriptor's,
+   * so the only way to pass is to render what the backend said. The rule has
+   * five gates of its own in `wavelyne-project`.
+   */
+  it('⛔ draws the name the backend sent, not the raw descriptor name', async () => {
+    show(
+      state({
+        index: {
+          plugins: [
+            {
+              descriptor: {
+                identity: {
+                  uid: 'com.soundlab.8bit',
+                  name: 'Soundlab 8BIT/1 - Soundlab 8BIT',
+                  vendor: 'Soundlab',
+                  version: '1',
+                },
+                format: 'vst3' as const,
+                path: 'D:/Plugins/8BIT.vst3',
+                domain: 'audio' as const,
+                hasEditor: true,
+                whatItIs: '',
+              },
+              key: { path: 'D:/Plugins/8BIT.vst3', modified: 1, size: 1 },
+            },
+          ],
+          blocked: [],
+        },
+      }),
+    );
+    // ⚠ After `show`, because `show` fills this from the fixture.
+    scannedRows = [
+      {
+        typeId: 'com.soundlab.8bit',
+        name: 'Soundlab 8BIT',
+        whatItIs: 'Soundlab · vst3',
+        canHear: false,
+        needsSample: false,
+        pitchMod: false,
+        family: '',
+        roles: [],
+      },
+    ];
+
+    render(<ExplorerPanel />);
+    await openPlugins();
+    const row = await screen.findByTestId('plugin-com.soundlab.8bit');
+    expect(row).toHaveTextContent('Soundlab 8BIT');
+    expect(row.textContent ?? '').not.toContain('/1 - ');
+  });
+
   it('is honest when nothing has been found yet', async () => {
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     expect(await screen.findByTestId('plugins-none')).toBeInTheDocument();
   });
@@ -233,7 +458,7 @@ describe('the plugins tab', () => {
   it('⛔ says which file a running scan is looking at, by name', () => {
     // The one a producer needs to see is the one that is about to hang.
     show(state({ scanning: { done: 3, total: 40, current: 'Surge XT.clap' } }));
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     const progress = screen.getByTestId('plugins-progress').textContent ?? '';
     expect(progress).toContain('Surge XT.clap');
     expect(progress).toContain('3');
@@ -242,10 +467,11 @@ describe('the plugins tab', () => {
 
   it('⚠ Rescan is refused while one is running, and says so', () => {
     show(state({ scanning: { done: 0, total: 1, current: 'x.clap' } }));
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     const rescan = screen.getByTestId('plugins-rescan');
     expect(rescan).toBeDisabled();
-    expect(rescan.getAttribute('title') ?? '').not.toBe('');
+    // ⚠ On the kit's tooltip (TASK-437I): its name, and why.
+    expect(rescan.getAttribute('data-tip') ?? '').toContain('already running');
   });
 
   it('⛔ shows a blocked plugin with what happened and a way back', () => {
@@ -261,7 +487,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     const blocked = screen.getByTestId('plugins-blocked').textContent ?? '';
     expect(blocked).toContain('Bad.vst3');
     expect(blocked).toContain('did not answer');
@@ -294,11 +520,11 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     const add = await screen.findByTestId('plugin-add-org.surge.xt');
     expect(add).toBeDisabled();
-    expect(add.getAttribute('title') ?? '').not.toBe('');
+    expect(add.getAttribute('data-tip') ?? '').toContain('Select a track first');
   });
 
   it('adds a plugin onto the end of the selected track’s chain', async () => {
@@ -328,7 +554,7 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     fireEvent.click(await screen.findByTestId('plugin-add-org.surge.xt'));
     await waitFor(() => {
@@ -362,58 +588,58 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'valhalla' } });
     expect(await screen.findByTestId('plugin-a')).toBeInTheDocument();
     expect(screen.queryByTestId('plugin-b')).toBeNull();
   });
 
-  it("⛔ finds one of Ronin's own by what it IS, not only by what it is called", async () => {
+  it("⛔ finds one of Wavelyne's own by what it IS, not only by what it is called", async () => {
     // ⛔⛔ § 1: *"the search index over that column is not optional — it is the
     // only thing making an evocative name usable, and shipping the names
-    // without it makes the whole set worse than generic ones."* `Vise` is a
+    // without it makes the whole set worse than generic ones."* `Wavelyne Compressor` is a
     // compressor and nothing about the word says so.
     //
-    // ⚠ **Asked of a PLACE, not of the plugin list.** Ronin's own devices reach
+    // ⚠ **Asked of a PLACE, not of the plugin list.** Wavelyne's own devices reach
     // the browser through `browser_place` now — the scan index carries them for
     // the rack's sake, but the browser draws them from the roster, under
     // *Audio Effects*. The rule is the same; the list moved.
     placeRows = [
       {
-        typeId: 'vise',
-        name: 'Vise',
+        typeId: 'compressor',
+        name: 'Wavelyne Compressor',
         whatItIs: 'clean compressor, four modelled circuits',
         canHear: false,
         needsSample: false,
       },
       {
-        typeId: 'chamber',
-        name: 'Chamber',
+        typeId: 'reverb',
+        name: 'Wavelyne Reverb',
         whatItIs: 'the room reverb',
         canHear: false,
         needsSample: false,
       },
     ];
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-audioEffects'));
     fireEvent.change(screen.getByTestId('plugins-filter'), { target: { value: 'compressor' } });
-    expect(await screen.findByTestId('browser-device-vise')).toBeInTheDocument();
-    expect(screen.queryByTestId('browser-device-chamber')).toBeNull();
+    expect(await screen.findByTestId('browser-device-compressor')).toBeInTheDocument();
+    expect(screen.queryByTestId('browser-device-reverb')).toBeNull();
   });
 
-  it("⛔ keeps Ronin's own OUT of Plugins, and labels a real one by its format", async () => {
+  it("⛔ keeps Wavelyne's own OUT of Plugins, and labels a real one by its format", async () => {
     // ⛔⛔ **TWO RULES, AND THE SECOND IS WHY THE FIRST MATTERS.**
     //
     // ▶ *Plugins* means somebody else's plugins — Ableton draws the same line.
-    // The scan index carries Ronin's own seventy-five as well, because that is
+    // The scan index carries Wavelyne's own seventy-five as well, because that is
     // what made the roster reachable at all; leaving them in this list would
     // show every one of them twice and make *Plugins* the only place anybody
     // needed.
     //
     // ⚠ **And the format is drawn from a record, not a ternary.** A two-branch
-    // expression over a three-variant type labelled all seventy-five of Ronin's
+    // expression over a three-variant type labelled all seventy-five of Wavelyne's
     // own "CLAP" the moment they reached a list — the defect this test was
     // written for, kept here on the format that still appears.
     show(
@@ -422,7 +648,12 @@ describe('the plugins tab', () => {
           plugins: [
             {
               descriptor: {
-                identity: { uid: 'vise', name: 'Vise', vendor: 'Ronin', version: '0.1.0' },
+                identity: {
+                  uid: 'compressor',
+                  name: 'Wavelyne Compressor',
+                  vendor: 'Wavelyne',
+                  version: '0.1.0',
+                },
                 format: 'stock' as const,
                 path: '',
                 domain: 'audio' as const,
@@ -447,13 +678,13 @@ describe('the plugins tab', () => {
         },
       }),
     );
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     await openPlugins();
 
     expect(await screen.findByTestId('plugin-org.surge.xt')).toHaveTextContent('CLAP');
     expect(
-      screen.queryByTestId('plugin-vise'),
-      "Ronin's own device is listed under Plugins, where it would appear twice",
+      screen.queryByTestId('plugin-compressor'),
+      "Wavelyne's own device is listed under Plugins, where it would appear twice",
     ).toBeNull();
   });
 
@@ -463,43 +694,46 @@ describe('the plugins tab', () => {
     // ▶ The rest of the instruments are samplers: their ▶ answers *"load a
     // sample into it"*, which is a true answer, so the button stays. ⚠ But a
     // caller that wants a device it can actually *hear* — the walkthrough, which
-    // screenshots a waveform — took the first ▶ it found, got `Armory`, and
+    // screenshots a waveform — took the first ▶ it found, got `Wavelyne Multisampler`, and
     // pictured the refusal under a caption promising a waveform. The button now
     // says which it is, so that caller can choose.
     placeRows = [
       {
-        typeId: 'armory',
-        name: 'Armory',
+        typeId: 'multisampler',
+        name: 'Wavelyne Multisampler',
         whatItIs: 'the sampler',
         canHear: false,
         needsSample: true,
       },
       {
-        typeId: 'crucible',
-        name: 'Crucible',
+        typeId: 'modelled_synth',
+        name: 'Wavelyne Modelled Synth',
         whatItIs: 'the analogue-modelled synth',
         canHear: true,
         needsSample: false,
       },
       {
-        typeId: 'vise',
-        name: 'Vise',
+        typeId: 'compressor',
+        name: 'Wavelyne Compressor',
         whatItIs: 'clean compressor',
         canHear: false,
         needsSample: false,
       },
     ];
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-instruments'));
 
-    expect(await screen.findByTestId('plugin-preview-crucible')).toHaveAttribute(
+    expect(await screen.findByTestId('plugin-preview-modelled_synth')).toHaveAttribute(
       'data-can-hear',
       'true',
     );
-    expect(screen.getByTestId('plugin-preview-armory')).toHaveAttribute('data-can-hear', 'false');
+    expect(screen.getByTestId('plugin-preview-multisampler')).toHaveAttribute(
+      'data-can-hear',
+      'false',
+    );
     expect(
-      screen.queryByTestId('plugin-preview-vise'),
+      screen.queryByTestId('plugin-preview-compressor'),
       'a compressor has no voice at all, so a ▶ on it can only ever refuse',
     ).toBeNull();
   });
@@ -516,7 +750,9 @@ describe('the plugins tab', () => {
     // ⚠ The device half was tested and this half was not, which is how a
     // half-wired filter ships looking complete.
     const home = {
-      places: [{ place: 'instruments', labelKey: 'places.instruments', count: 11 }],
+      places: [
+        { place: 'instruments', labelKey: 'places.instruments', count: 11, needsNotes: true },
+      ],
       roots: [{ name: 'Library', path: 'D:/Library' }],
     };
     vi.mocked(callBackend).mockImplementation((command: string) => {
@@ -529,13 +765,13 @@ describe('the plugins tab', () => {
       parent: null,
       hasRoot: true,
       entries: [
-        { name: 'Kick 909.wav', path: 'D:/Library/Kick 909.wav', isFolder: false },
-        { name: 'Snare Rim.wav', path: 'D:/Library/Snare Rim.wav', isFolder: false },
-        { name: 'Kicks', path: 'D:/Library/Kicks', isFolder: true },
+        { name: 'Kick 909.wav', path: 'D:/Library/Kick 909.wav', kind: 'audio' as const },
+        { name: 'Snare Rim.wav', path: 'D:/Library/Snare Rim.wav', kind: 'audio' as const },
+        { name: 'Kicks', path: 'D:/Library/Kicks', kind: 'folder' as const },
       ],
     };
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-root'));
     expect(await screen.findAllByTestId(/^browser-(file|folder)$/)).toHaveLength(3);
 
@@ -565,12 +801,16 @@ describe('the plugins tab', () => {
       },
     ];
     show(state());
-    render(<PluginsTab />);
+    render(<ExplorerPanel />);
     fireEvent.click(await screen.findByTestId('browser-place-instruments'));
 
     const row = await screen.findByTestId('browser-device-bowed.0');
     fireEvent.click(row);
-    expect(row, 'clicking a name does not select it').toHaveAttribute('aria-selected', 'true');
+    // ⚠ The selection is the grid row's (TASK-437I); the name is the cell the keys are heard on.
+    expect(row.closest('[role="row"]'), 'clicking a name does not select it').toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
 
     vi.mocked(callBackend).mockClear();
     fireEvent.keyDown(row, { key: 'ArrowLeft' });

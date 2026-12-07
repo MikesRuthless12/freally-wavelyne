@@ -1,0 +1,56 @@
+day = 1004
+title = "Hands together, slowly"
+minutes = 25
+gate = "es-1"
+
+[[step]]
+kind = "review"
+item = "day-1003/es-l1"
+text = "Warm up: the left hand with the pedal."
+
+[[step]]
+kind = "read"
+text = """
+Now both hands, slowly. Melody, chords and foot all at once is a lot to listen to, so give each a turn in your attention: one take listening only to the melody, one only to the chords, one only to the pedal.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-1"
+slow = true
+text = "Bars 1–8 together, at half speed."
+
+[[step]]
+kind = "try"
+exercise = "es-1"
+text = "Together, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break before the timed takes."
+
+[[step]]
+kind = "timed"
+exercise = "es-1"
+text = "In time from ♩ = 48. Each clean take moves the tempo up a step."
+
+[[step]]
+kind = "timed"
+exercise = "arp1004"
+text = "The E♭ arpeggio, hands together."
+
+[[exercise]]
+id = "es-1"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 48, to = 60, step = 4 }
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "arp1004"
+tempo = 84
+ladder = { from = 76, to = 88, step = 4 }
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }

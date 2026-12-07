@@ -13,9 +13,10 @@
  * ## ⚠ What was left behind, and why
  *
  * FMM's `typedNote` takes a `chordRow` — its chord mode replaces the home row
- * with scale degrees (its TASK-173). ⛔ Ronin has no chord mode, and porting the
- * parameter would be a branch nothing can ever take. It arrives with the
- * feature, if the feature arrives.
+ * with scale degrees (its TASK-173). ⛔ Wavelyne's Chords (Phase M3, TASK-381)
+ * is built at the door instead (`midiin.rs`): every key that reaches it — typed,
+ * clicked or played on a MIDI keyboard — becomes its chord there, so the bed
+ * keeps sending one note a key and needs no `chordRow`.
  */
 
 /** Semitones of the white keys within one octave: C D E F G A B. */
@@ -198,18 +199,4 @@ export function clampStart(startNote: number, octaves: number): number {
   const highest = MAX_NOTE + 1 - octaves * 12;
   const clamped = Math.min(Math.max(MIN_START, startNote), Math.max(MIN_START, highest));
   return Math.floor(clamped / 12) * 12;
-}
-
-/**
- * ⛔ **`60` → `C4`, the naming a DAW shows.**
- *
- * ⚠ **Sharps, never flats.** A key is one physical thing and `C#`/`D♭` are two
- * names for it; a board that showed both would be a board a player has to read
- * twice. Every DAW picks one, and the sharp is the one Ronin's piano roll, its
- * scale highlighting and `Freally MIDI Master`'s keyboard already use — which
- * matters more than the choice itself.
- */
-export function noteName(note: number): string {
-  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  return `${NAMES[note % 12]}${Math.floor(note / 12) - 1}`;
 }

@@ -1,0 +1,29 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "phonk-2010s-140-cowbell-gritty-808",
+  "type": "producer",
+  "name": "Phonk 2010s · 140 BPM · cowbell, gritty sub",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "phonk"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "phonk"
+  ],
+  "relatedGenres": [
+    "phonk",
+    "memphis-rap",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 150,
+      "mode": 140
+    },
+    "halfTime": false
+  }
+}

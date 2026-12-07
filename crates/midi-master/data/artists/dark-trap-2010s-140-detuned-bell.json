@@ -1,0 +1,278 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dark-trap-2010s-140-detuned-bell",
+  "type": "artist",
+  "name": "Dark Trap 2010s · 140 BPM · detuned bell",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dark-trap"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "rap",
+    "underground",
+    "lo-fi",
+    "horrorcore"
+  ],
+  "relatedGenres": [
+    "dark-trap",
+    "cloud-rap",
+    "emo-rap",
+    "lofi-hiphop",
+    "phonk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        118,
+        127
+      ],
+      "main": [
+        102,
+        117
+      ],
+      "ghost": [
+        44,
+        60
+      ]
+    },
+    "snare": {
+      "layered": false,
+      "transient": "medium",
+      "ghost": {
+        "prob": 0.12,
+        "pos": [
+          "4&"
+        ],
+        "vel": [
+          0.25,
+          0.4
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.12,
+      "rolls": {
+        "freqPerBar": 0
+      },
+      "openHat": {
+        "prob": 0.1,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "crash",
+        "ride",
+        "reverse"
+      ],
+      "densityPerBar": [
+        0,
+        2
+      ],
+      "gainOffsetDb": -4
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.08,
+      "distortion": "heavy",
+      "distortionWet": [
+        0.4,
+        0.6
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      66,
+      90
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "riff_loop",
+    "twoBarCellRepeat": true,
+    "halfStepDissonance": 0.38,
+    "chordToneBias": 0.46,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "detuned_bell"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.4,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "octave_echo"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.9,
+      "seventh": 0.09,
+      "ninth": 0.01
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        70
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 2,
+      "verse": 16,
+      "hook": 8,
+      "bridge": 4,
+      "outro": 2
+    },
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "verse",
+          "hook",
+          "verse",
+          "outro"
+        ],
+        "weight": 4
+      },
+      {
+        "sections": [
+          "verse",
+          "verse",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.15,
+        "beats": 2
+      },
+      "switchUpProb": 0.1
+    }
+  },
+  "modes": [
+    {
+      "name": "half-time",
+      "weight": 4,
+      "session": {
+        "halfTime": true
+      },
+      "drums": {
+        "snare": {
+          "placement": "halftime_3"
+        }
+      }
+    },
+    {
+      "name": "straight",
+      "weight": 3,
+      "session": {
+        "halfTime": false
+      },
+      "drums": {
+        "snare": {
+          "placement": "backbeat_24"
+        },
+        "hihat": {
+          "fillDensity": 0.2
+        },
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ]
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          5
+        ]
+      }
+    }
+  ]
+}

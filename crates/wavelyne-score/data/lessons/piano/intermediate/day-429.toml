@@ -1,0 +1,85 @@
+day = 429
+title = "Broken inversions in G and F"
+minutes = 25
+gate = "arp-g-inv1-rh"
+
+[[step]]
+kind = "review"
+item = "day-428/bb-two-lh"
+text = "Warm up: B♭ major, left hand."
+
+[[step]]
+kind = "read"
+text = """
+The broken inversions move to G and F. In G, the right hand starts from B and then from D; in F, the left hand starts from A and then from C.
+
+Before each one, play its first chord blocked and silently feel the shape — then break it. The hand already knows where to go.
+"""
+
+[[step]]
+kind = "try"
+exercise = "arp-g-inv1-rh"
+text = "G major from B, right hand."
+
+[[step]]
+kind = "try"
+exercise = "arp-g-inv2-rh"
+text = "G major from D, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "arp-g-inv1-rh"
+text = "From B in time."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arp-f-inv1-lh"
+text = "F major from A, left hand."
+
+[[step]]
+kind = "try"
+exercise = "arp-f-inv2-lh"
+text = "F major from C, left hand."
+
+[[step]]
+kind = "read"
+text = "Now with your ears: the stage plays a major chord in one of its positions — first its lowest note, then the whole chord. Play back both. The lowest note tells you the position."
+
+[[step]]
+kind = "ask"
+exercise = "ear-pos"
+text = "Lowest note, then the chord."
+
+[[exercise]]
+id = "arp-g-inv1-rh"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "right", span = "octave", inversion = 1 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-g-inv2-rh"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "right", span = "octave", inversion = 2 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-f-inv1-lh"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 1, hand = "left", span = "octave", inversion = 1 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "arp-f-inv2-lh"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 1, hand = "left", span = "octave", inversion = 2 }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "ear-pos"
+tempo = 60
+meter = [4, 4]
+ear = { kind = "chord", qualities = ["major"], inversions = true, count = 6, seed = 4291, range = ["C4", "C6"] }

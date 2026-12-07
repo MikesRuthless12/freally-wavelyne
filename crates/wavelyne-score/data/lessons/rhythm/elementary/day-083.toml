@@ -1,0 +1,119 @@
+day = 83
+title = "Odd-time echoes"
+minutes = 25
+gate = "odd-echo"
+
+[[step]]
+kind = "review"
+item = "day-079/five-four-two-three"
+text = "Warm up: five beats grouped two and three."
+
+[[step]]
+kind = "read"
+text = """
+Today the stage plays a bar in five or seven and you play it back from memory. With an uneven bar, listen for *where the long notes fall*: they tell you the grouping. A long note on the third beat of a five usually means three and two; a long note at the end of a seven usually means two, two, three.
+
+Count along silently while you listen. When it's your turn, keep the same count going.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-five-a"
+memory = true
+text = "Listen: one bar of five. Where is the long note?"
+
+[[step]]
+kind = "timed"
+exercise = "echo-five-a"
+memory = true
+text = "Play it back, counting the five beats in your head."
+
+[[step]]
+kind = "watch"
+exercise = "echo-five-b"
+memory = true
+text = "Another bar of five. This one starts short."
+
+[[step]]
+kind = "timed"
+exercise = "echo-five-b"
+memory = true
+text = "Your answer: the same rhythm, in time."
+
+[[step]]
+kind = "break"
+text = "Stand up and walk a few steps: long, short, short, long, short."
+
+[[step]]
+kind = "watch"
+exercise = "echo-seven-a"
+memory = true
+text = "Now seven. Listen for the long note at the end."
+
+[[step]]
+kind = "timed"
+exercise = "echo-seven-a"
+memory = true
+text = "Play it back. Count “one-two, one-two, one-two-three” as you go."
+
+[[step]]
+kind = "watch"
+exercise = "echo-seven-b"
+memory = true
+text = "Seven again, but this time the long group comes first."
+
+[[step]]
+kind = "timed"
+exercise = "echo-seven-b"
+memory = true
+text = "Your answer, with the long group first."
+
+[[step]]
+kind = "watch"
+exercise = "odd-echo"
+memory = true
+text = "Two bars of seven this time. Remember them as one shape."
+
+[[step]]
+kind = "timed"
+exercise = "odd-echo"
+memory = true
+text = "Both bars back, in time, with the long notes held to their ends."
+
+[[exercise]]
+id = "echo-five-a"
+tempo = 80
+meter = [5, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "h. q q" }
+
+[[exercise]]
+id = "echo-five-b"
+tempo = 80
+meter = [5, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q h" }
+
+[[exercise]]
+id = "echo-seven-a"
+tempo = 72
+meter = [7, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q q q." }
+check = { window = 100 }
+
+[[exercise]]
+id = "echo-seven-b"
+tempo = 72
+meter = [7, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e e q" }
+check = { window = 100 }
+
+[[exercise]]
+id = "odd-echo"
+tempo = 72
+meter = [7, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q. | q q q." }
+check = { window = 100 }

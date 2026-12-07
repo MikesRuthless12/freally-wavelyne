@@ -1,0 +1,52 @@
+day = 62
+title = "Reading arpeggios"
+minutes = 25
+gate = "read-arpeggios"
+
+[[step]]
+kind = "review"
+item = "day-061/gospel-line"
+text = "Warm up: the gospel line."
+
+[[step]]
+kind = "read"
+text = """
+An arpeggio has a look on the staff that's easy to learn: its notes **skip**, line to line or space to space. A root on a line, its third on the next line up, its fifth on the next. A root in a space, its third and fifth in the next spaces. Once you see the pattern, you can read a whole arpeggio at a glance instead of note by note.
+
+Today's line is in **F**, in the first position: one flat, B♭, at the A string's fret 1. The chords: **F, B♭, C, F, Dm, Gm, C7, F**, one arpeggio a bar.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-arpeggios"
+text = "Wait mode: read each bar as a shape, line-line-line or space-space-space."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes for a minute."
+
+[[step]]
+kind = "timed"
+exercise = "read-arpeggios"
+text = "In time, reading ahead."
+
+[[step]]
+kind = "perform"
+exercise = "read-arpeggios"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 62: arpeggios on the staff. Tomorrow is the review Day for the arpeggio week.
+"""
+
+[[exercise]]
+id = "read-arpeggios"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:1 q, 3:0 q, 3:3 q, 2:3 q | 3:1 q, 2:0 q, 2:3 q, 2:0 q | 3:3 q, 2:2 q, 1:0 q, 2:2 q | 2:3 h, 3:3 h | 2:0 q, 2:3 q, 1:2 q, 2:3 q | 4:3 q, 3:1 q, 2:0 q, 3:1 q | 3:3 q, 2:2 q, 1:0 q, 1:3 q | 4:1 w"
+check = { window = 120 }

@@ -1,0 +1,65 @@
+day = 64
+title = "Uneven bars and hash marks"
+minutes = 25
+gate = "three-and-one"
+
+[[step]]
+kind = "review"
+item = "day-063/review-63"
+text = "Warm up: the mixed progression in G."
+
+[[step]]
+kind = "read"
+text = """
+An underline splits a bar evenly. When the split isn't even — three beats of one chord and one beat of the next — the chart puts **hash marks** over the numbers, one small stroke per beat: three over the first, one over the second. Often the bar gets a **box** round it too, so the eye catches it.
+
+When a bar needs an exact rhythm that marks can't show, the chart simply writes small notes above the numbers.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-and-one"
+text = "Four bars in C: 1 for three beats and 4 for one; a whole bar of 1; 6- and 4 split evenly; then 5 for one beat and 1 for three."
+
+[[step]]
+kind = "timed"
+exercise = "three-and-one"
+text = "In time. Count every beat aloud; the change comes exactly where the marks say."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+In 3/4 a plain number is three beats, not four. A waltz chart reads exactly like a 4/4 one — the time signature at the top tells you how long each number lasts. In a waltz the left hand often plays the root on beat one and the chord on beats two and three: "oom-pah-pah".
+"""
+
+[[step]]
+kind = "try"
+exercise = "waltz-chart"
+text = "A waltz chart in F, in 3/4: 1 4 5 1, 6- 2- 5 1. Root on one, chord on two and three."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 64
+text = "Look for a boxed bar, or small strokes over the numbers. Count the strokes: that's how many beats each chord gets."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-chart"
+text = "The waltz in time. A light lean on each 'one'."
+
+[[exercise]]
+id = "three-and-one"
+tempo = 72
+meter = [4, 4]
+left = "C3+E3+G3 h. 5+3+1, C3+F3+A3 q 5+2+1 | C3+E3+G3 w 5+3+1 | A2+C3+E3 h 5+3+1, A2+C3+F3 h 5+3+1 | B2+D3+G3 q 5+3+1, C3+E3+G3 h. 5+3+1"
+
+[[exercise]]
+id = "waltz-chart"
+tempo = 96
+meter = [3, 4]
+chords = { key = "F", numbers = "1 4 5 1 6- 2- 5 1", hand = "left", pattern = "waltz" }

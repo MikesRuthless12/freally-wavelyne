@@ -1,0 +1,60 @@
+day = 39
+title = "The octave"
+minutes = 20
+gate = "int-octave"
+
+[[step]]
+kind = "review"
+item = "day-038/tune-two"
+text = "Warm up: two-bar tunes."
+
+[[step]]
+kind = "read"
+text = """
+An **octave** spans eight notes of the scale: C up to the next C. The two notes share a name, and they blend so completely that they can sound like one note sung by two voices, one high and one low. Of all the intervals it is the most at rest.
+
+Among the fourth and the fifth, the octave stands out by that blend. It is wide, yet perfectly calm — no colour, no pull, just the same note again, higher.
+"""
+
+[[step]]
+kind = "try"
+exercise = "octaves"
+text = "Two octaves, then a fifth and a fourth. Listen to how the octave's notes melt into one another."
+
+[[step]]
+kind = "watch"
+exercise = "int-octave"
+memory = true
+text = "Listen to octaves, fifths and fourths, mixed."
+
+[[step]]
+kind = "ask"
+exercise = "int-octave"
+text = "Play the lit note, then the octave, fifth or fourth above it."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang and gently swing them for a few seconds."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-half-b"
+text = "Rhythms with dotted halves, quarters and eighths."
+
+[[exercise]]
+id = "octaves"
+tempo = 60
+meter = [4, 4]
+right = "C4 h, C5 h | G3 h, G4 h | C4 h, G4 h | C4 h, F4 h"
+
+[[exercise]]
+id = "int-octave"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 391, count = 8, intervals = ["P8", "P5", "P4"], direction = "up", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "clap-dotted-half-b"
+tempo = 80
+given = "first"
+ear = { kind = "rhythm", seed = 392, count = 6, rhythms = ["h. q", "q h.", "h. e e", "e e h.", "q e e h", "h q e e"] }

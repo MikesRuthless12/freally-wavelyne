@@ -1,0 +1,84 @@
+day = 20
+title = "Half a bar and a whole bar"
+minutes = 25
+gate = "fill-phrase"
+
+[[step]]
+kind = "review"
+item = "day-019/beat-and-fill"
+text = "Warm up: three bars of the beat, the fill, and the crash."
+
+[[step]]
+kind = "read"
+text = """
+Fills come in different lengths. A whole bar is a big moment, the kind that ends a verse. A **half-bar fill** is lighter: the beat plays for "one" and "two", and the fill takes only "three" and "four".
+
+Today's half-bar fill is four eighths: two on the high tom, two on the floor tom, **R L R L**, then the crash and the kick on the next "one". The jump from the high tom to the floor tom is the widest move yet, so let your body turn to meet it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "half-fill"
+view = "top"
+text = "Half a bar of the beat, half a bar of the fill, and the crash."
+
+[[step]]
+kind = "try"
+exercise = "half-fill"
+text = "Wait mode: the right hand leaves the hats on “three” and leads into the fill."
+
+[[step]]
+kind = "timed"
+exercise = "half-fill"
+text = "In time, counting out loud through the fill."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms and legs, and sit back down ready."
+
+[[step]]
+kind = "read"
+text = """
+Now both fills in an eight-bar phrase. Bars one to three are the beat; bar four ends with the half-bar fill; the crash opens bar five; then three more bars of the beat, with the whole-bar fill down the toms in bar eight, and the crash and kick to land in bar nine.
+
+The click is on two and four again. A small fill halfway through and a big one at the end is how phrases often go: the bigger fill marks the bigger change.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fill-phrase"
+view = "front"
+text = "Eight bars with two fills, and the crash after each."
+
+[[step]]
+kind = "timed"
+exercise = "fill-phrase"
+text = "Nine bars, a little faster each time you pass. Count the bars so you know which fill is coming."
+
+[[step]]
+kind = "perform"
+exercise = "fill-phrase"
+text = "One take, start to finish, every crash right on “one”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 20: fills of half a bar and a whole bar, inside a phrase. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "half-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxx.... .xxxxxxx", snare = "..x..... ..x...x.", tom1 = "....xx.. ........", tom3 = "......xx ........", crash = "........ x.......", kick = "x....... x...x...", sticking = "- - - - - RLRL  R - - - - - - - - -" }
+check = { window = 150 }
+
+[[exercise]]
+id = "fill-phrase"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxx.... .xxxxxxx xxxxxxxx xxxxxxxx ........ ........", snare = "..x...x. ..x...x. ..x...x. ..x..... ..x...x. ..x...x. ..x...x. xx...... ........", tom1 = "........ ........ ........ ....xx.. ........ ........ ........ ..xx.... ........", tom2 = "........ ........ ........ ........ ........ ........ ........ ....xx.. ........", tom3 = "........ ........ ........ ......xx ........ ........ ........ ......xx ........", crash = "........ ........ ........ ........ x....... ........ ........ ........ x.......", kick = "x...x... x...x... x...x... x....... x...x... x...x... x...x... ........ x......." }
+check = { window = 120 }

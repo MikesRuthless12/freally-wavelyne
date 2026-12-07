@@ -1,0 +1,56 @@
+day = 95
+title = "Swells behind the verse"
+minutes = 30
+gate = "swell"
+
+[[step]]
+kind = "read"
+text = """
+A counter doesn't have to be busy. Long notes held behind a verse, each a little higher than the last, rise slowly towards the hook like strings or a steel guitar swelling. It's a line, but it behaves like a pad: the listener feels it more than hears it.
+
+Because it moves so slowly, it never competes with the words.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your country song. Play verse 2 into the second hook and listen for where a slow rising line would lead the ear."
+start = { style = "country-pop", seed = 92, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "swell"
+tool = "song"
+text = "Record a take into verse 2's Counter row: one long note every bar or two, each a step higher than the last, rising towards the hook. Check wants the first hook still fuller than verse 1."
+minutes = 10
+targets = ["more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out after playing."
+
+[[step]]
+kind = "read"
+text = """
+Tidy the take in the part editor. Lengthen each note so it fills its bar or two without a gap, and move any note that clashes with the chord underneath to the nearest chord note.
+
+The swell should end just as the hook begins, handing over rather than arriving with it.
+"""
+
+[[step]]
+kind = "make"
+id = "tidy"
+tool = "song"
+text = "Tidy the swell: join the long notes end to end and check each one sits in its chord."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Swell'. One line: on which note does the swell end, and how far below the hook's first counter note is it?"
+targets = ["items:1"]

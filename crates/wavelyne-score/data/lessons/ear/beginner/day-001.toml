@@ -1,0 +1,67 @@
+day = 1
+title = "High and low"
+minutes = 20
+gate = "higher-three"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to ear training. Here your ears do the work and your hands give the answers: the stage plays a short question, and you answer it on the keys. Nothing to read and nothing to count yet — just listening.
+
+We start with the first thing every musician hears: whether a note is **higher** or **lower** than another. On the piano it is easy to see. Keys to the right sound higher; keys to the left sound lower. The skill is hearing it without looking.
+
+Today your right hand rests on three white keys: the thumb on Middle C, finger 2 on D and finger 3 on E.
+"""
+
+[[step]]
+kind = "try"
+exercise = "low-high"
+text = "Play these pairs slowly. After each second note, ask yourself: did it climb or fall?"
+
+[[step]]
+kind = "watch"
+exercise = "higher-three"
+memory = true
+text = "Listen first. The stage plays two notes, then answers by playing the higher one."
+
+[[step]]
+kind = "ask"
+exercise = "higher-three"
+text = "Your turn: two notes, then play the higher one — C, D or E."
+
+[[step]]
+kind = "break"
+text = "Close your eyes for a few seconds. What is the highest sound in the room around you, and the lowest?"
+
+[[step]]
+kind = "ask"
+exercise = "higher-three-again"
+text = "Another round. When two notes are close, hum them both quietly: your voice will feel which one climbed."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play any two keys, anywhere on the piano, and say out loud which was higher. Try two that are very close, then two far apart."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 1. You heard which way the notes moved and found the higher one on the keys. Tomorrow the whole hand joins in: five keys instead of three.
+"""
+
+[[exercise]]
+id = "low-high"
+tempo = 60
+meter = [4, 4]
+right = "C4 h 1, E4 h 3 | E4 h 3, C4 h 1 | C4 h 1, D4 h 2 | E4 h 3, D4 h 2"
+check = { window = 150 }
+
+[[exercise]]
+id = "higher-three"
+tempo = 72
+ear = { kind = "higher", seed = 11, count = 6, range = ["C4", "E4"] }
+
+[[exercise]]
+id = "higher-three-again"
+tempo = 72
+ear = { kind = "higher", seed = 12, count = 8, range = ["C4", "E4"] }

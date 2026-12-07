@@ -1,0 +1,48 @@
+day = 80
+title = "The three chords in A minor"
+minutes = 25
+gate = "primary-am"
+
+[[step]]
+kind = "review"
+item = "day-079/a-harmonic-rh"
+text = "Warm up: A harmonic minor."
+
+[[step]]
+kind = "read"
+text = """
+A minor key has its three main chords too. In **A minor**: **i** is **Am** (A–C–E), **iv** is **Dm** (D–F–A), and **V7** is **E7** (E–G♯–B–D). The small Roman numerals mean minor chords. The V7 borrows the harmonic minor's G♯ — that's what makes it pull so strongly home.
+
+Left hand, little finger on the A below the bass staff's middle line: A–C–E for Am; keep the little finger and move up to A–D–F for Dm; then G♯–D–E for E7.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "primary-am"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "primary-am"
+text = "Am, Dm, E7, Am."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "primary-am"
+text = "In time."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play C, F, G7, C — then Am, Dm, E7, Am. Relatives: the same family of notes, a different mood."
+
+[[exercise]]
+id = "primary-am"
+tempo = 60
+ladder = { from = 56, to = 72, step = 4 }
+chords = { key = "A", mode = "minor", progression = "i iv V7 i", hand = "left", pattern = "blocked" }
+check = { spread = 40, held = 0.8 }

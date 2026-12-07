@@ -1,0 +1,61 @@
+day = 23
+title = "Rhythms two bars long"
+minutes = 20
+gate = "clap-two-bars"
+
+[[step]]
+kind = "review"
+item = "day-022/tune-four"
+text = "Warm up: four-note tunes from home."
+
+[[step]]
+kind = "read"
+text = """
+Longer rhythms today: two bars at a time, eight beats. Holding eight beats in your head is harder than four, so listen in two halves — bar one, then bar two.
+
+Often the second bar answers the first, like a reply in a conversation: the same start with a different ending, or a busy bar followed by a calm one. Spot the relationship and the whole rhythm becomes easy to carry.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-bar-taps"
+text = "Tap these two pairs of bars. Notice how each second bar answers its first."
+
+[[step]]
+kind = "watch"
+exercise = "clap-two-bars"
+memory = true
+text = "Listen to a few two-bar rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "clap-two-bars"
+text = "Tap each two-bar rhythm back, in time."
+
+[[step]]
+kind = "break"
+text = "Clap a slow beat four times, then let your hands rest in your lap."
+
+[[step]]
+kind = "ask"
+exercise = "tune-g-more"
+text = "Three-note tunes in G position, home lit."
+
+[[exercise]]
+id = "two-bar-taps"
+tempo = 72
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "q q h | q q h | e e e e h | q q h" }
+check = { window = 150 }
+
+[[exercise]]
+id = "clap-two-bars"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 231, count = 5, rhythms = ["q q h q q h", "h e e q w", "q e e q q h h", "e e e e h q q h", "q rq q q e e e e h", "h h q q q rq"] }
+
+[[exercise]]
+id = "tune-g-more"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 232, count = 6, bars = 1, span = 3, lengths = ["q", "h"], key = "G" }

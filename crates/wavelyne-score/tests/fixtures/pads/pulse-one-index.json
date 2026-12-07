@@ -1,0 +1,11 @@
+{
+  "about": "Day 1's pulse at 80 BPM: quarter notes on the closed hat with one index finger",
+  "bpm": 80,
+  "steps": 16,
+  "fingers": "one-index",
+  "hits": {
+    "42": "x...x...x...x..."
+  },
+  "default": ["0:6:R2", "4:6:R2", "8:6:R2", "12:6:R2"],
+  "performance": ["0:10:R2", "4:10:R2", "8:10:R2", "12:10:R2"]
+}

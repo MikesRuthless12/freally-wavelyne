@@ -1,0 +1,61 @@
+day = 65
+title = "Sounds like"
+minutes = 30
+gate = "sound-alike-bars"
+
+[[step]]
+kind = "review"
+item = "day-064/two-meanings"
+text = "Warm up: *a lot on my plate*."
+
+[[step]]
+kind = "read"
+text = """
+Rap is heard before it is read, so words that **sound alike** can stand in for each other: *sole* and *soul*, *piece* and *peace*, *whole* and *hole*, *write* and *right*, *board* and *bored*. The ear hears one; the words around it point to the other, or to both.
+
+*SOLE on my SHOE's WORN THROUGH*
+*but my SOUL's STILL NEW*
+
+The first bar sets up a worn-out shoe. The second uses the same sound to say the opposite about the person wearing it. Spelling does not matter to the listener; you can even type it either way.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sound-alike"
+text = "Six even syllables, then a bar that starts late, on the *and* of one, and lands *new* on four."
+
+[[step]]
+kind = "timed"
+exercise = "sound-alike"
+text = "Tap it with the click, roomy and unhurried."
+
+[[step]]
+kind = "make"
+id = "sound-pairs"
+tool = "notebook"
+text = "List six sound-alike pairs that could belong in Song 4."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "sound-alike-bars"
+tool = "flow"
+text = "Write bars 13 to 16 of Song 4's first verse with one sound-alike turn and the verse's biggest payoff at bar 16; tap the whole verse."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["lines:verse:16", "bars:verse:16", "on-four:8", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Song 4's first verse now has payoffs at bars 4, 8, 12 and 16. Play it and listen to the four landings in a row. Do they get stronger towards the end? If bar 8's is the best, think about swapping blocks. Save it as *Song 4, verse 1*.
+"""
+
+[[exercise]]
+id = "sound-alike"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e q q | re e e e q q" }

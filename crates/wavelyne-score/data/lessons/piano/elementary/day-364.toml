@@ -1,0 +1,38 @@
+day = 364
+title = "Review: the pieces"
+minutes = 25
+review = true
+gate = "rev364"
+
+[[step]]
+kind = "read"
+text = "Review Day: the pieces, and two items the course says are due."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The first due item."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "The second."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "rev364"
+memory = true
+text = "Für Elise from memory."
+
+[[exercise]]
+id = "rev364"
+tempo = 63
+classic = "fur-elise"
+bars = [1, 17]
+hands = "both"
+rit = 1
+check = { window = 70, balance = 10, pedal = "legato" }

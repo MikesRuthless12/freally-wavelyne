@@ -9,8 +9,9 @@
 
 import { describe, expect, it } from 'vitest';
 
-import type { EditorNote } from '../../../bindings/EditorNote';
+import { fixtureNote } from '../../../test/editor';
 import type { Scale } from '../../../bindings/Scale';
+import { pitchName } from '../../../lib/notes';
 
 import {
   EDGE_GRAB,
@@ -21,7 +22,6 @@ import {
   isBlack,
   noteBox,
   notesInBox,
-  pitchName,
   pitchToY,
   rollHeight,
   rowsOf,
@@ -44,16 +44,9 @@ function layout(over: Partial<RollLayout> = {}): RollLayout {
   };
 }
 
-function note(over: Partial<EditorNote> = {}): EditorNote {
-  return {
-    id: 'n1',
-    startTick: 0,
-    lengthTicks: 480,
-    pitch: 60,
-    velocity: 100,
-    ...over,
-  };
-}
+// ⚠ **The shared fixture**, not a sixth copy — `src/test/editor.ts` exists
+// because five of these had to be edited three times in one day.
+const note = fixtureNote;
 
 describe('which pitches the roll draws', () => {
   it('⛔ runs HIGH at the top, like every piano roll there is', () => {
@@ -158,6 +151,16 @@ describe('converting between the model and the surface', () => {
     const y = pitchToY(60, at);
     expect(y).not.toBeNull();
     expect(yToPitch((y ?? 0) + 1, at)).toBe(60);
+  });
+
+  it('⚠ a number that is not a MIDI pitch has no y either', () => {
+    // ⚠ `rowOf` answers from a 128-entry table. An index that is not one of its
+    // entries — past either end, or a fraction — has to mean *not drawn*, which
+    // is what the `rows.indexOf` it replaced answered.
+    const at = layout();
+    expect(pitchToY(128, at)).toBeNull();
+    expect(pitchToY(-1, at)).toBeNull();
+    expect(pitchToY(60.5, at)).toBeNull();
   });
 
   it('⚠ past either end there is no pitch, rather than a clamped one', () => {

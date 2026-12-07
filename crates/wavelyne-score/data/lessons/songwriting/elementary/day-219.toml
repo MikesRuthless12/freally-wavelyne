@@ -1,0 +1,41 @@
+day = 219
+title = "Plan back from the deadline"
+minutes = 30
+gate = "brief-shape"
+
+[[step]]
+kind = "read"
+text = """
+Plan backwards from the deadline. Four Days to delivery: today the shape and the chorus, because the chorus carries the title and the brief's feeling; tomorrow the verses that tell her story; then the bridge and the melody; then finish and deliver. Don't polish what isn't written yet. A rough whole beats a perfect half.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-shape"
+tool = "song"
+minutes = 8
+start = { style = "pop-2020s", seed = 219, song = true }
+text = "Start a new song from today's pop example and shape it to the brief: verse–chorus with a bridge, an intro of four bars or none, eight-bar verses, the first chorus inside a minute."
+targets = ["form:verse-chorus-bridge", "intro:4", "bars:verse:8", "grade:chorusEarly", "grade:tempo"]
+
+[[step]]
+kind = "make"
+id = "brief-chorus"
+tool = "lyrics"
+minutes = 12
+text = "Set the title and write the chorus: four lines with hope on top and a little sadness under it, the title among them."
+targets = ["title:hook", "lines:hook:4", "fits", "cliches:0"]
+
+[[step]]
+kind = "read"
+text = """
+Read the chorus against the brief. Is it hopeful? Is there sadness underneath? Has it turned into a break-up song by accident? A brief is a set of questions to keep asking all week.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-day1"
+tool = "notebook"
+minutes = 2
+text = "One line: what is done today, and what tomorrow needs."
+targets = ["items:1"]

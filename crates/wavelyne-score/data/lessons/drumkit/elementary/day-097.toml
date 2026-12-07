@@ -1,0 +1,91 @@
+day = 97
+title = "The four-bar phrase"
+minutes = 25
+gate = "four-bar-form"
+
+[[step]]
+kind = "review"
+item = "day-096/colours"
+text = "Warm up: the splash, the china, the click every other bar."
+
+[[step]]
+kind = "read"
+text = """
+You've already put a fill at the end of every four bars. Today, the reason why: most songs are built from **four-bar phrases**. The singer's lines, the chords and the drums all tend to fall into fours: three bars that keep going, and a fourth that rounds the phrase off. The drummer marks the fourth bar with a **fill**, and the next phrase starts with a crash on its 1.
+
+Knowing where you are in the phrase, without looking, is one of the most useful things a drummer can learn. Count the bars: "**ONE**-two-three-four, **TWO**-two-three-four, **THREE**-two-three-four, **FOUR**-two-three-**FILL**".
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's groove moves its kick a little from bar to bar, which helps you hear where you are. The fill in the fourth bar is a one-beat fill on the snare, R L R L.
+
+On the stage the drummer's whole body seems to lean into bar four: the hands get ready, and the crash comes as the release.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-bar-once"
+view = "front"
+text = "One four-bar phrase, its fill, and the crash on the next 1."
+
+[[step]]
+kind = "try"
+exercise = "four-bar-once"
+text = "In Wait mode, counting the bars out loud."
+
+[[step]]
+kind = "timed"
+exercise = "four-bar-once"
+text = "With the click on beat one, counting the bars."
+
+[[step]]
+kind = "break"
+text = "Stand up, take a few steps, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+Now the phrase twice, eight bars and a landing, with the click on the first beat of every other bar. The second time round, the fill in bar eight is longer, the way a song often marks the end of a bigger section: two beats, four on the snare, then two each on the floor toms, and the landing on the right crash.
+
+If you lose your place, listen for the click: it always falls on the 1 of an odd-numbered bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-bar-form"
+text = "Two four-bar phrases: a small fill, then a bigger one."
+
+[[step]]
+kind = "timed"
+exercise = "four-bar-form"
+text = "Faster as you pass. Count the bars all the way."
+
+[[step]]
+kind = "perform"
+exercise = "four-bar-form"
+text = "One take, both phrases."
+
+[[step]]
+kind = "read"
+text = """
+That's the four-bar phrase, the building block of songs. Tomorrow is review day: a week of fills, colours and phrases.
+"""
+
+[[exercise]]
+id = "four-bar-once"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... ....", sticking = "----------  ----------  ----------  -------RLRL  -" }
+check = { window = 100 }
+
+[[exercise]]
+id = "four-bar-form"
+tempo = 92
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 80, to = 92, step = 4 }
+kit = { steps = 16, hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xxxx .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... ....", tom4 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", crash2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... ..x. x... .... | x... .... x.x. .... | x... .... x... .... | x... .... .... ....", sticking = "----------  ----------  ----------  -------RLRL  ----------  ----------  ----------  -----RLRLRLRL  -" }
+check = { window = 80 }

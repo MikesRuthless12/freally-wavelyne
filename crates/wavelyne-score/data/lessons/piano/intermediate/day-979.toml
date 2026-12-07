@@ -1,0 +1,50 @@
+day = 979
+title = "G sharp minor a third apart"
+minutes = 25
+gate = "gsm3-979"
+
+[[step]]
+kind = "review"
+item = "day-978/lig-sw-978"
+text = "Warm up: Lighthouse."
+
+[[step]]
+kind = "read"
+text = """
+The hardest scale yet: G sharp harmonic minor a third apart. The left hand starts on G sharp, the right on the B a tenth above. Each hand meets the F double sharp — the white G — at its own moment.
+
+Very slowly first. Then E major a third apart, to finish on something friendlier.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gsm3-979"
+text = "G sharp harmonic minor a third apart, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "gsm3-979"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "e3-979"
+text = "E major a third apart, from ♩ = 66."
+
+[[exercise]]
+id = "gsm3-979"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "G#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "e3-979"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }

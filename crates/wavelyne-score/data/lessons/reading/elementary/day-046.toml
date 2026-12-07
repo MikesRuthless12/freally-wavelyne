@@ -1,0 +1,98 @@
+day = 46
+title = "One sharp: the key of G"
+minutes = 25
+gate = "g-key-read"
+
+[[step]]
+kind = "review"
+item = "day-045/bass-g-read"
+text = "Warm up: the left hand in G position, in three."
+
+[[step]]
+kind = "read"
+text = """
+Both hands now live in G: the right thumb on treble G, the left little finger on bass G. Listen to the scale of G first, and hear the one note that isn't white.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-scale"
+memory = true
+text = "The scale of G, right hand. Near the top there's a bright note that pulls up to the last G."
+
+[[step]]
+kind = "read"
+text = """
+That bright note is **F sharp**, F♯ — the black key just right of F. **G major** has one sharp, so its key signature is a single ♯ on the F line: the top line of the treble staff, and line 4 of the bass. Every F in the piece is F♯.
+
+G position itself has no F in it. But the moment a tune steps below G, or a scale climbs past D, F♯ appears — which is why the look starts with the key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-scale"
+text = "The scale of G, right hand: the thumb tucks under after B, and the seventh note is F♯."
+
+[[step]]
+kind = "try"
+exercise = "g-scale-lh"
+text = "And the left hand, from the G below Middle C. Its F♯ comes under the thumb."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "g-key-read"
+text = "Eight bars in G, both hands, in three. Key first in your look; the F♯ comes near the end."
+
+[[step]]
+kind = "timed"
+exercise = "g-key-read"
+text = "In time."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reading moves to G too: both hands, in three, with eighths in the right hand.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "The look — key, time, each hand's place, shape, length — then play it through."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in G."
+
+[[exercise]]
+id = "g-scale"
+tempo = 66
+scale = { key = "G", mode = "major", octaves = 1, hand = "right", length = "q" }
+
+[[exercise]]
+id = "g-scale-lh"
+tempo = 66
+scale = { key = "G", mode = "major", octaves = 1, hand = "left", length = "q" }
+
+[[exercise]]
+id = "g-key-read"
+tempo = 69
+meter = [3, 4]
+right = "B4 q 3, C5 q 4, D5 q 5 | B4 h 3, G4 q 1 | A4 q 2, B4 e 3, C5 e 4, A4 q 2 | B4 h. 3 | D5 q 5, C5 q 4, B4 q 3 | A4 e 2, B4 e 3, A4 q 2, G4 q 1 | A4 q 2, B4 q 3, F#4 q 1 | G4 h. 1"
+left = "G2 h. 5 | G2 h 5, B2 q 3 | C3 h. 2 | G2 h. 5 | B2 h 3, G2 q 5 | C3 h. 2 | D3 h. 1 | G2 h. 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 461 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 462 }
+check = { notes = 0.85, window = 120 }

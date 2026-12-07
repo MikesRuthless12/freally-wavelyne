@@ -1,0 +1,51 @@
+/*
+ * ⛔ Wavelyne Dispersion Delay's face — TASK-462. THE LAYOUT PASS's look: the curve in a recessed
+ * display window, the figures in a strip beside it. ⚠ The frequency axis runs low to high left to
+ * right in every language, as the roll's time axis does; everything else is logical.
+ */
+.wavelyne-dispersion-face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-dispersion-curve {
+  direction: ltr;
+  inline-size: min(100%, 360px);
+  block-size: 108px;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-dispersion-grid {
+  stroke: var(--color-display-label);
+  stroke-width: 1;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-dispersion-line {
+  fill: none;
+  stroke: var(--color-display-ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The right side: the same ink, dashed — so the two lines differ by shape, never colour alone. */
+.wavelyne-dispersion-line[data-second='true'] {
+  stroke-dasharray: 4 3;
+  opacity: 0.8;
+}
+
+.wavelyne-dispersion-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-2);
+}

@@ -1,0 +1,46 @@
+day = 172
+title = "High notes, strong words"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a hill path at dawn. The dew soaking your shoes, the breath clouding, the town waking below, the last steep bit before the top."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A given melody has a shape before you write a word: peaks and valleys. The peaks are where the listener's ear goes, so they want **strong words**: stressed syllables of content words, nouns and verbs that matter.
+
+The valleys are quieter. Low notes suit close, private words: the line said half to oneself.
+
+Before writing verse 1, find the Verse melody's two or three highest notes. Decide which words deserve them, then build the lines around those words.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 14
+start = { style = "rnb-2000s", seed = 169, song = true }
+text = "Open Lyric seventeen and write verse 1 to the Verse melody: four lines, with a strong word on each of the melody's highest notes."
+targets = ["lines:verse:4", "fits", "stress:90"]
+
+[[step]]
+kind = "break"
+text = "Stand on tiptoe for five seconds, then sink down to your heels and stretch."
+
+[[step]]
+kind = "read"
+text = "Play the Verse and listen only to its peaks. If a peak carries a small word, the ear reaches for something and finds nothing there."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Verse 1*. One line: the word on the Verse's highest note, and why it earns it."
+targets = ["words:12"]

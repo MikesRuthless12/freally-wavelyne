@@ -1,0 +1,92 @@
+day = 4
+title = "The G string, and all four fingers"
+minutes = 20
+gate = "four-fingers"
+
+[[step]]
+kind = "review"
+item = "day-003/two-strings"
+text = "Warm up: B to G across two strings."
+
+[[step]]
+kind = "read"
+text = """
+The third string is the **G** string. Open, it is **G**. Fret 2 is **A**, and fret 2 belongs to the **second finger**: one finger a fret.
+
+With G and A you now have eight notes on three strings, from the open G up to the G on the high E. Today's line uses the lowest five: **G A B C D**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-line"
+view = "front"
+text = "G and A on the third string, then up onto the B string and back."
+
+[[step]]
+kind = "try"
+exercise = "g-line"
+text = "Wait mode: the second finger for fret 2, the first for fret 1, the third for fret 3."
+
+[[step]]
+kind = "timed"
+exercise = "g-line"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out, then let your shoulders drop: they creep up while you concentrate."
+
+[[step]]
+kind = "read"
+text = """
+Now all four fingers, one fret each, frets 1 to 4. The little finger is the weakest, and this walk is how it gets stronger: up the G string, the B string and the high E, then back down.
+
+Keep the thumb behind the neck and let the hand stay still; only the fingers move. When a finger lifts, keep it hovering just above its fret rather than flying away. It will feel slow and awkward at first, and that is exactly the point.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "four-fingers"
+view = "side"
+slow = true
+text = "Slowly: four fingers, four frets, each finger staying close to the string."
+
+[[step]]
+kind = "try"
+exercise = "four-fingers"
+text = "Wait mode: one finger a fret, the little finger on fret 4."
+
+[[step]]
+kind = "timed"
+exercise = "four-fingers"
+text = "In time, a little faster each time you pass. Keep it even rather than quick."
+
+[[step]]
+kind = "perform"
+exercise = "four-fingers"
+text = "One take: up three strings and back down, the hand still."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 4: the G string, and the four-finger walk. It makes a good warm-up for every day from now on. Tomorrow you play your first tune.
+"""
+
+[[exercise]]
+id = "g-line"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "pick"
+tab = "3:0 q, 3:2 q 2, 2:0 q, 2:1 q 1 | 2:3 h 3, 2:1 h 1 | 2:0 q, 3:2 q 2, 3:0 q, 3:2 q 2 | 2:0 h, 3:2 h 2 | 3:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "four-fingers"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 52, to = 68, step = 4 }
+tab = "3:1 q 1, 3:2 q 2, 3:3 q 3, 3:4 q 4 | 2:1 q 1, 2:2 q 2, 2:3 q 3, 2:4 q 4 | 1:1 q 1, 1:2 q 2, 1:3 q 3, 1:4 q 4 | 1:4 q 4, 1:3 q 3, 1:2 q 2, 1:1 q 1 | 2:4 q 4, 2:3 q 3, 2:2 q 2, 2:1 q 1 | 3:4 q 4, 3:3 q 3, 3:2 q 2, 3:1 q 1"
+check = { window = 150 }

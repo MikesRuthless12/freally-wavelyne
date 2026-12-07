@@ -1,0 +1,73 @@
+day = 29
+title = "What a hook does"
+minutes = 30
+gate = "hook-draft"
+
+[[step]]
+kind = "make"
+id = "title-list"
+tool = "notebook"
+text = "Warm up: list ten possible titles for Song 1, short and sayable, as many as you can taken from words already in your verse."
+targets = ["items:10"]
+
+[[step]]
+kind = "read"
+text = """
+In a rap song the **hook** is the chorus: the part that comes back. The verse argues, describes and tells; the hook sums up, in words simple enough to remember after one listen. It usually carries the **title**.
+
+A rap hook is often eight bars, or four bars said twice. Compared with the verse it has fewer syllables, a simpler rhythm, and repeated words. It can be chanted on one note or sung. Here is a chanted one, for a song about a late bus home:
+
+*NIGHT BUS, NIGHT BUS*
+*TAKE me HOME a-GAIN*
+*NIGHT BUS, NIGHT BUS*
+*ALL the LIGHTS a-WAKE*
+
+Four or five syllables a bar, most of them on the beat. Set beside a sixteen-bar verse at twelve a bar, it is the part a crowd could shout back.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chant"
+text = "A hook chanted on one key: almost every syllable on a beat."
+
+[[step]]
+kind = "timed"
+exercise = "chant"
+text = "Tap it with the click and chant it under your breath."
+
+[[step]]
+kind = "read"
+text = """
+Choose a title from your list and type it into the words box's **title** field. Two new checks: *hook lines 4*, the first hook has four lines of words; and *title in hook*, the song's title appears in the first hook.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-draft"
+tool = "flow"
+text = "Write a four-bar hook in Song 1's first hook with the title in it, simpler and roomier than your verse, and tap it in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:hook:4", "title:hook", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and say the hook aloud once, as if to a room."
+
+[[step]]
+kind = "read"
+text = """
+Compare the syllable counts beside the hook with those beside the verse. If any hook bar is as busy as your busiest verse bar, the hook may be working too hard: cut it back to the words that matter most.
+"""
+
+[[step]]
+kind = "make"
+id = "hook-trim"
+tool = "flow"
+text = "Trim any hook bar that is as busy as the verse, keeping the title, and tap the hook again."
+targets = ["lines:hook:4", "title:hook", "pocket:40"]
+
+[[exercise]]
+id = "chant"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q q q | q q e e q | q q q q | q q e e q" }

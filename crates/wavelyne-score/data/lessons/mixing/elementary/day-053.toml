@@ -1,0 +1,44 @@
+day = 53
+title = "Heat"
+minutes = 25
+gate = "heated-bass"
+
+[[step]]
+kind = "read"
+text = """
+The **Heat** knob adds saturation: the gentle distortion that happens when a sound is pushed into tape, valves or an overdriven amplifier. It adds new, higher harmonics to each note. A little makes a part sound warmer, thicker and more present; a lot makes it gritty or fuzzy.
+
+One of its best uses is on bass. A deep bass is mostly low notes that small speakers cannot play. Heat adds harmonics higher up, which small speakers can play, and your ear fills in the low note from them. The bass seems to be there even on a phone.
+
+Heat also makes a part louder. So, as with the compressor, compare with and without at matched loudness, or you will always prefer more of it. Some instruments carry a little heat of their own, and the knob starts there.
+
+Beside Heat sits Granular, which turns a part into a wash of tiny grains of sound. It is a tool for making new sounds rather than mixing them, so this course leaves it at 0 %.
+"""
+
+[[step]]
+kind = "make"
+id = "heated-bass"
+tool = "mixer"
+text = "Balance the loop, then turn up the bass's Heat a little at a time, lowering its fader to keep it equally loud, until it starts to sound gritty, then back off. Keep the print at −6 dBFS or under."
+start = { style = "trap", seed = 53, bars = 8 }
+targets = ["pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "phone-test"
+tool = "mixer"
+text = "Play the loop on a phone speaker or single earbud, with the bass's Heat where you set it and then where it started. Listen for which bass you can still follow."
+minutes = 3
+start = { style = "trap", seed = 53, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "heat-note"
+tool = "notebook"
+text = "One line: how much Heat you kept, and what it did to the bass on the small speaker."
+targets = ["words:10"]

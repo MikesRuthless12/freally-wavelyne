@@ -1,0 +1,72 @@
+day = 1161
+title = "How fingers get faster"
+minutes = 30
+gate = "burst-rh"
+
+[[step]]
+kind = "review"
+item = "day-1160/lamp-final"
+text = "Night Window, to keep it warm."
+
+[[step]]
+kind = "read"
+text = """
+The last part of this section asks for more speed: scales up to ♩ = 120 in eighths, sixteenths at ♩ = 60, and a toccata — a piece built to show agile fingers.
+
+Speed does not come from trying harder. It comes from **less**: less movement (fingertips close to the keys), less tension (a loose wrist and arm), and less thinking (notes grouped into **bursts** that the hand knows as one gesture).
+
+A burst is a short group played quickly, then a stop on the next strong note to check that the hand is still relaxed. Bursts teach the fingers a speed before the whole passage can manage it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "burst-rh"
+view = "side"
+text = "Four quick notes, then a rest on the long one. The hand never tightens."
+
+[[step]]
+kind = "try"
+exercise = "burst-rh"
+text = "Right hand: C major in bursts. Land on each quarter note and let the hand go loose there."
+
+[[step]]
+kind = "try"
+exercise = "burst-lh"
+text = "The left hand's bursts, two octaves lower."
+
+[[step]]
+kind = "break"
+text = "A short break: let your arms hang and breathe out slowly."
+
+[[step]]
+kind = "timed"
+exercise = "burst-rh"
+text = "The right hand in time, the sixteenths climbing towards ♩ = 60."
+
+[[step]]
+kind = "timed"
+exercise = "c-ht"
+text = "C major, hands together, eighths from ♩ = 96. Keep the fingers close to the keys."
+
+[[exercise]]
+id = "burst-rh"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 60, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 1, G4 q 2, G4 s 2, A4 s 3, B4 s 4, C5 s 1, D5 q 2 | D5 s 2, E5 s 3, F5 s 1, G5 s 2, A5 q 3, A5 s 3, B5 s 4, C6 s 5, B5 s 4, A5 q 3 | A5 s 3, G5 s 2, F5 s 1, E5 s 3, D5 q 2, D5 s 2, C5 s 1, B4 s 4, A4 s 3, G4 q 2 | G4 s 2, F4 s 1, E4 s 3, D4 s 2, C4 h 1, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "burst-lh"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 60, step = 4 }
+left = "C2 s 5, D2 s 4, E2 s 3, F2 s 2, G2 q 1, G2 s 1, A2 s 3, B2 s 2, C3 s 1, D3 q 4 | D3 s 4, E3 s 3, F3 s 2, G3 s 1, A3 q 3, A3 s 3, B3 s 2, C4 s 1, B3 s 2, A3 q 3 | A3 s 3, G3 s 1, F3 s 2, E3 s 3, D3 q 4, D3 s 4, C3 s 1, B2 s 2, A2 s 3, G2 q 1 | G2 s 1, F2 s 2, E2 s 3, D2 s 4, C2 h 5, r q"
+check = { window = 50 }
+
+[[exercise]]
+id = "c-ht"
+tempo = 96
+ladder = { from = 96, to = 108, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

@@ -1,0 +1,84 @@
+day = 10
+title = "Three landmarks"
+minutes = 25
+gate = "landmark-drill"
+
+[[step]]
+kind = "review"
+item = "day-009/turns-piece"
+text = "Warm up: the hands taking turns across the grand staff."
+
+[[step]]
+kind = "read"
+text = """
+Counting lines from the bottom for every note is slow. Good readers use **landmarks** instead: a few notes they know at a glance, from which every other note is found by a step or a skip.
+
+Today, three of them. **Middle C**, on its ledger line between the staves. **Treble G**, line 2, where the treble clef curls. **Bass F**, line 4, between the bass clef's two dots.
+"""
+
+[[step]]
+kind = "try"
+exercise = "landmark-drill"
+text = "Each landmark as it appears: treble G with the right hand, bass F with the left, Middle C with either thumb."
+
+[[step]]
+kind = "timed"
+exercise = "landmark-drill"
+text = "Now in time. Know each one at a glance — no counting lines."
+
+[[step]]
+kind = "read"
+text = """
+Notice where the landmarks fall in your hands. Treble G is the right hand's fifth finger in C position. Bass F is the left hand's second finger. Middle C is under either thumb.
+"""
+
+[[step]]
+kind = "try"
+exercise = "landmark-tune"
+text = "Each phrase in this piece starts on a landmark. Spot it, place the hand, then read on by step."
+
+[[step]]
+kind = "timed"
+exercise = "landmark-tune"
+text = "In time, handing from right to left and back on the bar lines."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then let them curl softly again."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, left hand. In your look, find any F between the dots — your landmark — then play."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another, the same way: landmark first, then keep going."
+
+[[exercise]]
+id = "landmark-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["C4", "G4", "F3"], hand = "any", count = 12 }
+check = { window = 200 }
+
+[[exercise]]
+id = "landmark-tune"
+tempo = 60
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, E4 q 3, F4 q 4 | G4 w 5 | r w | r w | C4 q 1, D4 q 2, E4 q 3, D4 q 2 | C4 w 1"
+left = "r w | r w | F3 q 2, E3 q 3, D3 q 4, E3 q 3 | F3 w 2 | r w | r w"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 58
+sight = { seed = 101 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 58
+sight = { seed = 102 }
+check = { notes = 0.8, window = 150 }

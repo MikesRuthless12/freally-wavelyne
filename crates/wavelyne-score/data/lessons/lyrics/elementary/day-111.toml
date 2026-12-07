@@ -1,0 +1,53 @@
+day = 111
+title = "What the narrator holds back"
+minutes = 30
+gate = "withhold"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a sealed envelope on a hall table. The handwriting, the stamp, the weight of what's inside, how long it has been waiting there."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A narrator chooses what to tell and when. Holding one fact back until the last A can make the whole song re-hear itself.
+
+Say the first A mentions a second cup on the table and moves on. In the last A we learn who the cup was for, and that they aren't coming. The listener goes back over the first two As in their head and hears them differently.
+
+Play fair. The clue must be there early, in plain sight, as something seen: a cup, a coat, a name on an envelope. Words like *strange* or *secret* are not clues; they are the narrator nudging.
+"""
+
+[[step]]
+kind = "make"
+id = "withhold"
+tool = "lyrics"
+minutes = 12
+start = { style = "jazz", seed = 107, song = true }
+text = "Open Lyric twelve and save a version. Find one fact the listener learns early, hold it back until the last A, and leave a fair clue to it in the first or second A."
+targets = ["grade:refrain", "fits", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders five times backwards, five times forwards."
+
+[[step]]
+kind = "read"
+text = "Play the earlier version, then this one, and open the diff between them. With the fact held back, do the first two As sound different the second time through? If the clue is so loud it gives the ending away, make it smaller."
+
+[[step]]
+kind = "make"
+id = "fair-clue"
+tool = "lyrics"
+text = "Make the clue something the listener can see, not a hint in words. Keep it to one line."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Held back*. One line: the fact you held back, and where its clue sits."
+targets = ["words:12"]

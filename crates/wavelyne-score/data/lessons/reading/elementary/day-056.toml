@@ -1,0 +1,80 @@
+day = 56
+title = "Review: eight weeks"
+minutes = 25
+review = true
+gate = "eight-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: sixths to octaves, triads, the upbeat, slurs and phrases, staccato and accents, and ties. These are the signs that turn notes into music. Today you'll read them all in one new piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-050/wide-read"
+text = "Wide leaps, read by shape."
+
+[[step]]
+kind = "review"
+item = "day-051/triad-piece"
+text = "The tune over triads."
+
+[[step]]
+kind = "review"
+item = "day-053/slur-tune"
+text = "Phrases under slurs."
+
+[[step]]
+kind = "review"
+item = "day-055/tie-tune"
+text = "Ties over the bar line."
+
+[[step]]
+kind = "try"
+exercise = "eight-week-piece"
+text = "A new piece in G. In your look, find the slurs, the accent and the tie before you play."
+
+[[step]]
+kind = "timed"
+exercise = "eight-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "eight-week-piece"
+text = "Perform it, every sign played as written."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "eight-week-piece"
+tempo = 69
+meter = [4, 4]
+right = "(B4 q 3, C5 q 4, D5 q 5, B4 q 3 | A4 h 2), G4 h 1 | (A4 q 2, B4 e 3, C5 e 4, B4 q 3, A4 q 2 | B4 w 3) | (D5 q 5 >, C5 q 4, B4 q 3, A4 q 2 | B4 q 3, G4 q 1, A4 h 2 ~ | A4 q 2, B4 q 3, A4 q 2, F#4 q 1 | G4 w 1)"
+left = "G2+D3 w 5+1 | C3+E3 h 2+1, G2+D3 h 5+1 | D3 w 1 | G2+B2 w 5+3 | G2+D3 w 5+1 | C3+E3 w 2+1 | D3 w 1 | G2+D3 w 5+1"
+check = { balance = 5 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 561 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 562 }
+check = { notes = 0.85, window = 120 }

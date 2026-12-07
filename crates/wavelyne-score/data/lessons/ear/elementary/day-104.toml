@@ -1,0 +1,49 @@
+day = 104
+title = "Long tunes, quick notes"
+minutes = 25
+gate = "tune-four-eighths"
+
+[[step]]
+kind = "review"
+item = "day-103/prog-minor-mix"
+text = "Warm up: minor progressions."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes with eighth notes: the longest, busiest tunes yet. They go by quickly, so you can't follow every note as it passes. Listen for the outline instead — where the tune rises and falls, where it rests on long notes — and let the quick notes fill themselves in.
+
+If a bar slips away, don't stop. The next bar's first note is lit; pick up there and carry on to the end.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-eighths"
+memory = true
+text = "Listen to a few four-bar tunes with eighths."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-eighths"
+text = "Play each tune back, all four bars."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then rest them on your knees."
+
+[[step]]
+kind = "ask"
+exercise = "chord-sevenths-inv-c"
+text = "Seventh chords in every position, on a lit bass note."
+
+[[exercise]]
+id = "tune-four-eighths"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1041, count = 3, bars = 4, span = 6, lengths = ["q", "e", "h"] }
+
+[[exercise]]
+id = "chord-sevenths-inv-c"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1042, count = 6, qualities = ["dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }

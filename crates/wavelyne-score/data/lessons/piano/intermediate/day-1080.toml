@@ -1,0 +1,32 @@
+day = 1080
+title = "Looking back, looking ahead"
+minutes = 20
+gate = "no1080"
+
+[[step]]
+kind = "read"
+text = """
+Eighty Days ago this stretch began. Since then you've learned a song without words, a tune for the left hand, a nocturne, a waltz and a spinning song; you've played duets from both sides; and rubato, pedal and balance have become part of how you play.
+
+The next stretch brings new skills: scales a sixth apart, two voices in one hand, a piece in three parts, a jazz ballad from a lead sheet, and playing from memory.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "no1080"
+text = "Still Water once more, just for the pleasure of it."
+
+[[step]]
+kind = "free"
+seconds = 120
+text = "Play anything you like from these weeks."
+
+[[exercise]]
+id = "no1080"
+tempo = 63
+meter = [12, 8]
+rit = 2
+breathe = [4, 8]
+right = "F5 q., Ab5 q, F5 e, Db5 h. | Db5 q., Gb5 q, Bb5 e, Ab5 q., Gb5 q. | F5 q., Gb5 e, F5 e, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, C5 q. | Db5 h., Ab4 q., Db5 e, Eb5 e, F5 e | F5 q., Ab5 q, F5 e, Bb5 q., Ab5 q. | Bb5 q, Ab5 e, Gb5 q, F5 e, Eb5 q., C5 q. | Ab5 q., C6 q, Ab5 e, F5 q., Db5 q. | Gb5 q., F5 q, Eb5 e, Eb5 s, F5 s, Eb5 s, D5 s, Eb5 e, Ab5 q. | Ab5 q., F5 q, Db5 e, Bb4 q., Db5 q. | Gb5 q., F5 q, Eb5 e, C5 q., Eb5 q. | F5 s, Gb5 s, F5 s, E5 s, F5 e, Eb5 q., Db5 h. | Db5 w."
+left = "Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | F2 e, C3 e, Ab3 e, C3 e, F3 e, C3 e, Bb1 e, F2 e, Db3 e, F2 e, Bb2 e, F2 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Db3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Gb2 e, Db3 e, Bb3 e, Db3 e, Gb3 e, Db3 e | Eb2 e, Bb2 e, Gb3 e, Bb2 e, Eb3 e, Bb2 e, Ab1 e, Eb2 e, C3 e, Eb2 e, Gb2 e, Eb2 e | Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e, Db2 e, Ab2 e, F3 e, Ab2 e, Db3 e, Ab2 e | Db2+Ab2+Db3 w."
+check = { balance = 10, dynamics = "swell" }

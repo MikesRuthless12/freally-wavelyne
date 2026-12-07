@@ -1,0 +1,79 @@
+day = 1167
+title = "Quicksilver, bars 1 to 4"
+minutes = 30
+gate = "q14"
+
+[[step]]
+kind = "review"
+item = "day-1165/turns"
+text = "Hands taking turns."
+
+[[step]]
+kind = "read"
+text = """
+Today the toccata starts, slowly. Bars 1 to 4 of the right hand are the thumb-pivot drill made into music: the thumb on A (on G sharp in bar 4) and the tune on top.
+
+Learn the tune first. In bar 1 it goes C–E–D–E, in bar 2 F–E–D–C, in bar 3 D–F–E–F, and in bar 4 B–E–D–B. Hum it, then play it, then slip the thumb in between.
+"""
+
+[[step]]
+kind = "try"
+exercise = "q14-rh"
+text = "Right hand, bars 1 to 4, while the stage plays the left. Wait mode: find each shape."
+
+[[step]]
+kind = "try"
+exercise = "q14-lh"
+text = "The left hand alone: eighths, detached and light."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "q14-rh"
+text = "The right hand in time, from ♩ = 50."
+
+[[step]]
+kind = "timed"
+exercise = "q14"
+text = "Hands together, in time, from ♩ = 46."
+
+[[step]]
+kind = "timed"
+exercise = "db-ht"
+text = "D flat major, hands together: the thumbs only on C and F."
+
+[[exercise]]
+id = "q14-rh"
+tempo = 50
+meter = [2, 4]
+along = "left"
+ladder = { from = 50, to = 58, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "q14-lh"
+tempo = 50
+meter = [2, 4]
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "q14"
+tempo = 46
+meter = [2, 4]
+ladder = { from = 46, to = 54, step = 4 }
+right = "C5 s 2, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, E5 s 4, A4 s 1 | F5 s 5, A4 s 1, E5 s 4, A4 s 1, D5 s 3, A4 s 1, C5 s 2, A4 s 1 | D5 s 3, A4 s 1, F5 s 5, A4 s 1, E5 s 4, A4 s 1, F5 s 5, A4 s 1 | B4 s 2, G#4 s 1, E5 s 5, G#4 s 1, D5 s 4, G#4 s 1, B4 s 2, G#4 s 1"
+left = "A2 e 5, E3 e 2, A3 e 1, E3 e 2 | A2 e 5, E3 e 2, C3 e 4, E3 e 2 | D3 e 5, A3 e 1, F3 e 3, A3 e 1 | E2 e 5, B2 e 2, E3 e 1, B2 e 2"
+check = { window = 50 }
+
+[[exercise]]
+id = "db-ht"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

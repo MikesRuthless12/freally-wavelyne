@@ -1,0 +1,54 @@
+day = 34
+title = "Reading upbeats and eighths"
+minutes = 25
+gate = "sight-eighths"
+
+[[step]]
+kind = "review"
+item = "day-033/f-pedal-piece"
+text = "Warm up: the F major piece with pedal."
+
+[[step]]
+kind = "read"
+text = """
+Sight-reading gets a little harder today: eighth notes appear. In your thirty-second look, find the eighths first and count them in your head — "one-and, two-and" — before you play a note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "sight-eighths"
+text = "Four bars with eighth notes, right hand, C position."
+
+[[step]]
+kind = "try"
+exercise = "sight-f"
+text = "Four bars in F position. Remember the B♭."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "try"
+exercise = "sight-lh-g"
+text = "Left hand, G position."
+
+[[step]]
+kind = "perform"
+exercise = "sight-eighths"
+text = "One more as a performance: keep going whatever happens."
+
+[[exercise]]
+id = "sight-eighths"
+tempo = 60
+read = { hand = "right", position = "C", bars = 4, lengths = ["q", "h", "e"], seed = 341 }
+
+[[exercise]]
+id = "sight-f"
+tempo = 60
+read = { hand = "right", position = "F", bars = 4, lengths = ["q", "h"], seed = 342 }
+
+[[exercise]]
+id = "sight-lh-g"
+tempo = 60
+read = { hand = "left", position = "G", bars = 4, lengths = ["q", "h"], seed = 343 }

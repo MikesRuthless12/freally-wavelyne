@@ -1,0 +1,93 @@
+day = 6
+title = "Your first beat"
+minutes = 25
+gate = "first-beat"
+
+[[step]]
+kind = "review"
+item = "day-005/hat-backbeat"
+text = "Warm up: the hats in eighths, the snare on two and four, right over left."
+
+[[step]]
+kind = "read"
+text = """
+Today three limbs play together, and you have your first real **beat**: the right hand on the closed hats in eighths, the left hand on the snare on "two" and "four", and the right foot on the kick on "one" and "three". The left foot holds the hats shut.
+
+It's the beat under countless rock and pop songs, and nearly everything you'll play from here grows out of it. Count it "one-and-two-and-three-and-four-and": the hats play every word, the kick the odd numbers, the snare the even ones.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Build it in layers. First the hats alone, for a bar. Then the kick joins on "one" and "three", landing exactly with a hat. Then the snare joins on "two" and "four", also with a hat.
+
+On every number two limbs land together, and they should sound as **one** hit. If they flam, a stick and then a kick a moment apart, slow down and let both start their stroke together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "beat-layers"
+view = "front"
+slow = true
+text = "At half speed: the hats, then the kick, then the snare, one layer a bar."
+
+[[step]]
+kind = "try"
+exercise = "beat-layers"
+text = "Wait mode: the stage waits for every limb a beat asks for. Take as long as you need."
+
+[[step]]
+kind = "timed"
+exercise = "beat-layers"
+text = "In time, slowly, counting “one-and-two-and” out loud."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, shake your hands and legs out, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Three things to listen for. The hats even, like a clock ticking. The kick and the snare landing exactly with their hats. And the snare not sneaking in early: it's the stroke most beginners rush.
+
+If it falls apart, keep the hats going and drop the others for a bar, then add them back one at a time. The hats are the frame everything hangs on.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "first-beat"
+view = "top"
+text = "Four bars of the beat, from above: right over left, the kick under them."
+
+[[step]]
+kind = "timed"
+exercise = "first-beat"
+text = "Four bars of your first beat, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "first-beat"
+text = "One take from start to finish. Keep going, whatever happens."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 6: your first beat, three limbs and a fourth holding the hats. Tomorrow is your first review Day.
+"""
+
+[[exercise]]
+id = "beat-layers"
+tempo = 64
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", kick = "........ x...x... x...x... x...x...", snare = "........ ........ ..x...x. ..x...x." }
+check = { window = 150 }
+
+[[exercise]]
+id = "first-beat"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 80, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", kick = "x...x... x...x... x...x... x...x...", snare = "..x...x. ..x...x. ..x...x. ..x...x." }
+check = { window = 120 }

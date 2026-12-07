@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2010s-145-supersaw-stab",
+  "type": "producer",
+  "name": "Rage 2010s · 145 BPM · supersaw stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2018-2021",
+  "genres": [
+    "rap",
+    "trap",
+    "producer"
+  ],
+  "relatedGenres": [
+    "rage",
+    "trap",
+    "emo-rap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 142,
+      "max": 147,
+      "mode": 145
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "16T",
+          "16th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.95,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "32T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_downbeat"
+        ],
+        "freqPerBar": 0.5,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "densityPerBar": [
+        3,
+        5
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "chordToneBias": 0.5
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 1,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

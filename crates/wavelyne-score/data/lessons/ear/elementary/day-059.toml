@@ -1,0 +1,51 @@
+day = 59
+title = "Open sounds together"
+minutes = 20
+gate = "int-together-open"
+
+[[step]]
+kind = "review"
+item = "day-058/int-both"
+text = "Warm up: thirds, fourths and fifths, up or down."
+
+[[step]]
+kind = "read"
+text = """
+Back to notes sounding together — this time with every interval you know, a family at a time. Today, the open ones: the octave, the fifth and the fourth.
+
+Played together they sound hollow and pure, with no colour at all. The octave is almost a single note. The fifth is bare and strong. The fourth is bare too, but a little less steady, as if the top note wanted to be the bottom of the chord.
+
+The stage plays the lit note alone, then both notes together. Answer the same way.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-together-open"
+memory = true
+text = "Listen to octaves, fifths and fourths, together."
+
+[[step]]
+kind = "ask"
+exercise = "int-together-open"
+text = "Play the lit note, then both notes together."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and shake your hands loose."
+
+[[step]]
+kind = "ask"
+exercise = "clap-dotted-mix"
+text = "Rhythms mixing dotted quarters and sixteenths."
+
+[[exercise]]
+id = "int-together-open"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 591, count = 8, intervals = ["P8", "P5", "P4"], direction = "together", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "clap-dotted-mix"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 592, count = 6, rhythms = ["q. e s s s s q", "q. e q s s s s", "h. s s s s", "q. e h", "e e s s s s q. e", "s s s s q. e q"] }

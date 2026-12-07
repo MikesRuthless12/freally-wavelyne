@@ -1,0 +1,194 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-2000s-126-pitched-vocal-chop",
+  "type": "artist",
+  "name": "House 2000s · 126 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "house"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "house",
+    "tech house",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "house",
+    "techno",
+    "dance-pop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 122,
+      "max": 132,
+      "mode": 126
+    },
+    "keys": {
+      "values": [
+        "Dbm",
+        "Bbm",
+        "F#m",
+        "Gm",
+        "Cm"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.58
+    }
+  },
+  "drums": {
+    "snare": {
+      "layered": true,
+      "layerClapOffsetMs": [
+        3,
+        9
+      ],
+      "ghost": {
+        "prob": 0.16,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.22,
+          0.38
+        ]
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          4,
+          2
+        ]
+      },
+      "fillDensity": 0.55,
+      "velocities": {
+        "main": [
+          0.58,
+          0.8
+        ],
+        "ghost": [
+          0.3,
+          0.5
+        ]
+      },
+      "openHat": {
+        "prob": 0.88,
+        "perBar": [
+          2,
+          3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "ride",
+        "tom",
+        "rim"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "gainOffsetDb": -3
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      80
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.68,
+      "third": 0.24,
+      "leap": 0.08
+    },
+    "contour": {
+      "riff": 0.72,
+      "descend": 0.18,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.84,
+    "endVariation": true,
+    "octaveJumpProb": 0.06,
+    "timbreHint": "pitched_vocal_chop"
+  },
+  "countermelody": {
+    "densityRatio": 0.22
+  },
+  "chords": {
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.14,
+      "seventh": 0.56,
+      "ninth": 0.3
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        52,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "syncopated_cell"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "susSubstitutionProb": 0.1
+  },
+  "bassline": {
+    "followRootsProb": 0.98,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0,
+    "passingTones": [
+      "P8"
+    ],
+    "anticipationProb": 0.06,
+    "loopVerbatim": true
+  }
+}

@@ -1,0 +1,38 @@
+day = 84
+title = "Loud style, quiet style"
+minutes = 30
+review = true
+gate = "trap-again"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Two loops from this week, side by side: Day 78's trap and Day 82's lo-fi. One wants a heavy, controlled low end at the streaming reference; the other wants warmth and a calmer loudness. Mix each again with its style's habits, then play the two prints one after the other and listen to how different two finished mixes can be, each serving its own music.
+"""
+
+[[step]]
+kind = "make"
+id = "trap-again"
+tool = "mixer"
+text = "Day 78's trap loop: the bass centred and steady, the chords' Low down, then a print at about −14 LUFS within 1 LU, true peak at −1 dBTP or under."
+start = { style = "trap", seed = 78, bars = 8 }
+targets = ["pan:bass:centre", "comp:bass", "lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet between the two."
+
+[[step]]
+kind = "make"
+id = "lofi-again"
+tool = "mixer"
+text = "Day 82's lo-fi loop: warm chords with High down and Room, then a print at about −16 LUFS within 1 LU, true peak at −1 dBTP or under."
+start = { style = "lofi-hiphop", seed = 82, bars = 8 }
+targets = ["eq:chords:high-cut", "send:chords:room", "lufs:-16:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "side-by-side"
+tool = "notebook"
+text = "Play the two one after the other and write three lines: their low ends, their tops, and their loudness."
+targets = ["items:3"]

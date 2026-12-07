@@ -1,0 +1,53 @@
+day = 116
+title = "Room to sing it"
+minutes = 30
+gate = "breathing-room"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a peeled orange. The spray as the peel tears, the white threads, the segments pulling apart, the smell left on your hands."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Dense lines can choke a singer. Too many syllables in one bar, consonants piling up where words meet (*the best stretch*), no gap for a breath: on the page it looks clever, in the mouth it trips.
+
+Read every line aloud at the song's tempo, with the song playing. If your tongue stumbles, a singer's will. Loosen the knot: fewer syllables, a softer join between words, a vowel held instead of two words crammed in.
+
+A new target: **syllables:1:10** asks every bar that has words to hold between one and ten syllables, a comfortable ceiling at this tempo.
+"""
+
+[[step]]
+kind = "make"
+id = "breathing-room"
+tool = "lyrics"
+minutes = 12
+start = { style = "funk", seed = 113, song = true }
+text = "Open Lyric thirteen and read every line aloud at tempo with the song playing. Loosen any bar that trips you, keeping the internal rhymes you can."
+targets = ["syllables:1:10", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Breathe in for four counts, hold for four, out for four. Three times."
+
+[[step]]
+kind = "read"
+text = "A held vowel is a breath for the listener as well as the singer. Where a dense Verse meets the Hook, one long open vowel, *oh*, *ay*, *ah*, can open the door."
+
+[[step]]
+kind = "make"
+id = "open-vowel"
+tool = "lyrics"
+text = "Give the title's stressed syllable, at the start of the Hook, an open vowel held over two notes with an underscore. Play the join from Verse to Hook."
+targets = ["title:first", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Room to sing*. One line: the knot you untied, and how."
+targets = ["words:12"]

@@ -76,16 +76,43 @@ export type WaveGrip =
   | { readonly kind: 'surface' };
 
 /**
- * ⛔ **What a press at `x` has hold of.**
- *
- * ⛔ **The order is the priority, and it is deliberate.** The two edges are
- * tested before the two fades, because at a zoom where the whole clip is a
- * hundred pixels wide the fade handle of a long fade can sit under the edge —
- * and a producer pressing the very end of a clip means the end of the clip.
+ * ⛔ **How tall the band along the top is where a press means a FADE**, in
+ * pixels — the arrangement's own corner rule (`arrangement/layout.FADE_GRAB`).
  */
-export function gripAt(x: number, view: AudioEditorView, layout: WaveLayout): WaveGrip {
+export const FADE_CORNER = 10;
+
+/**
+ * ⛔ **What a press at `x`, `y` has hold of.**
+ *
+ * ⛔⛔ **THE TOP BAND IS THE FADES'** — CRA13. ▶ Below it, the two edges are
+ * tested before the two fades, and a fade of zero puts its handle exactly on
+ * the edge it starts from — so the edge always won and a fade could never be
+ * STARTED from this editor, only moved once the arrangement had made one. ⚠ The
+ * arrangement gives its clips' top corners to the fades for the same reason;
+ * this is that rule, and the handles are drawn there so they can be found.
+ *
+ * ⛔ **Below the band the order is the priority, and it is deliberate.** The
+ * two edges are tested before the two fades, because at a zoom where the whole
+ * clip is a hundred pixels wide the fade handle of a long fade can sit under the
+ * edge — and a producer pressing the very end of a clip means the end of the
+ * clip.
+ */
+export function gripAt(x: number, y: number, view: AudioEditorView, layout: WaveLayout): WaveGrip {
   const left = tickToX(0, layout);
   const right = tickToX(view.lengthTicks, layout);
+  const fadeIn = tickToX(view.fadeInTicks, layout);
+  const fadeOut = tickToX(view.lengthTicks - view.fadeOutTicks, layout);
+
+  if (y < FADE_CORNER) {
+    // ⚠ The nearer of the two, so a clip zoomed out to a sliver still hands
+    // each corner to its own fade.
+    const toIn = Math.abs(x - fadeIn);
+    const toOut = Math.abs(x - fadeOut);
+    if (Math.min(toIn, toOut) <= EDGE_GRAB) {
+      return toIn <= toOut ? { kind: 'fadeIn' } : { kind: 'fadeOut' };
+    }
+  }
+
   if (Math.abs(x - left) <= EDGE_GRAB) return { kind: 'start' };
   if (Math.abs(x - right) <= EDGE_GRAB) return { kind: 'end' };
 
@@ -94,12 +121,63 @@ export function gripAt(x: number, view: AudioEditorView, layout: WaveLayout): Wa
   // edges are tested above — so the guard could never change an answer. It was
   // written, and the test for it went GREEN with it removed. Dead conditions
   // read as live rules; this comment is the rule.
-  const fadeIn = tickToX(view.fadeInTicks, layout);
   if (Math.abs(x - fadeIn) <= EDGE_GRAB) return { kind: 'fadeIn' };
-  const fadeOut = tickToX(view.lengthTicks - view.fadeOutTicks, layout);
   if (Math.abs(x - fadeOut) <= EDGE_GRAB) return { kind: 'fadeOut' };
 
   return { kind: 'surface' };
+}
+
+/**
+ * ⛔⛔ **WHAT A HANDLE DRAGGED TO `at` WOULD DO** — one answer for the preview
+ * and the commit (IB5).
+ *
+ * ▶ The fades and the edges committed on release and drew nothing while they
+ * moved, so a producer dragged blind. ⚠ **The paint and the release both ask
+ * this**, because a preview computed one way and a commit computed another is a
+ * handle that lands somewhere other than where it was drawn.
+ *
+ * - `fades` — the two fade lengths the clip would have.
+ * - `trim` — the part of the clip, in its own ticks, that would be KEPT.
+ */
+export type GripOutcome =
+  | { readonly kind: 'fades'; readonly fadeInTicks: number; readonly fadeOutTicks: number }
+  | {
+      readonly kind: 'trim';
+      readonly keep: { readonly fromTick: number; readonly toTick: number };
+    };
+
+export function gripOutcome(
+  kind: Exclude<WaveGrip['kind'], 'surface'>,
+  at: number,
+  view: AudioEditorView,
+): GripOutcome {
+  const tick = Math.round(at);
+  switch (kind) {
+    case 'fadeIn':
+      return {
+        kind: 'fades',
+        fadeInTicks: clampFade(tick, view.fadeOutTicks, view.lengthTicks),
+        fadeOutTicks: view.fadeOutTicks,
+      };
+    case 'fadeOut':
+      return {
+        kind: 'fades',
+        fadeInTicks: view.fadeInTicks,
+        fadeOutTicks: clampFade(view.lengthTicks - tick, view.fadeInTicks, view.lengthTicks),
+      };
+    case 'start':
+      // ⚠ The sample start: how far into the source the clip begins. The clip
+      // keeps its place on the timeline and loses its front.
+      return {
+        kind: 'trim',
+        keep: {
+          fromTick: Math.max(0, Math.min(tick, view.lengthTicks - 1)),
+          toTick: view.lengthTicks,
+        },
+      };
+    case 'end':
+      return { kind: 'trim', keep: { fromTick: 0, toTick: Math.max(1, tick) } };
+  }
 }
 
 /**
@@ -144,15 +222,9 @@ export function zoomedAt(
   };
 }
 
-/** A span of the clip, in ticks, whichever way it was dragged. */
-export interface Span {
-  readonly fromTick: number;
-  readonly toTick: number;
-}
-
-/** The span between two ticks, ordered. ⚠ `undefined` when it holds nothing. */
-export function spanBetween(a: number, b: number, lengthTicks: number): Span | undefined {
-  const from = Math.max(0, Math.min(Math.round(a), Math.round(b)));
-  const to = Math.min(lengthTicks, Math.max(Math.round(a), Math.round(b)));
-  return to > from ? { fromTick: from, toTick: to } : undefined;
-}
+/**
+ * A span of the clip, in ticks. ⚠ The editors' shared one — see `../ticks`,
+ * where `spanBetween` makes one — re-exported because `state/audioEditor.ts`
+ * reads it from here.
+ */
+export type { Span } from '../ticks';

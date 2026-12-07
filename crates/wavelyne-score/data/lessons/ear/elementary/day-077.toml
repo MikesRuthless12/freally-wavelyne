@@ -1,0 +1,52 @@
+day = 77
+title = "Review: sevenths and three chords"
+minutes = 25
+review = true
+gate = "tune-three-bars-am"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the skipping dotted eighth, every triad upside down, endings in F, the dominant seventh and the three-chord backbone. Visit each, then play long tunes in A minor.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/clap-dotted-eighth"
+text = "Dotted eighths and sixteenths."
+
+[[step]]
+kind = "review"
+item = "day-072/chord-four-inv"
+text = "Every triad, upside down."
+
+[[step]]
+kind = "review"
+item = "day-075/chord-dom7"
+text = "Major or dominant seventh."
+
+[[step]]
+kind = "review"
+item = "day-076/prog-backbone"
+text = "I, IV and V in many orders."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "watch"
+exercise = "tune-three-bars-am"
+memory = true
+text = "Three-bar tunes in A minor. Listen to a few, bar by bar."
+
+[[step]]
+kind = "ask"
+exercise = "tune-three-bars-am"
+text = "Play each tune back from home A. The first note of each bar is lit."
+
+[[exercise]]
+id = "tune-three-bars-am"
+tempo = 80
+given = "first"
+ear = { kind = "melody", seed = 771, count = 4, bars = 3, span = 5, lengths = ["q", "h"], key = "Am" }

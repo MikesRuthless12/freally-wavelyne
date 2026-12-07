@@ -1,0 +1,90 @@
+day = 19
+title = "Your first fill and the crash"
+minutes = 25
+gate = "beat-and-fill"
+
+[[step]]
+kind = "review"
+item = "day-018/around-the-kit"
+text = "Warm up: around the kit, two notes on every drum."
+
+[[step]]
+kind = "read"
+text = """
+A **fill** is a short break from the beat, usually at the end of a phrase, that leads the music into what comes next. Yesterday's trip down the toms is a fill already: a bar of eighths, two on each drum, from the snare to the floor tom.
+
+A fill needs somewhere to land, and that's the **crash cymbal**, up on your left above the hi-hat. Strike it with a glancing blow, the shoulder of the stick against its edge, and let it ring. The kick lands **with** it, on the "one" after the fill, so the two make one big sound.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Look at the sticking: R L R L R L R L. The left hand plays the fill's last note on the floor tom, so the right hand is already free on "four" and has the whole of that beat to travel up to the crash. That's why the right hand leads fills: it's ready for the cymbal on the other side.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "fill-crash"
+view = "front"
+text = "The fill down the toms, then the crash and the kick together on “one”."
+
+[[step]]
+kind = "try"
+exercise = "fill-crash"
+text = "Wait mode: on the last “one” the stage waits for the crash and the kick together."
+
+[[step]]
+kind = "timed"
+exercise = "fill-crash"
+text = "In time: the fill, and land on the crash."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms up and out, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill in its place: three bars of the beat, the fill in bar four, and the crash on the "one" of bar five, where the beat picks up again. On that "one" the crash takes the place of the hat, and the right hand comes back to the hats on the "and".
+
+The hardest part of a fill is the beat **after** it. Don't let the fill rush you: keep counting through it, and land exactly on the "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "beat-and-fill"
+view = "front"
+text = "Three bars of the beat, the fill, and the crash bringing the beat back."
+
+[[step]]
+kind = "timed"
+exercise = "beat-and-fill"
+text = "Five bars, a little faster each time you pass. Count the bars out loud."
+
+[[step]]
+kind = "perform"
+exercise = "beat-and-fill"
+text = "One take, start to finish, landing the crash right on “one”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 19: your first fill, the crash, and the beat picking up after them. Tomorrow fills come in two lengths, half a bar and a whole one.
+"""
+
+[[exercise]]
+id = "fill-crash"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "xx...... ........", tom1 = "..xx.... ........", tom2 = "....xx.. ........", tom3 = "......xx ........", crash = "........ x.......", kick = "........ x.......", sticking = "RLRLRLRL R" }
+check = { window = 150 }
+
+[[exercise]]
+id = "beat-and-fill"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 80, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx ........ .xxxxxxx", snare = "..x...x. ..x...x. ..x...x. xx...... ..x...x.", tom1 = "........ ........ ........ ..xx.... ........", tom2 = "........ ........ ........ ....xx.. ........", tom3 = "........ ........ ........ ......xx ........", crash = "........ ........ ........ ........ x.......", kick = "x...x... x...x... x...x... ........ x...x..." }
+check = { window = 120 }

@@ -1,0 +1,90 @@
+day = 33
+title = "Sixteenths over the kick"
+minutes = 25
+gate = "sixteenths-kick"
+
+[[step]]
+kind = "review"
+item = "day-032/accented-sixteenths"
+text = "Warm up: sixteenths with the accents moving from the beat to the “and”."
+
+[[step]]
+kind = "read"
+text = """
+Today the two hands get two different jobs. The right hand keeps the sixteenths on the hat, index and middle taking turns, exactly as you've practised. The **left thumb** plays the kick underneath, the way the thumbs played it in the Beginner section.
+
+Start with the kick on every beat. Each kick lands together with an index-finger hat, so you'll hear one sound, not two. If you hear a "flam", a quick double, one hand is early.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "kick-on-the-beat"
+view = "top"
+text = "Kick on every beat, sixteenths above it. Watch the left thumb and the right index fall together."
+
+[[step]]
+kind = "try"
+exercise = "kick-on-the-beat"
+text = "At your own pace. Let the right hand settle into its stream before you think about the thumb."
+
+[[step]]
+kind = "timed"
+exercise = "kick-on-the-beat"
+text = "With the click. The kick and the hat land together, exactly on each click."
+
+[[step]]
+kind = "break"
+text = "Rest both hands on your knees. Roll your shoulders back twice and let them drop."
+
+[[step]]
+kind = "read"
+text = """
+Now the kick plays a real pattern: on 1, on 3, and on the "and" of 3. The right hand doesn't change at all. That's the skill to build: one hand keeps going like a machine while the other one moves around it.
+
+If the hats stumble when the kick moves, go back to Wait mode and play the bar slowly until the hands stop listening to each other.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sixteenths-kick"
+text = "Two bars that repeat: the kick on 1, 3 and the “and” of 3, then on 1, 3 and the “and” of 4."
+
+[[step]]
+kind = "try"
+exercise = "sixteenths-kick"
+text = "Slowly first. Count “3-e-AND-a” and put the thumb on the “and”."
+
+[[step]]
+kind = "timed"
+exercise = "sixteenths-kick"
+text = "Four bars, a little faster each time you pass. Keep the sixteenths even, whatever the thumb does."
+
+[[step]]
+kind = "perform"
+exercise = "sixteenths-kick"
+text = "One take, start to finish, counting the sixteenths all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the kick under sixteenths: two hands, two jobs. Tomorrow the snare joins them and it becomes a full rock beat.
+"""
+
+[[exercise]]
+id = "kick-on-the-beat"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... x... x... x... | x... x... x... x...", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3  L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3 L1R2 R3 R2 R3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "sixteenths-kick"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+ladder = { from = 64, to = 80, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... ..x. | x... .... x.x. .... | x... .... x... ..x.", hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "L1R2 R3 R2 R3 R2 R3 R2 R3 L1R2 R3 L1R2 R3 R2 R3 R2 R3  L1R2 R3 R2 R3 R2 R3 R2 R3 L1R2 R3 R2 R3 R2 R3 L1R2 R3  L1R2 R3 R2 R3 R2 R3 R2 R3 L1R2 R3 L1R2 R3 R2 R3 R2 R3  L1R2 R3 R2 R3 R2 R3 R2 R3 L1R2 R3 R2 R3 R2 R3 L1R2 R3" }
+check = { window = 100 }

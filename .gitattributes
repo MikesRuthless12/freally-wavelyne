@@ -12,4 +12,42 @@
 *.woff2  binary
 *.wav    binary
 *.mid    binary
-*.ronin  binary
+*.webp   binary
+*.wavelyne  binary
+# ⛔ The stage's models and its studio light (Phase M3, TASK-371): glTF binaries
+# and Radiance HDRs, never text — a line ending normalised inside one is a model
+# that no longer parses.
+*.glb    binary
+*.hdr    binary
+
+# ⛔ The Freally playbook's hardware set, held to the playbook byte for byte
+# (`sync-fader-art.mjs --check`): git keeps every byte as the playbook wrote it.
+public/ui/fader/** -text
+# ⛔ And its meters (`sync-meter-art.mjs --check`, TASK-865), the same way: the
+# playbook writes `meters.json` on Windows.
+public/ui/meters/** -text
+
+# ⛔ The Freally UI kit, held to its source byte for byte (`check-ui-kit.mjs`).
+src/ui-kit/** -text
+# ⛔ The Freally cursor kit, synced from `Freally Bugs/cursor-kit` and held to it
+# byte for byte the same way (`check-cursor-kit.mjs`, TASK-339).
+src/cursor-kit/** -text
+# ⛔ The Freally plot kit, synced from `Freally Bugs/plot-kit` and held to it byte for
+# byte the same way (`check-plot-kit.mjs`, TASK-679I).
+src/plot-kit/** -text
+# ⛔ Held byte for byte to the Freally playbook by `sync-ui-sfx.mjs --check`
+# (code review, 2026-10-09): the playbook writes on Windows, and a line-ending
+# rewrite on a fresh clone would fail the gate everywhere but here.
+public/ui/sfx/** -text
+src/components/motion/motion.json -text
+
+# ⛔⛔ **SDP IS CRLF BY SPEC (RFC 4566), SO GIT MUST NOT NORMALISE IT.**
+#
+# ⚠ `crates/wavelyne-link/tests/fixtures/offer_with_media.sdp` is a REAL gathered
+# offer captured from Chromium for TASK-109A's size gate. Converting it to LF
+# would make it shorter than the thing it is measuring and stop it being a valid
+# SDP at all — and the gate would go green over a fixture that is no longer the
+# shape it asserts. ▶ This is the same class of trouble as
+# [[lesson-fork-gates-compare-raw-bytes]], where CRLF versus LF reported a fork
+# that was not there.
+*.sdp -text

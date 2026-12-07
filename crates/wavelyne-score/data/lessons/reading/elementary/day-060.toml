@@ -1,0 +1,95 @@
+day = 60
+title = "Changing position"
+minutes = 25
+gate = "shift-read"
+
+[[step]]
+kind = "review"
+item = "day-059/minuet-a"
+text = "Warm up: the minuet's eight bars."
+
+[[step]]
+kind = "read"
+text = """
+Real music doesn't stay in one five-finger position. The hand moves, and the reader's job is to see the move coming.
+
+Clues on the page: a note beyond the hand's reach; a finger number that doesn't fit where the hand is (a 1 on a new note means the thumb moves there); and rests or long notes, which give the hand time to travel. In your look, find each shift and the moment it can happen.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "shift-read"
+view = "top"
+text = "Watch both hands move to G position halfway through, during the rest."
+
+[[step]]
+kind = "try"
+exercise = "shift-read"
+text = "Read it slowly. Use the rest in bar 4 to move both hands."
+
+[[step]]
+kind = "timed"
+exercise = "shift-read"
+text = "In time. Move early, in the rest, not late on the next note."
+
+[[step]]
+kind = "break"
+text = "Let your hands drop and shake them loose."
+
+[[step]]
+kind = "try"
+exercise = "shift-thumb"
+text = "Here the right hand shifts without a rest: the finger numbers show where. Read them."
+
+[[step]]
+kind = "timed"
+exercise = "shift-thumb"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Along with the stage's left hand: read the right."
+
+[[step]]
+kind = "perform"
+exercise = "sight-3"
+text = "One more, both hands on your own."
+
+[[exercise]]
+id = "shift-read"
+tempo = 69
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, E4 h 3 | F4 q 4, D4 q 2, E4 q 3, C4 q 1 | D4 h 2, r h | B4 q 3, C5 q 4, D5 h 5 | C5 q 4, A4 q 2, B4 h 3 | A4 q 2, B4 q 3, C5 q 4, A4 q 2 | G4 w 1"
+left = "C3 w 5 | C3 h 5, E3 h 3 | F3 h 2, C3 h 5 | G3 h 1, r h | G2 w 5 | A2 h 4, G2 h 5 | D3 w 1 | G2 w 5"
+
+[[exercise]]
+id = "shift-thumb"
+tempo = 69
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 q 1, A4 q 2, B4 q 3, C5 q 4 | D5 h 5, B4 h 3 | C5 q 4, A4 q 2, G4 q 1, E4 q 3 | D4 q 2, E4 q 3, C4 h 1"
+left = "C3 w 5 | E3 w 3 | G3 w 1 | F3 h 2, C3 h 5 | G3 h 1, C3 h 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 601 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+along = "left"
+sight = { seed = 602 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-3"
+tempo = 72
+sight = { seed = 603 }
+check = { notes = 0.85, window = 120 }

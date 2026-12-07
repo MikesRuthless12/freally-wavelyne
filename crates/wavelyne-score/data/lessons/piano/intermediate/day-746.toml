@@ -1,0 +1,52 @@
+day = 746
+title = "Moorings at Dusk: the first phrase together"
+minutes = 25
+gate = "harb746-a"
+
+[[step]]
+kind = "review"
+item = "day-745/harb745-lh"
+text = "Warm up: the left hand's chords with the pedal."
+
+[[step]]
+kind = "read"
+text = """
+Three jobs at once now: a singing tune, quiet chords, a clean pedal. Give each one your attention in turn — one take listening only to the tune, one only to the chords' softness, one only to the pedal.
+
+The tune should sit clearly above the chords. Let the right hand's weight go into the keys; let the left hand's chords land gently, as if setting down a cup.
+"""
+
+[[step]]
+kind = "try"
+exercise = "harb746-a"
+text = "Bars 1–8, hands together, with the pedal. Slowly."
+
+[[step]]
+kind = "timed"
+exercise = "harb746-a"
+text = "In time, up the ladder. Tune above, chords below, pedal clean."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read746"
+text = "Sight-reading: eight bars in F minor, in three."
+
+[[exercise]]
+id = "harb746-a"
+tempo = 56
+meter = [3, 4]
+ladder = { from = 56, to = 68, step = 4 }
+right = "C5 q., Db5 e, Eb5 q | F5 h, C5 q | Db5 h, Ab4 q | G4 q, Bb4 q, Db5 q | C5 q., Db5 e, Eb5 q | Ab5 h, F5 q | F5 q, Eb5 q, Db5 q | Db5 q, C5 q, Bb4 q"
+left = "Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Db3+F3+Ab3 h. 5+3+1 | Eb3+G3+Db4 h. 5+3+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2+C3+F3 h. 5+2+1 | Bb2+F3+Bb3 h. 5+2+1 | Eb3+G3+Db4 h. 5+3+1"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "read746"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Fm", bars = 8, lengths = ["q", "h", "e"], range = 7, seed = 7461 }
+check = { window = 90 }

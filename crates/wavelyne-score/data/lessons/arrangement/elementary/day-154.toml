@@ -1,0 +1,48 @@
+day = 154
+title = "Review: the final arrangement"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the final arrangement gets finished. Play it as a listener would, once, without stopping. Then the last fixes, and the plan against the result.
+
+You've shaped the rhythm section, the lines, the dip and climb, the edges and the joins. Today nothing new: just listening, and closing the gaps.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your final song: play it from the top without stopping, and note any moment where your attention drifts."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes until each readout sits within one step of your plan, then save it as 'Final — finished'. Check runs four of the section's checks together."
+minutes = 12
+targets = ["energy:hook:verse", "energy:hook:bridge", "grade:contrast", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "paragraph"
+tool = "notebook"
+text = "Write a short paragraph: the one thing you most wanted this arrangement to do, and where in the song you hear it happen."
+targets = ["words:40"]

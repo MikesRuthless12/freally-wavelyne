@@ -1,0 +1,46 @@
+day = 287
+title = "Review: 6/8"
+minutes = 25
+review = true
+gate = "ships-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: six-eight time — two beats of three."
+
+[[step]]
+kind = "review"
+item = "day-281/sixeight-rhythm"
+text = "6/8 rhythms."
+
+[[step]]
+kind = "review"
+item = "day-285/silent"
+text = "Silent Night."
+
+[[step]]
+kind = "review"
+item = "day-272/river-broken"
+text = "Red River Valley."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "ships-review"
+text = "Perform I Saw Three Ships."
+
+[[exercise]]
+id = "ships-review"
+tempo = 112
+classic = "i-saw-three-ships"
+bars = [1, 9]
+hands = "both"
+check = { window = 80, balance = 10 }

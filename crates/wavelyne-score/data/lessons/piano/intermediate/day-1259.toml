@@ -1,0 +1,68 @@
+day = 1259
+title = "Sevenths, and a card"
+minutes = 30
+gate = "t-fsdim"
+
+[[step]]
+kind = "review"
+item = "day-1258/quick-take"
+text = "Quicksilver."
+
+[[step]]
+kind = "read"
+text = """
+The two sevenths sound alike in shape — four notes to the octave — but not in colour. The dominant seventh leans towards home; the diminished seventh, built only of minor thirds, is equally tense in every direction. Listen to the difference as you play them.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t-d7"
+text = "The dominant seventh on D — D, F sharp, A, C — hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-fsdim"
+text = "The diminished seventh on F sharp — F sharp, A, C, E flat — hands together."
+
+[[step]]
+kind = "timed"
+exercise = "arp-b"
+text = "The B major arpeggio, hands together, from ♩ = 92."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "card38"
+text = "Six-eight in G, turning to E minor."
+
+[[exercise]]
+id = "t-d7"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-fsdim"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "F#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arp-b"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "B", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "card38"
+tempo = 60
+meter = [6, 8]
+right = "D5 q, B4 e, G4 q, B4 e | C5 q, A4 e, F#4 q. | G4 q, B4 e, E5 q, D#5 e | E5 q., B4 q. | C5 q, E5 e, A4 q, C5 e | B4 q, D#5 e, F#5 q. | G5 q, E5 e, B4 q, G4 e | E4+G4 h."
+left = "G2+D3 q., G2+B2 q. | D3+A3 q., D3+C4 q. | E3+B3 q., B2+F#3 q. | E2+B2 q., E3+G3 q. | A2+E3 q., A2+C3 q. | B2+F#3 q., B2+A3 q. | E2+B2 q., E3+G3 q. | E2+B2 h."
+check = { window = 90 }

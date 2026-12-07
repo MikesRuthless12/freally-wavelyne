@@ -1,0 +1,41 @@
+day = 202
+title = "The day before"
+minutes = 20
+gate = "g1-easy"
+
+[[step]]
+kind = "read"
+text = """
+The day before a checkpoint, practise lightly. Play each piece once, slowly, enjoying it. Run the scales once each. Don't try to fix anything big now — tomorrow you'll play what you know, and you know a lot.
+
+Then stop early and do something else.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g1-easy"
+text = "The Bourrée, slowly and easily."
+
+[[step]]
+kind = "review"
+item = "day-198/g1-danny"
+text = "Danny Boy, once."
+
+[[step]]
+kind = "review"
+item = "day-198/g1-clockwork"
+text = "Clockwork, once."
+
+[[step]]
+kind = "free"
+seconds = 120
+text = "Play anything you like for a minute or two — something just for fun."
+
+[[exercise]]
+id = "g1-easy"
+tempo = 80
+meter = [4, 4]
+pickup = 1
+right = "E5 q 5 | A4 e 1, B4 e 2, C5 e 3, D5 e 4, E5 q 5, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, C5 e 3, B4 q 2, E5 q 5 | C5 e 3, D5 e 4, E5 e 5, C5 e 3, D5 q 4, B4 q 2 | C5 q 3, B4 q 2, A4 h 1 | E5 e 5, D5 e 4, C5 e 3, B4 e 2, C5 q 3, A4 q 1 | D5 e 4, C5 e 3, B4 e 2, A4 e 1, B4 h 2 | C5 e 3, B4 e 2, A4 e 1, B4 e 2, C5 q 3, B4 q 2 | A4 h. 1"
+left = "r q | A2 q 5, C3 q 3, E3 q 1, C3 q 3 | E3 q 1, D3 q 2, C3 q 3, B2 q 4 | A2 h 5, B2 h 4 | A2 q 5, E3 q 1, A2 h 5 | A2 h 5, C3 h 3 | B2 h 4, E3 h 1 | D3 h 2, E3 h 1 | A2 h. 5"
+check = { window = 100 }

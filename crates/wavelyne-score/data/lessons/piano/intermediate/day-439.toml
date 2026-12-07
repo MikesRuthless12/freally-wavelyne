@@ -1,0 +1,75 @@
+day = 439
+title = "Sixteenths in the left hand"
+minutes = 25
+gate = "lh-s5"
+
+[[step]]
+kind = "review"
+item = "day-438/hb2"
+text = "Warm up: Harbour Bourrée, the second half."
+
+[[step]]
+kind = "read"
+text = """
+So far the sixteenths have all been in the right hand. The left hand can run too, and often must. The rules are the same: small movements, fingertips close to the keys, a quiet wrist.
+
+The left hand's fourth and fifth fingers are usually the weak ones. Listen for them especially — they should sound as clearly as the thumb.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lh-s5"
+view = "side"
+text = "Watch the left hand from the side: all the movement is in the fingers."
+
+[[step]]
+kind = "try"
+exercise = "lh-s5"
+text = "Five-finger sixteenths, left hand, in C position."
+
+[[step]]
+kind = "timed"
+exercise = "lh-s5"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "lh-alberti-s"
+text = "A broken chord in sixteenths: bottom, top, middle, top, over and over. This is an Alberti bass at double speed."
+
+[[step]]
+kind = "timed"
+exercise = "lh-alberti-s"
+text = "In time. Keep the thumb's repeated note light."
+
+[[step]]
+kind = "timed"
+exercise = "lh-under"
+text = "Now the hands swap roles: the left runs in sixteenths while the right keeps quarter notes."
+
+[[exercise]]
+id = "lh-s5"
+tempo = 54
+meter = [4, 4]
+ladder = { from = 50, to = 66, step = 4 }
+left = "C3 s 5, D3 s 4, E3 s 3, F3 s 2, G3 s 1, F3 s 2, E3 s 3, D3 s 4, C3 s 5, D3 s 4, E3 s 3, F3 s 2, G3 q 1 | G3 s 1, F3 s 2, E3 s 3, D3 s 4, C3 s 5, D3 s 4, E3 s 3, F3 s 2, G3 s 1, F3 s 2, E3 s 3, D3 s 4, C3 q 5 | C3 s 5, E3 s 3, D3 s 4, F3 s 2, E3 s 3, G3 s 1, F3 s 2, D3 s 4, E3 h 3 | G3 s 1, E3 s 3, F3 s 2, D3 s 4, E3 s 3, C3 s 5, D3 s 4, E3 s 3, C3 h 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "lh-alberti-s"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 48, to = 64, step = 4 }
+left = "A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1 | A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1, A2 s 5, F3 s 1, D3 s 3, F3 s 1 | G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1, G#2 s 5, E3 s 1, B2 s 3, E3 s 1 | A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 s 5, E3 s 1, C3 s 3, E3 s 1, A2 h 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "lh-under"
+tempo = 56
+meter = [4, 4]
+rhythm = { key = "C5", pattern = "q q q q | q q q q | h h | q q h", left = "s s s s s s s s s s s s s s s s | s s s s q s s s s q | s s s s s s s s s s s s s s s s | s s s s s s s s h", left_key = "C3" }
+check = { window = 80 }

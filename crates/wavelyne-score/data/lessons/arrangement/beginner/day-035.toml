@@ -1,0 +1,48 @@
+day = 35
+title = "Review: the country arrangement, finished"
+minutes = 30
+review = true
+gate = "finish"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the country song gets finished. This week you gave it a lick, contrast from inside the parts, a turnaround, a solo, a tag and answers between the lines. Today: one listen through, the last fixes, and the plan against the result.
+
+With this one done, you have three arrangements in three genres.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Play your country song from the top without stopping, and note any moment where it doesn't do what your plan says."
+start = { style = "country-pop", seed = 29, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "finish"
+tool = "song"
+text = "Make the last fixes until each readout sits within one step of your plan, then save it as 'Country — finished'. Check wants the hook above the verse and the bridge, a tag ending on the home note, and a short intro."
+minutes = 10
+targets = ["energy:hook:verse", "energy:hook:bridge", "ends-home:outro", "intro:8"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you write."
+
+[[step]]
+kind = "make"
+id = "against"
+tool = "notebook"
+text = "Write the plan against the result: one line per section, your plan's number beside the readout's."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "lesson"
+tool = "notebook"
+text = "Two sentences: what did country's habit of keeping the whole band playing teach you about making contrast?"
+targets = ["words:25"]

@@ -1,0 +1,29 @@
+day = 140
+title = "Review: the pop song, start to finish"
+minutes = 25
+review = true
+gate = "pop-review"
+
+[[step]]
+kind = "read"
+text = "Review Day, and the end of the pop module. Play your pop song from start to finish, check its shape one last time, and describe it in craft words: not whether it is good, but what each part of it does."
+
+[[step]]
+kind = "make"
+id = "pop-review"
+tool = "song"
+minutes = 10
+text = "Play the song from start to finish, then Check its shape and its lift."
+targets = ["form:verse-chorus-bridge", "energy:hook:verse", "grade:contrast", "grade:hookStrength"]
+
+[[step]]
+kind = "make"
+id = "pop-describe"
+tool = "notebook"
+minutes = 6
+text = "Three sentences: what the verses show, how the chorus lifts, what the bridge reveals."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Your pop song is finished: one more for the portfolio. Next week, hip-hop, where the beat comes first."

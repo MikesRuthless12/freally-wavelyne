@@ -1,0 +1,49 @@
+day = 727
+title = "Ears: ragtime rhythms and short tunes"
+minutes = 25
+gate = "ear727-rhythm"
+
+[[step]]
+kind = "review"
+item = "day-726/bus726"
+text = "Warm up: Window Seat with the moving left hand."
+
+[[step]]
+kind = "read"
+text = """
+Two listening drills. First, one-bar rhythms in two, built from the ragtime figure — sixteenth, eighth, sixteenth — and its cousins. Tap each one back on its key.
+
+Then short tunes in E major, two bars each, which you play back by ear. The first note of each bar stays lit. Sing the tune silently before you play it: if you can hum it, your hands can find it.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear727-rhythm"
+text = "Listen, then tap the rhythm back."
+
+[[step]]
+kind = "break"
+text = "A short break. Rest your ears for a moment, too."
+
+[[step]]
+kind = "ask"
+exercise = "ear727-tune"
+text = "Listen, hum it in your head, then play it back."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One item the review says is due."
+
+[[exercise]]
+id = "ear727-rhythm"
+tempo = 66
+meter = [2, 4]
+ear = { kind = "rhythm", rhythms = ["s e s e e", "e e s e s", "s e s q", "e s s e e", "q e e"], seed = 7271, count = 6 }
+
+[[exercise]]
+id = "ear727-tune"
+tempo = 72
+meter = [4, 4]
+given = "first"
+ear = { kind = "melody", key = "E", bars = 2, span = 5, lengths = ["q", "h", "e"], seed = 7272, count = 4, range = ["C4", "C6"] }

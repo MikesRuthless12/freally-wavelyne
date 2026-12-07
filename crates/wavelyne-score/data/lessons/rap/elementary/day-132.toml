@@ -1,0 +1,52 @@
+day = 132
+title = "A verse that talks back"
+minutes = 30
+gate = "back-and-forth"
+
+[[step]]
+kind = "make"
+id = "questions"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: write four questions someone might throw at the speaker of your song, and a short reply to each."
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "read"
+text = """
+Call-and-response can live inside a verse as well as a hook. Two bars ask, two bars answer. A long bar sets something up, and a short bar knocks it down. The speaker argues with a doubter, and the doubter loses.
+
+Keep the answers shorter than the calls. The difference in length is what the ear hears as a reply. Four syllables after twelve sounds like a comeback; twelve after twelve sounds like two people talking at once.
+"""
+
+[[step]]
+kind = "make"
+id = "back-and-forth"
+tool = "flow"
+text = "Rewrite four bars of Verse 2 as two calls and two answers, each answer shorter than its call. Tap them."
+start = { style = "jersey-club", seed = 127, song = true }
+targets = ["fits", "on-four:4", "bars:verse:8"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, arms wide."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole song, once through. Hook, verse, hook, verse, hook: by the last hook the listener has heard the answer many times. Tap it all and read the pocket. Club tempos are quick, so if the readout is far ahead, you are probably rushing the back half of the bar — let the bounce come to you.
+"""
+
+[[step]]
+kind = "make"
+id = "club-take"
+tool = "flow"
+text = "Tap the whole song through in one take."
+targets = ["pocket:50", "fits"]
+
+[[step]]
+kind = "make"
+id = "take-note"
+tool = "notebook"
+text = "Save a version called 'talking back'. Write the readout and the bar you found hardest to tap."
+targets = ["items:2"]

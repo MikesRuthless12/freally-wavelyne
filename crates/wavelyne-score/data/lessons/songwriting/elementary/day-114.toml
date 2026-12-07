@@ -1,0 +1,38 @@
+day = 114
+title = "Rewrite week: song 6's story"
+minutes = 30
+gate = "story6"
+
+[[step]]
+kind = "read"
+text = """
+Song 6 today: the story song. Weeks later, you'll hear it more like a stranger would. Before you open it, write the story from memory; then play it once and compare. Whatever you remembered differently from what's there is where the song is unclear — or where it has found something better than your plan.
+"""
+
+[[step]]
+kind = "make"
+id = "memory6"
+tool = "notebook"
+text = "Before opening song 6, write its story from memory in three sentences, one per scene."
+minutes = 4
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "story6"
+tool = "lyrics"
+text = "Bring back song 6's latest version, play it once, then rewrite where the song and your memory part company."
+minutes = 14
+start = { style = "pop-2020s", seed = 673, song = true }
+targets = ["cliches:0", "stress:85", "grade:syllables", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "reasons6"
+tool = "notebook"
+text = "A line for each change, and why. Save 'Song 6 – v3'."
+targets = ["items:2"]

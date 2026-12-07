@@ -1,0 +1,58 @@
+day = 145
+title = "Sight-reading a whole page"
+minutes = 30
+gate = "read-page"
+
+[[step]]
+kind = "review"
+item = "day-144/slow-blues-song"
+text = "Warm up: the slow blues in E."
+
+[[step]]
+kind = "read"
+text = """
+Today you sight-read a whole page: sixteen bars in **F**, one flat, in the first position. It mixes everything: quarters, halves, eighths, dotted quarters, rests and skips.
+
+Use the routine from Day 130. Ten seconds to look it over: key, time, range, tricky spots. Then play in time, keep going whatever happens, and keep your eyes a little ahead of your fingers. A wrong note is gone the moment it's played; a stop is heard by everyone.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "read-page"
+text = "The first read, in time. Don't stop."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes and hands for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Now read it again. Second readings are easier, so notice which bars still catch you, and look at them for a moment before you start. Then take the ladder up.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "read-page"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-page"
+text = "One take from the staff, the whole page."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 145: a whole page. Keep reading something new every day, even eight bars. Tomorrow, a groove that prepares the hands for the slap Days ahead.
+"""
+
+[[exercise]]
+id = "read-page"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 4 }
+bass = "4:1 q, 3:0 q, 3:3 q, 2:3 q | 2:2 q., 2:0 e, 3:3 h | 3:1 q, 2:0 q, 2:3 q, 2:0 q | 3:3 h, r h | 2:0 e, 2:2 e, 2:3 e, 1:0 e, 1:2 q, 1:0 q | 2:3 q, 2:2 q, 2:0 h | 4:3 q, r e, 4:3 e, 3:1 q, 2:0 q | 3:3 w | 4:1 q, 3:3 e, 3:3 e, 2:3 q, 3:3 q | 3:1 q., 3:3 e, 2:0 h | 3:0 e, 3:0 e, 2:2 e, 2:2 e, 1:0 q, 2:2 q | 2:0 h, r q, 3:1 q | 3:3 q, 2:2 q, 1:0 q, 1:3 q | 1:2 h, 1:0 h | 2:3 e, 2:2 e, 2:0 e, 3:3 e, 3:1 q, 3:0 q | 4:1 w"
+check = { window = 90 }

@@ -1,0 +1,57 @@
+day = 566
+title = "Arpeggios, hands together"
+minutes = 25
+gate = "arp566-am"
+
+[[step]]
+kind = "review"
+item = "day-565/blues-all-565"
+text = "Warm up: Back Porch Blues."
+
+[[step]]
+kind = "read"
+text = """
+Arpeggios hands together, two octaves. The thumb passes under smoothly while the wrist travels level, as if the hand were drawing a line along the keys.
+
+In C major and A minor both thumbs cross at the same moments. Listen that the two hands sound as one.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "arp566-c"
+text = "C major arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "arp566-am"
+text = "A minor arpeggio, hands together."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap."
+
+[[step]]
+kind = "timed"
+exercise = "arp566-g"
+text = "G major arpeggio, hands together."
+
+[[exercise]]
+id = "arp566-c"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arp566-am"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arp566-g"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }

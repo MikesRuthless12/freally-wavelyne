@@ -1,0 +1,91 @@
+day = 58
+title = "Swing on the ride"
+minutes = 25
+gate = "swing-ride"
+
+[[step]]
+kind = "review"
+item = "day-057/half-time-shuffle"
+text = "Warm up with yesterday's half-time shuffle: ghosts whispering, the three shouting."
+
+[[step]]
+kind = "read"
+text = """
+Now the same triplet feel in a very different dress: **swing**, the time-keeping of jazz. There's no backbeat on the snare and no heavy kick. The ride cymbal carries the time on its own, and everything else is lighter.
+
+The ride's swing pattern is said "**ding, ding-a, ding, ding-a**": a stroke on every beat, and on two and four a quick extra one on the last triplet, the "let", that leads into the next beat. It's the shuffle's long-short, but only after two and four.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The right hand plays it alone today, on the ride's bow with the tip of the stick. Keep the stroke light and let the cymbal do the singing; the stage's right hand moves mostly from the wrist and fingers, the arm still.
+
+The click is on **two and four**. That's no accident: in swing, two and four are where the snaps and the hi-hat land, and players lean on them a little.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ride-pattern"
+view = "side"
+text = "Listen to the pattern: ding, ding-a, ding, ding-a."
+
+[[step]]
+kind = "try"
+exercise = "ride-pattern"
+text = "In Wait mode, finding the “a” just before three and just before one."
+
+[[step]]
+kind = "timed"
+exercise = "ride-pattern"
+text = "With the click on two and four. Say “ding, ding-a” as you play."
+
+[[step]]
+kind = "break"
+text = "Put the stick down and gently stretch your right forearm, palm up, then palm down."
+
+[[step]]
+kind = "read"
+text = """
+Now lean on the clicks. The ride's strokes on two and four are a little stronger, **accents**, and the rest stay light. That lean is what makes swing feel like it's walking forward rather than sitting still.
+
+Don't overdo it: a lean, not a bang. And keep the "a" soft and late, tucked right up against the next beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "swing-ride"
+text = "Four bars of the ride, leaning on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "swing-ride"
+text = "Faster as you pass, up to a comfortable medium swing."
+
+[[step]]
+kind = "perform"
+exercise = "swing-ride"
+text = "One take: light, steady, leaning on two and four."
+
+[[step]]
+kind = "read"
+text = """
+That's the ride's swing pattern, the sound you hear behind almost every jazz band. Tomorrow the left foot joins it on two and four.
+"""
+
+[[exercise]]
+id = "ride-pattern"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 12, ride = "x.. x.x x.. x.x | x.. x.x x.. x.x" }
+check = { window = 100 }
+
+[[exercise]]
+id = "swing-ride"
+tempo = 116
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 96, to = 116, step = 4 }
+kit = { steps = 12, ride = "x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x" }
+check = { window = 100, accents = "written" }

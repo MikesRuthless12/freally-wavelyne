@@ -8,7 +8,7 @@
  *      nobody proofreads a string they have read forty times, and the docs site
  *      is published from `main`.
  *   2. **A competitor's trademark used as if it were ours.** Naming FL Studio
- *      or Ableton to say what Ronin is measured against is fair and the README
+ *      or Ableton to say what Wavelyne is measured against is fair and the README
  *      does it. Writing "Freally Ableton", claiming a ™ on somebody else's mark,
  *      or putting one in a product name, window title or package name is not.
  *
@@ -27,7 +27,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 import { ROOT, BUILD_DIRECTORIES, repoPath, walk, withoutIgnored } from './lib/files.mjs';
 
@@ -38,7 +38,7 @@ const FAMILY = 'Freally';
 
 /** The five products, spelled correctly, once. */
 const PRODUCTS = [
-  'Freally Ronin',
+  'Freally Wavelyne',
   'Freally MIDI Master',
   'Freally Secretarium',
   'Freally Teleprompt',
@@ -51,30 +51,22 @@ const SUFFIXES = PRODUCTS.map((p) => p.slice(FAMILY.length + 1));
 /**
  * Identifier spellings that are correct and must not be flagged.
  *
- * ⚠ `freally-ronin` is the crate, the npm package, the repository and the
- * binary; `FreallyRonin` is the asset filename; `freally_ronin` is what Tauri
+ * ⚠ `freally-wavelyne` is the crate, the npm package, the repository and the
+ * binary; `FreallyWavelyne` is the asset filename; `freally_wavelyne` is what Tauri
  * derives for Android. None of them is a misspelling and all three would fail a
  * naive "the name is two words" check.
  */
 const IDENTIFIER_FORMS = [
   /freally-[a-z-]+/g,
   /freally_[a-z_]+/g,
-  /FreallyRonin[A-Za-z]*/g,
-  /com\.havocsoftware\.[a-z-]+/g,
+  /FreallyWavelyne[A-Za-z]*/g,
+  /com\.freally\.[a-z-]+/g,
 ];
 
 /**
- * Marks that belong to other people.
- *
- * ⚠ Being on this list is not a ban. The README says Ronin's piano roll is
- * measured against FL Studio's and Ableton's, and it should — that is honest
- * positioning and it is how anybody understands what the product is. What is
- * checked is the *construction* the mark appears in.
- */
-/**
  * ⚠ Marks that are also ordinary English words.
  *
- * `Reason`, `Vital`, `Serum`, `Splice`, `Avid`, `Sonar` and `Audacity` are all
+ * `Reason`, `Vital`, `Serum`, `Splice`, `Avid`, `Sonar`, `Audacity` and `Cakewalk` are all
  * products **and** words people write. For these the match must be
  * case-SENSITIVE, or "Copyright law is the reason this file exists" reports
  * ⛔ *a copyright notice names "Reason"* — in `EULA.md` and `ATTRIBUTION.md`,
@@ -91,6 +83,14 @@ const AMBIGUOUS_MARKS = new Set([
   'Cakewalk',
 ]);
 
+/**
+ * Marks that belong to other people.
+ *
+ * ⚠ Being on this list is not a ban. The README says Wavelyne's piano roll is
+ * measured against FL Studio's and Ableton's, and it should — that is honest
+ * positioning and it is how anybody understands what the product is. What is
+ * checked is the *construction* the mark appears in.
+ */
 const COMPETITOR_MARKS = [
   'Ableton',
   'Ableton Live',
@@ -142,8 +142,8 @@ const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
     copyrighted: new RegExp(`(?:\u00a9|\\(c\\)|Copyright)[^\\n]{0,40}${escaped}`, flags),
     // ⛔ …unless the mark IS the holder, which makes it a reproduced notice.
     holder: holderOf(escaped, flags),
-    // "our Ableton", "Ronin's FL Studio" — ownership language.
-    owned: new RegExp(`\\b(?:our|Ronin's|Havoc Software's)\\s+${escaped}\\b`, flags),
+    // "our Ableton", "Wavelyne's FL Studio" — ownership language.
+    owned: new RegExp(`\\b(?:our|Wavelyne's|Freally's)\\s+${escaped}\\b`, flags),
     // In an identity field, where the string *is* the product's name.
     fields: IDENTITY_FIELDS.map((field) => ({
       field,
@@ -157,7 +157,7 @@ const MARK_PATTERNS = COMPETITOR_MARKS.map((mark) => {
  *
  * `Copyright (c) 2025, Steinberg Media Technologies GmbH` is an attribution —
  * the thing a permissive licence requires in exchange for the code, and the
- * thing `docs/legal/vst3-sdk.md` exists to record. `© 2026 Havoc Software,
+ * thing `docs/legal/vst3-sdk.md` exists to record. `© 2026 Freally,
  * Steinberg` would be a claim, and still fails.
  *
  * ⚠ **Deliberately narrow.** The mark must follow the year immediately, with at
@@ -234,7 +234,7 @@ function fail(file, line, detail) {
     ];
     const refused = [
       // ⛔ Ours, with their mark tacked on: a claim.
-      'Copyright (c) 2026 Havoc Software and Steinberg',
+      'Copyright (c) 2026 Freally and Steinberg',
       // ⛔ Their mark in a sentence under a copyright line, not in the holder
       // position.
       'Copyright: this file describes the Steinberg interfaces',
@@ -264,8 +264,21 @@ function fail(file, line, detail) {
 // it spells the misspellings out in order to forbid them, and a checker that
 // cannot tell a prohibition from an occurrence finds only its own source.
 const SELF = join(ROOT, 'scripts', 'check-product-names.mjs');
+// ⚠ And `docs/kit/` is the Freally site kit, copied byte-identical from
+// `Freally Bugs/site-kit/kit` into every Freally site and refused by its own
+// manifest check if edited here. Its lowercase `freally` is identifiers — a
+// storage key (`freally.site.locale`), the family's URLs and icon files — and a
+// finding in it could not be fixed in this repository anyway: it is checked at
+// the kit's home. The pages it builds (`docs/*.html`, `docs/i18n/*`) are still
+// checked here.
+const KIT = `${join(ROOT, 'docs', 'kit')}${sep}`;
+// ⛔ `docs/bug-fixes.md` is written from the history by Freally Bugs' `fixes/harvest.py` (the
+// owner's rule, 2026-12-03) and quotes each fix's commit word for word. A commit that fixed a
+// misspelling names the misspelling, and history is never rewritten to suit a gate: the global
+// rule (2026-11-30) changes the gate, never the doc.
+const HARVESTED = join(ROOT, 'docs', 'bug-fixes.md');
 const files = withoutIgnored(walk(ROOT, { skip: SKIP, match: EXTENSIONS })).filter(
-  (f) => f !== SELF,
+  (f) => f !== SELF && f !== HARVESTED && !f.startsWith(KIT),
 );
 
 for (const file of files) {
@@ -276,7 +289,7 @@ for (const file of files) {
     const lineNumber = index + 1;
 
     // Identifier spellings are correct by construction; blank them before any
-    // word-level checking so `freally-ronin` is never read as a typo.
+    // word-level checking so `freally-wavelyne` is never read as a typo.
     let line = rawLine;
     for (const pattern of IDENTIFIER_FORMS) line = line.replaceAll(pattern, ' ');
 
@@ -306,7 +319,14 @@ for (const file of files) {
     // ── 2. Near misses of a product's second half ────────────────────────
     FAMILY_PATTERN.lastIndex = 0;
     for (const match of line.matchAll(FAMILY_PATTERN)) {
-      const after = line.slice(match.index + match[0].length).replace(/^\s+/, '');
+      // ⚠ A name inside a URL has `+` or `%20` for its spaces — the bug form is
+      // prefilled with `Freally+Wavelyne`. Read them as spaces, so the name in
+      // a link is spell-checked like any other instead of reported as wrong.
+      const rest = line.slice(match.index + match[0].length);
+      const after = (/^(?:\+|%20)/.test(rest) ? rest.replace(/\+|%20/g, ' ') : rest).replace(
+        /^\s+/,
+        '',
+      );
       if (after === '') continue;
 
       // ⚠ A possessive is the normal way to write about a sibling product —
@@ -320,7 +340,7 @@ for (const file of files) {
           candidate.startsWith(suffix) &&
           // ⚠ The boundary is "not a letter or digit", not a list of whatever
           // punctuation somebody thought of. Enumerating it missed `<` in
-          // `Freally Ronin</title>`, `*` in `**Freally Secretarium**` and `/` in
+          // `Freally Wavelyne</title>`, `*` in `**Freally Secretarium**` and `/` in
           // a source path — three failures on three correct spellings, which is
           // exactly how a name gate teaches people to ignore it.
           /^[^A-Za-z0-9]|^$/.test(candidate.slice(suffix.length)),
@@ -371,7 +391,13 @@ for (const file of files) {
       if (owned.test(line)) {
         fail(file, lineNumber, `\u26d4 "${mark}" is written as if it were ours`);
       }
+      // ⚠ A face's controls fixture (`controls.fixture.json`) is the registry's control list
+      // written out for the face tests: its `name` is a CONTROL's name — Wavelyne Pitch Delay's
+      // *Splice* is the tape word, and the panel says it — never a product's identity. The
+      // look's roster (`look/roster.json`, TASK-679C) is the same list for EVERY stock device.
+      const controlsFixture = /controls\.fixture\.json$|[\\/]look[\\/]roster\.json$/.test(file);
       for (const { field, pattern } of fields) {
+        if (controlsFixture && field === 'name') continue;
         if (pattern.test(line)) {
           fail(file, lineNumber, `\u26d4 "${mark}" appears in the "${field}" field`);
         }

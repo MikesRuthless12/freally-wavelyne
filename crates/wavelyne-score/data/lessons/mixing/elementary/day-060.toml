@@ -1,0 +1,40 @@
+day = 60
+title = "The master and its headroom"
+minutes = 25
+gate = "for-mastering"
+
+[[step]]
+kind = "read"
+text = """
+The **Master** strip is where the mix leaves the Mixer: one fader for everything, and two meters, left and right. Most mixers leave the Master at 0 dB and do their work on the strips, so the Master stays a single, simple control.
+
+When a mix goes on to **mastering**, the last stage before release, the person mastering it needs room to work: to shape its tone and make it as loud as the release needs. That is the headroom you have left since Day 4. A mix handed on for mastering commonly peaks somewhere around −6 dBFS, with no clip light ever lit, and nothing on it that tries to make it loud.
+"""
+
+[[step]]
+kind = "make"
+id = "for-mastering"
+tool = "mixer"
+text = "Mix the loop with the Master at 0 dB throughout: balance, pan, EQ, compression and depth on the strips. The print peaks at −6 dBFS or under, the melody leading by at least 2 LU."
+start = { style = "house", seed = 60, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:2", "pan:bass:centre"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "both-sides"
+tool = "mixer"
+text = "Watch the Master's two meters through the loop. If one side reaches clearly higher, find the panned part that causes it and decide whether that lean is wanted."
+minutes = 3
+start = { style = "house", seed = 60, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "lean-note"
+tool = "notebook"
+text = "One line: whether the two sides were even, and what you did about it."
+targets = ["words:10"]

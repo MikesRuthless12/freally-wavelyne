@@ -1,0 +1,36 @@
+day = 228
+title = "Finishing the second sketch"
+minutes = 30
+gate = "finish-two"
+
+[[step]]
+kind = "read"
+text = """
+The second sketch, finished in one sitting like the first: the shape, words in every sung bar, an ending. You know the moves now; trust the first answer that works rather than waiting for a perfect one.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-two"
+tool = "song"
+minutes = 15
+text = "Open the second sketch and give it a whole shape, with words in every sung bar and an ending."
+targets = ["sections:6", "grade:refrain", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Before you stop, listen once without stopping. If one thing bothers you more than anything else, fix that and nothing else.
+"""
+
+[[step]]
+kind = "make"
+id = "finish-two-fix"
+tool = "lyrics"
+minutes = 6
+text = "Fix the one thing."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *finished*, and cross the second sketch off your list."

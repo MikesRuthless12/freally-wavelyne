@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2010s-88-soul-loop",
+  "type": "artist",
+  "name": "Boom Bap 2010s · 88 BPM · soul loop",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2016-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "neo-soul",
+    "lofi-hiphop"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 82,
+      "max": 96,
+      "mode": 88
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.55,
+    "colorTones": [
+      2,
+      6,
+      7
+    ],
+    "timbreHint": "soul_loop"
+  },
+  "countermelody": {
+    "densityRatio": 0.45
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.5,
+      "ninth": 0.35
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "fillDensity": 0.55
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "shaker",
+        "ride"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "any",
+      "gainOffsetDb": -7
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.45
+      }
+    }
+  }
+}

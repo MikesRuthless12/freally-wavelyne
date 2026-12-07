@@ -1,0 +1,284 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-underground-2000s-140-gated-stab-warm-808-iv",
+  "type": "producer",
+  "name": "UK Underground 2000s · 140 BPM · gated stab, warm sub IV",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-underground"
+  ],
+  "era": "2001-2019",
+  "genres": [
+    "grime",
+    "r&g",
+    "producer"
+  ],
+  "relatedGenres": [
+    "uk-underground",
+    "jungle",
+    "rnb-2000s"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 138,
+      "max": 142,
+      "mode": 140
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.7,
+      "tresilloBias": 0.3,
+      "offbeat8thShare": 0.42
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "clusterProb": 0.35,
+      "clusterHits": [
+        2,
+        3
+      ],
+      "layerClapOffsetMs": [
+        2,
+        6
+      ],
+      "ghost": {
+        "prob": 0.65,
+        "pos": [
+          "2e",
+          "3a",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.28,
+          0.52
+        ]
+      },
+      "offGridMs": [
+        2,
+        7
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": false,
+      "fillDensity": 0.6,
+      "velocities": {
+        "main": [
+          0.7,
+          0.96
+        ],
+        "ghost": [
+          0.28,
+          0.54
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16T"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_snare",
+          "bar_4"
+        ],
+        "freqPerBar": 0.7,
+        "velocityRamp": true,
+        "burstNotes": [
+          3,
+          5
+        ]
+      },
+      "openHat": {
+        "prob": 0.34,
+        "pos": [
+          "2&",
+          "3&"
+        ],
+        "perBar": [
+          1,
+          2
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "woodblock",
+        "tom"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "any",
+      "gainOffsetDb": -8
+    },
+    "bass808": null
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.6,
+      "third": 0.26,
+      "leap": 0.14
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.26,
+      "arch": 0.14
+    },
+    "chordToneBias": 0.6,
+    "halfStepDissonance": 0.2,
+    "octaveJumpProb": 0.12,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "gated_stab"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "ii°",
+          "V",
+          "i"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 3,
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.48,
+      "ninth": 0.22
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "susSubstitutionProb": 0.18
+  },
+  "bassline": {
+    "followRootsProb": 0.35,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      40
+    ],
+    "glideProb": 0.7,
+    "passingTones": [
+      "m7",
+      "P4",
+      "P5"
+    ],
+    "cellShapes": [
+      [
+        "7",
+        "1",
+        "4"
+      ],
+      [
+        "1",
+        "7",
+        "4",
+        "5"
+      ],
+      [
+        "1",
+        "1",
+        "7",
+        "4"
+      ]
+    ],
+    "anticipationProb": 0.35
+  }
+}

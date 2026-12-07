@@ -1,0 +1,57 @@
+day = 1257
+title = "Hearing before playing"
+minutes = 30
+gate = "card37"
+
+[[step]]
+kind = "review"
+item = "day-1256/t-d7"
+text = "The dominant seventh on D."
+
+[[step]]
+kind = "read"
+text = """
+Strong readers hear the music before they play it. Before today's card, take thirty seconds: find the key and the changes, then **hear** the first two bars in your head — hum them if it helps. When you start, your fingers are confirming what your ears expect.
+
+The same skill, turned round, is the melody test: hear, hold it in your head, then play.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "card37"
+text = "A minor turning to C, in two: the right hand plays in pairs."
+
+[[step]]
+kind = "ask"
+exercise = "mel1257"
+text = "Two-bar melodies in D: hear, hum, play."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read1257"
+text = "Eight bars in E flat minor."
+
+[[exercise]]
+id = "card37"
+tempo = 66
+meter = [2, 4]
+right = "A4+C5 e, B4+D5 e, C5+E5 q | B4+D5 e, A4+C5 e, G#4+B4 q | A4+C5 e, B4+D5 e, C5+E5 e, D5+F5 e | B4+E5 q, G#4+B4 q | E4+G4 e, F4+A4 e, G4+B4 e, E4+C5 e | D4+F4 e, F4+A4 e, G4+B4 q | E4+G4 e, F4+A4 e, D4+F4 e, D4+B4 e | E4+C5 q, r q"
+left = "A2 q, A3 q | E3 q, E2 q | A2 q, D3 q | E3 q, E2 q | C3 q, C3 q | G2 q, G3 q | C3 q, G2 q | C3 q, r q"
+check = { window = 90 }
+
+[[exercise]]
+id = "mel1257"
+tempo = 69
+given = "first"
+ear = { kind = "melody", seed = 12571, count = 3, key = "D", bars = 2, span = 6, lengths = ["q", "e", "h"], range = ["C4", "C6"] }
+
+[[exercise]]
+id = "read1257"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Ebm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 12572, marks = true }
+check = { window = 90 }

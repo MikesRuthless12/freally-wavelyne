@@ -1,0 +1,85 @@
+day = 1177
+title = "Sixths, and a darker turn"
+minutes = 30
+gate = "q1316"
+
+[[step]]
+kind = "review"
+item = "day-1176/q912-take"
+text = "Bars 9 to 12."
+
+[[step]]
+kind = "read"
+text = """
+From bar 12 the right hand's pairs widen into **sixths**: over F, over D minor, over E. Keep the hand's shape as they repeat: thumb and little finger stay over their keys like a frame, and the hand bounces lightly inside it.
+
+Bar 15 squeezes one pair into B and F — the tensest interval in music, the **tritone**. Bar 16 stops on E, the dominant, and waits: the music is about to go home to A minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "q1316-rh"
+text = "Right hand, bars 13 to 16, with the stage's left: keep the frame."
+
+[[step]]
+kind = "try"
+exercise = "q1316-lh"
+text = "The left hand alone, bars 13 to 16."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "q1316"
+text = "Hands together, Wait mode."
+
+[[step]]
+kind = "timed"
+exercise = "bm-ht"
+text = "B harmonic minor, hands together, from ♩ = 96."
+
+[[step]]
+kind = "perform"
+exercise = "card13"
+text = "C minor: watch for the B naturals and the A flat."
+
+[[exercise]]
+id = "q1316-rh"
+tempo = 50
+meter = [2, 4]
+along = "left"
+right = "r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "q1316-lh"
+tempo = 50
+meter = [2, 4]
+left = "D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "q1316"
+tempo = 46
+meter = [2, 4]
+right = "r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "bm-ht"
+tempo = 96
+ladder = { from = 96, to = 104, step = 4 }
+scale = { key = "B", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "card13"
+tempo = 66
+meter = [4, 4]
+right = "C5 q, Eb5 q, G5 q, Eb5 q | F5 q, D5 q, B4 h | C5 q, G4 q, Ab4 q, F4 q | G4 q, B4 q, C5 h"
+left = "C3+G3 w | G2+D3 h, G2+F3 h | C3+Eb3 h, F2+C3 h | G2+D3 h, C3+G3 h"
+check = { window = 90 }

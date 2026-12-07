@@ -1,0 +1,88 @@
+day = 53
+title = "Slurs and phrases"
+minutes = 25
+gate = "slur-tune"
+
+[[step]]
+kind = "review"
+item = "day-052/upbeat-tune"
+text = "Warm up: the tune with the upbeat."
+
+[[step]]
+kind = "read"
+text = """
+Music speaks in **phrases**, the way speech does in sentences. Listen for where this tune takes a breath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "slur-tune"
+memory = true
+text = "Listen: groups of notes joined smoothly, with a tiny breath between groups."
+
+[[step]]
+kind = "read"
+text = """
+A **slur** is a curved line over or under a group of different notes. It means: join them smoothly, **legato**, with no gap. At the end of the slur, let the last note go a fraction early — that small lift is the breath before the next group.
+
+Slurs show the phrases, so they're worth reading in the look: they tell you how the music is shaped, not just which keys to press.
+"""
+
+[[step]]
+kind = "try"
+exercise = "slur-tune"
+text = "Read it slowly. Smooth inside each slur; a small lift at each slur's end."
+
+[[step]]
+kind = "timed"
+exercise = "slur-tune"
+text = "In time, the phrases breathing."
+
+[[step]]
+kind = "break"
+text = "Breathe in slowly, and out. That's a phrase."
+
+[[step]]
+kind = "try"
+exercise = "slur-bass"
+text = "Slurs in the left hand: two-note groups, joined then lifted."
+
+[[step]]
+kind = "timed"
+exercise = "slur-bass"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. Keep it smooth and keep it going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "slur-tune"
+tempo = 69
+meter = [4, 4]
+right = "(G4 q 1, A4 q 2, B4 q 3, C5 q 4 | D5 h 5), B4 h 3 | (C5 q 4, B4 q 3, A4 q 2, B4 q 3 | G4 h 1), r h | (A4 q 2, B4 q 3, C5 q 4, A4 q 2 | B4 h 3), (D5 q 5, C5 q 4) | (B4 q 3, A4 q 2, A4 q 2, F#4 q 1 | G4 w 1)"
+left = "G2 w 5 | G2 h 5, D3 h 1 | C3 w 2 | G2 h 5, B2 h 3 | C3 w 2 | G2 h 5, D3 h 1 | D3 w 1 | G2 w 5"
+
+[[exercise]]
+id = "slur-bass"
+tempo = 66
+meter = [4, 4]
+left = "(G2 q 5, B2 q 3), (D3 q 1, B2 q 3) | (C3 q 2, A2 q 4), B2 h 3 | (A2 q 4, C3 q 2), (B2 q 3, D3 q 1) | G2 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 531 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 532 }
+check = { notes = 0.85, window = 120 }

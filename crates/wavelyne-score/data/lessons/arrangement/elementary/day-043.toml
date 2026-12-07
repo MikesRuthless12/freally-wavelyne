@@ -1,0 +1,52 @@
+day = 43
+title = "The kit in three layers"
+minutes = 25
+gate = "thin"
+
+[[step]]
+kind = "make"
+id = "solo-drums"
+tool = "song"
+text = "Carry on with your R&B song. Solo the Drums row and play verse 1 and then the first hook, listening to the drums alone."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A drum part is three layers, each with its own job. The **kick** is the floor: the low thump the bass locks to. The **snare** or clap is the **backbeat**, usually on beats two and four, the beat a listener claps along with. The **hats and cymbals** are the motion: the ticking that fills the space between.
+
+Each layer can change by section. Verses often use fewer hats and a lighter snare sound, such as a crossed stick, a click on the rim. Hooks open up: more hats, open hats, the full snare.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Open verse 1's Drums clip in the part editor and you'll see the layers as rows of notes: the kick lowest, the snare above it, the hats higher still. Press Make unique first, so your edits change verse 1 alone.
+"""
+
+[[step]]
+kind = "make"
+id = "thin"
+tool = "song"
+text = "Make verse 1's Drums unique and thin its hats, deleting every other one, while the kick and snare stay as they are. Check wants the first hook above the first verse in energy, and the grade's Section contrast."
+minutes = 10
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Play verse 1 into the hook. The hats you took away give the verse more air, and the hook's full hats now sound like an arrival. If the verse feels too empty, put back a few hats on the offbeats only.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Write three lines, one per layer: what the kick, the snare and the hats each do in the verse against the hook."
+targets = ["items:3"]

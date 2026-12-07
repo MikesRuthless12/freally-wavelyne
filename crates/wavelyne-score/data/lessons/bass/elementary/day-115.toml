@@ -1,0 +1,58 @@
+day = 115
+title = "Funk: ghosts between the notes"
+minutes = 25
+gate = "funk-ghosts"
+
+[[step]]
+kind = "review"
+item = "day-114/funk-syncopation"
+text = "Warm up: sixteenth funk in E."
+
+[[step]]
+kind = "read"
+text = """
+Some funk lines play **every** sixteenth, but only some of them are real notes: the rest are **ghost notes**, soft thuds that keep the plucking hand moving and the rhythm ticking like a clock. The real notes then pop out of the texture.
+
+The plucking hand never stops: i m i m through all sixteen sixteenths. The fretting hand does the choosing, pressing for a real note, just touching for a ghost. Today on **Dm7**, in the fifth position, and **G7**, low on the neck.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-ghosts"
+view = "side"
+text = "Sixteen sixteenths a bar, ghosts between the notes."
+
+[[step]]
+kind = "try"
+exercise = "funk-ghosts"
+text = "Wait mode once: which are notes, which are ghosts?"
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out both hands. This is hard work for the plucking hand."
+
+[[step]]
+kind = "timed"
+exercise = "funk-ghosts"
+text = "In time, a little faster each time you pass. The ghosts soft, the notes clear."
+
+[[step]]
+kind = "perform"
+exercise = "funk-ghosts"
+text = "One take, the plucking hand never stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 115: the sixteenth-note ghost groove. Tomorrow, a change of scene: jazz in three, the jazz waltz.
+"""
+
+[[exercise]]
+id = "funk-ghosts"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "3:5 s, 3:5 s x, 3:5 s x, 3:5 s, 1:5 s, 3:5 s x, 1:7 s, 3:5 s x, 3:5 s, 3:5 s x, 2:7 s, 3:5 s x, 3:8 s, 3:7 s, 3:5 s, 3:5 s x | 3:5 s, 3:5 s x, 3:5 s x, 3:5 s, 1:5 s, 3:5 s x, 1:7 s, 3:5 s x, 3:5 s, 3:5 s x, 2:7 s, 3:5 s x, 3:8 s, 3:7 s, 3:5 s, 3:5 s x | 4:3 s, 4:3 s x, 4:3 s x, 4:3 s, 2:3 s, 4:3 s x, 2:5 s, 4:3 s x, 4:3 s, 4:3 s x, 3:5 s, 4:3 s x, 3:3 s, 3:2 s, 4:3 s, 4:3 s x | 3:5 s, 3:5 s x, 3:5 s x, 3:5 s, 1:5 s, 3:5 s x, 1:7 s, 3:5 s x, 3:5 s, 3:5 s x, 2:7 s, 3:5 s x, 3:8 s, 3:7 s, 3:5 s, 3:5 s x | 3:5 s, 3:5 s x, 3:5 s x, 3:5 s, 1:5 s, 3:5 s x, 1:7 s, 3:5 s x, 3:5 s, 3:5 s x, 2:7 s, 3:5 s x, 3:8 s, 3:7 s, 3:5 s, 3:5 s x | 3:5 s, 3:5 s x, 3:5 s x, 3:5 s, 1:5 s, 3:5 s x, 1:7 s, 3:5 s x, 3:5 s, 3:5 s x, 2:7 s, 3:5 s x, 3:8 s, 3:7 s, 3:5 s, 3:5 s x | 4:3 s, 4:3 s x, 4:3 s x, 4:3 s, 2:3 s, 4:3 s x, 2:5 s, 4:3 s x, 4:3 s, 4:3 s x, 3:5 s, 4:3 s x, 3:3 s, 3:2 s, 4:3 s, 4:3 s x | 3:5 w"
+check = { window = 90 }

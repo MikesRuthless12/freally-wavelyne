@@ -1,0 +1,45 @@
+day = 196
+title = "Review: reading and ears"
+minutes = 25
+review = true
+gate = "sight-g1-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. Grade 1 sight-reading, and four kinds of listening: pulse, tunes, rhythms and how the music is played."
+
+[[step]]
+kind = "review"
+item = "day-191/pulse-2"
+text = "Tap the pulse."
+
+[[step]]
+kind = "review"
+item = "day-193/echo-rhythm-3"
+text = "A rhythm by ear."
+
+[[step]]
+kind = "review"
+item = "day-194/echo-touch"
+text = "Smooth or short?"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "sight-g1-review"
+text = "Sight-reading: six new bars."
+
+[[exercise]]
+id = "sight-g1-review"
+tempo = 63
+meter = [3, 4]
+read = { hand = "right", position = "D", bars = 6, lengths = ["q", "h", "h."], seed = 1961 }
+check = { window = 100 }

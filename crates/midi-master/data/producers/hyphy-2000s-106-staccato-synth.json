@@ -1,0 +1,136 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "hyphy-2000s-106-staccato-synth",
+  "type": "producer",
+  "name": "Hyphy 2000s · 106 BPM · staccato synth",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "hyphy"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "hyphy",
+    "rap"
+  ],
+  "relatedGenres": [
+    "hyphy",
+    "west-coast-club",
+    "trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 112,
+      "mode": 106
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.55,
+      "lockTo808": 0.5
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": true,
+      "fillDensity": 0.3
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        24,
+        43
+      ],
+      "distortion": "light"
+    }
+  },
+  "modes": [
+    {
+      "name": "bounce",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 100,
+          "max": 112,
+          "mode": 106
+        }
+      }
+    },
+    {
+      "name": "wide-reverb",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 88,
+          "max": 96,
+          "mode": 92
+        }
+      },
+      "drums": {
+        "hihat": {
+          "fillDensity": 0.15
+        }
+      },
+      "countermelody": {
+        "densityRatio": 0.55
+      },
+      "chords": {
+        "harmonicRhythm": "2_bars_per_chord"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      64,
+      88
+    ],
+    "chordToneBias": 0.8,
+    "timbreHint": "staccato_synth"
+  },
+  "countermelody": {
+    "densityRatio": 0.4,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "passingTones": 0.5,
+    "glideProb": 0
+  }
+}

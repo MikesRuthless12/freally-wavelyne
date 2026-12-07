@@ -1,0 +1,91 @@
+day = 82
+title = "The left foot on the “and”s"
+minutes = 25
+gate = "foot-ands"
+
+[[step]]
+kind = "review"
+item = "day-081/rods-ballad"
+text = "Warm up with rods: the cross-stick verse and the ride chorus."
+
+[[step]]
+kind = "read"
+text = """
+Back to sticks. You've had the left foot chick on two and four, and on every beat. Today it moves **off the beat**, onto the "**and**"s, while the right foot plays **every beat** on the kick: "four on the floor", the pulse of disco and dance music.
+
+The feet now alternate: right, left, right, left, an eighth note apart, boom-chick, boom-chick. It feels like walking, the two feet taking turns.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the stage the two feet rock back and forth like a seesaw: the right foot down on the beat as the left lifts, the left foot down on the "and" as the right lifts. Small, even movements, like walking.
+
+First the feet alone.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "foot-ands-alone"
+view = "side"
+text = "The feet alone: the kick on every beat, the hi-hat foot on every “and”."
+
+[[step]]
+kind = "try"
+exercise = "foot-ands-alone"
+text = "In Wait mode, slowly. Right, left, right, left."
+
+[[step]]
+kind = "timed"
+exercise = "foot-ands-alone"
+text = "With the click. Boom-chick, boom-chick."
+
+[[step]]
+kind = "break"
+text = "Feet off the pedals. Stand up, march on the spot for a few steps, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now the hands on top: the ride on every beat with the right hand, the snare on two and four with the left. So on every beat the right hand and the kick land together, on two and four the snare joins them, and on every "and" the left foot is alone.
+
+That lonely "and" is the hard part: the hands will want to play with it. Let the foot have it to itself.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "foot-ands"
+text = "Four bars: the ride and the snare over boom-chick feet."
+
+[[step]]
+kind = "timed"
+exercise = "foot-ands"
+text = "Faster as you pass. The left foot alone on every “and”."
+
+[[step]]
+kind = "perform"
+exercise = "foot-ands"
+text = "One take, the feet walking all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the left foot on the "and"s, a big step in independence. Tomorrow the ride's bell joins the backbeat for a big chorus sound.
+"""
+
+[[exercise]]
+id = "foot-ands-alone"
+tempo = 88
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, kick = "x.x.x.x. x.x.x.x.", pedalhat = ".x.x.x.x .x.x.x.x" }
+check = { window = 100 }
+
+[[exercise]]
+id = "foot-ands"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 88, to = 100, step = 4 }
+kit = { steps = 8, ride = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", pedalhat = ".x.x.x.x .x.x.x.x .x.x.x.x .x.x.x.x" }
+check = { window = 80 }

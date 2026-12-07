@@ -1,0 +1,76 @@
+day = 77
+title = "Review: the ride and the feet"
+minutes = 25
+review = true
+gate = "review-ride"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week: the ride in eighths, the bell on the "and"s, the left foot on every beat, heel-down and heel-up, the cross-stick, and the open-hat bark. Each comes back now, then an eight-bar piece that moves through them like a song.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/ride-groove"
+text = "The ride in eighths, the beats accented."
+
+[[step]]
+kind = "review"
+item = "day-072/bell-ands"
+text = "The bow on the beats, the bell on the “and”s."
+
+[[step]]
+kind = "review"
+item = "day-073/foot-quarters"
+text = "Four limbs, the left foot on every beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-074/heel-up"
+text = "Verse heel-down, chorus heel-up."
+
+[[step]]
+kind = "review"
+item = "day-075/crossstick-groove"
+text = "Cross-stick verse, snare chorus."
+
+[[step]]
+kind = "review"
+item = "day-076/barks"
+text = "Barks on the “and” of two and four."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars, quiet to loud. Two bars of the cross-stick under the hats, the kicks soft and heel-down; two bars of the full snare with a bark at the end of each; a crash on the 1 of bar five and two bars on the ride with the left foot on every beat; then two bars of bow and bell with the kicks and the snare accented, heel-up.
+
+The click is on beat one only. Let the piece grow: each pair of bars a little bigger than the last.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-ride"
+text = "Follow the sheet once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "review-ride"
+text = "One take, quiet to loud."
+
+[[exercise]]
+id = "review-ride"
+tempo = 88
+meter = [4, 4]
+click = "one"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxx. xxxxxxx. ........ ........ ........ ........", openhat = "........ ........ .......X .......X ........ ........ ........ ........", crossstick = "..x...x. ..x...x. ........ ........ ........ ........ ........ ........", snare = "........ ........ ..x...x. ..x...x. ..x...x. ..x...x. ..X...X. ..X...X.", crash = "........ ........ ........ ........ x....... ........ ........ ........", ride = "........ ........ ........ ........ .xxxxxxx xxxxxxxx x.x.x.x. x.x.x.x.", bell = "........ ........ ........ ........ ........ ........ .x.x.x.x .x.x.x.x", pedalhat = "........ ........ ........ ........ x.x.x.x. x.x.x.x. x.x.x.x. x.x.x.x.", kick = "g...g... g...g.g. x...x... x...x.x. x...x... x...x.x. X...X.X. X...X.X." }
+check = { window = 80, accents = "written" }

@@ -1,0 +1,55 @@
+day = 45
+title = "Say it twice"
+minutes = 30
+gate = "title-twice"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+text = "Object writing, five minutes, on something you see every day but never look at."
+minutes = 5
+targets = ["timer", "words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Repetition makes a hook, but only on purpose. Many pop choruses say the title two or more times: once to open, once to close. The first time introduces it; the last time the whole chorus has led up to it, and it lands as a conclusion.
+
+What keeps it from going stale is what surrounds it. The same title after a different line means something slightly different each time.
+
+Today Check looks for the title as the chorus's first line and its last.
+"""
+
+[[step]]
+kind = "make"
+id = "title-twice"
+tool = "lyrics"
+text = "Make song 2's chorus open and close with the title, changing the lines in between so the last title arrives on a new thought."
+minutes = 12
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["title:first", "title:last", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look out of a window or across the room for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Read the chorus aloud and listen to the line before each title. If it's the same kind of line both times — two statements, say — try making one a question. The title then answers it.
+"""
+
+[[step]]
+kind = "make"
+id = "title-twice-2"
+tool = "lyrics"
+text = "Rewrite the line before the last title so it leads in differently from the line before the first."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line: what the last title means that the first one didn't."
+targets = ["items:1"]

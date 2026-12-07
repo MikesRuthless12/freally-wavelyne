@@ -1,0 +1,91 @@
+day = 22
+title = "The pinch: thumb and finger together"
+minutes = 20
+gate = "pinch-melody"
+
+[[step]]
+kind = "review"
+item = "day-021/little-march"
+text = "Warm up with Little March."
+
+[[step]]
+kind = "read"
+text = """
+So far the thumb and fingers have taken turns. Now they play **at the same moment**: the thumb on a bass string and a finger on a treble string. Guitarists call it a **pinch**.
+
+The two move toward each other: the thumb pushes through its string toward the floor, the finger pulls through its string toward the palm, like a gentle pinch in the air. Keep the thumb ahead of the fingers so they pass without touching. Both notes should start together, as one sound.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pinch-open"
+view = "side"
+text = "Pinches on open strings: the low E with the high E, the A with the B, the D with the G."
+
+[[step]]
+kind = "try"
+exercise = "pinch-open"
+text = "Now you, in Wait mode: both strings at once."
+
+[[step]]
+kind = "timed"
+exercise = "pinch-open"
+text = "With the click: two pinches to a bar, then a long one to finish."
+
+[[step]]
+kind = "break"
+text = "Shake both hands out loosely, then let them rest on your knees for a breath or two."
+
+[[step]]
+kind = "read"
+text = """
+This is how the classical guitar plays two parts at once: **a bass and a melody**. On the staff the bass note sits under the melody note, on one stem with it; on the TAB the two numbers stand one above the other.
+
+In today's line the first beat of every bar is a pinch, an open bass with a melody note, and the melody carries on alone after it. Let the bass ring on under the melody: nothing in either hand needs to stop it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pinch-melody"
+view = "front"
+text = "A bass with the melody on every first beat, then the melody alone."
+
+[[step]]
+kind = "try"
+exercise = "pinch-melody"
+text = "Wait mode: the music waits for both notes of each pinch."
+
+[[step]]
+kind = "timed"
+exercise = "pinch-melody"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pinch-melody"
+text = "One take, start to finish: every pinch together, every bass left to ring."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 22: the pinch, and a bass under a melody. Tomorrow the bass and melody take turns, and you read them both from the staff.
+"""
+
+[[exercise]]
+id = "pinch-open"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "6:0+1:0 h, 6:0+1:0 h | 5:0+2:0 h, 5:0+2:0 h | 4:0+3:0 h, 4:0+3:0 h | 6:0+1:0 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "pinch-melody"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 52, to = 64, step = 4 }
+tab = "5:0+1:0 q, 1:1 q 1, 1:0 q, 2:1 q 1 | 6:0+2:0 q, 2:3 q 3, 2:1 q 1, 2:0 q | 5:0+2:1 q, 2:0 q, 3:2 q 2, 2:0 q | 6:0+3:0 w"
+check = { window = 120 }

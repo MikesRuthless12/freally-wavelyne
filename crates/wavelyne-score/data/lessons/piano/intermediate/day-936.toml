@@ -1,0 +1,64 @@
+day = 936
+title = "Prelude: bars 9–12"
+minutes = 25
+gate = "pre-936"
+
+[[step]]
+kind = "review"
+item = "day-935/f3-935"
+text = "Warm up: F major a third apart."
+
+[[step]]
+kind = "read"
+text = """
+The second half visits the relative major. A flat 7 in bar 9 leads to D flat major in bar 10, then G flat in bar 11. In bar 12 comes another diminished seventh, this time on E, pointing towards F.
+
+Then D flat major, hands together. Both thumbs land on F and on C at the same moment, going up and coming down.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pre-r-936"
+text = "Right hand, bars 9–12."
+
+[[step]]
+kind = "try"
+exercise = "pre-936"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "pre-936"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "db-936"
+text = "D flat major, hands together, from ♩ = 66."
+
+[[exercise]]
+id = "pre-r-936"
+tempo = 66
+meter = [4, 4]
+right = "Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "pre-936"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+right = "Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2"
+left = "Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "db-936"
+tempo = 66
+ladder = { from = 66, to = 78, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

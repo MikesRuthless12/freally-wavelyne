@@ -1,0 +1,46 @@
+day = 110
+title = "The long view"
+minutes = 30
+gate = "last-a"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: tail-lights turning a corner at night. The red smear on the wet road, the engine fading, who is left standing on the pavement."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+After the Bridge has come close enough to speak to her, the last A can do the opposite: pull right back. The camera rises. We see her from across the street, then from above the rooftops, small in a lit window.
+
+Distance after closeness is a strong way to end. It hands the feeling to the listener, who has been near enough to care and is now far enough to see the whole picture.
+
+The title comes home in its usual place. Let the last line be an image, something seen, rather than a thought.
+"""
+
+[[step]]
+kind = "make"
+id = "last-a"
+tool = "lyrics"
+minutes = 12
+start = { style = "jazz", seed = 107, song = true }
+text = "Open Lyric twelve and write the last A: the title in its usual place, the camera pulled back to a wide view, and the last line an image rather than a thought."
+targets = ["form:aaba", "grade:refrain", "pov:verse:third", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Look out of the furthest window you can, and find the most distant thing in view."
+
+[[step]]
+kind = "read"
+text = "Play the whole song and track the distance: outside her, closer, then the narrator's own voice, then far away. That movement is a shape the listener feels even if they never name it."
+
+[[step]]
+kind = "make"
+id = "distance-map"
+tool = "notebook"
+text = "Save a version, *Long view*. Then one line for each section: how near the narrator stands to her there."
+targets = ["items:4"]

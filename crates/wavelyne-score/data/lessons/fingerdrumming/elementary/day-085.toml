@@ -1,0 +1,85 @@
+day = 85
+title = "The paradiddle"
+minutes = 25
+gate = "paradiddle-accents"
+
+[[step]]
+kind = "review"
+item = "day-080/singles-doubles"
+text = "Warm up: singles, then doubles."
+
+[[step]]
+kind = "read"
+text = """
+The third rudiment joins the first two together. The **paradiddle** is two single strokes and a double: **R L R R**, then the same from the other hand, **L R L L**. Say it and you'll hear where the name comes from: “pa-ra-did-dle, pa-ra-did-dle”.
+
+The double at the end of each group swaps the hands, so every group starts with the other hand. That's what makes the paradiddle so useful: it lets either hand lead, without a stop.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-plain"
+view = "top"
+slow = true
+text = "At half speed: “pa-ra-did-dle, pa-ra-did-dle”, right then left."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-plain"
+text = "In Wait mode, saying the sticking out loud as you go."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-plain"
+text = "In time, in eighths, slow and even."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the accent: the first hit of each group, the “pa”, is played louder. The accents fall on the right hand, then the left, then the right, so both hands play loud and soft. Drop the accent from higher up and keep the other three low.
+
+The accent is how you'll always know where a group starts, so it's worth getting right from the beginning.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "paradiddle-accents"
+text = "Listen: “PA-ra-did-dle, PA-ra-did-dle”."
+
+[[step]]
+kind = "try"
+exercise = "paradiddle-accents"
+text = "In Wait mode, accent and sticking together."
+
+[[step]]
+kind = "timed"
+exercise = "paradiddle-accents"
+text = "In time, a little faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "paradiddle-accents"
+text = "One take: four bars of paradiddles, the accents clear."
+
+[[exercise]]
+id = "paradiddle-plain"
+tempo = 60
+meter = [4, 4]
+click = "all"
+fingers = "index"
+pads = { steps = 8, snare = "xx xx xx xx | xx xx xx xx", sticking = "RLRR LRLL RLRR LRLL" }
+check = { window = 100 }
+
+[[exercise]]
+id = "paradiddle-accents"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "index"
+ladder = { from = 60, to = 72, step = 4 }
+pads = { steps = 8, snare = "Xx xx Xx xx | Xx xx Xx xx | Xx xx Xx xx | Xx xx Xx xx", sticking = "RLRR LRLL RLRR LRLL RLRR LRLL RLRR LRLL" }
+check = { window = 100, accents = "written" }

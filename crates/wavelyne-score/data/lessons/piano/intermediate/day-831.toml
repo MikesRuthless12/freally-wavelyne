@@ -1,0 +1,60 @@
+day = 831
+title = "Reading further afield"
+minutes = 25
+gate = "read831a"
+
+[[step]]
+kind = "read"
+text = "Four readings that roam wider than a hand position, in four keys and three meters. Before each: key, time, first notes, and one more thing — look for the highest and lowest notes, so your hand knows how far it will travel. Then a steady count-in and no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "read831a"
+text = "E major, in four, both hands, ranging widely."
+
+[[step]]
+kind = "perform"
+exercise = "read831b"
+text = "C minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break. Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "read831c"
+text = "B flat major, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "read831d"
+text = "F sharp minor, in four, with dynamics."
+
+[[exercise]]
+id = "read831a"
+tempo = 72
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h", "q."], range = 10, seed = 8311 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read831b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "e", "h", "h."], range = 9, seed = 8312 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read831c"
+tempo = 100
+meter = [6, 8]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8313 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read831d"
+tempo = 72
+meter = [4, 4]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q", "e", "h"], range = 9, marks = true, seed = 8314 }
+check = { window = 90 }

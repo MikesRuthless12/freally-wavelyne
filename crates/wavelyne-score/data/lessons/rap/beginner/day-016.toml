@@ -1,0 +1,62 @@
+day = 16
+title = "Three-syllable rhymes"
+minutes = 25
+gate = "three-syllable"
+
+[[step]]
+kind = "review"
+item = "day-015/two-step"
+text = "Warm up: *paper*, *later*, *rainy*, *maybe*."
+
+[[step]]
+kind = "read"
+text = """
+Add a third syllable and the echo grows again. *PA-per PLANES* and *LA-ter TRAINS* match on three vowels: ay, er, ay. So do *LATE at NIGHT* and *MAKE it RIGHT*. A three-syllable rhyme often spreads across two or three words, which is why it can sound so surprising: the listener did not see it coming until the last syllable.
+
+The way to find them is to write the vowels under a phrase and hunt for other phrases with the same run. *Paper planes* is ay-er-ay; so are *later trains*, *neighbour's lanes* and *major games*.
+
+*SUN-day FOLD-ing PA-per PLANES*
+*MON-day WAIT-ing on the LA-ter TRAINS*
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-land"
+text = "*Paper planes* lands on beats three and four; *later trains* lands in the same place a bar later."
+
+[[step]]
+kind = "timed"
+exercise = "three-land"
+text = "Tap it and say it; the second bar has a quick run in the middle."
+
+[[step]]
+kind = "make"
+id = "vowel-lines"
+tool = "notebook"
+text = "Write five three-syllable phrases with their vowels underneath (*paper planes*: ay-er-ay), and find a partner phrase for each."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "three-syllable"
+tool = "flow"
+text = "Clear the verse and write four bars about a game you played as a child, with at least one three-syllable rhyme and rhymes on four; tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:verse:4", "multis:3", "on-four:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look out of a window, or at the furthest wall, for a few breaths."
+
+[[step]]
+kind = "make"
+id = "three-tighten"
+tool = "flow"
+text = "Find the multi where the fewest sounds match and change one word so a third syllable joins it; tap the bar again."
+targets = ["multis:3", "fits", "pocket:45"]
+
+[[exercise]]
+id = "three-land"
+tempo = 85
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e e e e q | e e s s s s e e q" }

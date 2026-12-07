@@ -1,0 +1,48 @@
+day = 116
+title = "The long breakdown"
+minutes = 30
+gate = "breakdown"
+
+[[step]]
+kind = "read"
+text = """
+On Day 11 you made an 8-bar breakdown. In club tracks breakdowns often run longer, sixteen bars or even thirty-two: long enough for the dancers to breathe and to miss the beat.
+
+The drums and bass leave, but something keeps moving: the chords, a counter line. The chords often change character too. They may hold one chord for bars at a time, or circle round two chords instead of four, so the breakdown feels suspended rather than travelling.
+"""
+
+[[step]]
+kind = "make"
+id = "breakdown"
+tool = "song"
+text = "Carry on with your house track: after the second hook, make a 16-bar Bridge named 'Breakdown' (or turn the bridge you have into it) with only the Chords and the Counter playing. Check allows two parts in each bridge, wants every bridge sixteen bars, and the first hook above the bridge in energy."
+start = { style = "house", seed = 113, song = true }
+minutes = 10
+targets = ["parts:bridge:2", "bars:bridge:16", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Now change the chords' shape. Make the breakdown's Chords clip unique, then shorten its loop length to one or two bars, so the same chord or two come round again and again. Or open it in the part editor and lengthen one chord across several bars.
+
+Let the counter carry the movement on top. A held chord with a moving line above it is one of the oldest ways to make time stand still.
+"""
+
+[[step]]
+kind = "make"
+id = "hold"
+tool = "song"
+text = "Hold the breakdown's harmony still with a short loop or a long chord, then play from the hook into the breakdown and out again."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Breakdown'. One line: what keeps the breakdown moving while the drums are gone?"
+targets = ["items:1"]

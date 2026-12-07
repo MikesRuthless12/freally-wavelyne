@@ -1,0 +1,46 @@
+day = 525
+title = "Review: from memory"
+minutes = 25
+review = true
+gate = "lm-525"
+
+[[step]]
+kind = "read"
+text = "Review Day: reading in the new keys, the arpeggios at speed, C minor — and the first part's minuet, to keep it alive."
+
+[[step]]
+kind = "review"
+item = "day-522/read522c"
+text = "F♯ minor reading, a second look."
+
+[[step]]
+kind = "review"
+item = "day-523/a523-em"
+text = "The E minor arpeggio, both hands."
+
+[[step]]
+kind = "review"
+item = "day-512/cm-66"
+text = "C minor in eighths."
+
+[[step]]
+kind = "review"
+item = "day-521/so-whole-mem"
+text = "The Sonatina."
+
+[[step]]
+kind = "break"
+text = "A short break before the take."
+
+[[step]]
+kind = "perform"
+exercise = "lm-525"
+text = "Lamplight Minuet, its first half echoed: two voices, the lean on one."
+
+[[exercise]]
+id = "lm-525"
+tempo = 96
+meter = [3, 4]
+right = "A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1 | A4 q 5, F4 e 3, E4 e 2, D4 q 1 | E4 e 2, F4 e 3, G4 e 4, E4 e 2, C#4 q 1 | D4 q 2, F4 q 4, A4 q 5 | G4 e 4, F4 e 3, E4 h 2 | F4 q 1, A4 q 3, C5 q 5 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, G4 q 2 | A4 q 3, Bb4 e 4, A4 e 3, G4 q 2 | F4 h. 1 | C5 q 5, A4 q 3, F4 q 1 | G4 e 2, A4 e 3, Bb4 e 4, A4 e 3, G4 q 2 | A4 e 3, Bb4 e 4, C#5 q 5, A4 q 3 | D5 h. 5 | Bb4 q 4, G4 e 2, A4 e 3, Bb4 q 4 | A4 q 3, F4 e 1, G4 e 2, A4 q 3 | Bb4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 q 3 | D4 h. 1"
+left = "D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1 | D3 q 5, E3 q 4, F3 q 3 | G3 q 2, A3 h 1 | F3 h 2, D3 q 4 | C#3 q 5, E3 q 3, A3 q 1 | F3 h. 2 | E3 h 3, C3 q 5 | F3 q 2, G3 q 1, C3 q 5 | F3 h. 1 | A2 q 5, C3 q 4, F3 q 1 | Bb2 h 3, G2 q 5 | A2 q 4, E3 q 1, C#3 q 2 | D3 h. 1 | G2 h 5, Bb2 q 3 | D3 h 2, F3 q 1 | E3 q 2, C#3 q 4, A2 q 5 | D3 h. 1"
+check = { held = 0.8 }

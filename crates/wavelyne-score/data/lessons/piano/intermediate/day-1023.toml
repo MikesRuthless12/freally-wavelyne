@@ -1,0 +1,61 @@
+day = 1023
+title = "Cello Song, breathing"
+minutes = 25
+gate = "cs-all"
+
+[[step]]
+kind = "timed"
+exercise = "gm1023"
+text = "Warm up: G melodic minor, two octaves, hands together — raised on the way up, natural on the way down."
+
+[[step]]
+kind = "read"
+text = """
+Cello Song in full, with a breath at the end of bar 8, where the tune comes to rest on G before the second half sets off in B♭. In the last two bars, slow down as a cellist would, drawing out the final notes.
+
+Rubato in the left hand feels strange at first, because the left hand usually keeps the time. Here the tune leads, and the right hand's chords follow it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "cs-all"
+text = "The whole piece, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "cs-all"
+text = "In time from ♩ = 60, the tune leading."
+
+[[step]]
+kind = "perform"
+exercise = "read1023"
+text = "Sight-reading in G minor."
+
+[[exercise]]
+id = "gm1023"
+tempo = 96
+ladder = { from = 84, to = 100, step = 4 }
+scale = { key = "G", mode = "melodic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "cs-all"
+tempo = 76
+meter = [3, 4]
+ladder = { from = 60, to = 76, step = 8 }
+rit = 2
+breathe = [8]
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+Eb4 q, A3+C4+Eb4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 h"
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h. | F2 q, Bb2 q, D3 q | Eb3 h, C3 q | D3 q., C3 e, Bb2 q | A2 q, F#2 q, D2 q | G2 q, Bb2 q, D3 q | Eb3 q, D3 q, C3 q | Bb2 q, A2 q, F#2 q | G2 h."
+check = { window = 60, balance = -8 }
+
+[[exercise]]
+id = "read1023"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 10231, marks = true }
+check = { window = 90 }

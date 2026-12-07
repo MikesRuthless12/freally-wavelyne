@@ -1,0 +1,37 @@
+day = 175
+title = "Review: a second rewrite, quickly"
+minutes = 25
+review = true
+gate = "rw-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. Rewriting gets faster with practice. Today, take a second song — your pop or your hip-hop song — and make the week's moves in one sitting."
+
+[[step]]
+kind = "make"
+id = "rw-review"
+tool = "lyrics"
+minutes = 10
+text = "Save a named version of the second song first. Then make a sense-detail swap, a cut, and one rhyme move."
+targets = ["cliches:0", "fits", "stress:70"]
+
+[[step]]
+kind = "make"
+id = "rw-review-parts"
+tool = "song"
+minutes = 5
+text = "Then a part move: take something away from a verse and listen to the chorus arrive."
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "rw-review-notes"
+tool = "notebook"
+minutes = 4
+text = "Three lines: the moves you made, and why."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Next week: R&B — its groove, its conversation, and its long, held notes."

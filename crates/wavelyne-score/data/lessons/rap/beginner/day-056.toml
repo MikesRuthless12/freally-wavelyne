@@ -1,0 +1,51 @@
+day = 56
+title = "Review: Song 3, finished"
+minutes = 30
+review = true
+gate = "song-three"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Song 3's finishing Day. This week: hook first, a slow tempo with two speeds, a verse to *you*, a verse from the other side, filler cut, and room made for the hook. First the drills, then the song finished.
+"""
+
+[[step]]
+kind = "review"
+item = "day-051/slow-and-quick"
+text = "Roomy bars and quick runs."
+
+[[step]]
+kind = "review"
+item = "day-052/letter-flow"
+text = "*You left your jacket on the back of the chair*."
+
+[[step]]
+kind = "review"
+item = "day-053/answer-flow"
+text = "*Found your letter in a box by the door*."
+
+[[step]]
+kind = "break"
+text = "A short rest before the finishing pass."
+
+[[step]]
+kind = "make"
+id = "song-three"
+tool = "flow"
+text = "Fill every hook with its words and taps, check the sections run intro, verse, hook, verse, hook and a last hook, retake anything the Check points to, and save it as *Song 3, finished*."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["form:verse-chorus", "bars:verse:16", "title:hook", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "song-three-note"
+tool = "notebook"
+text = "Three lines on Song 3: who it speaks to, how its slowness changes the writing, and how hook-first writing differed from verse-first."
+targets = ["words:40"]
+
+[[step]]
+kind = "read"
+text = """
+Three complete songs. The next four Days go back over all three with what you know now, then the checkpoint looks at the whole portfolio.
+"""

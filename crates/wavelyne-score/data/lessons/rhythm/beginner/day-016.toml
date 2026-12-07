@@ -1,0 +1,69 @@
+day = 16
+title = "Ties across the bar line"
+minutes = 25
+gate = "tie-over-bar"
+
+[[step]]
+kind = "review"
+item = "day-015/dotted-half"
+text = "Warm up: yesterday's dotted halves, held three full beats."
+
+[[step]]
+kind = "read"
+text = """
+A **tie** is a curved line joining two notes of the same pitch. You play the first note and hold it through the second without pressing again: the two lengths add up into one sound.
+
+Ties are how a note lasts past a bar line. A half note on beat three tied to a half note in the next bar sounds for four beats, from "three" right through to the next bar's "two". Your count carries on as usual, but on that "one" you don't press. Beat one pulls hard at the finger, so this takes practice.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tie-pairs"
+view = "side"
+text = "Watch the finger stay down over the bar line. No new press on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "tie-pairs"
+text = "Count out loud and say the tied “one” without playing it."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch, then sit and settle your hands."
+
+[[step]]
+kind = "read"
+text = """
+In today's main rhythm the ties come at different places: after a half note, after a quarter, after a dotted half. Before you play, find every tie on the page and say where the next press really comes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tie-over-bar"
+text = "Eight bars with ties over the bar line. Count along and notice the bars that start without a new note."
+
+[[step]]
+kind = "timed"
+exercise = "tie-over-bar"
+text = "Hold each tied note right through, and press again only where a new note begins."
+
+[[step]]
+kind = "perform"
+exercise = "tie-over-bar"
+text = "One take through: long sounds over the bar lines, steady count underneath."
+
+[[exercise]]
+id = "tie-pairs"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 h, C4 h ~ | C4 h, C4 h | C4 h, C4 h ~ | C4 h, C4 h"
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "tie-over-bar"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q, C4 h ~ | C4 q, C4 q, C4 h | C4 h, C4 q, C4 q ~ | C4 q, C4 q, C4 h | C4 q, C4 q, C4 q, C4 q ~ | C4 h, C4 h | C4 h., C4 q ~ | C4 w"
+check = { window = 120, held = 0.8 }

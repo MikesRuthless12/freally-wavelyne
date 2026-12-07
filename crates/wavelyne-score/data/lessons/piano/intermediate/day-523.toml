@@ -1,0 +1,89 @@
+day = 523
+title = "Arpeggios at ♩ = 69"
+minutes = 25
+gate = "a523-c"
+
+[[step]]
+kind = "review"
+item = "day-517/rot-ec"
+text = "Warm up: Evening Chorale."
+
+[[step]]
+kind = "read"
+text = "The six arpeggios climb to ♩ = 69. At this speed the arm moves the hand along the keyboard in one smooth glide; the fingers only have to drop into the keys the arm brings them to."
+
+[[step]]
+kind = "timed"
+exercise = "a523-c"
+text = "C major."
+
+[[step]]
+kind = "timed"
+exercise = "a523-g"
+text = "G major."
+
+[[step]]
+kind = "timed"
+exercise = "a523-f"
+text = "F major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "a523-am"
+text = "A minor."
+
+[[step]]
+kind = "timed"
+exercise = "a523-em"
+text = "E minor."
+
+[[step]]
+kind = "timed"
+exercise = "a523-dm"
+text = "D minor."
+
+[[exercise]]
+id = "a523-c"
+tempo = 60
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "a523-g"
+tempo = 60
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "a523-f"
+tempo = 60
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "a523-am"
+tempo = 60
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "a523-em"
+tempo = 60
+arpeggio = { key = "E", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "a523-dm"
+tempo = 60
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 60, to = 69, step = 3 }
+check = { spread = 50, touch = "legato" }

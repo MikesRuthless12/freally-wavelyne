@@ -1,0 +1,106 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "lo-fi-hip-hop-2000s-84-conversational-rap",
+  "type": "artist",
+  "name": "Lo-Fi Hip Hop 2000s · 84 BPM · conversational rap",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "lofi-hiphop"
+  ],
+  "era": "2001-2017",
+  "genres": [
+    "lofi-hiphop",
+    "rap"
+  ],
+  "relatedGenres": [
+    "lofi-hiphop",
+    "boom-bap",
+    "neo-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 70,
+      "max": 92,
+      "mode": 84
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "register": [
+      57,
+      74
+    ],
+    "chordToneBias": 0.55,
+    "intervals": {
+      "step": 0.8,
+      "third": 0.15,
+      "leap": 0.05
+    },
+    "octaveJumpProb": 0.02,
+    "phraseBars": {
+      "values": [
+        8,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "conversational_rap"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.1,
+      "seventh": 0.5,
+      "ninth": 0.4
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

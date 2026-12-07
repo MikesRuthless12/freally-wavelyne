@@ -1,0 +1,119 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-1990s-175-treated-sample-rolling-hats-iii",
+  "type": "producer",
+  "name": "Neurofunk 1990s · 175 BPM · treated sample, rolling hats III",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "1998-present",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk",
+    "producer"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "jungle",
+    "jump-up-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 170,
+      "max": 178,
+      "mode": 175
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.42,
+        "vel": [
+          0.15,
+          0.32
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "fillDensity": 0.78
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "rim",
+        "impact"
+      ],
+      "gainOffsetDb": -9
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.45,
+    "anticipationProb": 0.2,
+    "passingTones": [
+      "P5",
+      "m3",
+      "m7"
+    ]
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      5
+    ],
+    "contour": {
+      "riff": 0.68,
+      "descend": 0.24,
+      "arch": 0.08
+    },
+    "timbreHint": "treated_sample",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "densityRatio": 0.2
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 1,
+    "extensions": {
+      "triad": 0.86,
+      "seventh": 0.13,
+      "ninth": 0.01
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

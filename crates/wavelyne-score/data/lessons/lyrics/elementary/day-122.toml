@@ -1,0 +1,56 @@
+day = 122
+title = "The lean"
+minutes = 30
+gate = "pre"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a kite caught in a tree. The string tugging, the tail flapping, the branch that won't let go, the child at the bottom looking up."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The second step leans. A Pre-Chorus that leans uses every handle at once:
+
+- **three lines**, not four, so the count is odd;
+- **uneven lengths**, two short lines and a long one;
+- **an open rhyme** or none at all;
+- often **a question** or an unfinished sentence.
+
+The listener feels the ground tilt and wants the Hook to catch them. In four bars, three lines can sit as one bar, one bar, then two bars for the long last line.
+"""
+
+[[step]]
+kind = "make"
+id = "pre"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen, make the first Pre-Chorus four bars, and write three lines in it: one bar, one bar, then two bars, rhyming by assonance or not at all."
+targets = ["bars:pre-chorus:4", "lines:pre-chorus:3", "rhyme:assonance", "fits"]
+
+[[step]]
+kind = "break"
+text = "Lean against a wall for a few seconds, then stand up straight and stretch."
+
+[[step]]
+kind = "read"
+text = "Play Verse, Pre-Chorus, Hook. If the Pre-Chorus feels as steady as the Verse, try its last line as a question, or stop it before the sentence ends and let the Hook finish it."
+
+[[step]]
+kind = "make"
+id = "question"
+tool = "lyrics"
+text = "Try the Pre-Chorus's last line as a question, then as an unfinished sentence. Keep whichever leans harder into the Hook."
+targets = ["lines:pre-chorus:3", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *The lean*. One line: which handle tilts your Pre-Chorus most."
+targets = ["words:12"]

@@ -1,0 +1,125 @@
+day = 123
+title = "Pop: the steady groove"
+minutes = 25
+gate = "pop-phrase"
+
+[[step]]
+kind = "review"
+item = "day-122/five-stroke"
+text = "Warm up: the five-stroke roll from each hand."
+
+[[step]]
+kind = "read"
+text = """
+In **pop** the drums serve the singer. The groove is simple and doesn't change much through a section; what changes is between the sections, so the song lifts when the chorus arrives.
+
+The verse is quiet: eighths on the hats, the cross-stick on two and four, the kick on one, three and the “and” of three. On the stage, the drummer's left hand lies the stick across the snare and clicks its shaft on the rim.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-verse"
+view = "front"
+text = "The verse groove: hats, cross-stick, kick."
+
+[[step]]
+kind = "timed"
+exercise = "pop-verse"
+text = "In time, the click on two and four. Even and calm."
+
+[[step]]
+kind = "read"
+text = """
+The chorus lifts: the crash on its first beat, the full snare on two and four, the kick adding the “and” of two, and a short open hat on the “and” of four, the foot closing it again on the next beat. The open hat is a little breath at the end of every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-chorus"
+view = "front"
+text = "The chorus groove, the hat opening on the “and” of four."
+
+[[step]]
+kind = "timed"
+exercise = "pop-chorus"
+text = "In time, the click on two and four."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms, and sit back down tall."
+
+[[step]]
+kind = "read"
+text = """
+From verse to chorus with a **five-stroke roll**: in the last beat of the verse the left hand leaves the cross-stick, and the snare plays R R L L; the roll's accent is the crash and the kick on the chorus's first beat. The same roll closes the chorus into the last crash.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pop-phrase"
+view = "top"
+text = "Four bars of verse, the roll into the chorus, four bars of chorus, the roll into the end."
+
+[[step]]
+kind = "timed"
+exercise = "pop-phrase"
+text = "The click on one, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "pop-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Pop: steady inside the section, a lift between them, and a small roll to open the door. Tomorrow, the seven-stroke roll.
+"""
+
+[[exercise]]
+id = "pop-verse"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 80, to = 92, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 16
+hat        = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crossstick = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick       = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. ...."
+
+[[exercise]]
+id = "pop-chorus"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 80, to = 92, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash   = "X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+hat     = "..x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. x..."
+openhat = ".... .... .... ..x. | .... .... .... ..x. | .... .... .... ..x. | .... .... .... ..x."
+snare   = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+kick    = "x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. ...."
+
+[[exercise]]
+id = "pop-phrase"
+tempo = 96
+meter = [4, 4]
+click = "one"
+ladder = { from = 84, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash      = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+hat        = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. x... | x.x. x.x. x.x. .... | .... .... .... ...."
+openhat    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... ..x. | .... .... .... ..x. | .... .... .... .... | .... .... .... ...."
+snare      = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... xxxx | .... .... .... ...."
+crossstick = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+kick       = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... .... ...."
+sticking   = "----------  ----------  ----------  ------- RRLL  ----------  ----------  ----------  ------- RRLL  R"

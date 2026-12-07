@@ -1,0 +1,55 @@
+day = 1007
+title = "The high point of the song"
+minutes = 25
+gate = "es-r2"
+
+[[step]]
+kind = "review"
+item = "day-1005/es-breath"
+text = "Warm up: bars 1–8 with the breath."
+
+[[step]]
+kind = "read"
+text = """
+The second half of Evening Song climbs. Bar 9 leaps up to A♭, bar 10 begins high, and bar 12 arrives at the song's high point: a long G, held for three beats.
+
+Listen to the chord under that G. You expect home, E♭ major, and you hear C minor instead. It's an **interrupted cadence** — a surprise that makes the song go on for four more bars. Let the G sing, and give the surprise a little extra warmth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-r2"
+text = "The right hand of bars 9–16."
+
+[[step]]
+kind = "try"
+exercise = "es-r2"
+text = "Bars 9–16, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "es-r2"
+text = "In time, the long G in bar 12 held for all three beats."
+
+[[step]]
+kind = "perform"
+exercise = "read1007"
+text = "Sight-reading in A♭, both hands."
+
+[[exercise]]
+id = "es-r2"
+tempo = 60
+meter = [4, 4]
+right = "C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+check = { window = 70, touch = "legato", held = 0.85 }
+
+[[exercise]]
+id = "read1007"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10071, marks = true }
+check = { window = 90 }

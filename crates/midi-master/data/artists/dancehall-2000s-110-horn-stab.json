@@ -1,0 +1,266 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-2000s-110-horn-stab",
+  "type": "artist",
+  "name": "Dancehall 2000s · 110 BPM · horn stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "2005-present",
+  "genres": [
+    "dancehall",
+    "soca",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "dance-pop",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 95,
+      "max": 125,
+      "mode": 110
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "natural_minor",
+        "major_pentatonic"
+      ],
+      "weights": [
+        4,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.7,
+      "tresilloBias": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.58
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tambourine",
+        "conga",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      74
+    ],
+    "densityPerBar": [
+      5,
+      9
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.76,
+      "third": 0.2,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.66,
+      "descend": 0.22,
+      "arch": 0.12
+    },
+    "chordToneBias": 0.8,
+    "octaveJumpProb": 0.05,
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "horn_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.6,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.82,
+      "seventh": 0.16,
+      "ninth": 0.02
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.65,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      44
+    ],
+    "glideProb": 0.06,
+    "anticipationProb": 0.16
+  },
+  "modes": [
+    {
+      "name": "soca crossover",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 108,
+          "max": 125,
+          "mode": 116
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.52
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            4
+          ],
+          "anchors": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "syncopation": 0.2,
+          "offbeat8thShare": 0.2,
+          "tresilloBias": 0
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "rimshotLayer": true,
+          "offSnare": {
+            "pos": [
+              "2",
+              "4"
+            ],
+            "prob": 0.7
+          }
+        },
+        "hihat": {
+          "base": "16th",
+          "fillDensity": 0.55
+        },
+        "percs": {
+          "lanes": [
+            "conga",
+            "tom",
+            "cowbell",
+            "tambourine"
+          ],
+          "densityPerBar": [
+            4,
+            8
+          ],
+          "placement": "any",
+          "gainOffsetDb": -2
+        }
+      },
+      "bassline": {
+        "rhythm": "offbeat_8ths",
+        "followRootsProb": 0.85,
+        "glideProb": 0.03,
+        "anticipationProb": 0.08
+      }
+    },
+    {
+      "name": "digital cell",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 95,
+          "max": 105,
+          "mode": 100
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1"
+          ],
+          "syncopation": 0.6,
+          "offbeat8thShare": 0.7,
+          "tresilloBias": 0.5
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "rimshotLayer": true,
+          "ghost": {
+            "prob": 0.5,
+            "pos": [
+              "4a"
+            ],
+            "vel": [
+              0.38,
+              0.58
+            ]
+          }
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.3
+        }
+      }
+    }
+  ]
+}

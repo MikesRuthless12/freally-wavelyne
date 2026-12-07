@@ -1,0 +1,39 @@
+day = 51
+title = "Present tense: the camera rolling"
+minutes = 30
+gate = "present-verse"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing in the present tense: the room you're in right now. Everything as it happens — what's moving, what's humming, what you can smell."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+**Tense** tells the listener when a song happens. The **present tense** puts them inside the moment, as if a camera were rolling: *the kettle clicks, you don't look up*. The **past tense** tells it as a memory, from somewhere later: *the kettle clicked, you didn't look up*. The first is close and urgent; the second has distance, and room to reflect.
+
+Choose one tense for a section and keep it. A tense that slips halfway through — *I walk in and she looked up* — leaves the listener unsure when they are.
+"""
+
+[[step]]
+kind = "make"
+id = "present-verse"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 51, song = true }
+text = "Start a new practice song from today's example. Write the first Verse in the present tense: eight lines, made from today's object writing."
+targets = ["lines:verse:8", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "verbs"
+tool = "notebook"
+text = "Copy out each line's main verb and its tense, one to a line."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = "If a verb in your list is in the wrong tense, fix it in the song. Tomorrow the same eight lines go back in time."

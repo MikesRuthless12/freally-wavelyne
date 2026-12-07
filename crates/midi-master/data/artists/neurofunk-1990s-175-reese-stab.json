@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-1990s-175-reese-stab",
+  "type": "artist",
+  "name": "Neurofunk 1990s · 175 BPM · reese stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "1998-2005",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "jungle",
+    "pop-dnb",
+    "jump-up-dnb"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 178,
+      "mode": 175
+    },
+    "scales": {
+      "values": [
+        "phrygian",
+        "natural_minor",
+        "locrian"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ]
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.35,
+        "pos": [
+          "2e",
+          "4a"
+        ],
+        "vel": [
+          0.15,
+          0.34
+        ]
+      }
+    },
+    "hihat": {
+      "fillDensity": 0.7
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "perc",
+        "ride"
+      ],
+      "gainOffsetDb": -10
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.88,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.48,
+    "anticipationProb": 0.28,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3"
+    ]
+  },
+  "melody": {
+    "contour": {
+      "riff": 0.7,
+      "descend": 0.24,
+      "arch": 0.06
+    },
+    "timbreHint": "reese_stab",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "densityRatio": 0.18
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 1,
+    "extensions": {
+      "triad": 0.86,
+      "seventh": 0.13,
+      "ninth": 0.01
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

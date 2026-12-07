@@ -1,0 +1,185 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-114-clean-guitar",
+  "type": "artist",
+  "name": "Afrobeats 2010s · 114 BPM · clean guitar",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2012-present",
+  "genres": [
+    "afrobeats",
+    "afropop",
+    "highlife"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "funk",
+    "dancehall",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 105,
+      "max": 125,
+      "mode": 114
+    },
+    "keys": {
+      "values": [
+        "C",
+        "G",
+        "F",
+        "D",
+        "A",
+        "Bb"
+      ],
+      "weights": [
+        4,
+        4,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "mixolydian",
+        "major_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.52
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "cowbell",
+        "conga",
+        "bongo",
+        "rim"
+      ],
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      62,
+      84
+    ],
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "chordToneBias": 0.74,
+    "intervals": {
+      "step": 0.58,
+      "third": 0.32,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.3,
+      "arch": 0.4
+    },
+    "timbreHint": "clean_guitar"
+  },
+  "countermelody": {
+    "densityRatio": [
+      0.7,
+      0.95
+    ],
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      }
+    ],
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "voicing": {
+      "register": [
+        55,
+        79
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": [
+      0.45,
+      0.65
+    ],
+    "rhythm": "independent_riff",
+    "register": [
+      33,
+      54
+    ],
+    "passingTones": [
+      "P5",
+      "M6",
+      "M3",
+      "M2",
+      "P8",
+      "m7"
+    ],
+    "anticipationProb": 0.5
+  }
+}

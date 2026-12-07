@@ -1,0 +1,85 @@
+day = 59
+title = "Hip-hop: the swung hat"
+minutes = 25
+gate = "hip-hop-swing"
+
+[[step]]
+kind = "review"
+item = "day-041/boom-bap"
+text = "Warm up with boom-bap: swung eighths and a laid-back snare."
+
+[[step]]
+kind = "read"
+text = """
+On the boom-bap Day the swing was a feel: the sheet wrote plain eighths and you played them long–short. Today the swing is written out exactly, on a grid of **triplets**: each beat split into three equal parts, counted "1-trip-let, 2-trip-let".
+
+A swung eighth pair is the first and the last of the three: "1 . let, 2 . let", long–short, the middle part silent. Fill in the middle and you get three even notes in a beat, a little **triplet roll**.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-feel"
+view = "top"
+text = "A bar of swung eighths on the hat, then a bar of full triplets, over a plain kick and snare."
+
+[[step]]
+kind = "try"
+exercise = "triplet-feel"
+text = "At your own pace. In the triplet bar, the right index and middle take turns."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-feel"
+text = "With the click. Say “1-trip-let” and play only “1” and “let” in the first bar, all three in the second."
+
+[[step]]
+kind = "break"
+text = "Sit back, let your arms hang, and nod your head slowly to a swung beat in your head."
+
+[[step]]
+kind = "read"
+text = """
+Today's **hip-hop** groove: a swung hat, the kick on 1, on the swung "and" of 2 and on 3, and the snare on 2 and 4. In the second bar the kick moves to the swung "and" of 2 and of 4, and the hat rolls a triplet on beat 3, a quick flourish that's all over modern hip-hop.
+
+Keep the roll light. It's decoration, and the snare on 4 right after it is what the groove leans on.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hip-hop-swing"
+text = "Four bars with the click on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "hip-hop-swing"
+text = "A little faster each time you pass. Swing the hat, roll on 3 in the second bar."
+
+[[step]]
+kind = "perform"
+exercise = "hip-hop-swing"
+text = "One take, start to finish. Nod on 2 and 4."
+
+[[step]]
+kind = "read"
+text = """
+That's the swung hip-hop hat, written in triplets, with a roll. Tomorrow a groove that turns the bar around: reggae's one-drop.
+"""
+
+[[exercise]]
+id = "triplet-feel"
+tempo = 80
+meter = [4, 4]
+click = "all"
+fingers = "index-middle"
+pads = { steps = 12, kick = "x.. ... x.. ... | x.. ... x.. ...", snare = "... x.. ... x.. | ... x.. ... x..", hat = "x.x x.x x.x x.x | xxx xxx xxx xxx", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R3 R2 L2R2 R3 R2 L1R2 R3 R2 L2R2 R3 R2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "hip-hop-swing"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+fingers = "index-middle"
+ladder = { from = 72, to = 88, step = 4 }
+pads = { steps = 12, kick = "x.. ..x x.. ... | x.. ..x ... ..x | x.. ..x x.. ... | x.. ..x ... ..x", snare = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", hat = "x.x x.x x.x x.x | x.x x.x xxx x.x | x.x x.x x.x x.x | x.x x.x xxx x.x", sticking = "L1R2 R2 L2R2 L1R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 R3 R2 L2R2 L1R2  L1R2 R2 L2R2 L1R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 L1R2 R2 R3 R2 L2R2 L1R2" }
+check = { window = 80 }

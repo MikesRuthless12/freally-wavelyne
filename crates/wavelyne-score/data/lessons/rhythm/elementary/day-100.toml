@@ -1,0 +1,69 @@
+day = 100
+title = "Four against three"
+minutes = 25
+gate = "four-three-swapped"
+
+[[step]]
+kind = "review"
+item = "day-099/three-four-bar"
+text = "Warm up: three against four, slowly."
+
+[[step]]
+kind = "read"
+text = """
+Day 100. A hundred Days ago you were tapping quarter notes on Middle C; today two hands play four against three.
+
+Swap the hands. The right hand plays the four dotted eighths, and the left hand plays the three quarter notes. The combined shape is the same as yesterday's, long, short, medium, medium, short, long, but the short notes are now high where they were low. Learn the right hand's four alone first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "right-fours"
+text = "The right hand alone: four dotted eighths in a bar of three."
+
+[[step]]
+kind = "timed"
+exercise = "right-fours"
+text = "Count the sixteenths and keep every note three of them apart."
+
+[[step]]
+kind = "watch"
+exercise = "four-three-swapped"
+slow = true
+text = "Both hands, swapped: four above, three below."
+
+[[step]]
+kind = "timed"
+exercise = "four-three-swapped"
+text = "The left hand's quarters are the beat. Let the right hand float evenly across them."
+
+[[step]]
+kind = "break"
+text = "A real break today: stand up, walk round the room, and come back to the keys."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Tap four against three on your thighs, no click, as slowly as you like: right hand four, left hand three."
+
+[[step]]
+kind = "perform"
+exercise = "four-three-swapped"
+text = "One take without stopping, the four even and unhurried."
+
+[[exercise]]
+id = "right-fours"
+tempo = 52
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e. e. e. e. | e. e. e. e. | e. e. e. e. | h." }
+check = { window = 100 }
+
+[[exercise]]
+id = "four-three-swapped"
+tempo = 52
+meter = [3, 4]
+click = "all"
+ladder = { from = 40, to = 52, step = 4 }
+rhythm = { key = "C4", pattern = "e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | e. e. e. e. | h.", left = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left_key = "C3" }
+check = { window = 100 }

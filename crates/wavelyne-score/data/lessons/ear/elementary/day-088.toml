@@ -1,0 +1,48 @@
+day = 88
+title = "Progressions in G"
+minutes = 25
+gate = "prog-g"
+
+[[step]]
+kind = "review"
+item = "day-087/clap-offbeat"
+text = "Warm up: notes that come in off the beat."
+
+[[step]]
+kind = "read"
+text = """
+Every progression you know, moved to G major. Home is G, IV is C, V is D, vi is E minor and ii is A minor. The bass line lives between the second G below Middle C and the F sharp above it.
+
+A progression is a pattern of movement, not a set of notes, so the loops should sound familiar at once. Recognise the loop by its feel first; then work out the bass notes in the new key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-g"
+memory = true
+text = "Listen to a few progressions in G."
+
+[[step]]
+kind = "ask"
+exercise = "prog-g"
+text = "Play each bass line back, in G."
+
+[[step]]
+kind = "break"
+text = "Stand, take a deep breath, and stretch your fingers wide."
+
+[[step]]
+kind = "ask"
+exercise = "chord-four-inv-b"
+text = "Every triad in every position, on a lit bass note."
+
+[[exercise]]
+id = "prog-g"
+tempo = 72
+ear = { kind = "progression", seed = 881, count = 4, key = "G", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["E2", "E5"] }
+
+[[exercise]]
+id = "chord-four-inv-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 882, count = 6, qualities = ["major", "minor", "diminished", "augmented"], inversions = true, range = ["G3", "C6"] }

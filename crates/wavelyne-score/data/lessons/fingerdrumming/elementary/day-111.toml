@@ -1,0 +1,105 @@
+day = 111
+title = "Linear grooves: one at a time"
+minutes = 25
+gate = "linear-sixteenths"
+
+[[step]]
+kind = "read"
+text = """
+Every groove so far has stacked the kit: the kick and the hat together on one, the snare and the hat together on two. Today the pieces stop sharing. In a **linear groove** no two pieces ever sound at the same moment: the kick, the snare and the hat take turns, each hit alone in its own slot.
+
+The word means *in a line*. Write a linear groove out and every step of the grid holds one hit or none. It sounds busy and tight, yet each hand only ever has one job at a time.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today you play with **all your fingers**: the thumbs on the kick, the index fingers on the snare, the middle and ring fingers on the hats. The hands on the stage show you which.
+
+Start with eighths. The kick takes one and three, the snare two and four, and the hat moves *off* the beat, onto every “and”. Count “one and two and three and four and”: kick, hat, snare, hat, kick, hat, snare, hat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-eighths"
+view = "top"
+text = "Watch and listen: one hit at a time, never two. The hat answers every drum."
+
+[[step]]
+kind = "try"
+exercise = "linear-eighths"
+text = "Now you, in Wait mode. Say the count and play the piece that falls on each word."
+
+[[step]]
+kind = "timed"
+exercise = "linear-eighths"
+text = "With the click on two and four. Keep each hat exactly halfway between the drums."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap and let your shoulders drop. Wiggle your thumbs: they're your kick today."
+
+[[step]]
+kind = "read"
+text = """
+Now the same idea in sixteenths. Count “one e and a” on every beat: each of the sixteen slots holds a hit or a rest, but never two hits.
+
+The kick lands on one, the “a” of one, the “and” of two and the “e” of three: three sixteenths apart, so it rolls against the beat. The snare stays on two and four. The hats fill the gaps. Play it slowly at first, and the pattern starts to feel like a single line of sound running round the kit.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "linear-sixteenths"
+view = "top"
+slow = true
+text = "Slowly first: watch the hit move from finger to thumb to finger. Nothing lands together."
+
+[[step]]
+kind = "try"
+exercise = "linear-sixteenths"
+text = "Wait mode: find each pad in turn. Say “one e and a” as you go."
+
+[[step]]
+kind = "timed"
+exercise = "linear-sixteenths"
+text = "In time, a little faster each time you pass. Keep the hats light and the snare clear."
+
+[[step]]
+kind = "perform"
+exercise = "linear-sixteenths"
+text = "One take from start to finish. Let it roll."
+
+[[step]]
+kind = "read"
+text = """
+That's your first linear groove. Because nothing lands together, every hit is heard on its own, and the evenness of your sixteenths shows. Tomorrow is a review Day; after it, the linear grooves get ghost notes and accents.
+"""
+
+[[exercise]]
+id = "linear-eighths"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+
+[[exercise]]
+id = "linear-sixteenths"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+fingers = "full"
+ladder = { from = 72, to = 84, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x..x ..x. .x.. .... | x..x ..x. .x.. .... | x..x ..x. .x.. .... | x..x ..x. .x.. ...."
+snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x..."
+hat   = ".xx. .x.x x.x. .xx. | .xx. .x.x x.x. .xx. | .xx. .x.x x.x. .xx. | .xx. .x.x x.x. .xx."

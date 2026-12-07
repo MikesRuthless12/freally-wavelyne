@@ -1,0 +1,97 @@
+day = 12
+title = "Reading the first position on the staff"
+minutes = 20
+gate = "staff-line"
+
+[[step]]
+kind = "review"
+item = "day-011/fifth-shape"
+text = "Warm up: the root–fifth shape on G and C."
+
+[[step]]
+kind = "read"
+text = """
+On Day 8 you found the open strings on the staff. Today every note of the first position joins them. Each step up the alphabet is the next line or space:
+
+- On the E string: **E** on the ledger line, **F** in the space just below the staff, **G** on the bottom line.
+- On the A string: **A** in the bottom space, **B** on the second line, **C** in the second space.
+- On the D string: **D** on the middle line, **E** in the third space, **F** on the fourth line.
+- On the G string: **G** in the top space, **A** on the top line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "staff-low"
+view = "front"
+text = "The notes of the E and A strings on the staff, from the ledger line up to the second space."
+
+[[step]]
+kind = "try"
+exercise = "staff-low"
+text = "Wait mode. Name each note from the staff, then play it."
+
+[[step]]
+kind = "try"
+exercise = "staff-high"
+text = "Now the D and G strings, from the middle line to the top line."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes and your hands: look away from the screen for a minute."
+
+[[step]]
+kind = "read"
+text = """
+A reading tip: don't spell out every note from the bottom line. Read the **direction** and the **distance**: a line to the next space is one step, a line to the next line is a skip of two. Most of the time the next note is close to the last.
+
+Today's line moves in steps and skips over all four strings.
+"""
+
+[[step]]
+kind = "try"
+exercise = "staff-line"
+text = "Wait mode first: read it from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "staff-line"
+text = "In time, a little faster each time you pass. Keep your eyes on the staff."
+
+[[step]]
+kind = "perform"
+exercise = "staff-line"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 12: the whole first position on the staff. Tomorrow, a country feel: the root and the fifth taking turns, and the fifth found below the root.
+"""
+
+[[exercise]]
+id = "staff-low"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:0 q, 4:1 q 1, 4:3 h 4 | 3:0 q, 3:2 q 2, 3:3 h 4 | 3:3 q 4, 3:2 q 2, 3:0 q, 4:3 q 4 | 4:1 q 1, 4:3 q 4, 4:0 h"
+check = { window = 150 }
+
+[[exercise]]
+id = "staff-high"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "2:0 q, 2:2 q 2, 2:3 h 4 | 1:0 q, 1:2 q 2, 1:0 h | 2:3 q 4, 2:2 q 2, 2:0 q, 3:3 q 4 | 2:0 w"
+check = { window = 150 }
+
+[[exercise]]
+id = "staff-line"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 56, to = 76, step = 4 }
+bass = "3:0 q, 2:0 q, 3:3 q 4, 2:2 q 2 | 2:3 h 4, 2:0 h | 1:0 q, 2:2 q 2, 2:0 q, 3:2 q 2 | 3:3 h 4, 3:0 h | 4:3 q 4, 3:2 q 2, 3:0 q, 4:1 q 1 | 4:3 h 4, 4:0 h | 4:1 q 1, 3:0 q, 3:3 q 4, 2:2 q 2 | 3:0 w"
+check = { window = 150 }

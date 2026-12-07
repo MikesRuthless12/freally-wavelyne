@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "neurofunk-2000s-175-arp-sequence-rolling-hats-ii",
+  "type": "producer",
+  "name": "Neurofunk 2000s · 175 BPM · arp sequence, rolling hats II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "neurofunk"
+  ],
+  "era": "2009-present",
+  "genres": [
+    "dnb",
+    "electronic",
+    "neurofunk",
+    "producer"
+  ],
+  "relatedGenres": [
+    "neurofunk",
+    "jump-up-dnb",
+    "techno"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 172,
+      "max": 178,
+      "mode": 175
+    },
+    "humanize": {
+      "quantizeStrength": 0.9,
+      "velocityVar": 0.28,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 3,
+        "closedHat": 4,
+        "openHat": 4,
+        "perc": 6
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.85
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "impact",
+        "crash"
+      ],
+      "densityPerBar": [
+        2,
+        6
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.7,
+    "register": [
+      27,
+      39
+    ],
+    "glideProb": 0.4,
+    "anticipationProb": 0.35,
+    "passingTones": [
+      "P5",
+      "m7",
+      "m3",
+      "P4"
+    ]
+  },
+  "melody": {
+    "register": [
+      55,
+      79
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.66,
+      "descend": 0.24,
+      "arch": 0.1
+    },
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    },
+    "emptyBarBias": 0.12,
+    "timbreHint": "arp_sequence"
+  },
+  "countermelody": {
+    "densityRatio": 0.55,
+    "styles": {
+      "values": [
+        "arp",
+        "octave_echo"
+      ],
+      "weights": [
+        6,
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+day = 21
+title = "Review: three strings"
+minutes = 25
+review = true
+gate = "little-march"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the third string joined in: the open G and the A, eight notes from G to G, phrases, eighth notes in a melody, and a sixteen-bar song. Today each comes back once, then a short new march.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/g-b-c-read"
+text = "The open G among the second string's notes."
+
+[[step]]
+kind = "review"
+item = "day-016/au-clair"
+text = "Au clair de la lune."
+
+[[step]]
+kind = "review"
+item = "day-017/three-string-melody"
+text = "The melody over the whole ladder."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms wide, and sit back down with the guitar's waist on your left thigh."
+
+[[step]]
+kind = "review"
+item = "day-018/twinkle"
+text = "Twinkle, Twinkle, in phrases."
+
+[[step]]
+kind = "review"
+item = "day-019/eighth-melody"
+text = "Eighth notes in a melody."
+
+[[step]]
+kind = "review"
+item = "day-020/evening-song"
+text = "Evening Song."
+
+[[step]]
+kind = "read"
+text = """
+The new piece is **Little March**, eight bars of our own. A march wants a steady, firm beat: play every note full, with a clear rest stroke, and keep the eighths exactly even.
+
+It climbs from the open G to the G above the staff in its fifth bar, then walks back down in eighths to finish where it began.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "little-march"
+view = "front"
+text = "Listen once and follow the staff."
+
+[[step]]
+kind = "timed"
+exercise = "little-march"
+text = "Play it through with the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "little-march"
+text = "One take, start to finish, steady as a march."
+
+[[exercise]]
+id = "little-march"
+tempo = 68
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+right = "G3 q, B3 q, D4 q, B3 q | C4 e, D4 e, E4 q, D4 h | B3 q, G3 q, A3 e, B3 e, C4 q | B3 h, A3 h | G3 q, B3 q, D4 q, G4 q | F4 e, E4 e, D4 q, E4 h | D4 e, C4 e, B3 e, A3 e, B3 q, A3 q | G3 w"
+check = { window = 120 }

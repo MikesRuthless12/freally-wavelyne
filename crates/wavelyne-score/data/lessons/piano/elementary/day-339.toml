@@ -1,0 +1,41 @@
+day = 339
+title = "Grade 2 reading: G minor"
+minutes = 25
+gate = "g2-read-gm"
+
+[[step]]
+kind = "review"
+item = "day-228/gm-scale-lh"
+text = "Warm up: G minor."
+
+[[step]]
+kind = "read"
+text = "G minor: two flats, B♭ and E♭, and the F♯ that the harmonic minor adds."
+
+[[step]]
+kind = "try"
+exercise = "g2-read-gm"
+text = "Eight bars in G minor, both hands."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "g2-read-gm-2"
+text = "Another eight."
+
+[[exercise]]
+id = "g2-read-gm"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 3391 }
+check = { window = 100 }
+
+[[exercise]]
+id = "g2-read-gm-2"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "h."], range = 8, seed = 3392 }
+check = { window = 100 }

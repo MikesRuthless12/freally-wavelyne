@@ -1,0 +1,131 @@
+# Freally Wavelyne — is a published release actually installable and updatable?
+#
+# ⛔⛔ **THE ONLY CHECK THAT LOOKS AT WHAT IS ON THE RELEASES PAGE.**
+#
+# Everything else in this repository checks what a build *produced*.
+# `release.yml` runs this same verification once, immediately after publishing.
+# This file exists so it can be run **again, later, against any tag** — and that
+# is the point:
+#
+#   · assets can be deleted or replaced on a release page after the fact;
+#   · a draft that was published by hand skips the workflow entirely;
+#   · a release edited to fix a typo in the notes can drop a file;
+#   · and none of those produce a symptom. § F-32: a missing `latest.json` or
+#     `.sig` makes the updater do **nothing**, which every producer reads as
+#     "there is no update".
+#
+# ⚠ It downloads `latest.json` over the same HTTPS a running Wavelyne would, so
+# it is also the answer to "is the endpoint reachable at all".
+#
+# ⛔ EVERY ACTION IS PINNED TO A FULL COMMIT SHA — see `ci.yml`'s header.
+
+name: Verify downloads
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The release tag to check, e.g. v1.0.0-beta.1'
+        type: string
+        required: true
+  # ⚠ Also whenever a release is edited or published by hand, which is exactly
+  # the path that skips `release.yml`.
+  release:
+    types: [published, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: the release can update somebody
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      # ⛔⛔ **THE TAG ARRIVES THROUGH `env:`, LIKE EVERY STEP IN `release.yml`.**
+      # ▶ It was `${{ inputs.tag || release.tag_name }}` inside `run:` (CRH17),
+      # which is substituted into the script BEFORE bash parses it. A release's
+      # tag name is typed by whoever creates the release — on the `release:
+      # edited` trigger, by anybody with write access — so a tag carrying `"` or
+      # `$(…)` would have been executed here. In `env:` it is only ever data.
+      - name: Read the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          tag="$TAG"
+          test -n "$tag" || { echo "⛔ no tag to check"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          gh release view "$tag" --json assets --jq '.assets[].name' > assets.txt
+          echo "— assets on $tag —"
+          cat assets.txt
+
+          # ⛔⛔ An EMPTY asset list must never read as "nothing to check". A
+          # release with no assets is a release nobody can install, and a gate
+          # that passes over it is a gate that will never fail.
+          test -s assets.txt || {
+            echo "⛔⛔ $tag has NO assets at all."; exit 1;
+          }
+
+          grep -qx 'latest.json' assets.txt || {
+            echo "⛔⛔ $tag has NO latest.json."
+            echo
+            echo "Every installation of Wavelyne reports 'no update available' for ever,"
+            echo "with nothing anywhere saying why. This is § F-32's worst case."
+            exit 1
+          }
+
+          gh release download "$tag" --pattern latest.json --dir . --clobber
+
+      # ⛔ The same code `release.yml` runs, against what is actually published.
+      # ⚠ One implementation of the rule, so the answer cannot differ between
+      # the two places the question is asked.
+      #
+      # ⛔⛔ **`--platforms-from-manifest`, AND IT WAS NOTHING (CRH3).** With no
+      # platform list the verify required all four, and every release this
+      # project can make is Windows-only — so this was red on every one of them,
+      # which is a gate that gets ignored. The list `release.yml` was dispatched
+      # with is gone by the time this runs; what is on the page is the manifest.
+      # So every platform it describes is verified in full, and Windows is a
+      # floor it cannot drop itself out of — see `declaredPlatforms`.
+      - name: latest.json describes its platforms, over HTTPS, pointing at real files
+        run: |
+          node scripts/build-updater-manifest.mjs --verify \
+            --manifest latest.json --assets assets.txt --platforms-from-manifest
+
+      # ⛔⛔ **AND THE FILE IS REACHABLE AT THE URL THE APPLICATION USES.**
+      #
+      # ⚠ `releases/latest/download/latest.json` is not the same URL as "this
+      # tag's latest.json" — it resolves to whatever GitHub currently calls the
+      # latest release, and a **pre-release is not that**. So this step is
+      # allowed to report a miss without failing while the beta is a
+      # pre-release, and it says exactly what it found: the alternative is a
+      # gate that is red for a whole phase and therefore ignored.
+      - name: The endpoint the application would actually ask
+        run: |
+          set -euo pipefail
+          url="https://github.com/MikesRuthless12/freally-wavelyne/releases/latest/download/latest.json"
+          code=$(curl -sSL -o fetched.json -w '%{http_code}' "$url" || echo "000")
+          if [ "$code" = "200" ]; then
+            echo "✅ $url answered 200"
+            node -e "JSON.parse(require('fs').readFileSync('fetched.json','utf8'))" \
+              && echo "✅ and it parses as JSON"
+          else
+            echo "⚠ $url answered $code."
+            echo
+            echo "⛔ THIS IS EXPECTED WHILE EVERY RELEASE IS A PRE-RELEASE: GitHub's"
+            echo "   'latest' does not resolve to a pre-release. It becomes a real"
+            echo "   failure at v1.0.0, when the first non-pre-release is published —"
+            echo "   and from that moment an installed Wavelyne can reach this URL."
+            echo
+            echo "   TASK-154 is where this stops being a warning."
+          fi

@@ -1,0 +1,52 @@
+day = 1104
+title = "Blue Hour: bars 9–16"
+minutes = 25
+gate = "bl-2"
+
+[[step]]
+kind = "review"
+item = "day-1103/bl-1"
+text = "Warm up: bars 1–8."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–16 hold the ballad's loveliest moment. In bar 12, B♭ major turns to B♭ minor — a chord borrowed from the minor key — and the left hand slides down by semitones into bar 13. Let that change be heard: soften a little into it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bl-l2"
+text = "Left hand, bars 9–16: feel the semitone slides."
+
+[[step]]
+kind = "try"
+exercise = "bl-2"
+text = "Together, bars 9–16."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bl-2"
+text = "In time from ♩ = 52."
+
+[[exercise]]
+id = "bl-l2"
+tempo = 63
+meter = [4, 4]
+left = "E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 70, spread = 40, pedal = "legato" }
+
+[[exercise]]
+id = "bl-2"
+tempo = 63
+meter = [4, 4]
+ladder = { from = 52, to = 63, step = 4 }
+swing = true
+rit = 2
+right = "A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 70, balance = 10, pedal = "legato" }

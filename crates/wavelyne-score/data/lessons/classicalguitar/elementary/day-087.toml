@@ -1,0 +1,80 @@
+day = 87
+title = "D major and its colours"
+minutes = 25
+gate = "d-colours"
+
+[[step]]
+kind = "review"
+item = "day-086/triplet-prog"
+text = "Warm up: the triplet arpeggio through four chords."
+
+[[step]]
+kind = "read"
+text = """
+**D major** sits on the top four strings, and its bass is the **open D**, the fourth string: the highest of the thumb's three. The shape is a small triangle: the **1st finger** on the third string at the 2nd fret, the **3rd** on the second string at the 3rd fret, the **2nd** on the first string at the 2nd fret.
+
+Don't play the fifth and sixth strings. With the thumb so close to the fingers, keep it a little forward, out of i's way, so the two never collide.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pima-d"
+view = "front"
+text = "D major: the thumb on the open D, then i, m, a."
+
+[[step]]
+kind = "timed"
+exercise = "pima-d"
+text = "With the click. All four notes clear, the F♯ on top ringing."
+
+[[step]]
+kind = "break"
+text = "Let your left hand drop to your side and shake it gently."
+
+[[step]]
+kind = "read"
+text = """
+Keeping the **1st and 3rd fingers** where they are, only the note on the first string changes, and each change gives the chord a new **colour**:
+
+- the **4th finger** at the 3rd fret, a G: **D sus 4**, a chord leaning to come home;
+- the first string **open**, an E: **D sus 2**, open and airy;
+- back to the 2nd finger at the 2nd fret: **D major** again.
+
+And **D minor** you know from Day 83: the F at the 1st fret on top. Its fingers are different, so that's the one change that moves the whole hand. Listen to the top line as it goes: F♯, G, F♯, E, F♯, F, E and a last D major.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-colours"
+text = "In Wait mode, listening to each colour."
+
+[[step]]
+kind = "timed"
+exercise = "d-colours"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "d-colours"
+text = "One take: let the top line sing a little."
+
+[[exercise]]
+id = "pima-d"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "D"
+shape = { chord = "D", pattern = "p i m a", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "d-colours"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "D"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:3 e 4 a free, 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:3 e 4 a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:0 e a free, 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:0 e a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free | 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free, 4:0 e p free, 3:2 e 2 i free, 2:3 e 3 m free, 1:1 e 1 a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:0 e a free, 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:0 e a free | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 100 }

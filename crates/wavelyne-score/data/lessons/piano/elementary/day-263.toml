@@ -1,0 +1,46 @@
+day = 263
+title = "Twelve-Bar Walk, together"
+minutes = 25
+gate = "blues-slow"
+
+[[step]]
+kind = "review"
+item = "day-262/blues-rh"
+text = "Warm up: the tune."
+
+[[step]]
+kind = "read"
+text = "Hands together, slowly. The shuffle keeps a steady rock in quarter notes; the tune swings over it. Where the tune rests, the shuffle carries the music."
+
+[[step]]
+kind = "try"
+exercise = "blues-slow"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "blues"
+text = "On the ladder."
+
+[[exercise]]
+id = "blues-slow"
+tempo = 72
+meter = [4, 4]
+swing = true
+right = "C4 e 1, Eb4 e 2, E4 q 3, G4 h 5 | r q, G4 e 5, E4 e 3, C4 h 1 | C4 e 1, Eb4 e 2, E4 q 3, G4 q 5, E4 q 3 | E4 q 3, C4 h. 1 | C4 e 1, Eb4 e 2, F4 q 4, F4 h 4 | r q, Eb4 e 3, C4 e 1, F4 h 4 | C4 e 1, Eb4 e 2, E4 q 3, G4 h 5 | r q, G4 e 5, E4 e 3, C4 h 1 | G4 q 5, F4 q 4, D4 h 2 | F4 q 4, Eb4 q 3, C4 h 1 | C4 e 1, Eb4 e 2, E4 q 3, G4 q 5, E4 q 3 | D4 q 2, C4 h. 1"
+left = "C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1"
+check = { window = 80, balance = 8 }
+
+[[exercise]]
+id = "blues"
+tempo = 80
+meter = [4, 4]
+swing = true
+ladder = { from = 76, to = 112, step = 6 }
+right = "C4 e 1, Eb4 e 2, E4 q 3, G4 h 5 | r q, G4 e 5, E4 e 3, C4 h 1 | C4 e 1, Eb4 e 2, E4 q 3, G4 q 5, E4 q 3 | E4 q 3, C4 h. 1 | C4 e 1, Eb4 e 2, F4 q 4, F4 h 4 | r q, Eb4 e 3, C4 e 1, F4 h 4 | C4 e 1, Eb4 e 2, E4 q 3, G4 h 5 | r q, G4 e 5, E4 e 3, C4 h 1 | G4 q 5, F4 q 4, D4 h 2 | F4 q 4, Eb4 q 3, C4 h 1 | C4 e 1, Eb4 e 2, E4 q 3, G4 q 5, E4 q 3 | D4 q 2, C4 h. 1"
+left = "C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1"
+check = { window = 80, balance = 8 }

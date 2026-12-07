@@ -1,0 +1,49 @@
+day = 135
+title = "Signposts in time"
+minutes = 30
+gate = "hook"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a door frame with heights pencilled on it. The names and dates, the gaps between the lines, the last mark, the paint that's been kept round it."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+When a song jumps years, the listener needs to know when each Verse is. A **time signpost** tells them in the first few words: an age (*at nine*), a season (*that June*), a word of now (*tonight*), or a thing that dates the scene (*the first car*, *the pram with the squeaky wheel*).
+
+Without a signpost, a jump of twenty years sounds like the next afternoon. With one, a single word carries a decade.
+
+The Hook needs the opposite: no signpost at all, so it can hold at every age.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "lyrics"
+minutes = 12
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and write the first Hook: four lines, two bars each, in the present tense, true at any age, with the title in it."
+targets = ["lines:hook:4", "title:hook", "fits", "cliches:1"]
+
+[[step]]
+kind = "break"
+text = "Stand against a door frame, back straight, and notice your height against something in the room."
+
+[[step]]
+kind = "make"
+id = "signpost"
+tool = "lyrics"
+text = "Make the first words of verse 1 a time signpost: an age, a season, a year, or a thing that dates the scene."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Signposted*. One line: your signpost, and the age or year it tells the listener."
+targets = ["words:12"]

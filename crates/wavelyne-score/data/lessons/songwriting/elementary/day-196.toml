@@ -1,0 +1,37 @@
+day = 196
+title = "Review: riff and roar"
+minutes = 25
+review = true
+gate = "rock-week1"
+
+[[step]]
+kind = "read"
+text = "Review Day. The rock song has a riff, an edged verse, an open chorus and a solo. Play it through and fill the gaps."
+
+[[step]]
+kind = "make"
+id = "rock-week1"
+tool = "song"
+minutes = 9
+text = "Play the song from the top through the solo, filling any bar of words still empty."
+targets = ["grade:variety", "energy:hook:verse", "has:bridge", "fits"]
+
+[[step]]
+kind = "make"
+id = "rock-week1-line"
+tool = "lyrics"
+minutes = 6
+text = "Rewrite the chorus line with the softest words in it, using one from your list of hard ones."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "rock-week1-notes"
+tool = "notebook"
+minutes = 3
+text = "Two lines: what the riff does in the song, and what the solo does."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Next week: stress with attitude, a second verse that turns up the heat, endings, and the rock song finished on Day 200."

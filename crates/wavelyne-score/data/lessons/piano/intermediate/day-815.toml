@@ -1,0 +1,72 @@
+day = 815
+title = "Scales at ♩ = 96, smooth and short"
+minutes = 25
+gate = "sc815-a"
+
+[[step]]
+kind = "read"
+text = "Legato scales at ♩ = 96 in the sonatina's keys, staccato ones a little slower, and contrary motion to keep the hands independent. Alternate: one smooth, one short, one smooth — your hands should never settle into one way of moving."
+
+[[step]]
+kind = "timed"
+exercise = "sc815-d"
+text = "D major, hands together, legato."
+
+[[step]]
+kind = "timed"
+exercise = "sc815-e-stac"
+text = "E major, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "sc815-a"
+text = "A major, hands together, legato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "sc815-fm-stac"
+text = "F harmonic minor, hands together, staccato."
+
+[[step]]
+kind = "timed"
+exercise = "sc815-con"
+text = "E major in contrary motion, two octaves."
+
+[[exercise]]
+id = "sc815-d"
+tempo = 92
+ladder = { from = 92, to = 96, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc815-e-stac"
+tempo = 84
+ladder = { from = 84, to = 88, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "sc815-a"
+tempo = 92
+ladder = { from = 92, to = 96, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "sc815-fm-stac"
+tempo = 84
+ladder = { from = 84, to = 88, step = 4 }
+scale = { key = "F", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "sc815-con"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }

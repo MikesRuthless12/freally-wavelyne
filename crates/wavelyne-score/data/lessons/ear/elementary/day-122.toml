@@ -1,0 +1,49 @@
+day = 122
+title = "Wide tunes in F"
+minutes = 25
+gate = "tune-four-f-wide"
+
+[[step]]
+kind = "review"
+item = "day-121/clap-three-quick"
+text = "Warm up: quick rhythms in three."
+
+[[step]]
+kind = "read"
+text = """
+Four-bar tunes in F with eighth notes, reaching from home F up to E, F's leading note. The one black key is B flat, the fourth note of the scale; it gives F major its soft, rounded colour.
+
+Here is a habit worth building: hear the tune in **scale steps** rather than keys. Home is step 1, G is 2, A is 3 and so on. A tune that goes 1–3–5–3–1 sounds the same in any key — only the keys under your fingers change.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tune-four-f-wide"
+memory = true
+text = "Listen to a few long tunes in F."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-f-wide"
+text = "Play each tune back from home F. The first note of each bar is lit."
+
+[[step]]
+kind = "break"
+text = "Close your eyes and count five slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "int-low-b"
+text = "Intervals down in the bass, rising or falling."
+
+[[exercise]]
+id = "tune-four-f-wide"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1221, count = 3, bars = 4, span = 7, lengths = ["q", "e", "h"], key = "F" }
+
+[[exercise]]
+id = "int-low-b"
+tempo = 72
+given = "first"
+ear = { kind = "interval", seed = 1222, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C2", "C4"] }

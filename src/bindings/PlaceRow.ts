@@ -16,4 +16,14 @@ labelKey: string,
 /**
  * How many things are in it, so a producer can see an empty one is empty.
  */
-count: number, };
+count: number, 
+/**
+ * ⛔⛔ **WHETHER WHAT IS IN HERE NEEDS A MIDI LANE.**
+ *
+ * ▶ Owner, 2026-09-04: *"if you click on MIDI Effects when you have an
+ * Audio track selected, then it should say so somewhere"*. ⚠ **Carried on
+ * the row rather than worked out by the page**, so the mapping from a place
+ * to what it holds stays in one language — the browser already fetches
+ * these rows, so it costs no extra call.
+ */
+needsNotes: boolean, };

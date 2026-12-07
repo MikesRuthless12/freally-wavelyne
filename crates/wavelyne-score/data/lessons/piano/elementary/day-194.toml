@@ -1,0 +1,67 @@
+day = 194
+title = "Louder or softer? Smooth or short?"
+minutes = 25
+gate = "echo-shape"
+
+[[step]]
+kind = "review"
+item = "day-193/echo-rhythm"
+text = "Warm up: a rhythm by ear."
+
+[[step]]
+kind = "read"
+text = "Ears: **how** the music is played. The stage plays a phrase twice, with one difference: louder or softer, smooth or detached, or getting louder. Then you play the phrase back the way you heard it the *second* time."
+
+[[step]]
+kind = "watch"
+exercise = "echo-shape-listen"
+memory = true
+text = "Listen to both versions."
+
+[[step]]
+kind = "try"
+exercise = "echo-shape"
+memory = true
+text = "Play it back like the second one: getting louder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "watch"
+exercise = "echo-touch-listen"
+memory = true
+text = "Another pair: listen."
+
+[[step]]
+kind = "try"
+exercise = "echo-touch"
+memory = true
+text = "Play it back like the second one: short and detached."
+
+[[exercise]]
+id = "echo-shape-listen"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5 | C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5"
+
+[[exercise]]
+id = "echo-shape"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5"
+check = { window = 150, dynamics = "crescendo" }
+
+[[exercise]]
+id = "echo-touch-listen"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 q 1, r h."
+
+[[exercise]]
+id = "echo-touch"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 q 1, r h."
+check = { window = 150, touch = "staccato" }

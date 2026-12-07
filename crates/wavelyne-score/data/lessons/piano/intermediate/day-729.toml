@@ -1,0 +1,67 @@
+day = 729
+title = "The diminished triad"
+minutes = 25
+gate = "dim729-keys"
+
+[[step]]
+kind = "review"
+item = "day-725/sc725-e"
+text = "Warm up: E major, hands together, legato."
+
+[[step]]
+kind = "read"
+text = """
+You know two kinds of triad. A major triad is a major third with a minor third on top; a minor triad is the other way round. Stack **two minor thirds** and you get a third kind: the **diminished triad**. Its outer notes are a diminished fifth apart — the tritone — and it sounds tight and uneasy, as if it's waiting for something.
+
+Every major key has one, built on its seventh note. In C major it's B–D–F. Play it, then play C major, and listen: the B rises a semitone to C, the F falls a semitone to E. That pull is why the triad exists.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dim729-shapes"
+text = "Three triads on B: major, minor, diminished. Only the top two notes move."
+
+[[step]]
+kind = "try"
+exercise = "dim729-shapes"
+text = "Play them. Feel the hand narrow as the chord goes from major to diminished."
+
+[[step]]
+kind = "try"
+exercise = "dim729-c"
+text = "C major, its diminished triad on B, and home."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "dim729-keys"
+text = "The same move in G, D and F: home, the triad on the seventh note, home."
+
+[[step]]
+kind = "timed"
+exercise = "dim729-keys"
+text = "In time. Listen for the pull back home each time."
+
+[[exercise]]
+id = "dim729-shapes"
+tempo = 60
+meter = [4, 4]
+right = "B3+D#4+F#4 h 1+3+5, B3+D4+F#4 h 1+3+5 | B3+D4+F4 w 1+3+5"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "dim729-c"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, B3+D4+F4 h 1+3+5 | C4+E4+G4 w 1+3+5"
+check = { window = 80, spread = 50 }
+
+[[exercise]]
+id = "dim729-keys"
+tempo = 66
+meter = [4, 4]
+right = "G4+B4+D5 h 1+3+5, F#4+A4+C5 h 1+3+5 | G4+B4+D5 w 1+3+5 | D4+F#4+A4 h 1+3+5, C#4+E4+G4 h 1+3+5 | D4+F#4+A4 w 1+3+5 | F4+A4+C5 h 1+3+5, E4+G4+Bb4 h 1+3+5 | F4+A4+C5 w 1+3+5"
+check = { window = 70, spread = 50 }

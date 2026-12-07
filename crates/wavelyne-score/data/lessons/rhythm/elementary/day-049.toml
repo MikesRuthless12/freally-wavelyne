@@ -1,0 +1,66 @@
+day = 49
+title = "Review: leaning off the beat"
+minutes = 25
+review = true
+gate = "week-seven-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the weight moved off the beat: the eighth–quarter–eighth figure, ties across the beat and over the bar line, notes only on the "ands", and syncopated echoes. Each comes back once before the week's piece.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/off-beat"
+text = "Eighth, quarter, eighth."
+
+[[step]]
+kind = "review"
+item = "day-044/tie-across-beat"
+text = "Ties across the beat."
+
+[[step]]
+kind = "review"
+item = "day-045/push-across-bar"
+text = "The push over the bar line."
+
+[[step]]
+kind = "review"
+item = "day-047/ands-only"
+text = "Only the ands."
+
+[[step]]
+kind = "review"
+item = "day-048/syncopated-echo"
+text = "The two-bar echo, from memory."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready for the piece."
+
+[[step]]
+kind = "read"
+text = """
+The piece uses every spelling of syncopation from this week. The click sounds only on beat one of every other bar, the stage from Day 39, so your own count carries the off-beats through the gaps.
+
+Find the two pushes on the sheet before you start; the bar lines they cross are the places to keep "one" alive in your head.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-seven-piece"
+text = "Follow the sheet, counting along."
+
+[[step]]
+kind = "perform"
+exercise = "week-seven-piece"
+text = "One take without stopping. If a note slips, keep the count and carry on."
+
+[[exercise]]
+id = "week-seven-piece"
+tempo = 72
+meter = [4, 4]
+click = "bar-two"
+right = "C4 q, C4 e, C4 q, C4 e, C4 q | C4 e, C4 q, C4 e, C4 q, C4 e, C4 e ~ | C4 h, C4 q, C4 q | r e, C4 e, r e, C4 e, C4 h | C4 q, C4 e, C4 e ~, C4 e, C4 e, C4 q | C4 e, C4 q, C4 e, C4 q, C4 q | C4 q, C4 q, r e, C4 e, C4 e, C4 e ~ | C4 w"
+check = { held = 0.8 }

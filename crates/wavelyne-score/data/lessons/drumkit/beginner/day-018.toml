@@ -1,0 +1,120 @@
+day = 18
+title = "The toms"
+minutes = 25
+gate = "around-the-kit"
+
+[[step]]
+kind = "review"
+item = "day-002/singles-eighths"
+text = "Warm up with single strokes in eighths on the snare."
+
+[[step]]
+kind = "read"
+text = """
+Today you meet the **toms**, the drums that sing out pitches between the snare and the kick. There are three on the stage's kit, from high to low:
+
+- the **high tom**, the smallest, mounted over the kick drum on the left;
+- the **middle tom**, a little larger, beside it to the right;
+- the **floor tom**, the biggest and deepest, standing on its own legs by your right knee.
+
+Strike each one in the middle of its head. The toms are looser than the snare, so the stick bounces back less; let it come up anyway, without pulling it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Moving between drums is a new kind of motion. The sticks travel in a low **arc** from one drum to the next, the arms and shoulders carrying them, and your body turns a little at the waist to follow, so the floor tom is never a stretch.
+
+First a tour, one drum a beat with the right hand: snare, high tom, middle tom, floor tom.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "tom-tour"
+view = "top"
+text = "From above: the right stick travelling from the snare across the three toms, one a beat."
+
+[[step]]
+kind = "try"
+exercise = "tom-tour"
+text = "Wait mode: find each drum as it lights. Turn a little toward the floor tom."
+
+[[step]]
+kind = "timed"
+exercise = "tom-tour"
+text = "In time: snare, high, middle, floor."
+
+[[step]]
+kind = "break"
+text = "Stand up, twist gently left and right from the waist a few times, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Now both hands, in single strokes: two eighths on each drum, **R L**, moving down the kit from the snare to the floor tom. The right hand leads onto each new drum, and the left follows it there.
+
+Keep the two hands close together, so neither has far to go. The left hand never crosses over the right on the way down.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "around-eighths"
+view = "top"
+text = "Two notes on every drum, right then left, down the kit."
+
+[[step]]
+kind = "try"
+exercise = "around-eighths"
+text = "Wait mode: lead each new drum with the right hand."
+
+[[step]]
+kind = "timed"
+exercise = "around-eighths"
+text = "In time, counting “one-and-two-and”."
+
+[[step]]
+kind = "watch"
+exercise = "around-the-kit"
+view = "front"
+text = "Twice round two notes a drum, then four notes a drum."
+
+[[step]]
+kind = "timed"
+exercise = "around-the-kit"
+text = "Four bars around the kit, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "around-the-kit"
+text = "One take, start to finish: smooth arcs, every note even."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 18: the three toms, and the hands moving round the kit. Tomorrow that motion becomes your first fill, and you'll meet the crash cymbal.
+"""
+
+[[exercise]]
+id = "tom-tour"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, snare = "x... x...", tom1 = ".x.. .x..", tom2 = "..x. ..x.", tom3 = "...x ...x", sticking = "RRRR RRRR" }
+check = { window = 150 }
+
+[[exercise]]
+id = "around-eighths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "xx...... xx......", tom1 = "..xx.... ..xx....", tom2 = "....xx.. ....xx..", tom3 = "......xx ......xx", sticking = "RLRLRLRL RLRLRLRL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "around-the-kit"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 8, snare = "xx...... xx...... xxxx.... ........", tom1 = "..xx.... ..xx.... ....xxxx ........", tom2 = "....xx.. ....xx.. ........ xxxx....", tom3 = "......xx ......xx ........ ....xxxx", sticking = "RLRLRLRL RLRLRLRL RLRLRLRL RLRLRLRL" }
+check = { window = 120 }

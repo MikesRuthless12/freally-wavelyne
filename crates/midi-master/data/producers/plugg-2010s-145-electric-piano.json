@@ -1,0 +1,143 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "plugg-2010s-145-electric-piano",
+  "type": "producer",
+  "name": "Plugg 2010s · 145 BPM · electric piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "plugg"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "rap",
+    "plugg",
+    "producer"
+  ],
+  "relatedGenres": [
+    "plugg",
+    "pluggnb",
+    "trap-soul"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 152,
+      "mode": 145
+    },
+    "keys": {
+      "values": [
+        "Fm",
+        "Bbm",
+        "Ebm",
+        "Abm"
+      ],
+      "weights": [
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "aeolian",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        116,
+        127
+      ],
+      "main": [
+        104,
+        115
+      ],
+      "ghost": [
+        62,
+        82
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.58,
+      "tresilloBias": 0.12,
+      "beatSkipProb": 0.32,
+      "lockTo808": 1
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.18,
+      "slideIntervals": {
+        "values": [
+          "m3",
+          "P5"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        22,
+        36
+      ],
+      "distortion": "light"
+    }
+  },
+  "melody": {
+    "register": [
+      68,
+      90
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "riff_loop",
+    "chordToneBias": 0.76,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "electric_piano"
+  },
+  "chords": {
+    "maxChords": 4,
+    "extensions": {
+      "triad": 0.26,
+      "seventh": 0.48,
+      "ninth": 0.26
+    }
+  },
+  "kit": {
+    "preview": "plugg-default"
+  }
+}

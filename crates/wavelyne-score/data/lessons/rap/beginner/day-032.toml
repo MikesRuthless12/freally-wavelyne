@@ -1,0 +1,62 @@
+day = 32
+title = "The second verse moves"
+minutes = 30
+gate = "v2-front"
+
+[[step]]
+kind = "read"
+text = """
+You met the second-verse problem in Lyric Writing: verse 2 must not say verse 1 again. In rap it is just as true, and the usual answer is to **raise the stakes**. Move later in time, go to another place, zoom closer, bring in someone new, or turn round and look at the other side.
+
+*TWO years ON, and it's ME at the WHEEL*
+*SAME ROUTE, SAME STOPS, but a DIF-frent FEEL*
+
+The night-bus song's second verse might begin like that: the passenger is now the driver. Same world, new angle.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two-plan"
+tool = "notebook"
+text = "Plan Song 1's second verse: one line for each block, each saying something verse 1 does not."
+targets = ["items:4"]
+
+[[step]]
+kind = "watch"
+exercise = "two-years"
+text = "A second-verse opening: a steady bar, then a bar with a quick run before its landing."
+
+[[step]]
+kind = "timed"
+exercise = "two-years"
+text = "Tap it with the click; *wheel* and *feel* both land on beat four."
+
+[[step]]
+kind = "read"
+text = """
+Today's beat-four check counts the whole song: *on four 12* means your first verse's rhymes on four and the new ones together.
+"""
+
+[[step]]
+kind = "make"
+id = "v2-front"
+tool = "flow"
+text = "Write bars 1 to 8 of Song 1's second verse from your plan and tap them in."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["bars:verse:16", "on-four:12", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand and stretch for a moment, arms wide."
+
+[[step]]
+kind = "read"
+text = """
+Hold the two verses side by side. Count the content words they share: names, places, objects. A few shared words tie the song together; many shared words mean verse 2 is circling back. Save a version called *Song 1, verse 2 front*.
+"""
+
+[[exercise]]
+id = "two-years"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e e s s e s s q | e e e e s s s s q" }

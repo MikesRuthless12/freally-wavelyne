@@ -1,0 +1,44 @@
+day = 104
+title = "A piece in parallel motion"
+minutes = 25
+gate = "walking"
+
+[[step]]
+kind = "review"
+item = "day-103/g-together"
+text = "Warm up: G major hands together."
+
+[[step]]
+kind = "read"
+text = """
+**Two Hands Walking** puts parallel motion into music. In bars 1–2 and 5–6 both hands walk up or down together, an octave apart; in the other bars the left hand holds a chord while the right hand answers.
+
+Listen for one sound, not two: the hands should land exactly together.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "walking"
+
+[[step]]
+kind = "try"
+exercise = "walking"
+text = "Slowly, hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "walking"
+text = "In time: one sound from two hands."
+
+[[exercise]]
+id = "walking"
+tempo = 66
+ladder = { from = 60, to = 80, step = 4 }
+meter = [4, 4]
+right = "C4 e 1, D4 e 2, E4 e 3, F4 e 1, G4 e 2, A4 e 3, B4 e 4, C5 e 5 | G4 h 3, E4 h 1 | F4 q 2, A4 q 4, G4 q 3, F4 q 2 | E4 w 1 | C5 e 5, B4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 e 3, D4 e 2, C4 e 1 | E4 q 3, G4 q 5, F4 q 4, D4 q 2 | E4 q 3, D4 q 2, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3 e 5, D3 e 4, E3 e 3, F3 e 2, G3 e 1, A3 e 3, B3 e 2, C4 e 1 | C3+G3 w 5+1 | C3+A3 h 5+1, B2+G3 h 5+1 | C3+G3 w 5+1 | C4 e 1, B3 e 2, A3 e 3, G3 e 1, F3 e 2, E3 e 3, D3 e 4, C3 e 5 | C3+G3 w 5+1 | B2+G3 w 5+1 | C3+G3 w 5+1"
+check = { window = 80, spread = 50 }

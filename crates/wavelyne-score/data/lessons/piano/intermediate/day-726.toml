@@ -1,0 +1,64 @@
+day = 726
+title = "Window Seat with a moving left hand"
+minutes = 25
+gate = "bus726"
+
+[[step]]
+kind = "review"
+item = "day-713/bus713"
+text = "Warm up: Window Seat with its plain chords."
+
+[[step]]
+kind = "read"
+text = """
+Pop ballads at the piano rarely hold still chords. Today the left hand breaks each chord into steady eighths — bottom, middle, top, middle — and keeps going right through the bar.
+
+That steady stream is a gift: every syncopation in the tune now has a left-hand note to lean against. Where the tune ties over a beat, the left hand plays on that beat, and you can hear exactly where the tie sits. Keep the eighths soft and even, like rain on a window.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bus726-lh"
+text = "The left hand alone: broken chords in eighths."
+
+[[step]]
+kind = "try"
+exercise = "bus726"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bus726"
+text = "In time, up the ladder. The tune sings; the eighths murmur."
+
+[[step]]
+kind = "perform"
+exercise = "read726"
+text = "Sight-reading: eight bars in B flat major, with dynamics to play."
+
+[[exercise]]
+id = "bus726-lh"
+tempo = 66
+meter = [4, 4]
+chords = { key = "Eb", progression = "I V vi IV I V IV-V I", hand = "left", pattern = "broken" }
+check = { window = 70 }
+
+[[exercise]]
+id = "bus726"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+chords = { key = "Eb", progression = "I V vi IV I V IV-V I", hand = "left", pattern = "broken" }
+right = "Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 q | F4 q, Bb4 e, D5 e ~, D5 h | Eb5 e, D5 e, C5 e, G4 e ~, G4 e, Bb4 e, C5 q | C5 e, Bb4 e, Ab4 e, G4 e ~, G4 h | Eb4 e, G4 e, Bb4 e, C5 e ~, C5 e, Bb4 e, G4 e, Bb4 e ~ | Bb4 q, C5 e, D5 e ~, D5 e, C5 e, Bb4 q | Ab4 e, Bb4 e, C5 e, Bb4 e ~, Bb4 e, Ab4 e, G4 e, F4 e | G4 e, Eb4 e ~, Eb4 h."
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "read726"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, marks = true, seed = 7261 }
+check = { window = 90 }

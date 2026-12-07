@@ -1,0 +1,48 @@
+day = 102
+title = "Progressions in F"
+minutes = 25
+gate = "prog-f"
+
+[[step]]
+kind = "review"
+item = "day-101/clap-six-eight"
+text = "Warm up: rhythms in six-eight."
+
+[[step]]
+kind = "read"
+text = """
+The major loops and ii–V–I, now in F. Home is F, IV is B flat, V is C, vi is D minor and ii is G minor. The bass line sits in the octave above the F well below Middle C.
+
+By now the loops should sound like themselves in any key: recognise the journey first, then find where it lives in F. The one black key to expect in the bass is B flat, for IV.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-f"
+memory = true
+text = "Listen to a few progressions in F."
+
+[[step]]
+kind = "ask"
+exercise = "prog-f"
+text = "Play each bass line back, in F."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk a few steps, and come back."
+
+[[step]]
+kind = "ask"
+exercise = "tune-wide-b"
+text = "Wide tunes in C, from C up to B. The first note of each bar is lit."
+
+[[exercise]]
+id = "prog-f"
+tempo = 72
+ear = { kind = "progression", seed = 1021, count = 4, key = "F", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["D2", "D5"] }
+
+[[exercise]]
+id = "tune-wide-b"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1022, count = 5, bars = 2, span = 7, lengths = ["q", "e", "h"] }

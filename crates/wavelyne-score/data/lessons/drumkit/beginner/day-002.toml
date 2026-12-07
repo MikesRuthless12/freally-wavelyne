@@ -1,0 +1,104 @@
+day = 2
+title = "The left hand and single strokes"
+minutes = 20
+gate = "singles-eighths"
+
+[[step]]
+kind = "review"
+item = "day-001/snare-pulse"
+text = "Warm up with yesterday's quarter notes: the right hand alone, the stick bouncing back up."
+
+[[step]]
+kind = "read"
+text = """
+Today the **left hand** joins in. It holds its stick exactly as the right does: the fulcrum a third of the way up, between the thumb and the index finger, the other fingers loose around it, the palm turned a little down.
+
+For most people the left hand feels clumsy at first. That's normal, and it's why it gets a little time on its own before the two hands play together. Watch the drummer's left hand on the stage: the same lift from the wrist, the same fall, the same bounce back up as the right.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "left-quarters"
+view = "front"
+text = "Watch and listen: the left hand alone, a stroke on every click."
+
+[[step]]
+kind = "try"
+exercise = "left-quarters"
+text = "Now you, in Wait mode: the left hand only. Let the stick fall and bounce, just as the right did yesterday."
+
+[[step]]
+kind = "timed"
+exercise = "left-quarters"
+text = "With the click: one stroke with the left hand on each click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake both hands out loosely for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the hands take turns: right, left, right, left. One stroke from each hand in turn is a **single stroke**, and a stream of them is the first thing every drummer learns to play evenly.
+
+The sheet shows which hand plays each note under it: **R** for the right, **L** for the left. This is the **sticking**. Today the right hand leads, playing on every number, and the left answers on every "and".
+
+Listen for two hands that sound like one. If the left is softer, let it rise a little higher; if it lands late, slow down until it doesn't.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "singles-stair"
+view = "front"
+text = "Two bars of quarter notes hand to hand, then two bars of eighths: one-and-two-and."
+
+[[step]]
+kind = "try"
+exercise = "singles-stair"
+text = "Wait mode: follow the R and L under each note."
+
+[[step]]
+kind = "timed"
+exercise = "singles-stair"
+text = "In time. Count “one, two, three, four”, then “one-and-two-and” when the eighths start."
+
+[[step]]
+kind = "timed"
+exercise = "singles-eighths"
+text = "Four bars of eighth-note single strokes, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "singles-eighths"
+text = "One take from start to finish: right, left, right, left, both sticks bouncing to the same height."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 2: the left hand, and the single stroke between two hands. Tomorrow the strokes get two heights, high and low.
+"""
+
+[[exercise]]
+id = "left-quarters"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 4, snare = "xxxx xxxx", sticking = "LLLL LLLL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "singles-stair"
+tempo = 66
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, snare = "x.x.x.x. x.x.x.x. xxxxxxxx xxxxxxxx", sticking = "RLRL RLRL RLRLRLRL RLRLRLRL" }
+check = { window = 150 }
+
+[[exercise]]
+id = "singles-eighths"
+tempo = 76
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 76, step = 4 }
+kit = { steps = 8, snare = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", sticking = "RLRLRLRL RLRLRLRL RLRLRLRL RLRLRLRL" }
+check = { window = 120 }

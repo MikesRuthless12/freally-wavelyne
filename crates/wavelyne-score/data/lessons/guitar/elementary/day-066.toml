@@ -1,0 +1,91 @@
+day = 66
+title = "D minor"
+minutes = 20
+gate = "am-dm-e"
+
+[[step]]
+kind = "review"
+item = "day-065/sus-song"
+text = "Warm up with the sus song."
+
+[[step]]
+kind = "read"
+text = """
+**D minor**, written **Dm**, is D with its high E lowered one fret. The fingers rearrange: the **first finger** on the high E at fret 1, the **second** on the G string at fret 2, the **third** on the B string at fret 3, where it is in D. Four strings, from the D string.
+
+Between D and Dm, the third finger stays put on the B string, a guide finger. The first and second swap their jobs.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-dm"
+view = "side"
+text = "D and Dm, a bar each: bright, then dark."
+
+[[step]]
+kind = "try"
+exercise = "d-dm"
+text = "Wait mode: the third finger stays, the other two swap."
+
+[[step]]
+kind = "timed"
+exercise = "d-dm"
+text = "In time. Listen to the chord darken."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+In A minor, Dm has a job. Number the chords from the home chord: **Am** is i, **Dm** is iv and **E** is V. i–iv–V–i — Am, Dm, E, Am — is a minor key's strongest way home: Dm darkens, E pulls, Am settles.
+
+Am to Dm: the second and third fingers move together from the D and G strings to the G and B strings, and the first finger crosses from the B string to the high E.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "am-dm-e"
+view = "front"
+text = "Am, Dm, E, Am, in the pattern, twice."
+
+[[step]]
+kind = "try"
+exercise = "am-dm-e"
+text = "Wait mode: learn the changes."
+
+[[step]]
+kind = "timed"
+exercise = "am-dm-e"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "am-dm-e"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 66: D minor, and a minor key's way home. Tomorrow, the seventh chords that lead to the blues.
+"""
+
+[[exercise]]
+id = "d-dm"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1"
+check = { window = 100 }
+
+[[exercise]]
+id = "am-dm-e"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 | 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1, 4:0+3:2+2:3+1:1 q 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1, 4:0+3:2+2:3+1:1 e 0+2+3+1 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 e 0+2+3+1+0+0 | 5:0+4:2+3:2+2:1+1:0 w 0+2+3+1+0"
+check = { window = 100 }

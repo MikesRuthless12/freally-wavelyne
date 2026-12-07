@@ -1,0 +1,13 @@
+{
+  "why": "What the style editor's kept count says and whether Train is offered (src/components/StyleEditor/kept.test.ts), and what engine::fit fits (engine/tests/fit.rs), read from one table: the page's mirror of the fit's floor cannot drift from it without one of the two failing.",
+  "needed": 30,
+  "cases": [
+    { "kept": { "drums": 10, "melody": 10, "chords": 10 }, "count": 10, "trains": false },
+    { "kept": { "drums": 30 }, "count": 30, "trains": true },
+    { "kept": { "drums": 29, "melody": 1 }, "count": 29, "trains": false },
+    { "kept": { "melody": 30, "bass": 2 }, "count": 30, "trains": true },
+    { "kept": { "counter": 30 }, "count": 30, "trains": true },
+    { "kept": { "bass": 30 }, "count": 30, "trains": true },
+    { "kept": { "chords": 30 }, "count": 0, "trains": false }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "dancehall-1990s-96-vocal-chant-8th-note-hats",
+  "type": "artist",
+  "name": "Dancehall 1990s · 96 BPM · vocal chant, 8th-note hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "dancehall"
+  ],
+  "era": "1992-present",
+  "genres": [
+    "dancehall",
+    "reggae",
+    "caribbean"
+  ],
+  "relatedGenres": [
+    "dancehall",
+    "reggaeton",
+    "afroswing",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 68,
+      "max": 105,
+      "mode": 96
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.7,
+      "tresilloBias": 0.5
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "4a"
+        ],
+        "vel": [
+          0.38,
+          0.58
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.3
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "shaker",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -5
+    }
+  },
+  "melody": {
+    "register": [
+      50,
+      64
+    ],
+    "densityPerBar": [
+      5,
+      10
+    ],
+    "structure": "call_response",
+    "intervals": {
+      "step": 0.78,
+      "third": 0.18,
+      "leap": 0.04
+    },
+    "contour": {
+      "riff": 0.62,
+      "descend": 0.28,
+      "arch": 0.1
+    },
+    "chordToneBias": 0.76,
+    "octaveJumpProb": 0.05,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "vocal_chant"
+  },
+  "countermelody": {
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "bell_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4
+  },
+  "bassline": {
+    "followRootsProb": 0.5,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.08,
+    "anticipationProb": 0.2
+  },
+  "modes": [
+    {
+      "name": "digital cell",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 88,
+          "max": 105,
+          "mode": 97
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            3
+          ],
+          "anchors": [
+            "1"
+          ],
+          "syncopation": 0.6,
+          "offbeat8thShare": 0.7,
+          "tresilloBias": 0.5
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "rimshotLayer": true,
+          "ghost": {
+            "prob": 0.5,
+            "pos": [
+              "4a"
+            ],
+            "vel": [
+              0.38,
+              0.58
+            ]
+          }
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.3
+        }
+      }
+    },
+    {
+      "name": "one drop",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 68,
+          "max": 85,
+          "mode": 76
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.6
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            1,
+            1
+          ],
+          "anchors": [
+            "3"
+          ],
+          "syncopation": 0.15,
+          "offbeat8thShare": 0.1,
+          "tresilloBias": 0
+        },
+        "snare": {
+          "placement": "halftime_3",
+          "rimshotLayer": true,
+          "ghost": {
+            "prob": 0.15,
+            "pos": [
+              "2&"
+            ],
+            "vel": [
+              0.2,
+              0.36
+            ]
+          }
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.25
+        },
+        "percs": {
+          "lanes": [
+            "rim",
+            "shaker"
+          ],
+          "densityPerBar": [
+            1,
+            3
+          ],
+          "placement": "offbeat",
+          "gainOffsetDb": -6
+        }
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.45,
+          "seventh": 0.47,
+          "ninth": 0.08
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          3,
+          7
+        ],
+        "contour": {
+          "riff": 0.4,
+          "descend": 0.36,
+          "arch": 0.24
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+day = 503
+title = "Six arpeggios"
+minutes = 25
+gate = "a503-dm"
+
+[[step]]
+kind = "review"
+item = "day-502/pc"
+text = "Warm up: Pachelbel's Canon."
+
+[[step]]
+kind = "read"
+text = "All six arpeggios with both hands in one sitting: C, G and F major, A, E and D minor. Between each one, rest your hands for a breath and hear the new chord in your head before you start it."
+
+[[step]]
+kind = "timed"
+exercise = "a503-c"
+text = "C major."
+
+[[step]]
+kind = "timed"
+exercise = "a503-g"
+text = "G major."
+
+[[step]]
+kind = "timed"
+exercise = "a503-f"
+text = "F major."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "a503-am"
+text = "A minor."
+
+[[step]]
+kind = "timed"
+exercise = "a503-em"
+text = "E minor."
+
+[[step]]
+kind = "timed"
+exercise = "a503-dm"
+text = "D minor."
+
+[[exercise]]
+id = "a503-c"
+tempo = 56
+arpeggio = { key = "C", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 56, to = 64, step = 4 }
+check = { window = 60, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "a503-g"
+tempo = 56
+arpeggio = { key = "G", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 56, to = 64, step = 4 }
+check = { window = 60, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "a503-f"
+tempo = 56
+arpeggio = { key = "F", mode = "major", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 56, to = 64, step = 4 }
+check = { window = 60, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "a503-am"
+tempo = 56
+arpeggio = { key = "A", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 56, to = 64, step = 4 }
+check = { window = 60, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "a503-em"
+tempo = 56
+arpeggio = { key = "E", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 56, to = 64, step = 4 }
+check = { window = 60, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "a503-dm"
+tempo = 56
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 56, to = 64, step = 4 }
+check = { window = 60, spread = 60, touch = "legato" }

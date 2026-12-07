@@ -1,0 +1,56 @@
+day = 77
+title = "Review: Song 5, finished"
+minutes = 30
+review = true
+gate = "song-five"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Song 5's finishing Day. This week: a story in scenes, details that show, a narrator in the third person, a character's own voice, time jumps, and an ending. First the drills, then the finishing pass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-071/scene-set"
+text = "The opening scene."
+
+[[step]]
+kind = "review"
+item = "day-073/narrator"
+text = "The narrator's view."
+
+[[step]]
+kind = "review"
+item = "day-074/dialogue"
+text = "A character speaks."
+
+[[step]]
+kind = "review"
+item = "day-075/time-jump"
+text = "The time jump."
+
+[[step]]
+kind = "break"
+text = "A short rest before the finishing pass."
+
+[[step]]
+kind = "make"
+id = "song-five"
+tool = "flow"
+text = "Play Song 5 as a listener hearing the story for the first time, fix any moment where the story is hard to follow, retake anything the Check points to, and save it as *Song 5, finished*."
+start = { style = "g-funk", seed = 71, song = true }
+targets = ["form:verse-chorus", "title:hook", "fours", "fits", "pocket:40"]
+
+[[step]]
+kind = "make"
+id = "story-note"
+tool = "notebook"
+text = "Tell Song 5's story in three plain sentences, without rhyme; if you cannot, find the bar where the story goes unclear."
+targets = ["words:30"]
+
+[[step]]
+kind = "read"
+text = """
+Five songs now. Next week is a tour: four styles in four Days, each with its own tempo, drums and habits, and then one of them grows into Song 6.
+"""

@@ -1,0 +1,71 @@
+day = 19
+title = "Same chords, new start: 6- 4 1 5"
+minutes = 25
+gate = "loop-6415"
+
+[[step]]
+kind = "review"
+item = "day-018/any-key-a"
+text = "Warm up: the chart in A."
+
+[[step]]
+kind = "read"
+text = """
+Take the loop 1 5 6- 4 and start it on the 6-: **6- 4 1 5**. The same four chords — but now the minor chord is the first thing you hear, and the loop feels darker, more searching. A lot of emotional pop and dance music lives right here.
+
+Where a loop starts changes where the ear hears home. Hold on to that thought: it's how minor keys work, and you'll get there in Elementary.
+"""
+
+[[step]]
+kind = "try"
+exercise = "loop-6415"
+text = "6- 4 1 5 in C — A minor, F, C, G — twice round. Listen: does it feel like C is home any more?"
+
+[[step]]
+kind = "timed"
+exercise = "loop-6415"
+text = "In time. Lean a little on the 6- each time it comes round."
+
+[[step]]
+kind = "read"
+text = """
+A bassline from numbers: the left hand plays the **root** of each chord — the note the chord is named after — while the right hand holds the chord above. Root under chord is the most solid sound there is.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bass-and-chords"
+text = "Right hand holds each chord, voiced close. Left hand plays its root four times: A, F, C, G."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back."
+
+[[step]]
+kind = "chart"
+style = "dance-pop"
+seed = 7
+text = "Find a row that starts on 6-, and one that starts on 1. Read each aloud and imagine how differently they'd feel."
+
+[[step]]
+kind = "timed"
+exercise = "bass-and-chords"
+text = "Both hands in time: the bass steady on every beat, the chords held."
+
+[[step]]
+kind = "free"
+seconds = 90
+exercise = "loop-6415"
+text = "The stage loops 6- 4 1 5. Play a right-hand line over it that starts on A and ends every bar on a note of its chord."
+
+[[exercise]]
+id = "loop-6415"
+tempo = 80
+chords = { key = "C", numbers = "6- 4 1 5 6- 4 1 5", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "bass-and-chords"
+tempo = 80
+meter = [4, 4]
+right = "A3+C4+E4 w 1+3+5 | A3+C4+F4 w 1+2+5 | G3+C4+E4 w 1+2+4 | G3+B3+D4 w 1+3+5"
+left = "A2 q, A2 q, A2 q, A2 q | F2 q, F2 q, F2 q, F2 q | C3 q, C3 q, C3 q, C3 q | G2 q, G2 q, G2 q, G2 q"

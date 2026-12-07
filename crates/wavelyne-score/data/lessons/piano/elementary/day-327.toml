@@ -1,0 +1,44 @@
+day = 327
+title = "Gavotte in D: the bass"
+minutes = 25
+gate = "gavotte-lh"
+
+[[step]]
+kind = "review"
+item = "day-326/gavotte-rh"
+text = "Warm up: the Gavotte's right hand."
+
+[[step]]
+kind = "read"
+text = "The bass walks in half notes. It shifts twice — down to the low A in bars 4 and 7 — so look ahead and move during the half note before."
+
+[[step]]
+kind = "try"
+exercise = "gavotte-lh"
+text = "The left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "gavotte-plain-both"
+text = "Hands together, the right hand plain."
+
+[[exercise]]
+id = "gavotte-lh"
+tempo = 80
+meter = [4, 4]
+pickup = 2
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 80, held = 0.9 }
+
+[[exercise]]
+id = "gavotte-plain-both"
+tempo = 72
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 h 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 q 3, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 80, held = 0.85 }

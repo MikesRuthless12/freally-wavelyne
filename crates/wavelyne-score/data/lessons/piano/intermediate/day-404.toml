@@ -1,0 +1,70 @@
+day = 404
+title = "Spinning Wheel: the first four bars"
+minutes = 25
+gate = "sw-a-rh"
+
+[[step]]
+kind = "review"
+item = "day-403/d-two-ht-e"
+text = "Warm up: D major in eighths, hands together."
+
+[[step]]
+kind = "read"
+text = """
+A **study** is a piece written to practise one skill until it feels natural. **Spinning Wheel** practises even sixteenths: the right hand turns and turns like a wheel while the left hand keeps a steady quarter-note beat underneath.
+
+Its first four bars sit in C position, so your fingers already know the keys; the work is all in the evenness. Play from the knuckles with the fingertips close to the keys, and keep the wrist quiet — it floats, it doesn't bounce on every note.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "sw-a"
+view = "side"
+text = "Watch from the side: the fingers move, the wrist and arm stay calm."
+
+[[step]]
+kind = "try"
+exercise = "sw-a-rh"
+text = "Bars 1–4, right hand, slowly enough that every group of four is even."
+
+[[step]]
+kind = "timed"
+exercise = "sw-a-rh"
+text = "In time, up the ladder. If a group stumbles, step back down — only accurate repetitions build the skill."
+
+[[step]]
+kind = "break"
+text = "A short break. Open and close your hands a few times."
+
+[[step]]
+kind = "try"
+exercise = "sw-a-lh"
+text = "The left hand alone: one note of a broken chord on every beat."
+
+[[step]]
+kind = "try"
+exercise = "sw-a"
+text = "Hands together, slowly: four sixteenths to every left-hand note."
+
+[[exercise]]
+id = "sw-a-rh"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 48, to = 64, step = 4 }
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "sw-a-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "sw-a"
+tempo = 50
+meter = [4, 4]
+right = "C4 s 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3 | F4 s 4, E4 s 3, D4 s 2, E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 h 2 | E4 s 3, F4 s 4, G4 s 5, E4 s 3, C4 s 1, D4 s 2, E4 s 3, C4 s 1, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 q 1 | D4 s 2, E4 s 3, F4 s 4, G4 s 5, D4 q 2, G4 h 5"
+left = "C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, G3 q 1, F3 q 2, G3 q 1 | C3 q 5, G3 q 1, E3 q 3, G3 q 1 | B2 q 5, D3 q 3, G3 h 1"
+check = { window = 80 }

@@ -1,0 +1,43 @@
+day = 171
+title = "The rhythm pass"
+minutes = 30
+gate = "rhythm-pass"
+
+[[step]]
+kind = "read"
+text = """
+The **rhythm pass** looks at flow and pocket. This section has added song maps, threes against four, pocket switches and the snare lock to the gears you already had. The song can use any of them now.
+
+Start with a song map of the song as it is: one line per section. Where two sections share a flow, or a verse never switches, there is room for rhythm to do more. Then a pocket plan. The words can stay exactly as they are; this pass changes how they sit.
+"""
+
+[[step]]
+kind = "make"
+id = "map-now"
+tool = "notebook"
+text = "Write a song map of the song as it stands, one line per section, and mark the place where a new flow or pocket would help most."
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "rhythm-pass"
+tool = "flow"
+text = "Change the flow or pocket of one section you marked — a switch, triplets, threes, a late start or a lean — and tap it."
+targets = ["fits", "pocket:45"]
+
+[[step]]
+kind = "break"
+text = "Stand up and tap the new rhythm on your leg once, without the words."
+
+[[step]]
+kind = "read"
+text = """
+The diff shows note changes per section and part. Open it against 'sound pass' and look at the Melody row of the section you changed: your new taps against your old ones. If the diff shows changes in sections you didn't mean to touch, a retake spilled over — check those bars still fit.
+"""
+
+[[step]]
+kind = "make"
+id = "rhythm-note"
+tool = "notebook"
+text = "Save a version called 'rhythm pass'. Write the section you changed and its flow before and after."
+targets = ["items:2"]

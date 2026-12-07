@@ -1,0 +1,51 @@
+day = 93
+title = "G major over two octaves: the left hand"
+minutes = 25
+gate = "g-two-lh"
+
+[[step]]
+kind = "review"
+item = "day-092/g-two-rh"
+text = "Warm up: G major two octaves, right hand."
+
+[[step]]
+kind = "read"
+text = """
+The left hand going up is the right hand coming down, mirrored. In G: 5–4–3–2–1, finger 3 crosses over, 2–1, **finger 4 crosses over**, 3–2–1, finger 3 over, 2–1.
+
+Going down, the thumb passes under: 1–2–3, thumb under, 1–2–3–4, thumb under, and so on.
+
+Left-hand scales often feel clumsier at first. That's normal: they get the same practice from now on, never less.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "g-two-lh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "g-two-lh"
+text = "G major two octaves, left hand. Slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "g-two-lh"
+text = "On the ladder."
+
+[[step]]
+kind = "review"
+item = "day-090/final-contrary"
+text = "And contrary motion in C, to keep both hands working together."
+
+[[exercise]]
+id = "g-two-lh"
+tempo = 50
+ladder = { from = 46, to = 60, step = 4 }
+scale = { key = "G", mode = "major", octaves = 2, hand = "left", length = "e" }
+check = { window = 100, touch = "legato" }

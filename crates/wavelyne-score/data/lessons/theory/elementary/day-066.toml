@@ -1,0 +1,67 @@
+day = 66
+title = "Key changes"
+minutes = 25
+gate = "key-change"
+
+[[step]]
+kind = "review"
+item = "day-065/two-four-bar"
+text = "Warm up: the short bar."
+
+[[step]]
+kind = "read"
+text = """
+A **key change** (or modulation) moves the home. The best-known in pop: the last chorus lifted a whole step, for one final rush of energy.
+
+On a Nashville chart the writer marks the spot with **Mod** and an arrow, and circles the new key. From there the numbers count from the new 1. So the chorus that was 1 5 6- 4 in C is *still* 1 5 6- 4 — now in D.
+
+To make the change smooth, play the new key's 5 just before it. Going from C to D, that's A or A7 — which, in C's numbers, is a **67**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "key-change"
+text = "1 5 6- 4 and 1 5 4 in C, a turn on 67 (D major's 5), then the lift: 1 5 6- 4 in D. Written here in C's numbers — 2 6 7- 5 2 — so you can see how far it moved."
+
+[[step]]
+kind = "timed"
+exercise = "key-change"
+text = "In time. Feel the A7 lean into the new home, and the whole song step up."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your arms."
+
+[[step]]
+kind = "read"
+text = """
+Another favourite: straight up a half step, with no warning at all. Bold, a little cheeky, and instantly brighter. And a gentler change: to the relative minor and back, which barely sounds like a change because the notes stay the same.
+"""
+
+[[step]]
+kind = "try"
+exercise = "half-step-lift"
+text = "1 5 6- 4 in C, then the same numbers a half step up, in D♭. The hand shifts up one key; the shapes stay the same."
+
+[[step]]
+kind = "chart"
+style = "dance-pop"
+seed = 66
+text = "Look for 'Mod' and a new key on this chart. If there's none, take its last chorus and say its chords a whole step higher, in letters."
+
+[[step]]
+kind = "timed"
+exercise = "half-step-lift"
+text = "The half-step lift in time, both hands."
+
+[[exercise]]
+id = "key-change"
+tempo = 84
+chords = { key = "C", numbers = "1 5 6- 4 1 5 4 67 2 6 7- 5 2", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "half-step-lift"
+tempo = 84
+meter = [4, 4]
+right = "C4+E4+G4 w | B3+D4+G4 w | C4+E4+A4 w | C4+F4+A4 w | Db4+F4+Ab4 w | C4+Eb4+Ab4 w | Db4+F4+Bb4 w | Db4+Gb4+Bb4 w"
+left = "C3 w | G2 w | A2 w | F2 w | Db3 w | Ab2 w | Bb2 w | Gb2 w"

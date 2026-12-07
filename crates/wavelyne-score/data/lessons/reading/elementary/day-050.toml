@@ -1,0 +1,81 @@
+day = 50
+title = "Sixths, sevenths and octaves"
+minutes = 25
+gate = "wide-read"
+
+[[step]]
+kind = "review"
+item = "day-048/dyad-piece"
+text = "Warm up: the tune over fifths and thirds."
+
+[[step]]
+kind = "read"
+text = """
+Three wider intervals finish the set. A **sixth** spans six letters — C up to A. A **seventh** spans seven — C up to B. An **octave** spans eight and lands on the same letter again — C to C.
+
+There's a rule that saves counting. **Odd** intervals — thirds, fifths, sevenths — join a line to a line or a space to a space. **Even** ones — seconds, fourths, sixths, octaves — join a line to a space. So an octave always has one note on a line and the other in a space.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "wide-read"
+memory = true
+text = "Listen first: big leaps, each landing clearly."
+
+[[step]]
+kind = "try"
+exercise = "wide-read"
+text = "Right hand: before each leap, see its size by its shape. Move the hand rather than straining to stretch."
+
+[[step]]
+kind = "timed"
+exercise = "wide-read"
+text = "In time. Look at the landing note early, so the hand can travel."
+
+[[step]]
+kind = "break"
+text = "Let your arms hang and swing gently."
+
+[[step]]
+kind = "try"
+exercise = "octave-bass"
+text = "The bass loves octaves. Low G to G, low C to C: the same letter, line to space."
+
+[[step]]
+kind = "timed"
+exercise = "octave-bass"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. In your look, find the widest leap in each hand."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another."
+
+[[exercise]]
+id = "wide-read"
+tempo = 60
+meter = [4, 4]
+right = "C4 q, A4 q, G4 h | E4 q, C5 q, B4 h | C4 q, B4 q, A4 q, G4 q | C5 w"
+
+[[exercise]]
+id = "octave-bass"
+tempo = 63
+meter = [4, 4]
+left = "G2 q, G3 q, D3 h | C3 q, C4 q, G3 h | A2 q, A3 q, D3 q, D3 q | G2 w"
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 501 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 502 }
+check = { notes = 0.85, window = 120 }

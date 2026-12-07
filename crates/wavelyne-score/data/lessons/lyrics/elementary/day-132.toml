@@ -1,0 +1,50 @@
+day = 132
+title = "The title's sound"
+minutes = 30
+gate = "title-sound"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a sign-written van. The hand-painted letters, the phone number, the dent in the side door, the town it drives through."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+The title is the line a listener will hear most and say most. So its sound matters as much as its sense.
+
+Say it ten times in a row. Does it stay itself, or does it blur into mush? Titles that last usually have a strong first consonant, an open vowel on the stressed syllable, and nothing that twists the tongue. A little alliteration helps them stick.
+
+The stressed syllable of the title should sit on the Hook's strongest spot: beat one, a long note or the highest note.
+"""
+
+[[step]]
+kind = "make"
+id = "title-ways"
+tool = "notebook"
+minutes = 4
+text = "Write your title and four other wordings of the same idea, one to a line, saying each aloud ten times."
+targets = ["timer", "items:5"]
+
+[[step]]
+kind = "make"
+id = "title-sound"
+tool = "lyrics"
+minutes = 10
+start = { style = "pop-2000s", seed = 120, song = true }
+text = "Open Lyric fourteen. Keep the title or swap in a wording from your list, and make its stressed syllable land on the Hook's strongest spot."
+targets = ["title:last", "stress:90", "fits"]
+
+[[step]]
+kind = "break"
+text = "Say the title in a whisper, then at full voice. Then stretch."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Title sound*. One line: the sound in your title that makes it easy to say again."
+targets = ["words:12"]

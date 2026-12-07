@@ -1,0 +1,32 @@
+day = 27
+title = "Verse two moves"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Write about the place of Verse 1 a year later: what's moved, what's gone, what's the same, what it smells like now."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+In a title-first song, Verse 2 brings new evidence. Move it in time, in place, or in what the singer understands, and keep Verse 1's shape — the same line lengths and about the same stresses — so it sings to the same melody.
+
+Then listen for the payoff: after Verse 2, the same chorus words should mean a little more, or something different. The title hasn't changed; the listener has.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+start = { style = "rnb-2000s", seed = 23, song = true }
+text = "Open Lyric two. Write Verse 2 under the second Verse, shaped like Verse 1 and a step further on. Put the Pre-Chorus words before the second Hook, the same or a little changed."
+targets = ["fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play Verse 2 into the Hook. Does the title land differently from the first time? If it lands exactly the same, Verse 2 may be restating Verse 1: move it further."

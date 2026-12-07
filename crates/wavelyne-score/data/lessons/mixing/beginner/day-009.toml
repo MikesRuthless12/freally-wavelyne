@@ -1,0 +1,45 @@
+day = 9
+title = "Build around the tune"
+minutes = 25
+gate = "around-melody"
+
+[[step]]
+kind = "read"
+text = """
+Yesterday the melody came up first and could still move. Today it is the anchor: set it once and leave it, and fit everything else around it. Working this way stops a balance from creeping up and up, each part nudged louder to beat the last.
+
+Before you touch a fader, decide the order of importance. In a country-pop loop the tune leads, the drums and bass keep it moving, and the chords and counter fill the picture. Your order may differ; deciding it is the point.
+"""
+
+[[step]]
+kind = "make"
+id = "ranking"
+tool = "notebook"
+text = "List the five parts of this loop from most to least important, one a line, with a word on why for each."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "around-melody"
+tool = "mixer"
+text = "Set the melody's fader to −6 dB and do not move it again. Bring in the other parts in the order of your list until the melody is at least 2 LU louder than each of them and the print peaks at −6 dBFS or under."
+start = { style = "country-pop", seed = 9, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A short walk or a glass of water, then back."
+
+[[step]]
+kind = "read"
+text = """
+With fresh ears, ask of each part: if it were 2 dB quieter, would I miss it? If not, it may be a little loud. If a part disappears the moment the melody plays, it may be a little quiet. Small questions like these settle a balance faster than big moves.
+"""
+
+[[step]]
+kind = "make"
+id = "settle"
+tool = "mixer"
+text = "Ask the question of each supporting part and make any small moves it suggests; the melody's fader still stays put."
+start = { style = "country-pop", seed = 9, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]

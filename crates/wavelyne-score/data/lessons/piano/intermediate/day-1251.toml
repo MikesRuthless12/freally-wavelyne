@@ -1,0 +1,76 @@
+day = 1251
+title = "What the first mock showed"
+minutes = 30
+gate = "q916"
+
+[[step]]
+kind = "review"
+item = "day-1250/mock-quick"
+text = "Quicksilver."
+
+[[step]]
+kind = "read"
+text = """
+A mock is only useful if it changes what you practise. Look at its summaries. The three slips players make most often at this stage are: the toccata's middle drifting from the beat, the pedal blurring in Last Light's storm, and Night Window's pushes arriving late.
+
+Today each gets a short, careful ladder. Spend the most time on the one your summary named.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "q916"
+text = "Quicksilver bars 9 to 16, from ♩ = 84."
+
+[[step]]
+kind = "timed"
+exercise = "ll916"
+text = "Last Light bars 9 to 16: clean pedal at every bar line."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lamp-pushes"
+text = "Night Window bars 1 to 8: the push into bar 5 exactly on beat four."
+
+[[step]]
+kind = "timed"
+exercise = "t-gm6"
+text = "G harmonic minor a sixth apart: the left hand from B flat, the right from G."
+
+[[exercise]]
+id = "q916"
+tempo = 84
+meter = [2, 4]
+ladder = { from = 84, to = 88, step = 4 }
+right = "r s, E5+G5 s 1+3, r s, E5+G5 s 1+3, r s, F5+A5 s 2+4, r s, E5+G5 s 1+3 | r s, D5+F5 s 1+3, r s, D5+F5 s 1+3, r s, E5+G5 s 2+4, r s, D5+F5 s 1+3 | r s, C5+E5 s 1+3, r s, D5+F5 s 2+4, r s, E5+G5 s 3+5, r s, C5+E5 s 1+3 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, C5+A5 s 1+5, r s, A4+F5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, A4+D5 s 1+3, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+E5 s 1+5 | r s, A4+F5 s 1+5, r s, A4+F5 s 1+5, r s, B4+F5 s 2+5, r s, A4+F5 s 1+5 | r s, G#4+E5 s 1+5, r s, G#4+D5 s 1+4, r s, G#4+B4 s 1+2, r e"
+left = "C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | B2 s 5, r s, G3 s 1, r s, D3 s 3, r s, G3 s 1, r s | C3 s 5, r s, G3 s 1, r s, E3 s 3, r s, G3 s 1, r s | F2 s 5, r s, C3 s 2, r s, A2 s 4, r s, C3 s 2, r s | D3 s 5, r s, A3 s 1, r s, F3 s 3, r s, A3 s 1, r s | E3 s 5, r s, B3 s 1, r s, G#3 s 3, r s, B3 s 1, r s | D3 s 5, r s, B3 s 1, r s, F3 s 3, r s, B3 s 1, r s | E2 s 5, r s, E3 s 1, r s, B2 s 2, r s, E2 e 5"
+check = { window = 50 }
+
+[[exercise]]
+id = "ll916"
+tempo = 63
+meter = [3, 4]
+ladder = { from = 63, to = 66, step = 3 }
+right = "(Eb5 q. 3, D5 e 2, C5 q 1 | B4 q. 2, C5 e 3, D5 q 4 | Eb5 q. 1, F5 e 2, G5 q 3 | Ab5 h 4, G5 e 3, F5 e 2) | (C6 h 5, Bb5 e 4, Ab5 e 3 | Ab5 q. 3, G5 e 2, F5 q 1 | G5 q. 3, F5 e 2, D5 q 1 | F5 q 4, D5 q 2, Ab4 q 1)"
+left = "C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | C2 t 5, G2 t, C3 t, Eb3 t, C3 t, G2 t, Eb3 t, C3 t, G2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | Ab1 t 5, Eb2 t, Ab2 t, C3 t, Ab2 t, Eb2 t, C3 t, Ab2 t, Eb2 t | F2 t 5, C3 t, F3 t, Ab3 t, F3 t, C3 t, Ab3 t, F3 t, C3 t | G1 t 5, D2 t, G2 t, B2 t, G2 t, D2 t, F2 t, D2 t, B1 t | Bb1 t 5, F2 t, Bb2 t, D3 t, Bb2 t, F2 t, Ab2 t, F2 t, D2 t"
+check = { window = 60, balance = 10, pedal = "legato" }
+
+[[exercise]]
+id = "lamp-pushes"
+tempo = 63
+meter = [4, 4]
+swing = true
+ladder = { from = 63, to = 66, step = 3 }
+right = "r e, C5 e 1, E5 e 3, F5 e 4, E5 h 3 | D5 q. 2, C5 e 1, A4 h 3 | r e, Bb4 e 1, D5 e 2, F5 e 3, A5 q 5, G5 q 4 | E5 h. 2, r q | r e, E5 e 1, G5 e 2, A5 e 4, G5 h 3 | F#5 q. 2, E5 e 1, C5 h 3 | r e, D5 e 1, F5 e 2, A5 e 3, Bb5 q 4, A5 q 3 | G5 h 2, F5 e 1, E5 e 3, D5 e 2, C5 e 1"
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1"
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "t-gm6"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }

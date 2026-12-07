@@ -1,0 +1,48 @@
+day = 171
+title = "One syllable, many notes"
+minutes = 30
+gate = "runs"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a swing in a playground. The chains cold in your hands, the creak at the top of the arc, the drop in your stomach, the scuffed ground beneath."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A **run** is several notes sung on one syllable, the curl a singer puts on a long word. In the words box you write it with underscores: *go___* holds *go* over three more notes.
+
+Runs want open vowels (*oh*, *ay*, *ee*, *ah*) that can be held without closing. A run on a word ending in a hard consonant (*stuck*, *kept*) has nowhere to go.
+
+Runs usually come at the ends of lines and on the title, where the melody spreads out. Too many, and every line sounds the same; one or two in a Hook is plenty.
+
+**grade:syllables** checks that at least eight in ten sung lines fill their bars' notes, or leave at most two free.
+"""
+
+[[step]]
+kind = "make"
+id = "runs"
+tool = "lyrics"
+minutes = 12
+start = { style = "rnb-2000s", seed = 169, song = true }
+text = "Open Lyric seventeen and find the bars of the Hook where several notes have no words. Give each run an open vowel held with underscores, or a word that fills the notes."
+targets = ["grade:syllables", "fits"]
+
+[[step]]
+kind = "break"
+text = "Sing one long ah, sliding up and down a little, as gently as you like. Then stretch."
+
+[[step]]
+kind = "read"
+text = "Play the Hook and listen to each run. If a run lands on a vowel that closes fast, try a word with a more open vowel in the same place."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Runs*. One line: the vowel your favourite run is sung on."
+targets = ["words:12"]

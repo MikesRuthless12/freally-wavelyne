@@ -1,0 +1,32 @@
+day = 222
+title = "Deadline: deliver"
+minutes = 30
+gate = "brief-deliver"
+
+[[step]]
+kind = "read"
+text = """
+Delivery day. Whatever state the song is in this morning, it goes out finished tonight. Fill every gap, check it against the brief one last time, and save it as *delivered*. Then write a short delivery note, the kind you would send with the file: what the song is, and how it meets the brief.
+
+Delivering on time, even when it isn't perfect, is the skill. A finished song on the deadline is worth more than a perfect one a week late.
+"""
+
+[[step]]
+kind = "make"
+id = "brief-deliver"
+tool = "song"
+minutes = 15
+text = "Fill every gap, play the song through once, and check it against the brief."
+targets = ["form:verse-chorus-bridge", "title:hook", "grade:hookReturns", "grade:tempo", "fits"]
+
+[[step]]
+kind = "make"
+id = "brief-note"
+tool = "notebook"
+minutes = 6
+text = "Write the delivery note: the title, the style and tempo, and three lines on how the song meets the brief."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *delivered*. Done, and on time."

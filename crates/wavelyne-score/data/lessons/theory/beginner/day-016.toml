@@ -1,0 +1,70 @@
+day = 16
+title = "Your first Nashville chart"
+minutes = 25
+gate = "chart-play-16"
+
+[[step]]
+kind = "review"
+item = "day-015/loop-1564-c"
+text = "Warm up: the four-chord loop in C."
+
+[[step]]
+kind = "read"
+text = """
+A **Nashville chart** is a whole song written in numbers, on one page. Across the top: the **key** (often circled), the **time signature** (4/4 means four beats in a bar) and the **tempo** (♩ = how many beats a minute).
+
+Below that, the song, section by section. Each section has a short label in a box: I for the intro, V for a verse, C for the chorus, B for the bridge. Then the numbers: **each plain number is one bar** of 4/4, and the bars sit in rows of four. A minus sign means minor; a number on its own is major.
+
+That's enough to read most of a chart. Marks you don't know yet can wait — read the numbers.
+"""
+
+[[step]]
+kind = "chart"
+style = "pop-2020s"
+seed = 11
+text = "A whole pop song as a Nashville chart: find the key and the tempo at the top. Then read the first verse aloud, one number a bar, counting four beats under your breath on each."
+
+[[step]]
+kind = "read"
+text = """
+Reading a chart is half the job; playing it is the other half. A chart never says how to voice a chord or which octave to use — the player chooses. Today the left hand plays plain triads, close together.
+
+Here's a short chart of your own, in G. Verse: **1 6- 4 5**. Chorus: **4 5 1 1**.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chart-play-16"
+text = "Play the little chart in G: 1 6- 4 5, then 4 5 1 1. Say the number of each bar as you play it."
+
+[[step]]
+kind = "timed"
+exercise = "chart-play-16"
+text = "In time. Each number is one bar: hold every chord its four beats."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and relax your hands."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 4
+text = "A country song this time: find the box marked C, the chorus. What number does it start on, and what is its last bar?"
+
+[[step]]
+kind = "try"
+exercise = "chart-play-16"
+memory = true
+text = "Once more with the sheet hidden: in G, 1 6- 4 5, then 4 5 1 1."
+
+[[step]]
+kind = "read"
+text = """
+Your first chart: key, tempo and time at the top, boxed sections, one number a bar. Every chart from here on is just more of the same, with a few extra marks.
+"""
+
+[[exercise]]
+id = "chart-play-16"
+tempo = 72
+chords = { key = "G", numbers = "1 6- 4 5 4 5 1 1", hand = "left", pattern = "blocked" }

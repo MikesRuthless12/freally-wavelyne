@@ -1,0 +1,492 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club",
+  "type": "genre",
+  "name": "Baltimore Club",
+  "aliases": [
+    "bmore club",
+    "baltimore breakbeat",
+    "bmore",
+    "club music"
+  ],
+  "tier": "standard",
+  "extends": [
+    "_defaults"
+  ],
+  "era": "1991–2008",
+  "genres": [
+    "club",
+    "breakbeat",
+    "house",
+    "east coast"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "philly-club",
+    "house",
+    "uk-garage",
+    "baile-funk"
+  ],
+  "confidence": "medium",
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 8,
+      "bridge": 8,
+      "outro": 8
+    }
+  },
+  "session": {
+    "bpm": {
+      "min": 126,
+      "max": 132,
+      "mode": 130
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.5
+    },
+    "humanize": {
+      "quantizeStrength": 0.84,
+      "velocityVar": 0.22,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 5,
+        "clap": 5,
+        "closedHat": 4,
+        "openHat": 4,
+        "perc": 6,
+        "bass808": 3
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        5,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3"
+      ],
+      "secondaryAnchor": "4a",
+      "syncopation": 0.7,
+      "tresilloBias": 0.2,
+      "offbeat8thShare": 0.1,
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "transient": "medium",
+      "layerClapOffsetMs": [
+        3,
+        8
+      ],
+      "ghost": {
+        "prob": 0.55,
+        "pos": [
+          "1e",
+          "1a",
+          "2a",
+          "3e",
+          "4e",
+          "4a"
+        ],
+        "vel": [
+          0.24,
+          0.48
+        ]
+      },
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "8th",
+      "continuous": false,
+      "fillDensity": 0.3,
+      "velocities": {
+        "main": [
+          0.6,
+          0.85
+        ],
+        "ghost": [
+          0.2,
+          0.4
+        ]
+      },
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16"
+          ],
+          "weights": [
+            1
+          ]
+        },
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.05,
+        "velocityRamp": false
+      },
+      "openHat": {
+        "prob": 0.35,
+        "pos": [
+          "2&",
+          "4&"
+        ],
+        "perBar": [
+          1,
+          1
+        ]
+      },
+      "pitchBendProb": 0
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "perc",
+        "perc2",
+        "rim",
+        "cowbell",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        2,
+        5
+      ],
+      "placement": "any",
+      "gainOffsetDb": -4
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "snareRollLadder": false,
+      "lane": "snare"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16th",
+        "8th"
+      ],
+      "velocityRampRange": [
+        54,
+        110
+      ],
+      "grouping": [
+        "even",
+        "strong_weak_weak_weak"
+      ],
+      "buildAndStopProb": 0.3,
+      "rampJitter": 14,
+      "descendProb": 0.22,
+      "gapProb": 0.36,
+      "pitchWalk": 2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "monoCutSelf": true,
+      "slideProb": 0.06,
+      "slideIntervals": {
+        "values": [
+          "P8",
+          "P5"
+        ],
+        "weights": [
+          2,
+          1
+        ]
+      },
+      "slidePositions": [
+        "phrase_end"
+      ],
+      "register": [
+        26,
+        41
+      ],
+      "distortion": "none"
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.6,
+      "seventh": 0.32,
+      "ninth": 0.08
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        82
+      ],
+      "topVoiceStepwise": false
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord",
+        "1_per_bar"
+      ],
+      "weights": [
+        5,
+        4,
+        3
+      ]
+    },
+    "chordDurationBeats": [
+      2,
+      16
+    ],
+    "susSubstitutionProb": 0.14
+  },
+  "melody": {
+    "register": [
+      62,
+      88
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      3,
+      5
+    ],
+    "intervals": {
+      "step": 0.46,
+      "third": 0.3,
+      "leap": 0.24
+    },
+    "contour": {
+      "riff": 0.6,
+      "descend": 0.24,
+      "arch": 0.16
+    },
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.04,
+    "endVariation": false,
+    "octaveJumpProb": 0.16,
+    "straightEighthsProb": 0.34,
+    "articulation": "legato",
+    "emptyBarBias": 0.1,
+    "timbreHint": "synth_brass",
+    "loopVerbatim": true
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": [
+      0.45,
+      0.8
+    ],
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo",
+        "arp",
+        "bell_echo"
+      ],
+      "weights": [
+        4,
+        3,
+        2,
+        2
+      ]
+    },
+    "echoOffset": "8th"
+  },
+  "kit": {
+    "preview": "club-default"
+  },
+  "modes": [
+    {
+      "name": "breakbeat",
+      "weight": 4,
+      "drums": {
+        "snare": {
+          "ghost": {
+            "prob": 0.65
+          }
+        },
+        "percs": {
+          "densityPerBar": [
+            3,
+            6
+          ]
+        },
+        "hihat": {
+          "fillDensity": 0.24
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          5
+        ],
+        "emptyBarBias": 0.2
+      }
+    },
+    {
+      "name": "horns",
+      "weight": 3,
+      "melody": {
+        "densityPerBar": [
+          4,
+          9
+        ],
+        "register": [
+          64,
+          90
+        ],
+        "contour": {
+          "riff": 0.68,
+          "descend": 0.2,
+          "arch": 0.12
+        },
+        "emptyBarBias": 0.06
+      },
+      "countermelody": {
+        "densityRatio": 0.5,
+        "styles": {
+          "values": [
+            "sustain_pad"
+          ],
+          "weights": [
+            1
+          ]
+        }
+      },
+      "chords": {
+        "extensions": {
+          "triad": 0.6,
+          "seventh": 0.34,
+          "ninth": 0.06
+        }
+      }
+    },
+    {
+      "name": "party",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 134,
+          "mode": 133
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            4,
+            5
+          ],
+          "syncopation": 0.78
+        },
+        "hihat": {
+          "fillDensity": 0.4,
+          "openHat": {
+            "prob": 0.45
+          }
+        },
+        "fills": {
+          "smallEveryBars": 2
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          8
+        ],
+        "octaveJumpProb": 0.22
+      }
+    },
+    {
+      "name": "early",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 118,
+          "max": 130,
+          "mode": 126
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          5
+        ],
+        "emptyBarBias": 0.3,
+        "timbreHint": "treated_sample"
+      }
+    },
+    {
+      "name": "modern",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 140,
+          "mode": 134
+        }
+      }
+    }
+  ]
+}

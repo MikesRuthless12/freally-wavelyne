@@ -10,97 +10,43 @@
  * was wrong would be the one a producer was looking at.
  */
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
   dismissEditorProblem,
-  setFolded,
-  setSnap,
-  setTool,
-  togglePencil,
-  openCcLane,
-  setVelocityLane,
+  selectedMidiClips,
   shownCcLanes,
   useEditor,
-  type RollSnap,
-  type RollTool,
 } from '../../state/editor';
-import { edit as editNote, runTransform } from '../../state/editor';
+import { useArrangement } from '../../state/arrangement';
 
 import {
   dismissEditorProblem as dismissAudioProblem,
   useAudioEditor,
 } from '../../state/audioEditor';
 
-import { useChords } from '../../lib/shortcuts';
+import { showEditorFace, useEditorFace, type EditorFace } from '../../state/layout';
+import { usePreferences } from '../../state/preferences';
 
 import { DeviceRack } from '../devices/DeviceRack';
-import { Glyph } from '../glyphs/Glyph';
+import { Tabs } from '../kit/Tabs';
 
 import { AudioClipEditor } from './audio/AudioClipEditor';
 import { AutomationPanel } from './automation/AutomationPanel';
 import { CompLanes } from './comp/CompLanes';
 import { DrumGrid } from './drumgrid/DrumGrid';
 import { CcLane } from './pianoroll/CcLane';
+import { LanesSplit } from './pianoroll/LanesSplit';
 import { Keyboard } from './keyboard/Keyboard';
 import { PianoRoll } from './pianoroll/PianoRoll';
+import { RollToolbar } from './pianoroll/RollToolbar';
+import { ChanceLane } from './pianoroll/ChanceLane';
+import { DeviationLane } from './pianoroll/DeviationLane';
+import { FineLane, ModXLane, ModYLane, PanLane, ReleaseLane } from './pianoroll/NoteValueLanes';
+import { NoteProperties } from './pianoroll/NoteProperties';
+import { RollRuler } from './pianoroll/RollRuler';
 import { VelocityLane } from './pianoroll/VelocityLane';
-
-/** The tools a pointer can be, in the order they are shown. */
-const TOOLS: readonly RollTool[] = ['select', 'draw', 'erase'];
-
-/** What a gesture can snap to. */
-const SNAPS: readonly RollSnap[] = [
-  'bar',
-  'half',
-  'quarter',
-  'eighth',
-  'sixteenth',
-  'triplet',
-  'off',
-];
-
-/**
- * The controllers the picker offers.
- *
- * ⚠ The ones a producer reaches for, not all 128: modwheel, breath, foot,
- * portamento, volume, pan, expression, and the four general-purpose ones. Any
- * other lane a project already carries is still drawn — see `shownCcLanes`.
- */
-const COMMON_CC = [1, 2, 4, 5, 7, 10, 11, 71, 74, 91, 93] as const;
-
-/**
- * The transforms with a button, in the order they are shown.
- *
- * ⚠ *Invert* is here without an axis: it folds about the lowest note of the
- * selection, which is the axis a producer can see. A dialog asking for a pitch
- * would make a one-press transform a three-press one.
- */
-const TRANSFORMS = ['quantize', 'humanize', 'legato', 'reverse', 'toScale', 'invert'] as const;
-
-/** The stretch factors the picker offers. ⚠ Halves and doubles, both ways. */
-const STRETCHES = [0.25, 0.5, 0.75, 1.5, 2, 4] as const;
-
-/** The roots a scale can have, as pitch classes. */
-const ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-/** The scale kinds the picker offers. ⚠ Mirrors `ScaleKind`. */
-const KINDS = [
-  'major',
-  'minor',
-  'harmonicMinor',
-  'melodicMinor',
-  'dorian',
-  'phrygian',
-  'lydian',
-  'mixolydian',
-  'locrian',
-  'pentatonicMajor',
-  'pentatonicMinor',
-  'blues',
-  'chromatic',
-] as const;
 
 /**
  * ⛔ **The Editor region's two tabs** — TASK-071A.
@@ -110,29 +56,54 @@ const KINDS = [
  * window to arrange for something a producer looks at while they are editing
  * the clip beside it.
  */
-const EDITOR_TABS = ['clip', 'rack'] as const;
-
-type EditorTab = (typeof EDITOR_TABS)[number];
+// ⛔ **Typed as the STORE's own union, so the strip and the store cannot
+// drift.** A third face added to `EditorFace` and forgotten here is a compile
+// error rather than a tab nothing can reach — the type system as the gate,
+// which this codebase prefers to a test that checks the two lists match.
+const EDITOR_TABS: readonly EditorFace[] = ['clip', 'rack'];
 
 export function Editor() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<EditorTab>('clip');
+  // ⛔⛔ **THE FACE COMES FROM THE STORE, NOT FROM `useState` HERE.**
+  //
+  // ▶ Owner, 2026-09-05: *"when i add a plugin, it should show the device rack,
+  // not the clip rack"*. It could not: the tab was local state, so the tab strip
+  // was its only possible writer and `addDevice` — three components and a round
+  // trip away — had no way to say which face it had just filled.
+  // ⚠ See `state/layout.ts`'s `revealDeviceRack` for the whole note.
+  const tab = useEditorFace((state) => state.face);
+  const setTab = showEditorFace;
 
   const view = useEditor((state) => state.view);
   const problem = useEditor((state) => state.problem);
-  const tool = useEditor((state) => state.tool);
-  // ⚠ Through `useChords`, so a producer who rebound the pencil sees what they
-  // bound rather than what it shipped with. Two readers of one binding is how a
-  // shortcut starts lying — see `lib/shortcuts`.
-  const pencilChord = useChords()['editor.pencil'];
-  const snap = useEditor((state) => state.snap);
-  const folded = useEditor((state) => state.folded);
   const velocityLane = useEditor((state) => state.velocityLane);
+  const chanceLane = useEditor((state) => state.chanceLane);
+  // ⛔⛔ **A COUNT, NOT THE CLIP ARRAY.**
+  //
+  // ▶ Subscribing to `state.clips` re-rendered this whole toolbar every time the
+  // arrangement scrolled — `reloadClips` replaces the array on every window
+  // move — so every `<select>`, every `t()` and up to 256 ghost `<option>`s were
+  // rebuilt while a producer merely scrolled a panel they were not looking at.
+  // ⚠ A number changes only when the answer does.
+  // ⚠ **Only shown when NO notes are selected**, because that is the only time
+  // a transform actually reaches the other clips — see `runNoteTool`. A count
+  // shown while notes are selected would promise a gesture the press will not
+  // make.
+  const across = useArrangement((state) => selectedMidiClips(state.clips, state.selection).length);
+  const deviationLane = useEditor((state) => state.deviationLane);
+  // ⛔ TASK-437R: the pan and fine-pitch lanes.
+  const panLane = useEditor((state) => state.panLane);
+  const fineLane = useEditor((state) => state.fineLane);
+  // ⛔ TASK-437T: release velocity and the two mods.
+  const releaseLane = useEditor((state) => state.releaseLane);
+  const modXLane = useEditor((state) => state.modXLane);
+  const modYLane = useEditor((state) => state.modYLane);
   // ⚠ Subscribed to both, so a lane a note edit created appears without a
   // second gesture.
   const held = useEditor((state) => state.view?.ccLanes);
   const opened = useEditor((state) => state.openCcLanes);
   const lanes = useMemo(() => shownCcLanes(held, opened), [held, opened]);
+  const lanesHeight = usePreferences((state) => state.editorLanes);
   const audio = useAudioEditor((state) => state.view);
   const audioProblem = useAudioEditor((state) => state.problem);
 
@@ -144,20 +115,19 @@ export function Editor() {
     // width is the space a tab strip is *supposed* to have. Carrying it made
     // the sweep report a 3 192 px gutter at 3 840 px, which is the attribute
     // being wrong rather than the layout.
-    <div className="ronin-editor-tabs" role="tablist">
-      {EDITOR_TABS.map((each) => (
-        <button
-          key={each}
-          type="button"
-          role="tab"
-          className="ronin-roll-button"
-          aria-selected={tab === each}
-          data-testid={`editor-tab-${each}`}
-          onClick={() => setTab(each)}
-        >
-          {t(`editor.tabs.${each}`)}
-        </button>
-      ))}
+    <div className="wavelyne-editor-tabs">
+      <Tabs
+        label={t('panels.editor')}
+        value={tab}
+        onChange={setTab}
+        testId="editor-tab"
+        tabs={EDITOR_TABS.map((each) => ({
+          value: each,
+          label: t(`editor.tabs.${each}`),
+          panelId: 'editor-face',
+          id: `editor-tab-${each}`,
+        }))}
+      />
     </div>
   );
 
@@ -166,7 +136,7 @@ export function Editor() {
   // plugin to an empty track must not have to open a clip first.
   if (tab === 'rack') {
     return (
-      <div className="ronin-editor" data-testid="editor-rack">
+      <div className="wavelyne-editor" data-testid="editor-rack">
         {tabs}
         <DeviceRack />
       </div>
@@ -178,7 +148,7 @@ export function Editor() {
   // this, so both being set is a bug rather than a state to render.
   if (audio !== undefined) {
     return (
-      <div className="ronin-editor" data-testid="editor-audio">
+      <div className="wavelyne-editor" data-testid="editor-audio">
         {tabs}
         <AudioClipEditor />
       </div>
@@ -191,24 +161,29 @@ export function Editor() {
   // the other.
   if (view?.drumKit === true) {
     return (
-      <div className="ronin-editor" data-testid="editor-drums">
+      <div className="wavelyne-editor" data-testid="editor-drums">
         {tabs}
         <DrumGrid />
-        <AutomationPanel />
-        <CompLanes />
+        {/* ⛔ CRA3 — the lane measures the grid's STEPS (where they start,
+            their scroll and their span) rather than following the HIDDEN
+            roll's scroll or spreading the pattern over its whole width.
+            ⛔ TASK-387B: a Pattern Rack row's part is on no timeline, so it has
+            no automation and no takes to draw. */}
+        {view.clip !== null && <AutomationPanel axis="fit" />}
+        {view.clip !== null && <CompLanes />}
       </div>
     );
   }
 
   if (view === undefined) {
     return (
-      <div className="ronin-editor">
+      <div className="wavelyne-editor">
         {tabs}
         {/* ⚠ EITHER editor's refusal. A clip the waveform editor would not
             open leaves nothing showing, so its sentence has to appear on the
             empty panel or it appears nowhere. */}
         {(problem ?? audioProblem) !== undefined && (
-          <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
+          <p className="wavelyne-editor-problem" role="status" data-testid="editor-problem">
             {problem ?? audioProblem}
             <button
               type="button"
@@ -221,264 +196,55 @@ export function Editor() {
             </button>
           </p>
         )}
-        <p className="ronin-region-empty" data-testid="editor-empty">
+        <p className="wavelyne-region-empty" data-testid="editor-empty">
           {t('editor.nothingOpen')}
         </p>
+        {/* ⛔⛔ **THE KEYBOARD IS HERE TOO, AND THIS IS THE WHOLE OF FIX #16.**
+
+            ▶ Owner report, 2026-09-06: *"i cannot get the virtual keyboard to
+            show with the midi instruments."* They were right and it was not a
+            bug in the keyboard: it was rendered **only in the piano-roll
+            branch**, so it existed only once a producer had a clip OPEN. A
+            producer who has just put an instrument on a track has no clip yet —
+            playing it is how they decide whether they want one — so the one
+            moment they most want a keyboard was the one state that had none.
+
+            ⚠ **This does NOT detach it from the roll**, which is the owner's
+            2026-08-29 instruction: *"it should be attached to the piano roll, so
+            if the piano roll leaves, or gets detached, then so should the midi
+            keyboard."* It is still inside the editor region, so it unmounts when
+            the region closes and travels with it when it is detached — which is
+            what that instruction is protecting. It is now in **both** of the
+            region's faces rather than one.
+
+            ⚠ Its unmount still sends the all-notes-off, so moving between the
+            empty state and an open clip cannot leave a note sounding. */}
+        <Keyboard />
       </div>
     );
   }
 
+  // ⛔ TASK-437D: any lane at all under the notes — then the splitter and the lanes' box.
+  const hasLanes =
+    view.clip !== null ||
+    velocityLane ||
+    deviationLane ||
+    chanceLane ||
+    panLane ||
+    fineLane ||
+    releaseLane ||
+    modXLane ||
+    modYLane ||
+    lanes.length > 0;
+
   return (
-    <div className="ronin-editor" data-testid="editor">
+    <div className="wavelyne-editor" data-testid="editor">
       {tabs}
-      {/* ⛔ `data-fluid-row` — the no-gutter gate sweeps every row carrying it
-          at eight widths, so this toolbar joins by existing. */}
-      <div data-fluid-row className="ronin-roll-tools">
-        <span className="ronin-roll-name" data-testid="editor-name">
-          {view.name}
-        </span>
-
-        {/* ⛔ **The pencil, and it is a TOGGLE rather than a third of a
-            radio group.** Owner instruction, 2026-08-29: *"a 'Pencil' glyph
-            button that can be enabled/disabled like ableton, where enabled
-            allows me to draw in midi clips and disabled allows me to click to
-            select and then press the 'Delete'/'Backspace' key to delete"*.
-            ⚠ It sits BESIDE the three tools rather than replacing them: the
-            eraser is a real tool a producer uses and taking it away was not
-            what was asked for. Pressing the pencil lands on `draw`; releasing
-            it lands on `select`, which is the mode where Delete deletes. */}
-        <button
-          type="button"
-          className="ronin-roll-button ronin-roll-pencil"
-          aria-pressed={tool === 'draw'}
-          data-testid="roll-pencil"
-          title={`${t('editor.tools.pencil')} (${pencilChord})`}
-          aria-keyshortcuts={pencilChord}
-          onClick={() => {
-            togglePencil();
-          }}
-        >
-          <Glyph name="pencil" />
-          <span className="ronin-visually-hidden">{t('editor.tools.pencil')}</span>
-        </button>
-
-        <div className="ronin-roll-group" role="group" aria-label={t('editor.tool')}>
-          {TOOLS.map((each) => (
-            <button
-              key={each}
-              type="button"
-              className="ronin-roll-button"
-              aria-pressed={tool === each}
-              data-testid={`roll-tool-${each}`}
-              title={t(`editor.tools.${each}`)}
-              onClick={() => {
-                setTool(each);
-              }}
-            >
-              {t(`editor.tools.${each}`)}
-            </button>
-          ))}
-        </div>
-
-        {/* ⛔ **The repeat a producer could never ask for.** `loop_enabled`
-            has existed since Phase 3 and nothing in the interface could set it,
-            while the arrangement drew its repeat marks — trap 10. ⚠ The same
-            button as the audio editor's, on the same operation: a pattern
-            repeats exactly as a sample does. */}
-        <button
-          type="button"
-          className="ronin-roll-button"
-          aria-pressed={view.looping}
-          data-testid="roll-loop"
-          title={t('editor.repeat')}
-          onClick={() => {
-            void editNote({ do: 'setRepeat', clip: view.clip, on: !view.looping });
-          }}
-        >
-          {t('editor.repeat')}
-        </button>
-
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.snap')}</span>
-          <select
-            className="ronin-roll-select"
-            value={snap}
-            data-testid="roll-snap"
-            onChange={(event) => {
-              setSnap(event.target.value as RollSnap);
-            }}
-          >
-            {SNAPS.map((each) => (
-              <option key={each} value={each}>
-                {t(`editor.snaps.${each}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {/* ⛔ **The scale picker writes through to the PROJECT** — FR-021, and
-            Build Philosophy § 5. It is not the panel's opinion. */}
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.scale')}</span>
-          <select
-            className="ronin-roll-select"
-            value={String(view.scale.root)}
-            data-testid="roll-scale-root"
-            onChange={(event) => {
-              void editNote({
-                do: 'setScale',
-                root: Number(event.target.value),
-                kind: view.scale.kind,
-              });
-            }}
-          >
-            {ROOTS.map((name, at) => (
-              <option key={name} value={String(at)}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <select
-          className="ronin-roll-select"
-          value={view.scale.kind}
-          aria-label={t('editor.scaleKind')}
-          data-testid="roll-scale-kind"
-          onChange={(event) => {
-            void editNote({
-              do: 'setScale',
-              root: view.scale.root,
-              kind: event.target.value as (typeof KINDS)[number],
-            });
-          }}
-        >
-          {KINDS.map((kind) => (
-            <option key={kind} value={kind}>
-              {t(`editor.kinds.${kind}`)}
-            </option>
-          ))}
-        </select>
-
-        {/* ⛔ Scale FOLDING — FR-021. Hides every row that is out of key. */}
-        <button
-          type="button"
-          className="ronin-roll-button"
-          aria-pressed={folded}
-          data-testid="roll-fold"
-          title={t('editor.fold')}
-          onClick={() => {
-            setFolded(!folded);
-          }}
-        >
-          {t('editor.fold')}
-        </button>
-
-        <button
-          type="button"
-          className="ronin-roll-button"
-          aria-pressed={velocityLane}
-          data-testid="roll-velocity"
-          title={t('editor.velocity')}
-          onClick={() => {
-            setVelocityLane(!velocityLane);
-          }}
-        >
-          {t('editor.velocity')}
-        </button>
-
-        {/* ⛔ **CC lanes** — FR-021. ⚠ The picker only OPENS one; a lane the
-            pattern already has is always showing, because a curve a producer
-            cannot see is a curve they cannot find out is there. */}
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.addCcLane')}</span>
-          <select
-            className="ronin-roll-select"
-            value=""
-            data-testid="roll-cc-picker"
-            onChange={(event) => {
-              const controller = Number(event.target.value);
-              if (Number.isFinite(controller)) openCcLane(controller);
-            }}
-          >
-            <option value="">…</option>
-            {COMMON_CC.map((controller) => (
-              <option key={controller} value={String(controller)}>
-                {controller === 1
-                  ? t('editor.cc.modWheel')
-                  : controller === 11
-                    ? t('editor.cc.expression')
-                    : t('editor.ccNumbered', { controller })}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {/* ⛔ **The way INTO the drum grid** — TASK-057. The grid can turn the
-            kit off; without this nothing could turn it on, and the whole editor
-            would be reachable only by editing a project file. ⚠ It writes to
-            the TRACK, because the kit is the track's — see `Track::drum_kit`. */}
-        <button
-          type="button"
-          className="ronin-roll-button"
-          data-testid="roll-as-drums"
-          title={t('editor.drumKit')}
-          onClick={() => {
-            void editNote({ do: 'setDrumKit', track: view.track, on: true });
-          }}
-        >
-          {t('editor.drumKit')}
-        </button>
-
-        {/* ⛔ **The seven note transforms** — TASK-056, FR-021. Each is ONE
-            press and ONE press of undo. ⚠ An empty selection means the whole
-            pattern, decided at the seam so no surface can disagree. */}
-        <div className="ronin-roll-group" role="group" aria-label={t('editor.transform')}>
-          {TRANSFORMS.map((each) => (
-            <button
-              key={each}
-              type="button"
-              className="ronin-roll-button"
-              data-testid={`roll-transform-${each}`}
-              title={t(`editor.transforms.${each}`)}
-              onClick={() => {
-                void runTransform(each);
-              }}
-            >
-              {t(`editor.transforms.${each}`)}
-            </button>
-          ))}
-        </div>
-
-        {/* ⛔ **Stretch needs a number, so it gets a control rather than a
-            key.** A shortcut that guessed the factor would be one that did the
-            wrong thing quickly — which is why these two are here and not in
-            `shortcuts.ts`. */}
-        <label className="ronin-roll-field">
-          <span className="ronin-strip-input-label">{t('editor.transforms.stretch')}</span>
-          <select
-            className="ronin-roll-select"
-            value=""
-            data-testid="roll-stretch"
-            onChange={(event) => {
-              const factor = Number(event.target.value);
-              if (Number.isFinite(factor) && factor > 0) void runTransform('stretch', factor);
-            }}
-          >
-            <option value="">…</option>
-            {STRETCHES.map((factor) => (
-              <option key={factor} value={String(factor)}>
-                {factor}×
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <span className="ronin-region-fill" aria-hidden="true" />
-      </div>
+      {/* ⛔⛔ THE LAYOUT PASS (TASK-437D/437G): one row of small icons — `RollToolbar`. */}
+      <RollToolbar view={view} across={across} />
 
       {problem !== undefined && (
-        <p className="ronin-editor-problem" role="status" data-testid="editor-problem">
+        <p className="wavelyne-editor-problem" role="status" data-testid="editor-problem">
           {problem}
           <button type="button" onClick={dismissEditorProblem}>
             {t('project.dismiss')}
@@ -487,22 +253,48 @@ export function Editor() {
       )}
 
       {view.truncated && (
-        <p className="ronin-editor-problem" role="status" data-testid="editor-truncated">
+        <p className="wavelyne-editor-problem" role="status" data-testid="editor-truncated">
           {t('editor.truncated')}
         </p>
       )}
 
-      <div className="ronin-roll-body">
+      <div className="wavelyne-roll-body">
+        {/* ⛔ TASK-437T: the roll's ruler — bars, the time selection, the scrub, the markers. */}
+        <RollRuler />
         <PianoRoll />
-        {/* ⛔ **Automation, under whichever editor is open** — TASK-058. A
-            parameter belongs to a TRACK, and the clip a producer has open is
-            the one they are automating around. */}
-        <AutomationPanel />
-        <CompLanes />
-        {velocityLane && <VelocityLane />}
-        {lanes.map((controller) => (
-          <CcLane key={controller} controller={controller} />
-        ))}
+        {/* ⛔⛔ TASK-437D (the owner: *"it's piano roll is too small, the Automation lanes are
+            great"*): the lanes under the notes sit behind ONE splitter the producer drags,
+            remembered per machine (`panelSizes.editorLanes`); the roll takes the rest. */}
+        {hasLanes && <LanesSplit />}
+        {hasLanes && (
+          <div
+            className="wavelyne-roll-lanes"
+            data-testid="roll-lanes"
+            style={{ blockSize: `${String(lanesHeight)}px` }}
+          >
+            {/* ⛔ **Automation, under whichever editor is open** — TASK-058. A
+              parameter belongs to a TRACK, and the clip a producer has open is
+              the one they are automating around. */}
+            {/* ⛔ TASK-387B: not for a part — see the grid's note above. */}
+            {view.clip !== null && <AutomationPanel />}
+            {view.clip !== null && <CompLanes />}
+            {velocityLane && <VelocityLane />}
+            {/* ⛔ B5-2 and B5-3. ⚠ Under the velocity lane, in the order a producer
+              reaches for them: how hard, then how varied, then how likely. */}
+            {deviationLane && <DeviationLane />}
+            {chanceLane && <ChanceLane />}
+            {/* ⛔ TASK-437R: then where it sits and how it is tuned. */}
+            {panLane && <PanLane />}
+            {fineLane && <FineLane />}
+            {/* ⛔ TASK-437T: how hard it is let go, and its two mods. */}
+            {releaseLane && <ReleaseLane />}
+            {modXLane && <ModXLane />}
+            {modYLane && <ModYLane />}
+            {lanes.map((controller) => (
+              <CcLane key={controller} controller={controller} />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ⛔⛔ **THE VIRTUAL KEYBOARD BELONGS TO THE ROLL** — owner instruction,
@@ -515,6 +307,8 @@ export function Editor() {
           is not looking at. ⚠ Its unmount sends the all-notes-off, so closing
           the roll cannot leave a note sounding. */}
       <Keyboard />
+      {/* ⛔ TASK-437T: every number of the chosen notes, typed — over the region, in `<body>`. */}
+      <NoteProperties />
     </div>
   );
 }

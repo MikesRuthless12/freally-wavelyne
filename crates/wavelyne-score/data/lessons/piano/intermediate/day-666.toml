@@ -1,0 +1,55 @@
+day = 666
+title = "Make up a boat song"
+minutes = 25
+gate = "barc-lh666"
+
+[[step]]
+kind = "review"
+item = "day-664/t664-fm"
+text = "Warm up: F harmonic minor."
+
+[[step]]
+kind = "read"
+text = """
+Today you make up a tune of your own over the Barcarolle's rocking left hand.
+
+Use the notes of A♭ major. Give your tune a long note at the start of most bars and let it rise and fall like water. Four bars that ask, four that answer — and end the answer on A♭.
+"""
+
+[[step]]
+kind = "try"
+exercise = "barc-lh666"
+text = "First the left hand alone, to know the ground beneath your tune."
+
+[[step]]
+kind = "free"
+exercise = "barc-lh666"
+seconds = 180
+text = "The stage rocks the left hand of bars 1–8, over and over. Make up a tune above it. Keep what you like, change what you don't."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-ladder666"
+text = "Then the Barcarolle as written, up the ladder."
+
+[[exercise]]
+id = "barc-lh666"
+tempo = 66
+meter = [6, 8]
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, pedal = "legato" }
+
+[[exercise]]
+id = "barc-ladder666"
+tempo = 66
+meter = [6, 8]
+ladder = { from = 66, to = 72, step = 3 }
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h. | C5 q, F5 e, Ab5 q, F5 e | Ab5 q., F5 q, Db5 e | Db5 q, F5 e, Bb5 q, F5 e | G5 q, E5 e, C5 q, E5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q, Ab5 e, Db6 q. | Bb5 q, G5 e, Eb5 q, Db5 e | C5 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Bb1 q. 5, Bb2+Db3+F3 q. 5+3+1 | C2 q. 5, C3+E3+G3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+rit = 2
+breathe = [8]
+check = { window = 65, balance = 10, pedal = "legato" }

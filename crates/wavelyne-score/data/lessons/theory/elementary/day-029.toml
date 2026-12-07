@@ -1,0 +1,75 @@
+day = 29
+title = "Seventh chords: the 57"
+minutes = 25
+gate = "five-seven"
+
+[[step]]
+kind = "review"
+item = "day-028/review-28"
+text = "Warm up: the chart in E."
+
+[[step]]
+kind = "read"
+text = """
+Stack one more third on a triad and you get a **seventh chord**: four notes, the chord's 1, 3, 5 and 7. On the 5 of a major key that extra note makes the **dominant seventh**: in C, G–B–D–F. A chart writes it **57** ("five seven").
+
+The new note, F, is the key's 4 — and 4 leans down to 3. So now the 5 chord has two leaning notes: B rising to C, F falling to E. That's why 57 to 1 is the strongest pull in all of harmony.
+"""
+
+[[step]]
+kind = "try"
+exercise = "seven-stack"
+text = "Left hand: all four notes of 57 — G, B, D, F — then the 1 chord. Twice."
+
+[[step]]
+kind = "read"
+text = """
+A seventh chord can lose its fifth without losing its sound: the root, the third and the seventh carry it. Keyboard players often voice 57 with just three notes, close together. In C: G, B and F — and the B and F step straight into C and E.
+"""
+
+[[step]]
+kind = "try"
+exercise = "five-seven"
+text = "In C: 1 4 57 1, then 6- 2- 57 1. The stage voices each 57 with three notes; follow it."
+
+[[step]]
+kind = "timed"
+exercise = "five-seven"
+text = "In time. Listen to each 57 lean into the 1."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and stretch your fingers wide."
+
+[[step]]
+kind = "try"
+exercise = "dom7-arp"
+text = "The 57 of C broken, from G: G, B, D, F, G and back. Hear the F rub against the G."
+
+[[step]]
+kind = "chart"
+style = "country-pop"
+seed = 29
+text = "Look for a 7 after a 5: that's the 57. Which chord follows it, every time?"
+
+[[step]]
+kind = "read"
+text = """
+The 57 is the first of several seventh chords. Tomorrow, the minor ones — and a three-chord road home that's everywhere in jazz and R&B.
+"""
+
+[[exercise]]
+id = "seven-stack"
+tempo = 60
+meter = [4, 4]
+left = "G2+B2+D3+F3 w 5+3+2+1 | C3+E3+G3 w 5+3+1 | G2+B2+D3+F3 w 5+3+2+1 | C3+E3+G3 w 5+3+1"
+
+[[exercise]]
+id = "five-seven"
+tempo = 72
+chords = { key = "C", numbers = "1 4 57 1 6- 2- 57 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "dom7-arp"
+tempo = 72
+arpeggio = { key = "G", mode = "major", octaves = 1, hand = "right", span = "octave", chord = "dominant-7" }

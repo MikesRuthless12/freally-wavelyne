@@ -1,0 +1,44 @@
+day = 34
+title = "The whole song"
+minutes = 30
+gate = "song-one-form"
+
+[[step]]
+kind = "review"
+item = "day-031/hook-tune"
+text = "Warm up: the hook tune in C minor."
+
+[[step]]
+kind = "read"
+text = """
+A rap song's usual shape: an **intro** of four or eight bars with the beat alone, then **verse, hook, verse, hook**. Many songs add a last hook or a short **outro**; some put a bridge before the last hook, which in rap is often the beat on its own for a few bars, a breather before the end.
+
+Your generated song already has sections in a shape like this. Today you make it Song 1's own. Switch the Melody off in the intro so the beat plays alone (a part switched off in one section keeps its clip). If the song has a bridge, keep it as a beat break with the Melody off, or delete it.
+
+Four checks look at the shape. *Verse–chorus form*: verses and hooks alternate, at least two of each. *Hook returns*: the hook comes round at least three times. *Intro 8*: an intro of eight bars at most. *Fours*: every section is a multiple of four bars long.
+"""
+
+[[step]]
+kind = "make"
+id = "song-one-form"
+tool = "flow"
+text = "Shape Song 1: the intro with the Melody switched off, verse, hook, verse, hook, and a last hook, every section a multiple of four bars."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "intro:8", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand up and play the song from the top while you stretch."
+
+[[step]]
+kind = "make"
+id = "every-hook"
+tool = "flow"
+text = "Type the hook's words into every hook and tap each one, then play the whole song from the top without stopping."
+targets = ["title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "read"
+text = """
+Listen to the whole song once as if someone else wrote it. Where does your attention drift? Where does it lean in? Note the places, but change nothing yet: tomorrow is the finishing Day. Save a version called *Song 1, whole*.
+"""

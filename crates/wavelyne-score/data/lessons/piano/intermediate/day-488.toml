@@ -1,0 +1,51 @@
+day = 488
+title = "E minor and D minor arpeggios, hands together"
+minutes = 25
+gate = "arp-em-ht"
+
+[[step]]
+kind = "review"
+item = "day-487/so-c"
+text = "Warm up: the Sonatina, bars 17–24."
+
+[[step]]
+kind = "read"
+text = "Two more minor arpeggios join hands. Both use the familiar fingering — right 1 2 3, 1 2 3 5; left 5 4 2 1, 4 2 1 — and in both the left hand's 4 lands on the chord's third: G in E minor, F in D minor."
+
+[[step]]
+kind = "try"
+exercise = "arp-em-ht"
+text = "E minor arpeggio, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "arp-em-ht"
+text = "In time, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "arp-dm-ht"
+text = "D minor arpeggio, both hands."
+
+[[step]]
+kind = "timed"
+exercise = "arp-dm-ht"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "arp-em-ht"
+tempo = 52
+arpeggio = { key = "E", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "arp-dm-ht"
+tempo = 52
+arpeggio = { key = "D", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+ladder = { from = 48, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }

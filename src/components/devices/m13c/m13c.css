@@ -1,0 +1,486 @@
+/*
+ * ⛔ Wavelyne Pitch Delay's, Lo-Fi's and Stutter's faces — TASK-654. THE LAYOUT PASS's look
+ * (direction C, Hardware Modern; design-system/freally-wavelyne/MASTER.md): groups split by
+ * rules, never boxes in boxes; pictures in recessed display windows; the knobs the fleet's.
+ * ⚠ Logical properties throughout, so Arabic runs right to left — but time (the repeats, the
+ * steps) and a pad's two axes run left to right in every language, as the roll's time axis does.
+ * ⚠ Both themes from the tokens alone; no motion but the kit's, which reduced motion makes instant.
+ */
+
+.wavelyne-m13c-face {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.wavelyne-m13c-head,
+.wavelyne-m13c-main,
+.wavelyne-m13c-row,
+.wavelyne-m13c-live,
+.wavelyne-m13c-motion,
+.wavelyne-m13c-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.wavelyne-m13c-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.wavelyne-m13c-main {
+  gap: 8px 16px;
+}
+
+.wavelyne-m13c-pictures {
+  align-items: center;
+}
+
+.wavelyne-m13c-toolbar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+/* ── One control: its engraved name over it ─────────────────────────────── */
+.wavelyne-m13c-control {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ⛔ MASTER rule 9: a name wraps before it would truncate — the longest locale's fits. */
+.wavelyne-m13c-name {
+  max-inline-size: 9em;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.wavelyne-m13c-note,
+.wavelyne-m13c-said {
+  max-inline-size: 64ch;
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.wavelyne-m13c-said {
+  color: var(--color-error);
+}
+
+/* ── Sections: a tab rail and its panel ─────────────────────────────────── */
+.wavelyne-m13c-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wavelyne-m13c-sections > .wavelyne-kit-tabs {
+  flex-wrap: wrap;
+  align-self: flex-start;
+}
+
+.wavelyne-m13c-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 4px;
+}
+
+/* ── A meter that says its number ───────────────────────────────────────── */
+.wavelyne-m13c-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wavelyne-m13c-meter-track {
+  position: relative;
+  display: inline-block;
+  inline-size: 72px;
+  block-size: 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-well);
+}
+
+/* A bipolar meter's centre, so a bar that leans either way reads against it. */
+.wavelyne-m13c-meter-track[data-bipolar='true']::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 0.5px);
+  inline-size: 1px;
+  background: var(--color-ctl-line-hover);
+  content: '';
+}
+
+.wavelyne-m13c-meter-fill {
+  position: absolute;
+  inset-block: 0;
+  background: var(--color-primary-ink);
+}
+
+.wavelyne-m13c-meter-text {
+  min-inline-size: 4.5em;
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Pitch Delay: the repeats, the voice ring, the morph pad ─────────────── */
+.wavelyne-m13c-stairs {
+  direction: ltr;
+  inline-size: min(100%, 320px);
+  block-size: 96px;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-m13c-stairs-axis {
+  stroke: var(--color-display-label);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-m13c-stairs-dry {
+  stroke: var(--color-display-label);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-m13c-stairs-note {
+  stroke: var(--color-display-ink);
+  stroke-linecap: butt;
+  vector-effect: non-scaling-stroke;
+}
+
+.wavelyne-m13c-ring {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-m13c-ring-led {
+  fill: var(--color-led-off);
+  stroke: var(--color-led-ring);
+  stroke-width: 0.8;
+}
+
+.wavelyne-m13c-ring-led[data-lit='true'] {
+  fill: var(--color-primary);
+  stroke: var(--color-primary-ink);
+}
+
+.wavelyne-m13c-ring-count {
+  fill: var(--color-display-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.wavelyne-m13c-pad {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 168px;
+  block-size: 120px;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 7px;
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  direction: ltr;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wavelyne-m13c-pad:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Where the controls sit: a ring. */
+.wavelyne-m13c-pad-set {
+  position: absolute;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-start: -7px;
+  margin-block-end: -7px;
+  border: 2px solid var(--color-display-label);
+  border-radius: 50%;
+}
+
+/* Where the engine's morph is now: a dot. */
+.wavelyne-m13c-pad-now {
+  position: absolute;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-start: -4px;
+  margin-block-end: -4px;
+  border-radius: 50%;
+  background: var(--color-display-ink);
+  box-shadow: var(--kit-display-glow);
+}
+
+/* ── Lo-Fi: the six modules in a row ────────────────────────────────────── */
+.wavelyne-m13c-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wavelyne-m13c-module {
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.wavelyne-m13c-module > .wavelyne-kit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── Stutter: the lanes and their steps ─────────────────────────────────── */
+.wavelyne-m13c-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.wavelyne-m13c-lanes {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Level with the step numbers' row, so each name sits beside its own steps. */
+.wavelyne-m13c-grid-corner {
+  block-size: 16px;
+}
+
+.wavelyne-m13c-lane {
+  position: relative;
+  box-sizing: border-box;
+  block-size: 24px;
+  min-inline-size: 7.5em;
+  padding-inline: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-text-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.wavelyne-m13c-lane:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-m13c-lane[aria-checked='true'],
+.wavelyne-m13c-lane[aria-checked='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-cap-latched);
+  color: var(--color-primary-ink);
+}
+
+/* ⛔ A lane with blocks on this pattern: a dot at its end — a shape, never a colour alone. */
+.wavelyne-m13c-lane[data-used='true']::after {
+  position: absolute;
+  inset-block-start: calc(50% - 2.5px);
+  inset-inline-end: 5px;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+  content: '';
+}
+
+.wavelyne-m13c-lane:focus-visible,
+.wavelyne-m13c-cell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.wavelyne-m13c-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  padding-block-end: 4px;
+  overflow-x: auto;
+  direction: ltr;
+}
+
+.wavelyne-m13c-steps-numbers,
+.wavelyne-m13c-steps-row,
+.wavelyne-m13c-gate-steps {
+  display: flex;
+  gap: 2px;
+  direction: ltr;
+}
+
+.wavelyne-m13c-step-number {
+  flex: none;
+  inline-size: 22px;
+  block-size: 16px;
+  color: var(--color-text-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  text-align: center;
+}
+
+.wavelyne-m13c-step-number[data-beat='true'],
+.wavelyne-m13c-cell[data-beat='true'] {
+  margin-inline-start: 4px;
+}
+
+.wavelyne-m13c-step-number[data-beat='true']:first-child,
+.wavelyne-m13c-cell[data-beat='true']:first-child {
+  margin-inline-start: 0;
+}
+
+/* ⛔ The engine's step: its number bold and underlined — a shape, never a colour alone. */
+.wavelyne-m13c-step-number[data-now='true'] {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: underline 2px;
+}
+
+.wavelyne-m13c-cell {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 24px;
+  padding: 0;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 3px;
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-text-2);
+  cursor: pointer;
+}
+
+.wavelyne-m13c-cell:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.wavelyne-m13c-cell[aria-pressed='true'],
+.wavelyne-m13c-cell[aria-pressed='true']:hover:not(:disabled) {
+  border-color: var(--color-primary-ink);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* A block's first step: a notch on its start edge (time runs left to right). */
+.wavelyne-m13c-cell[data-start='true'] {
+  box-shadow: inset 3px 0 0 var(--color-on-primary);
+}
+
+/* ⛔ The engine's step, down every lane: a bar along the cell's foot. */
+.wavelyne-m13c-cell[data-now='true'] {
+  border-block-end-width: 3px;
+  border-block-end-color: var(--color-text);
+}
+
+/* ⛔ A block holding a step lock: a bar along its start step's head (the playhead's is its foot). */
+.wavelyne-m13c-cell[data-locked='true'] {
+  border-block-start-width: 3px;
+  border-block-start-color: var(--color-text);
+}
+
+/* ── The seams' editors: a held value and the button that lets it go, side by side ─ */
+.wavelyne-m13c-held {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+/* Lo-Fi: a module's place and lock, beside its name's row. */
+.wavelyne-m13c-module-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Pitch Delay: the corners' and the shapes' editor, under the pad. */
+.wavelyne-m13c-motion-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── ⛔⛔ THE DISPLAY'S PEN (TASK-679I; the owner, 2026-11-16: "ensure you finish every single
+   stock plugin with the kit that you made and ensure that they all look phenomenal") ──────────
+   Every picture's window is the display's GLASS, as the look's screens are: lit faintly in the
+   family's accent from its top, sunk in the chassis. Every drawn line is LIT: the accent, round
+   at its joins, a tight glow and a wide one in the dark theme (none in the light, as an LCD's). */
+.wavelyne-m13c-pad,
+.wavelyne-m13c-ring,
+.wavelyne-m13c-stairs {
+  border: 1px solid var(--color-ctl-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      120% 150% at 28% 0%,
+      color-mix(in srgb, var(--look-accent, var(--color-display-ink)) 9%, transparent),
+      transparent 62%
+    ),
+    var(--color-display-bg);
+  box-shadow:
+    var(--kit-well-shadow),
+    0 1px 0 var(--kit-lit-edge);
+}
+
+.wavelyne-m13c-stairs-note {
+  stroke: var(--look-accent, var(--color-display-ink));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+      0 0 2px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) var(--look-glow),
+          transparent
+        )
+    )
+    drop-shadow(
+      0 0 6px
+        color-mix(
+          in srgb,
+          var(--look-accent, var(--color-display-ink)) calc(var(--look-glow) * 0.6),
+          transparent
+        )
+    );
+}

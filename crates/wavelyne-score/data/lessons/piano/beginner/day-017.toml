@@ -1,0 +1,67 @@
+day = 17
+title = "Naming the distances"
+minutes = 25
+gate = "intervals-tune"
+
+[[step]]
+kind = "review"
+item = "day-016/mary"
+text = "Warm up: Mary Had a Little Lamb."
+
+[[step]]
+kind = "read"
+text = """
+The distance between two notes is an **interval**. Count both notes and everything between them: from C to D is a **2nd**, C to E a **3rd**, C to F a **4th**, C to G a **5th**. In a five-finger position, the interval matches the fingers: from 1 to 3 is a 3rd, from 1 to 5 a 5th.
+
+On the staff: a 2nd goes line to space, a 3rd line to line (or space to space), a 4th line to space again but farther, a 5th line to line, skipping one between.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "intervals-up"
+view = "top"
+
+[[step]]
+kind = "try"
+exercise = "intervals-up"
+text = "From C: a 2nd, a 3rd, a 4th, a 5th — each played as two notes, one after the other."
+
+[[step]]
+kind = "try"
+exercise = "intervals-lh"
+text = "The same from the left hand's C."
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and breathe."
+
+[[step]]
+kind = "try"
+exercise = "intervals-tune"
+text = "A tune built from all four distances. Say each interval to yourself as you play."
+
+[[step]]
+kind = "timed"
+exercise = "intervals-tune"
+text = "In time."
+
+[[exercise]]
+id = "intervals-up"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, C4 h 1 | C4 q 1, E4 q 3, C4 h 1 | C4 q 1, F4 q 4, C4 h 1 | C4 q 1, G4 q 5, C4 h 1"
+check = { window = 120 }
+
+[[exercise]]
+id = "intervals-lh"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, D3 q 4, C3 h 5 | C3 q 5, E3 q 3, C3 h 5 | C3 q 5, F3 q 2, C3 h 5 | C3 q 5, G3 q 1, C3 h 5"
+check = { window = 120 }
+
+[[exercise]]
+id = "intervals-tune"
+tempo = 72
+meter = [4, 4]
+right = "C4 q 1, G4 q 5, F4 q 4, E4 q 3 | D4 q 2, F4 q 4, E4 h 3 | C4 q 1, E4 q 3, G4 q 5, D4 q 2 | C4 w 1"
+check = { window = 120 }

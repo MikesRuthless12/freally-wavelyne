@@ -1,0 +1,88 @@
+day = 28
+title = "Review: the fourth week"
+minutes = 25
+review = true
+gate = "week-four-line"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: G major and the second position, the dotted quarter, E minor, the kick drum and the backbeat, approach notes, and a tune with a pickup. Each comes back once; then a new line uses the dotted rhythm and approach notes together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/g-major-line"
+text = "The line in G."
+
+[[step]]
+kind = "review"
+item = "day-023/dotted-groove"
+text = "The dotted groove."
+
+[[step]]
+kind = "review"
+item = "day-024/e-minor-groove"
+text = "E minor rock."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the bass down, stand, and stretch."
+
+[[step]]
+kind = "review"
+item = "day-025/backbeat-groove"
+text = "The backbeat groove."
+
+[[step]]
+kind = "review"
+item = "day-026/approach-song"
+text = "Approach notes in G."
+
+[[step]]
+kind = "review"
+item = "day-027/susanna"
+text = "Oh! Susanna, from the staff."
+
+[[step]]
+kind = "read"
+text = """
+The new line, in the second position: **C, Am, Dm, G**, twice. Every bar starts with a dotted quarter and an eighth on the root, then two notes that lead, a step at a time, into the next chord: B into A, E into D, A into G, B into C.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-four-line"
+view = "front"
+text = "C, Am, Dm, G: dotted roots and walking steps."
+
+[[step]]
+kind = "try"
+exercise = "week-four-line"
+text = "Wait mode first: see how each bar leads into the next."
+
+[[step]]
+kind = "timed"
+exercise = "week-four-line"
+text = "In time, the click on two and four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-four-line"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Four weeks. The next two Days are the **checkpoint**: everything in the Beginner section, in two parts.
+"""
+
+[[exercise]]
+id = "week-four-line"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 64, to = 88, step = 4 }
+bass = "3:3 q. 2, 3:3 e 2, 1:0 q, 3:2 q 1 | 3:0 q., 3:0 e, 3:3 q 2, 2:2 q 1 | 2:0 q., 2:0 e, 2:3 q 2, 3:0 q | 4:3 q. 2, 4:3 e 2, 2:0 q, 3:2 q 1 | 3:3 q. 2, 3:3 e 2, 1:0 q, 3:2 q 1 | 3:0 q., 3:0 e, 3:3 q 2, 2:2 q 1 | 2:0 q., 2:0 e, 2:3 q 2, 3:0 q | 4:3 q. 2, 4:3 e 2, 2:0 q, 3:2 q 1 | 3:3 w 2"
+check = { window = 150 }

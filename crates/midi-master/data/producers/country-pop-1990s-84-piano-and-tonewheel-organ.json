@@ -1,0 +1,246 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "country-pop-1990s-84-piano-and-tonewheel-organ",
+  "type": "producer",
+  "name": "Country Pop 1990s · 84 BPM · piano and tonewheel organ",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "country-pop"
+  ],
+  "era": "1990-2010",
+  "genres": [
+    "country-pop",
+    "country",
+    "producer"
+  ],
+  "relatedGenres": [
+    "country-pop",
+    "country-shuffle",
+    "pop-2000s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 52,
+      "max": 148,
+      "mode": 84
+    },
+    "scales": {
+      "values": [
+        "major",
+        "major_pentatonic",
+        "mixolydian",
+        "dorian"
+      ],
+      "weights": [
+        6,
+        2,
+        1,
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.71,
+      "velocityVar": 0.21,
+      "timingJitterMs": {
+        "kick": 6,
+        "snare": 8,
+        "rim": 8,
+        "tom": 9,
+        "ride": 7
+      }
+    }
+  },
+  "drums": {
+    "velocityTiers": {
+      "accent": [
+        90,
+        108
+      ],
+      "main": [
+        58,
+        78
+      ],
+      "ghost": [
+        20,
+        34
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        1,
+        3
+      ],
+      "anchors": [
+        "1",
+        "3"
+      ],
+      "syncopation": 0.05,
+      "offbeat8thShare": 0.04
+    },
+    "snare": {
+      "crossStickVerses": true,
+      "ghost": {
+        "prob": 0.27,
+        "pos": [
+          "1a",
+          "2e",
+          "3a",
+          "4a"
+        ],
+        "vel": [
+          0.1,
+          0.24
+        ]
+      }
+    },
+    "hihat": {
+      "base": "8th",
+      "fillDensity": 0.09,
+      "openHat": {
+        "prob": 0.09,
+        "pos": [
+          "4&"
+        ],
+        "perBar": [
+          0,
+          1
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tomHigh",
+        "tomLow",
+        "ride",
+        "shaker"
+      ],
+      "densityPerBar": [
+        1,
+        4
+      ],
+      "gainOffsetDb": -7,
+      "tambourine": false
+    },
+    "fills": {
+      "smallEveryBars": 16,
+      "bigEveryBars": 16,
+      "fillBeforeSection": false
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "ii",
+          "V"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 2
+      }
+    ],
+    "extensions": {
+      "triad": 0.4,
+      "seventh": 0.48,
+      "ninth": 0.12
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        77
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        4
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      54,
+      80
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "contour": {
+      "riff": 0.08,
+      "descend": 0.38,
+      "arch": 0.54
+    },
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.07,
+    "articulation": "legato",
+    "emptyBarBias": 0.16,
+    "octaveJumpProb": 0.03,
+    "timbreHint": "piano_and_b3"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.38,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.38,
+    "rhythm": "independent_riff",
+    "register": [
+      26,
+      49
+    ],
+    "passingTones": [
+      "P5",
+      "M3",
+      "M2",
+      "M6",
+      "m7",
+      "P4"
+    ],
+    "anticipationProb": 0.16
+  }
+}

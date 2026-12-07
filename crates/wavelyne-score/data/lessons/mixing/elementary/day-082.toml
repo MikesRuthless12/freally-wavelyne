@@ -1,0 +1,39 @@
+day = 82
+title = "Lo-fi: warm and worn"
+minutes = 30
+gate = "lofi-mix"
+
+[[step]]
+kind = "read"
+text = """
+Lo-fi hip-hop sounds deliberately imperfect: dull at the top, warm and saturated in the middle, set in a small, soft room. The drums are present but rounded rather than crisp, and the whole loop is relaxed, often a little quieter than other styles (Day 68).
+
+The tools are the ones you know: High turned down, Heat for warmth, Room for the small space, gentle compression or none. The care is in leaving the groove alive. A lo-fi mix that is dull everywhere loses its kick and its swing; one that is warm on the chords and counter, with the drums and bass left a little clearer, keeps both.
+"""
+
+[[step]]
+kind = "make"
+id = "lofi-mix"
+tool = "mixer"
+text = "Mix the loop warm and worn: High down and some Heat on the chords and counter, Room on the chords, the melody leading by at least 1 LU, peaks at −6 dBFS or under."
+start = { style = "lofi-hiphop", seed = 82, bars = 8 }
+targets = ["eq:chords:high-cut", "eq:counter:high-cut", "send:chords:room", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "lofi-print"
+tool = "mixer"
+text = "Set the print at a calm −16 LUFS within 1 LU, true peak at −1 dBTP or under."
+start = { style = "lofi-hiphop", seed = 82, bars = 8 }
+targets = ["lufs:-16:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "groove-note"
+tool = "notebook"
+text = "One line: what you left clear so the groove stayed alive."
+targets = ["words:8"]

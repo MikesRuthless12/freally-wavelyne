@@ -1,0 +1,48 @@
+day = 54
+title = "The contrast audit"
+minutes = 30
+gate = "audit-notes"
+
+[[step]]
+kind = "read"
+text = """
+An audit is a careful look at what's there, with numbers where they help. Today you check the contrast in all four songs — measures, not opinions — and write down what you find. You'll fix things later in the week; today is for looking.
+
+For the two verse–chorus songs, the grade's contrast check gives you the numbers. For the AABA and the blues, you listen and describe.
+"""
+
+[[step]]
+kind = "make"
+id = "audit1"
+tool = "song"
+text = "Song 1, from its latest version: Check the contrast, and note its three numbers."
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "audit2"
+tool = "song"
+text = "Song 2, from 'Song 2 – v3': Check the contrast, and note its three numbers."
+start = { style = "dance-pop", seed = 215, song = true }
+targets = ["grade:contrast", "energy:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch between songs."
+
+[[step]]
+kind = "make"
+id = "audit3"
+tool = "song"
+text = "Song 3, from 'Song 3 – finished': play an A into the B. Listen for what changes — register, chords, parts, rhythm."
+minutes = 3
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "audit-notes"
+tool = "notebook"
+text = "A line per song: what changes between its sections, and by how much. For the blues, write how verse 3 differs from verse 1."
+targets = ["items:4"]

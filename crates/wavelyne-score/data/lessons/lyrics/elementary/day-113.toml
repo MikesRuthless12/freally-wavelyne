@@ -1,0 +1,53 @@
+day = 113
+title = "Rhyme inside the line"
+minutes = 30
+gate = "verse-one"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a skipping rope. The slap on the ground, the count, the chant that keeps the time, the sting of a missed jump."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+So far your rhymes have sat at the ends of lines. An **internal rhyme** sits inside one: a word in the middle chiming with the line's last word, or two words close together chiming with each other. *We took the slow lane, the low lane, the long way round.* The ear hears the chimes as rhythm, and the line bounces.
+
+Internal rhymes turn up wherever words are meant to move: up-tempo pop, funk, the clever songs of the old stage shows, and above all rap. The lyric lane shows a section's internal rhymes when you ask for them.
+
+Lyric thirteen is a verse–chorus song in the first person, *I* or *we*, and its Verses are where the chimes will live.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-one"
+tool = "lyrics"
+minutes = 12
+start = { style = "funk", seed = 113, song = true }
+text = "Start a new song from today's example and make the first Verse eight bars. Write four lines, two bars each, in the first person, with at least two internal rhymes, and ask the lane to show them."
+targets = ["lines:verse:4", "pov:verse:first", "fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Jog on the spot for twenty seconds, counting out loud, then shake out your arms."
+
+[[step]]
+kind = "read"
+text = "An internal rhyme is heard best on a stressed syllable, where the beat already leans. A chime on *the* or *of*, or on the weak half of a word, slips by unheard. Look at where yours fall on the lane: the stressed syllables are marked."
+
+[[step]]
+kind = "make"
+id = "on-the-beat"
+tool = "lyrics"
+text = "Move or swap words until every internal rhyme in the first Verse sits on a stressed syllable. Play the Verse and listen for the chimes."
+targets = ["stress:85", "fits"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Lyric thirteen, verse 1*. One line: your favourite chime and where in the bar it lands."
+targets = ["words:12"]

@@ -1,0 +1,110 @@
+day = 1249
+title = "The whole technique list"
+minutes = 30
+gate = "t-fsdim"
+
+[[step]]
+kind = "read"
+text = """
+Today the whole technique list in the checkpoint's order, with only short pauses between. Before each item, take one breath and picture the first fingers. Afterwards, note the one that felt least secure: it goes first in tomorrow's warm-up.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t-bb"
+text = "B flat major in sixteenths, hands together, up to ♩ = 60."
+
+[[step]]
+kind = "timed"
+exercise = "t-csm"
+text = "C sharp harmonic minor, hands together, in eighths."
+
+[[step]]
+kind = "timed"
+exercise = "t-e3"
+text = "E major a third apart."
+
+[[step]]
+kind = "timed"
+exercise = "t-gm6"
+text = "G harmonic minor a sixth apart: the left hand from B flat, the right from G."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "t-chrom"
+text = "The chromatic scale from E flat, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-arp"
+text = "The A flat major arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-d7"
+text = "The dominant seventh on D — D, F sharp, A, C — hands together."
+
+[[step]]
+kind = "timed"
+exercise = "t-fsdim"
+text = "The diminished seventh on F sharp — F sharp, A, C, E flat — hands together."
+
+[[exercise]]
+id = "t-bb"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-csm"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-e3"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-gm6"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "G", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-chrom"
+tempo = 108
+ladder = { from = 108, to = 116, step = 4 }
+scale = { key = "Eb", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-arp"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+arpeggio = { key = "Ab", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-d7"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "D", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 50, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t-fsdim"
+tempo = 84
+ladder = { from = 84, to = 92, step = 4 }
+arpeggio = { key = "F#", mode = "minor", octaves = 2, hand = "both", span = "octave", chord = "diminished-7" }
+check = { window = 50, spread = 40, touch = "legato" }

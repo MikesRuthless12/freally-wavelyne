@@ -1,0 +1,43 @@
+day = 1107
+title = "Swing at a slow tempo"
+minutes = 25
+gate = "bl-swing"
+
+[[step]]
+kind = "review"
+item = "day-1105/bl-all"
+text = "Warm up: Blue Hour."
+
+[[step]]
+kind = "read"
+text = """
+Swing at a slow tempo is easy to overdo. In a ballad the long–short eighths are relaxed, almost lazy, and the melody can sit a hair behind the beat. Keep the left hand's chords exactly on the beat as an anchor, and let the melody lean back against them.
+
+Breathe at the end of bar 8, where the melody rests, and let the last two bars slow down.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bl-swing"
+text = "Blue Hour, leaning back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bl-swing"
+text = "In time, up to ♩ = 66."
+
+[[exercise]]
+id = "bl-swing"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 58, to = 66, step = 4 }
+swing = true
+rit = 2
+breathe = [8]
+right = "A4 q., C5 e, E5 h | F5 q., E5 e, D5 q, C5 q | Bb4 q., D5 e, F5 h | E5 q, D5 q, Bb4 h | C5 q., E5 e, G5 h | F#5 q, E5 q, C5 h | F5 q, D5 q, Bb4 q, A4 q | G4 h., r q | A4 q., C5 e, E5 h | Eb5 q., D5 e, C5 h | D5 q, F5 q, A5 h | Ab5 q., G5 e, F5 h | E5 q., D5 e, C5 h | D5 q., F#5 e, A5 h | G5 q, F5 q, E5 q, Bb4 q | A4 w"
+left = "E3+G3+A3+C4 w | F3+A3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | G3+B3+C4+E4 w | F#3+B3+C4+E4 w | F3+A3+Bb3+D4 w | E3+A3+Bb3+D4 w | E3+G3+A3+C4 w | Eb3+G3+A3+C4 w | D3+F3+A3+C4 w | Db3+F3+Ab3+C4 w | C3+E3+G3+B3 w | C3+E3+F#3+B3 w | Bb2+D3+F3+A3 h, Bb2+D3+E3+A3 h | E3+G3+A3+D4 w"
+check = { window = 60, balance = 10, pedal = "legato" }

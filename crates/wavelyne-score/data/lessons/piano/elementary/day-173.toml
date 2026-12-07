@@ -1,0 +1,44 @@
+day = 173
+title = "Technique Day"
+minutes = 25
+gate = "tech-chromatic"
+
+[[step]]
+kind = "read"
+text = "A technique Day: scales, arpeggios and the chromatic scale — every one on its ladder."
+
+[[step]]
+kind = "review"
+item = "day-143/tech-g-together"
+text = "G major hands together."
+
+[[step]]
+kind = "review"
+item = "day-106/am-two-rh"
+text = "A harmonic minor, two octaves, right hand."
+
+[[step]]
+kind = "review"
+item = "day-099/f-two-rh"
+text = "F major, two octaves, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-109/arp-c-lh"
+text = "The C arpeggio, left hand."
+
+[[step]]
+kind = "timed"
+exercise = "tech-chromatic"
+text = "The chromatic scale in contrary motion: both thumbs on D, the hands moving apart."
+
+[[exercise]]
+id = "tech-chromatic"
+tempo = 54
+meter = [4, 4]
+scale = { key = "D", mode = "chromatic", octaves = 1, hand = "both", contrary = true, length = "e" }
+check = { window = 80, spread = 60 }

@@ -1,0 +1,82 @@
+day = 40
+title = "The skip"
+minutes = 25
+gate = "dotted-eighth"
+
+[[step]]
+kind = "review"
+item = "day-039/bar-two-click"
+text = "Warm up: dotted quarters with the click every other bar."
+
+[[step]]
+kind = "read"
+text = """
+The dot works on eighths too. A **dotted eighth** lasts three sixteenths, and a single sixteenth fills the rest of the beat. Count "1 e & a" and play on "1" and "a": a long note, then a short one tucked right up against the next beat. It sounds like a skip.
+
+Keep the short note short. A sixteenth on "a" is quicker and closer to the next beat than it feels, and if it drifts earlier the rhythm goes soft and lazy. Think of it as belonging to the beat it leads into.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "skip-pairs"
+slow = true
+text = "Slowly: the skip, “1 (e &) a, 2”. Hear the short note hurry into the next beat."
+
+[[step]]
+kind = "timed"
+exercise = "skip-pairs"
+text = "Count “1 e & a” out loud and play on “1” and “a” only."
+
+[[step]]
+kind = "watch"
+exercise = "even-or-skip"
+text = "Even eighths and skips side by side. Listen to the difference."
+
+[[step]]
+kind = "timed"
+exercise = "even-or-skip"
+text = "Even eighths on “1” and “&”, skips on “1” and “a”. Keep the two clearly different."
+
+[[step]]
+kind = "break"
+text = "Stand up and skip, or just step, on the spot a few times: long, short, long, short."
+
+[[step]]
+kind = "watch"
+exercise = "dotted-eighth"
+text = "Eight bars of skips mixed with eighths, quarters and longer notes."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-eighth"
+text = "Every sixteenth on its “a”, crisp and late, never early."
+
+[[step]]
+kind = "perform"
+exercise = "dotted-eighth"
+text = "One take, the skips sharp and the beat steady."
+
+[[exercise]]
+id = "skip-pairs"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e. s e. s q q | e. s e. s h | e. s q e. s q | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "even-or-skip"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e e e e e. s e. s | e e e. s h | e. s e. s e e e e | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "dotted-eighth"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 54, to = 66, step = 4 }
+rhythm = { key = "C4", pattern = "e. s q e. s q | e. s e. s e. s q | q e. s h | e. s e e q q | e. s e. s e e e. s | h e. s q | e e e. s e. s q | w" }
+check = { held = 0.8 }

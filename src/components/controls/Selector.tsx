@@ -28,6 +28,7 @@ export function Selector<T extends string>({
   options,
   onChange,
   disabled = false,
+  hint,
   testId,
 }: {
   label: string;
@@ -36,27 +37,47 @@ export function Selector<T extends string>({
   options: readonly SelectorOption<T>[];
   onChange: (value: T) => void;
   disabled?: boolean;
+  /**
+   * ⛔ **The *why*, for a list with no room to draw it** — as the Toggle's: said to a screen
+   * reader as the list's description, and shown to the pointer as the row's tooltip.
+   */
+  hint?: string | undefined;
   testId?: string;
 }) {
   const id = useId();
+  // ⛔ The description is the select's own, read with it — the same defect class
+  // the Toggle fixed (CRF-4): a description beside a control and linked to
+  // nothing is said to nobody (fix review, 2026-10-09).
+  const descriptionId = description === undefined ? undefined : `${id}-description`;
+  const hintId = hint === undefined ? undefined : `${id}-hint`;
+  const describedBy =
+    [descriptionId, hintId].filter((part) => part !== undefined).join(' ') || undefined;
 
   return (
-    <div className="ronin-field-row">
-      <span className="ronin-field-text">
-        <label className="ronin-field-label" htmlFor={id}>
+    <div className="wavelyne-field-row" title={hint}>
+      <span className="wavelyne-field-text">
+        <label className="wavelyne-field-label" htmlFor={id}>
           {label}
         </label>
         {description !== undefined && (
-          <span className="ronin-field-description">{description}</span>
+          <span id={descriptionId} className="wavelyne-field-description">
+            {description}
+          </span>
+        )}
+        {hint !== undefined && (
+          <span id={hintId} className="wavelyne-visually-hidden">
+            {hint}
+          </span>
         )}
       </span>
 
       <select
         id={id}
+        aria-describedby={describedBy}
         value={value}
         disabled={disabled}
         data-testid={testId}
-        className="ronin-select"
+        className="wavelyne-select"
         onChange={(event) => {
           // ⚠ The cast is safe because the options are the only source of
           // values a `<select>` can produce, and they are typed `T`.

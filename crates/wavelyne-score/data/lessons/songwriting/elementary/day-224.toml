@@ -1,0 +1,29 @@
+day = 224
+title = "Review: the brief, delivered"
+minutes = 25
+review = true
+gate = "brief-review"
+
+[[step]]
+kind = "read"
+text = "Review Day. You wrote a song to someone else's brief, delivered it on time, and answered notes. Play both versions, and think about what the limits did to your choices."
+
+[[step]]
+kind = "make"
+id = "brief-review"
+tool = "song"
+minutes = 9
+text = "Play *revised* from start to finish, then Check it against the brief's form and title."
+targets = ["form:verse-chorus-bridge", "title:hook", "stress:75", "grade:contrast"]
+
+[[step]]
+kind = "make"
+id = "brief-lessons"
+tool = "notebook"
+minutes = 5
+text = "Three lines: one choice the brief made for you, one the deadline made for you, and one you'd make differently with more time."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "The film song goes into your portfolio as your song written to a brief. Next week: finishing whatever is still unfinished."

@@ -1,0 +1,65 @@
+day = 1001
+title = "A new stretch: music that sings"
+minutes = 25
+review = true
+gate = "rev1001-eb"
+
+[[step]]
+kind = "read"
+text = """
+Today opens a new stretch. You now know every major and minor key, the diminished seventh, and scales a third apart. The weeks ahead turn to music that sings: **Romantic character pieces**, each painting one mood — an evening song, a night piece, a waltz, a spinning wheel.
+
+Three skills carry them. **Rubato**, the give and take of time that lets a phrase breathe. The **pedal**, changed with every harmony so the sound stays clear. And **balance**, the melody singing over a quiet accompaniment. You'll also play **duets** with the stage: it takes one part, you take the other.
+
+First, a review Day: what's due, the scale of the new piece's key, and some reading.
+"""
+
+[[step]]
+kind = "review"
+item = "due"
+text = "First, whatever the review says is due."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And the next."
+
+[[step]]
+kind = "timed"
+exercise = "rev1001-eb"
+text = "E♭ major, two octaves, hands together: even eighths, no bump where the thumbs pass."
+
+[[step]]
+kind = "break"
+text = "A short break. Stand up, roll your shoulders, sit down again."
+
+[[step]]
+kind = "timed"
+exercise = "rev1001-arp"
+text = "The E♭ major arpeggio, hands together, two octaves."
+
+[[step]]
+kind = "perform"
+exercise = "rev1001-read"
+text = "Eight bars in E♭, both hands. Keep going whatever happens."
+
+[[exercise]]
+id = "rev1001-eb"
+tempo = 100
+ladder = { from = 88, to = 100, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rev1001-arp"
+tempo = 80
+ladder = { from = 72, to = 84, step = 4 }
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 70, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rev1001-read"
+tempo = 69
+meter = [4, 4]
+read = { hand = "both", position = "Eb", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10011, marks = true }
+check = { window = 90 }

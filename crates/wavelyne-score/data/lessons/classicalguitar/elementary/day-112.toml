@@ -1,0 +1,72 @@
+day = 112
+title = "Review: four keys, a tune and a chorale"
+minutes = 30
+review = true
+gate = "four-keys"
+
+[[step]]
+kind = "read"
+text = """
+Review day. This week: the chords of D, E minor and A major, the tune with chords under it, and your chorale. Each comes back now, then a short journey through four keys, two bars in each, every key ending on its home chord.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/d-family"
+text = "D, G and A7."
+
+[[step]]
+kind = "review"
+item = "day-107/em-family"
+text = "The E minor family."
+
+[[step]]
+kind = "review"
+item = "day-108/a-family"
+text = "A, D and E7."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your arms above your head, and shake your hands out as they come down."
+
+[[step]]
+kind = "review"
+item = "day-110/grace"
+text = "The tune with its chords."
+
+[[step]]
+kind = "review"
+item = "day-111/chorale"
+text = "The chorale in G."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "One more from earlier, chosen for you."
+
+[[step]]
+kind = "read"
+text = """
+The journey: **A minor, E, A minor**; then **C, G7, C**; then **G, D, G**; then **D, A7, D**. In each pair of bars the second chord leans and the home chord answers. Full chords, the thumb sweeping the basses; hold each home chord for its whole bar and listen to it settle.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "four-keys"
+text = "The click on “one”, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "four-keys"
+text = "One take through the four keys."
+
+[[exercise]]
+id = "four-keys"
+tempo = 72
+meter = [4, 4]
+click = "one"
+picking = "fingers"
+key = "C"
+ladder = { from = 60, to = 72, step = 4 }
+tab = "5:0+4:2+3:2+2:1+1:0 h 0+2+3+1+0, 6:0+5:2+4:2+3:1+2:0+1:0 h 0+2+3+1+0+0 | 5:0+4:2+3:2+2:1+1:0 w 0+2+3+1+0 | 5:3+4:2+3:0+2:1+1:0 h 3+2+0+1+0, 6:3+5:2+4:0+3:0+2:0+1:1 h 3+2+0+0+0+1 | 5:3+4:2+3:0+2:1+1:0 w 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 h 3+2+0+0+0+4, 4:0+3:2+2:3+1:2 h 0+1+3+2 | 6:3+5:2+4:0+3:0+2:0+1:3 w 3+2+0+0+0+4 | 4:0+3:2+2:3+1:2 h 0+1+3+2, 5:0+4:2+3:0+2:2+1:0 h 0+2+0+3+0 | 4:0+3:2+2:3+1:2 w 0+1+3+2"
+check = { window = 100 }

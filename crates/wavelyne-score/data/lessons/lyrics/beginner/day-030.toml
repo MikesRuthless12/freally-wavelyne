@@ -1,0 +1,41 @@
+day = 30
+title = "Ladders and the zoom"
+minutes = 30
+gate = "zoom"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "The suitcase again, from the inside: the lining, the dark, the folded shirts, the sound of the zip from in there."
+targets = ["timer", "words:140"]
+
+[[step]]
+kind = "read"
+text = """
+A **word ladder** climbs from a thing to what it means. Put the object on the bottom rung and climb: what it does, what it's like, what it stands for. *Suitcase → carries what we can't leave → a body with no bones → the part of us that's always ready to go.*
+
+A lyric moves up and down that ladder all the time. Close-up sense details make the listener believe you; a wide statement tells them what it adds up to. Several close-ups, then one wide line, and the wide line has earned its place:
+
+*the label from the airport peeling at one corner* / *a ticket stub, a button, sand along the seam* / *we were always about to leave*
+"""
+
+[[step]]
+kind = "make"
+id = "ladder"
+tool = "notebook"
+text = "Three ladders from your suitcase writing, four rungs each, from the thing at the bottom to what it means at the top."
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "zoom"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Start a new song from today's example — this is Lyric three. Write Verse 1, eight lines that zoom: three close-ups and one wide line, then three more close-ups and another wide line."
+targets = ["lines:verse:8", "fits", "stress:80"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse. The wide lines should land harder because of what came before them. If a wide line sounds like it could be in anyone's song, add one more close-up before it."

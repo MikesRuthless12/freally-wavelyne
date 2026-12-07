@@ -1,0 +1,84 @@
+day = 39
+title = "Key signatures: reading in G and in F"
+minutes = 25
+gate = "read-in-f"
+
+[[step]]
+kind = "review"
+item = "day-038/minor-shapes-moving"
+text = "Warm up: A, D and E minor in the shape."
+
+[[step]]
+kind = "read"
+text = """
+Every key has its own sharps or flats, and the staff shows them once, at the start of every line: the **key signature**. A sharp on the F line means every F is F#; it's G major, or E minor. A **flat** (♭) on the B line means every B is B♭: F major, or D minor.
+
+Before you read a line, look at the key signature and say to yourself which notes change. Then the fingers are ready before the eyes reach them.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First a line in **G**, in the second position. Every F is F#: on the D string's fret 4, or the E string's fret 2. Read it from the staff; the TAB is only there to check.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-in-g"
+text = "Wait mode: read it note by note, the F#s ready."
+
+[[step]]
+kind = "timed"
+exercise = "read-in-g"
+text = "In time, reading ahead."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes: look out of the window, or at something far away."
+
+[[step]]
+kind = "read"
+text = """
+Now a line in **F**, in the first position. Every B is B♭: the A string's fret 1, with the index. F is at the E string's fret 1 and the D string's fret 3; C at the A string's fret 3.
+"""
+
+[[step]]
+kind = "try"
+exercise = "read-in-f"
+text = "Wait mode: read it from the staff, the B♭s ready."
+
+[[step]]
+kind = "timed"
+exercise = "read-in-f"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "read-in-f"
+text = "One take from the staff."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 39: key signatures, one sharp and one flat. Tomorrow, lines that walk down the scale a step at a time, the sound of ballads.
+"""
+
+[[exercise]]
+id = "read-in-g"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "4:3 q, 3:2 q, 2:0 q, 3:2 q | 3:3 q, 2:2 q, 2:4 q, 1:0 q | 2:4 h, 2:2 h | 2:0 q, 3:3 q, 3:2 q, 3:0 q | 4:3 q, 4:2 q, 4:0 q, 4:2 q | 4:3 q, 3:0 q, 3:2 q, 2:0 q | 2:4 q, 2:2 q, 2:0 q, 2:4 q | 1:0 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "read-in-f"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 80, step = 4 }
+bass = "4:1 q, 3:0 q, 3:3 q, 3:0 q | 3:1 q, 2:0 q, 2:3 q, 2:0 q | 3:3 q, 2:2 q, 1:0 q, 2:2 q | 2:3 h, 3:3 h | 3:1 q, 3:0 q, 4:3 q, 4:1 q | 4:3 q, 3:0 q, 3:1 q, 3:3 q | 2:0 q, 3:3 q, 3:1 q, 3:0 q | 4:1 w"
+check = { window = 120 }

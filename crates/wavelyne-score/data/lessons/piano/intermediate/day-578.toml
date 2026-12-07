@@ -1,0 +1,69 @@
+day = 578
+title = "♩ = 80: the major scales"
+minutes = 25
+gate = "t578-eb"
+
+[[step]]
+kind = "review"
+item = "day-577/blues-groove577"
+text = "Warm up: the blues, with the click on 2 and 4."
+
+[[step]]
+kind = "read"
+text = """
+The checkpoint's technique, part one: the major scales, two octaves, hands together, at ♩ = 80 in eighths.
+
+That's four notes a second in each hand — quick enough that the thumb must already be moving under while the third finger plays. Keep the hand quiet and let the thumb do the travelling.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "t578-a"
+text = "A major."
+
+[[step]]
+kind = "timed"
+exercise = "t578-eb"
+text = "E♭ major."
+
+[[step]]
+kind = "break"
+text = "Rest your hands for a moment."
+
+[[step]]
+kind = "timed"
+exercise = "t578-bb"
+text = "B♭ major."
+
+[[step]]
+kind = "timed"
+exercise = "t578-d"
+text = "D major."
+
+[[exercise]]
+id = "t578-a"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "A", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t578-eb"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t578-bb"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "t578-d"
+tempo = 72
+ladder = { from = 72, to = 80, step = 4 }
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }

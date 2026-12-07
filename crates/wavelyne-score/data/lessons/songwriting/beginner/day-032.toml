@@ -1,0 +1,56 @@
+day = 32
+title = "B goes somewhere new"
+minutes = 30
+gate = "b3"
+
+[[step]]
+kind = "make"
+id = "b-listen"
+tool = "song"
+text = "Play the A into the Bridge several times. Listen for the moment the chords change character."
+minutes = 3
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+After two A sections, the listener knows the tune by heart. The B section is the one chance to break it.
+
+It brings a new angle — the *but*, the *why*, the other side, a different time. Its music changes with it: other chords (your example's Bridge already has its own), a melody that sits higher or lower than the A's, a different rhythm. And it ends away from home, so the last A's return feels like coming back.
+
+In an AABA the bridge has no refrain line of its own; the title waits for the last A.
+"""
+
+[[step]]
+kind = "make"
+id = "b3"
+tool = "lyrics"
+text = "Write the B: four lines that turn the song — a new time, a new person, or the reason behind it all. Record a tune for it that sits higher or lower than the A and ends away from home."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 329, song = true }
+targets = ["lines:bridge:4", "bars:bridge:8", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and rest your eyes for a minute."
+
+[[step]]
+kind = "read"
+text = """
+The B's last line is a hinge. It works best when the last A's first line seems to answer it, or finish its sentence. Read the two lines one after the other, as if no music separated them.
+"""
+
+[[step]]
+kind = "make"
+id = "b3-2"
+tool = "lyrics"
+text = "Rewrite the B's last line so the last A's first line answers it, or completes it."
+targets = ["fits", "stress:75"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 3 – B'. One line: the turn your B makes."
+targets = ["items:1"]

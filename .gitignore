@@ -15,6 +15,18 @@
 *[Uu]nique-[Ff]eatures*
 *[Pp]roduct-[Vv]ision*
 /docs/prd.md
+# ⛔ The flagship register (TASK-602): the references, their counts and their features, by name —
+# private like the guide's § F-40 it is the counted form of. Its other half is the never-use list;
+# `check-flagship-register.mjs` holds the two together.
+/docs/flagship-register*
+# ⛔⛔ The never-use list (the clean-room denylist) is PRIVATE FOR GOOD (the owner, 2026-12-04:
+# "Keep that document in freally-private-docs and ensure that it never goes public, never ever").
+# It lives in `freally-private-docs\Freally Wavelyne\` and is read from there at check time
+# (`scripts/lib/private-docs.mjs`); `scripts/lib/private-docs.test.mjs` fails if a tracked file holds it.
+/data/clean-room-denylist*
+# ⚠ A copy only partly recovered after the 2026-11-26 loss, kept beside its file (the global rule:
+# a recovered copy never overwrites). Not part of the docs site, so never served by it.
+/docs/**/*.recovered-partial
 /docs/gtm.md
 /docs/daw-matrix.md
 /docs/competitor-*.md
@@ -30,18 +42,56 @@
 # branch whose `.gitignore` predates the fix. **The pattern travels with the
 # branch; the files on disk do not.**
 #
-# ⚠ Two lines, because the anchored one is the one that looks sufficient and is
-# not: a volume that lands anywhere but `/docs` still has to be caught — the
-# same reasoning as the middle-wildcard `*[Bb]uild-*[Pp]rompts*` line above.
-*[Ss]tyle-[Rr]esearch*
-/docs/style-research-extended*.md
+# ⛔ **ONE line, with the wildcard in the MIDDLE** — corrected by review,
+# 2026-09-05. The first draft had two: an unanchored `*[Ss]tyle-[Rr]esearch*` and
+# an anchored `/docs/style-research-extended*.md`. ⚠ **The anchored one was
+# dead** — a pattern with no slash matches by basename at any depth, so the
+# unanchored line already covered everything under `/docs`, and the comment
+# explaining why both were needed had the two roles the wrong way round.
+#
+# ⚠ And the surviving one keeps `style-` and `research` ADJACENT, which is the
+# both-ends anchoring this file warns about twelve lines above: `style-deep-
+# research-11.md` would not have matched. The middle wildcard is the form the
+# `*[Bb]uild-*[Pp]rompts*` line above already uses, for this exact reason.
+*[Ss]tyle-*[Rr]esearch*
+# ⛔ The Phase 9.5 plan — a 12-agent reconnaissance written down so a later
+# session need not re-run it. Planning, not product: it belongs beside the
+# roadmap and out of the published tree, like every other document here.
+/docs/phase-9-5-implementation-plan.md
 /docs/splash-spec.md
 /docs/docs-site-plan.md
 /vision.json
 /HANDOFF.md
-/Live-To-Do.md
+# ⛔⛔ **BOTH of them, and the glob is the point.** `/Live-To-Do.md` alone left
+# `Live-To-Do-Now.md` — written 2026-09-04 and holding the same private planning
+# notes — untracked and UNIGNORED, one `git add -A` from the repository. That is
+# trap 4 for the third time (see 2802ed3), and it happened because the rule named
+# one file while the habit was to make another beside it.
+/Live-To-Do*.md
 /docs/runbooks/triage.md
+# ⛔⛔ **EVERY internal runbook, not the one that existed when this was written.**
+#
+# ▶ `triage.md` was named individually and `release.md` — written 2026-09-11 and
+# carrying the `gh secret set` line and where the signing key is kept — landed
+# beside it UNIGNORED. That is trap 4 for the FOURTH time, and for the same
+# reason as the third: the rule named one file while the habit was to make
+# another next to it.
+#
+# ⛔ `crash.md` is the deliberate exception. It is the page a user is *sent* to
+# when the app dies, it says so in its own header, and it must stay published.
+/docs/runbooks/*.md
+!/docs/runbooks/crash.md
+# ⛔⛔ **A handoff goes in `docs/` out of habit, and `docs/` IS THE WEB ROOT.**
+#
+# ▶ `/HANDOFF.md` above only ever covered the repository root.
+# `docs/handoff-2026-09-10.md` was committed on 2026-09-10 and would have been
+# served as a public page the moment GitHub Pages was switched on. Glob, and
+# glob in the directory the file actually gets written to.
+/docs/handoff*.md
 *.private.md
+# ⛔ Since 2026-12-05 the notes once force-tracked here live in freally-private-docs
+# (`Freally Wavelyne/private/`), moved before Wavelyne goes public; a path to `private/` in the
+# roadmap or a handoff names a file there.
 /private/
 
 # ── Signing and updater keys — losing or leaking these is unrecoverable ─
@@ -80,14 +130,14 @@ Thumbs.db
 
 # ⛔ **A producer's own plugin collection.** `scripts/host-conformance.mjs`
 # reads pinned free plugins out of here and the harness writes its own scratch
-# files here too. None of it is Ronin's to commit — and somebody else's `.vst3`
+# files here too. None of it is Wavelyne's to commit — and somebody else's `.vst3`
 # in a public repository is a redistribution nobody agreed to.
 /plugins/
 src-tauri/binaries/
 
 # ⛔ Baked one-shots are a BUILD OUTPUT, not a source.
 #
-# ▶ `cargo run --release -p ronin-dsp --bin bake-oneshots` regenerates all 197
+# ▶ `cargo run --release -p wavelyne-dsp --bin bake-oneshots` regenerates all 197
 # from Secretarium's engines in about two minutes. ⚠ Committing 22 MB of audio
 # that a command reproduces exactly would make every clone carry it and every
 # change to an engine leave the repository holding stale sound.
@@ -98,7 +148,7 @@ src-tauri/binaries/
 # ▶ The one-shots are ignored because `bake-oneshots` reproduces them exactly.
 # The eleven kits under `src-tauri/assets/kits/` are NOT reproducible here:
 # `Freally MIDI Master` generates them with `tools/kitgen`, which draws every
-# sample from a **ChaCha8** stream, and Ronin's own `rng::stream` is
+# sample from a **ChaCha8** stream, and Wavelyne's own `rng::stream` is
 # **SplitMix64**. The same recipe through the two makes entirely different noise
 # — so a ported generator would ship a different drum library under the same
 # eleven names, which is the fork this workspace imports to avoid.
@@ -111,7 +161,18 @@ src-tauri/binaries/
 # tracked on purpose. It sits beside the one-shots' entry so the next person to
 # wonder why one is ignored and the other is not finds the answer here.
 
+# ⛔ The web go/no-go spike's build output — TASK-098A. The harness is committed;
+# a 1.2 MB WASM artefact and a `target/` are not.
+web/spike/target/
+web/spike/*.wasm
+
 # ⛔ Commercial sample-pack content is never committed (owner, 2026-09-30): any
-# file or folder, anywhere, whose name carries the sample-pack vendor's name the
-# corpus came from — in any case, since git's ignore rules are case-sensitive.
-# (Spelled as a character class so the name itself is not published here.)
+# file or folder, anywhere, whose name carries the sample-pack vendor's name the corpus came
+# from. ⛔ Since 2026-12-05 the pattern lives in this clone's `.git/info/exclude`, not here, so
+# the name is not published even as a character class (before Wavelyne goes public).
+
+# ⛔ Third-party Claude skills and the Reticle command are not ours: kept on this PC, never
+# tracked (owner, 2026-12-06 night: "untrack the .claude/skills files and .claude/commands/reticle.md
+# and drop them from history"). The record: docs/legal-review.md.
+.claude/skills/
+.claude/commands/reticle.md

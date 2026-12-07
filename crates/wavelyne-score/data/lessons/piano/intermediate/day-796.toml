@@ -1,0 +1,58 @@
+day = 796
+title = "Kite Sonatina: the exposition"
+minutes = 30
+gate = "kite796"
+
+[[step]]
+kind = "review"
+item = "day-794/kite794-b"
+text = "Warm up: the second subject, hands together."
+
+[[step]]
+kind = "read"
+text = """
+Bars 1–16 make the **exposition**, the first part of the story. The join is at bar 9: the bridge lands on A at the end of bar 8, and a new, gentler tune begins straight away. Change character right there — bold to gentle — the way an actor changes voice for a new character.
+
+Practise the join on its own first, then the whole exposition, slowly.
+"""
+
+[[step]]
+kind = "try"
+exercise = "kite796-seam"
+text = "Bars 7–10, the join between the subjects."
+
+[[step]]
+kind = "timed"
+exercise = "kite796-seam"
+text = "The join in time, three clean takes."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "kite796"
+text = "The whole exposition, bars 1–16, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "kite796"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "kite796-seam"
+tempo = 56
+meter = [4, 4]
+right = "D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2"
+left = "B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1"
+check = { window = 60 }
+
+[[exercise]]
+id = "kite796"
+tempo = 52
+meter = [4, 4]
+ladder = { from = 52, to = 68, step = 4 }
+right = "F#4 q 1, A4 q 2, D5 q 4, F#5 q 5 | E5 e 4, D5 e 3, C#5 e 2, D5 e 3, F#5 q 5, D5 q 3 | C#5 e 1, E5 e 3, G5 e 5, E5 e 3, C#5 q 1, E5 q 3 | F#5 e 4, E5 e 3, D5 h. 2 | D5 s 1, E5 s 2, F#5 s 3, G5 s 4, A5 e 5, F#5 e 3, D5 q 1, r q | B4 s 1, C#5 s 2, D5 s 3, E5 s 4, F#5 e 5, D5 e 3, B4 q 1, r q | D5 e 5, B4 e 3, G#4 e 1, B4 e 3, D5 e 5, C#5 e 4, B4 e 3, A4 e 2 | G#4 e 1, A4 e 2, B4 e 3, G#4 e 1, A4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | B4 q. 2, C#5 e 3, D5 q 4, B4 q 2 | A4 s 1, B4 s 2, C#5 s 3, D5 s 1, E5 s 2, F#5 s 3, G#5 s 4, A5 s 5, E5 q 3, C#5 q 1 | D5 e 4, C#5 e 3, B4 e 2, C#5 e 3, B4 h 2 | E5 q. 5, D5 e 4, C#5 q 3, A4 q 1 | D5 q. 4, C#5 e 3, B4 q 2, D5 q 4 | C#5 s 3, D5 s 4, E5 s 5, D5 s 4, C#5 s 3, B4 s 2, A4 s 1, B4 s 2, D5 q 4, B4 q 2 | A4 h 1, r h"
+left = "D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | C#3 e 5, G3 e 1, E3 e 3, G3 e 1, C#3 e 5, G3 e 1, E3 e 3, G3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 h 5 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, D3 e 5, A3 e 1, F#3 e 3, A3 e 1 | D3 e 5, B3 e 1, F#3 e 3, B3 e 1, D3 e 5, B3 e 1, F#3 e 3, B3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | B2 e 5, G#3 e 1, D3 e 3, G#3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, C#3 e 5, A3 e 1, E3 e 3, A3 e 1 | D3 e 5, A3 e 1, F#3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | C#3 e 5, A3 e 1, E3 e 3, A3 e 1, B2 e 5, G#3 e 1, D3 e 3, G#3 e 1 | A2+E3+A3 h 5+2+1, r h"
+check = { window = 60, balance = 8 }

@@ -1,0 +1,92 @@
+day = 16
+title = "The pendulum: down and up"
+minutes = 20
+gate = "em-missed"
+
+[[step]]
+kind = "review"
+item = "day-015/e-a-bars"
+text = "Warm up: E to A, a bar each."
+
+[[step]]
+kind = "read"
+text = """
+Until now you have strummed only down, once a beat. Now the strumming hand swings like a **pendulum**: down on every beat, up on every "and" in between, never stopping.
+
+Count "one-and, two-and, three-and, four-and": **down on the numbers, up on the "and"s**. Each strum is an **eighth note**, two to a beat.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The up-strum is lighter than the down. It catches only the top three or four strings on its way up; don't try to reach all six. Keep the wrist loose, so the pick glides over the strings in both directions.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-pendulum"
+view = "front"
+text = "Down and up, eight strums a bar: the hand never stops."
+
+[[step]]
+kind = "timed"
+exercise = "em-pendulum"
+text = "With the click. Say “one-and, two-and” out loud as you strum."
+
+[[step]]
+kind = "break"
+text = "Let both hands hang loose by your sides for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+The pendulum's secret is that the hand keeps moving **even when it doesn't strum**. Today's rhythm leaves out the up-strum after "one" and after "three". The hand still goes up there; it just passes over the strings without touching them.
+
+Down, (up), down, up, down, (up), down, up. Because the hand never stops, every strum falls in the right place by itself.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "em-missed"
+view = "front"
+text = "Watch the hand keep swinging, even past the strums it leaves out."
+
+[[step]]
+kind = "try"
+exercise = "em-missed"
+text = "Wait mode: down on the beats, up only where the sheet has a strum."
+
+[[step]]
+kind = "timed"
+exercise = "em-missed"
+text = "In time, a little faster each time you pass. Keep the swing going."
+
+[[step]]
+kind = "perform"
+exercise = "em-missed"
+text = "One take: four bars, the pendulum never stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 16: the pendulum, and strums that are left out without the hand stopping. Tomorrow, a fifth chord: A minor.
+"""
+
+[[exercise]]
+id = "em-pendulum"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+shape = { chord = "Em", strum = "D U D U D U D U", bars = 2 }
+check = { window = 120 }
+
+[[exercise]]
+id = "em-missed"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 56, to = 72, step = 4 }
+shape = { chord = "Em", strum = "D . D U D . D U", bars = 4 }
+check = { window = 120 }

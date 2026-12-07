@@ -18,6 +18,9 @@ import type { BrowseListing } from '../bindings/BrowseListing';
 import type { DeviceRow } from '../bindings/DeviceRow';
 import type { Home } from '../bindings/Home';
 import { callBackend } from '../lib/backend';
+
+import { indexFolder } from './preview';
+import { useMixer } from './seam';
 import {
   atCategories,
   canGoBack as navCanGoBack,
@@ -83,25 +86,98 @@ export const useBrowser = create<BrowserStore>(() => ({
  */
 export const viewOf = (store: { readonly history: History }): View => current(store.history);
 
+/**
+ * ⛔ **Whether a row is one of the 1,648** — the rows a star and PACK apply to
+ * (TASK-382). ⚠ A factory instrument's id is `factory.<instrument>` and nothing
+ * else's is.
+ */
+export const isFactory = (typeId: string): boolean => typeId.startsWith('factory.');
+
 /** Read the home screen. ⚠ Also after adding or forgetting a folder. */
 export async function refreshHome(): Promise<void> {
   const home = await callBackend<Home>('browser_home', {});
   useBrowser.setState({ home: home ?? HOME });
 }
 
+/**
+ * ⛔⛔ **WHICH LANE IS SELECTED, AS ITS KIND** — or `null` for none.
+ *
+ * ▶ Owner, 2026-09-04: *"it just depends on which lane is selected"*. The
+ * backend filters the hosted plugins by this; see `chain::fits_track_kind`,
+ * which is the same function the device rack refuses a drop with.
+ *
+ * ⚠ **Read at call time, not subscribed to.** A store read inside a fetch is
+ * not a re-render dependency — the reload on selection change is the browser
+ * component's job, and doing it here as well would fetch twice.
+ */
+export const laneOf = (store: {
+  readonly strips: readonly { readonly trackId: string | null; readonly kind: string }[];
+  readonly selected: string | null;
+}): string | null => {
+  if (store.selected === null) return null;
+  return store.strips.find((strip) => strip.trackId === store.selected)?.kind ?? null;
+};
+
+/**
+ * ⛔ **The selected lane's kind**, read at call time.
+ *
+ * ⚠ **A store read inside a fetch is not a re-render dependency** — reloading
+ * when the selection changes is the browser component's job, and doing it here
+ * as well would fetch twice.
+ */
+export function laneOfSelection(): string | null {
+  return laneOf(useMixer.getState());
+}
+
+/**
+ * ⛔ **Which load is the current one** — the ticket `preview.ts` claims for the
+ * same reason.
+ *
+ * ▶ Found by reading, 2026-09-24. `load` took whichever reply arrived LAST, so a
+ * slow listing of a folder the producer had already clicked away from — a
+ * network drive, a folder of four thousand one-shots — painted over the one they
+ * were in, under a location bar that still named the right folder. ⚠ Module
+ * scope: nothing renders it.
+ */
+let loading = 0;
+
 /** Load whatever a view shows, without touching the history. */
 async function load(view: View): Promise<void> {
+  // ⛔ **Claimed before any await, by every branch** — Categories included, or a
+  // listing still in flight when Back was pressed draws a folder under it.
+  const ticket = ++loading;
   if (view.kind === 'place') {
-    const devices = await callBackend<DeviceRow[]>('browser_place', { place: view.place });
+    const devices = await callBackend<DeviceRow[]>('browser_place', {
+      place: view.place,
+      lane: laneOfSelection(),
+    });
+    if (ticket !== loading) return;
     useBrowser.setState({ devices: devices ?? [], listing: EMPTY_LISTING });
     return;
   }
   if (view.kind === 'folder') {
     const listing = await callBackend<BrowseListing>('preview_browse', { path: view.path });
+    if (ticket !== loading) return;
     useBrowser.setState({ listing: listing ?? EMPTY_LISTING, devices: [] });
     return;
   }
   useBrowser.setState({ devices: [], listing: EMPTY_LISTING });
+}
+
+/**
+ * ⛔ **Whether `path` is `root` or somewhere under it.**
+ *
+ * ▶ A bare `startsWith` said `D:\Samples 2` was inside `D:\Samples`, so
+ * forgetting one folder purged the trail into its sibling. ⚠ **Both
+ * separators**: Windows hands back `\`, everything else `/`, and a root that
+ * already ends in one — a drive, `D:\` — needs no second.
+ */
+function isWithin(path: string, root: string): boolean {
+  if (path === root) return true;
+  if (!path.startsWith(root)) return false;
+  if (root.endsWith('\\') || root.endsWith('/')) return true;
+  const next = path.charAt(root.length);
+  return next === '\\' || next === '/';
 }
 
 /**
@@ -169,10 +245,34 @@ export function canGoForward(): boolean {
   return atCategories(history) && home.roots.length > 0;
 }
 
-/** ⛔ **Add a folder, in a native dialog.** Its name lands on the home screen. */
+/**
+ * ⛔ **Add a folder, in a native dialog.** Its name lands on the home screen.
+ *
+ * ⛔⛔ **AND ITS WAVEFORMS ARE READ, WHICH IS THE ONLY CALLER `indexFolder` HAS.**
+ *
+ * ▶ TASK-092 built an indexing pass, a determinate bar and a peak cache, and
+ * **nothing ever started one** — `indexFolder` was exported and imported by
+ * nothing, not even a test, so every waveform was read the first time a producer
+ * happened to click that file, which is the moment they are least willing to
+ * wait. Found on 2026-09-05, a day after the task was ticked.
+ *
+ * ⚠ **Adding a folder is the right moment and the only one.** It is deliberate,
+ * it happens once, and the producer has just told the application they intend to
+ * use what is in there. ⛔ Not on every browse: walking a sample library again
+ * every time somebody opens a subfolder is work nobody asked for.
+ *
+ * ⚠ **Not awaited.** Indexing four hundred one-shots is seconds; the folder
+ * must appear on the home screen now, with the bar moving beside it.
+ */
 export async function addFolder(): Promise<void> {
+  const before = new Set(useBrowser.getState().home.roots.map((root) => root.path));
   const home = await callBackend<Home>('preview_pick_root', {});
   useBrowser.setState({ home: home ?? HOME });
+
+  // ⚠ **Whichever one is new**, by difference rather than by position — the
+  // backend owns the order and a cancelled dialog adds nothing at all.
+  const added = (home?.roots ?? []).find((root) => !before.has(root.path));
+  if (added !== undefined) void indexFolder(added.path);
 }
 
 /**
@@ -185,7 +285,8 @@ export async function addFolder(): Promise<void> {
 export async function forgetFolder(path: string): Promise<void> {
   const home = await callBackend<Home>('browser_forget', { path });
   const { history } = useBrowser.getState();
-  const inside = (d: Destination): boolean => d.kind === 'folder' && d.path.startsWith(path);
+  // ⛔ At a separator, never a bare prefix — see [[isWithin]].
+  const inside = (d: Destination): boolean => d.kind === 'folder' && isWithin(d.path, path);
   const wasInside = inside(current(history));
 
   // ⛔⛔ **EVERY ENTRY INTO THAT FOLDER GOES, NOT JUST THE CURRENT ONE.**
@@ -221,10 +322,22 @@ export async function forgetFolder(path: string): Promise<void> {
  * module over for the same reason.
  */
 export function resetBrowserForTest(): void {
+  loading = 0;
   useBrowser.setState({
     home: HOME,
     devices: [],
     listing: EMPTY_LISTING,
     history: initialHistory(),
   });
+}
+
+/**
+ * ⛔ **Re-read where the browser already is.**
+ *
+ * ⚠ **Not `go`**, which would push a history entry: selecting a different lane
+ * is not navigation, and a producer clicking through tracks must not have to
+ * press Back once per click to get out of the browser.
+ */
+export async function reloadWhereWeAre(): Promise<void> {
+  await load(viewOf(useBrowser.getState()));
 }

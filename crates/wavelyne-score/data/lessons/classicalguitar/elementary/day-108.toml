@@ -1,0 +1,74 @@
+day = 108
+title = "The chords of A major, and E7"
+minutes = 25
+gate = "a-family"
+
+[[step]]
+kind = "review"
+item = "day-107/em-family"
+text = "Warm up: the E minor family."
+
+[[step]]
+kind = "read"
+text = """
+The key of **A major** is bright and open: **A** home, **D**, and **E7**, which pulls home. E7 is E major with the 3rd finger lifted: the **2nd finger** on the fifth string at the 2nd fret and the **1st** on the third string at the 1st fret, leaving the fourth string open. That open D is the chord's **seventh**, the note that gives it its pull.
+
+Today's pattern is p i m a with the thumb alternating, the thumb's second bass on beat three. On E7 the second bass is that open D, so you hear the seventh right in the bass line.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "a-e7"
+view = "front"
+text = "A and E7, the thumb alternating, the seventh in the bass."
+
+[[step]]
+kind = "timed"
+exercise = "a-e7"
+text = "With the click. Let E7 lean, and A answer."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands, then rest them in your lap."
+
+[[step]]
+kind = "read"
+text = """
+The family: **A, D, A, E7, A, D, E7** and a held A. The basses: A the open A and the E on the fourth string; D the open D and the open A; E7 the low E and the open D. A to D is Day 99's move from the line to the triangle.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-family"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "a-family"
+text = "With the click, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "a-family"
+text = "One take, bright and clear."
+
+[[exercise]]
+id = "a-e7"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "A"
+tab = "5:0 e p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free, 4:2 e 1 p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 4:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free, 4:2 e 1 p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 4:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free | 5:0+4:2+3:2+2:2+1:0 w 0+1+2+3+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "a-family"
+tempo = 76
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "A"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "5:0 e p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free, 4:2 e 1 p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 5:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free | 5:0 e p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free, 4:2 e 1 p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 4:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free, 4:2 e 1 p free, 3:2 e 2 i free, 2:2 e 3 m free, 1:0 e a free | 4:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free, 5:0 e p free, 3:2 e 1 i free, 2:3 e 3 m free, 1:2 e 2 a free | 6:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free, 4:0 e p free, 3:1 e 1 i free, 2:0 e m free, 1:0 e a free | 5:0+4:2+3:2+2:2+1:0 w 0+1+2+3+0"
+check = { window = 100 }

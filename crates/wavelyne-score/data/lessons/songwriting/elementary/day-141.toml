@@ -1,0 +1,47 @@
+day = 141
+title = "Hip-hop: the beat comes first"
+minutes = 30
+gate = "hh-start"
+
+[[step]]
+kind = "read"
+text = """
+In hip-hop the beat usually comes first. A producer builds the drums, the bass and a loop, and the writer writes to it. The form is built around that: a short intro of beat, **verses of sixteen bars**, **hooks of eight**, two or three verses, and rarely a bridge.
+
+A hip-hop verse is usually rapped, a line to a bar; the hook is chanted or sung, and it carries the title. This module works on both from the songwriter's side: the hook first, then verses that go somewhere. Today you meet a **boom-bap** beat: hard drums, a dusty loop, a steady, head-nodding tempo.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-start"
+tool = "song"
+minutes = 8
+start = { style = "boom-bap", seed = 141, song = true }
+text = "Start a new song from today's boom-bap example and let it loop while you shape it: an intro of four bars, sixteen-bar verses, eight-bar hooks."
+targets = ["intro:4", "bars:verse:16", "bars:hook:8", "grade:tempo"]
+
+[[step]]
+kind = "read"
+text = """
+**Tempo**, a hit-readiness check, asks whether the song's tempo sits inside its style's own range; boom-bap lives at about 85 to 100 beats a minute. Today's example is already inside it. If you ever take a song well outside its style's range on purpose, mark the check intended.
+"""
+
+[[step]]
+kind = "make"
+id = "hh-phrases"
+tool = "notebook"
+minutes = 7
+text = "While the beat loops, write eight phrases you could chant over it, three to six words each, said in the rhythm of the drums."
+targets = ["items:8"]
+
+[[step]]
+kind = "make"
+id = "hh-title"
+tool = "notebook"
+minutes = 2
+text = "Pick the phrase that could be the hook and write it on its own line as the song's title."
+targets = ["items:1"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *beat*. Tomorrow, the hook."

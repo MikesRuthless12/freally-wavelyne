@@ -1,0 +1,151 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "type": "artist",
+  "tier": "standard",
+  "id": "jazz-1940s-132-muted-trumpet",
+  "name": "Jazz 1940s · 132 BPM · muted trumpet",
+  "aliases": [],
+  "extends": [
+    "jazz"
+  ],
+  "era": "1949–1966",
+  "genres": [
+    "jazz",
+    "modal jazz",
+    "hard bop"
+  ],
+  "relatedGenres": [
+    "jazz",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 132
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "major",
+        "blues",
+        "phrygian",
+        "aeolian"
+      ],
+      "weights": [
+        6,
+        3,
+        3,
+        2,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "bVI"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "I",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "chordDurationBeats": [
+      2,
+      64
+    ]
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "call_response",
+    "timbreHint": "muted_trumpet"
+  },
+  "countermelody": {
+    "fillGapsOnly": false
+  },
+  "bassline": {
+    "rhythm": {
+      "values": [
+        "walking",
+        "pedal_vamp"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "bassline",
+          "chords",
+          "melody",
+          "countermelody"
+        ],
+        "density": 0.75
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "medium",
+      "weight": 5,
+      "session": {
+        "bpm": {
+          "min": 130,
+          "max": 140,
+          "mode": 132
+        }
+      },
+      "melody": {
+        "densityPerBar": [
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "name": "ballad/slow",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 65,
+          "max": 105,
+          "mode": 103
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+day = 116
+title = "The whole ladder"
+minutes = 30
+gate = "ladder-none"
+
+[[step]]
+kind = "review"
+item = "day-109/long-no-click"
+text = "Warm up: twelve bars with no click at all."
+
+[[step]]
+kind = "read"
+text = """
+Over these Days the click has stepped back, one stage at a time: every beat, then two and four, then beat one, then every other bar, then the count-in only, then nothing at all. Today you climb the whole ladder in one go, with one rhythm.
+
+The rhythm stays the same and so does the timing check. Only the help changes. Notice which stage feels like the step up for you: that's the one to practise most in the weeks ahead.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "ladder-all"
+text = "Stage one: the click on every beat. Learn the rhythm well here."
+
+[[step]]
+kind = "timed"
+exercise = "ladder-two-four"
+reps = 2
+text = "Stage two: the click on two and four. You supply one and three."
+
+[[step]]
+kind = "timed"
+exercise = "ladder-one"
+reps = 2
+text = "Stage three: the click on beat one only."
+
+[[step]]
+kind = "break"
+text = "Halfway up. Stand, stretch, and shake your hands out."
+
+[[step]]
+kind = "timed"
+exercise = "ladder-bar-two"
+reps = 2
+text = "Stage four: the click on beat one of every other bar."
+
+[[step]]
+kind = "timed"
+exercise = "ladder-first"
+reps = 2
+text = "Stage five: the count-in, then nothing."
+
+[[step]]
+kind = "perform"
+exercise = "ladder-none"
+text = "The top of the ladder: no click at all. The count-in still counts you in; after that, the beat is yours."
+
+[[exercise]]
+id = "ladder-all"
+tempo = 80
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | s s e q q q | t t t q h | q e e e e q | e. s q h | e q e q e e | w" }
+
+[[exercise]]
+id = "ladder-two-four"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | s s e q q q | t t t q h | q e e e e q | e. s q h | e q e q e e | w" }
+
+[[exercise]]
+id = "ladder-one"
+tempo = 80
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | s s e q q q | t t t q h | q e e e e q | e. s q h | e q e q e e | w" }
+
+[[exercise]]
+id = "ladder-bar-two"
+tempo = 80
+meter = [4, 4]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | s s e q q q | t t t q h | q e e e e q | e. s q h | e q e q e e | w" }
+
+[[exercise]]
+id = "ladder-first"
+tempo = 80
+meter = [4, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | s s e q q q | t t t q h | q e e e e q | e. s q h | e q e q e e | w" }
+
+[[exercise]]
+id = "ladder-none"
+tempo = 80
+meter = [4, 4]
+click = "none"
+rhythm = { key = "C4", pattern = "q. e q q | e q e h | s s e q q q | t t t q h | q e e e e q | e. s q h | e q e q e e | w" }

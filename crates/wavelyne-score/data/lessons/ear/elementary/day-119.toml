@@ -1,0 +1,52 @@
+day = 119
+title = "Review: new keys and long tunes"
+minutes = 25
+review = true
+gate = "int-high"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought long minor tunes, two-bar rhythms, progressions in D major and D minor, tunes in six-eight, and four-bar tunes with nothing lit. Visit each, then hear intervals up high.
+"""
+
+[[step]]
+kind = "review"
+item = "day-114/clap-two-bars-elem"
+text = "Two-bar rhythms with everything in."
+
+[[step]]
+kind = "review"
+item = "day-115/prog-d"
+text = "Progressions in D."
+
+[[step]]
+kind = "review"
+item = "day-116/tune-six-eight"
+text = "Tunes in six-eight."
+
+[[step]]
+kind = "review"
+item = "day-118/tune-four-unlit"
+text = "Four-bar tunes, nothing lit."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+High notes sound thin and bright, and small intervals up there can seem even smaller. Today the notes sit between the C above Middle C and the C two octaves above that. As in the bass, if one is hard to place, imagine it down in the middle of the piano.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "int-high"
+text = "Any interval, rising or falling, up high."
+
+[[exercise]]
+id = "int-high"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1191, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C5", "C7"] }

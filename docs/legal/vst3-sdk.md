@@ -1,7 +1,7 @@
 # The VST 3 SDK licence — read, recorded, and closed
 
-⛔ **TASK-065. Nothing in Phase 6 was allowed to start until this file existed.**
-This is the "last mile" `prd.md` § 15.1 and `ATTRIBUTION.md` Q1 both defer to:
+⛔ **Nothing in Phase 6 was allowed to start until this file existed.**
+This is the "last mile" the technical plan (§ 15.1) and `ATTRIBUTION.md` Q1 both defer to:
 the terms are not recorded from a news article, they are recorded from the
 `LICENSE` file inside the exact revision this product builds against.
 
@@ -11,16 +11,16 @@ the terms are not recorded from a news article, they are recorded from the
 
 ## 1. The verdict, in one table
 
-| Question TASK-065 asks | Answer |
+| Question this file answers | Answer |
 |---|---|
 | **Licence name** | The **MIT License** |
 | **Version** | MIT has no versions. The SDK revision carrying it is **VST 3.8.0** (`v3.8.0_build_66`) |
 | **Date** | `Copyright (c) 2025, Steinberg Media Technologies GmbH` |
 | **Permits use in a proprietary, closed-source product?** | ⛔ **Yes.** "without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies" |
 | **At no charge?** | ⛔ **Yes.** "free of charge". No registration, no signature, no agreement to return, no royalty |
-| **What it requires** | **One thing only**: the copyright notice and the permission notice reproduced in copies or substantial portions. § 5 below is where Ronin does that |
+| **What it requires** | **One thing only**: the copyright notice and the permission notice reproduced in copies or substantial portions. § 5 below is where Wavelyne does that |
 | **Attribution required?** | Yes — the notice, and nothing more. No credit screen, no "built with", no link |
-| **A logo required?** | ⛔ **No.** See § 4 — the trademark is a **separate** grant that Ronin does not take |
+| **A logo required?** | ⛔ **No.** See § 4 — the trademark is a **separate** grant that Wavelyne does not take |
 | **Registration required?** | ⛔ **No.** The GPLv3-or-proprietary dual model, and the signed agreement that went with it, are **gone** |
 
 ✅ **Phase 6 is unblocked, and no fallback is needed.** The roadmap's contingency
@@ -31,11 +31,11 @@ the terms are not recorded from a news article, they are recorded from the
 ## 2. What was actually read
 
 ⚠ **The revision that matters is the one the binary derives from, not the one at
-the top of the default branch.** Ronin does **not** vendor the C++ SDK (§ 3), so
+the top of the default branch.** Wavelyne does **not** vendor the C++ SDK (§ 3), so
 the chain of custody is:
 
 ```
-Ronin  →  vst3 0.3.0 (crates.io, MIT OR Apache-2.0)
+Wavelyne  →  vst3 0.3.0 (crates.io, MIT OR Apache-2.0)
           └── src/bindings.rs, pre-generated, shipped in the crate source
               └── generated from steinbergmedia/vst3_pluginterfaces
                   └── SDKVersionString = "VST 3.8.0"
@@ -100,14 +100,14 @@ SOFTWARE.
 
 ### What is **not** covered by that file
 
-⚠ The SDK is not one licence end to end, and the parts Ronin does not use are
+⚠ The SDK is not one licence end to end, and the parts Wavelyne does not use are
 the parts with the other terms:
 
-| Part of the SDK | Licence | Does Ronin use it? |
+| Part of the SDK | Licence | Does Wavelyne use it? |
 |---|---|---|
 | `pluginterfaces/` — the COM interface headers | **MIT**, above | ⛔ **Yes, and only this.** It is the whole of what `vst3` 0.3.0 was generated from |
-| `base/`, `public.sdk/` — the C++ helper layer | MIT | ⛔ **No.** Ronin writes its own host code in Rust |
-| `vstgui/` | BSD-like (VSTGUI's own) | ⛔ **No.** A hosted plugin brings its own GUI; Ronin never draws one |
+| `base/`, `public.sdk/` — the C++ helper layer | MIT | ⛔ **No.** Wavelyne writes its own host code in Rust |
+| `vstgui/` | BSD-like (VSTGUI's own) | ⛔ **No.** A hosted plugin brings its own GUI; Wavelyne never draws one |
 | `public.sdk/samples/vst/mda-vst3/` | BSD-like (`mda` originals) | ⛔ **No.** Example plugins |
 
 **Which means the BSD-like corners of the SDK are not a question for this
@@ -153,20 +153,20 @@ nothing about.
 > - Use of branding is not required under MIT license, but if you choose to use it, trademark compliance is mandatory.
 > - Non-compliance with logo guidelines does not affect your MIT rights (but may result in trademark violations).
 
-### ⛔ Ronin's decision: take the code grant, decline the trademark grant
+### ⛔ Wavelyne's decision: take the code grant, decline the trademark grant
 
 **The logo is not shipped and the guidelines are therefore not entered into.**
 That is a choice, and it is the cheap one: the branding is explicitly optional,
 taking it would bind this product to a document that can be revised without
-Ronin's involvement, and the only thing it buys is a logo on a splash screen.
+Wavelyne's involvement, and the only thing it buys is a logo on a splash screen.
 
 **The rules that fall out of that decision, and they are enforceable:**
 
 1. ⛔ **No VST logo** — not on the splash, not in About, not on the docs site,
    not in the README.
 2. ⛔ **"VST" never appears in a product or company name**, or in any name-shaped
-   position. That is prohibited outright above, not merely discouraged. Ronin,
-   Havoc Software and every device name stay clear of it.
+   position. That is prohibited outright above, not merely discouraged. Wavelyne,
+   Freally and every device name stay clear of it.
 3. ✅ **Naming the format factually is not trademark use of the kind above.**
    "Loads VST3 and CLAP plugins" describes what the software does — the same
    sentence every host writes — and no logo accompanies it. That is the line
@@ -189,14 +189,35 @@ which are hand-maintained lists that can drift:
 
 | Where | What it carries |
 |---|---|
-| `THIRD-PARTY-NOTICES.md` | ⛔ **Generated from the build.** `vst3`, `com-scrape-types` and their MIT/Apache-2.0 text land there because they are in the graph — not because somebody remembered |
-| `src/assets/credits.generated.json` | The same set, as the About box reads it |
+| `THIRD-PARTY-NOTICES.md` | ⛔ **Generated from the build.** The SDK is its own row under *Plug-in SDKs*, with the notice below the table, beside `vst3` and `com-scrape-types` — which land there because they are in the graph, not because somebody remembered |
+| `src/assets/credits.generated.json` | The same three rows, as Settings → Credits reads them; the notice is the SDK row's `note` |
 | `ATTRIBUTION.md` | The human-readable intent, and the pointer to this file |
 
-⚠ **Ronin ships no Steinberg source**, so the "substantial portions" clause bites
+### ⛔⛔ CORRECTED 2026-09-09 — this section described something that was not there
+
+**Until the credits page was generated from the build, neither generated file contained the word *Steinberg* at all,**
+and neither named the SDK. What the graph carries is the *binding crate*, so
+what landed was `vst3 0.3.0 | MIT OR Apache-2.0` — an identifier in a table,
+with no holder and no notice anywhere near it. ⚠ The row above also claimed the
+crates' *"MIT/Apache-2.0 text"* landed there; it did not and does not. Both
+files are identifier tables, not licence texts.
+
+▶ The fix was to stop relying on the graph for something the graph does not
+know. `scripts/check-licences.mjs` now carries the SDK as an explicit entry —
+name, MIT, `Steinberg Media Technologies GmbH` as the author, and the copyright
+line verbatim in its note — and re-labels `vst3` and `com-scrape-types` into the
+same `sdk` category, which § F-30 requires to exist. ⛔ It is a **generated**
+entry in a generator, not a hand-edit of a generated file: the drift gate
+(`node scripts/check-licences.mjs --check`) still owns both outputs, and
+`src/components/settings/credits.categories.test.ts` fails if the SDK row, its
+licence or its author goes missing.
+
+⚠ **Wavelyne ships no Steinberg source**, so the "substantial portions" clause bites
 through the binding crate rather than directly. `vst3` 0.3.0 carries Steinberg's
 notice in its own generated source; reproducing that crate's notices reproduces
-Steinberg's. Recorded here so the reasoning survives the next audit.
+Steinberg's. Recorded here so the reasoning survives the next audit. ⚠ The
+notice is now reproduced directly as well, which does not depend on that
+argument holding.
 
 ---
 
@@ -221,8 +242,8 @@ it zero times.
 
 | | |
 |---|---|
-| ✅ **`prd.md` § 15 Q1** | Answered from the licence file itself, not from public reporting |
+| ✅ **The technical plan, § 15 Q1** | Answered from the licence file itself, not from public reporting |
 | ✅ **`ATTRIBUTION.md` Q1** | Closed. The row now points here |
-| ✅ **TASK-069's binding decision** | ⛔ **The `cxx` C++ bridge is unnecessary and is not built.** `vst3` 0.3.0 ships pre-generated bindings with `build = false` and no SDK checkout — so there is no C++ toolchain in the build, none on three CI runners, and none in the README's build requirements. "The bridge is the only C++ in the repository" becomes **"there is no C++ in the repository"** |
+| ✅ **The VST 3 binding decision** | ⛔ **The `cxx` C++ bridge is unnecessary and is not built.** `vst3` 0.3.0 ships pre-generated bindings with `build = false` and no SDK checkout — so there is no C++ toolchain in the build, none on three CI runners, and none in the README's build requirements. "The bridge is the only C++ in the repository" becomes **"there is no C++ in the repository"** |
 | ⚠ **The pin** | `vst3 = "=0.3.0"`, exact, with the reason in `Cargo.toml`. ⛔ An unpinned binding is an unpinned *ABI*: a minor bump that regenerates against a newer SDK changes the COM vtables this host calls through, and that is a crash in somebody else's plugin, not a compile error |
 | ⚠ **What re-opens this file** | Bumping `vst3` past 0.3.0 (re-read the SDK revision behind it), or the owner deciding to show the VST logo (§ 4.4) |

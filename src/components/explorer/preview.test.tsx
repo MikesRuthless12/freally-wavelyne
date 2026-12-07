@@ -23,8 +23,12 @@ import {
 
 import { PreviewPlayer } from './PreviewPlayer';
 import { outlineOf } from './waveform';
+import type { BrowseEntry } from '../../bindings/BrowseEntry';
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   // ⚠ `Promise.resolve` rather than an `async` arrow: the arrow awaits
   // nothing, and the lint that says so is right.
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -52,6 +56,7 @@ function shape(columns = 8): PreviewShape {
   return {
     low: Array.from({ length: columns }, () => -0.5),
     high: Array.from({ length: columns }, () => 0.5),
+    rms: [],
     seconds: 2,
   };
 }
@@ -61,10 +66,12 @@ beforeEach(() => {
   usePreview.setState({
     state: state(),
     shape: shape(),
-    listing: { path: '', parent: null, entries: [], hasRoot: false },
-    loaded: { label: 'Crucible', kind: 'device' },
+    // ⚠ `listing` and `auditionable` were seeded here too, and both were
+    // fields of `usePreview` that **no component read**: `state/browser.ts`
+    // owns the folder listing and `DeviceRow.needsSample` owns the second
+    // answer. Deleted with them on 2026-09-17.
+    loaded: { label: 'Wavelyne Modelled Synth', kind: 'device' },
     refusal: null,
-    auditionable: { plays: ['crucible'], needsSample: ['flint'] },
   });
 });
 
@@ -73,7 +80,7 @@ describe('the preview player', () => {
     usePreview.setState({ state: state({ position: 24_000 }) });
     render(<PreviewPlayer />);
     // ⚠ 24 000 frames at 48 kHz is half a second; 96 000 is two.
-    // ⚠ Freally MIDI Master's format, which is what the owner asked Ronin's
+    // ⚠ Freally MIDI Master's format, which is what the owner asked Wavelyne's
     // browser to look like.
     expect(screen.getByTestId('preview-time')).toHaveTextContent('0:00.5 / 0:02.0');
   });
@@ -153,9 +160,10 @@ describe('the preview player', () => {
   it('the arrows set a direction and report which one is set', async () => {
     const user = userEvent.setup();
     render(<PreviewPlayer />);
-    // ⚠ Forward is pressed to begin with, because that is what it is doing.
-    expect(screen.getByTestId('preview-forward')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-pressed', 'false');
+    // ⚠ Forward is chosen to begin with, because that is what it is doing. ⚠ THE LAYOUT PASS
+    // (TASK-437I): the two arrows are one segmented switch, so each reports `aria-checked`.
+    expect(screen.getByTestId('preview-forward')).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-checked', 'false');
 
     await user.click(screen.getByTestId('preview-reverse'));
     expect(callBackend).toHaveBeenCalledWith('preview_set_reverse', { reverse: true });
@@ -163,7 +171,7 @@ describe('the preview player', () => {
     act(() => {
       usePreview.setState({ state: state({ reverse: true }) });
     });
-    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('preview-reverse')).toHaveAttribute('aria-checked', 'true');
   });
 
   it('⛔ says why a sampler is silent rather than offering a dead button', () => {
@@ -172,7 +180,7 @@ describe('the preview player', () => {
     usePreview.setState({
       refusal: 'needsSample',
       loaded: null,
-      shape: { low: [], high: [], seconds: 0 },
+      shape: { low: [], high: [], rms: [], seconds: 0 },
     });
     render(<PreviewPlayer />);
     expect(screen.getByTestId('preview-refusal')).toBeInTheDocument();
@@ -180,7 +188,7 @@ describe('the preview player', () => {
   });
 
   it('the transport is disabled while nothing is loaded', () => {
-    usePreview.setState({ shape: { low: [], high: [], seconds: 0 }, loaded: null });
+    usePreview.setState({ shape: { low: [], high: [], rms: [], seconds: 0 }, loaded: null });
     render(<PreviewPlayer />);
     for (const id of [
       'preview-playstop',
@@ -217,20 +225,20 @@ describe('the numbers behind the panel', () => {
     // ⚠ `preview_device` answers `false` rather than throwing, so a caller that
     // ignored the answer would set a title and draw an empty waveform with no
     // explanation at all.
-    // ⚠ **The row says which it is.** `Flint` is a sampler, so the caller
+    // ⚠ **The row says which it is.** `Wavelyne Sampler` is a sampler, so the caller
     // passes `needsSample` — see `DeviceRow`.
     vi.mocked(callBackend).mockResolvedValueOnce(false);
-    await previewDevice('flint', 'Flint', true);
+    await previewDevice('sampler', 'Wavelyne Sampler', true);
     expect(usePreview.getState().refusal).toBe('needsSample');
     expect(usePreview.getState().loaded).toBeNull();
   });
 
   it('⛔ an effect is told it has no voice, not that it needs a sample', async () => {
-    // ▶ **This shipped wrong for one build.** Clicking `Whetstone`, a
+    // ▶ **This shipped wrong for one build.** Clicking `Wavelyne EQ`, a
     // compressor, answered *"this instrument is silent until you load a sample
     // into it"* — which is true of a sampler and nonsense about an effect.
     vi.mocked(callBackend).mockResolvedValueOnce(false);
-    await previewDevice('whetstone', 'Whetstone', false);
+    await previewDevice('eq', 'Wavelyne EQ', false);
     expect(usePreview.getState().refusal).toBe('noVoice');
   });
 });
@@ -269,10 +277,10 @@ describe('the waveform outline', () => {
 });
 
 describe('filtering the folder you are looking at', () => {
-  const rows = [
-    { name: 'Kicks', path: '/s/Kicks', isFolder: true },
-    { name: 'kick-808.wav', path: '/s/kick-808.wav', isFolder: false },
-    { name: 'clap-01.wav', path: '/s/clap-01.wav', isFolder: false },
+  const rows: BrowseEntry[] = [
+    { name: 'Kicks', path: '/s/Kicks', kind: 'folder' },
+    { name: 'kick-808.wav', path: '/s/kick-808.wav', kind: 'audio' },
+    { name: 'clap-01.wav', path: '/s/clap-01.wav', kind: 'audio' },
   ];
 
   it('keeps everything when nothing is typed', () => {

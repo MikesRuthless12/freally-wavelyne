@@ -1,0 +1,86 @@
+day = 5
+title = "Eighth notes with i and m"
+minutes = 20
+gate = "eighth-walk"
+
+[[step]]
+kind = "review"
+item = "day-004/three-strings"
+text = "Warm up: G, B and E with the fingers taking turns."
+
+[[step]]
+kind = "read"
+text = """
+An **eighth note** is half a beat: two of them fill one beat. Count them “one-and, two-and, three-and, four-and”, the numbers on the click and the “and”s exactly halfway between.
+
+Eighth notes are where i and m taking turns really pays off. Each finger now plays only every other note, so neither has to hurry. Keep the strokes small: the quicker the notes, the less each finger needs to move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighths-open"
+view = "side"
+text = "Quarters and eighths on the first string, then on the second: i and m on every note. Listen for the eighths falling exactly between the clicks."
+
+[[step]]
+kind = "try"
+exercise = "eighths-open"
+text = "Now you: count out loud, “one-and, two-and”, and play a note on each word the sheet asks for."
+
+[[step]]
+kind = "timed"
+exercise = "eighths-open"
+text = "With the click. Even eighths: neither note of a pair longer than the other."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down and shake your right hand out loosely from the wrist."
+
+[[step]]
+kind = "read"
+text = """
+Now eighths across the strings: two notes on each string, climbing G, B, E and coming back down, then a bar of slower notes to rest in.
+
+On each pair the second finger lands where the first one left off. Think of the two fingers walking: i, m, i, m, one step after the other.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-walk"
+view = "front"
+text = "Eighths walking across the three treble strings, i and m stepping one after the other, then quarters and a half note."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-walk"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "eighth-walk"
+text = "One take from start to finish: small strokes, even eighths, the fingers walking."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 5: eighth notes, two to a beat, with i and m taking turns. Tomorrow the thumb and the fingers play together in a first little study.
+"""
+
+[[exercise]]
+id = "eighths-open"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+tab = "1:0 q i, 1:0 q m, 1:0 e i, 1:0 e m, 1:0 q i | 1:0 e m, 1:0 e i, 1:0 e m, 1:0 e i, 1:0 h m | 2:0 q i, 2:0 q m, 2:0 e i, 2:0 e m, 2:0 q i | 2:0 e m, 2:0 e i, 2:0 e m, 2:0 e i, 2:0 h m"
+check = { window = 150 }
+
+[[exercise]]
+id = "eighth-walk"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+ladder = { from = 52, to = 64, step = 4 }
+tab = "3:0 e i, 3:0 e m, 2:0 e i, 2:0 e m, 1:0 e i, 1:0 e m, 2:0 e i, 2:0 e m | 3:0 q i, 2:0 q m, 1:0 h i | 1:0 e m, 1:0 e i, 2:0 e m, 2:0 e i, 3:0 e m, 3:0 e i, 2:0 e m, 2:0 e i | 1:0 q m, 2:0 q i, 3:0 h m"
+check = { window = 150 }

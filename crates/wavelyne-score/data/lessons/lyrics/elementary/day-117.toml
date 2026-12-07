@@ -1,0 +1,46 @@
+day = 117
+title = "A break with no words"
+minutes = 30
+gate = "shape"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a snow globe. The swirl when it's shaken, the slow settle, the tiny house inside, the hush of it all."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+After dense Verses, the ear needs a rest. Many songs give it one with a **break**: a few bars where the singer stops and the band talks. A break is a section with no words at all.
+
+Its cousins have names you'll hear: a **drop**, where parts fall away and come crashing back; a **post-chorus**, a short chant after the chorus. In the Song view a break can live in a Bridge left without words.
+
+Lyric thirteen takes a common shape: Verse, Hook, Verse, Hook, Bridge, Hook. **grade:hookReturns** asks for the Hook to come back three times. Words follow bars, so after moving or resizing sections, check that each line still sits under its section, adding or removing blank lines in the words box.
+"""
+
+[[step]]
+kind = "make"
+id = "shape"
+tool = "lyrics"
+minutes = 10
+start = { style = "funk", seed = 113, song = true }
+text = "Open Lyric thirteen and shape it Verse, Hook, Verse, Hook, Bridge, Hook, each Verse eight bars. Leave the Bridge without words: it is the break."
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "fits"]
+
+[[step]]
+kind = "break"
+text = "Sit in silence for thirty seconds, then stretch both arms out to the sides."
+
+[[step]]
+kind = "read"
+text = "Play the whole song. Listen to how the last Hook arrives after the break: the same words, but the silence before them makes them sound bigger. Then look at the density of each section in turn."
+
+[[step]]
+kind = "make"
+id = "density-map"
+tool = "notebook"
+text = "Save a version, *With a break*. Then one line per section, in order: dense, middling or open, and whether that suits its job."
+targets = ["items:6"]

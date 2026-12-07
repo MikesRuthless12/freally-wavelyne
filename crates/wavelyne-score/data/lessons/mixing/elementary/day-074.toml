@@ -1,0 +1,39 @@
+day = 74
+title = "Other speakers"
+minutes = 25
+gate = "travels"
+
+[[step]]
+kind = "read"
+text = """
+A mix is heard on everything: earbuds, laptop speakers, a phone, a car. Mixers call a mix that sounds right on all of them one that **translates**. No mix sounds the same everywhere, but a good one keeps its balance: the lead stays on top, the bass stays present.
+
+The bass is usually the part that suffers. Small speakers cannot play deep notes, so a bass made only of low end vanishes on a phone. Two moves from this course help: a little Heat, which adds higher harmonics (Day 53), and a small boost on the bass's Mid, which brings out the part of its sound around 1 kHz that small speakers can play. Both make the bass audible on a phone without making it bigger on large speakers.
+"""
+
+[[step]]
+kind = "make"
+id = "mix"
+tool = "mixer"
+text = "Mix the trap loop on your usual speakers, the bass centred, peaks at −6 dBFS or under."
+start = { style = "trap", seed = 74, bars = 8 }
+targets = ["pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "rounds"
+tool = "notebook"
+text = "Play the loop on at least two other things, a phone and earbuds or a laptop, and write a line for each on what changed."
+targets = ["items:2"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "travels"
+tool = "mixer"
+text = "Boost the bass's Mid a few decibels, add a little Heat if it helps, and lower its fader to keep the balance on your usual speakers. Check again on the phone."
+start = { style = "trap", seed = 74, bars = 8 }
+targets = ["eq:bass:mid-boost", "pan:bass:centre", "peak-db:-6"]

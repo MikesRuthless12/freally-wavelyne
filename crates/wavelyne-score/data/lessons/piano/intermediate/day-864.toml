@@ -1,0 +1,71 @@
+day = 864
+title = "Night Bus Blues: notes that push"
+minutes = 25
+gate = "blu-864"
+
+[[step]]
+kind = "review"
+item = "day-863/blu-l-863"
+text = "Warm up: the walking bass."
+
+[[step]]
+kind = "read"
+text = """
+The right hand's riff **pushes**. In bar 1 the A starts on the "and" after beat 2 and is tied over beat 3, so it lands early: syncopation. Count it aloud — "one and two AND (three) and four".
+
+The A flat just before it slides up to A: the blue third rubbing against the major third. Play the A flat short and the A held.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blu-r-864"
+text = "Right hand, bars 1–6. Count the tied notes."
+
+[[step]]
+kind = "timed"
+exercise = "blu-r-864"
+text = "In time, swung: long-short eighths."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "blu-864"
+text = "Hands together, bars 1–4, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "blu-864"
+text = "In time from ♩ = 80."
+
+[[step]]
+kind = "perform"
+exercise = "rd-864"
+text = "Sight-reading in C minor."
+
+[[exercise]]
+id = "blu-r-864"
+tempo = 84
+meter = [4, 4]
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4 | r e, Bb4 e 1, Db5 e 2, D5 e 3 ~, D5 q 3, F5 q 5 | G5 e 5, F5 e 4, Db5 e 2, Bb4 e 1 ~, Bb4 h 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "blu-864"
+tempo = 80
+meter = [4, 4]
+ladder = { from = 80, to = 92, step = 4 }
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, Ab4 e 2, F4 e 1 ~, F4 h 1 | r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, Eb5 q 5 > | D5 e 5, C5 e 4, A4 e 2, C5 e 4 ~, C5 h 4"
+left = "F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | Eb3 q 1, D3 q 2, C3 q 3, A2 q 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-864"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8641 }
+check = { window = 80 }

@@ -1,0 +1,48 @@
+day = 768
+title = "Ears: chords upside down, and cadences"
+minutes = 25
+gate = "ear768-chords"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: the item that's due."
+
+[[step]]
+kind = "read"
+text = """
+Two drills. First, major, minor and diminished chords again — but now some arrive in an inversion, so the bass note isn't always the root. Listen to the whole chord's colour, not just the bottom: a diminished chord sounds squeezed whichever way up it stands.
+
+Second, short progressions in E major. The stage plays four chords; you play back the bass line. Listen for the bass climbing or falling, and for the strong drop from five to one at the end.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "ear768-chords"
+text = "Bass note, then chord: play both back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear768-prog"
+text = "Four chords: play back their bass line."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play any of the progressions you heard, with chords in both hands, as slowly as you like."
+
+[[exercise]]
+id = "ear768-chords"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "chord", qualities = ["major", "minor", "diminished"], inversions = true, seed = 7681, count = 6, range = ["C3", "C5"] }
+
+[[exercise]]
+id = "ear768-prog"
+tempo = 72
+meter = [4, 4]
+ear = { kind = "progression", key = "E", progressions = ["I IV V7 I", "I vi IV V7", "I ii V7 I"], seed = 7682, count = 4, range = ["E2", "E4"] }

@@ -1,0 +1,121 @@
+day = 30
+title = "Checkpoint: the end of the Beginner section"
+minutes = 35
+checkpoint = true
+gate = "checkpoint-groove"
+
+[[step]]
+kind = "read"
+text = """
+Thirty Days. Today is the Beginner section's checkpoint: a look back over everything, in six parts. The three rudiments; the rock beat and its moving kick; the paradiddle beat; sixteenth hats; the ride and the open hat; and a nine-bar performance with two fills.
+
+The click sounds only on beat one all the way through, so the beat is yours. Take your time between the parts, look at each one before you play, and count out loud.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "cp-rudiments"
+text = "Singles, doubles, then two bars of paradiddles, all in sixteenths. The click on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-rock"
+text = "The rock beat, the kick moving through the four-bar phrase. The click on “one”."
+
+[[step]]
+kind = "timed"
+exercise = "cp-paradiddle-groove"
+text = "The paradiddle beat, the hands split between the hats and the snare."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and take a few slow breaths before the next part."
+
+[[step]]
+kind = "timed"
+exercise = "cp-sixteenths"
+text = "Sixteenth hats in the right hand over the backbeat. Keep the hand loose."
+
+[[step]]
+kind = "timed"
+exercise = "cp-ride-open"
+text = "Two bars on the ride with the hi-hat foot, then two on the hats with an open hat to finish."
+
+[[step]]
+kind = "break"
+text = "A last short rest before the performance. Shake out your hands and legs."
+
+[[step]]
+kind = "read"
+text = """
+The performance: a groove, a fill, and back to the groove, twice. Three bars of the rock beat on the hats, with an open hat in bar two; the sixteenth fill down the kit; the crash, and three bars on the ride with the hi-hat foot; the mixed fill on the toms; and the crash bringing the hats back for a last bar of the beat.
+
+The click is on one. Look through it first, then play it start to finish without stopping.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "checkpoint-groove"
+view = "front"
+text = "Listen once, counting the bars."
+
+[[step]]
+kind = "perform"
+exercise = "checkpoint-groove"
+text = "Nine bars, the click on one. The beat is yours."
+
+[[step]]
+kind = "read"
+text = """
+That's the Beginner section. On Day 1 you found the pulse with one stick; now you play full beats with all four limbs, three rudiments, the toms, the crash and the ride, open hats, fills in eighths and sixteenths, and you hold the tempo with the click on beat one alone.
+
+Next comes the Elementary section: loud and soft inside the beat, ghost notes, flams, new rudiments, and the busy, syncopated grooves of funk.
+"""
+
+[[exercise]]
+id = "cp-rudiments"
+tempo = 64
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, snare = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", sticking = "RLRL RLRL RLRL RLRL  RRLL RRLL RRLL RRLL  RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL" }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-rock"
+tempo = 84
+meter = [4, 4]
+click = "one"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x....x.. x...x... x...xx.." }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-paradiddle-groove"
+tempo = 64
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "x.xx .x.. x.xx .x.. | x.xx .x.. x.xx .x..", snare = ".x.. x.xx .x.. x.xx | .x.. x.xx .x.. x.xx", kick = "x... .... x... .... | x... .... x... ....", sticking = "RLRR LRLL RLRR LRLL  RLRR LRLL RLRR LRLL" }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-sixteenths"
+tempo = 68
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", kick = "x... .... x... .... | x... .... x.x. .... | x... .... x... .... | x... .... x.x. ...." }
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-ride-open"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 8, ride = "x.x.x.x. x.x.x.x. ........ ........", hat = "........ ........ xxxxxxxx xxxxxxx.", openhat = "........ ........ ........ .......x", pedalhat = "..x...x. ..x...x. ........ ........", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...xx.. x...xx.. x...x... x...x..." }
+check = { window = 120 }
+
+[[exercise]]
+id = "checkpoint-groove"
+tempo = 80
+meter = [4, 4]
+click = "one"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x.", openhat = ".... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ....", ride = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... .... .... | .... .... .... ....", pedalhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... .... .... ....", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... xx.. .... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... .... | .... x... .... x...", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..xx .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... x... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xx.. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... ..x. .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..xx | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... xxxx | .... .... .... ....", crash = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", kick = "x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x.x. .... | x... .... .... .... | x... .... x.x. ...." }
+check = { window = 120 }

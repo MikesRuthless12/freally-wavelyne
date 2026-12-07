@@ -1,0 +1,77 @@
+day = 976
+title = "A programme of four"
+minutes = 30
+gate = "lig-976"
+
+[[step]]
+kind = "review"
+item = "day-975/db-975"
+text = "Warm up: D flat major."
+
+[[step]]
+kind = "read"
+text = """
+The four pieces of this block make a programme: the Study bright and quick, the Prelude dark and flowing, the Waltz a dance, Lighthouse a slow film scene. Contrast is what keeps a listener listening.
+
+Play them in that order, with a short pause between, the start ritual before each and a moment of stillness after.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "stu-976"
+text = "Study in B."
+
+[[step]]
+kind = "perform"
+exercise = "pre-976"
+text = "Prelude in B flat minor."
+
+[[step]]
+kind = "break"
+text = "A short pause, as between pieces in a concert."
+
+[[step]]
+kind = "perform"
+exercise = "wal-976"
+text = "Snowfall Waltz."
+
+[[step]]
+kind = "perform"
+exercise = "lig-976"
+text = "Lighthouse."
+
+[[exercise]]
+id = "stu-976"
+tempo = 92
+meter = [4, 4]
+right = "B4 e 1, C#5 e 2, D#5 e 3, E5 e 1, F#5 e 2, G#5 e 3, A#5 e 4, B5 e 5 | G#5 e 4, E5 e 2, B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2 | A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, B5 e 5, F#5 e 3, D#5 e 2, B4 e 1, D#5 e 2 | G#4 e 1, B4 e 2, D#5 e 3, G#5 e 5, D#5 e 3, B4 e 2, G#4 e 1, B4 e 2 | C#5 e 1, E5 e 2, G#5 e 4, E5 e 2, C#5 e 1, D#5 e 2, E5 e 3, F#5 e 4 | E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, F#5 e 5, E5 e 4, C#5 e 2 | D#5 q 2, F#5 q 3, B5 q 5, r q | B4 e 1, E5 e 2, G#5 e 4, B5 e 5, G#5 e 4, E5 e 2, B4 e 1, E5 e 2 | A#4 e 1, D#5 e 2, F#5 e 3, A#5 e 5, F#5 e 3, D#5 e 2, A#4 e 1, D#5 e 2 | G#4 e 1, C#5 e 2, E5 e 4, C#5 e 2, A#4 e 1, C#5 e 2, E5 e 4, C#5 e 2 | B4 e 1, D#5 e 2, F#5 e 3, A#5 e 4, B5 h 5"
+left = "B2 h, D#3 h | E3 h, G#2 h | F#2 h, A#2 h | B2 h, F#2 h | G#2 h, B2 h | C#3 h, E3 h | F#2 h, A#2 h | B2 h., r q | E2 h, B2 h | D#3 h, A#2 h | C#3 h, F#2 h | B2 h, B1+B2 h 5+1"
+check = { window = 60 }
+
+[[exercise]]
+id = "pre-976"
+tempo = 80
+meter = [4, 4]
+rit = 1
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, Gb4 e 2, A4 e 3, C5 e 4, A4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Ab4 e 3, C5 e 5, Ab4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Db4 e 1, F4 e 2, Ab4 e 3, Db5 e 5, Ab4 e 3, F4 e 2, Db4 e 1, F4 e 2 | Db4 e 1, Gb4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, Gb4 e 2, Db4 e 1, Gb4 e 2 | Db4 e 1, E4 e 2, G4 e 3, Bb4 e 4, G4 e 3, E4 e 2, Db4 e 1, E4 e 2 | Gb4 e 1, Bb4 e 2, Eb5 e 4, Gb5 e 5, Eb5 e 4, Bb4 e 2, Gb4 e 1, Bb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | D4+F4+Bb4 w 1+2+4"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h | Gb2 h, Db3 h | Eb2 h, Gb2 h | A2 h, Eb3 h | Bb2 h, F2 h | Ab2 h, Eb3 h | Db3 h, Ab2 h | Gb2 h, Db3 h | E2 h, Db3 h | Gb2 h, Eb3 h | F2 h, C3 h | Bb2 h, F2 h | Bb1+Bb2 w 5+1"
+check = { window = 60, pedal = "legato" }
+
+[[exercise]]
+id = "wal-976"
+tempo = 124
+meter = [3, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 5, F5 q 3 | Gb5 h 4, Eb5 q 2 | C5 q 1, Eb5 q 2, Gb5 q 4 | Gb5 h 4, F5 q 3 | Eb5 h. 2 | Ab4 q 1, Db5 q 2, F5 q 4 | Ab5 h 4, Db6 q 5 | Bb5 h 4, Gb5 q 2 | Db6 h 5, Bb5 q 4 | Ab5 h 4, F5 q 2 | F5 h 3, Db5 q 1 | Eb5 q 1, Gb5 q 3, Bb5 q 5 | Gb5 q 4, F5 q 3, Eb5 q 2 | Db5 h 1, Ab4 q 1 | Db5 h 2, r q"
+chords = { key = "Db", progression = "I I ii V7 V7 V7 I I IV IV I vi ii V7 I I", hand = "left", pattern = "waltz" }
+check = { window = 60, balance = 8 }
+
+[[exercise]]
+id = "lig-976"
+tempo = 66
+meter = [4, 4]
+rit = 2
+right = "B4 q 1, D#5 q 2, G#5 h 5 | F#5 q 4, E5 q 3, B4 h 1 | D#5 q 2, F#5 q 3, B5 h 5 | A#5 q 4, G#5 q 3, F#5 q 2, C#5 q 1 | B4 q 1, D#5 q 2, G#5 q. 4, A#5 e 5 | B5 h 5, G#5 q 3, E5 q 1 | F#5 q 3, D#5 q 2, B4 q 1, D#5 q 2 | A#4 q 1, C#5 q 2, D#5 h 3 | E5 q. 3, D#5 e 2, C#5 q 1, E5 q 3 | D#5 h 2, B4 h 1 | G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1 | B5 q 5, A#5 q 4, G#5 q 3, D#5 q 1 | C#5 h 2, A#4 h 1 | B4 h 2, A#4 h 1 | G#4 w 1"
+left = "G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | F#2 e 5, C#3 e 2, F#3 e 1, C#3 e 2, F#2 e 5, C#3 e 2, F#3 e 1, C#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2 | C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2, C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | G2 e 5, C#3 e 2, E3 e 1, C#3 e 2, G2 e 5, C#3 e 2, E3 e 1, C#3 e 2 | D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2, D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, C#3 e 1, A#2 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2+G#3 h 5+1"
+check = { window = 60, pedal = "legato", balance = 8 }

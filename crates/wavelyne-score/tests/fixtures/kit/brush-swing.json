@@ -1,0 +1,42 @@
+{
+  "about": "A brush swing pattern at 120 BPM in eighth-note triplets: the right hand's brush taps the ride's ding-ding-a-ding, the left hand's brush sweeps the snare on every beat, the kick feathered on the beats, the hi-hat foot's chick on 2 and 4; a jazz style, so brushes",
+  "bpm": 120,
+  "steps": 12,
+  "hits": {
+    "36": "g..g..g..g..",
+    "38": "g..g..g..g..",
+    "44": "...x.....x..",
+    "51": "x..x.xx..x.x"
+  },
+  "plays": [
+    {
+      "options": {
+        "leftHanded": false,
+        "openHanded": false,
+        "implement": null,
+        "style": "jazz"
+      },
+      "implement": "brushes",
+      "doublePedal": false,
+      "events": [
+        "0 ride RH brushTap full",
+        "0 snare LH brushSweep tap",
+        "0 kick RF heelDown tap",
+        "3 ride RH brushTap full",
+        "3 snare LH brushSweep tap",
+        "3 kick RF heelDown tap",
+        "3 hatPedal LF chick full",
+        "5 ride RH brushTap full",
+        "6 ride RH brushTap full",
+        "6 snare LH brushSweep tap",
+        "6 kick RF heelDown tap",
+        "9 ride RH brushTap full",
+        "9 snare LH brushSweep tap",
+        "9 kick RF heelDown tap",
+        "9 hatPedal LF chick full",
+        "11 ride RH brushTap full"
+      ],
+      "hats": ["845:0.5", "960:0", "2650:0", "2765:0.5", "2880:0"]
+    }
+  ]
+}

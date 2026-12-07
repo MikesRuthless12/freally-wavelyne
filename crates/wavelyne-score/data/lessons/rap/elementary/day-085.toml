@@ -1,0 +1,44 @@
+day = 85
+title = "One idea, a whole song"
+minutes = 25
+gate = "concept-choice"
+
+[[step]]
+kind = "review"
+item = "day-082/threes"
+text = "Warm up: groups of three against the bar."
+
+[[step]]
+kind = "read"
+text = """
+Every song so far has had a subject. A **concept song** has something more: a **frame**, one idea that the whole song is told through. Not a song *about* a bus journey, but a song told *as* the route, stop by stop. Not a song about growing up, but a song that counts down from ten to one, a number to a block.
+
+Some frames writers use: a voicemail, word for word; a single day, hour by hour; a route, stop by stop; an object telling what it has seen (a house key, a pair of trainers, a phone); every verse in a different room of one house; a countdown; a letter to yourself in ten years.
+
+A frame gives the song rules, and rules make writing easier: they tell you what comes next. Over the next two weeks you build one concept song from the frame up.
+"""
+
+[[step]]
+kind = "make"
+id = "concept-list"
+tool = "notebook"
+text = "List eight frames a whole song could be told through: some from the examples, most your own."
+minutes = 6
+targets = ["items:8", "timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk round the room once, thinking about your list."
+
+[[step]]
+kind = "make"
+id = "concept-choice"
+tool = "notebook"
+text = "Choose one frame and write a paragraph on how the song would run from its first bar to its last."
+targets = ["words:60"]
+
+[[step]]
+kind = "read"
+text = """
+Read your paragraph back. Does the frame give you more to say than a plain subject would? If it feels thin, try another from your list for five minutes before you commit: the frame has to carry the song for two verses at least.
+"""

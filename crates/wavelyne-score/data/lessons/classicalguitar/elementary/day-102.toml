@@ -1,0 +1,76 @@
+day = 102
+title = "The waltz accompaniment: bass, chord, chord"
+minutes = 25
+gate = "waltz-acc"
+
+[[step]]
+kind = "review"
+item = "day-101/change-drill"
+text = "Warm up: the G and C change drill."
+
+[[step]]
+kind = "read"
+text = """
+Blocks and bass can share a bar. In **3/4** the classic accompaniment is **bass, chord, chord**: the thumb plays the bass alone on beat one, then **i, m and a** pluck the top three strings together on beats two and three. Say it "**oom**, pah, pah".
+
+The bass is the strong beat; the two chords are lighter, a step back. Keep the whole shape held through the bar so the bass rings under the chords.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "oom-pah"
+view = "front"
+text = "C and G7: the thumb on “one”, i m a together on “two” and “three”."
+
+[[step]]
+kind = "timed"
+exercise = "oom-pah"
+text = "With the click. A strong bass, two lighter chords."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar and roll your shoulders slowly, forward and back."
+
+[[step]]
+kind = "read"
+text = """
+Now through **C, A minor, D minor, G7**, twice, ending on a held C. Each chord's bass is the one you know: C on the fifth string, the open A, the open D, the low G.
+
+The change has the length of beat three to happen in. Lift the fingers as the last chord of the bar sounds, and the new bass is ready for the thumb.
+"""
+
+[[step]]
+kind = "try"
+exercise = "waltz-acc"
+text = "In Wait mode first."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-acc"
+text = "With the click, faster as you pass. Oom, pah, pah."
+
+[[step]]
+kind = "perform"
+exercise = "waltz-acc"
+text = "One take, as if you were accompanying a singer."
+
+[[exercise]]
+id = "oom-pah"
+tempo = 80
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+tab = "5:3 q 3 p, 3:0+2:1+1:0 q 0+1+0, 3:0+2:1+1:0 q 0+1+0 | 5:3 q 3 p, 3:0+2:1+1:0 q 0+1+0, 3:0+2:1+1:0 q 0+1+0 | 6:3 q 3 p, 3:0+2:0+1:1 q 0+0+1, 3:0+2:0+1:1 q 0+0+1 | 6:3 q 3 p, 3:0+2:0+1:1 q 0+0+1, 3:0+2:0+1:1 q 0+0+1 | 5:3 q 3 p, 3:0+2:1+1:0 q 0+1+0, 3:0+2:1+1:0 q 0+1+0 | 6:3 q 3 p, 3:0+2:0+1:1 q 0+0+1, 3:0+2:0+1:1 q 0+0+1 | 5:3+3:0+2:1+1:0 h. 3+0+1+0"
+check = { window = 100 }
+
+[[exercise]]
+id = "waltz-acc"
+tempo = 96
+meter = [3, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 80, to = 96, step = 4 }
+tab = "5:3 q 3 p, 3:0+2:1+1:0 q 0+1+0, 3:0+2:1+1:0 q 0+1+0 | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 3:2+2:1+1:0 q 3+1+0 | 4:0 q p, 3:2+2:3+1:1 q 2+3+1, 3:2+2:3+1:1 q 2+3+1 | 6:3 q 3 p, 3:0+2:0+1:1 q 0+0+1, 3:0+2:0+1:1 q 0+0+1 | 5:3 q 3 p, 3:0+2:1+1:0 q 0+1+0, 3:0+2:1+1:0 q 0+1+0 | 5:0 q p, 3:2+2:1+1:0 q 3+1+0, 3:2+2:1+1:0 q 3+1+0 | 4:0 q p, 3:2+2:3+1:1 q 2+3+1, 3:2+2:3+1:1 q 2+3+1 | 6:3 q 3 p, 3:0+2:0+1:1 q 0+0+1, 3:0+2:0+1:1 q 0+0+1 | 5:3+3:0+2:1+1:0 h. 3+0+1+0"
+check = { window = 100 }

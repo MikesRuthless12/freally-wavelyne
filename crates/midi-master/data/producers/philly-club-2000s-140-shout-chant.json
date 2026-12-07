@@ -1,0 +1,131 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "philly-club-2000s-140-shout-chant",
+  "type": "producer",
+  "name": "Philly Club 2000s · 140 BPM · shout chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "philly-club"
+  ],
+  "era": "2004-present",
+  "genres": [
+    "club",
+    "philly club",
+    "party music"
+  ],
+  "relatedGenres": [
+    "philly-club",
+    "jersey-club",
+    "baltimore-club"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 136,
+      "max": 144,
+      "mode": 140
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        6,
+        9
+      ],
+      "lockTo808": 1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true
+    },
+    "percs": {
+      "lanes": [
+        "perc",
+        "perc2",
+        "rim",
+        "snap",
+        "tambourine",
+        "shaker"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0
+    }
+  },
+  "bassline": {
+    "rhythm": "mirror_kick",
+    "glideProb": 0
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 6
+      }
+    ],
+    "maxChords": 1,
+    "impliedByRiff": true
+  },
+  "melody": {
+    "structure": "call_response",
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "shout_chant"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "verse",
+          "hook",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 5
+      }
+    ],
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.8
+      }
+    }
+  }
+}

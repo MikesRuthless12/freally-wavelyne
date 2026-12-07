@@ -1,0 +1,54 @@
+day = 135
+title = "The build inside a song"
+minutes = 25
+gate = "low-end"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your dance-pop song. Play the first pre-chorus into the first hook twice, listening only to the low end."
+start = { style = "dance-pop", seed = 134, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+A club build lasts eight or sixteen bars; inside a pop song it has to work faster. Two moves do most of it. The bass sits out the pre-chorus, so the low end goes light and the listener leans forward. And a snare roll fills the pre-chorus's last two bars, speeding up from quarters to eighths to sixteenths.
+
+When the hook lands, the bass returns with it, and the roll's last sixteenth hands straight over to the hook's first beat.
+"""
+
+[[step]]
+kind = "make"
+id = "low-end"
+tool = "song"
+text = "Switch the Bass off in the first pre-chorus, so it returns with the hook. Check wants a part sitting out between two sections it plays in, and the hook above the pre-chorus in energy."
+minutes = 5
+targets = ["drop-out", "energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Shake your hands out before the drawing work."
+
+[[step]]
+kind = "make"
+id = "roll"
+tool = "song"
+text = "Make the pre-chorus's Drums unique and draw a snare roll over its last two bars: a bar of eighths, then a bar of sixteenths."
+minutes = 8
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Play verse, pre-chorus and hook in a row. If the pre-chorus now feels like it's straining, it's working. If the roll drowns the melody, thin it: snare hits on every other sixteenth still speed up.
+"""
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Song build'. One line: which of the two moves does more for the hook's arrival?"
+targets = ["items:1"]

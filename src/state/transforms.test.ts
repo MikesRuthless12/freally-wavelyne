@@ -5,10 +5,13 @@
  * proves a producer can reach any of it. These are about what the store SENDS.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EditorView } from '../bindings/EditorView';
 import { commandFor } from '../components/editors/gestures';
+import { emptyView } from '../test/arrangement';
+import { emptyClip, fixtureNote } from '../test/editor';
+import { useArrangement } from './arrangement';
 import {
   resetEditorForTest,
   runRollCommand,
@@ -21,6 +24,9 @@ import {
 const sent: unknown[] = [];
 
 vi.mock('../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   // ⚠ A window telling the other windows where the producer is looking —
   // TASK-063A. A mock must describe the whole module or every call is an
   callBackend: vi.fn(() => Promise.resolve(undefined)),
@@ -35,36 +41,18 @@ vi.mock('../lib/backend', () => ({
 /** One open pattern with two notes. */
 function open(): EditorView {
   const view: EditorView = {
-    clip: 'clip-1',
-    sourceId: 'pattern-1',
-    name: 'Verse',
-    lengthTicks: 3840,
-    ppq: 960,
-    notes: [
-      {
-        id: 'note-1',
-        startTick: 0,
-        lengthTicks: 480,
-        pitch: 60,
-        velocity: 100,
-      },
-      {
-        id: 'note-2',
-        startTick: 960,
-        lengthTicks: 480,
-        pitch: 67,
-        velocity: 100,
-      },
-    ],
-    ccLanes: [],
-    scale: { root: 0, kind: 'chromatic' },
-    truncated: false,
-    track: 'track-1',
-    drumKit: false,
-    drumLanes: [],
-    automation: [],
-    automationMode: 'read',
-    katas: [],
+    ...emptyClip({
+      clip: 'clip-1',
+      sourceId: 'pattern-1',
+      name: 'Verse',
+      lengthTicks: 3840,
+      ppq: 960,
+      notes: [
+        fixtureNote({ id: 'note-1', startTick: 0, lengthTicks: 480, pitch: 60 }),
+        fixtureNote({ id: 'note-2', startTick: 960, lengthTicks: 480, pitch: 67 }),
+      ],
+      track: 'track-1',
+    }),
     windowStartTick: 0,
     windowLengthTicks: 3840,
     looping: false,
@@ -116,14 +104,15 @@ describe('the note transforms', () => {
         do: 'transform',
         source: 'pattern-1',
         notes: [],
-        transform: { do: 'quantize', grid: 960, strength: 1, swing: 0 },
+        transform: { do: 'quantize', grid: 960, offset: 0, strength: 1, swing: 0 },
       },
     ]);
   });
 
   it('⛔ never sends a grid of zero, even with the snap off', async () => {
-    // ⛔ The seam refuses a grid of zero, so "snap off" would make Quantize a
-    // button that always failed. A quarter note is the honest fallback.
+    // ⛔ A grid of zero is the bar snap's, the bars alone (C10), so "snap off"
+    // would make Quantize a bar quantize nobody chose. A quarter note is the
+    // honest fallback.
     open();
     setSnap('off');
     await runTransform('quantize');
@@ -147,9 +136,16 @@ describe('the note transforms', () => {
     }
   });
 
-  it('⚠ inverts about the lowest note in the selection', async () => {
-    // ⚠ The axis a producer can see. Folding about "the middle" gives a
-    // different answer every time the selection changes by one note.
+  it('⛔⛔ sends NO axis, so the model folds each pattern about its own floor', async () => {
+    // ⛔⛔ **THIS PANEL USED TO WORK THE AXIS OUT, AND THAT WAS A DESTRUCTIVE
+    // BUG.** ▶ It sent the lowest note of the OPEN clip — and B5-8 then routed
+    // the same transform at every selected pattern, folding a lead clip about a
+    // bass clip's floor. `transform::invert` clamps to 0..=127, so whole
+    // patterns flattened onto pitch 127, silently.
+    //
+    // ⚠ `null` carries the INTENT — *the lowest note of whichever pattern this
+    // is about to transform* — and `editor::transformed` resolves it per
+    // pattern. The Rust gate is `an_invert_folds_each_pattern_about_its_own_floor`.
     open();
     selectNotes(['note-2']);
     await runTransform('invert');
@@ -158,16 +154,18 @@ describe('the note transforms', () => {
         do: 'transform',
         source: 'pattern-1',
         notes: ['note-2'],
-        transform: { do: 'invert', axis: 67 },
+        transform: { do: 'invert', axis: null },
       },
     ]);
   });
 
-  it('inverts about the lowest note of the whole pattern when nothing is selected', async () => {
+  it('⚠ still passes an axis the caller states outright', async () => {
+    // ⚠ The explicit path is untouched: `null` means *work it out*, and a real
+    // pitch still means that pitch.
     open();
-    await runTransform('invert');
-    const first = sent[0] as { transform: { axis: number } };
-    expect(first.transform.axis).toBe(60);
+    await runTransform('invert', 48);
+    const first = sent[0] as { transform: { axis: number | null } };
+    expect(first.transform.axis).toBe(48);
   });
 
   it('takes the stretch factor it is given', async () => {
@@ -213,5 +211,142 @@ describe('the note transforms', () => {
     // screen — the rule `App.tsx` is written around.
     const command = commandFor('editor.legato');
     expect(command !== undefined && runRollCommand(command)).toBe(false);
+  });
+});
+
+describe('B5-8 — when a transform reaches several clips', () => {
+  beforeEach(() => {
+    sent.length = 0;
+    resetEditorForTest();
+    // ⚠ The arrangement's selection is what decides this, so it is reset too.
+    useArrangement.setState({ selection: [], clips: [] });
+  });
+
+  it('⛔⛔ does NOT, while notes are selected in the roll', async () => {
+    // ⛔⛔ **`transformMany` CARRIES NO PER-CLIP NOTE LIST.** ▶ Taking that path
+    // with three notes selected silently transformed **every** note of every
+    // chosen pattern — while `Delete`, one key away, still honoured the three.
+    // ⚠ Notes selected means *"this clip, these notes"*.
+    open();
+    useArrangement.setState({ selection: ['clip-a', 'clip-b', 'clip-c'] });
+    selectNotes(['note-2']);
+    await runTransform('reverse');
+
+    expect(sent).toEqual([
+      {
+        do: 'transform',
+        source: 'pattern-1',
+        notes: ['note-2'],
+        transform: { do: 'reverse' },
+      },
+    ]);
+  });
+
+  it('⛔ sends the CLIP ids, not source ids worked out from the window', async () => {
+    // ⛔⛔ **A SELECTION IS NOT WINDOWED; THE CLIP LIST IS.** ▶ The page used to
+    // map the selection through `useArrangement.clips` — which holds only the
+    // visible tick window — so scrolling away silently shrank what a transform
+    // reached. The model holds the whole project and is the only place that can
+    // resolve a selection without being wrong about it.
+    open();
+    useArrangement.setState({ selection: ['clip-a', 'clip-b'], clips: [] });
+    selectNotes([]);
+    await runTransform('reverse');
+
+    expect(sent).toEqual([
+      {
+        do: 'transformMany',
+        clips: ['clip-a', 'clip-b'],
+        transform: { do: 'reverse' },
+      },
+    ]);
+  });
+
+  it('⚠ one selected clip is the ordinary single-clip path', async () => {
+    // ⚠ The threshold lives in ONE place. There were three at one point — and
+    // the gap between them let a transform land on a clip that was not open.
+    open();
+    useArrangement.setState({ selection: ['clip-a'] });
+    selectNotes([]);
+    await runTransform('reverse');
+
+    expect(sent).toEqual([
+      { do: 'transform', source: 'pattern-1', notes: [], transform: { do: 'reverse' } },
+    ]);
+  });
+});
+
+// ⛔⛔ C10 (488.2): **QUANTIZE ASKS FOR THE GRID THE ROLL DRAWS.** The roll draws the song's
+// bars, the snap's step counted from each bar's start, the pattern's tick 0 where the clip puts
+// it; a quantize that sent the step alone was counted from the pattern's own tick 0, so in a
+// clip off the step, under the bar snap or in a 3/4 song it landed notes between the lines.
+describe('C10 — a quantize carries the drawn grid: its step and where the clip sits', () => {
+  /** The open clip, placed on bar 1's second beat of a 3/4 song. */
+  function aWaltzClipOnBeatTwo(): EditorView {
+    const view = open();
+    useArrangement.setState({
+      selection: [],
+      clips: [
+        {
+          id: 'clip-1',
+          trackId: 'track-1',
+          startTick: 960,
+          lengthTicks: 3_840,
+          contentOffsetTicks: 0,
+          name: 'Verse',
+          color: null,
+          muted: false,
+          gainDb: 0,
+          loopEnabled: false,
+          fadeInTicks: 0,
+          fadeOutTicks: 0,
+          content: 'midi',
+          sourceId: 'pattern-1',
+          transposeSemis: 0,
+          placements: 1,
+          takeLane: 0,
+        },
+      ],
+      view: emptyView({ timeSigMap: [{ tick: 0, numerator: 3, denominator: 4 }] }),
+    } as never);
+    return view;
+  }
+
+  beforeEach(() => {
+    sent.length = 0;
+    resetEditorForTest();
+  });
+
+  afterEach(() => {
+    useArrangement.setState({ selection: [], clips: [], view: undefined } as never);
+  });
+
+  it('⛔ the snap’s step, and the song tick the clip puts the pattern’s 0 at', async () => {
+    aWaltzClipOnBeatTwo();
+    setSnap('half');
+    await runTransform('quantize');
+    expect(sent).toEqual([
+      {
+        do: 'transform',
+        source: 'pattern-1',
+        notes: [],
+        transform: { do: 'quantize', grid: 1_920, offset: 960, strength: 1, swing: 0 },
+      },
+    ]);
+  });
+
+  it('⛔ the bar snap sends a grid of 0 — the bars alone, each the metre’s where it is', async () => {
+    aWaltzClipOnBeatTwo();
+    setSnap('bar');
+    await runTransform('quantize');
+    expect(sent[0]).toMatchObject({ transform: { do: 'quantize', grid: 0, offset: 960 } });
+  });
+
+  it('a rack part, on no timeline, sits at 0', async () => {
+    const view = aWaltzClipOnBeatTwo();
+    useEditor.setState({ view: { ...view, clip: null } });
+    setSnap('half');
+    await runTransform('quantize');
+    expect(sent[0]).toMatchObject({ transform: { do: 'quantize', grid: 1_920, offset: 0 } });
   });
 });

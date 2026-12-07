@@ -1,0 +1,52 @@
+day = 178
+title = "Danny Boy: the high phrase"
+minutes = 25
+gate = "danny-b"
+
+[[step]]
+kind = "review"
+item = "day-177/danny-a"
+text = "Warm up: Danny Boy, bars 1–9."
+
+[[step]]
+kind = "read"
+text = """
+The second half climbs: twice it reaches up to C above Middle C, and in bar 14 to high E — the song's peak. Let the tune grow towards bar 14 and then fall away gently.
+
+The right hand moves a lot here. Look for the long notes: they're where the hand has time to move.
+"""
+
+[[step]]
+kind = "try"
+exercise = "danny-b"
+text = "Bars 9–17, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "danny-rh"
+text = "The whole tune, right hand."
+
+[[step]]
+kind = "timed"
+exercise = "danny-rh"
+text = "The whole tune in time, growing to bar 14."
+
+[[exercise]]
+id = "danny-b"
+tempo = 60
+classic = "danny-boy-londonderry-air"
+bars = [9, 17]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "danny-rh"
+tempo = 60
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "right"
+check = { window = 80, touch = "legato", dynamics = "swell" }

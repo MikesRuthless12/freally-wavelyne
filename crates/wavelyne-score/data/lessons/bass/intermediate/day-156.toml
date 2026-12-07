@@ -1,0 +1,64 @@
+day = 156
+title = "Slap octaves through a progression"
+minutes = 25
+gate = "octave-progression"
+
+[[step]]
+kind = "review"
+item = "day-155/slap-octaves"
+text = "Warm up: the octave groove in A minor."
+
+[[step]]
+kind = "read"
+text = """
+Disco and funk slap grooves often double the thumb: **two sixteenths** slapped on the root, then the pop. The pattern you played fingerstyle on Day 81 now in slap: thumb, pop; thumb-thumb, pop; thumb, pop; thumb-thumb, pop.
+
+Two quick slaps in a row are the challenge: the thumb must bounce off and strike again at once. Keep the motion small, from the forearm, and let the bounce do half the work.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The progression: **Am, F, C, G**, twice, each chord the same octave shape: A at the E string's fret 5, F at fret 1, C on the A string at fret 3, G on the E string at fret 3. The hand travels; the shape never changes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "octave-progression"
+view = "front"
+text = "Octaves with doubled slaps through Am, F, C and G."
+
+[[step]]
+kind = "try"
+exercise = "octave-progression"
+text = "Wait mode once, for the moves."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Rest the forearm and shake it out."
+
+[[step]]
+kind = "timed"
+exercise = "octave-progression"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "octave-progression"
+text = "One take, dance-floor steady."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 156: slap octaves through a progression. Tomorrow, the ghost notes that make slap tick.
+"""
+
+[[exercise]]
+id = "octave-progression"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 76, to = 108, step = 4 }
+bass = "4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 e 4 pop | 4:1 e 1 T, 2:3 e 4 pop, 4:1 s 1 T, 4:1 s 1 T, 2:3 e 4 pop, 4:1 e 1 T, 2:3 e 4 pop, 4:1 s 1 T, 4:1 s 1 T, 2:3 e 4 pop | 3:3 e 1 T, 1:5 e 4 pop, 3:3 s 1 T, 3:3 s 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 s 1 T, 3:3 s 1 T, 1:5 e 4 pop | 4:3 e 1 T, 2:5 e 4 pop, 4:3 s 1 T, 4:3 s 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 s 1 T, 4:3 s 1 T, 2:5 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 e 4 pop | 4:1 e 1 T, 2:3 e 4 pop, 4:1 s 1 T, 4:1 s 1 T, 2:3 e 4 pop, 4:1 e 1 T, 2:3 e 4 pop, 4:1 s 1 T, 4:1 s 1 T, 2:3 e 4 pop | 3:3 e 1 T, 1:5 e 4 pop, 3:3 s 1 T, 3:3 s 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 s 1 T, 3:3 s 1 T, 1:5 e 4 pop | 4:3 e 1 T, 2:5 e 4 pop, 4:3 s 1 T, 4:3 s 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 s 1 T, 4:3 s 1 T, 2:5 e 4 pop | 4:5 w 1 T"
+check = { window = 90 }

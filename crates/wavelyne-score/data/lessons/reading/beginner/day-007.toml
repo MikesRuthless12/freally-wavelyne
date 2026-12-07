@@ -1,0 +1,91 @@
+day = 7
+title = "Review: the first week"
+minutes = 25
+review = true
+gate = "week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: a little lighter, and just as important. Coming back to what you learned a few days ago is what makes it stay. Today: the week's music, one new piece, and a first performance from the page.
+"""
+
+[[step]]
+kind = "review"
+item = "day-006/treble-drill"
+text = "The treble staff drill."
+
+[[step]]
+kind = "review"
+item = "day-004/step-or-skip"
+text = "Steps, skips and repeats."
+
+[[step]]
+kind = "review"
+item = "day-005/letter-tune"
+text = "The tune with the whole note."
+
+[[step]]
+kind = "read"
+text = """
+For five Days you heard each tune before you saw it. Today it goes the other way: read the new piece first, then listen afterwards to check. Your eyes are starting to do the work your ears did.
+"""
+
+[[step]]
+kind = "try"
+exercise = "week-piece"
+text = "Eight bars, read slowly. Name the first note of each bar before you play it."
+
+[[step]]
+kind = "watch"
+exercise = "week-piece"
+text = "Now listen. Did it sound the way you read it?"
+
+[[step]]
+kind = "timed"
+exercise = "week-piece"
+text = "In time with the click: whole notes held for four, half notes for two."
+
+[[step]]
+kind = "break"
+text = "A short rest before your performance."
+
+[[step]]
+kind = "perform"
+exercise = "week-piece"
+text = "Your first performance from the page: start to finish without stopping. If a note slips, keep the beat moving."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading: a short look, then straight through."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And one more."
+
+[[step]]
+kind = "read"
+text = """
+Ask yourself two questions about the performance. Was the beat **steady** all the way through? Did you **keep going** past any slip? A yes to both is a fine week's work.
+"""
+
+[[exercise]]
+id = "week-piece"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, E4 q 3, D4 q 2, F4 q 4 | E4 h 3, G4 h 5 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | C4 w 1 | G4 q 5, G4 q 5, F4 q 4, E4 q 3 | F4 h 4, D4 h 2 | E4 q 3, D4 q 2, E4 q 3, D4 q 2 | C4 w 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 58
+sight = { seed = 71 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 58
+sight = { seed = 72 }
+check = { notes = 0.8, window = 150 }

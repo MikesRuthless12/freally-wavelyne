@@ -1,0 +1,49 @@
+day = 186
+title = "Verse two, new ground"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "watch"
+exercise = "mixed-bag"
+text = "Four bars, four flows: eighths, triplets, threes against four, and a late start."
+
+[[step]]
+kind = "timed"
+exercise = "mixed-bag"
+reps = 2
+text = "Tap it from the slowest rung. Each bar is a different habit; switch cleanly at each bar line."
+
+[[step]]
+kind = "read"
+text = """
+Verse 2 takes the tools Verse 1 left on the table. If Verse 1 laid back, push. If it switched to triplets, try threes against four, or a late start. Give it at least one exchange — two bars that call and answer — so the verse talks back.
+
+And keep its job: new ground after the Hook, starting calmer, climbing higher than Verse 1 by the end.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write and tap Verse 2 with tools Verse 1 didn't use, including one call-and-answer pair, climbing past Verse 1's peak."
+start = { style = "g-funk", seed = 183, song = true }
+targets = ["bars:verse:16", "fits", "on-four:6", "multis:8"]
+
+[[step]]
+kind = "break"
+text = "A short break. Shake out your hands."
+
+[[step]]
+kind = "make"
+id = "verse-two-tools"
+tool = "notebook"
+text = "Save a version called 'verse two'. List the tools Verse 2 uses, with a bar number for each, and the bar where it overtakes Verse 1."
+targets = ["items:4"]
+
+[[exercise]]
+id = "mixed-bag"
+tempo = 95
+meter = [4, 4]
+ladder = { from = 75, to = 95, step = 10 }
+rhythm = { key = "C4", pattern = "e e e e e e e e | t t t t t t t t t t t t | e. e. e. e. q | re e e e e e q" }

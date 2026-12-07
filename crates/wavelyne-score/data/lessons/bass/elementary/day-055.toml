@@ -1,0 +1,69 @@
+day = 55
+title = "Making your own line"
+minutes = 25
+gate = "model-line"
+
+[[step]]
+kind = "review"
+item = "day-054/read-syncopated"
+text = "Warm up: the D minor reading line."
+
+[[step]]
+kind = "read"
+text = """
+Everything you've learned so far is a set of choices. Over any chord you can play its **root**, its **fifth** or its **octave**; you can **walk** to the next chord with passing notes or a chromatic step; you can **push** the change; you can play long notes or short ones, on the beat or on the “and”.
+
+A good bass line makes those choices on purpose, and simply. Three rules of thumb: put the **root on beat one** of each new chord, at least most of the time. Make the **last note of the bar lead** to the next chord. And **repeat** your rhythm, so the band can lock to it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, a model. This line goes round **Am, F, C, G**, in the fifth position, and follows all three rules: the root on one; a rhythm that stays the same in every bar; and a last note that steps into the next root. Learn it, then make your own.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "model-line"
+view = "front"
+text = "A model line through Am, F, C and G."
+
+[[step]]
+kind = "try"
+exercise = "model-line"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "model-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, stand up, and shake out your hands."
+
+[[step]]
+kind = "free"
+seconds = 120
+text = "Now yours. Count four bars of each chord in your head, Am, F, C, G, round and round, and make up a line: the root on each “one”, a rhythm you keep, a last note that leads on. Nothing is checked. Try a few, and keep the one you like."
+
+[[step]]
+kind = "perform"
+exercise = "model-line"
+text = "To finish, one take of the model line."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 55: your own lines. Make one up every day you practise, even for a minute: it's how you'll find your own voice on the bass. Tomorrow is the review Day for the styles week.
+"""
+
+[[exercise]]
+id = "model-line"
+tempo = 84
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 76, to = 104, step = 4 }
+bass = "4:5 q, r e, 4:5 e, 3:7 e, 4:5 e, 4:8 e, 3:7 e | 3:8 q, r e, 3:8 e, 4:8 e, 3:8 e, 2:5 e, 4:7 e | 4:8 q, r e, 4:8 e, 2:5 e, 4:8 e, 3:7 e, 3:8 e | 2:5 q, r e, 2:5 e, 3:5 e, 2:5 e, 3:5 e, 4:7 e | 4:5 q, r e, 4:5 e, 3:7 e, 4:5 e, 4:8 e, 3:7 e | 3:8 q, r e, 3:8 e, 4:8 e, 3:8 e, 2:5 e, 4:7 e | 4:8 q, r e, 4:8 e, 2:5 e, 4:8 e, 3:7 e, 3:8 e | 2:5 q, r e, 2:5 e, 3:5 e, 2:5 e, 3:5 e, 4:7 e | 4:5 w"
+check = { window = 120 }

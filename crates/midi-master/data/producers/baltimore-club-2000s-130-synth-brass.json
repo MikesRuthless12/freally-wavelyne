@@ -1,0 +1,51 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baltimore-club-2000s-130-synth-brass",
+  "type": "producer",
+  "name": "Baltimore Club 2000s · 130 BPM · synth brass",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baltimore-club"
+  ],
+  "era": "2008–present",
+  "genres": [
+    "club",
+    "baltimore club"
+  ],
+  "relatedGenres": [
+    "baltimore-club",
+    "jersey-club",
+    "philly-club"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 130,
+      "mode": 130
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.72
+      }
+    },
+    "percs": {
+      "densityPerBar": [
+        4,
+        8
+      ]
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0,
+      "distortion": "saturated"
+    }
+  },
+  "melody": {
+    "emptyBarBias": 0,
+    "timbreHint": "synth_brass"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-1990s-106-alto-sax",
+  "type": "artist",
+  "name": "Funk 1990s · 106 BPM · alto sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "funk"
+  ],
+  "era": "1990-present",
+  "genres": [
+    "funk",
+    "soul jazz"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "boom-bap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 96,
+      "max": 120,
+      "mode": 106
+    },
+    "scales": {
+      "values": [
+        "blues",
+        "mixolydian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    },
+    "hihat": {
+      "fillDensity": 0.58
+    },
+    "percs": {
+      "densityPerBar": [
+        1,
+        2
+      ]
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      84
+    ],
+    "densityPerBar": [
+      7,
+      13
+    ],
+    "contour": {
+      "riff": 0.82,
+      "descend": 0.12,
+      "arch": 0.06
+    },
+    "articulation": "staccato",
+    "timbreHint": "alto_sax"
+  },
+  "chords": {
+    "chordDurationBeats": [
+      8,
+      16
+    ],
+    "impliedByRiff": true
+  },
+  "bassline": {
+    "followRootsProb": 0.82,
+    "rhythm": "mirror_kick",
+    "register": [
+      28,
+      46
+    ],
+    "anticipationProb": 0.2
+  }
+}

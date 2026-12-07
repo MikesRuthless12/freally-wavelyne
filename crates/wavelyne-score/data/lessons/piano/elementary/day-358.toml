@@ -1,0 +1,41 @@
+day = 358
+title = "Gavotte: the voices"
+minutes = 25
+gate = "gav-voices"
+
+[[step]]
+kind = "review"
+item = "day-356/trio-a"
+text = "Warm up: the Gavotte."
+
+[[step]]
+kind = "read"
+text = "Play the Gavotte once listening only to the bass, once only to the top. Then together, both voices clear — the bass not too soft: in Baroque music it's an equal partner."
+
+[[step]]
+kind = "try"
+exercise = "gav-voices"
+text = "Listening to the bass."
+
+[[step]]
+kind = "try"
+exercise = "gav-voices"
+text = "Listening to the top."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "gav-voices"
+text = "Both voices."
+
+[[exercise]]
+id = "gav-voices"
+tempo = 100
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85, balance = 4 }

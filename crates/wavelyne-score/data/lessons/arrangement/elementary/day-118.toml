@@ -1,0 +1,48 @@
+day = 118
+title = "The drop"
+minutes = 30
+gate = "drop"
+
+[[step]]
+kind = "read"
+text = """
+The **drop** is the moment the full groove comes back after the breakdown and the build. Above all it's the bass: after twenty-odd bars without it, the low end returns as something you feel as much as hear.
+
+The silence at the end of the build sets it up. The ear has just heard nothing, so the first beat of the drop sounds enormous.
+"""
+
+[[step]]
+kind = "make"
+id = "drop"
+tool = "song"
+text = "Carry on with your house track: after the build, insert a Hook named 'Drop' with the hook's clips pasted in and every part playing, and make every hook sixteen bars, the club length. Check wants the first hook above the bridge in energy, every hook sixteen bars, and a part sitting out between two sections it plays in."
+start = { style = "house", seed = 113, song = true }
+minutes = 10
+targets = ["energy:hook:bridge", "bars:hook:16", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk round the room once."
+
+[[step]]
+kind = "read"
+text = """
+A second drop that repeats the first exactly can feel like a rerun. Returning in a slightly new form keeps it fresh: a busier hi-hat take, the counter an octave higher, one new detail in the bass.
+
+Make the Drop's clips unique before you change anything, so the first hook stays as it is.
+"""
+
+[[step]]
+kind = "make"
+id = "fresh"
+tool = "song"
+text = "Make the Drop's clips unique and change one thing against the first hook, then play from the breakdown through the build into the drop."
+minutes = 6
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Drop'. One line: which part do you feel first when the drop lands?"
+targets = ["items:1"]

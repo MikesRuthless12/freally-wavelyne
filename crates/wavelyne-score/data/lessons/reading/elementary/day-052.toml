@@ -1,0 +1,99 @@
+day = 52
+title = "The upbeat"
+minutes = 25
+gate = "upbeat-tune"
+
+[[step]]
+kind = "review"
+item = "day-051/triads-rh"
+text = "Warm up: right-hand triads."
+
+[[step]]
+kind = "read"
+text = """
+Many tunes don't begin on beat one. They start with a note or two that leads into the first strong beat. Listen for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "upbeat-tune"
+memory = true
+text = "Listen and count in three. The first note comes before ONE."
+
+[[step]]
+kind = "read"
+text = """
+That lead-in is an **upbeat** (also called a pickup or an anacrusis). It's written as a short first bar holding only the last beat or beats. And the piece usually pays it back: the last bar is short by the same amount, so the two together make one whole bar.
+
+In your look, check whether the first bar is a full one. If not, count the bar in and start on the right beat — in three, a one-beat upbeat comes on "three".
+"""
+
+[[step]]
+kind = "try"
+exercise = "upbeat-tune"
+text = "Read it slowly. The first note is beat three; the next bar line is where ONE lands."
+
+[[step]]
+kind = "timed"
+exercise = "upbeat-tune"
+text = "In time. Count \"one, two\" in your head, then play the upbeat on \"three\"."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, and sit back down."
+
+[[step]]
+kind = "perform"
+exercise = "grace-sight"
+text = "A well-known tune in G with an upbeat, at sight. The look first, and find where the upbeat falls."
+
+[[step]]
+kind = "timed"
+exercise = "grace-along"
+text = "The same eight bars along with the stage's chords: you read the tune."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in G."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "upbeat-tune"
+tempo = 72
+meter = [3, 4]
+pickup = 1
+right = "D5 q 5 | B4 h 3, C5 q 4 | A4 h 2, B4 q 3 | G4 q 1, A4 q 2, B4 q 3 | A4 h 2, D5 q 5 | B4 h 3, C5 q 4 | A4 h 2, F#4 q 1 | G4 h 1"
+left = "r q | G2 h. 5 | D3 h. 1 | G2 h. 5 | D3 h. 1 | G2 h. 5 | D3 h. 1 | G2 h 5"
+
+[[exercise]]
+id = "grace-sight"
+tempo = 72
+classic = "amazing-grace"
+bars = [1, 8]
+hands = "right"
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "grace-along"
+tempo = 76
+classic = "amazing-grace"
+bars = [1, 8]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 521 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 522 }
+check = { notes = 0.85, window = 120 }

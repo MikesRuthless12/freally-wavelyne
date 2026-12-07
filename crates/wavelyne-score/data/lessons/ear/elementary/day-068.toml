@@ -1,0 +1,48 @@
+day = 68
+title = "Four endings"
+minutes = 25
+gate = "cad-four"
+
+[[step]]
+kind = "review"
+item = "day-067/chord-minor-inv"
+text = "Warm up: major and minor chords, upside down."
+
+[[step]]
+kind = "read"
+text = """
+All four cadences in one drill. **Perfect**: V to I, the full stop. **Plagal**: IV to I, the soft close. **Half**: ending on V, the comma. **Interrupted**: V to vi, the surprise.
+
+Each bass line ends in its own way. In C: G to C, F to C, a stop on G, and G up to A. So the last two notes of the bass line name the cadence. Hear the ending first; then fill in the chords before it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cad-four"
+memory = true
+text = "Listen to all four kinds of ending."
+
+[[step]]
+kind = "ask"
+exercise = "cad-four"
+text = "Four chords: play the bass line back, and name the ending to yourself as you do."
+
+[[step]]
+kind = "break"
+text = "A short walk around the room."
+
+[[step]]
+kind = "ask"
+exercise = "chord-major-inv-b"
+text = "Major chords in every position, on a lit bass note."
+
+[[exercise]]
+id = "cad-four"
+tempo = 72
+ear = { kind = "progression", seed = 681, count = 4, progressions = ["I IV V I", "I vi IV I", "I IV I V", "I IV V vi"] }
+
+[[exercise]]
+id = "chord-major-inv-b"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 682, count = 6, qualities = ["major"], inversions = true, range = ["G3", "C6"] }

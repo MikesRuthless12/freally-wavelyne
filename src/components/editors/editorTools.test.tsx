@@ -16,6 +16,8 @@ import type { EditorView } from '../../bindings/EditorView';
 import { Editor } from './Editor';
 import { resetEditorForTest, useEditor } from '../../state/editor';
 
+import { emptyClip } from '../../test/editor';
+
 const sent: unknown[] = [];
 
 vi.mock('../../lib/backend', () => ({
@@ -32,25 +34,15 @@ const PPQ = 960;
 function open(over: Partial<EditorView> = {}): void {
   useEditor.setState({
     view: {
-      clip: 'clip-1',
-      sourceId: 'pattern-1',
-      name: 'Verse',
-      lengthTicks: PPQ * 4,
-      windowStartTick: 0,
-      windowLengthTicks: PPQ * 4,
-      looping: false,
-      resolved: [],
-      ppq: PPQ,
-      scale: { root: 0, kind: 'major' },
-      notes: [],
-      ccLanes: [],
-      truncated: false,
-      track: 'track-1',
-      drumKit: false,
-      drumLanes: [],
-      automation: [],
-      automationMode: 'read',
-      katas: [],
+      ...emptyClip({
+        clip: 'clip-1',
+        sourceId: 'pattern-1',
+        name: 'Verse',
+        lengthTicks: PPQ * 4,
+        windowLengthTicks: PPQ * 4,
+        ppq: PPQ,
+        track: 'track-1',
+      }),
       ...over,
     },
     selection: [],
@@ -76,6 +68,17 @@ describe("the editor's toolbar", () => {
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-1', on: true }]);
   });
 
+  it('⛔ a Pattern Rack row’s PART offers no Repeat and no automation lane', () => {
+    // ⛔ TASK-387B: a part has no clip — nothing to repeat — and is on no
+    // timeline, so a track's automation drawn under it would put points at the
+    // song's start. ⚠ The notes are still the roll's to edit.
+    open({ clip: null, sourceId: 'part-1' });
+    render(<Editor />);
+    expect(screen.queryByTestId('roll-loop'), 'a part offered a clip’s Repeat').toBeNull();
+    expect(screen.queryByTestId('automation-panel')).toBeNull();
+    expect(screen.getByTestId('editor-name').textContent).toBe('Verse');
+  });
+
   it('⚠ and off again, rather than only ever on', () => {
     open({ looping: true });
     render(<Editor />);
@@ -93,6 +96,17 @@ describe("the editor's toolbar", () => {
     expect(sent).toEqual([{ do: 'setRepeat', clip: 'clip-9', on: true }]);
   });
 
+  it('⛔ the scale lock says why to a screen reader, not only to a mouse', () => {
+    // ▶ Its explanation rode on a `title` round the switch, which a screen
+    // reader never reached: "Lock to key, switch" and no reason (DoD review,
+    // 2026-10-09). It is the switch's own description now.
+    open();
+    render(<Editor />);
+    expect(screen.getByTestId('roll-scale-lock')).toHaveAccessibleDescription(
+      /Every note you draw or play lands in/,
+    );
+  });
+
   // ───────────────────────────────────────────────────────────────────────
   // ⛔ The pencil — owner instruction, 2026-08-29
   // ───────────────────────────────────────────────────────────────────────
@@ -106,16 +120,18 @@ describe("the editor's toolbar", () => {
     // by a press that looks like it disarmed one.
     open();
     render(<Editor />);
-    const pencil = screen.getByTestId('roll-pencil');
-    expect(pencil.getAttribute('aria-pressed')).toBe('false');
+    // ⛔ THE LAYOUT PASS (TASK-437G): the pencil is the Draw segment of the tools,
+    // a radio — on is `aria-checked` — that turns drawing off when pressed again.
+    const pencil = screen.getByTestId('roll-tool-draw');
+    expect(pencil.getAttribute('aria-checked')).toBe('false');
 
     fireEvent.click(pencil);
     expect(useEditor.getState().tool).toBe('draw');
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-checked')).toBe('true');
 
-    fireEvent.click(screen.getByTestId('roll-pencil'));
+    fireEvent.click(screen.getByTestId('roll-tool-draw'));
     expect(useEditor.getState().tool).toBe('select');
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-checked')).toBe('false');
   });
 
   it('⚠ turning the pencil off from the ERASER still lands on select', () => {
@@ -125,11 +141,11 @@ describe("the editor's toolbar", () => {
     open();
     render(<Editor />);
     fireEvent.click(screen.getByTestId('roll-tool-erase'));
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-checked')).toBe('false');
 
-    fireEvent.click(screen.getByTestId('roll-pencil'));
+    fireEvent.click(screen.getByTestId('roll-tool-draw'));
     expect(useEditor.getState().tool).toBe('draw');
-    fireEvent.click(screen.getByTestId('roll-pencil'));
+    fireEvent.click(screen.getByTestId('roll-tool-draw'));
     expect(useEditor.getState().tool).toBe('select');
   });
 
@@ -139,6 +155,6 @@ describe("the editor's toolbar", () => {
     // `useChords`, by rebinding and looking at the button.
     open();
     render(<Editor />);
-    expect(screen.getByTestId('roll-pencil').getAttribute('aria-keyshortcuts')).toBe('P');
+    expect(screen.getByTestId('roll-tool-draw').getAttribute('aria-keyshortcuts')).toBe('P');
   });
 });

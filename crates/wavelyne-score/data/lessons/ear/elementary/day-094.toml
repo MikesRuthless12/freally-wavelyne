@@ -1,0 +1,60 @@
+day = 94
+title = "Rhythms in three"
+minutes = 20
+gate = "clap-three"
+
+[[step]]
+kind = "review"
+item = "day-093/tune-waltz"
+text = "Warm up: tunes in three."
+
+[[step]]
+kind = "read"
+text = """
+Rhythms in 3/4: three beats a bar. The pulse has a different shape — strong, weak, weak, *ONE two three* — and it goes round in a circle rather than marching.
+
+Patterns you know come back in new shapes. A dotted half fills the whole bar. A dotted quarter and an eighth take two beats, leaving one. Keep the circle of three turning as you listen, and land every answer back on *ONE*.
+"""
+
+[[step]]
+kind = "try"
+exercise = "three-taps"
+text = "Tap these bars of three, leaning a little on each ONE."
+
+[[step]]
+kind = "watch"
+exercise = "clap-three"
+memory = true
+text = "Listen to a few rhythms in three."
+
+[[step]]
+kind = "ask"
+exercise = "clap-three"
+text = "Tap each rhythm back, three beats a bar."
+
+[[step]]
+kind = "break"
+text = "Sway in three for a few bars, then sit still."
+
+[[step]]
+kind = "ask"
+exercise = "prog-minor-b"
+text = "Progressions in A minor: play each bass line back."
+
+[[exercise]]
+id = "three-taps"
+tempo = 80
+meter = [3, 4]
+rhythm = { key = "C4", pattern = "q q q | h q | q. e q | h." }
+
+[[exercise]]
+id = "clap-three"
+tempo = 88
+meter = [3, 4]
+given = "first"
+ear = { kind = "rhythm", seed = 941, count = 6, rhythms = ["q q q", "h q", "q h", "h.", "e e q q", "q e e q", "q. e q", "e e e e q"] }
+
+[[exercise]]
+id = "prog-minor-b"
+tempo = 72
+ear = { kind = "progression", seed = 942, count = 4, key = "Am", progressions = ["i iv V i", "i iv i V"], range = ["E2", "E5"] }

@@ -1,0 +1,42 @@
+day = 13
+title = "One decibel at a time"
+minutes = 25
+gate = "fine-balance"
+
+[[step]]
+kind = "read"
+text = """
+How small a change can you hear? On a single part in a busy loop, most ears notice about one decibel, and some changes of half that. Late in a balance, the moves are this small.
+
+The fader can move that finely. Select it and press the arrow keys to move it 0.1 dB at a time, or hold Shift while dragging to move it a quarter as far as your hand. A double-click puts a fader back at 0 dB.
+
+Today's loop has a counter-melody that should sit just under the tune: close enough to be heard as a second voice, not so close the two compete.
+"""
+
+[[step]]
+kind = "make"
+id = "fine-balance"
+tool = "mixer"
+text = "Balance the loop from silence. Then bring the counter up in 0.5 dB steps until it begins to compete with the melody, and back down one step; keep the melody at least 1 LU above it and every other strip."
+start = { style = "lofi-hiphop", seed = 13, bars = 8 }
+targets = ["lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "blind-step"
+tool = "mixer"
+text = "Close your eyes and nudge one fader 1 dB up or down without looking which, then listen and guess which part moved. Put it back afterwards."
+minutes = 3
+start = { style = "lofi-hiphop", seed = 13, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "smallest"
+tool = "notebook"
+text = "Write the smallest move you could reliably hear, and on which part it was easiest."
+targets = ["words:10"]

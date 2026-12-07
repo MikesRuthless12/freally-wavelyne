@@ -1,0 +1,89 @@
+day = 24
+title = "A melody moving over a ringing bass"
+minutes = 25
+gate = "andantino"
+
+[[step]]
+kind = "review"
+item = "day-023/thumb-song"
+text = "Warm up with yesterday's song for thumb and fingers."
+
+[[step]]
+kind = "read"
+text = """
+A bass note on an open string goes on ringing long after the thumb has played it. That ringing is the floor the melody stands on, so **let it sound**: keep the right hand's fingers and the left hand's fingers clear of the bass strings.
+
+Watch where each finger lands. A melody finger playing a rest stroke comes to rest on the next string toward you; if that is the bass string that should be ringing, let that one stroke be lighter, the finger brushing past and lifting clear instead of settling. On the first and second strings there is nothing to worry about: the next string is a treble string too.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ringing-bass"
+view = "front"
+text = "A bass on every first beat, then the melody climbing and falling above it."
+
+[[step]]
+kind = "try"
+exercise = "ringing-bass"
+text = "Wait mode. Listen to each bass ringing right through its bar."
+
+[[step]]
+kind = "timed"
+exercise = "ringing-bass"
+text = "With the click, counting out loud."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, roll your shoulders back and down, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Now **Andantino**, a little piece of our own. The name means *at an easy walking pace*. Each bar starts with a pinch, and then the melody moves in eighths and quarters while the bass rings underneath.
+
+Keep the eighths light and even. If one bar is harder than the rest, practise it alone in Wait mode, then put it back in its place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "andantino"
+view = "front"
+text = "Listen once: a walking melody over a ringing bass."
+
+[[step]]
+kind = "try"
+exercise = "andantino"
+text = "Wait mode: read both parts from the staff."
+
+[[step]]
+kind = "timed"
+exercise = "andantino"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "andantino"
+text = "One take from start to finish, at an easy walking pace."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 24: a melody over a ringing bass. Tomorrow loud and soft: the first marks of **dynamics**.
+"""
+
+[[exercise]]
+id = "ringing-bass"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "A2+A3 q, C4 q, E4 q, C4 q | E2+G3 q, B3 q, E4 q, B3 q | D3+A3 q, D4 q, F4 q, D4 q | A2+A3 q, C4 q, E4 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "andantino"
+tempo = 60
+meter = [4, 4]
+click = "all"
+ladder = { from = 52, to = 68, step = 4 }
+right = "A2+C4 q, E4 e, D4 e, C4 q, B3 q | E2+B3 q, D4 e, C4 e, B3 q, G3 q | A2+A3 q, C4 e, B3 e, A3 q, C4 q | E2+G3 h, B3 h | D3+F4 q, E4 e, D4 e, C4 q, D4 q | A2+E4 q, D4 e, C4 e, B3 q, C4 q | E2+D4 q, C4 e, B3 e, C4 q, B3 q | A2+A3 w"
+check = { window = 120 }

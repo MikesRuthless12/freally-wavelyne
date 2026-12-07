@@ -1,0 +1,48 @@
+day = 133
+title = "Review: voicing"
+minutes = 25
+review = true
+gate = "lullaby"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week was about which notes are heard: the tune over its chords, the top of a hand's chord, and a tune in the bass.
+"""
+
+[[step]]
+kind = "review"
+item = "day-127/voicing-hands"
+text = "The tune over soft chords."
+
+[[step]]
+kind = "review"
+item = "day-128/top-voice"
+text = "The top voice inside one hand."
+
+[[step]]
+kind = "review"
+item = "day-132/low-song"
+text = "Low Song: the tune in the left hand."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "lullaby"
+text = "Perform Brahms' Lullaby."
+
+[[exercise]]
+id = "lullaby"
+tempo = 80
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

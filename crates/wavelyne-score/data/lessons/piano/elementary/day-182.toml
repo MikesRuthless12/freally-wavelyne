@@ -1,0 +1,46 @@
+day = 182
+title = "Review: high notes and the pedal"
+minutes = 25
+review = true
+gate = "danny"
+
+[[step]]
+kind = "read"
+text = "Review Day. Ledger lines above and below the treble staff, changing the pedal with the harmony, and Danny Boy."
+
+[[step]]
+kind = "review"
+item = "day-176/find-high"
+text = "Finding the high notes."
+
+[[step]]
+kind = "review"
+item = "day-179/danny-lh"
+text = "The pedal in Danny Boy."
+
+[[step]]
+kind = "review"
+item = "day-147/bourree"
+text = "The Bourrée, to keep it fresh."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "danny"
+text = "Perform Danny Boy."
+
+[[exercise]]
+id = "danny"
+tempo = 66
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

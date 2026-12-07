@@ -1,0 +1,54 @@
+day = 61
+title = "One busy part at a time"
+minutes = 25
+gate = "one-busy"
+
+[[step]]
+kind = "read"
+text = """
+A rhythm section works as one machine, with each part on its own job. The kick and the bass mark the beat. The chords fill in between. The hats divide the beat into smaller pieces. When every part is busy at once, the machine jams: nothing has space, and the groove gets stiff.
+
+A rule many players follow: **only one part gets to be busy at a time**. If the bass is walking, the chords hold. If the chords are comping hard, the bass sits on roots. The busy part takes turns.
+"""
+
+[[step]]
+kind = "make"
+id = "who"
+tool = "song"
+text = "Carry on with your R&B song. Play verse 2 and name the busiest part in it; if two parts are both busy, note them both."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "one-busy"
+tool = "song"
+text = "In verse 2, choose the one part that gets to be busy, make the others unique and simplify them to long notes or a plain pattern. Check wants the first hook fuller and higher in energy than the first verse."
+minutes = 10
+targets = ["energy:hook:verse", "more-parts:hook:verse"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Play verse 1 and verse 2 back to back. Verse 2 now has a clear feature, the busy part, and the others frame it. If you want verse 2 to move more than it does now, try giving the busy job to another part and compare the two.
+"""
+
+[[step]]
+kind = "make"
+id = "swap"
+tool = "song"
+text = "Save a version called 'One busy part', then try giving the busy job to a different part in verse 2 and compare."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which part keeps the busy job in verse 2, and what do the others do around it?"
+targets = ["items:1"]

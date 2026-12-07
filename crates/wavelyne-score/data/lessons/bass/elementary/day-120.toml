@@ -1,0 +1,85 @@
+day = 120
+title = "Triplets"
+minutes = 25
+gate = "triplet-groove"
+
+[[step]]
+kind = "review"
+item = "day-119/week-seventeen-funk"
+text = "Warm up with the blues-scale funk."
+
+[[step]]
+kind = "read"
+text = """
+A **triplet** fits three notes into one beat, where there would normally be two eighths. On the staff the three are beamed together with a small **3** over them. Count “**one**-and-a, **two**-and-a” or “**tri**-po-let, **tri**-po-let”, the first of each three on the beat.
+
+Triplets also ask something new of the plucking fingers: with three notes to a beat, i and m take turns across the beat, so each beat starts with a different finger. Keep alternating strictly and let it happen.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-roots"
+view = "front"
+text = "Quarters, eighths, then triplets on the open A."
+
+[[step]]
+kind = "try"
+exercise = "triplet-roots"
+text = "Wait mode first, counting “tri-po-let”."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-roots"
+text = "In time. Three even notes to every click."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake your plucking hand loose."
+
+[[step]]
+kind = "read"
+text = """
+Now triplet arpeggios, the sound of slow soul ballads and doo-wop: root, third, fifth, octave, fifth, third, over and over, three to a beat. **Am, F, G, Am**, each chord a bar, in the fifth position and up the A string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplet-groove"
+view = "front"
+text = "Triplet arpeggios through Am, F, G and Am."
+
+[[step]]
+kind = "timed"
+exercise = "triplet-groove"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "triplet-groove"
+text = "One take, rolling in threes."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 120: triplets. Tomorrow they become a whole meter: the slow blues in twelve-eight.
+"""
+
+[[exercise]]
+id = "triplet-roots"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:0 q, 3:0 q, 3:0 q, 3:0 q | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e | 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t | 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 t, 3:0 h"
+check = { window = 90 }
+
+[[exercise]]
+id = "triplet-groove"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "4:5 t, 4:8 t, 3:7 t, 2:7 t, 3:7 t, 4:8 t, 4:5 t, 4:8 t, 3:7 t, 2:7 t, 3:7 t, 4:8 t | 3:8 t, 2:7 t, 2:10 t, 1:10 t, 2:10 t, 2:7 t, 3:8 t, 2:7 t, 2:10 t, 1:10 t, 2:10 t, 2:7 t | 3:10 t, 2:9 t, 2:12 t, 1:12 t, 2:12 t, 2:9 t, 3:10 t, 2:9 t, 2:12 t, 1:12 t, 2:12 t, 2:9 t | 4:5 t, 4:8 t, 3:7 t, 2:7 t, 3:7 t, 4:8 t, 4:5 t, 4:8 t, 3:7 t, 2:7 t, 3:7 t, 4:8 t | 4:5 w"
+check = { window = 90 }

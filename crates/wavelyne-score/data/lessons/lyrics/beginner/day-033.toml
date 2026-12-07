@@ -1,0 +1,32 @@
+day = 33
+title = "The picture turns"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Your object lost or broken: the suitcase with a snapped handle, or left behind on a platform. Every sense, ten minutes."
+targets = ["timer", "words:150"]
+
+[[step]]
+kind = "read"
+text = """
+With a central metaphor, Verse 2 doesn't need a new picture: it turns the one you have. Show it later, or from the other side, or changed. In Verse 1 the suitcase is packed by the door; in Verse 2 it's on top of the wardrobe, empty, gathering dust.
+
+Same picture, new meaning, and when the chorus comes back, the listener hears it differently without a word of it changing.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 30, song = true }
+text = "Open Lyric three. Write Verse 2 under the second Verse, shaped like Verse 1, with the same picture turned: later, the other side, or changed."
+targets = ["fits", "stress:80", "cliches:1"]
+
+[[step]]
+kind = "read"
+text = "Play Verse 1, the Hook, Verse 2 and the Hook. Listen to the second Hook: what does it mean now that it didn't mean the first time?"

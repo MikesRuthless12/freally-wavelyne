@@ -1,0 +1,48 @@
+day = 273
+title = "Review: lead sheets"
+minutes = 25
+review = true
+gate = "michael-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: playing from lead sheets — root and fifth, root and seventh, and a broken left hand."
+
+[[step]]
+kind = "review"
+item = "day-267/fifths-c"
+text = "Root and fifth."
+
+[[step]]
+kind = "review"
+item = "day-271/river-lead"
+text = "Red River Valley."
+
+[[step]]
+kind = "review"
+item = "day-266/blues-review"
+text = "Twelve-Bar Walk."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "michael-review"
+text = "Michael, Row the Boat Ashore, from its lead sheet."
+
+[[exercise]]
+id = "michael-review"
+tempo = 96
+classic = "michael-row-the-boat-ashore"
+bars = [1, 17]
+hands = "both"
+lead = true
+pattern = "fifths"
+check = { window = 80, spread = 50 }

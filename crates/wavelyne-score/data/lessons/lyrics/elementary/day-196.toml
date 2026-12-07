@@ -1,0 +1,48 @@
+day = 196
+title = "Review: Lyric nineteen"
+minutes = 35
+review = true
+gate = "lyric-nineteen"
+
+[[step]]
+kind = "read"
+text = """
+Review Day, and Lyric nineteen gets finished: the song you wrote to your own brief. Before you play it, read the brief again.
+
+Then play the song from the top and hold it against the brief: the form, the person, the tense, the story, the title, the melody.
+"""
+
+[[step]]
+kind = "make"
+id = "lyric-nineteen"
+tool = "lyrics"
+minutes = 15
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Open Lyric nineteen and run the check over the whole song."
+targets = ["sections:3", "fits", "stress:85", "cliches:1", "grade:syllables"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the screen. Think of one decision in your brief you would make differently now."
+
+[[step]]
+kind = "read"
+text = """
+Some questions for you. Does the song do what the brief said? Where it doesn't, is it the song that should change, or the brief? Does the title sit at home in its form? Does the turn turn?
+
+A brief is a starting point, not a cage. If the song found something you prefer, change the brief and keep the song.
+"""
+
+[[step]]
+kind = "make"
+id = "revise"
+tool = "lyrics"
+text = "Save a named version, *Lyric nineteen, before*. Make one rewrite where your answers pointed."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save the song as *Lyric nineteen*. One line: where the finished song kept to the brief, and where it left it."
+targets = ["words:12"]

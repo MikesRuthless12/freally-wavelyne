@@ -1,0 +1,65 @@
+day = 901
+title = "Reading and ears"
+minutes = 25
+gate = "rd-901b"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+Two readings and two listening drills. In the readings, keep the eyes a little ahead of the hands — reading the next beat while playing this one.
+
+In the listening, chords first (major, minor, diminished or augmented), then intervals: two notes, played back.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-901a"
+text = "Eight bars in G minor, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "rd-901b"
+text = "Eight bars in E, dynamics marked."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "chq-901"
+text = "Chords: the bass note, then the chord."
+
+[[step]]
+kind = "ask"
+exercise = "int-901"
+text = "Intervals: play both notes back."
+
+[[exercise]]
+id = "rd-901a"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 9011 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-901b"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9012, marks = true }
+check = { window = 80 }
+
+[[exercise]]
+id = "chq-901"
+tempo = 72
+ear = { kind = "chord", qualities = ["major", "minor", "diminished", "augmented"], seed = 9013, count = 6 }
+
+[[exercise]]
+id = "int-901"
+tempo = 72
+ear = { kind = "interval", intervals = ["m3", "M3", "P4", "P5", "m6", "M6", "P8"], direction = "up", seed = 9014, count = 6 }

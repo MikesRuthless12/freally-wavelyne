@@ -15,7 +15,7 @@
 
 import { FLOOR_DB } from '../controls/ballistics';
 import { Meter } from '../controls/Meter';
-import { useMeter } from '../../state/meters';
+import { useMeterClipped, useMeterPeak } from '../../state/meters';
 import { clearClip } from '../../state/mixer';
 
 import { toDecibels } from './decibels';
@@ -30,16 +30,18 @@ export function MeterBar({
   slot: number | null;
   testId?: string;
 }) {
-  const reading = useMeter(slot);
+  // ⚠ `peak`, not `rms`. A peak meter is what a producer sets levels with; the
+  // RMS is carried alongside it for the loudness readout that arrives with the
+  // master strip in Phase 12. ⚠ Two numbers rather than the reading, so a strip
+  // in silence does not re-render at frame rate — see `useMeterPeak`.
+  const peak = useMeterPeak(slot);
+  const clipped = useMeterClipped(slot);
 
   return (
     <Meter
       label={label}
-      // ⚠ `peak`, not `rms`. A peak meter is what a producer sets levels with;
-      // the RMS is carried alongside it for the loudness readout that arrives
-      // with the master strip in Phase 12.
-      level={reading === null ? FLOOR_DB : toDecibels(reading.peak)}
-      clipped={reading?.clipped ?? false}
+      level={peak === null ? FLOOR_DB : toDecibels(peak)}
+      clipped={clipped}
       onClearClip={() => {
         if (slot !== null) void clearClip(slot);
       }}

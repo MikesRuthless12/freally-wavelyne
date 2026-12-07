@@ -1,0 +1,36 @@
+day = 348
+title = "Playing for others"
+minutes = 25
+gate = "others"
+
+[[step]]
+kind = "read"
+text = "Play today's programme for someone — or record it and listen back tomorrow. Listening to a recording of yourself is one of the most useful things a musician can do: you hear what an audience hears, not what your fingers feel."
+
+[[step]]
+kind = "perform"
+exercise = "others"
+text = "Your programme, for an audience. First piece: the Gavotte."
+
+[[step]]
+kind = "review"
+item = "day-347/prog-elise"
+text = "Für Elise."
+
+[[step]]
+kind = "break"
+text = "A short pause."
+
+[[step]]
+kind = "review"
+item = "day-347/prog-swing"
+text = "Sunday Swing."
+
+[[exercise]]
+id = "others"
+tempo = 96
+meter = [4, 4]
+pickup = 2
+right = "D4 q 1, E4 q 2 | F#4 q 3, A4 s 5, G4 s 4, A4 e 5, F#4 q 3, D4 q 1 | E4 q 2, G4 q 4, F#4 q 3, E4 q 2 | F#4 e 3, G4 e 4, A4 q 5, D4 q 1, F#4 q 3 | E4 s 2, F#4 s 3, E4 s 2, D4 s 1, E4 q 2, D4 q 1, E4 q 2 | F#4 q 3, A4 q 5, G4 q 4, F#4 q 3 | G4 q 4, F#4 q 3, E4 q 2, G4 q 4 | A4 q 5, G4 q 4, F#4 s 3, E4 s 2, F#4 s 3, E4 s 2 ~, E4 q 2 | D4 h 1"
+left = "r h | D3 h 5, F#3 h 3 | G3 h 2, E3 h 4 | F#3 h 3, D3 h 5 | A3 h 1, A2 h 5 | D3 h 5, F#3 h 3 | G3 h 2, D3 h 5 | A2 h 5, C#3 h 4 | D3 h 3"
+check = { window = 70, held = 0.85 }

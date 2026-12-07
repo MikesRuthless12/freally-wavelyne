@@ -1,0 +1,83 @@
+day = 140
+title = "Review: songs"
+minutes = 30
+review = true
+gate = "week-twenty-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you played whole songs: funk, soul, rock with a bridge, a jazz chorus, a bossa nova and a reggae song. Each comes back once; then a new neo-soul groove that uses legato, ghosts and slides.
+"""
+
+[[step]]
+kind = "review"
+item = "day-134/funk-song"
+text = "The funk song."
+
+[[step]]
+kind = "review"
+item = "day-135/soul-song"
+text = "The soul song."
+
+[[step]]
+kind = "review"
+item = "day-136/rock-song"
+text = "The rock song."
+
+[[step]]
+kind = "break"
+text = "A short rest. Stand up and stretch."
+
+[[step]]
+kind = "review"
+item = "day-137/jazz-chorus"
+text = "The jazz chorus."
+
+[[step]]
+kind = "review"
+item = "day-139/reggae-song"
+text = "The reggae song."
+
+[[step]]
+kind = "read"
+text = """
+Neo-soul grooves are relaxed, a little behind the beat, and full of legato. Today's, on **Dm** and **G**: D hammered to E, a rest, C, A pulled to G, a long F, then C sliding up to D. On G: a dotted rhythm through G, B, D and F, a pull-off, and a slide back into D. The fourth bar leads home with a chromatic C# into D.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-twenty-groove"
+view = "front"
+text = "The neo-soul groove."
+
+[[step]]
+kind = "try"
+exercise = "week-twenty-groove"
+text = "Wait mode first, for the legato marks."
+
+[[step]]
+kind = "timed"
+exercise = "week-twenty-groove"
+text = "In time, a little faster each time you pass. Lay back."
+
+[[step]]
+kind = "perform"
+exercise = "week-twenty-groove"
+text = "One take, smooth and relaxed."
+
+[[step]]
+kind = "read"
+text = """
+Twenty weeks. One more week of songs, then the preparation and the checkpoint at the end of the Elementary section.
+"""
+
+[[exercise]]
+id = "week-twenty-groove"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 70, to = 88, step = 3 }
+bass = "3:5 s, 3:7 s 3 H, r e, 1:5 e, 2:7 s, 2:5 s P, 3:8 q, 3:3 e, 3:5 e S | 4:3 e., 4:3 s, 3:2 e, 3:5 e, 2:3 q, 2:5 s, 2:3 s P, 3:3 s, 3:5 s S | 3:5 s, 3:7 s 3 H, r e, 1:5 e, 2:7 s, 2:5 s P, 3:8 q, 3:3 e, 3:5 e S | 4:3 e., 4:3 s, 3:2 e, 3:5 e, 2:3 e, 2:5 e, 3:5 e, 3:4 e | 3:5 s, 3:7 s 3 H, r e, 1:5 e, 2:7 s, 2:5 s P, 3:8 q, 3:3 e, 3:5 e S | 4:3 e., 4:3 s, 3:2 e, 3:5 e, 2:3 q, 2:5 s, 2:3 s P, 3:3 s, 3:5 s S | 3:5 s, 3:7 s 3 H, r e, 1:5 e, 2:7 s, 2:5 s P, 3:8 q, 3:3 e, 3:5 e S | 4:3 e., 4:3 s, 3:2 e, 3:5 e, 2:3 e, 2:5 e, 3:5 e, 3:4 e | 3:5 w"
+check = { window = 90 }

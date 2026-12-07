@@ -1,0 +1,56 @@
+day = 739
+title = "Keeping the pieces warm"
+minutes = 25
+gate = "read739"
+
+[[step]]
+kind = "read"
+text = "No new idea today. Four pieces from the last six weeks, each once, then some reading. A piece you haven't played for a week comes back a little rusty — and each time you bring it back, it stays longer."
+
+[[step]]
+kind = "review"
+item = "day-728/rag728"
+text = "Tram Stop Rag."
+
+[[step]]
+kind = "review"
+item = "day-726/bus726"
+text = "Window Seat with its moving left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-720/hail720"
+text = "Hailstones."
+
+[[step]]
+kind = "review"
+item = "day-736/clock736-swell"
+text = "Corridor at Midnight, with its swell."
+
+[[step]]
+kind = "perform"
+exercise = "read739"
+text = "Sight-reading: eight bars in C minor."
+
+[[step]]
+kind = "perform"
+exercise = "read739b"
+text = "And eight in E major, in three."
+
+[[exercise]]
+id = "read739"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, marks = true, seed = 7391 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read739b"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 7392 }
+check = { window = 90 }

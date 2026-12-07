@@ -1,0 +1,46 @@
+day = 180
+title = "The chorus, said plainly"
+minutes = 30
+gate = "rnb-chorus"
+
+[[step]]
+kind = "make"
+id = "rnb-ways"
+tool = "notebook"
+minutes = 4
+text = "Five ways to say the title to the person in the song: as a promise, a dare, a plea, a joke, a plain fact."
+targets = ["items:5"]
+
+[[step]]
+kind = "read"
+text = """
+An R&B chorus says the feeling plainly and repeats it. The title comes early and comes back, and the lines leave gaps — short rests between phrases where the singer can answer themselves with an **ad-lib**: a word, a sigh, a run. Ad-libs are sung, not written down, but the space for them is written. A chorus with no gaps has no room.
+
+In the Song view the Counter row can play those answers in the gaps, so you can hear where they would go.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-chorus"
+tool = "lyrics"
+minutes = 10
+text = "Set the title and write the chorus: four lines rhyming AABB, the title in the first line, a short rest after each line. Type it again under the second chorus."
+targets = ["title:hook", "scheme:hook:AABB", "grade:refrain", "fits"]
+
+[[step]]
+kind = "make"
+id = "rnb-answers"
+tool = "song"
+minutes = 5
+text = "Switch the Counter part on in the chorus and off in the verse, so its answers belong to the chorus."
+targets = ["more-parts:hook:verse", "energy:hook:verse"]
+
+[[step]]
+kind = "read"
+text = """
+Listen to the counter-melody answering the voice. If it plays over the words rather than between them, open its cell in the part editor and move its notes into the gaps. Call and answer only works when each waits for the other.
+"""
+
+[[step]]
+kind = "read"
+text = "Save a named version called *chorus*."

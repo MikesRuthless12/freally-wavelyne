@@ -1,0 +1,77 @@
+day = 1
+title = "The bar"
+minutes = 25
+gate = "first-bars"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to Rap & Flow. You arrive with the first fortnight of Lyric Writing behind you: object writing, stressed and unstressed syllables, strong and weak beats, and your first rhymes. Rap uses every one of them. What changes is where the words live: not on the long notes of a tune, but in the rhythm of speech, laid over a beat.
+
+Rap is counted in **bars**. A bar is four beats: *one, two, three, four*, over and over, with the kick drum and the snare. In most hip-hop the snare lands on two and four. A verse is so many bars long, and a line of rap usually fills one bar.
+
+Today: count the bars, tap the beat, and put your first two bars on it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarters"
+text = "Watch the hand tap one key on every beat: four taps make a bar, then the next bar starts."
+
+[[step]]
+kind = "timed"
+exercise = "quarters"
+text = "Your turn, with the click: one short tap on each beat, counting the beats aloud."
+
+[[step]]
+kind = "read"
+text = """
+Split every beat in two and you get **eighths**: *one-and, two-and, three-and, four-and*, eight to a bar. Split them again and you get **sixteenths**: four to a beat, sixteen to a bar.
+
+Those sixteen slots are the **flow grid**: each bar of a verse drawn as a row of sixteen cells, with the beats on cells 1, 5, 9 and 13. Every syllable you rap sits in a cell. The grid opens in the Song view under the Melody row, and fills in when you tap your words' rhythm on one key.
+"""
+
+[[step]]
+kind = "try"
+exercise = "eighths"
+text = "Now two taps to every beat, saying *one-and, two-and* as you go."
+
+[[step]]
+kind = "read"
+text = """
+In a moment you will type two lines and tap them in. Type a line to a bar, then record a take into the verse's Melody cell: say the words and tap one key once for each syllable. The grid puts each syllable where your tap fell.
+
+When you press **Check**, three things are looked at. *Syllables 4 to 8*: every bar of words has between four and eight syllables. *Fits*: every bar has one tap for each of its syllables; the counter beside each line says *fits*, *long by 1* (a syllable with no tap) or *notes free* (a tap with no syllable). *Pocket 60*: on average, your taps sit within 60 milliseconds of the grid.
+
+These are craft facts, not verdicts. Anything you did on purpose can be marked intended, and then it passes.
+"""
+
+[[step]]
+kind = "make"
+id = "first-bars"
+tool = "flow"
+text = "Play the boom-bap song and count its bars aloud, then type two lines into the first verse: *Wake up, step out* (four syllables, one on each beat) and *The bus pulls up, I'm climbing on* (eight, on the eighths). Tap them into the verse's Melody cell, one tap per syllable, saying the words as you go."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["syllables:4:8", "fits", "pocket:60"]
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your tapping hand, and nod along to a few bars of the beat without doing anything else."
+
+[[step]]
+kind = "read"
+text = """
+Look at the grid. *Wake up, step out* should sit on cells 1, 5, 9 and 13: the four beats. *The bus pulls up, I'm climbing on* fills every other cell. The pocket readout says how far your taps sat from the grid, and on which side: ahead of it or behind it, in milliseconds.
+
+Save a named version called *R1*. Tomorrow: how many syllables a bar can hold.
+"""
+
+[[exercise]]
+id = "quarters"
+tempo = 85
+rhythm = { key = "C4", pattern = "q q q q | q q q q" }
+
+[[exercise]]
+id = "eighths"
+tempo = 85
+rhythm = { key = "C4", pattern = "e e e e e e e e | e e e e e e e e" }

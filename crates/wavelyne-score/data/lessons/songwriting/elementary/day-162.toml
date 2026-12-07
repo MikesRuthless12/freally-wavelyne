@@ -1,0 +1,50 @@
+day = 162
+title = "The verse tells, the chorus sings"
+minutes = 30
+gate = "cty-melody"
+
+[[step]]
+kind = "free"
+exercise = "porch"
+seconds = 90
+text = "Over the loop, speak verse 1 in rhythm, then hum it on two or three notes. Nothing is checked."
+
+[[step]]
+kind = "read"
+text = """
+In a story song the verse melody stays close to speech, so every word of the story is heard: a few notes, a narrow range, the rhythm of someone talking. The chorus opens up — higher, longer notes, a wider range — because now the song is saying what the story means.
+
+Today you record your own verse melody for the country song, built from the way its words want to be said.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-melody"
+tool = "song"
+minutes = 10
+text = "Record a verse melody from the keyboard that follows the rhythm of verse 1's words: four phrases in a narrow range, with a rest between each."
+targets = ["melody:verse", "phrases:verse:4", "grade:contrast"]
+
+[[step]]
+kind = "read"
+text = """
+Now the words need fitting to your tune. If a line runs long by one, the melody may be a note short there: add a quick note in the part editor rather than cut a word the story needs.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-melody-fit"
+tool = "lyrics"
+minutes = 6
+text = "Record the same melody into verse 2, and fit both verses' words to it."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *verse tune*."
+
+[[exercise]]
+id = "porch"
+tempo = 100
+meter = [4, 4]
+chords = { key = "G", progression = "I IV I V", hand = "left", pattern = "blocked" }

@@ -1,0 +1,84 @@
+day = 57
+title = "Arpeggios: the major triad"
+minutes = 25
+gate = "arpeggio-pop"
+
+[[step]]
+kind = "review"
+item = "day-056/week-eight-line"
+text = "Warm up with the line in A major."
+
+[[step]]
+kind = "read"
+text = """
+A chord is three or more notes played together. The guitar plays them at once; the bass plays them **one after another**, and a chord played that way is an **arpeggio**. Root, fifth and octave are already part of it. The missing note is the **third**, and it's the one that decides whether the chord is major or minor.
+
+The **major third** is four frets above the root. On the bass the easiest place to find it is **one string up and one fret back**. So the major arpeggio from a root on the E string: the root with the **middle** finger, the third with the **index** a string up and a fret lower, the fifth with the **little** finger two frets above the root, and the octave beside it on the next string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "major-arpeggio"
+view = "side"
+text = "Root, third, fifth, octave: on C, F, G and C."
+
+[[step]]
+kind = "try"
+exercise = "major-arpeggio"
+text = "Wait mode: find the shape on each root."
+
+[[step]]
+kind = "timed"
+exercise = "major-arpeggio"
+text = "In time. Listen for the bright, open sound of the major third."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting hand."
+
+[[step]]
+kind = "read"
+text = """
+Now the arpeggio as a line, in eighths: up to the octave and back down, then the root as a quarter. Chords: **C, F, G, C**, twice. The C arpeggio starts on the E string at fret 8; F and G on the A string, at frets 8 and 10.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "arpeggio-pop"
+view = "front"
+text = "Arpeggios up and down through C, F, G and C."
+
+[[step]]
+kind = "timed"
+exercise = "arpeggio-pop"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "arpeggio-pop"
+text = "One take, every arpeggio clean."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 57: the major triad and its arpeggio. Tomorrow, its darker twin: the minor triad.
+"""
+
+[[exercise]]
+id = "major-arpeggio"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:8 q 2, 3:7 q 1, 3:10 q 4, 2:10 q | 3:8 q 2, 2:7 q 1, 2:10 q 4, 1:10 q | 3:10 q 2, 2:9 q 1, 2:12 q 4, 1:12 q | 4:8 q 2, 3:7 q 1, 3:10 q 4, 2:10 q | 4:8 w 2"
+check = { window = 120 }
+
+[[exercise]]
+id = "arpeggio-pop"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 68, to = 96, step = 4 }
+bass = "4:8 e 2, 3:7 e 1, 3:10 e 4, 2:10 e, 3:10 e 4, 3:7 e 1, 4:8 q 2 | 3:8 e 2, 2:7 e 1, 2:10 e 4, 1:10 e, 2:10 e 4, 2:7 e 1, 3:8 q 2 | 3:10 e 2, 2:9 e 1, 2:12 e 4, 1:12 e, 2:12 e 4, 2:9 e 1, 3:10 q 2 | 4:8 e 2, 3:7 e 1, 3:10 e 4, 2:10 e, 3:10 e 4, 3:7 e 1, 4:8 q 2 | 4:8 e 2, 3:7 e 1, 3:10 e 4, 2:10 e, 3:10 e 4, 3:7 e 1, 4:8 q 2 | 3:8 e 2, 2:7 e 1, 2:10 e 4, 1:10 e, 2:10 e 4, 2:7 e 1, 3:8 q 2 | 3:10 e 2, 2:9 e 1, 2:12 e 4, 1:12 e, 2:12 e 4, 2:9 e 1, 3:10 q 2 | 4:8 e 2, 3:7 e 1, 3:10 e 4, 2:10 e, 3:10 e 4, 3:7 e 1, 4:8 q 2 | 4:8 w 2"
+check = { window = 120 }

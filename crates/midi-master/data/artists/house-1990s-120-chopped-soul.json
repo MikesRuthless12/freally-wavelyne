@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "house-1990s-120-chopped-soul",
+  "type": "artist",
+  "name": "House 1990s · 120 BPM · chopped soul",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "house"
+  ],
+  "era": "1994-present",
+  "genres": [
+    "house",
+    "deep house",
+    "detroit",
+    "soul"
+  ],
+  "relatedGenres": [
+    "house",
+    "neo-soul",
+    "funk",
+    "lofi-hiphop"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 109,
+      "max": 125,
+      "mode": 120
+    },
+    "keys": {
+      "values": [
+        "C",
+        "Db",
+        "G",
+        "F"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "dorian",
+        "natural_minor"
+      ],
+      "weights": [
+        4,
+        3,
+        3
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.6
+    },
+    "humanize": {
+      "quantizeStrength": 0.7,
+      "velocityVar": 0.3,
+      "timingJitterMs": {
+        "kick": 3,
+        "snare": 7,
+        "clap": 8,
+        "closedHat": 7,
+        "openHat": 7,
+        "shaker": 10,
+        "conga": 12,
+        "perc": 12
+      }
+    }
+  },
+  "drums": {
+    "snare": {
+      "rimshotLayer": true,
+      "ghost": {
+        "prob": 0.22,
+        "pos": [
+          "2a",
+          "4a"
+        ],
+        "vel": [
+          0.18,
+          0.36
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "fillDensity": 0.4,
+      "velocities": {
+        "main": [
+          0.56,
+          0.82
+        ],
+        "ghost": [
+          0.26,
+          0.5
+        ]
+      },
+      "openHat": {
+        "prob": 0.82,
+        "perBar": [
+          2,
+          3
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "shaker",
+        "rim",
+        "perc",
+        "tambourine"
+      ],
+      "densityPerBar": [
+        3,
+        7
+      ],
+      "placement": "any",
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      82
+    ],
+    "densityPerBar": [
+      2,
+      6
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.62,
+      "third": 0.28,
+      "leap": 0.1
+    },
+    "contour": {
+      "riff": 0.52,
+      "descend": 0.28,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.7,
+    "halfStepDissonance": 0.08,
+    "loopVerbatim": true,
+    "octaveJumpProb": 0.04,
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        4
+      ]
+    },
+    "timbreHint": "chopped_soul"
+  },
+  "countermelody": {
+    "densityRatio": 0.32,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "ii",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.08,
+      "seventh": 0.5,
+      "ninth": 0.42
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        80
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        4,
+        4
+      ]
+    },
+    "susSubstitutionProb": 0.18
+  },
+  "bassline": {
+    "followRootsProb": 0.92,
+    "register": [
+      26,
+      45
+    ],
+    "glideProb": 0.05,
+    "passingTones": [
+      "P8",
+      "P5",
+      "M3"
+    ],
+    "anticipationProb": 0.1,
+    "loopVerbatim": true
+  }
+}

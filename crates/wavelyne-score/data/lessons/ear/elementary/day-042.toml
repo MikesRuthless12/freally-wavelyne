@@ -1,0 +1,52 @@
+day = 42
+title = "Review: eight intervals"
+minutes = 20
+review = true
+gate = "int-eight-up"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week added the minor second, the octave, the major sixth, two-bar tunes and the dotted quarter. Visit each, then put all eight intervals you know into one drill.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/int-step-third"
+text = "Seconds and thirds."
+
+[[step]]
+kind = "review"
+item = "day-037/int-seconds"
+text = "Minor and major seconds."
+
+[[step]]
+kind = "review"
+item = "day-038/tune-two"
+text = "Two-bar tunes in C."
+
+[[step]]
+kind = "review"
+item = "day-040/clap-dotted-quarter"
+text = "Dotted quarters and eighths."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "read"
+text = """
+Eight intervals, from the smallest to the octave. A good order to ask yourself in: first, near or far? Near means a second or a third; far means a fourth or more. Then the details: tight or relaxed, bright or dark, plain or sweet, or the calm blend of the octave.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "int-eight-up"
+text = "Any of the eight, upwards from the lit note."
+
+[[exercise]]
+id = "int-eight-up"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 421, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "P5", "M6", "P8"], direction = "up", range = ["C3", "C5"] }

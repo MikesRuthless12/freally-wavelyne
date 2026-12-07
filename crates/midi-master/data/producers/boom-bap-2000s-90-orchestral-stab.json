@@ -1,0 +1,177 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "boom-bap-2000s-90-orchestral-stab",
+  "type": "producer",
+  "name": "Boom Bap 2000s · 90 BPM · orchestral stab",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "boom-bap"
+  ],
+  "era": "2008-2013",
+  "genres": [
+    "rap",
+    "edm"
+  ],
+  "relatedGenres": [
+    "boom-bap",
+    "edm-trap",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 75,
+      "max": 100,
+      "mode": 90
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "harmonic_minor"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "syncopation": 0.6,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 9
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.7,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "32",
+            "16"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "freqPerBar": 1
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0.02,
+      "register": [
+        28,
+        43
+      ],
+      "distortion": "none"
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "32nd",
+        "16th"
+      ],
+      "velocityRampRange": [
+        40,
+        127
+      ],
+      "rampJitter": 18,
+      "descendProb": 0.2,
+      "gapProb": 0.2,
+      "pitchWalk": 3
+    }
+  },
+  "modes": [
+    {
+      "name": "rap",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 75,
+          "max": 100,
+          "mode": 90
+        }
+      }
+    },
+    {
+      "name": "trance-flip",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 140,
+          "mode": 134
+        }
+      },
+      "melody": {
+        "timbreHint": "supersaw_lead",
+        "densityPerBar": [
+          6,
+          10
+        ]
+      },
+      "chords": {
+        "harmonicRhythm": "1_per_bar"
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "register": [
+      64,
+      96
+    ],
+    "chordToneBias": 0.6,
+    "timbreHint": "orchestral_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.4
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII",
+          "VI",
+          "V"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  }
+}

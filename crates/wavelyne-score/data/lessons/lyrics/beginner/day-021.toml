@@ -1,0 +1,39 @@
+day = 21
+title = "Review: Lyric one, set again"
+minutes = 30
+review = true
+gate = "set-again"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you set words to melodies: leaning notes, a tune in three, long vowels on long notes, matched phrases, rhymes that land, and notes edited to fit the words. Today you take those ears back to Lyric one.
+"""
+
+[[step]]
+kind = "review"
+item = "day-015/lean-tune"
+text = "Warm up: play the leaning tune from Day 15 and feel where it leans."
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a glass of water. Its weight, the light through it, the ring it leaves, the cold going down."
+targets = ["timer", "words:130"]
+
+[[step]]
+kind = "make"
+id = "set-again"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 12, song = true }
+text = "Open Lyric one and save a named version. Go through it with this week's ears — the leans, the long notes' vowels, where the rhymes land — and rewrite at least two lines."
+targets = ["fits", "stress:80", "title:hook"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Compare the new version with the old in the diff. One line: what changed, and why."
+targets = ["words:12"]

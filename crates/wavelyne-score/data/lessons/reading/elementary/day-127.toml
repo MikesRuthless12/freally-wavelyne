@@ -1,0 +1,71 @@
+day = 127
+title = "A breath between phrases"
+minutes = 25
+gate = "breathing-piece"
+
+[[step]]
+kind = "review"
+item = "day-126/eighteen-week-piece"
+text = "Warm up: the A-B-A piece."
+
+[[step]]
+kind = "read"
+text = """
+A singer breathes between phrases, and the music waits a fraction for them. Pianists do the same: at the end of a phrase there's a tiny pause — not a stop, just a moment of give — before the next one begins. It's called a **breath**, and sometimes it's marked with a small comma above the staff.
+
+The beat bends a little there, and then carries straight on. Today's piece allows a breath after bar 4 and after bar 8.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "breathing-piece"
+text = "Listen for the two small breaths, and how the music picks up again."
+
+[[step]]
+kind = "try"
+exercise = "breathing-piece"
+text = "Read it slowly. Shape each phrase towards its end, then breathe."
+
+[[step]]
+kind = "timed"
+exercise = "breathing-piece"
+text = "In time. A breath after bars 4 and 8 — small, and then on."
+
+[[step]]
+kind = "break"
+text = "Breathe slowly in and out three times."
+
+[[step]]
+kind = "perform"
+exercise = "breathing-piece"
+text = "Perform it, phrases breathing."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor. In your look, find where the phrases end."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "breathing-piece"
+tempo = 72
+meter = [4, 4]
+breathe = [4, 8]
+right = "(A4 q, G4 q, F4 q, E4 q | F4 q, D4 q, E4 h | F4 q, G4 e, A4 e, Bb4 q, A4 q | G4 w) | (Bb4 q, A4 q, G4 q, F4 q | E4 q, F4 e, G4 e, A4 h | G4 q, F4 q, E4 q, C#4 q | E4 w) | (A4 q, F4 q, D4 q, F4 q | E4 q, C#4 q, D4 h)"
+left = "D3 w | Bb2 h, A2 h | D3 h, G3 h | C3 w | G2 w | A2 h, F3 h | Bb2 h, A2 h | A2 w | D3 h, F3 h | A2 h, D3 h"
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1271 }
+check = { notes = 0.85 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1272 }
+check = { notes = 0.85 }

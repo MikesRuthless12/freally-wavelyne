@@ -1,0 +1,56 @@
+day = 121
+title = "Two touches, swapped"
+minutes = 25
+gate = "touches-swapped"
+
+[[step]]
+kind = "review"
+item = "day-120/two-touches"
+text = "Warm up: staccato on top, legato below."
+
+[[step]]
+kind = "read"
+text = """
+Now swap: the right hand sings a smooth tune while the left hand plays short, light notes underneath — a bass note and a chord tone, bouncing. This is the more common way round in real music: a legato melody over a detached accompaniment.
+
+Let the left hand be quiet as well as short. Staccato doesn't mean loud.
+"""
+
+[[step]]
+kind = "try"
+exercise = "touches-swapped-lh"
+text = "The left hand alone: short and soft."
+
+[[step]]
+kind = "watch"
+exercise = "touches-swapped"
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "touches-swapped"
+text = "Together."
+
+[[step]]
+kind = "timed"
+exercise = "touches-swapped"
+text = "In time: the tune smooth, the left hand light."
+
+[[exercise]]
+id = "touches-swapped-lh"
+tempo = 72
+meter = [4, 4]
+left = "C3 q 5, G3 q 1, C3 q 5, G3 q 1 | C3 q 5, G3 q 1, C3 q 5, G3 q 1 | B2 q 5, G3 q 1, B2 q 5, G3 q 1 | C3 q 5, G3 q 1, C3 q 5, r q"
+check = { window = 80, touch = "staccato", soft_loud = "soft" }
+
+[[exercise]]
+id = "touches-swapped"
+tempo = 72
+ladder = { from = 64, to = 84, step = 4 }
+meter = [4, 4]
+right = "E4 h 3, D4 h 2 | C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 h 5, F4 h 4 | E4 w 3"
+left = "C3 q 5, G3 q 1, C3 q 5, G3 q 1 | C3 q 5, G3 q 1, C3 q 5, G3 q 1 | B2 q 5, G3 q 1, B2 q 5, G3 q 1 | C3 q 5, G3 q 1, C3 q 5, r q"
+check = { window = 80, touch = { right = "legato", left = "staccato" }, balance = 10 }

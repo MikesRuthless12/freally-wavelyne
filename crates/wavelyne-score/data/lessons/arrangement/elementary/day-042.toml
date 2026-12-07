@@ -1,0 +1,47 @@
+day = 42
+title = "Review: the Beginner toolkit on an R&B song"
+minutes = 30
+review = true
+gate = "toolkit"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Before you go inside the rhythm section, run your Beginner moves over the new song, quickly, as a warm-up for the month ahead.
+
+Subtract, so the intro is the barest section and each verse lighter than its hook. Give each part a register of its own. Make the hook busier than the verse. Let the counter answer the melody. And give each hook a way in: a drop-out, a fill or a pickup.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Carry on with your R&B song. Play it once and, in each section, say out loud which of the five Beginner moves it could use."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "toolkit"
+tool = "song"
+text = "Make one quick pass with the Beginner moves, one change at a time, playing the section after each. Check wants more parts and more energy in the first hook than in the first verse, and the grade's Section contrast."
+minutes = 12
+targets = ["energy:hook:verse", "more-parts:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Save this as your starting point. Every move this month will be measured against it, and on the last review Day you'll compare the finished song with it in the diff.
+"""
+
+[[step]]
+kind = "make"
+id = "save"
+tool = "notebook"
+text = "Save the song as 'R&B — start'. Then write one line for each move you used today, and where."
+targets = ["items:3"]

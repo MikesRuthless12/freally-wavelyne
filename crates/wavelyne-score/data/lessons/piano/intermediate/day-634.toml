@@ -1,0 +1,56 @@
+day = 634
+title = "Barcarolle: the first half"
+minutes = 25
+gate = "barc-1-8"
+
+[[step]]
+kind = "review"
+item = "day-633/barc-5-8"
+text = "Warm up: bars 5–8."
+
+[[step]]
+kind = "read"
+text = "Bars 1–8 together. A barcarolle sways: lean very slightly into each bar's first beat and let the rest float. Breathe at the end of bar 8, like a rower lifting the oars."
+
+[[step]]
+kind = "try"
+exercise = "barc-1-8-slow"
+text = "Bars 1–8, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "barc-1-8"
+text = "Bars 1–8 in time, up the ladder."
+
+[[step]]
+kind = "timed"
+exercise = "con634-ab"
+text = "A♭ major in contrary motion, two octaves."
+
+[[exercise]]
+id = "barc-1-8-slow"
+tempo = 52
+meter = [6, 8]
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 80, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "barc-1-8"
+tempo = 56
+meter = [6, 8]
+ladder = { from = 56, to = 66, step = 5 }
+right = "Eb5 q, C5 e, Eb5 q, Ab5 e | F5 q., Eb5 e, Db5 e, C5 e | Eb5 q, C5 e, Ab4 q, C5 e | Bb4 q, G4 e, Bb4 q, Db5 e | Eb5 q, C5 e, Eb5 q, Ab5 e | Ab5 q., G5 e, F5 e, Ab5 e | F5 q, Db5 e, Bb4 q, G4 e | Ab4 h."
+left = "Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Db2 q. 5, Db3+F3+Ab3 q. 5+3+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | Eb2 q. 5, Db3+G3+Bb3 q. 5+2+1 | Ab2 q. 5, C3+Eb3+Ab3 q. 5+3+1 | F2 q. 5, C3+F3+Ab3 q. 5+2+1 | Bb2+Db3+F3 q. 5+3+1, G2+Db3+Eb3 q. 5+2+1 | Ab2+Eb3+Ab3 h. 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "con634-ab"
+tempo = 56
+ladder = { from = 56, to = 66, step = 5 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 70, spread = 40, touch = "legato" }

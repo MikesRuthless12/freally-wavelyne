@@ -1,0 +1,77 @@
+day = 703
+title = "Accents off the beat"
+minutes = 25
+gate = "acc703-chop"
+
+[[step]]
+kind = "review"
+item = "day-702/ant702-tune"
+text = "Warm up: the tune in E with its anticipations."
+
+[[step]]
+kind = "read"
+text = """
+A third kind of syncopation needs no tie at all: an **accent** on a weak part of the beat. The sign **>** over a note means "louder than its neighbours". Put it on the "ands" and the music seems to kick against the beat.
+
+First a scale with every "and" accented. Keep the beats themselves light — the accent comes from contrast, not from thumping.
+
+Then the off-beat **chop** of ska and reggae: the left hand plays on the beats, the right hand answers with short chords on every "and". Short means short: let the right hand bounce off the keys.
+"""
+
+[[step]]
+kind = "try"
+exercise = "acc703-scale"
+text = "E major, one octave, with an accent on every \"and\"."
+
+[[step]]
+kind = "timed"
+exercise = "acc703-scale"
+text = "In time. Light on the beat, firm off it."
+
+[[step]]
+kind = "try"
+exercise = "chop703-rhythm"
+text = "The chop on two keys: the left hand on the beats, the right hand on the \"ands\"."
+
+[[step]]
+kind = "break"
+text = "A short break. Roll your shoulders back and let your arms hang."
+
+[[step]]
+kind = "watch"
+exercise = "acc703-chop"
+text = "Four bars of off-beat chords over a bass that keeps the beat."
+
+[[step]]
+kind = "try"
+exercise = "acc703-chop"
+text = "Hands together, slowly. The right hand's chords are short and crisp."
+
+[[step]]
+kind = "timed"
+exercise = "acc703-chop"
+text = "In time. The left hand keeps the beat; the right hand dances around it."
+
+[[exercise]]
+id = "acc703-scale"
+tempo = 66
+meter = [4, 4]
+ladder = { from = 60, to = 76, step = 4 }
+right = "E4 e 1, F#4 e 2 >, G#4 e 3, A4 e 1 >, B4 e 2, C#5 e 3 >, D#5 e 4, E5 e 5 > | D#5 e 4, C#5 e 3 >, B4 e 2, A4 e 1 >, G#4 e 3, F#4 e 2 >, E4 q 1"
+check = { window = 70 }
+
+[[exercise]]
+id = "chop703-rhythm"
+tempo = 88
+meter = [4, 4]
+rhythm = { key = "A4", pattern = "re e re e re e re e | re e re e re e re e", left = "q q q q | q q q q", left_key = "A2" }
+check = { window = 80 }
+
+[[exercise]]
+id = "acc703-chop"
+tempo = 96
+meter = [4, 4]
+ladder = { from = 76, to = 100, step = 6 }
+right = "r e, C#4+E4+A4 e 1+2+5, r e, C#4+E4+A4 e 1+2+5, r e, C#4+E4+A4 e 1+2+5, r e, C#4+E4+A4 e 1+2+5 | r e, D4+F#4+A4 e 1+3+5, r e, D4+F#4+A4 e 1+3+5, r e, D4+F#4+A4 e 1+3+5, r e, D4+F#4+A4 e 1+3+5 | r e, D4+E4+G#4 e 1+2+4, r e, D4+E4+G#4 e 1+2+4, r e, D4+E4+G#4 e 1+2+4, r e, D4+E4+G#4 e 1+2+4 | r e, C#4+E4+A4 e 1+2+5, r e, C#4+E4+A4 e 1+2+5, r h"
+left = "A2 q 5, E3 q 1, A2 q 5, E3 q 1 | D3 q 1, A2 q 5, D3 q 1, A2 q 5 | E2 q 5, B2 q 1, E2 q 5, B2 q 1 | A2 q 5, E3 q 1, A2 h 5"
+check = { window = 70, spread = 40, touch = { right = "staccato" } }

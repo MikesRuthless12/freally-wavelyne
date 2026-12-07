@@ -1,0 +1,55 @@
+day = 68
+title = "The odd line out"
+minutes = 30
+gate = "pre5"
+
+[[step]]
+kind = "make"
+id = "four-three"
+tool = "notebook"
+text = "Warm up: write one thought in four lines, then the same thought in three. Read both aloud and listen to how each ends."
+minutes = 4
+targets = ["items:7"]
+
+[[step]]
+kind = "read"
+text = """
+The shape of a section's lines carries feeling before a word is understood.
+
+- **Line count.** An even number of lines feels settled and finished; an odd number leans forward, unresolved.
+- **Line length.** Matched lengths feel steady. A short last line feels like a spotlight: whatever it says stands out.
+- **Rhyme.** Pairs and alternating rhymes settle; an unrhymed line, or rhymes held apart, keep things open.
+
+So verses that state facts and choruses that resolve tend to be even and matched, while a pre-chorus, whose job is to push, is often odd and uneven. Three lines, the last one short, then a bar of music climbing into the chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "pre5"
+tool = "lyrics"
+text = "Write song 5's Pre-Chorus, 4 bars: three lines of words, the third shortest, and the fourth bar left for the music to climb into the chorus."
+minutes = 12
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["has:pre-chorus", "bars:pre-chorus:4", "lines:pre-chorus:3", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, take a slow breath, and read the pre-chorus once aloud."
+
+[[step]]
+kind = "read"
+text = "Read the pre-chorus's last line straight into the chorus's first. Listen to the join: a last word that trips into the next line's first syllable, or repeats its sound, blurs the hand-over."
+
+[[step]]
+kind = "make"
+id = "pre5-2"
+tool = "lyrics"
+text = "Change the pre-chorus's last word if it trips into the chorus's first line."
+targets = ["fits", "stress:80"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 5 – pre-chorus'. One line: what the short last line spotlights."
+targets = ["items:1"]

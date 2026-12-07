@@ -1,0 +1,39 @@
+day = 62
+title = "Peak and loudness are not the same"
+minutes = 25
+gate = "closer-gap"
+
+[[step]]
+kind = "read"
+text = """
+Two prints can peak at exactly the same level and differ in loudness by several LU. The difference is the gap between a mix's highest moments and its average, and it comes from the music: sharp drum hits and big swings between loud and soft notes make a wide gap; steady parts make a narrow one.
+
+Compression narrows the gap. When the loudest moments of the melody and bass are turned down and the parts are brought back up, the print's average rises while its peak stays put. That is how a mix becomes louder without getting any closer to the ceiling, and also how it can lose its life if pushed too far.
+"""
+
+[[step]]
+kind = "make"
+id = "open-gap"
+tool = "mixer"
+text = "Balance the loop with every compressor off, peaks at −6 dBFS or under. Press Check and note the peak and the loudness."
+start = { style = "rnb-2000s", seed = 62, bars = 8 }
+targets = ["peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "closer-gap"
+tool = "mixer"
+text = "Compress the melody and the bass, 3 to 6 dB each, raise their faders to keep the balance, and keep the print at −6 dBFS or under. Press Check and compare the loudness with before."
+start = { style = "rnb-2000s", seed = 62, bars = 8 }
+targets = ["comp:melody", "comp:bass", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "gap-note"
+tool = "notebook"
+text = "Two lines: the loudness before and after compressing, both at the same peak, and what you heard change."
+targets = ["items:2"]

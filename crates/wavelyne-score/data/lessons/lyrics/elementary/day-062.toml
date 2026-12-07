@@ -1,0 +1,39 @@
+day = 62
+title = "Matching the A's"
+minutes = 30
+gate = "match"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a ticking clock. The tick you stop hearing, the second hand's jerk, the key on the back, what it marks off."
+targets = ["timer", "words:180"]
+
+[[step]]
+kind = "read"
+text = """
+Three A's on one tune only sing smoothly if their lines match. Today you count. For each A, write the number of syllables in each line, in a row: *6 7 6 5 6 7 6 4*. Put the three rows under one another and the mismatches jump out.
+
+A line one syllable over can often lose a small word or join two (*I am* to *I'm*). A line one under can hold a syllable over two notes with `_`. The check's syllables reading counts the lines that fill their bar's notes or leave at most two free, and passes when 80 in every 100 do, with no word split by a rest.
+"""
+
+[[step]]
+kind = "make"
+id = "counts"
+tool = "notebook"
+text = "A row of syllable counts for each A, and under each row the number of stresses in each line."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "match"
+tool = "lyrics"
+start = { style = "pop-60s-70s", seed = 57, song = true }
+text = "Open Lyric six and bring the three A's into line, syllable for syllable, wherever the tune stumbles."
+targets = ["grade:syllables", "fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play the three A's one after another and listen for the same tune carrying three sets of words with no stumble."

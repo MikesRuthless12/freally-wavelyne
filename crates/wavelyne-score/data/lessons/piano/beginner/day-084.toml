@@ -1,0 +1,53 @@
+day = 84
+title = "Review: twelve weeks"
+minutes = 25
+review = true
+gate = "greensleeves-both"
+
+[[step]]
+kind = "read"
+text = """
+Review Day: the minor week. A minor in both its forms, its three chords, broken chords over a fifth, and Greensleeves.
+"""
+
+[[step]]
+kind = "review"
+item = "day-078/a-minor-rh"
+text = "A natural minor."
+
+[[step]]
+kind = "review"
+item = "day-079/a-harmonic-lh"
+text = "A harmonic minor, left hand."
+
+[[step]]
+kind = "review"
+item = "day-080/primary-am"
+text = "Am, Dm, E7, Am."
+
+[[step]]
+kind = "review"
+item = "day-081/arp-fifths-lh"
+text = "Broken chords, left hand."
+
+[[step]]
+kind = "review"
+item = "day-053/d-minor-scale-rh"
+text = "And D minor from four weeks ago."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "greensleeves-both"
+text = "Perform Greensleeves, both hands."
+
+[[exercise]]
+id = "greensleeves-both"
+tempo = 84
+classic = "greensleeves"
+bars = [1, 9]
+hands = "both"
+check = { window = 120, spread = 60, balance = 8, pedal = "legato" }

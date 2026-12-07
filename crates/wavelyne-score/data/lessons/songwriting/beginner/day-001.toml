@@ -1,0 +1,61 @@
+day = 1
+title = "What a song is made of"
+minutes = 30
+gate = "titles"
+
+[[step]]
+kind = "read"
+text = """
+Welcome. Over these Days you will write songs — whole ones, with a tune, chords under it, words and a shape — and you will finish them. Today is about what a song is made of, and about a habit every writer keeps: collecting titles.
+
+A song has five ingredients. The **melody** is the tune you could hum. The **chords** are the harmony under it. **Rhythm and groove** are how it moves: the beat, and where the notes fall against it. The **lyric** is the words. The **form** is the order of its sections: verse, chorus, bridge and the rest.
+
+A **hook** is the part you remember after the song has stopped. The **chorus** is the section that comes back with the same words each time, and it is usually where the song's **title** lives. In the Song view the chorus is the section called **Hook**.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "song"
+text = "Here is a whole song, generated in a pop style: play it once without looking at the timeline, and listen for the part that comes back most — the chorus. Check here only asks that the song is open."
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "map"
+tool = "notebook"
+text = "Before you look at the timeline, write the sections in the order you heard them, a line each: verse, chorus, or 'not sure'. Then compare with the timeline; Check counts the lines you wrote."
+targets = ["items:4"]
+
+[[step]]
+kind = "read"
+text = """
+Each making step has **targets**: plain facts about craft that Check can measure, like "at least ten lines written" or "the title is in the chorus". Check describes what it finds and where. It never says whether your work is good — that is for you and your listeners.
+
+Every target can be marked **intended**. If you broke one on purpose, mark it, and it counts as passed.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Now, titles. A title is a small promise: it tells the listener what the song is about before a line is sung. Good places to look: things people say ("Call me when you land"), objects ("Borrowed jacket"), places ("The last bus home") and contradictions ("Cold July").
+
+A title list is a bank you will draw on for years. Make it long, and keep adding to it.
+"""
+
+[[step]]
+kind = "make"
+id = "titles"
+tool = "notebook"
+text = "List ten titles in five minutes, a line each, without stopping to judge them — speed matters more than polish today. Check counts the lines and the five minutes."
+minutes = 5
+targets = ["items:10", "timer"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and say two of your titles out loud."
+
+[[step]]
+kind = "read"
+text = "That's Day 1: five ingredients, a chorus found by ear, and ten titles in the bank. Tomorrow you choose one title and find the rhythm hiding in it."

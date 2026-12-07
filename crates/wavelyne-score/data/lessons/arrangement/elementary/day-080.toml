@@ -1,0 +1,48 @@
+day = 80
+title = "Unison and octave doubling"
+minutes = 25
+gate = "octave"
+
+[[step]]
+kind = "read"
+text = """
+Doubling can share the **pitches** as well as the rhythm. In **unison**, two sounds play exactly the same notes: the line keeps its shape but changes colour, as when two instruments blend into a new one. In **octave doubling**, the same line plays an octave higher or lower: the line grows bigger and wider without a single new idea.
+
+Pop hooks are often doubled at the octave while the verses stay single. The listener hears the same tune, only larger.
+"""
+
+[[step]]
+kind = "make"
+id = "octave"
+tool = "song"
+text = "Carry on with your pop song: paste the hook's Melody clip into its Counter row again, make it unique, and move the whole copy up an octave. Check wants the hook above verse 1 in energy, and the grade's Section contrast."
+start = { style = "pop-2020s", seed = 78, song = true }
+minutes = 8
+targets = ["energy:hook:verse", "grade:contrast"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Above or below? An octave above makes the hook brighter and lifts it, but it can pull the ear away from the lead. An octave below makes it fuller and warmer, and the lead stays on top.
+
+Try both, and keep the one that matches your plan for this hook.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "song"
+text = "Play the hook with the octave above, then move the counter down two octaves and play it with the octave below; keep the one your plan wants."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Octave double'. One line: above or below, and what each did to the hook."
+targets = ["items:1"]

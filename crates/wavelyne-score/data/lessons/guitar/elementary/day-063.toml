@@ -1,0 +1,83 @@
+day = 63
+title = "Review: gallops, pushes and riffs"
+minutes = 25
+review = true
+gate = "week-nine-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This fortnight brought the gallop, pushes, a verse and chorus, the rock rhythm study, single-note riffs with rests, and syncopated strumming. Today each comes back once, then a song with the syncopated strum.
+"""
+
+[[step]]
+kind = "review"
+item = "day-057/gallop-power"
+text = "The gallop on power chords."
+
+[[step]]
+kind = "review"
+item = "day-058/push-chords"
+text = "Pushed power chords."
+
+[[step]]
+kind = "review"
+item = "day-060/rock-study"
+text = "The rock rhythm study."
+
+[[step]]
+kind = "break"
+text = "A short rest. Shake out both hands and roll your shoulders."
+
+[[step]]
+kind = "review"
+item = "day-061/riff-rests"
+text = "The riff with rests."
+
+[[step]]
+kind = "review"
+item = "day-062/sync-changes"
+text = "The syncopated strum with pushed changes."
+
+[[step]]
+kind = "read"
+text = """
+Today's song uses the syncopated strum and pushes on the loop **Am, F, C, G**, twice round, and comes home to Am. The push into F is the hardest: the F's small barre has to land on an up-strum. If it won't come, play Fmaj7 instead, as on Day 26.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-nine-song"
+view = "front"
+text = "Am, F, C, G, pushed, twice round."
+
+[[step]]
+kind = "try"
+exercise = "week-nine-song"
+text = "Wait mode first, for the pushes."
+
+[[step]]
+kind = "timed"
+exercise = "week-nine-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-nine-song"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next week, new colours for your chords: sus chords, D minor, and seventh chords that lead to the blues.
+"""
+
+[[exercise]]
+id = "week-nine-song"
+tempo = 68
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 60, to = 80, step = 4 }
+tab = "5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 4:3+3:2+2:1+1:1 e 3+2+1+1 ~ | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 ~ | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 ~ | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0 ~ | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 e 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 4:3+3:2+2:1+1:1 e 3+2+1+1 ~ | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 e 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0 ~ | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 e 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 ~ | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 5:0+4:2+3:2+2:1+1:0 w 0+2+3+1+0"
+check = { window = 100 }

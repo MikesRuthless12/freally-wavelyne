@@ -1,0 +1,60 @@
+day = 7
+title = "Review: a week of listening"
+minutes = 20
+review = true
+gate = "echo-around"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day: lighter, and just as important. Coming back to something a few days after you met it is what makes it stay. Today you visit each thing you heard this week, then meet one small twist at the end.
+"""
+
+[[step]]
+kind = "review"
+item = "day-002/higher-five"
+text = "Higher or lower, over the five keys of C position."
+
+[[step]]
+kind = "review"
+item = "day-004/echo-c"
+text = "Echoes from home in C."
+
+[[step]]
+kind = "review"
+item = "day-005/echo-g"
+text = "Echoes from home in G."
+
+[[step]]
+kind = "review"
+item = "day-006/clap-steady"
+text = "Rhythms of quarters, halves and wholes, tapped back."
+
+[[step]]
+kind = "break"
+text = "A short rest before the twist."
+
+[[step]]
+kind = "read"
+text = """
+So far, every echo climbed up from home. Today the second note may also fall **below** home, as low as the G under Middle C. Home is still C, and it is lit for you.
+
+Listen for the direction first — did the second note go up or down? — then for how far it went.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-around"
+memory = true
+text = "Listen: some echoes climb, some fall."
+
+[[step]]
+kind = "ask"
+exercise = "echo-around"
+text = "Home, then a note above or below it: play both back."
+
+[[exercise]]
+id = "echo-around"
+tempo = 72
+given = "first"
+ear = { kind = "echo", seed = 71, count = 8, range = ["G3", "G4"] }

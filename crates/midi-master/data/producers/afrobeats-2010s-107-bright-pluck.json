@@ -1,0 +1,135 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2010s-107-bright-pluck",
+  "type": "producer",
+  "name": "Afrobeats 2010s · 107 BPM · bright pluck",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2010-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "afro-house"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "afro-house",
+    "amapiano",
+    "house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 100,
+      "max": 126,
+      "mode": 107
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "phrygian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        5,
+        3,
+        2,
+        2
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.8,
+      "velocityVar": 0.3
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.55,
+      "tresilloBias": 0.42
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "fullTimeVariantProb": 0.2,
+      "transient": "soft"
+    },
+    "hihat": {
+      "fillDensity": 0.25,
+      "velocities": {
+        "main": [
+          0.4,
+          0.6
+        ],
+        "ghost": [
+          0.16,
+          0.32
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ],
+      "densityPerBar": [
+        4,
+        8
+      ],
+      "gainOffsetDb": -4
+    }
+  },
+  "melody": {
+    "register": [
+      67,
+      86
+    ],
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "structure": "riff_loop",
+    "motifPitchCount": [
+      3,
+      6
+    ],
+    "loopVerbatim": true,
+    "emptyBarBias": 0.16,
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "sustain_pad"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.52,
+      "ninth": 0.18
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.82,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.06,
+    "anticipationProb": 0.24
+  }
+}

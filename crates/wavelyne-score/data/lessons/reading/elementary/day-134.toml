@@ -1,0 +1,73 @@
+day = 134
+title = "Chord symbols"
+minutes = 25
+gate = "lead-minor"
+
+[[step]]
+kind = "review"
+item = "day-072/waltz-acc"
+text = "Warm up: the waltz with chord symbols above it, from Day 72."
+
+[[step]]
+kind = "read"
+text = """
+Much of the music people play from isn't written out for two hands. It's a **lead sheet**: the tune on one staff, and **chord symbols** above it — Dm, A7, Gm. The left hand reads the symbols, not notes, and builds each chord itself.
+
+Reading a symbol: the letter is the root. A small **m** means minor. A **7** adds the note a seventh above the root. So Dm is D, F, A; Gm is G, B♭, D; A7 is A, C♯, E, G — any three of them will do in the left hand.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lead-minor"
+text = "Listen: the tune as written, and left-hand chords built from the symbols."
+
+[[step]]
+kind = "try"
+exercise = "lead-minor"
+text = "Read the tune from the staff and play each symbol's chord in the left hand on its bar. Any voicing counts."
+
+[[step]]
+kind = "timed"
+exercise = "lead-minor"
+text = "In time. Read the next symbol before its bar arrives."
+
+[[step]]
+kind = "break"
+text = "Shake out both hands."
+
+[[step]]
+kind = "try"
+exercise = "lead-classic"
+text = "A well-known tune in G as a lead sheet. The symbols here are major chords — G, C, D, D7."
+
+[[step]]
+kind = "timed"
+exercise = "lead-classic"
+text = "In time."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D minor."
+
+[[exercise]]
+id = "lead-minor"
+tempo = 72
+meter = [4, 4]
+lead = true
+right = "A4 q, F4 q, D4 q, F4 q | E4 q, G4 q, A4 h | Bb4 q, A4 q, G4 q, F4 q | E4 w | F4 q, G4 q, A4 q, D5 q | Bb4 h, G4 h | E4 q, F4 q, G4 q, E4 q | D4 w"
+chords = { key = "D", mode = "minor", progression = "i V7 iv V i iv V7 i", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "lead-classic"
+tempo = 80
+classic = "red-river-valley"
+bars = [1, 8]
+hands = "both"
+lead = true
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1341 }
+check = { notes = 0.85 }

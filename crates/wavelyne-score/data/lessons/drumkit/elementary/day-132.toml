@@ -1,0 +1,106 @@
+day = 132
+title = "Bossa nova with the cross-stick"
+minutes = 25
+gate = "bossa-phrase"
+
+[[step]]
+kind = "review"
+item = "day-131/ratamacue"
+text = "Warm up: the single ratamacue."
+
+[[step]]
+kind = "read"
+text = """
+**Bossa nova** is gentle and light, everything played softly. Four parts, each with its own job:
+
+The right hand plays straight eighths on the ride. The left foot plays the hi-hat on two and four. The kick plays like a soft bass: on one, the “and” of two, three and the “and” of four. And the left hand plays a cross-stick figure that takes two bars to come round: in the first bar on one, the “and” of two and four; in the second on two and the “and” of three.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Learn it in layers if you need to: the ride and the hi-hat foot, then the kick, then the cross-stick. On the stage, watch how little each limb moves: bossa is played close to the instrument.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bossa-groove"
+view = "front"
+slow = true
+text = "At half speed: the two-bar figure on the cross-stick over the ride, the kick and the hi-hat foot."
+
+[[step]]
+kind = "try"
+exercise = "bossa-groove"
+text = "In Wait mode, so the four limbs find their places."
+
+[[step]]
+kind = "timed"
+exercise = "bossa-groove"
+text = "In time, the click on two and four, faster as you pass."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and sit back down loose."
+
+[[step]]
+kind = "read"
+text = """
+A bossa fill is small and quiet: in bar eight the ride and the cross-stick stop after beat two, and four eighths go down the toms, two on the high tom and two on the floor tom, landing on a soft crash with the kick. Keep it at the groove's quiet level.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bossa-phrase"
+view = "top"
+text = "Eight bars of bossa nova, the small fill, a soft crash."
+
+[[step]]
+kind = "timed"
+exercise = "bossa-phrase"
+text = "The click on two and four, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "bossa-phrase"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+Four limbs, four soft parts, one gentle groove. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "bossa-groove"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 96, to = 112, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 8
+ride       = "xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx"
+crossstick = "x..x..x.  ..x..x..  x..x..x.  ..x..x.."
+kick       = "x..xx..x  x..xx..x  x..xx..x  x..xx..x"
+pedalhat   = "..x...x.  ..x...x.  ..x...x.  ..x...x."
+
+[[exercise]]
+id = "bossa-phrase"
+tempo = 112
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 96, to = 112, step = 4 }
+check = { window = 80 }
+
+[exercise.kit]
+steps = 8
+crash      = "........  ........  ........  ........  ........  ........  ........  ........  x......."
+ride       = "xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxxxxxx  xxxx....  ........"
+tom1       = "........  ........  ........  ........  ........  ........  ........  ....xx..  ........"
+tom3       = "........  ........  ........  ........  ........  ........  ........  ......xx  ........"
+crossstick = "x..x..x.  ..x..x..  x..x..x.  ..x..x..  x..x..x.  ..x..x..  x..x..x.  x..x....  ........"
+kick       = "x..xx..x  x..xx..x  x..xx..x  x..xx..x  x..xx..x  x..xx..x  x..xx..x  x..xx..x  x......."
+pedalhat   = "..x...x.  ..x...x.  ..x...x.  ..x...x.  ..x...x.  ..x...x.  ..x...x.  ..x.....  ........"
+sticking   = "-----------  ----------  -----------  ----------  -----------  ----------  -----------  ------ RL RL  -"

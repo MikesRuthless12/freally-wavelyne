@@ -1,0 +1,91 @@
+day = 81
+title = "Rods"
+minutes = 25
+gate = "rods-ballad"
+
+[[step]]
+kind = "review"
+item = "day-080/brush-ballad"
+text = "Warm up: the brush ballad, soft and steady."
+
+[[step]]
+kind = "read"
+text = """
+**Rods** are bundles of thin wooden dowels bound together into the shape of a stick. Their sound sits between brushes and sticks: the crack of a stick, softened and spread out. They're the drummer's choice for acoustic sets, small rooms, and soft pop and folk songs, where sticks would be too loud and brushes too gentle.
+
+Hold rods just like sticks. They bounce less, so lift them a little more with the wrist instead of relying on the rebound.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the plain rock beat with rods: eighths on the hats, the snare on two and four, the kick on one and three. Listen to how different the same groove sounds.
+
+On the stage the drummer's hands hold the rods exactly like sticks. The movements are the same as with sticks; only the sound has changed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rods-groove"
+view = "front"
+text = "The rock beat with rods."
+
+[[step]]
+kind = "try"
+exercise = "rods-groove"
+text = "In Wait mode. A little more lift from the wrist."
+
+[[step]]
+kind = "timed"
+exercise = "rods-groove"
+text = "With the click. Even eighths on the hats."
+
+[[step]]
+kind = "break"
+text = "Put the rods down, shake out your wrists, and roll your shoulders."
+
+[[step]]
+kind = "read"
+text = """
+Now a quiet ballad's verse and chorus with rods. Two bars of the verse: the hats and a cross-stick on two and four, softer still with rods. Then the chorus: a crash on the 1 of bar three, the right hand on the ride, and a full backbeat on the snare.
+
+With rods a full backbeat is still gentle; you can play the chorus with real energy and it will never swamp an acoustic guitar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rods-ballad"
+text = "Two bars of verse with the cross-stick, two bars of chorus on the ride."
+
+[[step]]
+kind = "timed"
+exercise = "rods-ballad"
+text = "Faster as you pass. Turn the left rod back for the chorus's backbeat."
+
+[[step]]
+kind = "perform"
+exercise = "rods-ballad"
+text = "One take, verse to chorus."
+
+[[step]]
+kind = "read"
+text = """
+Sticks, brushes and rods: three voices for one kit. Tomorrow it's back to sticks, and the left foot moves off the beat.
+"""
+
+[[exercise]]
+id = "rods-groove"
+tempo = 72
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx", snare = "..x...x. ..x...x.", kick = "x...x... x...x.x.", implement = "rods" }
+check = { window = 100 }
+
+[[exercise]]
+id = "rods-ballad"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 64, to = 76, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxxx ........ ........", crossstick = "..x...x. ..x...x. ........ ........", crash = "........ ........ x....... ........", ride = "........ ........ .xxxxxxx xxxxxxxx", snare = "........ ........ ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x...x.x.", implement = "rods" }
+check = { window = 80 }

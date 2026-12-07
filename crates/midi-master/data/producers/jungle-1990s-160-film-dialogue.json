@@ -1,0 +1,114 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-160-film-dialogue",
+  "type": "producer",
+  "name": "Jungle 1990s · 160 BPM · film dialogue",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1990-1997",
+  "genres": [
+    "dnb"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "neurofunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 150,
+      "max": 168,
+      "mode": 160
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "phrygian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.5,
+      "lockTo808": 0.1
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 5,
+      "ghost": {
+        "prob": 0.55,
+        "pos": [
+          "1a",
+          "2a",
+          "3a"
+        ],
+        "vel": [
+          0.3,
+          0.55
+        ]
+      }
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.75
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.0,
+      "register": [
+        17,
+        36
+      ],
+      "distortion": "heavy"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      1,
+      3
+    ],
+    "register": [
+      55,
+      84
+    ],
+    "chordToneBias": 0.6,
+    "halfStepDissonance": 0.55,
+    "timbreHint": "film_dialogue"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "bII"
+        ],
+        "weight": 2
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

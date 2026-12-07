@@ -1,0 +1,42 @@
+day = 798
+title = "Review: four voices and an exposition"
+minutes = 25
+review = true
+gate = "chor798"
+
+[[step]]
+kind = "read"
+text = "Review Day: the sonatina's exposition, a seventh on a black key, Moorings at Dusk to keep it singing — and Stone Bridge Chorale as a performance, its tune on top from first chord to last."
+
+[[step]]
+kind = "review"
+item = "day-796/kite796"
+text = "The Kite Sonatina's exposition."
+
+[[step]]
+kind = "review"
+item = "day-797/d7-797-f"
+text = "The F seventh, right hand."
+
+[[step]]
+kind = "review"
+item = "day-784/moor784"
+text = "Moorings at Dusk."
+
+[[step]]
+kind = "break"
+text = "A short break before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "chor798"
+text = "Stone Bridge Chorale. If someone in the next room could hum the tune, it's voiced."
+
+[[exercise]]
+id = "chor798"
+tempo = 66
+meter = [4, 4]
+rit = 1
+right = "Bb4+D5+F5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, F4+A4+C5 q 1+3+5 | F4+Bb4+D5 h 1+3+5, D4+F4+Bb4 h 1+2+5 | F4+A4+C5 q 1+3+5, F4+Bb4+D5 q 1+3+5, G4+C5+Eb5 q 1+3+5, Bb4+Eb5+G5 q 1+3+5 | A4+C5+F5 w 1+2+5 | Bb4+Eb5+G5 q 1+3+5, Bb4+D5+F5 q 1+3+5, G4+C5+Eb5 q 1+3+5, G4+Bb4+D5 q 1+3+5 | F4+A4+C5 h 1+3+5, A4+C5+F5 h 1+2+5 | F4+Bb4+D5 q 1+3+5, G4+Bb4+Eb5 q 1+2+5, Eb4+A4+C5 h 1+3+5 | D4+F4+Bb4 w 1+2+5"
+left = "Bb2 q, D3 q, Eb3 q, F3 q | D3 h, Bb2 h | A2 q, Bb2 q, C3 q, Eb3 q | F2 w | Eb3 q, D3 q, C3 q, G2 q | F2 h, A2 h | Bb2 q, G2 q, F2 h | Bb2 w"
+check = { window = 55, spread = 40, top = 10 }

@@ -1,0 +1,54 @@
+day = 60
+title = "Hold one chord"
+minutes = 25
+gate = "hold"
+
+[[step]]
+kind = "read"
+text = """
+A section doesn't have to move through all the song's chords. It can hold **one chord** for bars at a time while the melody moves above it, or loop a short piece of the progression, two chords instead of four. Either way, the harmony stops travelling, and the section feels suspended.
+
+That suits a bridge. After verses and hooks that keep moving, a bridge that stays put sounds like the song pausing to think.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "song"
+text = "Carry on with your R&B song. Play the bridge and note how many different chords it passes through; if it has no chords, paste the hook's Chords clip in first."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "hold"
+tool = "song"
+text = "Make the bridge's Chords unique and hold one chord across it, or shorten the clip's loop length to two bars so it circles one short piece. Check allows at most three parts in each bridge, with the first hook above the first bridge in energy."
+minutes = 10
+targets = ["parts:bridge:3", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch your back."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the melody over the held chord. Some notes will fit snugly, others will lean against it, and that leaning is part of the suspended feeling. Then listen to the last hook arrive: the harmony starts moving again, and the song is on its way.
+"""
+
+[[step]]
+kind = "make"
+id = "compare"
+tool = "song"
+text = "Play the bridge with one held chord and then with a two-chord loop, and keep the one that suits your plan for the bridge."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: one chord or two, and how the last hook sounds after it."
+targets = ["items:1"]

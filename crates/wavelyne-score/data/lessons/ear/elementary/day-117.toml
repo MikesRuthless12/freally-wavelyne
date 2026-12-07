@@ -1,0 +1,48 @@
+day = 117
+title = "D minor progressions"
+minutes = 25
+gate = "prog-dm"
+
+[[step]]
+kind = "review"
+item = "day-116/tune-six-eight"
+text = "Warm up: tunes in six-eight."
+
+[[step]]
+kind = "read"
+text = """
+Minor progressions in D minor. Home is D minor; iv is G minor; V is A major, with a C sharp leading home; VI is B flat major.
+
+D minor sits a fifth below A minor, and its progressions feel the same — the dark home, the warm lift of VI, the bright pull of V. Listen for the C sharp in V: it is the sharpest, brightest note in the key, and it points straight at home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-dm"
+memory = true
+text = "Listen to a few progressions in D minor."
+
+[[step]]
+kind = "ask"
+exercise = "prog-dm"
+text = "Four chords in D minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Rest your ears: a minute of quiet, eyes closed."
+
+[[step]]
+kind = "ask"
+exercise = "clap-two-bars-elem-b"
+text = "Two-bar rhythms with everything in."
+
+[[exercise]]
+id = "prog-dm"
+tempo = 72
+ear = { kind = "progression", seed = 1171, count = 4, key = "Dm", progressions = ["i iv V i", "i VI iv V", "i iv VI V"], range = ["A2", "A5"] }
+
+[[exercise]]
+id = "clap-two-bars-elem-b"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1172, count = 5, rhythms = ["q. e e. s q h q q", "e q e s s s s q h. q", "s s e e s s q q q. e h", "re e q q e e h q q", "e. s e. s q q e q e h", "q s e s q q w"] }

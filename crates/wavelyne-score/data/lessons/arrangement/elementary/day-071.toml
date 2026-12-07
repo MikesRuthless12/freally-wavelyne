@@ -1,0 +1,53 @@
+day = 71
+title = "Study a neo-soul song"
+minutes = 30
+gate = "intro"
+
+[[step]]
+kind = "read"
+text = """
+The last song of this unit is neo-soul, and this week you play parts of the rhythm section yourself, from your keyboard.
+
+Neo-soul's rhythm section has a relaxed, unhurried feel. The drums sit slightly behind the beat, with **ghost notes**, very soft snare taps between the main hits. The chords are rich, with extra notes added, voiced in the middle of the range. And the bass is melodic: it sings little lines of its own instead of just marking roots.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the neo-soul song you'll arrange this week, and play it through once."
+start = { style = "neo-soul", seed = 71, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing, the readout, and what the rhythm section does there."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back with fresh ears."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your energy plan for this song: one line per section with a number and the reason for it."
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Neo-soul intros often start with just the keys and the bass, as if the band were warming up, before the drums settle in with the verse.
+"""
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Make the intro chords and bass only: paste in any clip it lacks and switch everything else off. Check allows at most two parts in the intro, and wants more in the first verse."
+minutes = 5
+targets = ["parts:intro:2", "more-parts:verse:intro"]

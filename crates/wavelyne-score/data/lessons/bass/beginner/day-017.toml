@@ -1,0 +1,86 @@
+day = 17
+title = "Three-four time: the waltz"
+minutes = 20
+gate = "waltz-song"
+
+[[step]]
+kind = "review"
+item = "day-016/r58-song"
+text = "Warm up: root, fifth and octave through yesterday's song."
+
+[[step]]
+kind = "read"
+text = """
+Not every song counts to four. A **waltz** counts to three: **ONE two three, ONE two three**, the first beat of each bar the strongest. On the sheet, the time signature says **3/4**: three quarter-note beats to a bar.
+
+In a waltz the bass marks the strong beat. Today's pattern: the **root** on beat one, held for two beats as a half note, then the **fifth** on beat three, leading on to the next bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-d"
+view = "front"
+text = "A waltz in D: D, G, A and D. Root held, fifth on three."
+
+[[step]]
+kind = "try"
+exercise = "waltz-d"
+text = "Wait mode. Count “one two three” out loud."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-d"
+text = "In time. Lean a little on every “one”."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and sway gently side to side in three: one, two, three."
+
+[[step]]
+kind = "read"
+text = """
+Now a slow gospel waltz in G, sixteen bars: **G, G, C, G, G, Em, D, D**, then **G, G, C, G, Em, D, G, G**. The fifth on C is the G below it; on Em it is the B at the A string's fret 2; on D it is the open A below.
+
+Long songs have a shape. These sixteen bars fall into four phrases of four: feel each phrase end, and breathe with it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "waltz-song"
+view = "front"
+text = "Sixteen bars of waltz in G."
+
+[[step]]
+kind = "timed"
+exercise = "waltz-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "waltz-song"
+text = "One take: four phrases, every “one” clear."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 17: three-four time and the waltz. Tomorrow, back to four and to rock: driving eighths, and stops that make a band sound tight.
+"""
+
+[[exercise]]
+id = "waltz-d"
+tempo = 80
+meter = [3, 4]
+click = "all"
+picking = "fingerBass"
+bass = "2:0 h, 1:2 q 2 | 4:3 h 4, 2:0 q | 3:0 h, 2:2 q 2 | 2:0 h, 1:2 q 2 | 2:0 h, 1:2 q 2 | 4:3 h 4, 2:0 q | 3:0 h, 2:2 q 2 | 2:0 h."
+check = { window = 150 }
+
+[[exercise]]
+id = "waltz-song"
+tempo = 84
+meter = [3, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 76, to = 100, step = 4 }
+bass = "4:3 h, 2:0 q | 4:3 h, 2:0 q | 3:3 h, 4:3 q | 4:3 h, 2:0 q | 4:3 h, 2:0 q | 4:0 h, 3:2 q | 2:0 h, 3:0 q | 2:0 h, 3:0 q | 4:3 h, 2:0 q | 4:3 h, 2:0 q | 3:3 h, 4:3 q | 4:3 h, 2:0 q | 4:0 h, 3:2 q | 2:0 h, 3:0 q | 4:3 h, 2:0 q | 4:3 h."
+check = { window = 150 }

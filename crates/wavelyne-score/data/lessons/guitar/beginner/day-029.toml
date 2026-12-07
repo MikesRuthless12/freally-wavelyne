@@ -1,0 +1,91 @@
+day = 29
+title = "Checkpoint, part one: eight chords"
+minutes = 25
+checkpoint = true
+gate = "cp-changes"
+
+[[step]]
+kind = "read"
+text = """
+The Beginner section's checkpoint takes two Days. Today: the eight open chords, and the changes between them. Tomorrow: a riff, the strumming pattern and a whole song.
+
+Take your time between the parts. Before each one, look it over and find its hardest change.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First, all eight chords in a row, a bar of each with four down-strums: **Em, E, Am, A, D, C, G, F**. Every change on the way is one you've practised: one finger added, a shape moved across a string, a guide finger, a bass note leading.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-chords"
+view = "front"
+text = "All eight chords, a bar each."
+
+[[step]]
+kind = "timed"
+exercise = "cp-chords"
+text = "In time: every string ringing, every change on the bar line."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down, shake out your hands, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the changes come twice as fast: two chords in every bar, two strums each. Em to A, D to G, C to Am, E to Am, F to C, G to D, Em to C, and a last G. Some of these pairs are old friends; D to G and Em to C are new.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-changes"
+view = "front"
+text = "Two chords a bar, all the way through."
+
+[[step]]
+kind = "try"
+exercise = "cp-changes"
+text = "Wait mode first, to find each new pair."
+
+[[step]]
+kind = "timed"
+exercise = "cp-changes"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "One minute on your hardest pair of chords, one strum each. Count your clean changes, and compare with your first one-minute drill on Day 10."
+
+[[step]]
+kind = "perform"
+exercise = "cp-changes"
+text = "One take, start to finish. Keep the strum going through every change."
+
+[[step]]
+kind = "read"
+text = """
+That's the first half of the checkpoint: eight chords and the changes between them. Tomorrow, the second half.
+"""
+
+[[exercise]]
+id = "cp-chords"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0 | 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1"
+check = { window = 120 }
+
+[[exercise]]
+id = "cp-changes"
+tempo = 56
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 52, to = 64, step = 4 }
+tab = "6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3 | 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0 | 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 6:0+5:2+4:2+3:1+2:0+1:0 q 0+2+3+1+0+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0, 5:0+4:2+3:2+2:1+1:0 q 0+2+3+1+0 | 4:3+3:2+2:1+1:1 q 3+2+1+1, 4:3+3:2+2:1+1:1 q 3+2+1+1, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2 | 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 6:0+5:2+4:2+3:0+2:0+1:0 q 0+2+3+0+0+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0, 5:3+4:2+3:0+2:1+1:0 q 3+2+0+1+0 | 6:3+5:2+4:0+3:0+2:0+1:3 w 2+1+0+0+0+3"
+check = { window = 120 }

@@ -1,0 +1,46 @@
+day = 252
+title = "Review: ragtime"
+minutes = 25
+review = true
+gate = "ent-review"
+
+[[step]]
+kind = "read"
+text = "Review Day: The Entertainer, and the techniques underneath it."
+
+[[step]]
+kind = "review"
+item = "day-248/ent-lh"
+text = "The left hand, strictly on the beat."
+
+[[step]]
+kind = "review"
+item = "day-212/sync-rhythm"
+text = "The syncopated rhythm."
+
+[[step]]
+kind = "review"
+item = "day-224/sailor-review"
+text = "Drunken Sailor."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "ent-review"
+text = "Perform The Entertainer."
+
+[[exercise]]
+id = "ent-review"
+tempo = 88
+classic = "the-entertainer"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 8 }

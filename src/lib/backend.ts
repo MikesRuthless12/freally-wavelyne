@@ -4,7 +4,7 @@
  * ⛔ **Every `invoke` in the product goes through here.** Two reasons, and the
  * second is the expensive one:
  *
- * 1. Ronin runs in three places — inside Tauri, inside `vite dev` in a browser,
+ * 1. Wavelyne runs in three places — inside Tauri, inside `vite dev` in a browser,
  *    and inside Playwright's Chromium. Only the first has a backend, and "no
  *    backend" is a **real state** that has to be rendered rather than a crash
  *    to be caught. A component that calls `invoke` directly gets an unhandled
@@ -19,11 +19,15 @@
  * how a dead backend looks like a slow one.
  */
 
+import type { InvokeArgs } from '@tauri-apps/api/core';
+
+import { refusalText } from './refusal';
+
 /**
  * Is there a Rust side to talk to?
  *
  * ⚠ `__TAURI_INTERNALS__` rather than `__TAURI__`: the latter only exists when
- * `withGlobalTauri` is on, which Ronin does not set. This is the object the
+ * `withGlobalTauri` is on, which Wavelyne does not set. This is the object the
  * runtime injects unconditionally.
  */
 export function hasBackend(): boolean {
@@ -53,6 +57,12 @@ export async function callBackend<T>(
   }
 }
 
+/** What `callBackendResult` answers: the value, or the reason it failed (neither with no backend). */
+export interface BackendResult<T> {
+  readonly value?: T;
+  readonly error?: string;
+}
+
 /**
  * Calls a command whose **failure text is part of the product**.
  *
@@ -71,20 +81,33 @@ export async function callBackend<T>(
  * ⛔ Use this **only** where the message is shown to a human. Anything that
  * merely logs it should use `callBackend` — a second error path nobody reads is
  * how the two drift.
+ *
+ * ⚠ `args` is an object of arguments — or raw bytes sent as the request's
+ * body (the sheets' PDF to `sheets_pdf_save`, nothing riding beside it), as
+ * Tauri's own `InvokeArgs` takes them. A type import, so nothing of Tauri
+ * loads with it. (The object form is the last overload, so a test's mock of it
+ * is typed as every caller but the PDF's calls it.)
  */
-export async function callBackendResult<T>(
+export function callBackendResult<T>(command: string, body: Uint8Array): Promise<BackendResult<T>>;
+export function callBackendResult<T>(
   command: string,
   args?: Record<string, unknown>,
-): Promise<{ readonly value?: T; readonly error?: string }> {
+): Promise<BackendResult<T>>;
+export async function callBackendResult<T>(
+  command: string,
+  args?: InvokeArgs,
+): Promise<BackendResult<T>> {
   if (!hasBackend()) return {};
   try {
     const { invoke } = await import('@tauri-apps/api/core');
     return { value: await invoke<T>(command, args) };
   } catch (reason) {
     // ⚠ Tauri rejects with whatever the command's `Err` serialised to, which
-    // for Ronin is always a `String`. Anything else is still shown rather than
+    // for Wavelyne is always a `String`. Anything else is still shown rather than
     // hidden — an unreadable reason beats a silent button.
-    return { error: typeof reason === 'string' ? reason : String(reason) };
+    // ⛔ And a refusal carrying a catalogue key is said in the producer's
+    // language, here, for every surface that shows one (398.2 T6, `refusal.ts`).
+    return { error: refusalText(typeof reason === 'string' ? reason : String(reason)) };
   }
 }
 

@@ -1,0 +1,48 @@
+day = 129
+title = "Four-bar rhythms"
+minutes = 25
+gate = "clap-four-bars"
+
+[[step]]
+kind = "review"
+item = "day-128/tune-waltz-four"
+text = "Warm up: long waltz tunes."
+
+[[step]]
+kind = "read"
+text = """
+The longest rhythms yet: four bars, sixteen beats. Nobody remembers sixteen beats note by note. Listen to each bar as one unit with its own character — busy, calm, pushed, skipping — and remember the four characters in order.
+
+The last bar nearly always settles, often on one long note or a rest. Knowing that frees your attention for the three bars before it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "clap-four-bars"
+memory = true
+text = "Listen to a few four-bar rhythms."
+
+[[step]]
+kind = "ask"
+exercise = "clap-four-bars"
+text = "Tap each four-bar rhythm back."
+
+[[step]]
+kind = "break"
+text = "Tap a slow beat on your knee with your eyes closed, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-unlit-g"
+text = "Four-bar tunes in G, nothing lit. Thumb on home G."
+
+[[exercise]]
+id = "clap-four-bars"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1291, count = 4, rhythms = ["q q e e q h. q q. e e e q w", "e e q q e e q. e h s s s s q q q h h", "q e q e q q e q e q e. s q h w", "h re e q q q h re e e e q q h. rq", "s e s q q q e s s q h q q. e q w"] }
+
+[[exercise]]
+id = "tune-four-unlit-g"
+tempo = 80
+ear = { kind = "melody", seed = 1292, count = 3, bars = 4, span = 6, lengths = ["q", "h"], key = "G" }

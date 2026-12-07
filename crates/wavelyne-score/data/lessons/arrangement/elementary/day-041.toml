@@ -1,0 +1,64 @@
+day = 41
+title = "The rhythm section, section by section"
+minutes = 30
+gate = "intro"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the Elementary section. In Beginner you arranged mostly by switching parts on and off. Now you go inside the parts and change what each one plays, section by section.
+
+The first stop is the **rhythm section**: the drums, the bass and the chords. Together they are the band's engine. The melody rides on top, but the rhythm section decides how a section feels: relaxed or driving, sparse or crowded, low and heavy or light.
+
+For the next three weeks you'll work on one R&B song, one rhythm part at a time.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the R&B song you'll arrange for the next three weeks, and play it through once."
+start = { style = "rnb-2000s", seed = 41, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "behaviour"
+tool = "notebook"
+text = "Study the rhythm section: one line per section, saying what the drums, the bass and the chords each do there, such as 'Verse — drums: light snare, few hats; bass: long roots; chords: held'."
+minutes = 10
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Look down your lines. In a well-made arrangement the rhythm section rarely plays the same way in two different kinds of section. Often the verse holds back, the pre-chorus starts to move, and the hook opens up. In this style the bridge may drop to drums alone.
+
+Where two of your lines read almost the same, that's a place to listen hardest this month.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write your energy plan for this song: one line per section with a number from 1 to 5 and the reason for it."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "intro"
+tool = "song"
+text = "Change one thing: give the intro a second part, such as the bass under the chords or the counter's line, keeping it to two parts so verse 1 still has more. Check allows at most two parts in the intro, and wants more in the first verse."
+minutes = 6
+targets = ["parts:intro:2", "more-parts:verse:intro"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: which part did you add to the intro, and what does it promise the verse?"
+targets = ["items:1"]

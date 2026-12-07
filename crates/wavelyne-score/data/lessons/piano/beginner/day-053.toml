@@ -1,0 +1,54 @@
+day = 53
+title = "D minor scale"
+minutes = 25
+gate = "d-minor-scale-rh"
+
+[[step]]
+kind = "review"
+item = "day-052/contrary-fifth"
+text = "Warm up: contrary motion over a fifth."
+
+[[step]]
+kind = "read"
+text = """
+Minor scales come in a few versions. The simplest is the **natural minor**: whole, half, whole, whole, half, whole, whole. **D natural minor**: D, E, F, G, A, B♭, C, D — the same notes as F major, starting from D. Keys that share their notes like that are called **relative** major and minor.
+
+Fingering: right hand 1–2–3, thumb under to G, 1–2–3–4–5. Left hand 5–4–3–2–1, 3 over onto B♭, 2–1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-minor-scale-rh"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "d-minor-scale-rh"
+text = "D natural minor, right hand."
+
+[[step]]
+kind = "try"
+exercise = "d-minor-scale-lh"
+text = "D natural minor, left hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play F major's scale, then D minor's. Same notes — but listen how different home feels."
+
+[[exercise]]
+id = "d-minor-scale-rh"
+tempo = 50
+scale = { key = "D", mode = "natural-minor", octaves = 1, hand = "right", length = "e" }
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "d-minor-scale-lh"
+tempo = 50
+scale = { key = "D", mode = "natural-minor", octaves = 1, hand = "left", length = "e" }
+check = { window = 120, touch = "legato" }

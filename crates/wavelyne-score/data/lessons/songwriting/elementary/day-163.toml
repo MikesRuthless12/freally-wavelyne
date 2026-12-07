@@ -1,0 +1,46 @@
+day = 163
+title = "The chorus lands home"
+minutes = 30
+gate = "cty-home"
+
+[[step]]
+kind = "make"
+id = "cty-qa"
+tool = "notebook"
+minutes = 3
+text = "Write your title twice: once inside a question, once inside its answer."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+A chorus melody often moves in pairs of phrases, a **question** and an **answer**. The question ends away from home, leaving the ear waiting; the answer ends on the home note and settles it. In a payoff chorus the last answer carries the title, so the title lands on the home note and the story sits down.
+
+The **ends home** target checks that a section's melody ends on the key's home note.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-home"
+tool = "song"
+minutes = 10
+text = "Record a chorus melody of question-and-answer phrases, higher than the verse, its last phrase carrying the title and ending on the home note."
+targets = ["melody:hook", "ends-home:hook", "peak:hook", "chord-tones:70"]
+
+[[step]]
+kind = "read"
+text = """
+If the chorus doesn't end home, look at its very last note: move it to the home note, or add one after it. If chord tones fall short, move the strong-beat notes Check names one step towards the chord above them.
+"""
+
+[[step]]
+kind = "make"
+id = "cty-home-fit"
+tool = "lyrics"
+minutes = 6
+text = "Fit the chorus words to the new melody, with the title still the last line."
+targets = ["fits", "title:last", "stress:75"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *chorus tune*. Play verse 1 into the chorus and listen for the moment the song sits down."

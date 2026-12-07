@@ -18,7 +18,7 @@
  * argument `rust-toolchain.toml` already makes about the compiler. ⚠ A
  * hand-installed distro accumulates whatever its owner apt-got at 2am — and a
  * gate that passes because of something a previous command left behind is this
- * project's signature defect. See `ronin-externalbin-is-a-build-input`.
+ * project's signature defect. See `wavelyne-externalbin-is-a-build-input`.
  *
  * ## ⛔⛔ WHY THE BUILD RUNS IN A VOLUME AND NOT IN A BIND MOUNT
  *
@@ -48,7 +48,7 @@
  * 5 GB Linux + 5–6 GB Windows + Windows itself is 14–15 GB of 16, which leaves
  * the owner's own machine with nothing.
  *
- * ⚠⚠ Ronin's workspace is larger than the project those numbers came from.
+ * ⚠⚠ Wavelyne's workspace is larger than the project those numbers came from.
  * Treat 7 GB as a validated starting point, not a proven ceiling — this script
  * reports the peak it actually saw, so the second run is measured rather than
  * assumed.
@@ -57,7 +57,7 @@
  *
  * ⚠ `--only=fmt,clippy` looks harmless and **fails**:
  *
- *     resource path `binaries/ronin-hostproc-x86_64-unknown-linux-gnu` doesn't exist
+ *     resource path `binaries/wavelyne-hostproc-x86_64-unknown-linux-gnu` doesn't exist
  *
  * ▶ The `externalBin` declaration in `tauri.conf.json` makes Tauri's build script
  * refuse to build `src-tauri` **at all** unless the sidecar is staged for the
@@ -66,37 +66,42 @@
  * has removed a *build input*, not a check. `--only=hostproc,clippy`.
  *
  * ⚠ This is the same defect that made PR #16 fail on all three operating systems
- * while `ci:local` stayed green — see `ronin-externalbin-is-a-build-input`.
+ * while `ci:local` stayed green — see `wavelyne-externalbin-is-a-build-input`.
  *
  * Usage:
  *     npm run ci:linux
  *     npm run ci:linux -- --only=hostproc,clippy,cargo-test
+ *     npm run ci:linux -- --playwright     # …and the Playwright gates, off by default
  *     npm run ci:linux -- --rebuild        # rebuild the image first
  *     npm run ci:linux -- --shell          # a prompt inside, for poking at it
  */
 
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+
+import { needsBrowser } from './lib/ci-plan.mjs';
+import { noGateLine, streamTail, summaryFrom, summaryLine } from './lib/ci-report.mjs';
+import { sharedCheckout } from './lib/shared-crates.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The image `.github/runner/Dockerfile` produces. */
-const IMAGE = 'ronin-ci-linux:latest';
+const IMAGE = 'wavelyne-ci-linux:latest';
 /** ⛔ Where `target/` and `node_modules/` survive between runs. Deleting this
  *  volume is the "clean checkout" button, and costs a full cold build. */
-const VOLUME = 'ronin-ci-linux-work';
+const VOLUME = 'wavelyne-ci-linux-work';
 /** ⚠ Playwright's Chromium, kept out of the image on purpose — see the
  *  Dockerfile. Downloaded once into this volume, a no-op every run after. */
-const PW_VOLUME = 'ronin-ci-linux-playwright';
+const PW_VOLUME = 'wavelyne-ci-linux-playwright';
 /** ⚠ Cargo's downloaded crate index and sources. `target/` lives in the work
  *  volume; THIS is the other half, and without it every run re-downloads the
  *  registry. Separate so a cold-build wipe does not discard it. */
-const CARGO_VOLUME = 'ronin-ci-linux-cargo';
+const CARGO_VOLUME = 'wavelyne-ci-linux-cargo';
 /** ⚠ Named so `docker stats` can find it while it runs. */
-const CONTAINER = 'ronin-ci-linux-run';
+const CONTAINER = 'wavelyne-ci-linux-run';
 
 /** ⚠ See the header. Not the 32 `nproc` reports — that is the VM's view. */
 const MEMORY = '7g';
@@ -108,15 +113,63 @@ const SHELL = argv.includes('--shell');
 /** ⚠ Everything else is handed to `ci-local.mjs` untouched, so `--only=` and
  *  `--slow` behave exactly as they do on Windows. */
 const PASSTHROUGH = argv.filter((a) => a !== '--rebuild' && a !== '--shell');
+/** ⚠ Playwright is off by default (`PLAYWRIGHT_BY_DEFAULT`), and installing its
+ *  browser's system libraries is an apt run every time — the container is
+ *  `--rm`, so they never persist. Only a run that opens a browser pays for it. */
+const BROWSER = needsBrowser(PASSTHROUGH);
 
 const say = (s) => process.stdout.write(`${s}\n`);
 
-/** Run a command, inherit the terminal, resolve with its exit code. */
-function run(command, args, options = {}) {
+/**
+ * ⛔⛔ **A LEG THAT STOPS BEFORE ITS FIRST GATE STILL ENDS ON ITS LAST LINE.**
+ * Code review, 2026-10-28: Docker down, the image not building, the shared
+ * crates' tag unreadable or their checkout failing each wrote a `⛔` to stderr
+ * and exited, so `ci-gates.mjs watch` never saw a `ci:linux:` summary in a log
+ * that had already ended, and polled it forever. ▶ `ci-local.mjs` was fixed
+ * the same way (`noGateRan` there): the caller says why on stderr, this prints
+ * 0 of 0 and why, and the leg exits. `scripts/ci-report.test.mjs` holds every
+ * `process.exit` here to it.
+ *
+ * @param {string} reason a few words; the whole refusal is on stderr above it
+ * @param {number} [code]
+ * @returns {never}
+ */
+function noGateRan(reason, code = 1) {
+  process.stdout.write(`\n${noGateLine('ci:linux', reason, process.uptime())}\n`);
+  process.exit(code);
+}
+
+/**
+ * Run a command in the terminal and resolve with its exit code.
+ *
+ * ⛔ **`capture`: the gates' run, passed through as it comes and read as it
+ * goes** — TASK-336. Every byte of the container's stdout is written straight
+ * on, so the owner's watcher sees each gate the moment it finishes; the last
+ * 64 KB are kept as `tail` so the leg can read the count from the gates' own
+ * summary line afterwards. ⛔ Kept by `streamTail`, which decodes across the
+ * chunks: a `·` a pipe cut in half, decoded chunk by chunk, made the line
+ * unreadable, and the leg said "no gate reported" over a run that reported.
+ * ⚠ `docker run` here has no `-t`, so the container's output was never a
+ * terminal: piping it changes nothing it prints. stdin and stderr stay
+ * inherited. Without `capture` the terminal is inherited whole and `tail` is
+ * empty.
+ *
+ * @param {string} command
+ * @param {string[]} args
+ * @param {{ capture?: boolean }} [options]
+ * @returns {Promise<{ code: number, tail: string }>}
+ */
+function run(command, args, { capture = false } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { stdio: 'inherit', ...options });
-    child.on('close', (code) => resolve(code ?? 1));
-    child.on('error', () => resolve(127));
+    const tail = streamTail();
+    const stdio = capture ? ['inherit', 'pipe', 'inherit'] : 'inherit';
+    const child = spawn(command, args, { stdio });
+    child.stdout?.on('data', (chunk) => {
+      process.stdout.write(chunk);
+      tail.push(chunk);
+    });
+    child.on('close', (code) => resolve({ code: code ?? 1, tail: tail.end() }));
+    child.on('error', () => resolve({ code: 127, tail: tail.end() }));
   });
 }
 
@@ -153,7 +206,7 @@ function recipeSha() {
 function imageSha() {
   const out = spawnSync(
     'docker',
-    ['image', 'inspect', '--format', '{{index .Config.Labels "ronin.recipe"}}', IMAGE],
+    ['image', 'inspect', '--format', '{{index .Config.Labels "wavelyne.recipe"}}', IMAGE],
     { encoding: 'utf8' },
   );
   return out.status === 0 ? out.stdout.trim() : null;
@@ -216,11 +269,22 @@ set -euo pipefail
 sudo chown runner:runner /work
 
 echo "── syncing the working tree into the volume ─────────────────────────────"
+# The one-shots are excluded too (2026-11-03): they are gitignored build output,
+# and the Windows clips copied over the container's own every run made its bake
+# (scripts/bake-oneshots.mjs) re-render all of them, 5.5 minutes, each time.
 rsync -a --delete \
   --exclude '/target' --exclude '/node_modules' \
   --exclude '/src-tauri/target' --exclude '/playwright-report' \
   --exclude '/test-results' --exclude '/dist' \
+  --exclude '/packaging/secrets' \
+  --exclude '/src-tauri/assets/oneshots' \
   /src/ /work/
+
+# The updater's private key never lands in the volume, which outlives every
+# container (v1.0.0 audit, 2026-10-09). An excluded path is not deleted by
+# --delete either, so a copy an older run left behind is removed outright.
+# Nothing in the gates signs anything: the key is release-local.mjs's alone.
+rm -rf /work/packaging/secrets
 
 # ⛔⛔ **REBUILD A REAL REPOSITORY WHEN THE SOURCE IS A WORKTREE.**
 #
@@ -236,17 +300,17 @@ rsync -a --delete \
 #   <common>/worktrees/<wt>/commondir -> where the object store lives
 #   <common>/worktrees/<wt>/gitdir    -> back-reference, for git worktree list
 # NOTE: no dollar-brace in this string either - String.raw still interpolates
-# it, which is why RONIN_WT is always passed (empty for an ordinary clone)
+# it, which is why WAVELYNE_WT is always passed (empty for an ordinary clone)
 # rather than defaulted here under set -u.
-if [ -n "$RONIN_WT" ]; then
+if [ -n "$WAVELYNE_WT" ]; then
   echo "── rebuilding the repository (source is a worktree) ─────────────────────"
   rsync -a --delete /srcgit/ /work/.gitcommon/
   printf 'gitdir: /work/.gitcommon/worktrees/%s
-' "$RONIN_WT" > /work/.git
+' "$WAVELYNE_WT" > /work/.git
   printf '/work/.gitcommon
-' > "/work/.gitcommon/worktrees/$RONIN_WT/commondir"
+' > "/work/.gitcommon/worktrees/$WAVELYNE_WT/commondir"
   printf '/work/.git
-' > "/work/.gitcommon/worktrees/$RONIN_WT/gitdir"
+' > "/work/.gitcommon/worktrees/$WAVELYNE_WT/gitdir"
 fi
 
 cd /work
@@ -255,16 +319,36 @@ cd /work
 # one line rather than as a stack trace 200 lines later.
 git rev-parse --is-inside-work-tree > /dev/null
 
+echo "── the shared crates, from the host's checkout ──────────────────────────"
+# Freally MIDI Master's repository is private and nothing in here holds a
+# credential: cargo's fetch of it goes to the read-only checkout at /mm (see
+# sharedCheckout). WAVELYNE_MM_GIT is always passed, because of set -u.
+# The mount belongs to another user, so git is told it is safe - by the path a
+# fetch from it names, /mm/.git, as well as /mm.
+# ⛔ Empty since TASK-1340.9 (the crates are in the tree): nothing to redirect, and
+# an empty insteadOf would match EVERY url, so it is never written then.
+if [ -n "$WAVELYNE_MM_GIT" ]; then
+  git config --global --add safe.directory /mm
+  git config --global --add safe.directory /mm/.git
+  git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"
+fi
+
 echo "── npm ci ───────────────────────────────────────────────────────────────"
 # ⚠ Linux's own node_modules. The host's are Windows binaries and are excluded
 # from the sync above for exactly that reason.
 npm ci --prefer-offline --no-audit --fund=false
 
-echo "── playwright's browser ───────────────────────────────────────"
-# The system libraries go in as root; the browser goes in as runner, so it lands
-# in the cache volume rather than root's home. Both are no-ops once warm.
-sudo npx playwright install-deps chromium
-npx playwright install chromium
+# Only when a gate in this run opens a browser: Playwright is off by default,
+# and WAVELYNE_PLAYWRIGHT is always passed (1 or 0) because of set -u.
+if [ "$WAVELYNE_PLAYWRIGHT" = 1 ]; then
+  echo "── playwright's browser ───────────────────────────────────────"
+  # The system libraries go in as root; the browser goes in as runner, so it
+  # lands in the cache volume rather than root's home.
+  sudo npx playwright install-deps chromium
+  npx playwright install chromium
+else
+  echo "── playwright is off: no browser installed (run with --playwright) ──────"
+fi
 
 echo "── the gates ────────────────────────────────────────────────────────────"
 # ⛔ scripts/ci-local.mjs — the SAME FILE, not a second list. The gate set is
@@ -310,7 +394,7 @@ async function main() {
         '   Start Docker Desktop and try again. This gate needs a Linux kernel and\n' +
         '   there is no way to fake one — it must not silently pass without it.\n\n',
     );
-    process.exit(1);
+    noGateRan('Docker is not running');
   }
 
   const wanted = recipeSha();
@@ -324,7 +408,7 @@ async function main() {
           ? '--rebuild asked for it'
           : `⛔ THE RECIPE CHANGED — image has ${have}, files hash to ${wanted}`;
     say(`\n▶ building ${IMAGE} — ${why}. First time is several minutes.\n`);
-    const code = await run('docker', [
+    const { code } = await run('docker', [
       'build',
       '--build-arg',
       `RECIPE_SHA=${wanted}`,
@@ -334,7 +418,7 @@ async function main() {
     ]);
     if (code !== 0) {
       process.stderr.write('\n⛔ the image did not build. No gate ran.\n\n');
-      process.exit(code);
+      noGateRan(`${IMAGE} did not build`, code);
     }
   }
 
@@ -358,6 +442,12 @@ async function main() {
 
   // ⚠ Computed before the argument list because it decides two of its entries.
   const WT = worktree();
+  // ⛔ The shared crates, from the host's checkout: see `scripts/lib/shared-crates.mjs`.
+  const MM = sharedCheckout(ROOT, say);
+  if ('problem' in MM) {
+    process.stderr.write(`\n⛔ ${MM.problem} No gate ran.\n\n`);
+    noGateRan(MM.reason);
+  }
 
   const args = [
     'run',
@@ -370,6 +460,16 @@ async function main() {
     // working tree — a gate that edits the thing it is checking is not a gate.
     '-v',
     `${ROOT}:/src:ro`,
+    // ⛔⛔ **THE UPDATER KEY IS NOT EVEN VISIBLE IN HERE** (security review of
+    // 2026-10-09, SEC-1). The read-only mount above would otherwise hand
+    // `packaging/secrets/` to every npm postinstall, cargo build script and test
+    // the gates run. An empty tmpfs laid over it hides it from all of them, and
+    // nothing in the gates signs anything. ⚠ Only where the directory exists:
+    // on every machine but one there is nothing to hide, and the mount point
+    // has to exist inside a read-only bind.
+    ...(existsSync(path.join(ROOT, 'packaging', 'secrets'))
+      ? ['--mount', 'type=tmpfs,destination=/src/packaging/secrets']
+      : []),
     '-v',
     `${VOLUME}:/work`,
     '-v',
@@ -384,10 +484,30 @@ async function main() {
     // carries the object store and this worktree's HEAD, index and refs alike.
     // ⚠ Absent for an ordinary clone, where `.git` rsyncs with the tree.
     ...(WT ? ['-v', `${WT.common}:/srcgit:ro`] : []),
+    // ⛔ The shared crates' checkout, read-only — see `sharedCheckout`. ⚠ With
+    // the git CLI doing cargo's fetch, so `insteadOf` applies to it. ▶ None since
+    // TASK-1340.9 (the crates are in the tree): no mount, and an empty URL, which the
+    // recipe reads as "nothing to redirect".
+    ...('inTree' in MM ? [] : ['-v', `${MM.dir}:/mm:ro`]),
+    '-e',
+    `WAVELYNE_MM_GIT=${'inTree' in MM ? '' : MM.git}`,
+    '-e',
+    'CARGO_NET_GIT_FETCH_WITH_CLI=true',
     // ⚠ Always passed, empty for an ordinary clone: the recipe runs under
     // `set -u`, where reading an unset variable is a fatal error.
     '-e',
-    `RONIN_WT=${WT ? WT.name : ''}`,
+    `WAVELYNE_WT=${WT ? WT.name : ''}`,
+    '-e',
+    `WAVELYNE_PLAYWRIGHT=${BROWSER ? 1 : 0}`,
+    // ⚠ The gates' summary carries the container's label, not `ci:local:`, so
+    // the owner's watcher waits for this leg's own last line (TASK-336).
+    '-e',
+    'WAVELYNE_CI_LEG=container',
+    // ⚠ The cores the container may use (2026-11-03). `--cpus` is a quota, which
+    // no core count inside can see, so `cargo-test-parallel.mjs` sized its lanes
+    // for every core of the VM and ran several threads per core it had.
+    '-e',
+    `WAVELYNE_CI_CORES=${CPUS}`,
     // ⛔ The image's ENTRYPOINT registers a GitHub Actions runner. That is the
     // OTHER use of this image; here it is overridden away entirely, which is
     // what keeps this script incapable of talking to GitHub at all.
@@ -396,7 +516,16 @@ async function main() {
     IMAGE,
   ];
   if (SHELL) {
-    args.push('-l');
+    // ⚠ The shell skips the recipe, so it would also skip the recipe's removal
+    // of a key an older run left in the volume.
+    args.push(
+      '-lc',
+      'if [ -n "$WAVELYNE_MM_GIT" ]; then ' +
+        'git config --global --add safe.directory /mm; ' +
+        'git config --global --add safe.directory /mm/.git; ' +
+        'git config --global url."file:///mm".insteadOf "$WAVELYNE_MM_GIT"; fi; ' +
+        'rm -rf /work/packaging/secrets; exec bash -l',
+    );
   } else {
     args.push('-lc', RECIPE, '--', ...PASSTHROUGH);
   }
@@ -405,8 +534,9 @@ async function main() {
   const stop = SHELL ? () => {} : watchMemory(state);
   const started = Date.now();
 
-  const code = await run('docker', args, { stdio: 'inherit' });
-
+  // ⚠ The shell is interactive and has no gates to count, so it keeps the
+  // terminal whole, and its exit is the leg's: no report follows it.
+  const { code, tail } = await run('docker', args, { capture: !SHELL });
   stop();
   if (SHELL) process.exit(code);
 
@@ -437,7 +567,26 @@ async function main() {
   say('─'.repeat(74));
   say('');
 
+  // ⛔⛔ **THE LEG'S LAST LINE: THE GATES' COUNT AND THE LEG'S MINUTES** —
+  // TASK-336. The minutes are the whole leg's, image, sync and `npm ci`
+  // included, because that is what the owner waits for. ⚠ A container that
+  // died before its gates reported (the sync, `npm ci`) has no count, and the
+  // line says so rather than making one up. ⛔ In the summary's shape, 0 of 0
+  // and why: the free-text line it printed before was no summary shape, and
+  // `watch` never stopped (code review, 2026-10-28).
+  const gates = summaryFrom(tail);
+  const seconds = (Date.now() - started) / 1000;
+  const last =
+    gates === undefined
+      ? noGateLine('ci:linux', `the container exited ${code} before its gates reported`, seconds)
+      : summaryLine('ci:linux', gates, seconds);
+  say(last);
   process.exit(code);
 }
 
-await main();
+// ⛔ A throw is a stop too: the leg still ends on its last line, never on a
+// stack trace alone.
+await main().catch((error) => {
+  process.stderr.write(`\n⛔ ci-linux.mjs stopped: ${error?.stack ?? error}\n\n`);
+  noGateRan(`ci-linux.mjs threw: ${String(error?.message ?? error).split(/\r?\n/)[0]}`);
+});

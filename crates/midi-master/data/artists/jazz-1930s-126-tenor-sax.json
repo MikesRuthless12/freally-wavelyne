@@ -1,0 +1,62 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1930s-126-tenor-sax",
+  "type": "artist",
+  "name": "Jazz 1930s · 126 BPM · tenor sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1937–1985",
+  "genres": [
+    "jazz",
+    "bebop",
+    "hard bop"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 120,
+      "max": 140,
+      "mode": 126
+    }
+  },
+  "drums": {
+    "hihat": {
+      "timekeeper": "closed_all_four"
+    },
+    "kick": {
+      "densityPerBar": [
+        1,
+        2
+      ],
+      "syncopation": 0.8,
+      "offbeat8thShare": 0.6
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.3
+      }
+    }
+  },
+  "bassline": {
+    "rhythm": "walking"
+  },
+  "modes": [
+    {
+      "name": "ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 60,
+          "max": 80,
+          "mode": 70
+        }
+      }
+    }
+  ]
+}

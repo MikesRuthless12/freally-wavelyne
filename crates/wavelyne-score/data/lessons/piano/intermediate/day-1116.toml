@@ -1,0 +1,60 @@
+day = 1116
+title = "Sixths apart: B minor and F♯ minor"
+minutes = 25
+gate = "fsm6-1116"
+
+[[step]]
+kind = "read"
+text = """
+Two sharp minor keys a sixth apart, both harmonic: B minor and F♯ minor. In F♯ minor the raised seventh is E♯ — which is the white key F. Then the two arpeggios, hands together.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "bm6-1116"
+text = "B harmonic minor a sixth apart."
+
+[[step]]
+kind = "timed"
+exercise = "fsm6-1116"
+text = "F♯ harmonic minor a sixth apart."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bmarp1116"
+text = "The B minor arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "fsmarp1116"
+text = "The F♯ minor arpeggio, hands together."
+
+[[exercise]]
+id = "bm6-1116"
+tempo = 69
+ladder = { from = 61, to = 69, step = 4 }
+scale = { key = "B", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "fsm6-1116"
+tempo = 69
+ladder = { from = 61, to = 69, step = 4 }
+scale = { key = "F#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 6 }
+check = { window = 70, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "bmarp1116"
+tempo = 88
+arpeggio = { key = "B", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "fsmarp1116"
+tempo = 88
+arpeggio = { key = "F#", mode = "minor", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }

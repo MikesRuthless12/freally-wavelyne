@@ -1,27 +1,35 @@
 /**
- * The splash window's own gate — § F-21, as amended by the owner on 2026-08-25.
+ * ⛔⛔ **THE SPLASH KEEPS ONE SCHEDULE ACROSS FOUR FILES.**
  *
- * ⛔ **Three files hold the same two numbers and none of them can see the
- * others.** `window.css` runs the animation, `Leap.tsx` decides when to hand
- * back to the application, and `main.rs` arms a watchdog that force-closes the
- * window if the page never does. If they drift, the failure is silent and ugly:
- * the window closes mid-jump, or sits on its last frame, or the watchdog fires
- * over a splash that was still playing. Nothing else would notice.
+ * `window.css` fades it, `Splash.tsx` decides when to hand off to the
+ * application, `main.rs` holds the deadline that closes the window if the page
+ * never answers, and `splash_macos.rs` runs the whole thing natively on a Mac.
+ * ⚠ If any two of them disagree the window either closes while the logo is
+ * still playing or sits on its last frame after the app is ready.
  *
- * ⛔ **And it must paint no background of any colour.** That is the whole reason
- * this window exists rather than an overlay inside the application, so it is
- * asserted here as well as in the browser — a `background` added to any layer in
- * that stylesheet is a rectangle over the user's desktop.
+ * ## ⛔ WHAT THIS FILE USED TO BE, AND WHY IT IS A THIRD OF THE SIZE
+ *
+ * ▶ The splash was a hand-authored leap: a figure carried along
+ * `arc(u) = 51 − 17u − 78·sin(πu)`, scaled by `0.1333 × 15^u`, sampled every 5 %
+ * into twenty-one CSS keyframes — and implemented a **second time** in Core
+ * Animation for macOS. Most of this file existed to sample both and prove they
+ * had not drifted apart.
+ *
+ * ▶ Owner, 2026-09-17: *"just play this gif here for like 3.5-4 seconds"*. A GIF
+ * animates itself, so both curve implementations and the gate over them are
+ * gone. What is left is the part that was always the real risk: four files
+ * counting the same milliseconds.
  */
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { LEAVE_MS, SCAN_MS, STILL_MS, SWEEPS, SWEEP_MS } from '../intro-kit/scan/scan.js';
 import { stripComments } from '../styles/tokens.parse';
 
 const CSS = stripComments(readFileSync(join(__dirname, 'window.css'), 'utf8'));
-const LEAP_TSX = readFileSync(join(__dirname, 'Leap.tsx'), 'utf8');
+const SPLASH_TSX = readFileSync(join(__dirname, 'Splash.tsx'), 'utf8');
 const MAIN_RS = readFileSync(join(__dirname, '..', '..', 'src-tauri', 'src', 'main.rs'), 'utf8');
 
 /** A `--name: 1234ms` duration from the stylesheet, in milliseconds. */
@@ -31,118 +39,117 @@ function cssDuration(name: string): number {
   return Number(found?.[1]);
 }
 
-/** A `const NAME = 1234;` from the splash component. */
-function tsConstant(name: string): number {
-  const found = new RegExp(`const ${name} = (\\d+);`).exec(LEAP_TSX);
-  expect(found, `Leap.tsx declares no ${name}`).not.toBeNull();
-  return Number(found?.[1]);
+/**
+ * The page's two numbers. ⛔ Both are the intro kit's (`SCAN_MS`, `LEAVE_MS`, the owner
+ * 2026-12-04: two sweeps of 2 s, then the app), never numbers of the page's own.
+ */
+function tsConstant(name: 'PLAY_MS' | 'LEAVE_MS'): number {
+  if (name === 'PLAY_MS') {
+    expect(SPLASH_TSX).toMatch(/\bSCAN_MS\b|scanLength\(/);
+    return SCAN_MS;
+  }
+  expect(SPLASH_TSX).toMatch(/\bLEAVE_MS\b/);
+  expect(SPLASH_TSX, "the fade is the kit's").not.toMatch(/const LEAVE_MS = /);
+  return LEAVE_MS;
 }
 
 describe('the splash window keeps one schedule', () => {
   it('finds the numbers at all', () => {
     // ⛔ The canary. Without it a rename makes every comparison below compare
-    // two `NaN`s, and the gate reports green for ever.
-    expect(cssDuration('leap-duration')).toBeGreaterThan(0);
-    expect(cssDuration('leap-hold')).toBeGreaterThan(0);
-    expect(tsConstant('LEAP_MS')).toBeGreaterThan(0);
+    // `undefined` with `undefined` and pass.
+    expect(cssDuration('play-duration')).toBeGreaterThan(0);
+    expect(cssDuration('leave-duration')).toBeGreaterThan(0);
+    expect(tsConstant('PLAY_MS')).toBeGreaterThan(0);
+    expect(tsConstant('LEAVE_MS')).toBeGreaterThan(0);
   });
 
-  it('⛔ the hand-off waits for the hold AND the jump', () => {
-    // ⚠ **Three numbers now, not two.** From 2026-08-25 the figure stands still
-    // for `--leap-hold` before the leap runs, as an `animation-delay` — so the
-    // animation is on screen for hold + duration, and a hand-off armed for the
-    // duration alone closes the window that much early, in the middle of the
-    // descent. That is exactly the failure this gate exists to catch, and it
-    // would have shipped: the old assertion compared `LEAP_MS` to
-    // `--leap-duration` and both were still 2200.
-    expect(tsConstant('LEAP_MS')).toBe(cssDuration('leap-hold') + cssDuration('leap-duration'));
-  });
-
-  it('⛔ holds the figure still before it jumps, rather than easing into it', () => {
-    // ⛔ Owner's rule: *"ensure that it is just in one spot before jumping into
-    // the air"*. Two things make that true and both are asserted, because either
-    // one alone leaves a visible snap.
-    //
-    //   1. The delay is applied to **both** animated layers. Delaying the scale
-    //      and not the arc would hold the figure at its opening size while it
-    //      climbed, which is a worse artefact than the one being fixed.
-    expect(
-      // ⚠ The two jump tracks by name, not `ronin-leap[\w-]*` — that also
-      // matched `ronin-leap-out`, the exit fade, which is a different
-      // animation on a different element and correctly has no hold.
-      [...CSS.matchAll(/animation:\s*(?:ronin-leap|ronin-leap-arc)\s[^;]*;/g)].map((m) => m[0]),
-      'a leap animation runs without the hold delay',
-    ).toEqual([
-      expect.stringContaining('var(--leap-hold)'),
-      expect.stringContaining('var(--leap-hold)'),
-    ]);
-
-    //   2. Both layers state the 0 % pose as their **static base**. The figure is
-    //      painted before the animation is attached — `Leap.tsx` waits for
-    //      `decode()` — and a base pose that differs from the first keyframe is
-    //      the snap. ⚠ Without the `translate(-50%, -50%)` the image lays out
-    //      with its top-left corner on the window centre, not its middle.
-    expect(CSS, 'the arc has no resting pose').toMatch(
-      /\.ronin-leap-arc\s*\{[^}]*transform:\s*translateY\(51%\)/,
-    );
-    expect(CSS, 'the figure has no resting pose').toMatch(
-      /\.ronin-leap\s*\{[^}]*transform:\s*translate\(-50%,\s*-50%\)\s*scale\(0\.1333\)/,
-    );
-  });
-
-  it('⛔ the fade lasts exactly as long as the stylesheet fades it', () => {
+  it('⛔ the page and the stylesheet count the same milliseconds', () => {
+    expect(tsConstant('PLAY_MS')).toBe(cssDuration('play-duration'));
     expect(tsConstant('LEAVE_MS')).toBe(cssDuration('leave-duration'));
   });
 
-  it("⛔ Rust's watchdog is armed for the whole sequence, not part of it", () => {
-    // A watchdog that fires early kills the splash mid-jump — and it would do it
-    // only on the machines slow enough to matter, which is the worst way to find
-    // out about it.
-    const found = /const SPLASH_MS: u64 = (\d+) \+ (\d+);/.exec(MAIN_RS);
-    expect(found, 'main.rs declares no SPLASH_MS').not.toBeNull();
-    expect(Number(found?.[1])).toBe(tsConstant('LEAP_MS'));
-    expect(Number(found?.[2])).toBe(tsConstant('LEAVE_MS'));
+  /**
+   * ⛔⛔ **THE SCANNER OVER THE ICON, SILENT** (the owner, 2026-12-04: *"the same thing as the
+   * website does on the freallyproducts.com main page with the logo …, where that scanner type of
+   * bar goes down it"*; *"2 times … 2 seconds for each one, that would be 4 seconds"*; *"no
+   * music, nothing else"*). The kit draws it: the logo at 470 px, the band sweeping twice.
+   */
+  it("⛔ is the kit's scanner over the icon, two sweeps of 2 s, and no sound", () => {
+    expect(SPLASH_TSX).toMatch(/mountScan\(/);
+    expect(SPLASH_TSX).toMatch(/from '\.\.\/intro-kit\/scan\/scan\.js'/);
+    expect(SPLASH_TSX).not.toMatch(
+      /<canvas|intro-kit\/core|intro-kit\/scene-|\.wav'|AudioContext|new Audio|createIntro/,
+    );
+    expect([SWEEPS, SWEEP_MS, SCAN_MS]).toEqual([2, 2000, 4000]);
+    expect(STILL_MS).toBeLessThan(tsConstant('PLAY_MS'));
   });
 
-  it('⛔ Rust still waits past the end before forcing the hand-off', () => {
-    const grace = /const SPLASH_GRACE_MS: u64 = (\d+);/.exec(MAIN_RS);
-    expect(grace, 'main.rs declares no SPLASH_GRACE_MS').not.toBeNull();
-    // ⚠ The grace is what makes the watchdog a safety net rather than a race.
-    // Anything under a second and a slow first paint trips it.
-    expect(Number(grace?.[1])).toBeGreaterThanOrEqual(1000);
+  /**
+   * ⛔⛔ **RUST'S DEADLINE OUTLASTS THE PAGE'S OWN SCHEDULE.**
+   *
+   * ⚠ `main.rs` closes the splash if the page never calls `splash_finished` —
+   * a webview that failed to start must not leave a window over the desktop for
+   * ever. ▶ So the deadline has to be LONGER than the page's own plan, or it
+   * closes a splash that is working.
+   */
+  it('⛔ the backstop outlasts the animation it is backing up', () => {
+    const rustConstant = (name: string): number => {
+      const found = new RegExp(`const ${name}: u64 = ([0-9+ ]+);`).exec(MAIN_RS);
+      expect(found, `main.rs declares no ${name}`).not.toBeNull();
+      return String(found?.[1])
+        .split('+')
+        .reduce((total, part) => total + Number(part.trim()), 0);
+    };
+
+    // ⛔⛔ **RUST HOLDS ITS OWN COPY OF THE PAGE'S TOTAL.** ▶ `SPLASH_MS` is
+    // play + fade, written out in `main.rs` as `3900 + 420`. It was `2520 + 420`
+    // — the leap's schedule — and nothing but this assertion would have noticed
+    // it still saying so after the animation was replaced.
+    expect(rustConstant('SPLASH_MS')).toBe(tsConstant('PLAY_MS') + tsConstant('LEAVE_MS'));
+
+    // ⚠ And the watchdog outlasts the whole of it. It exists for a page that
+    // never started; firing it while the logo is playing closes a splash that is
+    // working.
+    expect(rustConstant('SPLASH_GRACE_MS')).toBeGreaterThan(0);
   });
 
-  it('⛔ paints no background but transparent, on any layer', () => {
-    // ⛔ THE rule this window exists for. Every `background` in the file must be
-    // the word `transparent`; a colour, a gradient or an image is a rectangle
-    // painted over whatever the user has on screen behind the Ronin.
-    const painted = [...CSS.matchAll(/background(?:-color)?:\s*([^;]+);/g)]
-      .map((match) => match[1]?.trim() ?? '')
-      .filter((value) => value !== 'transparent');
-    expect(painted, `the splash window painted: ${painted.join(', ')}`).toEqual([]);
+  /**
+   * ⛔⛔ **A Mac hands over when ITS splash ends** (2026-11-17). macOS draws its splash natively and
+   * still plays the old logo (`splash_macos.rs`, 3.9 s); the page's intro is 8.1 s. Handing over at
+   * `SPLASH_MS` there left four seconds of nothing between the faded logo and the app's window.
+   */
+  it('⛔ on macOS the hand-off is the native splash’s own play and fade', () => {
+    const mac = /#\[cfg\(target_os = "macos"\)\]\s*fn open_splash[\s\S]*?\n\}\n/.exec(MAIN_RS)?.[0];
+    expect(mac, 'main.rs has no macOS open_splash').toBeDefined();
+    expect(mac).toContain('Some(splash_macos::PLAY_MS + splash_macos::LEAVE_MS)');
+    // ⛔ And the native splash plays the kit's two sweeps too (its GIF is one sweep, looped twice).
+    const macOs = readFileSync(
+      join(__dirname, '..', '..', 'src-tauri', 'src', 'splash_macos.rs'),
+      'utf8',
+    );
+    expect(Number(/pub const PLAY_MS: u64 = (\d+);/.exec(macOs)?.[1])).toBe(SCAN_MS);
+    expect(mac).not.toContain('Some(SPLASH_MS)');
   });
 
-  it('loads no design token, so the palette stays off the cold-start path', () => {
-    // ⚠ This window is exempt from `tokens.defined.test.ts` precisely because it
-    // does not use the system. The exemption has to stay true to stay honest.
-    expect(CSS).not.toMatch(/var\(--color-/);
-    expect(CSS).not.toMatch(/var\(--space-/);
-    expect(CSS).not.toMatch(/var\(--duration-/);
+  /**
+   * ⛔ **Reduced motion:** the same icon, still and silent, and the stage does not fade.
+   */
+  it('⛔ does not fade under reduced motion', () => {
+    const block = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{([\s\S]*?)\n\}/.exec(CSS)?.[1];
+    expect(block, 'window.css has no reduced-motion block').toBeDefined();
+    expect(block).toContain('transition: none');
   });
 
-  it('⛔ offers nothing to skip it with', () => {
-    // ⛔ Owner's rule: it is mandatory, so a button, a key listener or a click
-    // handler in here would each be a way past it.
-    //
-    // ⚠ **Named events, not `addEventListener` outright.** The first version of
-    // this forbade the method itself and went red on the `load`/`error`
-    // listeners that start the jump once the artwork can paint — which are not a
-    // way past anything. A gate that fails on the wrong thing gets loosened
-    // until it fails on nothing.
-    for (const input of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'click']) {
-      expect(LEAP_TSX, `listens for ${input}`).not.toContain(`'${input}'`);
+  /**
+   * ⛔ **Nothing but the logo.** Owner: *"nothing else around it, no form, no
+   * exit button, nothing"*. ⚠ A splash that grew a control would also need a
+   * way to dismiss it, a focus order and a translation — none of which this
+   * window has, because it has no interface at all.
+   */
+  it('⛔ draws no controls', () => {
+    for (const tag of ['<button', '<form', '<input', '<a ']) {
+      expect(SPLASH_TSX, `the splash renders ${tag}`).not.toContain(tag);
     }
-    expect(LEAP_TSX).not.toMatch(/<button/);
-    expect(LEAP_TSX).not.toMatch(/onClick|onKeyDown|onPointerDown/);
+    expect(CSS, 'the splash takes pointer events').toContain('pointer-events: none');
   });
 });

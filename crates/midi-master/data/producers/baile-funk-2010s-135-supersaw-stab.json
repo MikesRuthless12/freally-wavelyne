@@ -1,0 +1,112 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "baile-funk-2010s-135-supersaw-stab",
+  "type": "producer",
+  "name": "Baile Funk 2010s · 135 BPM · supersaw stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "baile-funk"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "funk carioca",
+    "rave funk",
+    "baile funk"
+  ],
+  "relatedGenres": [
+    "baile-funk",
+    "house",
+    "dance-pop",
+    "reggaeton"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 135
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "secondaryAnchor": "3",
+      "syncopation": 0.6,
+      "offbeat8thShare": 0.45
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "rhythm": "mirror_kick",
+    "glideProb": 0.04,
+    "anticipationProb": 0.12
+  },
+  "melody": {
+    "register": [
+      64,
+      92
+    ],
+    "densityPerBar": [
+      4,
+      9
+    ],
+    "octaveJumpProb": 0.2,
+    "emptyBarBias": 0.04,
+    "timbreHint": "supersaw_stab"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.5,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "arp",
+        "answer_lick",
+        "sustain_pad"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

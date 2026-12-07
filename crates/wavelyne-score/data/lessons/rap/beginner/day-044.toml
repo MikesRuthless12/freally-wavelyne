@@ -1,0 +1,59 @@
+day = 44
+title = "Start late"
+minutes = 30
+gate = "v2-late-starts"
+
+[[step]]
+kind = "review"
+item = "day-043/rest-bar"
+text = "Warm up: four bars with space in them."
+
+[[step]]
+kind = "read"
+text = """
+A phrase does not have to start on beat one. Leave the downbeat empty and the kick drum hits alone; then the words come in on the *and* of one, or on beat two, or even beat three. A late start sounds like an answer, or like someone taking their time.
+
+A phrase can also start early: on the last beat or two of the previous bar, running into the bar line. That **pickup** pulls the listener forward.
+
+The grid shows exactly which cell each phrase starts in, so you can see your starts as clearly as you hear them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "late-start"
+text = "Phrases starting on the *and* of one, on beat two, on beat three, then a run that starts early and spills on."
+
+[[step]]
+kind = "timed"
+exercise = "late-start"
+text = "Tap it with the click, counting the empty beats aloud."
+
+[[step]]
+kind = "make"
+id = "verse-two-plan"
+tool = "notebook"
+text = "Plan Song 2's second verse: one line per block, each saying something the first verse did not."
+targets = ["items:4"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you write."
+
+[[step]]
+kind = "make"
+id = "v2-late-starts"
+tool = "flow"
+text = "Write bars 1 to 8 of Song 2's second verse with at least three phrases starting after beat one, and tap them in."
+start = { style = "trap", seed = 3, song = true }
+targets = ["bars:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "read"
+text = """
+Look at the first cell of each phrase on the grid. Did your late starts land where you meant? A start on the *and* of one (cell 3) sounds very different from one on beat two (cell 5): try moving one and listening. Save a version called *Song 2, verse 2 front*.
+"""
+
+[[exercise]]
+id = "late-start"
+tempo = 140
+rhythm = { key = "C4", pattern = "re e e e e e q | rq e e e e q | rh e e q | re e e e e e e e" }

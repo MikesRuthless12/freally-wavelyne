@@ -1,0 +1,911 @@
+/*
+ * The room panel — TASK-101.
+ *
+ * ⚠ **Nothing here restates a control.** The panel is a column of short
+ * paragraphs and sections; its one rendered key per state (`HardButton`) is
+ * `controls.css`'s, its text buttons (`.wavelyne-textbutton`) too, and its icons,
+ * icon toggles and LED word are the kit's (`kit.css`) — THE LAYOUT PASS,
+ * TASK-437I.
+ *
+ * ⛔ **No `--color-error` on the warning.** It is not an error — the code is
+ * working exactly as designed, and the sentence is telling a producer what the
+ * code *contains*. Red would read as "something went wrong" and would be the
+ * one line they learn to ignore.
+ */
+
+.wavelyne-room {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+/*
+ * ⛔⛔ **THE LAYOUT PASS — TASK-437I** (the owner, 2026-11-04: *"modern and
+ * sleek, not just a bunch of buttons"*; `design-system/freally-wavelyne/MASTER.md`).
+ *
+ * - **The head**: where the room stands, an LED and its word, and the ways out
+ *   (*Start over*, *Leave the room*) at its end, on a rule with its lit edge.
+ * - **A section**: an engraved label over what it holds; sections split by a
+ *   rule, never boxed inside the panel's own box.
+ */
+.wavelyne-room-head {
+  align-items: center;
+  align-self: stretch;
+  border-block-end: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-block-size: 30px;
+  padding-block-end: var(--space-2);
+}
+
+.wavelyne-room-section {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A rule between sections, with its lit edge (MASTER § 2: *never boxes in boxes*). */
+.wavelyne-room-rule {
+  align-self: stretch;
+  block-size: 1px;
+  border: 0;
+  margin: 0;
+  background: var(--color-border);
+  box-shadow: 0 1px 0 var(--kit-lit-edge);
+}
+
+/* ⚠ The code and the icon that copies it, side by side; the code wraps beside it. */
+.wavelyne-room-codebox {
+  align-items: flex-start;
+  align-self: stretch;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A paste box's lesser act, at its end (*Join*). */
+.wavelyne-room-actions {
+  align-self: stretch;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* A section's engraved title and the one act beside it (Kumite's start or end). */
+.wavelyne-room-sectionhead {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* "Preparing your code…" and the sentence saying why. */
+.wavelyne-room-status {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/*
+ * ⛔⛔ **"TREAT THIS LIKE A PASSWORD."**
+ *
+ * ▶ `build-prompts-guide.md` § F-07: *"Never present a code without 'Treat this
+ * like a password' at the point of copying"* — the code carries the host's
+ * public IP address.
+ *
+ * ⚠ **`--color-warning`, not `--color-error`**, and the rule at the head of this
+ * file says why. ⚠ The left border is what stops it reading as one more
+ * paragraph: this is the only line on the panel a producer must not skim.
+ */
+.wavelyne-room-warning {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+  font-weight: 600;
+  margin: 0;
+  max-width: 46ch;
+  border-inline-start: 3px solid var(--color-warning);
+  /* ⚠ `inline-start`, not `left` — § 3.4, and Arabic ships. */
+  padding-inline-start: var(--space-2);
+}
+
+/*
+ * The code itself.
+ *
+ * ⛔ **Monospaced and selectable**, for the reason the device recipe's line is:
+ * a producer whose webview was never granted the clipboard has to be able to
+ * select it by hand, and a room code is a long run of base64url where a
+ * proportional font makes two characters look like one.
+ *
+ * ⚠ **It wraps and breaks anywhere.** A code is longer than any panel; one that
+ * refused to wrap would push the copy button off the edge of a detached window.
+ *
+ * ⚠ A well sunk into the panel (the Freally UI kit), like the paste box below
+ * it: the code reads as something held in the panel, not printed on it.
+ */
+.wavelyne-room-code {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  color: var(--color-text);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* ⛔ A diagnosis, never a spinner — § F-07's fourth prohibition. */
+.wavelyne-room-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/*
+ * ⛔ **Which STUN server actually answered**, and what would be tried.
+ *
+ * ▶ § F-07: *"For a product that advertises offline, a silent network request is
+ * a broken promise."* ⚠ Quiet, because it is a disclosure rather than a
+ * warning — but present, because the promise is what makes it worth reading.
+ */
+.wavelyne-room-contacted,
+.wavelyne-room-servers {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * ── Pasting: the joiner's half and the host's answer box — TASK-102 ─────────
+ *
+ * ⚠ **A textarea rather than an input, and two rows rather than one.** A room
+ * code is hundreds of characters in groups of eight; a single-line field shows
+ * one group of it and gives a producer no way to see that they pasted the
+ * whole thing. ⛔ That matters here more than it looks: `code.rs`'s commonest
+ * refusal is *"incomplete — copy all of it, including the last group"*.
+ */
+.wavelyne-room-paste {
+  align-self: stretch;
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  padding: var(--space-2);
+  resize: vertical;
+  width: 100%;
+}
+
+/*
+ * ⛔ **The named cause — TASK-104, FR-C09.**
+ *
+ * ⚠ **Not styled as an error**, for the same reason the password warning is
+ * not: a symmetric NAT is not a fault in Wavelyne and not a mistake the producer
+ * made. It is information they need in order to act, and red would make it the
+ * line they learn to skip.
+ */
+.wavelyne-room-diagnosis {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* ── Who is here — TASK-105 ─────────────────────────────────────────────── */
+
+.wavelyne-roster {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.wavelyne-roster-count {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+}
+
+.wavelyne-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wavelyne-roster-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⛔ **The peer's colour, and the ONE place a roster shows it.**
+ *
+ * ⚠ The value is set inline from `peerColour`, because it is per-peer data and
+ * not a theme decision — see `lib/room/cursor.ts` for why there is exactly one
+ * function that produces it.
+ */
+.wavelyne-roster-dot {
+  block-size: 10px;
+  border-radius: 50%;
+  flex: none;
+  inline-size: 10px;
+}
+
+.wavelyne-roster-name {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-roster-you {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+/*
+ * ⛔⛔ **WHAT A PEER'S LINK IS DOING** — the room's dead-peer reporting.
+ *
+ * ⛔ **The WORD carries the meaning and the colour only reinforces it** — Part
+ * D: never colour or shape alone. ⚠ Which is also why there is no rule for
+ * `[data-link='open']`: an open link draws nothing at all, so the one word that
+ * matters is the only one on the row.
+ */
+/* ⛔ TASK-1343 (4): a remote voice sounding — the word carries it; the tint only echoes it. */
+.wavelyne-roster-talking {
+  border-radius: var(--radius-control);
+  font-size: var(--text-micro);
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-roster-link {
+  border-radius: var(--radius-control);
+  font-size: var(--text-micro);
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+
+/* ⚠ ICE has lost its path and has not given up — it may come back by itself. */
+.wavelyne-roster-link[data-link='wobbling'] {
+  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+  color: var(--color-warning);
+}
+
+/* ⛔ Failed or closed. It is not coming back without a new connection. */
+.wavelyne-roster-link[data-link='down'] {
+  background: color-mix(in srgb, var(--color-error) 18%, transparent);
+  color: var(--color-error);
+}
+
+/*
+ * ⛔⛔ **"Names are typed by whoever is using them."** TASK-105 requires the
+ * interface never to imply a handle is verified. ⚠ Quiet, and always present —
+ * a disclosure that appears only sometimes is one nobody learns to trust.
+ */
+.wavelyne-roster-unverified {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* ── Live cursors — TASK-105 ────────────────────────────────────────────── */
+
+/*
+ * ⛔⛔ **THE LAYER NEVER TAKES A POINTER EVENT.** A collaborator's cursor drawn
+ * over the timeline must not eat this producer's click — the surface underneath
+ * is the one they are working on. ⚠ Set on the layer *and* on each cursor, so
+ * neither one alone can be removed and leave the surface dead.
+ */
+.wavelyne-peer-cursors {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  overflow: hidden;
+}
+
+.wavelyne-peer-cursor {
+  pointer-events: none;
+  position: absolute;
+  /* ⚠ The hotspot is the tip of the arrow, so the drawing hangs down-right of
+     the position rather than being centred on it. */
+  transform: translate(0, 0);
+  will-change: transform;
+}
+
+.wavelyne-peer-cursor-name {
+  background: currentcolor;
+  border-radius: var(--radius-control);
+  color: var(--color-bg);
+  font-size: var(--text-micro);
+  inset-inline-start: 10px;
+  padding: 1px var(--space-1);
+  position: absolute;
+  inset-block-start: 12px;
+  white-space: nowrap;
+}
+
+/*
+ * ⚠ **The timeline and the cursor layer share one positioning context.** The
+ * layer is absolutely positioned against this, so a cursor's fractions become
+ * pixels of the timeline and of nothing else.
+ */
+.wavelyne-arr-surface {
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+/* ── Text chat — TASK-107 ───────────────────────────────────────────────── */
+
+.wavelyne-chat {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⚠ **A bounded, scrolling log.** The history is the session's and can run to
+ * hundreds of lines; a list that grew the panel would push the code and the
+ * roster off the top of the region.
+ */
+
+.wavelyne-chat-line {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* ⛔ The same `--peer-N` the roster dot and the cursor use. */
+.wavelyne-chat-who {
+  flex: none;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+/*
+ * ⚠ **The log's scroll sentinel** — an empty `<li>` the newest line is brought
+ * into view by. It is an item only because a `<ul>` holds nothing else: no
+ * marker, no height, nothing a producer can see.
+ */
+.wavelyne-chat-foot {
+  list-style: none;
+  height: 0;
+  overflow: hidden;
+}
+
+.wavelyne-chat-entry {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.wavelyne-chat-note {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* ── What this project needs and this machine has not got ─────────────────
+   ⛔⛔ TASK-106B. A room sends the reference to a sample and never the sample,
+   so a collaborator who does not own a pack has clips that cannot play. ⚠ This
+   block is what stands between the owner's rule and a producer staring at
+   silent clips wondering what broke — it must read as information, not as an
+   error, because nothing has gone wrong. */
+/* ⛔⛔ **ONE CARD, AND THAT IS DELIBERATE.** Three panels stack inside the room
+ * region — what you need to buy, what you are sending, and who wrote what — and
+ * three cards that looked *almost* the same would read as a rendering fault
+ * rather than as a family. ⚠ Written once so they cannot drift. */
+.wavelyne-room-needed,
+.wavelyne-voice,
+.wavelyne-split-sheet {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.wavelyne-room-needed-title {
+  align-items: center;
+  color: var(--color-text);
+  display: flex;
+  font-size: var(--text-small);
+  font-weight: 600;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.wavelyne-room-needed-count {
+  background: var(--color-surface-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text-2);
+  font-variant-numeric: tabular-nums;
+  padding: 0 var(--space-1);
+}
+
+.wavelyne-room-needed-why {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+/* ⛔ **ONE SHAPE, THREE PLACES.** The chat log, the needed-samples list and the
+ * Split Sheet are the same scrolling list, and the `12rem` was written out three
+ * times — so a change to one silently left the other two behind. */
+.wavelyne-chat-log,
+.wavelyne-room-needed-list,
+.wavelyne-split-sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  max-block-size: 12rem;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.wavelyne-room-needed-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* ⛔ The same row text in three lists. */
+.wavelyne-chat-text,
+.wavelyne-room-needed-file,
+.wavelyne-split-sheet-author {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ⚠ The pack is the actionable half — it is what a producer searches a
+   vendor's site for — so it is legible rather than a whisper. */
+.wavelyne-room-needed-pack {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-room-needed-near {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+.wavelyne-room-needed-more {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+}
+
+/* ── The Split Sheet — TASK-115A ────────────────────────────────────────────
+ *
+ * ⛔ It borrows `.wavelyne-room-needed`'s shape deliberately: both are a bordered
+ * card of rows inside the room panel, and two cards that sit under each other
+ * looking almost the same is worse than two that look the same on purpose. */
+
+.wavelyne-split-sheet-title {
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* ⚠ The not-yet sentence and the nobody-contributed sentence are drawn the
+   same, because they carry the same weight to a reader: neither is an error and
+   both mean "there is no row below this". They differ in what they SAY.
+   ⚠ There is one left: the "not derived yet" case went with the `derived` flag,
+   which could not vary once the derivation always ran. */
+.wavelyne-split-sheet-empty {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.wavelyne-split-sheet-row {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* ⚠ Tabular figures, and it is not decoration: these are percentages in a
+   column that people compare down, and proportional digits make 11 % and 88 %
+   different widths. */
+.wavelyne-split-sheet-share {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+.wavelyne-split-sheet-parts {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── PRE-9.5-PROBE — what this machine can do ───────────────────────────────
+ *
+ * ⚠ A plain list rather than a table: three rows, each a glyph and a sentence,
+ * and a table would put a header row over a thing with no columns. */
+.wavelyne-can-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+}
+
+.wavelyne-can-row {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+/* ⛔ The failing row is the one somebody came here to read, so it is the one
+   that is legible rather than a whisper. */
+.wavelyne-can-row[data-ok='false'] {
+  color: var(--color-text);
+}
+
+/* ── Voice — TASK-109 ───────────────────────────────────────────────────────*/
+
+.wavelyne-voice-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ⛔ The button says what it IS, not only what it does — a lit microphone is
+   the one control in this product whose state a producer must never misread.
+
+   ⛔⛔ **And the kit's icon toggle is what lights it, so nothing here paints
+   it.** The microphone, camera and screen are icon toggles (THE LAYOUT PASS,
+   TASK-437I): `aria-pressed`, the LED pip lit and the glyph in green ink when
+   on — the fleet's four looks, in `kit.css`. */
+
+/* ⚠ Live and not-live are the same size and position, so the line does not
+   jump under a producer's eye while they hold a key. */
+.wavelyne-voice-talking {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+}
+
+/* ⚠ Words, so the green INK: the lime is 1.6:1 on the light ground. */
+.wavelyne-voice-talking[data-live='true'] {
+  color: var(--color-primary-ink);
+  font-weight: 600;
+}
+
+/* ⛔ A named failure is the thing somebody came to this panel to read. */
+.wavelyne-voice-problem,
+.wavelyne-voice-warning {
+  color: var(--color-text);
+  font-size: var(--text-micro);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.wavelyne-voice-budget {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  margin: 0;
+}
+
+/* ⛔ The per-peer silence control — TASK-109.
+ *
+ * ⚠ Pushed to the end of the row so the NAME stays where the eye expects it
+ * whether or not somebody is sending voice. A control that appeared mid-row
+ * would shuffle every name across the moment a peer unmuted.
+ *
+ * ⛔ An icon toggle (THE LAYOUT PASS, TASK-437I): its own `aria-pressed` and LED
+ * pip light it, so silenced reads as ON, not as absent. */
+.wavelyne-roster-row > .wavelyne-kit-cap {
+  margin-inline-start: auto;
+}
+
+/* ── The faces and the shared screen — TASK-110, TASK-111 ───────────────────*/
+.wavelyne-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ⚠ Wraps rather than scrolling: four faces at 320 px will not fit a room panel
+   side by side, and a horizontal scrollbar hides whoever is at the end. */
+.wavelyne-tiles-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.wavelyne-tile {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ⚠ 16:9, declared rather than left to the stream: a tile that resized itself
+   when a camera changed mode would shuffle every other tile on the row. */
+.wavelyne-tile-video {
+  aspect-ratio: 16 / 9;
+  display: block;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* ⛔⛔ `contain` for a shared screen and `cover` for a face, and the difference
+   is the whole point. Cropping a piano roll to fill a box removes exactly the
+   edges somebody is pointing at; letterboxing a face wastes space for nothing. */
+.wavelyne-tile-video[data-fit='contain'] {
+  object-fit: contain;
+}
+
+.wavelyne-tile-video[data-fit='cover'] {
+  object-fit: cover;
+}
+
+.wavelyne-tile-name {
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  padding: 0 var(--space-1);
+  position: absolute;
+}
+
+/* ⛔ A limit somebody chose, drawn where the control would be — see
+   `screenShareIsOut`. */
+.wavelyne-voice-outofreach {
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+}
+
+/* ⛔ The microphone level — TASK-109.
+ *
+ * ⚠ Written by an animation frame rather than by React: a meter is the one
+ * thing in an interface that should read rather than subscribe. */
+.wavelyne-mic-level {
+  background: var(--color-surface-2);
+  block-size: 4px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  width: 100%;
+}
+
+/* ⚠ The lit run of a meter: a fill, so the lime itself (the Freally UI kit). */
+.wavelyne-mic-level-bar {
+  background: var(--color-primary);
+  block-size: 100%;
+  width: 0;
+}
+
+/* ⛔ A gate that is SHUT is the state a producer needs to see — it is the one
+   that means nobody can hear them. */
+.wavelyne-mic-level-bar[data-open='false'] {
+  background: var(--color-text-3);
+}
+
+/*
+ * ⛔⛔ **TAKEOVER — TASK-112, § F-02.**
+ *
+ * ⚠ **The held row is marked with a border, not only a colour.** A producer
+ * with any of the three common colour deficiencies has to be able to see which
+ * track is handed out, and the peer dot beside it is the *identity*, not the
+ * state — `tokens.contrast.test.ts` measures the former and nothing could
+ * measure "you can tell these two rows apart" from a hue alone.
+ */
+.wavelyne-takeover {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.wavelyne-takeover-hint {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.wavelyne-takeover-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  max-block-size: 220px;
+  /*
+   * ⚠ FR-013's project is 200 tracks. A list that grew without bound would push
+   * the Leave button off the panel, and leaving a room must never be the
+   * control that scrolls away.
+   */
+  overflow-y: auto;
+  padding: 0;
+}
+
+.wavelyne-takeover-row {
+  align-items: center;
+  border-inline-start: 2px solid transparent;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-inline-start: var(--space-1);
+}
+
+/* ⚠ A line, so the green ink. */
+.wavelyne-takeover-row[data-held='yes'] {
+  border-inline-start-color: var(--color-primary-ink);
+}
+
+.wavelyne-takeover-track {
+  color: var(--color-text);
+  flex: 1 1 auto;
+  font-size: var(--text-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ⚠ Inline colour from `peerColour`, exactly as the roster does. */
+.wavelyne-takeover-dot {
+  block-size: 10px;
+  border-radius: 50%;
+  flex: none;
+  inline-size: 10px;
+}
+
+.wavelyne-takeover-holder {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * ⚠ The panel carries `tabIndex` so its `Escape` handler can be reached — see
+ * `Takeover.tsx`. ⛔ A focusable element with no focus ring is a keyboard trap
+ * you cannot see you are in.
+ */
+.wavelyne-takeover:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/*
+ * ⛔⛔ **KUMITE — TASK-114, § F-01.**
+ *
+ * ⚠ The turn list is a numbered list, and it is `<ol>` in the markup for the
+ * same reason: turn order is the whole model, and a screen reader has to hear
+ * it.
+ */
+.wavelyne-kumite {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/*
+ * ⛔ **The sentence that says what is enforced and what is not.** ⚠ Not muted
+ * into invisibility: a producer who misreads the countdown as the rule reads a
+ * refused write as a bug.
+ */
+.wavelyne-kumite-rule,
+.wavelyne-kumite-hint {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.wavelyne-kumite-problem {
+  color: var(--color-warning);
+  font-size: var(--text-small);
+  margin: 0;
+}
+
+.wavelyne-kumite-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  max-block-size: 180px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.wavelyne-kumite-turn {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* ⚠ Inline colour from `peerColour`, exactly as the roster does. */
+.wavelyne-kumite-dot {
+  block-size: 10px;
+  border-radius: 50%;
+  flex: none;
+  inline-size: 10px;
+}
+
+.wavelyne-kumite-who {
+  color: var(--color-text);
+  flex: 1 1 auto;
+  font-size: var(--text-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-kumite-bars {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+/*
+ * ⛔ **TASK-115 — the Split Sheet's rows.**
+ *
+ * ⚠ The caveat is not muted into invisibility: a producer reading a share as a
+ * settled percentage of a song would take a wrong number into a real
+ * conversation about money.
+ */
+.wavelyne-split-sheet-counts {
+  color: var(--color-text-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+}
+
+.wavelyne-split-sheet-caveat {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  margin: 0;
+}

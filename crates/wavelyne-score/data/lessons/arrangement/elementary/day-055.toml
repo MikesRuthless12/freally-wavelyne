@@ -1,0 +1,54 @@
+day = 55
+title = "Walking into the hook"
+minutes = 25
+gate = "walk"
+
+[[step]]
+kind = "make"
+id = "warm-up"
+tool = "song"
+text = "Carry on with your R&B song. Play the last bar of the pre-chorus into the hook, solo the Bass, and note the last bass note before the hook and the first one in it."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Bass players lead into a new section with **approach notes**: a few notes that step towards the next root, so the bass seems to walk into the new section rather than jump.
+
+Three notes is plenty. If the hook starts on C, the last beats of the section before might go A, B, C: stepping up. Or E, D, C: stepping down. The landing note falls on the hook's first beat, together with the kick.
+"""
+
+[[step]]
+kind = "make"
+id = "walk"
+tool = "song"
+text = "Make the pre-chorus's Bass unique and draw a three-note walk in its last beats, stepping up or down to the hook's first bass note. Check wants the first hook above the pre-chorus in energy."
+minutes = 10
+targets = ["energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Try the walk going up, then going down. Walking up tends to lift into the hook; walking down tends to settle into it. Neither is better: each suits a different kind of arrival. If you kept a pedal from Day 52, the walk is where it lets go.
+"""
+
+[[step]]
+kind = "make"
+id = "other-way"
+tool = "song"
+text = "Try the walk in the other direction, play both into the hook, and keep the one that fits the arrival you planned."
+minutes = 5
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: up or down, and what each did to the hook's first beat."
+targets = ["items:1"]

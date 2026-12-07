@@ -1,0 +1,92 @@
+day = 25
+title = "Loud and soft: forte and piano"
+minutes = 25
+gate = "echo-song"
+
+[[step]]
+kind = "review"
+item = "day-024/andantino"
+text = "Warm up with Andantino."
+
+[[step]]
+kind = "read"
+text = """
+Music is not all one loudness. How loud or soft it is played is its **dynamics**, and the marks for them are Italian words: **forte**, written **f**, means loud; **piano**, written **p**, means soft. (The piano, the instrument, got its name because it could play both.)
+
+On the guitar the loudness comes from the right hand. For **forte**, set the finger a little deeper on the string and push through it faster and firmer, with a full rest stroke. For **piano**, touch the string lightly and move it gently, the finger barely travelling. The thumb does the same for the bass. Keep the tone round in both: forte is full, never harsh.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "forte-phrase"
+view = "side"
+text = "A four-bar phrase over the basses. Listen to it, then play it forte."
+
+[[step]]
+kind = "timed"
+exercise = "forte-phrase"
+text = "Forte: loud and full, every note firm. Count out loud."
+
+[[step]]
+kind = "timed"
+exercise = "piano-phrase"
+text = "Now piano: the same phrase, ending on A, soft and gentle, still even and still in time."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and shake your right hand out loosely from the wrist."
+
+[[step]]
+kind = "read"
+text = """
+Now both in one piece: an **echo**. The first four bars are forte, and the next four answer them piano, as if the music came back from across a valley.
+
+The change is sudden, at the bar line, not a gradual fade. Keep each half even: all of the first half loud, all of the second soft. The softer half is not slower: hold the tempo steady through the change.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "echo-song"
+view = "front"
+text = "Listen once: a phrase, and its echo."
+
+[[step]]
+kind = "timed"
+exercise = "echo-song"
+text = "Forte for four bars, piano for four, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "echo-song"
+text = "One take: a strong call, and a soft, even echo."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 25: forte and piano, and an echo between them. Tomorrow the melody steps out in front of its bass.
+"""
+
+[[exercise]]
+id = "forte-phrase"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "A2+E4 h, D4 q, C4 q | E2+B3 h, C4 q, D4 q | D3+F4 q, E4 q, D4 q, C4 q | E2+B3 w"
+check = { window = 120, soft_loud = "loud" }
+
+[[exercise]]
+id = "piano-phrase"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "A2+E4 h, D4 q, C4 q | E2+B3 h, C4 q, D4 q | D3+F4 q, E4 q, D4 q, B3 q | A2+A3 w"
+check = { window = 120, soft_loud = "soft" }
+
+[[exercise]]
+id = "echo-song"
+tempo = 64
+meter = [4, 4]
+click = "all"
+ladder = { from = 56, to = 68, step = 4 }
+right = "A2+E4 h, D4 q, C4 q | E2+B3 h, C4 q, D4 q | D3+F4 q, E4 q, D4 q, C4 q | E2+B3 w | A2+E4 h, D4 q, C4 q | E2+B3 h, C4 q, D4 q | D3+F4 q, E4 q, D4 q, B3 q | A2+A3 w"
+check = { window = 120, dynamics = "echo" }

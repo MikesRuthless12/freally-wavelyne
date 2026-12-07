@@ -1,0 +1,41 @@
+day = 48
+title = "London Bridge, with a thumb crossing"
+minutes = 25
+gate = "london"
+
+[[step]]
+kind = "review"
+item = "day-047/c-scale-rh-60"
+text = "Warm up: the scale on the ladder."
+
+[[step]]
+kind = "read"
+text = """
+**London Bridge Is Falling Down** spans six notes — one more than a five-finger position. Rather than jump, keep your hand where it starts and let finger 5 reach one key further when the tune climbs to its top. Where the tune turns down quickly, keep the hand still and let the fingers do the travelling.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "london"
+
+[[step]]
+kind = "try"
+exercise = "london"
+text = "London Bridge, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "london"
+text = "In time."
+
+[[exercise]]
+id = "london"
+tempo = 90
+classic = "london-bridge-is-falling-down"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

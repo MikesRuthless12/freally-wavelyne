@@ -1,0 +1,25 @@
+{
+  "about": "A slap octave pattern: the thumb slaps each root on the E or A string, the index pops its octave on the D or G string — two pops a sixteenth apart, index then middle",
+  "picking": "slap",
+  "strings": 4,
+  "events": [
+    "0 480 0:0",
+    "480 480 2:2",
+    "960 480 0:0",
+    "1440 480 2:2",
+    "1920 480 1:0",
+    "2400 240 3:2",
+    "2640 240 3:2",
+    "2880 480 1:0"
+  ],
+  "want": [
+    "0 0 slap p",
+    "480 2 pop i",
+    "960 0 slap p",
+    "1440 2 pop i",
+    "1920 1 slap p",
+    "2400 3 pop i",
+    "2640 3 pop m",
+    "2880 1 slap p"
+  ]
+}

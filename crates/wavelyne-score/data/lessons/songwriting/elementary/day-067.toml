@@ -1,0 +1,72 @@
+day = 67
+title = "Cadences: where phrases rest"
+minutes = 30
+gate = "closes"
+
+[[step]]
+kind = "read"
+text = """
+A **cadence** is where a phrase comes to rest, and rests come in different strengths, like punctuation.
+
+- A **full close** is a full stop: the chord on the fifth note moving to the home chord, with the melody landing on the home note.
+- A **half close** is a comma: the phrase stops on the chord on the fifth note, and something has to follow.
+- A **surprise close** is a sentence that ends unexpectedly: the fifth chord moves not home but to the minor chord on the sixth note. The ear expected rest and got something sadder, and the music has to go round again.
+
+Listen to the full close, then the surprise.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "full-close"
+text = "Home, four, five — and home."
+
+[[step]]
+kind = "watch"
+exercise = "surprise"
+text = "Home, four, five — and somewhere else."
+
+[[step]]
+kind = "make"
+id = "closes"
+tool = "lyrics"
+text = "Shape song 5's phrase endings: the verse's phrases end open, away from home, and the chorus ends on a full close, the home note over the home chord."
+minutes = 10
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["ends-home:hook", "phrases:verse:4", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "read"
+text = """
+The surprise close is a way to stretch a chorus: the last phrase heads for home, swerves, and the chorus has to say its last line again to finish. Try it as an experiment — save a version first, move the chorus's last note to the sixth note of the scale, and play it.
+"""
+
+[[step]]
+kind = "make"
+id = "swerve"
+tool = "song"
+text = "Save a version, try the swerve on the chorus's last note, play it a few times — then bring back the full close, or keep the swerve and plan a tag."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "One line per section of song 5: how each ends — full close, half close, or open."
+targets = ["items:3"]
+
+[[exercise]]
+id = "full-close"
+tempo = 72
+meter = [4, 4]
+chords = { key = "C", progression = "I IV V I", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "surprise"
+tempo = 72
+meter = [4, 4]
+chords = { key = "C", progression = "I IV V vi", hand = "left", pattern = "blocked" }

@@ -1,0 +1,44 @@
+day = 21
+title = "Balance and place, together"
+minutes = 25
+review = true
+gate = "beat-picture"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Three weeks of skills in one pass on a fresh boom-bap beat: headroom, a balance built from the part that matters most, and a stereo picture that still holds in mono. Then Day 15's loop again, panned from memory.
+"""
+
+[[step]]
+kind = "make"
+id = "beat-picture"
+tool = "mixer"
+text = "From silence: drums first, at least 1 LU above every other strip, the bass centred beneath them, the chords wide to one side, and the print at −6 dBFS or under. Check it in mono before you press Check."
+start = { style = "boom-bap", seed = 21, bars = 8 }
+targets = ["lead:drums:1", "pan:bass:centre", "pan:chords:wide", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "from-memory"
+tool = "mixer"
+text = "Day 15's loop: balance it and pan it again without looking at your notes, the melody and bass centred, the chords left and the counter right."
+start = { style = "pop-2020s", seed = 15, bars = 8 }
+targets = ["pan:melody:centre", "pan:bass:centre", "pan:chords:left", "pan:counter:right"]
+
+[[step]]
+kind = "make"
+id = "review-note"
+tool = "notebook"
+text = "Two lines: one thing that came quickly today, and one that still takes you a while."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = """
+Level and place are the two foundations. Next week you start to shape the sound of each part itself, with EQ.
+"""

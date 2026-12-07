@@ -1,0 +1,91 @@
+day = 83
+title = "A big chorus on the bell"
+minutes = 25
+gate = "big-chorus"
+
+[[step]]
+kind = "review"
+item = "day-082/foot-ands"
+text = "Warm up: the ride and snare over boom-chick feet."
+
+[[step]]
+kind = "read"
+text = """
+For the biggest choruses, drummers put the ride's **bell on the backbeat**. The right hand plays eighths on the ride's bow, but on two and four it moves to the bell, and the left hand hits the snare at the same moment. Bell and snare together make a huge, ringing backbeat.
+
+Add **accented kicks, heel-up**, and an accented snare, and the chorus feels twice the size of the verse.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the stage, the right hand hops in to the bell on two and four and back out to the bow for the "and"s, while the left hand rises high for the accented snare. The right foot lifts its heel for every kick.
+
+First the chorus groove alone, two bars.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bell-backbeat"
+view = "front"
+text = "The bow on the eighths, the bell and the snare together on two and four."
+
+[[step]]
+kind = "try"
+exercise = "bell-backbeat"
+text = "In Wait mode: on two and four the bell and the snare strike as one."
+
+[[step]]
+kind = "timed"
+exercise = "bell-backbeat"
+text = "With the click. Bow, bow, BELL, bow."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down, stretch both arms out in front of you, then shake them loose."
+
+[[step]]
+kind = "read"
+text = """
+Now four bars of the chorus, as a band would play it: a crash on the 1 of bar one and again on the 1 of bar three, the kick moving under the bell backbeat, every kick heel-up.
+
+The crash on 1 replaces the ride's first eighth; the right hand goes from the crash straight back to the bow for the "and".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "big-chorus"
+text = "Four bars of the big chorus."
+
+[[step]]
+kind = "timed"
+exercise = "big-chorus"
+text = "Faster as you pass. Big, but never rushed."
+
+[[step]]
+kind = "perform"
+exercise = "big-chorus"
+text = "One take, the biggest sound you've made yet."
+
+[[step]]
+kind = "read"
+text = """
+That's a big chorus. Tomorrow is review day: brushes, rods, the foot on the "and"s and the bell backbeat.
+"""
+
+[[exercise]]
+id = "bell-backbeat"
+tempo = 88
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, ride = "xx.xxx.x xx.xxx.x", bell = "..x...x. ..x...x.", snare = "..X...X. ..X...X.", kick = "X...X... X...X..." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "big-chorus"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 84, to = 96, step = 4 }
+kit = { steps = 8, crash = "x....... ........ x....... ........", ride = ".x.xxx.x xx.xxx.x .x.xxx.x xx.xxx.x", bell = "..x...x. ..x...x. ..x...x. ..x...x.", snare = "..X...X. ..X...X. ..X...X. ..X...X.", kick = "X...X... X...X.X. X...X... X.X.X.X." }
+check = { window = 80, accents = "written" }

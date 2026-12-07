@@ -1,0 +1,59 @@
+day = 778
+title = "Reading and listening"
+minutes = 25
+gate = "read778a"
+
+[[step]]
+kind = "read"
+text = "A quieter Day: three readings in new keys and meters, and an interval drill with the tritone hidden among the others. Reading and listening both grow a little every time, and both fade if left alone for long."
+
+[[step]]
+kind = "perform"
+exercise = "read778a"
+text = "D major, in four, with its dynamics."
+
+[[step]]
+kind = "perform"
+exercise = "read778b"
+text = "G minor, in six-eight, right hand, ranging wider than a hand position."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear778"
+text = "Two notes, one after the other: play them back. Minor third, major third, tritone or fifth?"
+
+[[step]]
+kind = "perform"
+exercise = "read778c"
+text = "A flat major, in three."
+
+[[exercise]]
+id = "read778a"
+tempo = 72
+meter = [4, 4]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, marks = true, seed = 7781 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read778b"
+tempo = 100
+meter = [6, 8]
+read = { hand = "right", position = "Gm", bars = 8, lengths = ["q.", "q", "e"], range = 9, seed = 7782 }
+check = { window = 90 }
+
+[[exercise]]
+id = "ear778"
+tempo = 66
+meter = [4, 4]
+ear = { kind = "interval", intervals = ["m3", "M3", "TT", "P5"], direction = "both", seed = 7783, count = 6 }
+
+[[exercise]]
+id = "read778c"
+tempo = 72
+meter = [3, 4]
+read = { hand = "both", position = "Ab", bars = 8, lengths = ["q", "h", "e"], range = 8, seed = 7784 }
+check = { window = 90 }

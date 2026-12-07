@@ -1,0 +1,63 @@
+day = 1028
+title = "Rubato without losing the beat"
+minutes = 25
+gate = "es1028"
+
+[[step]]
+kind = "review"
+item = "due"
+text = "Warm up: whatever is due."
+
+[[step]]
+kind = "read"
+text = """
+The rule of rubato: whatever time you take, you give back. A phrase may move on a little as it climbs and relax as it falls, but across the phrase the beat is still there. Many teachers say the left hand keeps the time while the right hand sings freely above it.
+
+Today, Evening Song a little faster, with all three breaths, and Cello Song with its breath after bar 8.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "es1028"
+text = "Evening Song at ♩ = 66."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "cs1028"
+text = "Cello Song at ♩ = 80."
+
+[[step]]
+kind = "perform"
+exercise = "read1028"
+text = "Sight-reading in E major."
+
+[[exercise]]
+id = "es1028"
+tempo = 66
+meter = [4, 4]
+rit = 2
+breathe = [4, 8, 12]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w | C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w | Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 60, balance = 10, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "cs1028"
+tempo = 80
+meter = [3, 4]
+rit = 2
+breathe = [8]
+right = "r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+Eb4+G4 q, Bb3+Eb4+G4 q | r q, C4+Eb4+G4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+Eb4 q, A3+C4+Eb4 q | r q, Bb3+D4+F4 q, Bb3+D4+F4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 q, Bb3+D4+G4 q | r q, C4+Eb4+G4 q, C4+Eb4+G4 q | r q, A3+C4+F#4 q, A3+C4+F#4 q | r q, Bb3+D4+G4 h"
+left = "D2 h, G2 q | Bb2 h. | C3 h, Bb2 q | A2 q, F#2 q, D2 q | D3 h, G3 q | G3 q., F3 e, Eb3 q | Eb3 q, C3 q, A2 q | G2 h. | F2 q, Bb2 q, D3 q | Eb3 h, C3 q | D3 q., C3 e, Bb2 q | A2 q, F#2 q, D2 q | G2 q, Bb2 q, D3 q | Eb3 q, D3 q, C3 q | Bb2 q, A2 q, F#2 q | G2 h."
+check = { window = 60, balance = -8 }
+
+[[exercise]]
+id = "read1028"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "E", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10281, marks = true }
+check = { window = 90 }

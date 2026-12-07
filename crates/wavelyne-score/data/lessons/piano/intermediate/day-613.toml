@@ -1,0 +1,40 @@
+day = 613
+title = "After the second rehearsal"
+minutes = 25
+gate = "fix613"
+
+[[step]]
+kind = "read"
+text = "Compare the second rehearsal with the first. Most of what slipped on Day 600 should be steadier now. Today, a few minutes on the one spot that still wobbles, then the spaced review."
+
+[[step]]
+kind = "try"
+exercise = "fix613"
+text = "Evening Lake, bars 11–14: the turn back to E♭ and the climb to the high C."
+
+[[step]]
+kind = "timed"
+exercise = "fix613"
+text = "In time, three clean takes."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "An item the review has picked."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And another."
+
+[[exercise]]
+id = "fix613"
+tempo = 64
+meter = [4, 4]
+right = "G5 q 5, F5 e 4, Eb5 e 3, D5 q 2, B4 q 1 | C5 h 2, Bb4 q 1, D5 q 3 | G5 q. 1, Ab5 e 2, Bb5 h 3 | C6 q. 4, Bb5 e 3, Ab5 h 2"
+left = "G2 h 5, B2+D3+F3 h 5+3+1 | C3+Eb3+G3 h 5+3+1, Bb2+D3+Ab3 h 5+3+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab1 h 5, Ab2+C3+Eb3 h 5+3+1"
+check = { window = 60, balance = 10, pedal = "legato" }

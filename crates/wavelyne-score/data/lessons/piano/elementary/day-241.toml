@@ -1,0 +1,51 @@
+day = 241
+title = "Loch Lomond"
+minutes = 25
+gate = "loch-a"
+
+[[step]]
+kind = "review"
+item = "day-240/chromatic-d-rh"
+text = "Warm up: the chromatic scale from D."
+
+[[step]]
+kind = "read"
+text = """
+**The Bonnie Banks o' Loch Lomond** is a Scottish song first printed in 1841. It's slow and wide, with a big leap up to E in its second phrase. It starts with an upbeat.
+
+In Scottish music a short note before a long one — a quick "snap" — is a typical touch; you'll hear it at "and **I'll** be". Keep the short notes light and let the long ones sing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "loch"
+
+[[step]]
+kind = "try"
+exercise = "loch-a"
+text = "Bars 1–9, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "loch-a"
+text = "In time."
+
+[[exercise]]
+id = "loch-a"
+tempo = 72
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [1, 9]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "loch"
+tempo = 80
+classic = "the-bonnie-banks-o-loch-lomond"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

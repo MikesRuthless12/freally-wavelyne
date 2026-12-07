@@ -1,0 +1,83 @@
+day = 140
+title = "Review: styles and rudiments"
+minutes = 30
+review = true
+gate = "review-train"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: jazz comping under the ride, trap on a real kit, the train beat, the double ratamacue, the six-eight ballad and the rolls as fills. Each comes back once, then a piece that runs from the train beat into rock.
+"""
+
+[[step]]
+kind = "review"
+item = "day-134/jazz-comp"
+text = "Jazz comping."
+
+[[step]]
+kind = "review"
+item = "day-135/trap-groove"
+text = "Trap, with its rolls."
+
+[[step]]
+kind = "review"
+item = "day-137/double-ratamacue"
+text = "The double ratamacue."
+
+[[step]]
+kind = "review"
+item = "day-138/ballad-verse"
+text = "The six-eight verse."
+
+[[step]]
+kind = "review"
+item = "day-139/rudiment-fills"
+text = "The rolls as fills."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down ready to play."
+
+[[step]]
+kind = "read"
+text = """
+The piece is eight bars. Four of the train beat, its last beat all accents; the crash, and three bars of rock on the ride with the rimshot backbeat; and in bar eight a nine-stroke roll across beats three and four, its accent the last crash.
+
+The click sounds every other bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-train"
+view = "top"
+text = "The train beat, then rock, then the roll."
+
+[[step]]
+kind = "timed"
+exercise = "review-train"
+text = "In time, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "review-train"
+text = "One take, start to finish."
+
+[[exercise]]
+id = "review-train"
+tempo = 96
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 84, to = 96, step = 4 }
+check = { window = 80, accents = "written" }
+
+[exercise.kit]
+steps = 16
+crash    = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... ...."
+crash2   = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | X... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+ride     = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+snare    = "xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx Xxxx | xxxx Xxxx xxxx XXXX | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx xxxx | .... .... .... ...."
+rimshot  = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... X... .... X... | .... X... .... X... | .... X... .... X... | .... X... .... .... | .... .... .... ...."
+kick     = "x... .... x... .... | x... .... x... .... | x... .... x... .... | x... .... x... .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... ..x. x.x. .... | x... .... x... .... | x... .... .... ...."
+pedalhat = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+sticking = "RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  RLRL RLRL RLRL RLRL  ----------  ----------  ----------  ----- RRLLRRLL  R"

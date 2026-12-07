@@ -1,0 +1,64 @@
+day = 43
+title = "The thumb passes under"
+minutes = 25
+gate = "thumb-under-rh"
+
+[[step]]
+kind = "review"
+item = "day-042/six-week-piece"
+text = "Warm up: the six-week piece."
+
+[[step]]
+kind = "read"
+text = """
+Five fingers only reach five keys. To go further without a jump, the **thumb passes under** the hand. Play C, D, E with fingers 1, 2, 3 — then, while finger 3 holds E, the thumb glides under the palm and lands on F. Now the hand is in a new place, ready to go on.
+
+The thumb moves early and smoothly, on its side, playing on its outer corner. The hand and wrist stay level and travel sideways with it — no twisting, no elbow flapping out.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "thumb-under-rh"
+view = "top"
+slow = true
+text = "From above: the thumb slides under finger 3 before it is needed."
+
+[[step]]
+kind = "try"
+exercise = "thumb-glide"
+text = "Practise the move alone: finger 3 holds E, the thumb slides under to F and back, without playing."
+
+[[step]]
+kind = "try"
+exercise = "thumb-under-rh"
+text = "C–D–E, thumb under to F, then G: smooth, no bump on the F."
+
+[[step]]
+kind = "break"
+text = "Shake out your right hand."
+
+[[step]]
+kind = "try"
+exercise = "thumb-under-lh"
+text = "The left hand, coming down from G: G–F–E with fingers 1–2–3, then the thumb passes under to D, and finger 2 takes C. Going back up, finger 3 crosses over the thumb."
+
+[[exercise]]
+id = "thumb-glide"
+tempo = 50
+meter = [4, 4]
+right = "E4 h 3, F4 h 1 | E4 h 3, F4 h 1"
+check = { touch = "legato" }
+
+[[exercise]]
+id = "thumb-under-rh"
+tempo = 54
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 1 | G4 h 2, F4 q 1, E4 q 3 | D4 q 2, C4 h 1, r q"
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "thumb-under-lh"
+tempo = 54
+meter = [4, 4]
+left = "G3 q 1, F3 q 2, E3 q 3, D3 q 1 | C3 h 2, D3 q 1, E3 q 3 | F3 q 2, G3 h 1, r q"
+check = { window = 120, touch = "legato" }

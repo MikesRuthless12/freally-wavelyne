@@ -1,0 +1,70 @@
+day = 120
+title = "Two touches at once"
+minutes = 25
+gate = "two-touches"
+
+[[step]]
+kind = "review"
+item = "day-119/harp"
+text = "Warm up: Harp Song."
+
+[[step]]
+kind = "read"
+text = """
+Until now both hands have usually played with the same touch. Today they disagree: the right hand plays **staccato** — short and bouncing — while the left hand plays **legato**, every note joined to the next.
+
+This is one of the first real tests of **hand independence**. Your brain wants the hands to copy each other. Start very slowly; say "short" for the right hand and "long" for the left if it helps.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-touches"
+view = "side"
+text = "From the side: the right hand bounces; the left hand stays close to the keys."
+
+[[step]]
+kind = "try"
+exercise = "two-touches-rh"
+text = "The right hand alone, staccato."
+
+[[step]]
+kind = "try"
+exercise = "two-touches-lh"
+text = "The left hand alone, legato."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "two-touches"
+text = "Together. Slowly."
+
+[[step]]
+kind = "timed"
+exercise = "two-touches"
+text = "In time: short on top, smooth below."
+
+[[exercise]]
+id = "two-touches-rh"
+tempo = 66
+meter = [4, 4]
+right = "G4 q 1, B4 q 3, D5 q 5, B4 q 3 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | G4 q 1, B4 q 3, D5 q 5, B4 q 3 | G4 q 1, r h."
+check = { window = 80, touch = "staccato" }
+
+[[exercise]]
+id = "two-touches-lh"
+tempo = 66
+meter = [4, 4]
+left = "G2 h 5, B2 h 3 | D3 h 1, C3 h 2 | B2 h 3, A2 h 4 | G2 w 5"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "two-touches"
+tempo = 66
+ladder = { from = 56, to = 76, step = 4 }
+meter = [4, 4]
+right = "G4 q 1, B4 q 3, D5 q 5, B4 q 3 | A4 q 2, C5 q 4, B4 q 3, A4 q 2 | G4 q 1, B4 q 3, D5 q 5, B4 q 3 | G4 q 1, r h."
+left = "G2 h 5, B2 h 3 | D3 h 1, C3 h 2 | B2 h 3, A2 h 4 | G2 w 5"
+check = { window = 80, touch = { right = "staccato", left = "legato" } }

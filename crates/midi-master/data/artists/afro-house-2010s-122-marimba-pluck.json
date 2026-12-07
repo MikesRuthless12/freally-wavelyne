@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afro-house-2010s-122-marimba-pluck",
+  "type": "artist",
+  "name": "Afro House 2010s · 122 BPM · marimba pluck",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afro-house"
+  ],
+  "era": "2014-present",
+  "genres": [
+    "afro-house",
+    "afrobeats",
+    "house",
+    "african"
+  ],
+  "relatedGenres": [
+    "afro-house",
+    "afrobeats",
+    "house",
+    "amapiano"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 118,
+      "max": 126,
+      "mode": 122
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "openHat": {
+        "prob": 0.78,
+        "pos": [
+          "1&",
+          "2&",
+          "3&",
+          "4&"
+        ],
+        "perBar": [
+          2,
+          4
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "bongo",
+        "shaker",
+        "tomLow",
+        "perc"
+      ],
+      "densityPerBar": [
+        6,
+        11
+      ],
+      "placement": "any",
+      "gainOffsetDb": -2
+    },
+    "bass808": {
+      "sustain": "staccato",
+      "slideProb": 0.04,
+      "register": [
+        26,
+        43
+      ],
+      "distortion": "none"
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      6,
+      10
+    ],
+    "structure": "call_response",
+    "timbreHint": "marimba_pluck"
+  }
+}

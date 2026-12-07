@@ -1,0 +1,73 @@
+day = 18
+title = "One chart, any key"
+minutes = 25
+gate = "any-key-a"
+
+[[step]]
+kind = "review"
+item = "day-017/split-bars"
+text = "Warm up: the split-bar chart in C."
+
+[[step]]
+kind = "read"
+text = """
+A singer walks in and asks for the song a step higher. On a chart in letter names, every chord has to be rewritten. On a Nashville chart, nothing changes at all: you move the 1 and carry on. That's why session players love it.
+
+To play a chart in a new key: find the 1, think of that key's scale, and build each number's chord from it. In A major, 1 is A, 4 is D, 5 is E and 6- is F♯ minor.
+"""
+
+[[step]]
+kind = "try"
+exercise = "find-a-roots"
+text = "Find the roots of A major's 1, 4, 5 and 6- chords: A, D, E and F♯."
+
+[[step]]
+kind = "try"
+exercise = "any-key-a"
+text = "1 5 6- 4, then 1 4 5 1, in A. The 1 chord has a C♯ in it; the 5 chord a G♯."
+
+[[step]]
+kind = "timed"
+exercise = "any-key-a"
+text = "In time, one chord a bar."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap for a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now a key with flats: B♭ major. Its 1 is B♭, 4 is E♭, 5 is F and 6- is G minor. Two black keys at the roots, but the numbers are the same as ever.
+"""
+
+[[step]]
+kind = "try"
+exercise = "any-key-bb"
+text = "The same chart in B♭: 1 5 6- 4, then 1 4 5 1."
+
+[[step]]
+kind = "chart"
+style = "rnb-2000s"
+seed = 5
+text = "An R&B chart: pick a key — any key — and say what the first four chords would be in it. The chart itself doesn't need to change."
+
+[[step]]
+kind = "timed"
+exercise = "any-key-bb"
+text = "B♭ in time. Find each root before its bar arrives."
+
+[[exercise]]
+id = "find-a-roots"
+tempo = 60
+drill = { find = ["A", "D", "E", "F#"], range = ["C2", "C5"], hand = "left", count = 8 }
+
+[[exercise]]
+id = "any-key-a"
+tempo = 72
+chords = { key = "A", numbers = "1 5 6- 4 1 4 5 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "any-key-bb"
+tempo = 72
+chords = { key = "Bb", numbers = "1 5 6- 4 1 4 5 1", hand = "left", pattern = "blocked" }

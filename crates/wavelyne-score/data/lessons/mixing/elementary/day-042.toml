@@ -1,0 +1,41 @@
+day = 42
+title = "Two weeks of compression"
+minutes = 30
+review = true
+gate = "compressed-mix"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. A fresh loop, mixed in order, with compression where it helps and nowhere it does not. For each compressor you switch on, be able to say why in a few words: to level, to steady, to shape the front of the notes, or to tame peaks.
+
+A word on what this Mixer leaves out. In larger studios mixers also send several parts together through a shared channel, a **bus**, and compress them gently as one, so they move together. Some blend a heavily squashed copy of a part with the untouched one, which is called **parallel compression**. Here each part has its own compressor and nothing more, which is plenty to learn the craft.
+"""
+
+[[step]]
+kind = "make"
+id = "compressed-mix"
+tool = "mixer"
+text = "Mix the loop: balance, pan, EQ, then compress the melody and the bass with a reason for each, and rebalance. The melody leads by at least 2 LU, the bass sits centred, the print at −6 dBFS or under."
+start = { style = "house", seed = 42, bars = 8 }
+targets = ["comp:melody", "comp:bass", "lead:melody:2", "pan:bass:centre", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Three minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "reasons"
+tool = "notebook"
+text = "One line per compressor you used: the part, the reduction, and the reason in a few words."
+targets = ["items:2"]
+
+[[step]]
+kind = "make"
+id = "bypass-all"
+tool = "mixer"
+text = "Switch every compressor off, then on again, a few times at matched loudness. Listen to the whole loop, not one part."
+minutes = 3
+start = { style = "house", seed = 42, bars = 8 }
+targets = ["timer"]

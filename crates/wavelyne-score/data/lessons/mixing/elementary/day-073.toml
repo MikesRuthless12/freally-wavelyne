@@ -1,0 +1,41 @@
+day = 73
+title = "A checklist for comparing"
+minutes = 25
+gate = "biggest-first"
+
+[[step]]
+kind = "read"
+text = """
+Comparing everything at once is overwhelming. A short checklist, gone through in order, keeps it simple:
+
+**Balance**: is the lead about as far forward as the reference's? **Low end**: is the bass and kick as full, and as controlled? **Width**: is the picture as wide, and is the centre as solid? **Brightness**: is the top end as open, or harsher? **Depth**: does the mix feel as close or as distant?
+
+Then fix the biggest difference first, and compare again. Often one change, a bass fader, a little room taken off, settles two or three items on the list at once.
+"""
+
+[[step]]
+kind = "make"
+id = "checklist"
+tool = "notebook"
+text = "Before mixing, play an R&B reference and write the five checklist items for it, one a line."
+targets = ["items:5"]
+
+[[step]]
+kind = "make"
+id = "biggest-first"
+tool = "mixer"
+text = "Mix the loop, then go through the checklist against your reference and fix the biggest difference first. Keep the melody leading by at least 2 LU, the chords wide with some Room, and their Low turned down."
+start = { style = "rnb-2000s", seed = 73, bars = 8 }
+targets = ["lead:melody:2", "pan:chords:wide", "send:chords:room", "eq:chords:low-cut"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "second-pass"
+tool = "mixer"
+text = "With fresh ears, one more pass through the checklist; fix the next biggest difference only."
+start = { style = "rnb-2000s", seed = 73, bars = 8 }
+targets = ["lead:melody:2", "pan:chords:wide", "send:chords:room", "eq:chords:low-cut"]

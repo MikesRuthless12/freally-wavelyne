@@ -1,0 +1,44 @@
+day = 156
+title = "Start late, leave early"
+minutes = 30
+gate = "cut-in"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a sewing tin. The tangle of threads, the pins in the cushion, the button that matches nothing, the thimble nobody wears."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A story song has no room for warming up. Each verse should **start late**, in the middle of something already happening, and **leave early**, before anyone explains it.
+
+Lines that only set up can usually go: *let me tell you about*, *it was a day like any other*, *I remember it well*. So can lines that tidy up after a scene: *and that was that*, *I should have known*. The listener walks in through the action and out on an image.
+"""
+
+[[step]]
+kind = "make"
+id = "cut-in"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and rewrite the first line of each verse so the scene is already under way. Replace any line that only sets up or tidies up with something that happens."
+targets = ["fits", "cliches:0", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Walk into the next room as if you'd come in halfway through a conversation."
+
+[[step]]
+kind = "read"
+text = "Play the four verses with the lane open. Each should start with something a camera could film, and end with the refrain arriving straight after the last thing that happens."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Cut in*. One line: the set-up line you cut, and what took its place."
+targets = ["words:12"]

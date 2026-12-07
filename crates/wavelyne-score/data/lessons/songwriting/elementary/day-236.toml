@@ -1,0 +1,32 @@
+day = 236
+title = "The portfolio's running order"
+minutes = 25
+gate = "order"
+
+[[step]]
+kind = "read"
+text = """
+A portfolio, like an album, has an order. Open with a song that shows what you do best. Vary the tempo and the genre so the songs don't blur together. Put the story song where the listener has time for a story. End with the song that says the most.
+
+Choosing the order is also choosing what stays out of it: sketches can stay in the portfolio without being in the running order.
+"""
+
+[[step]]
+kind = "make"
+id = "order"
+tool = "notebook"
+minutes = 10
+text = "Write the running order of your finished songs, one to a line, with the genre and one word for its mood beside each."
+targets = ["items:12"]
+
+[[step]]
+kind = "make"
+id = "order-why"
+tool = "notebook"
+minutes = 3
+text = "Two lines: why this song opens, and why that one closes."
+targets = ["items:2"]
+
+[[step]]
+kind = "read"
+text = "Play the first ten seconds of each song in your order, one after another. Does the order move? Swap any two that sound alike side by side."

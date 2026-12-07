@@ -1,0 +1,3 @@
+# ⚠ Built with `--target-dir target/bake-starts` (see Cargo.toml); this keeps a bare
+# `cargo build` here out of git all the same.
+/target/

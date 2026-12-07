@@ -9,17 +9,33 @@
  */
 export type NoteTransform = { "do": "invert", 
 /**
- * The pitch to fold about.
+ * ⛔⛔ **`None` MEANS *THE LOWEST NOTE OF THE PATTERN BEING
+ * TRANSFORMED*, AND IT IS RESOLVED HERE RATHER THAN BY THE PANEL.**
+ *
+ * ▶ The roll used to send the lowest note of the **open clip**, and
+ * `TransformMany` then folded seven other patterns about that pitch —
+ * so inverting a lead clip about a bass clip's floor flattened whole
+ * patterns onto pitch 127, silently, from a control that looked like
+ * it did one thing. ⚠ An intent resolved into a value before the model
+ * can see how many patterns it applies to is the same mistake
+ * `Project::in_key` is written against, one layer up.
  */
-axis: number, } | { "do": "reverse" } | { "do": "stretch", 
+axis: number | null, } | { "do": "reverse" } | { "do": "stretch", 
 /**
  * How much. ⚠ Bounded — see `transform::MAX_STRETCH`.
  */
 factor: number, } | { "do": "legato" } | { "do": "quantize", 
 /**
- * The grid, in ticks.
+ * The snap's step, in ticks, counted from each bar's start. ⚠ 0 is the bars
+ * alone (the bar snap: a bar's length is the metre's where the note is).
  */
 grid: number, 
+/**
+ * ⛔ C10: the song tick the pattern's tick 0 sits at — the open clip's start
+ * less its window's start, 0 for a rack part. ⚠ `TransformMany` reads each
+ * clip's own from the project and ignores this.
+ */
+offset: number, 
 /**
  * How far towards it, 0.0 to 1.0.
  */
@@ -39,4 +55,61 @@ velocity: number,
 /**
  * ⛔ The seed. ⚠ The SAME seed gives the same notes everywhere.
  */
-seed: number, } | { "do": "toScale" };
+seed: number, } | { "do": "toScale" } | { "do": "arpeggiate", 
+/**
+ * How far apart the notes land, in ticks.
+ */
+step: number, } | { "do": "strum", 
+/**
+ * How far apart the attacks are. ⚠ **Negative strums downwards.**
+ */
+spread: number, } | { "do": "flam", 
+/**
+ * How far before, in ticks.
+ */
+before: number, } | { "do": "chop", 
+/**
+ * How long each piece is, in ticks.
+ */
+piece: number, } | { "do": "chord", 
+/**
+ * The semitones above each note. ⚠ `[0, 4, 7]` is a major triad.
+ */
+intervals: Array<number>, } | { "do": "glue", 
+/**
+ * How wide a gap still counts as touching, in ticks.
+ */
+gap: number, } | { "do": "limit", 
+/**
+ * The lowest pitch kept, 0–127.
+ */
+low: number, 
+/**
+ * The highest, 0–127. ⚠ At or above `low`.
+ */
+high: number, } | { "do": "scaleLengths", 
+/**
+ * How long, as a percentage of each note's own length, 1–1000.
+ */
+percent: number, } | { "do": "fixLengths", 
+/**
+ * The length, in ticks. ⚠ At least one.
+ */
+ticks: number, } | { "do": "quantizeEnds", 
+/**
+ * The snap's step, in ticks, counted from each bar's start; 0 the bars alone.
+ */
+grid: number, 
+/**
+ * ⛔ C10: where the pattern's tick 0 sits on the song — see
+ * [`NoteTransform::Quantize`]'s.
+ */
+offset: number, } | { "do": "scaleVelocities", 
+/**
+ * How much, as a percentage of each velocity, 0–400.
+ */
+percent: number, 
+/**
+ * Then added, −127 to 127.
+ */
+offset: number, };

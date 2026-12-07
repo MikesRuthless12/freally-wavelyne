@@ -1,0 +1,51 @@
+day = 89
+title = "Walking through the chords"
+minutes = 30
+gate = "guide"
+
+[[step]]
+kind = "read"
+text = """
+The **third** of a chord is the note that makes it major or minor: E in C major, E flat in C minor. Thirds are sometimes called **guide tones**, because a melody that touches each chord's third seems to walk through the harmony, naming every chord as it passes.
+
+When chords change every bar, try this: start each bar on the new chord's third, or on whichever note of the new chord is nearest to the note you just sang. The line moves by small steps while the chords move underneath — smooth to sing, and it couldn't belong to any other progression.
+"""
+
+[[step]]
+kind = "make"
+id = "thirds"
+tool = "notebook"
+text = "Open the verse's Chords cell and write each chord's third, a line per bar for the first four bars."
+minutes = 5
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "guide"
+tool = "lyrics"
+text = "Write song 7's verse melody, 8 bars, starting each bar on the chord's third or the chord tone nearest the last note. Then write verse 1's words to it."
+minutes = 12
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["chord-tones:85", "grade:melodyContour", "bars:verse:8", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand, roll your shoulders, and hum the verse's first bar."
+
+[[step]]
+kind = "read"
+text = "A line that only ever moves by the smallest step can drift. One leap — onto a word that matters — gives it a moment, and then it can walk on."
+
+[[step]]
+kind = "make"
+id = "guide-2"
+tool = "lyrics"
+text = "Add one leap to the verse melody, onto its most important word, and step back after it."
+targets = ["grade:melodyContour", "fits"]
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+text = "Save 'Song 7 – verse 1'. One line: the word your leap lands on."
+targets = ["items:1"]

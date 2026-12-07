@@ -1,0 +1,62 @@
+day = 19
+title = "Tunes of three notes"
+minutes = 20
+gate = "tune-three"
+
+[[step]]
+kind = "review"
+item = "day-018/together-three"
+text = "Warm up: a step, a third or a fifth, together."
+
+[[step]]
+kind = "read"
+text = """
+Now, short tunes. The stage plays a one-bar tune that starts on home, C, and ends on home. In between it may step up to D or E and come back. Your answer is the whole tune, in rhythm.
+
+Tunes are easier to remember as a shape than as a list of notes. Listen for the shape: up one and back? Up two and back? Straight back home? Then let your fingers draw that shape on C, D and E.
+
+The first note is lit, and it is always home.
+"""
+
+[[step]]
+kind = "try"
+exercise = "little-tunes"
+text = "Four little tunes on C, D and E. Notice that each one starts and ends at home."
+
+[[step]]
+kind = "watch"
+exercise = "tune-three"
+memory = true
+text = "Listen to a few tunes and their answers."
+
+[[step]]
+kind = "ask"
+exercise = "tune-three"
+text = "Play each tune back, in time: home first, home last."
+
+[[step]]
+kind = "break"
+text = "Sing one of today's tunes quietly to yourself, then rest."
+
+[[step]]
+kind = "ask"
+exercise = "echo-around-again"
+text = "Echoes around home, above or below — nothing lit this time."
+
+[[exercise]]
+id = "little-tunes"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, C4 h 1 | C4 q 1, E4 q 3, C4 h 1 | C4 h 1, D4 q 2, C4 q 1 | C4 q 1, D4 q 2, E4 q 3, C4 q 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "tune-three"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 191, count = 6, bars = 1, span = 3, lengths = ["q", "h"] }
+
+[[exercise]]
+id = "echo-around-again"
+tempo = 72
+ear = { kind = "echo", seed = 192, count = 6, range = ["G3", "G4"] }

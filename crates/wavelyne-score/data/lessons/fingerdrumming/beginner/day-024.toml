@@ -1,0 +1,91 @@
+day = 24
+title = "Your first fill"
+minutes = 25
+gate = "quarter-fill-phrase"
+
+[[step]]
+kind = "review"
+item = "day-023/open-phrase"
+text = "Warm up with the open-hat phrase."
+
+[[step]]
+kind = "read"
+text = """
+A **fill** is a short burst where the groove steps aside, most often in the last bar of a phrase, leading the music into whatever comes next. It ends by landing on the next "one", usually with the crash and the kick together.
+
+Today's fill is as simple as they come: four quarter notes, one a beat, moving down the kit from the snare to the high tom, the mid tom and the floor tom. High to low sounds like falling, which is exactly why it leads so well into the next "one".
+"""
+
+[[step]]
+kind = "read"
+text = """
+The toms sit in different places in the two layouts: in Default they're spread over the three upper rows, in Performance two are along the top row and two at the ends of the bottom row. Watch the stage for which finger takes each. Your index fingers share them, and the thumb rests until the landing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarter-fill"
+view = "top"
+text = "The fill alone: one drum a beat, high to low, then the crash and the kick."
+
+[[step]]
+kind = "try"
+exercise = "quarter-fill"
+text = "Wait mode: find each tom as it lights."
+
+[[step]]
+kind = "timed"
+exercise = "quarter-fill"
+text = "In time: snare, high, mid, floor, and land."
+
+[[step]]
+kind = "break"
+text = "Stretch your fingers wide, then let your hands go loose. Rest a few breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now the fill in its place: three bars of the beat, the fill in bar four, and the landing on the crash and the kick at the top of the next bar. Count the bars out loud, "one, two, three, *fill*", so the fill never takes you by surprise.
+
+Two moments are hard. Leaving the groove: the last hat of bar three, then straight to the snare on the fill's "one". And coming back: the landing exactly on time. Don't let the fill hurry.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "quarter-fill-phrase"
+text = "Three bars of the beat, the fill, and the landing."
+
+[[step]]
+kind = "timed"
+exercise = "quarter-fill-phrase"
+text = "A little faster each time you pass. Count the bars out loud."
+
+[[step]]
+kind = "perform"
+exercise = "quarter-fill-phrase"
+text = "One take, the landing right on “one”."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 24: your first fill, and the landing after it. Tomorrow the fills fill up, with eighth notes.
+"""
+
+[[exercise]]
+id = "quarter-fill"
+tempo = 72
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+pads = { steps = 4, snare = "x... ....", tom1 = ".x.. ....", tom2 = "..x. ....", floor = "...x ....", crash = ".... x...", kick = ".... x..." }
+check = { window = 120 }
+
+[[exercise]]
+id = "quarter-fill-phrase"
+tempo = 84
+meter = [4, 4]
+click = "all"
+fingers = "thumbs"
+ladder = { from = 72, to = 84, step = 4 }
+pads = { steps = 8, kick = "x...x... x...x... x...x... ........ x.......", snare = "..x...x. ..x...x. ..x...x. x....... ........", hat = ".xxxxxxx xxxxxxxx xxxxxxxx ........ ........", crash = "x....... ........ ........ ........ x.......", tom1 = "........ ........ ........ ..x..... ........", tom2 = "........ ........ ........ ....x... ........", floor = "........ ........ ........ ......x. ........", sticking = "L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L1R2 R2 L2R2 R2  - - - -  L1R2" }
+check = { window = 120 }

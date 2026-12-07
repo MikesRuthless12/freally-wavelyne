@@ -1,0 +1,72 @@
+day = 42
+title = "Review: kicks between the hats"
+minutes = 25
+review = true
+gate = "review-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the kick found the sixteenth spots: the "a", the "e", and doubles. Then the grooves grew to two bars, the hats went back to sixteenths over them, and the eighths learned to swing. Today each comes back, then an eight-bar piece puts the kicks together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-036/kick-on-the-a"
+text = "The kick on the “a”."
+
+[[step]]
+kind = "review"
+item = "day-037/kick-on-the-e"
+text = "The kick on the “e”."
+
+[[step]]
+kind = "review"
+item = "day-038/double-kick"
+text = "Two kicks in a row."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders, and shake your hands out before sitting back down."
+
+[[step]]
+kind = "review"
+item = "day-039/two-bar-groove"
+text = "The two-bar groove, question and answer."
+
+[[step]]
+kind = "review"
+item = "day-040/sixteenth-groove"
+text = "Sixteenth kicks under sixteenth hats."
+
+[[step]]
+kind = "review"
+item = "day-041/boom-bap"
+text = "Boom-bap: swung and laid back."
+
+[[step]]
+kind = "read"
+text = """
+The week's piece is eight bars, straight, not swung. The first four bars have eighth hats, with a different kick spot in each bar: the "a", the "e", a double, and the "a" again with the hat opening on the "and" of 4. The last four bars play the same kicks under sixteenth hats.
+
+The click is on beat one only. Count the bar numbers so you know which kick is coming.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-groove"
+text = "Follow the sheet and count the bar numbers along with it."
+
+[[step]]
+kind = "perform"
+exercise = "review-groove"
+text = "One take, all eight bars. When the hats change to sixteenths in bar 5, keep the kicks exactly where they were."
+
+[[exercise]]
+id = "review-groove"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... ...x x... .... | x... .... .x.. .... | x... .... ..xx .... | x... ...x x... ..x. | x... ...x x... .... | x... .... .x.. .... | x... .... ..xx .... | x... ...x x... ..x.", snare = ".... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...", hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xxxx | xxxx xxxx xxxx xx..", openhat = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x.", sticking = "L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1 R2 L2R2 R2  L1R2 R2 L2R2 R2 R2 L1R2 L1 L2R2 R2  L1R2 R2 L2R2 R2 L1 L1R2 R2 L2R2 L1R2  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 L1R3 R2 R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 R3 R2 R3 L1R2 L1R3 L2R2 R3 R2 R3  L1R2 R3 R2 R3 L2R2 R3 R2 L1R3 L1R2 R3 R2 R3 L2R2 R3 L1R2" }
+check = { window = 100 }

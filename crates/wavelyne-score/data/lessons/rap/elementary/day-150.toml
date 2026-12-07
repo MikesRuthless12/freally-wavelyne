@@ -1,0 +1,52 @@
+day = 150
+title = "A flow that carries the idea"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "read"
+text = """
+On R93 you chose a lean for the first concept song. A structure frame invites more: the rhythm itself can walk the road. A countdown might shrink its syllables bar by bar, so the verse literally runs out of room. A night told hour by hour might lean further back as it gets later. A route might keep dead-steady eighths, like wheels on a track, until the stop.
+
+Not every bar has to do it. Four bars where the flow and the frame line up are enough for the listener to feel that the song's rhythm and its idea are one thing.
+"""
+
+[[step]]
+kind = "make"
+id = "flow-ideas"
+tool = "notebook"
+minutes = 4
+text = "Warm-up: list three ways your road could show up in rhythm — the count of syllables, the pocket, the gaps, the gear."
+targets = ["items:3", "timer"]
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "flow"
+text = "Write and tap Verse 2 — the road's next step — with at least four bars whose flow carries the frame in one of the ways from your list."
+start = { style = "lofi-hiphop", seed = 148, song = true }
+targets = ["bars:verse:16", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "Two minutes off. Tap the four bars on your leg without the words."
+
+[[step]]
+kind = "read"
+text = """
+Tap the four bars with no words — just the rhythm. Could someone hear it and guess anything about the road? If yes, the flow is carrying the idea. If not, push it further: fewer syllables, wider gaps, a steadier or a looser pocket.
+"""
+
+[[step]]
+kind = "make"
+id = "push-further"
+tool = "flow"
+text = "Push the rhythm idea one step further in one of the four bars, then tap all four again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "flow-note"
+tool = "notebook"
+text = "Save a version called 'verse two'. Write which bars carry the road in their rhythm, and how."
+targets = ["items:1"]

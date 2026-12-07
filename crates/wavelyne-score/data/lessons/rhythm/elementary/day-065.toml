@@ -1,0 +1,67 @@
+day = 65
+title = "The lilt"
+minutes = 25
+gate = "six-eight-lilt"
+
+[[step]]
+kind = "review"
+item = "day-064/six-eight-pulse"
+text = "Warm up: six even eighths in two big beats."
+
+[[step]]
+kind = "read"
+text = """
+The best-known figure in 6/8 is a quarter then an eighth inside each big beat: "ONE (two) three FOUR (five) six". Long–short, long–short. It's the lilt of a jig, and it sounds very like swing slowed down.
+
+Count all six. Press on "one" and hold through "two", press on "three", then the same again from "four".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "lilt-figure"
+slow = true
+text = "Long–short, long–short: listen to the rocking feel."
+
+[[step]]
+kind = "timed"
+exercise = "lilt-figure"
+text = "Count all six out loud and keep the quarter its full two eighths."
+
+[[step]]
+kind = "read"
+text = """
+Every big beat in 6/8 is one of a few shapes: three eighths, quarter–eighth, eighth–quarter, or one dotted quarter. Today's piece mixes them. Look at each big beat on the sheet and recognise its shape before you play.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "six-eight-lilt"
+text = "Eight bars mixing the lilt with the other 6/8 shapes."
+
+[[step]]
+kind = "timed"
+exercise = "six-eight-lilt"
+text = "With the full click. Lean on “one” and “four”."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and let your shoulders drop."
+
+[[step]]
+kind = "perform"
+exercise = "six-eight-lilt"
+text = "One take without stopping, with a lilt you could dance to."
+
+[[exercise]]
+id = "lilt-figure"
+tempo = 78
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e q e | q e q e | q e q e | h." }
+
+[[exercise]]
+id = "six-eight-lilt"
+tempo = 84
+meter = [6, 8]
+click = "all"
+rhythm = { key = "C4", pattern = "q e q e | q. q e | e e e q e | q. q. | q e e e e | e q q e | q e q e | h." }

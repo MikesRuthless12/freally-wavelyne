@@ -1,0 +1,53 @@
+day = 130
+title = "Brahms' Lullaby with both hands"
+minutes = 25
+gate = "lullaby"
+
+[[step]]
+kind = "review"
+item = "day-129/lullaby-rh"
+text = "Warm up: the Lullaby's tune."
+
+[[step]]
+kind = "read"
+text = """
+The left hand holds one soft chord a bar, with the legato pedal changing as each bar begins. In bar 12 there are two chords — change the pedal with each.
+
+The danger in a lullaby is the left hand waking the baby. Keep it so soft you can barely hear it, and let the tune float over the top.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lullaby-lh"
+text = "The left hand's chords and the pedal alone."
+
+[[step]]
+kind = "try"
+exercise = "lullaby"
+text = "Hands together, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lullaby"
+text = "In time: soft, rocking, the tune on top."
+
+[[exercise]]
+id = "lullaby-lh"
+tempo = 72
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "left"
+check = { spread = 40, pedal = "legato", soft_loud = "soft" }
+
+[[exercise]]
+id = "lullaby"
+tempo = 72
+ladder = { from = 66, to = 84, step = 6 }
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

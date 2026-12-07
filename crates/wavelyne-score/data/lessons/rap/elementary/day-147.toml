@@ -1,0 +1,40 @@
+day = 147
+title = "Review: the two-voice song"
+minutes = 30
+review = true
+gate = "two-voice-take"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you wrote two characters into one song: two handwritings on the grid, handovers that listen, a hook for both, trades that speed up, an ending, and an edit pass one voice at a time. Today: older drills, a full take, and the cast written down.
+"""
+
+[[step]]
+kind = "review"
+item = "day-106/trap-switch"
+text = "Eighths and triplets, from the trap song."
+
+[[step]]
+kind = "review"
+item = "day-109/late-starts"
+text = "Late starts: let beat one pass, then come in."
+
+[[step]]
+kind = "make"
+id = "two-voice-take"
+tool = "flow"
+text = "Tap the whole two-voice song from the top in one take, switching pocket and gear at every handover."
+start = { style = "boom-bap", seed = 141, song = true }
+targets = ["form:verse-chorus", "grade:hookReturns", "fits", "pocket:50"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "cast-list"
+tool = "notebook"
+text = "Save a version called 'finished'. Write the cast: each voice's name, pocket, gear and favourite word, and how the song ends between them."
+targets = ["items:3"]

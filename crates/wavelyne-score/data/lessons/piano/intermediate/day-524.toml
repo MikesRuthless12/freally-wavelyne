@@ -1,0 +1,48 @@
+day = 524
+title = "Tiptoe Serenade, polished"
+minutes = 25
+gate = "ts-524p"
+
+[[step]]
+kind = "review"
+item = "day-523/a523-dm"
+text = "Warm up: the D minor arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+Polishing the serenade: up to ♩ = 92, the touches clean, and the tune always on top — the right hand in the first half, the left in the second.
+
+Listen especially to the moment of the swap at bar 9. The new staccato chords in the right hand should be just as light as the left hand's were.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "ts-524"
+text = "The whole serenade, up the ladder."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "ts-524p"
+text = "As a performance, at ♩ = 92."
+
+[[exercise]]
+id = "ts-524"
+tempo = 84
+meter = [4, 4]
+ladder = { from = 84, to = 96, step = 4 }
+right = "A4 h 3, G4 q 2, F4 q 1 | G4 q 2, A4 q 3, Bb4 h 4 | A4 q 3, C5 q 5, A4 q 3, F4 q 1 | G4 w 2 | A4 h 3, Bb4 q 4, C5 q 5 | Bb4 h 4, A4 q 3, G4 q 2 | F4 q 1, G4 q 2, A4 q 3, G4 q 2 | F4 w 1 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+C5 q 1+2+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, G4+Bb4+D5 q 1+3+5, r q, G4+Bb4+D5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r h"
+left = "F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+C3 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | G2 q 5, Bb2+D3 q 2+1, G2 q 5, Bb2+D3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, r q | A3 h 3, G3 q 4, F3 q 5 | G3 q 4, A3 q 3, Bb3 h 2 | A3 q 3, C4 q 1, A3 q 3, F3 q 5 | G3 w 4 | A3 h 3, Bb3 q 2, C4 q 1 | Bb3 h 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, G3 q 4 | F3 w 5"
+check = { window = 60 }
+
+[[exercise]]
+id = "ts-524p"
+tempo = 92
+meter = [4, 4]
+rit = 1
+right = "A4 h 3, G4 q 2, F4 q 1 | G4 q 2, A4 q 3, Bb4 h 4 | A4 q 3, C5 q 5, A4 q 3, F4 q 1 | G4 w 2 | A4 h 3, Bb4 q 4, C5 q 5 | Bb4 h 4, A4 q 3, G4 q 2 | F4 q 1, G4 q 2, A4 q 3, G4 q 2 | F4 w 1 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, E4+G4+C5 q 1+2+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r q, F4+A4+C5 q 1+3+5 | r q, G4+Bb4+D5 q 1+3+5, r q, G4+Bb4+D5 q 1+3+5 | r q, E4+G4+Bb4 q 1+3+5, r q, E4+G4+Bb4 q 1+3+5 | r q, F4+A4+C5 q 1+3+5, r h"
+left = "F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | C2 q 5, G2+C3 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, A2+C3 q 2+1 | G2 q 5, Bb2+D3 q 2+1, G2 q 5, Bb2+D3 q 2+1 | C2 q 5, G2+Bb2 q 2+1, C2 q 5, G2+Bb2 q 2+1 | F2 q 5, A2+C3 q 2+1, F2 q 5, r q | A3 h 3, G3 q 4, F3 q 5 | G3 q 4, A3 q 3, Bb3 h 2 | A3 q 3, C4 q 1, A3 q 3, F3 q 5 | G3 w 4 | A3 h 3, Bb3 q 2, C4 q 1 | Bb3 h 2, A3 q 3, G3 q 4 | F3 q 5, G3 q 4, A3 q 3, G3 q 4 | F3 w 5"

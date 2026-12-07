@@ -1,0 +1,7904 @@
+[
+ {
+  "name": "Clean Floor",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Round Low",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Warm Sub Glide",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Sub Pressure",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Octave Floor",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Square Under",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Clicked Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Saturated Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Dub Pressure",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Thud Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Hollow Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Tape Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Folded Floor",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Felt Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Rounded Square Sub",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Long Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Hard Knock Sub",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Tape Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Folded Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Gritty Slide",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Short Punch Sub",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Velvet Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Diode Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Lopsided Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Octave Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Drive Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Glide Monster",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Rattle Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Punch Tail Sub",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Cloud Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Square Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Zero Boom",
+  "family": "Bass",
+  "base": "Sub808",
+  "range": [
+   28,
+   55
+  ],
+  "library": []
+ },
+ {
+  "name": "Classic Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Dark Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Phased Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Grit Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Hollow Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Wide Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Narrow Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Ice Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Tar Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Choral Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Resonant Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Undertow Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Brass Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Fog Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Pinpoint Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Slate Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Sour Reese",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Quarter Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Eighth Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Triplet Talker",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Vowel Throb",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Half Time Throb",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Sixteenth Chatter",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Dotted Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Squelch Throb",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Dual Band Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Slow Swell Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Wah Bass",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Warp Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Bounce Wub",
+  "family": "Bass",
+  "base": "WobbleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Throat Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Iron Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Chew Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Saw Throat",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Spit Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Howl Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Folded Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Trench Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Wasp Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Murk Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Bark Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Ripsaw Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Sermon Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Steel Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Flint Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Brine Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Squall Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Collapse Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Engine Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Velcro Growl",
+  "family": "Bass",
+  "base": "GrowlBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Rubber Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Saw Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Deep House Pluck",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Garage Pluck",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Knock Pluck",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Disco Octave Pluck",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Muted Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Pulse Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Wooden Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Fat Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Drip Pluck Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Acid Line",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Square Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Ladder Squelch",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Rubber Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Screaming Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Acid Bend",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Bubble Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Distorted Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Acid",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "Tine Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Clang Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass FM Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Wire Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Chrome Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Ivory Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Ember FM Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Frost FM Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Copper FM Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Slap FM Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Deep FM Bass",
+  "family": "Bass",
+  "base": "FmBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Hard Kick Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Raw Saw Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Rave Stab Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Pumping Hard Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Overdriven Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Crushed Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Donk Bounce",
+  "family": "Bass",
+  "base": "DonkBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Boing Bass",
+  "family": "Bass",
+  "base": "DonkBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Bouncing Ball Bass",
+  "family": "Bass",
+  "base": "DonkBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Tub Bass",
+  "family": "Bass",
+  "base": "DonkBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Ladder Mono",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Three Saw Mono",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Sync Bass",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Pulse Width Bass",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Velvet Mono",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Copper Mono",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Midnight Mono",
+  "family": "Bass",
+  "base": "AcidBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Brute Mono",
+  "family": "Bass",
+  "base": "HardBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Pillow Mono",
+  "family": "Bass",
+  "base": "SubBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Neon Mono",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Chalk Mono",
+  "family": "Bass",
+  "base": "PluckBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Hoover Bass",
+  "family": "Bass",
+  "base": "ReeseBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Upright Night",
+  "family": "Bass",
+  "base": "UprightBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.uprightbass"
+  ]
+ },
+ {
+  "name": "Upright Studio",
+  "family": "Bass",
+  "base": "UprightBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.uprightbass"
+  ]
+ },
+ {
+  "name": "Upright Dub",
+  "family": "Bass",
+  "base": "UprightBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.uprightbass"
+  ]
+ },
+ {
+  "name": "Slap Funk",
+  "family": "Bass",
+  "base": "SlapBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.slapbass"
+  ]
+ },
+ {
+  "name": "Slap Round",
+  "family": "Bass",
+  "base": "SlapBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.slapbass"
+  ]
+ },
+ {
+  "name": "Slap Synth Hybrid",
+  "family": "Bass",
+  "base": "SlapBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.slapbass"
+  ]
+ },
+ {
+  "name": "Contrabass Low",
+  "family": "Bass",
+  "base": "UprightBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.doublebass"
+  ]
+ },
+ {
+  "name": "Bright Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Classic Mono Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Detuned Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Octave Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Fifth Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Rock Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Filter Sweep Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Velvet Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Gliding Saw Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Hollow Square Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Pulse Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "PWM Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Square Whistle",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   60,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Retro Square",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Narrow Pulse Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Odd Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Square Chorus Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Muted Square Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bouncing Square Lead",
+  "family": "Lead",
+  "base": "SquareLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Festival Lead",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Trance Supersaw",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Wide Hyper Lead",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Hyper Lead",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Hyper Fifths",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Shimmer Hyper",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Anthem Lead",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Gritty Hyper",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Hyper",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Velvet Hyper",
+  "family": "Lead",
+  "base": "SuperSawLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bright Pluck Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Sparkle Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Marimba-ish Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Snappy Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Pluck Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Tine Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Pluck Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Chiptune Pluck Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Resonant Pluck Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Kalimba-ish Lead",
+  "family": "Lead",
+  "base": "PluckLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Sync Shriek",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Distorted Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Hardstyle Screech",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Fuzz Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Rave Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Metal Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Folded Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Sync Sweep Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Screamer Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Overdrive Square Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Arcade Hero",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Chip Pulse",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bit Whistle",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Console Triangle",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Pocket Square",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Chip Arp Lead",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Buzzy Chip Lead",
+  "family": "Lead",
+  "base": "ChipLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Flute",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Breathy Lead",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Whistle Lead",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   60,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Pan Lead",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Ocarina Lead",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Recorder Lead",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Shakuhachi Lead",
+  "family": "Lead",
+  "base": "FluteLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Vowel Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Talk Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Ah Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Ooh Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Robot Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Vocoder-ish Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Wah Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Warm Analog Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Velvet Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Sunset Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Blanket Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Honey Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Tape Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Square Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Fifths Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Pulse Warmth",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Dusk Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Glow Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Silk Pad",
+  "family": "Pad",
+  "base": "WarmPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Strings",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Ensemble Strings",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Dark Strings Pad",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Bowed Glass Strings",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Slow Strings",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Bright Strings Pad",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Octave Strings",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Vintage Machine Strings",
+  "family": "Pad",
+  "base": "StringPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Choir Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Ooh Choir Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Vowel Drift Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Angel Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Choir Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Breath Choir",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Hymn Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Crystal Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Frost Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Prism Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Shimmer Glass",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Digital Glass Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Evolving Saw Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Morphing Vowels",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Tidal Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Spectral Bloom",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Drift Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Sync Drift Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Pulse Bloom",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Fold Drift Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Random Steps Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Aurora Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Low Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Hum Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Bowed Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Organ Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Metal Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Cave Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   66
+  ],
+  "library": []
+ },
+ {
+  "name": "Wind Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Engine Drone",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   66
+  ],
+  "library": []
+ },
+ {
+  "name": "Concert Grand",
+  "family": "Keys",
+  "base": "AcousticPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.acousticpiano"
+  ]
+ },
+ {
+  "name": "Felt Piano",
+  "family": "Keys",
+  "base": "AcousticPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.acousticpiano"
+  ]
+ },
+ {
+  "name": "Pop Piano Bright",
+  "family": "Keys",
+  "base": "AcousticPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.acousticpiano"
+  ]
+ },
+ {
+  "name": "Piano Pad Layer",
+  "family": "Keys",
+  "base": "AcousticPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.acousticpiano"
+  ]
+ },
+ {
+  "name": "Upright Parlour",
+  "family": "Keys",
+  "base": "UprightPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.uprightpiano"
+  ]
+ },
+ {
+  "name": "Upright Lo-Fi",
+  "family": "Keys",
+  "base": "UprightPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.uprightpiano"
+  ]
+ },
+ {
+  "name": "Saloon Keys",
+  "family": "Keys",
+  "base": "HonkyTonkPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.honkytonkpiano"
+  ]
+ },
+ {
+  "name": "Honky Barroom",
+  "family": "Keys",
+  "base": "HonkyTonkPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.honkytonkpiano"
+  ]
+ },
+ {
+  "name": "Stage Tine EP",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.electricpiano"
+  ]
+ },
+ {
+  "name": "Dreamy EP",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.electricpiano"
+  ]
+ },
+ {
+  "name": "Tine Keys",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bark Tine EP",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "FM Tine Keys",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Reed Keys Classic",
+  "family": "Keys",
+  "base": "Wurlitzer",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.wurlitzer"
+  ]
+ },
+ {
+  "name": "Reed Keys Dirty",
+  "family": "Keys",
+  "base": "Wurlitzer",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.wurlitzer"
+  ]
+ },
+ {
+  "name": "Reed Keys Synth",
+  "family": "Keys",
+  "base": "Wurlitzer",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Funk Clav",
+  "family": "Keys",
+  "base": "Clavinet",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.clavinet"
+  ]
+ },
+ {
+  "name": "Comb Clav",
+  "family": "Keys",
+  "base": "Clavinet",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Wah Clav",
+  "family": "Keys",
+  "base": "Clavinet",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Phased Clav",
+  "family": "Keys",
+  "base": "Clavinet",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Drawbar Organ",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.organ"
+  ]
+ },
+ {
+  "name": "Jazz Drawbars",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Gospel Drawbars",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "House Organ",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Rock Organ Roar",
+  "family": "Keys",
+  "base": "RockOrgan",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.rockorgan"
+  ]
+ },
+ {
+  "name": "Overdrive Organ",
+  "family": "Keys",
+  "base": "RockOrgan",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Cathedral Organ",
+  "family": "Keys",
+  "base": "ChurchOrgan",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.churchorgan"
+  ]
+ },
+ {
+  "name": "Pipe Flutes",
+  "family": "Keys",
+  "base": "ChurchOrgan",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Baroque Harpsichord",
+  "family": "Keys",
+  "base": "Harpsichord",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.harpsichord"
+  ]
+ },
+ {
+  "name": "Synth Harpsichord",
+  "family": "Keys",
+  "base": "Harpsichord",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Celesta Glow",
+  "family": "Keys",
+  "base": "Celesta",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.celesta"
+  ]
+ },
+ {
+  "name": "Toy Piano Box",
+  "family": "Keys",
+  "base": "ToyPiano",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.toypiano"
+  ]
+ },
+ {
+  "name": "Toy Keys Synth",
+  "family": "Keys",
+  "base": "ToyPiano",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Accordion Musette",
+  "family": "Keys",
+  "base": "Accordion",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.accordion"
+  ]
+ },
+ {
+  "name": "Synth Accordion",
+  "family": "Keys",
+  "base": "Accordion",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Harmonium Hymn",
+  "family": "Keys",
+  "base": "Harmonium",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.harmonium"
+  ]
+ },
+ {
+  "name": "Blues Harp",
+  "family": "Keys",
+  "base": "Harmonica",
+  "range": [
+   48,
+   88
+  ],
+  "library": [
+   "factory.harmonica"
+  ]
+ },
+ {
+  "name": "Melodica Street",
+  "family": "Keys",
+  "base": "Melodica",
+  "range": [
+   48,
+   88
+  ],
+  "library": [
+   "factory.melodica"
+  ]
+ },
+ {
+  "name": "Suitcase Tine",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass FM Piano",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Lo-Fi Tine Keys",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Digital Piano",
+  "family": "Keys",
+  "base": "ElectricPiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Reed Keys Mellow",
+  "family": "Keys",
+  "base": "Wurlitzer",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Cheese Organ",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bubble Organ",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Combo Organ",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Pulse Clav",
+  "family": "Keys",
+  "base": "Clavinet",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Felt Clav",
+  "family": "Keys",
+  "base": "Clavinet",
+  "range": [
+   28,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Celesta",
+  "family": "Keys",
+  "base": "Celesta",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Celesta",
+  "family": "Keys",
+  "base": "Celesta",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Buzz Harpsichord",
+  "family": "Keys",
+  "base": "Harpsichord",
+  "range": [
+   29,
+   89
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Harmonica",
+  "family": "Keys",
+  "base": "Harmonica",
+  "range": [
+   48,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Melodica",
+  "family": "Keys",
+  "base": "Melodica",
+  "range": [
+   48,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Bandoneon Night",
+  "family": "Keys",
+  "base": "Bandoneon",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.bandoneon"
+  ]
+ },
+ {
+  "name": "Future Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "House Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Deep Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Tropic Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Rubber Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Stab Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Digital Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Dewdrop Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Resonant Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Lo-Fi Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Kalimba Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Wide Saw Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Square Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Vowel Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Harp Synth Pluck",
+  "family": "Plucked",
+  "base": "Harp",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Koto Synth",
+  "family": "Plucked",
+  "base": "Koto",
+  "range": [
+   48,
+   90
+  ],
+  "library": []
+ },
+ {
+  "name": "Sitar Synth",
+  "family": "Plucked",
+  "base": "Sitar",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Dulcimer Synth",
+  "family": "Plucked",
+  "base": "Dulcimer",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Muted Synth Guitar",
+  "family": "Plucked",
+  "base": "MutedGuitar",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Steel Acoustic",
+  "family": "Plucked",
+  "base": "Guitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.guitar"
+  ]
+ },
+ {
+  "name": "Campfire Guitar",
+  "family": "Plucked",
+  "base": "Guitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.guitar"
+  ]
+ },
+ {
+  "name": "Guitar Shimmer Layer",
+  "family": "Plucked",
+  "base": "Guitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.guitar"
+  ]
+ },
+ {
+  "name": "Nylon Classical",
+  "family": "Plucked",
+  "base": "NylonGuitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.nylonguitar"
+  ]
+ },
+ {
+  "name": "Nylon Lo-Fi",
+  "family": "Plucked",
+  "base": "NylonGuitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.nylonguitar"
+  ]
+ },
+ {
+  "name": "Clean Electric",
+  "family": "Plucked",
+  "base": "ElectricGuitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.electricguitar"
+  ]
+ },
+ {
+  "name": "Crunch Electric",
+  "family": "Plucked",
+  "base": "ElectricGuitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.electricguitar"
+  ]
+ },
+ {
+  "name": "Muted Electric",
+  "family": "Plucked",
+  "base": "MutedGuitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.mutedguitar"
+  ]
+ },
+ {
+  "name": "Concert Harp",
+  "family": "Plucked",
+  "base": "Harp",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.harp"
+  ]
+ },
+ {
+  "name": "Harp Dream",
+  "family": "Plucked",
+  "base": "Harp",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.harp"
+  ]
+ },
+ {
+  "name": "Raga Sitar",
+  "family": "Plucked",
+  "base": "Sitar",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.sitar"
+  ]
+ },
+ {
+  "name": "Koto Garden",
+  "family": "Plucked",
+  "base": "Koto",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.koto"
+  ]
+ },
+ {
+  "name": "Bluegrass Banjo",
+  "family": "Plucked",
+  "base": "Banjo",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.banjo"
+  ]
+ },
+ {
+  "name": "Mandolin Tremolo",
+  "family": "Plucked",
+  "base": "Mandolin",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.mandolin"
+  ]
+ },
+ {
+  "name": "Island Ukulele",
+  "family": "Plucked",
+  "base": "Ukulele",
+  "range": [
+   48,
+   88
+  ],
+  "library": [
+   "factory.ukulele"
+  ]
+ },
+ {
+  "name": "Hammered Dulcimer",
+  "family": "Plucked",
+  "base": "Dulcimer",
+  "range": [
+   36,
+   88
+  ],
+  "library": [
+   "factory.dulcimer"
+  ]
+ },
+ {
+  "name": "FM Bell",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Bell",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Dark Bell",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Tree",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.bell"
+  ]
+ },
+ {
+  "name": "Marimba Studio",
+  "family": "Mallet",
+  "base": "Marimba",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.marimba"
+  ]
+ },
+ {
+  "name": "Synth Marimba",
+  "family": "Mallet",
+  "base": "Marimba",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Marimba",
+  "family": "Mallet",
+  "base": "Marimba",
+  "range": [
+   36,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Kalimba Thumb",
+  "family": "Mallet",
+  "base": "Kalimba",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.kalimba"
+  ]
+ },
+ {
+  "name": "Vibes Club",
+  "family": "Mallet",
+  "base": "Vibraphone",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.vibraphone"
+  ]
+ },
+ {
+  "name": "Synth Vibes",
+  "family": "Mallet",
+  "base": "Vibraphone",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glockenspiel Bright",
+  "family": "Mallet",
+  "base": "Glockenspiel",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.glockenspiel"
+  ]
+ },
+ {
+  "name": "Music Box Lullaby",
+  "family": "Mallet",
+  "base": "MusicBox",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.musicbox"
+  ]
+ },
+ {
+  "name": "Clockwork Box",
+  "family": "Mallet",
+  "base": "MusicBox",
+  "range": [
+   60,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Music Box Dream",
+  "family": "Mallet",
+  "base": "MusicBox",
+  "range": [
+   60,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Wind Chimes",
+  "family": "Mallet",
+  "base": "Chime",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.chime"
+  ]
+ },
+ {
+  "name": "Steel Pan Island",
+  "family": "Mallet",
+  "base": "Steelpan",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.steelpan"
+  ]
+ },
+ {
+  "name": "Synth Steel Drum",
+  "family": "Mallet",
+  "base": "Steelpan",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Church Bell Toll",
+  "family": "Mallet",
+  "base": "ChurchBell",
+  "range": [
+   36,
+   84
+  ],
+  "library": [
+   "factory.churchbell"
+  ]
+ },
+ {
+  "name": "Tubular Bells Hall",
+  "family": "Mallet",
+  "base": "TubularBells",
+  "range": [
+   48,
+   84
+  ],
+  "library": [
+   "factory.tubularbells"
+  ]
+ },
+ {
+  "name": "Handbell Choir",
+  "family": "Mallet",
+  "base": "HandBell",
+  "range": [
+   48,
+   96
+  ],
+  "library": [
+   "factory.handbell"
+  ]
+ },
+ {
+  "name": "Xylophone Wood",
+  "family": "Mallet",
+  "base": "Xylophone",
+  "range": [
+   55,
+   96
+  ],
+  "library": [
+   "factory.xylophone"
+  ]
+ },
+ {
+  "name": "Gong Swell",
+  "family": "Mallet",
+  "base": "Gong",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.gong"
+  ]
+ },
+ {
+  "name": "Synth Gong",
+  "family": "Mallet",
+  "base": "Gong",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Handpan Soul",
+  "family": "Mallet",
+  "base": "Handpan",
+  "range": [
+   48,
+   84
+  ],
+  "library": [
+   "factory.handpan"
+  ]
+ },
+ {
+  "name": "Timpani Roll",
+  "family": "Mallet",
+  "base": "Timpani",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.timpani"
+  ]
+ },
+ {
+  "name": "Celesta Bars",
+  "family": "Mallet",
+  "base": "CelestaBar",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.celestabar"
+  ]
+ },
+ {
+  "name": "Crystal Mallet",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Tine Bell",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Bowl Ring",
+  "family": "Mallet",
+  "base": "Chime",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Wood Block Mallet",
+  "family": "Mallet",
+  "base": "Xylophone",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Brass Stab",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Poly Brass",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Brass Swell",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Hard Synth Brass",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Soft Synth Brass",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Fifths Brass",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Brass Bloom Section",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Retro Horn",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Octave Brass",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Trap Brass",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Brass Section",
+  "family": "Orchestral",
+  "base": "Brass",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.brass"
+  ]
+ },
+ {
+  "name": "Brass Section Soft",
+  "family": "Orchestral",
+  "base": "Brass",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.brass"
+  ]
+ },
+ {
+  "name": "Brass Section Blare",
+  "family": "Orchestral",
+  "base": "Brass",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.brass"
+  ]
+ },
+ {
+  "name": "Solo Trumpet",
+  "family": "Orchestral",
+  "base": "Trumpet",
+  "range": [
+   52,
+   84
+  ],
+  "library": [
+   "factory.trumpet"
+  ]
+ },
+ {
+  "name": "Mellow Trombone",
+  "family": "Orchestral",
+  "base": "Trombone",
+  "range": [
+   40,
+   72
+  ],
+  "library": [
+   "factory.trombone"
+  ]
+ },
+ {
+  "name": "French Horn Hall",
+  "family": "Orchestral",
+  "base": "FrenchHorn",
+  "range": [
+   36,
+   77
+  ],
+  "library": [
+   "factory.frenchhorn"
+  ]
+ },
+ {
+  "name": "Tuba Low",
+  "family": "Orchestral",
+  "base": "Tuba",
+  "range": [
+   28,
+   58
+  ],
+  "library": [
+   "factory.tuba"
+  ]
+ },
+ {
+  "name": "String Ensemble",
+  "family": "Orchestral",
+  "base": "Strings",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.strings"
+  ]
+ },
+ {
+  "name": "Strings Slow Swell",
+  "family": "Orchestral",
+  "base": "Strings",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.strings"
+  ]
+ },
+ {
+  "name": "Strings Hybrid",
+  "family": "Orchestral",
+  "base": "Strings",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.strings"
+  ]
+ },
+ {
+  "name": "Strings Short",
+  "family": "Orchestral",
+  "base": "Strings",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.strings"
+  ]
+ },
+ {
+  "name": "Solo Violin",
+  "family": "Orchestral",
+  "base": "Violin",
+  "range": [
+   55,
+   96
+  ],
+  "library": [
+   "factory.violin"
+  ]
+ },
+ {
+  "name": "Viola Warm",
+  "family": "Orchestral",
+  "base": "Viola",
+  "range": [
+   48,
+   88
+  ],
+  "library": [
+   "factory.viola"
+  ]
+ },
+ {
+  "name": "Cello Solo",
+  "family": "Orchestral",
+  "base": "Cello",
+  "range": [
+   36,
+   76
+  ],
+  "library": [
+   "factory.cello"
+  ]
+ },
+ {
+  "name": "Double Bass Bowed",
+  "family": "Orchestral",
+  "base": "DoubleBass",
+  "range": [
+   28,
+   60
+  ],
+  "library": [
+   "factory.doublebass"
+  ]
+ },
+ {
+  "name": "Chamber Strings",
+  "family": "Orchestral",
+  "base": "SoloStrings",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.solostrings"
+  ]
+ },
+ {
+  "name": "Erhu Song",
+  "family": "Orchestral",
+  "base": "Erhu",
+  "range": [
+   55,
+   88
+  ],
+  "library": [
+   "factory.erhu"
+  ]
+ },
+ {
+  "name": "Folk Fiddle",
+  "family": "Orchestral",
+  "base": "Fiddle",
+  "range": [
+   55,
+   92
+  ],
+  "library": [
+   "factory.fiddle"
+  ]
+ },
+ {
+  "name": "Concert Flute",
+  "family": "Orchestral",
+  "base": "Flute",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.flute"
+  ]
+ },
+ {
+  "name": "Flute Breath",
+  "family": "Orchestral",
+  "base": "Flute",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.flute"
+  ]
+ },
+ {
+  "name": "Flute Ensemble",
+  "family": "Orchestral",
+  "base": "Flute",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.flute"
+  ]
+ },
+ {
+  "name": "Piccolo Bright",
+  "family": "Orchestral",
+  "base": "Piccolo",
+  "range": [
+   72,
+   96
+  ],
+  "library": [
+   "factory.piccolo"
+  ]
+ },
+ {
+  "name": "Clarinet Woody",
+  "family": "Orchestral",
+  "base": "Clarinet",
+  "range": [
+   50,
+   88
+  ],
+  "library": [
+   "factory.clarinet"
+  ]
+ },
+ {
+  "name": "Oboe Pastoral",
+  "family": "Orchestral",
+  "base": "Oboe",
+  "range": [
+   58,
+   91
+  ],
+  "library": [
+   "factory.oboe"
+  ]
+ },
+ {
+  "name": "English Horn Dusk",
+  "family": "Orchestral",
+  "base": "EnglishHorn",
+  "range": [
+   52,
+   81
+  ],
+  "library": [
+   "factory.englishhorn"
+  ]
+ },
+ {
+  "name": "Bassoon Low",
+  "family": "Orchestral",
+  "base": "Bassoon",
+  "range": [
+   34,
+   72
+  ],
+  "library": [
+   "factory.bassoon"
+  ]
+ },
+ {
+  "name": "Tenor Sax",
+  "family": "Orchestral",
+  "base": "Saxophone",
+  "range": [
+   44,
+   80
+  ],
+  "library": [
+   "factory.saxophone"
+  ]
+ },
+ {
+  "name": "Sax Breathy Night",
+  "family": "Orchestral",
+  "base": "Saxophone",
+  "range": [
+   44,
+   80
+  ],
+  "library": [
+   "factory.saxophone"
+  ]
+ },
+ {
+  "name": "Sax Section",
+  "family": "Orchestral",
+  "base": "Saxophone",
+  "range": [
+   44,
+   80
+  ],
+  "library": [
+   "factory.saxophone"
+  ]
+ },
+ {
+  "name": "Pan Flute Hills",
+  "family": "Orchestral",
+  "base": "PanFlute",
+  "range": [
+   55,
+   91
+  ],
+  "library": [
+   "factory.panflute"
+  ]
+ },
+ {
+  "name": "Recorder Folk",
+  "family": "Orchestral",
+  "base": "Recorder",
+  "range": [
+   60,
+   96
+  ],
+  "library": [
+   "factory.recorder"
+  ]
+ },
+ {
+  "name": "Ocarina Cave",
+  "family": "Orchestral",
+  "base": "Ocarina",
+  "range": [
+   60,
+   91
+  ],
+  "library": [
+   "factory.ocarina"
+  ]
+ },
+ {
+  "name": "Shakuhachi Mist",
+  "family": "Orchestral",
+  "base": "Shakuhachi",
+  "range": [
+   55,
+   86
+  ],
+  "library": [
+   "factory.shakuhachi"
+  ]
+ },
+ {
+  "name": "Whistler",
+  "family": "Orchestral",
+  "base": "Whistle",
+  "range": [
+   64,
+   96
+  ],
+  "library": [
+   "factory.whistle"
+  ]
+ },
+ {
+  "name": "Synth Violin",
+  "family": "Orchestral",
+  "base": "Violin",
+  "range": [
+   55,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Cello",
+  "family": "Orchestral",
+  "base": "Cello",
+  "range": [
+   36,
+   76
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Flute Section",
+  "family": "Orchestral",
+  "base": "Flute",
+  "range": [
+   60,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Sax",
+  "family": "Orchestral",
+  "base": "Saxophone",
+  "range": [
+   44,
+   80
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Brass Trumpet",
+  "family": "Orchestral",
+  "base": "Trumpet",
+  "range": [
+   52,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Horn Section",
+  "family": "Orchestral",
+  "base": "SynthBrass",
+  "range": [
+   36,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Cathedral Choir",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.choir"
+  ]
+ },
+ {
+  "name": "Choir Close",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.choir"
+  ]
+ },
+ {
+  "name": "Choir Synth Halo",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.choir"
+  ]
+ },
+ {
+  "name": "Synth Choir Ah",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Men of the Hall",
+  "family": "Vocal",
+  "base": "MaleChoir",
+  "range": [
+   36,
+   67
+  ],
+  "library": [
+   "factory.malechoir"
+  ]
+ },
+ {
+  "name": "Women of the Hall",
+  "family": "Vocal",
+  "base": "FemaleChoir",
+  "range": [
+   53,
+   84
+  ],
+  "library": [
+   "factory.femalechoir"
+  ]
+ },
+ {
+  "name": "Boys Choir Clear",
+  "family": "Vocal",
+  "base": "BoysChoir",
+  "range": [
+   55,
+   84
+  ],
+  "library": [
+   "factory.boyschoir"
+  ]
+ },
+ {
+  "name": "Soprano Aria",
+  "family": "Vocal",
+  "base": "SoloSoprano",
+  "range": [
+   60,
+   88
+  ],
+  "library": [
+   "factory.solosoprano"
+  ]
+ },
+ {
+  "name": "Tenor Line",
+  "family": "Vocal",
+  "base": "SoloTenor",
+  "range": [
+   48,
+   76
+  ],
+  "library": [
+   "factory.solotenor"
+  ]
+ },
+ {
+  "name": "Vox Chop Bright",
+  "family": "Vocal",
+  "base": "VoxChop",
+  "range": [
+   48,
+   84
+  ],
+  "library": [
+   "factory.voxchop"
+  ]
+ },
+ {
+  "name": "Vox Chop Synth",
+  "family": "Vocal",
+  "base": "VoxChop",
+  "range": [
+   48,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Vox Chop Pitch",
+  "family": "Vocal",
+  "base": "VoxChop",
+  "range": [
+   55,
+   91
+  ],
+  "library": []
+ },
+ {
+  "name": "Vox Chop Stutter",
+  "family": "Vocal",
+  "base": "VoxChop",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Voice",
+  "family": "Vocal",
+  "base": "Formant",
+  "range": [
+   36,
+   96
+  ],
+  "library": [
+   "factory.formant"
+  ]
+ },
+ {
+  "name": "Formant Talker",
+  "family": "Vocal",
+  "base": "Formant",
+  "range": [
+   43,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Drift",
+  "family": "Vocal",
+  "base": "Formant",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Whisper Breath",
+  "family": "Vocal",
+  "base": "Whisper",
+  "range": [
+   48,
+   79
+  ],
+  "library": [
+   "factory.whisper"
+  ]
+ },
+ {
+  "name": "Synth Whisper",
+  "family": "Vocal",
+  "base": "Whisper",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Throat Drone Song",
+  "family": "Vocal",
+  "base": "ThroatSinging",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.throatsinging"
+  ]
+ },
+ {
+  "name": "Overtone Singer",
+  "family": "Vocal",
+  "base": "ThroatSinging",
+  "range": [
+   36,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Ooh Pad Voice",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Ah Choir Wide",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Low Men Synth Choir",
+  "family": "Vocal",
+  "base": "MaleChoir",
+  "range": [
+   36,
+   64
+  ],
+  "library": []
+ },
+ {
+  "name": "High Women Synth Choir",
+  "family": "Vocal",
+  "base": "FemaleChoir",
+  "range": [
+   55,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Boys Synth Choir",
+  "family": "Vocal",
+  "base": "BoysChoir",
+  "range": [
+   57,
+   86
+  ],
+  "library": []
+ },
+ {
+  "name": "Soprano Synth Line",
+  "family": "Vocal",
+  "base": "SoloSoprano",
+  "range": [
+   60,
+   91
+  ],
+  "library": []
+ },
+ {
+  "name": "Tenor Synth Line",
+  "family": "Vocal",
+  "base": "SoloTenor",
+  "range": [
+   48,
+   76
+  ],
+  "library": []
+ },
+ {
+  "name": "Vocoder Choir",
+  "family": "Vocal",
+  "base": "Formant",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Mm Hum Voice",
+  "family": "Vocal",
+  "base": "Choir",
+  "range": [
+   43,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Deep Kick",
+  "family": "Percussion",
+  "base": "Kick",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Short Kick",
+  "family": "Percussion",
+  "base": "Kick",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Distorted Kick",
+  "family": "Percussion",
+  "base": "Kick",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Boom Kick",
+  "family": "Percussion",
+  "base": "Kick",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Snare",
+  "family": "Percussion",
+  "base": "Snare",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Fat Snare",
+  "family": "Percussion",
+  "base": "Snare",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Snap Clap",
+  "family": "Percussion",
+  "base": "Clap",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Tight Hat",
+  "family": "Percussion",
+  "base": "HiHat",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Open Hat Sizzle",
+  "family": "Percussion",
+  "base": "OpenHat",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Round Tom",
+  "family": "Percussion",
+  "base": "Tom",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Synth Tom",
+  "family": "Percussion",
+  "base": "Tom",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Rim Click",
+  "family": "Percussion",
+  "base": "Rimshot",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Metal Cowbell",
+  "family": "Percussion",
+  "base": "Cowbell",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Crash Wash",
+  "family": "Percussion",
+  "base": "Cymbal",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Ride Ping",
+  "family": "Percussion",
+  "base": "Cymbal",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Shaker Grain",
+  "family": "Percussion",
+  "base": "Shaker",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Conga Tone",
+  "family": "Percussion",
+  "base": "Percussion",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Wood Perc",
+  "family": "Percussion",
+  "base": "Percussion",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Zap Perc",
+  "family": "Percussion",
+  "base": "Percussion",
+  "range": [
+   36,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Library Kick",
+  "family": "Percussion",
+  "base": "Kick",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.kick"
+  ]
+ },
+ {
+  "name": "Library Snare",
+  "family": "Percussion",
+  "base": "Snare",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.snare"
+  ]
+ },
+ {
+  "name": "Library Clap",
+  "family": "Percussion",
+  "base": "Clap",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.clap"
+  ]
+ },
+ {
+  "name": "Library Hat",
+  "family": "Percussion",
+  "base": "HiHat",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.hihat"
+  ]
+ },
+ {
+  "name": "Library Open Hat",
+  "family": "Percussion",
+  "base": "OpenHat",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.openhat"
+  ]
+ },
+ {
+  "name": "Library Tom",
+  "family": "Percussion",
+  "base": "Tom",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tom"
+  ]
+ },
+ {
+  "name": "Library Rim",
+  "family": "Percussion",
+  "base": "Rimshot",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.rimshot"
+  ]
+ },
+ {
+  "name": "Library Cowbell",
+  "family": "Percussion",
+  "base": "Cowbell",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cowbell"
+  ]
+ },
+ {
+  "name": "Library Cymbal",
+  "family": "Percussion",
+  "base": "Cymbal",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cymbal"
+  ]
+ },
+ {
+  "name": "Library Hand Perc",
+  "family": "Percussion",
+  "base": "Percussion",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.percussion"
+  ]
+ },
+ {
+  "name": "Library Shaker",
+  "family": "Percussion",
+  "base": "Shaker",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.shaker"
+  ]
+ },
+ {
+  "name": "Machine Boom Kick",
+  "family": "Percussion",
+  "base": "Kick808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.kick808"
+  ]
+ },
+ {
+  "name": "Machine Snare Snap",
+  "family": "Percussion",
+  "base": "Snare808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.snare808"
+  ]
+ },
+ {
+  "name": "Machine Hat Tick",
+  "family": "Percussion",
+  "base": "Hat808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.hat808"
+  ]
+ },
+ {
+  "name": "Machine Clap Burst",
+  "family": "Percussion",
+  "base": "Clap808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.clap808"
+  ]
+ },
+ {
+  "name": "Machine Cowbell Clang",
+  "family": "Percussion",
+  "base": "Cowbell808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cowbell808"
+  ]
+ },
+ {
+  "name": "Machine Open Hat Hiss",
+  "family": "Percussion",
+  "base": "OpenHat808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.openhat808"
+  ]
+ },
+ {
+  "name": "Machine Rim Tick",
+  "family": "Percussion",
+  "base": "Rimshot808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.rimshot808"
+  ]
+ },
+ {
+  "name": "Machine Clave",
+  "family": "Percussion",
+  "base": "Clave808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.clave808"
+  ]
+ },
+ {
+  "name": "Machine Tom Drop",
+  "family": "Percussion",
+  "base": "Tom808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tom808"
+  ]
+ },
+ {
+  "name": "Machine Conga",
+  "family": "Percussion",
+  "base": "Conga808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.conga808"
+  ]
+ },
+ {
+  "name": "Machine Maraca",
+  "family": "Percussion",
+  "base": "Maraca808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.maraca808"
+  ]
+ },
+ {
+  "name": "Machine Cymbal Shimmer",
+  "family": "Percussion",
+  "base": "Cymbal808",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cymbal808"
+  ]
+ },
+ {
+  "name": "House Machine Kick",
+  "family": "Percussion",
+  "base": "Kick909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.kick909"
+  ]
+ },
+ {
+  "name": "House Machine Snare",
+  "family": "Percussion",
+  "base": "Snare909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.snare909"
+  ]
+ },
+ {
+  "name": "House Machine Hat",
+  "family": "Percussion",
+  "base": "Hat909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.hat909"
+  ]
+ },
+ {
+  "name": "House Machine Clap",
+  "family": "Percussion",
+  "base": "Clap909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.clap909"
+  ]
+ },
+ {
+  "name": "House Machine Ride",
+  "family": "Percussion",
+  "base": "Ride909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.ride909"
+  ]
+ },
+ {
+  "name": "House Machine Open Hat",
+  "family": "Percussion",
+  "base": "OpenHat909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.openhat909"
+  ]
+ },
+ {
+  "name": "House Machine Rim",
+  "family": "Percussion",
+  "base": "Rimshot909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.rimshot909"
+  ]
+ },
+ {
+  "name": "House Machine Tom",
+  "family": "Percussion",
+  "base": "Tom909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tom909"
+  ]
+ },
+ {
+  "name": "House Machine Crash",
+  "family": "Percussion",
+  "base": "Crash909",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.crash909"
+  ]
+ },
+ {
+  "name": "Digital Machine Kick",
+  "family": "Percussion",
+  "base": "Kick707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.kick707"
+  ]
+ },
+ {
+  "name": "Digital Machine Snare",
+  "family": "Percussion",
+  "base": "Snare707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.snare707"
+  ]
+ },
+ {
+  "name": "Digital Machine Hat",
+  "family": "Percussion",
+  "base": "ClosedHat707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.closedhat707"
+  ]
+ },
+ {
+  "name": "Digital Machine Open Hat",
+  "family": "Percussion",
+  "base": "OpenHat707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.openhat707"
+  ]
+ },
+ {
+  "name": "Digital Machine Tom",
+  "family": "Percussion",
+  "base": "Tom707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tom707"
+  ]
+ },
+ {
+  "name": "Digital Machine Cowbell",
+  "family": "Percussion",
+  "base": "Cowbell707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cowbell707"
+  ]
+ },
+ {
+  "name": "Digital Machine Clap",
+  "family": "Percussion",
+  "base": "Clap707",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.clap707"
+  ]
+ },
+ {
+  "name": "Little Machine Kick",
+  "family": "Percussion",
+  "base": "Kick606",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.kick606"
+  ]
+ },
+ {
+  "name": "Little Machine Snare",
+  "family": "Percussion",
+  "base": "Snare606",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.snare606"
+  ]
+ },
+ {
+  "name": "Little Machine Hat",
+  "family": "Percussion",
+  "base": "ClosedHat606",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.closedhat606"
+  ]
+ },
+ {
+  "name": "Little Machine Open Hat",
+  "family": "Percussion",
+  "base": "OpenHat606",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.openhat606"
+  ]
+ },
+ {
+  "name": "Little Machine Tom",
+  "family": "Percussion",
+  "base": "Tom606",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tom606"
+  ]
+ },
+ {
+  "name": "Little Machine Cymbal",
+  "family": "Percussion",
+  "base": "Cymbal606",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cymbal606"
+  ]
+ },
+ {
+  "name": "Trance Gate Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Rolling Up Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Down Cascade",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Bounce Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Triplet Ripple",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Random Sparkle",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Acid Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Pluck Sequence",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Chip Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Dreamy Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Converging Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Pedal Low Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Chance Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Dotted Echo Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Berlin Sequence",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Bell Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Vowel Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Deep Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Hyper Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Random Walk Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Steps Down Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Gated Pad Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Kalimba Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Diverging Sync Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Lo-Fi Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Pedal High Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Ripple Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Octave Jump Arp",
+  "family": "Rhythmic",
+  "base": "Arp",
+  "range": [
+   48,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Minor Chord Pad",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Major Chord Pad",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Seventh Chord Keys",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Major Seven Glow",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Sus Chord",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Fourth Chord",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Power Chord Synth",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Minor Nine Chord",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Diminished Tension",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Add Nine Shimmer",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Future Chords",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Organ Chord",
+  "family": "Rhythmic",
+  "base": "Chord",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Rave Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "House Organ Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Dub Chord Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Trance Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Brass Hit Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Orchestra Hit",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Garage Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Pluck Chord Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Detroit Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Hoover Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Detuned Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Chord Pluck Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Rubber Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Vowel Stab",
+  "family": "Rhythmic",
+  "base": "Stab",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "White Noise Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Saw Pitch Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Hyper Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Siren Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Tension Strings Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Filtered Hiss Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Metal Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Vocal Riser",
+  "family": "Fx",
+  "base": "Riser",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Noise Downlifter",
+  "family": "Fx",
+  "base": "Downlifter",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Pitch Dive",
+  "family": "Fx",
+  "base": "Downlifter",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Sub Drop",
+  "family": "Fx",
+  "base": "Downlifter",
+  "range": [
+   36,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Tape Stop Fall",
+  "family": "Fx",
+  "base": "Downlifter",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Wind Down",
+  "family": "Fx",
+  "base": "Downlifter",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Cinematic Impact",
+  "family": "Fx",
+  "base": "Impact",
+  "range": [
+   36,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Metal Impact",
+  "family": "Fx",
+  "base": "Impact",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Boom Hit",
+  "family": "Fx",
+  "base": "Impact",
+  "range": [
+   36,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Shatter Hit",
+  "family": "Fx",
+  "base": "Impact",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Reverse Swell",
+  "family": "Fx",
+  "base": "Impact",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Noise Sweep",
+  "family": "Fx",
+  "base": "Sweep",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Phaser Sweep",
+  "family": "Fx",
+  "base": "Sweep",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Laser Sweep",
+  "family": "Fx",
+  "base": "Sweep",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Wash Sweep",
+  "family": "Fx",
+  "base": "Sweep",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Dark Matter Drone",
+  "family": "Fx",
+  "base": "Drone",
+  "range": [
+   36,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Signal Drone",
+  "family": "Fx",
+  "base": "Drone",
+  "range": [
+   36,
+   66
+  ],
+  "library": []
+ },
+ {
+  "name": "Machine Hum",
+  "family": "Fx",
+  "base": "Drone",
+  "range": [
+   36,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Night Atmosphere",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Rain Atmosphere",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Space Station",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Ocean Atmosphere",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Haunted Atmosphere",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Forest Atmosphere",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Digital Rain Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Record Dust Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Granular Shimmer",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Comb Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Tape Hiss Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Bitcrush Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Spectral Smear",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Pink Noise Bed",
+  "family": "Fx",
+  "base": "Noise",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Brown Noise Rumble",
+  "family": "Fx",
+  "base": "Noise",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Blue Noise Air",
+  "family": "Fx",
+  "base": "Noise",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Noise Snare Burst",
+  "family": "Fx",
+  "base": "Noise",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Stretched Bell",
+  "family": "Mallet",
+  "base": "Bell",
+  "range": [
+   48,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Glass Spectrum Bell",
+  "family": "Mallet",
+  "base": "Chime",
+  "range": [
+   55,
+   96
+  ],
+  "library": []
+ },
+ {
+  "name": "Gamelan Spectrum",
+  "family": "Mallet",
+  "base": "Gong",
+  "range": [
+   36,
+   79
+  ],
+  "library": []
+ },
+ {
+  "name": "Smeared Saw Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Blurred Choir Pad",
+  "family": "Pad",
+  "base": "ChoirPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Spectral Shift Pad",
+  "family": "Pad",
+  "base": "EvolvingPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Odd Partials Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Sparse Partials Pad",
+  "family": "Pad",
+  "base": "GlassPad",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Spectral Drone Low",
+  "family": "Pad",
+  "base": "DronePad",
+  "range": [
+   28,
+   60
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Mover Lead",
+  "family": "Lead",
+  "base": "VocalLead",
+  "range": [
+   48,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Crushed Spectrum Lead",
+  "family": "Lead",
+  "base": "HardLead",
+  "range": [
+   48,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Tilted Harmonic Lead",
+  "family": "Lead",
+  "base": "SawLead",
+  "range": [
+   48,
+   88
+  ],
+  "library": []
+ },
+ {
+  "name": "Stretch Pluck",
+  "family": "Plucked",
+  "base": "Pluck",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Phase Scatter Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Random Partials Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Time Skew Atmosphere",
+  "family": "Fx",
+  "base": "Atmosphere",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Vocoded Hiss Texture",
+  "family": "Fx",
+  "base": "Texture",
+  "range": [
+   48,
+   72
+  ],
+  "library": []
+ },
+ {
+  "name": "Formant Hold Voice",
+  "family": "Vocal",
+  "base": "Formant",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Spectral Ensemble Strings",
+  "family": "Orchestral",
+  "base": "Strings",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Hollow Organ Spectrum",
+  "family": "Keys",
+  "base": "Organ",
+  "range": [
+   36,
+   84
+  ],
+  "library": []
+ },
+ {
+  "name": "Acoustic Snare Crack",
+  "family": "Percussion",
+  "base": "acousticsnare",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.acousticsnare"
+  ]
+ },
+ {
+  "name": "Acoustic Kick Thud",
+  "family": "Percussion",
+  "base": "acoustickick",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.acoustickick"
+  ]
+ },
+ {
+  "name": "Rack Tom High",
+  "family": "Percussion",
+  "base": "racktom",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.racktom"
+  ]
+ },
+ {
+  "name": "Floor Tom Low",
+  "family": "Percussion",
+  "base": "floortom",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.floortom"
+  ]
+ },
+ {
+  "name": "Ride Bell Wash",
+  "family": "Percussion",
+  "base": "ridecymbal",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.ridecymbal"
+  ]
+ },
+ {
+  "name": "Crash Burst",
+  "family": "Percussion",
+  "base": "crashcymbal",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.crashcymbal"
+  ]
+ },
+ {
+  "name": "Closed Hat Tight",
+  "family": "Percussion",
+  "base": "hihatclosed",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.hihatclosed"
+  ]
+ },
+ {
+  "name": "Open Hat Breath",
+  "family": "Percussion",
+  "base": "hihatopen",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.hihatopen"
+  ]
+ },
+ {
+  "name": "Conga Slap",
+  "family": "Percussion",
+  "base": "conga",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.conga"
+  ]
+ },
+ {
+  "name": "Bongo Pair",
+  "family": "Percussion",
+  "base": "bongo",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.bongo"
+  ]
+ },
+ {
+  "name": "Djembe Bass Tone",
+  "family": "Percussion",
+  "base": "djembe",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.djembe"
+  ]
+ },
+ {
+  "name": "Tabla Bol",
+  "family": "Percussion",
+  "base": "tabla",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tabla"
+  ]
+ },
+ {
+  "name": "Cajon Box",
+  "family": "Percussion",
+  "base": "cajon",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cajon"
+  ]
+ },
+ {
+  "name": "Wood Block Knock",
+  "family": "Percussion",
+  "base": "woodblock",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.woodblock"
+  ]
+ },
+ {
+  "name": "Claves Click",
+  "family": "Percussion",
+  "base": "claves",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.claves"
+  ]
+ },
+ {
+  "name": "Triangle Ting",
+  "family": "Percussion",
+  "base": "triangle",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.triangle"
+  ]
+ },
+ {
+  "name": "Tambourine Jingle",
+  "family": "Percussion",
+  "base": "tambourine",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.tambourine"
+  ]
+ },
+ {
+  "name": "Cowbell Acoustic",
+  "family": "Percussion",
+  "base": "accowbell",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.accowbell"
+  ]
+ },
+ {
+  "name": "Agogo Bells",
+  "family": "Percussion",
+  "base": "agogo",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.agogo"
+  ]
+ },
+ {
+  "name": "Guiro Scrape",
+  "family": "Percussion",
+  "base": "guiro",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.guiro"
+  ]
+ },
+ {
+  "name": "Shaker Acoustic",
+  "family": "Percussion",
+  "base": "acshaker",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.acshaker"
+  ]
+ },
+ {
+  "name": "Cabasa Rattle",
+  "family": "Percussion",
+  "base": "cabasa",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cabasa"
+  ]
+ },
+ {
+  "name": "Caxixi Shake",
+  "family": "Percussion",
+  "base": "caxixi",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.caxixi"
+  ]
+ },
+ {
+  "name": "Castanets Clack",
+  "family": "Percussion",
+  "base": "castanets",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.castanets"
+  ]
+ },
+ {
+  "name": "Vibraslap Rattle",
+  "family": "Percussion",
+  "base": "vibraslap",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.vibraslap"
+  ]
+ },
+ {
+  "name": "Maracas Pair",
+  "family": "Percussion",
+  "base": "maracas",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.maracas"
+  ]
+ },
+ {
+  "name": "Sleigh Bells",
+  "family": "Percussion",
+  "base": "sleighbells",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.sleighbells"
+  ]
+ },
+ {
+  "name": "Finger Cymbals",
+  "family": "Percussion",
+  "base": "fingercymbals",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.fingercymbals"
+  ]
+ },
+ {
+  "name": "Bell Tree Gliss",
+  "family": "Percussion",
+  "base": "belltree",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.belltree"
+  ]
+ },
+ {
+  "name": "Temple Blocks",
+  "family": "Percussion",
+  "base": "templeblocks",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.templeblocks"
+  ]
+ },
+ {
+  "name": "Wooden Fish",
+  "family": "Percussion",
+  "base": "woodfish",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.woodfish"
+  ]
+ },
+ {
+  "name": "Anvil Strike",
+  "family": "Percussion",
+  "base": "anvil",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.anvil"
+  ]
+ },
+ {
+  "name": "Rainstick Fall",
+  "family": "Percussion",
+  "base": "rainstick",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.rainstick"
+  ]
+ },
+ {
+  "name": "Ocean Drum Wash",
+  "family": "Percussion",
+  "base": "oceandrum",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.oceandrum"
+  ]
+ },
+ {
+  "name": "Darbuka Doum",
+  "family": "Percussion",
+  "base": "darbuka",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.darbuka"
+  ]
+ },
+ {
+  "name": "Riq Jingle",
+  "family": "Percussion",
+  "base": "riq",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.riq"
+  ]
+ },
+ {
+  "name": "Frame Drum Pulse",
+  "family": "Percussion",
+  "base": "framedrum",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.framedrum"
+  ]
+ },
+ {
+  "name": "Talking Drum Bend",
+  "family": "Percussion",
+  "base": "talkingdrum",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.talkingdrum"
+  ]
+ },
+ {
+  "name": "Udu Bloop",
+  "family": "Percussion",
+  "base": "udu",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.udu"
+  ]
+ },
+ {
+  "name": "Surdo Boom",
+  "family": "Percussion",
+  "base": "surdo",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.surdo"
+  ]
+ },
+ {
+  "name": "Timbale Ring",
+  "family": "Percussion",
+  "base": "timbale",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.timbale"
+  ]
+ },
+ {
+  "name": "Cuica Squeak",
+  "family": "Percussion",
+  "base": "cuica",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.cuica"
+  ]
+ },
+ {
+  "name": "Berimbau Twang",
+  "family": "Percussion",
+  "base": "berimbau",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.berimbau"
+  ]
+ },
+ {
+  "name": "Chau Gong Swell",
+  "family": "Percussion",
+  "base": "chaugong",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.chaugong"
+  ]
+ },
+ {
+  "name": "Opera Gong High",
+  "family": "Percussion",
+  "base": "operagonghigh",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.operagonghigh"
+  ]
+ },
+ {
+  "name": "Opera Gong Low",
+  "family": "Percussion",
+  "base": "operagonglow",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.operagonglow"
+  ]
+ },
+ {
+  "name": "Wind Gong Shimmer",
+  "family": "Percussion",
+  "base": "windgong",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.windgong"
+  ]
+ },
+ {
+  "name": "Nipple Gong Tone",
+  "family": "Percussion",
+  "base": "nipplegong",
+  "range": [
+   36,
+   72
+  ],
+  "library": [
+   "factory.nipplegong"
+  ]
+ },
+ {
+  "name": "Trailer Boom Hit",
+  "family": "Fx",
+  "base": "trailerboom",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.trailerboom"
+  ]
+ },
+ {
+  "name": "Sub Drop Library",
+  "family": "Fx",
+  "base": "subdrop",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.subdrop"
+  ]
+ },
+ {
+  "name": "Braam Blast",
+  "family": "Fx",
+  "base": "braam",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.braam"
+  ]
+ },
+ {
+  "name": "Metal Hit Clang",
+  "family": "Fx",
+  "base": "metalhit",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.metalhit"
+  ]
+ },
+ {
+  "name": "Glass Shatter",
+  "family": "Fx",
+  "base": "glassshatterhit",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.glassshatterhit"
+  ]
+ },
+ {
+  "name": "Cinematic Stab Hit",
+  "family": "Fx",
+  "base": "cinematicstab",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.cinematicstab"
+  ]
+ },
+ {
+  "name": "Whoosh Into Hit",
+  "family": "Fx",
+  "base": "whooshimpact",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.whooshimpact"
+  ]
+ },
+ {
+  "name": "Reverse Into Hit",
+  "family": "Fx",
+  "base": "reverseimpact",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.reverseimpact"
+  ]
+ },
+ {
+  "name": "Distorted Slam",
+  "family": "Fx",
+  "base": "distortedslam",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.distortedslam"
+  ]
+ },
+ {
+  "name": "Taiko Thunder",
+  "family": "Fx",
+  "base": "taikohit",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.taikohit"
+  ]
+ },
+ {
+  "name": "Anvil Doom Strike",
+  "family": "Fx",
+  "base": "anvilstrike",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.anvilstrike"
+  ]
+ },
+ {
+  "name": "Granular Collapse",
+  "family": "Fx",
+  "base": "granularcollapse",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.granularcollapse"
+  ]
+ },
+ {
+  "name": "Riser Into Impact",
+  "family": "Fx",
+  "base": "riserimpact",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.riserimpact"
+  ]
+ },
+ {
+  "name": "Thunder Crack",
+  "family": "Fx",
+  "base": "thundercrack",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.thundercrack"
+  ]
+ },
+ {
+  "name": "Concrete Slam",
+  "family": "Fx",
+  "base": "concreteslam",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.concreteslam"
+  ]
+ },
+ {
+  "name": "Bell Impact Toll",
+  "family": "Fx",
+  "base": "bellimpact",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.bellimpact"
+  ]
+ },
+ {
+  "name": "Doomsday Hit",
+  "family": "Fx",
+  "base": "doomsdayhit",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.doomsdayhit"
+  ]
+ },
+ {
+  "name": "Impact Stack",
+  "family": "Fx",
+  "base": "impactstack",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.impactstack"
+  ]
+ },
+ {
+  "name": "Hymnal Wash",
+  "family": "Fx",
+  "base": "palehymnal",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.palehymnal"
+  ]
+ },
+ {
+  "name": "Omen Swell",
+  "family": "Fx",
+  "base": "augury",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.augury"
+  ]
+ },
+ {
+  "name": "Glass Wake Drift",
+  "family": "Fx",
+  "base": "glasswake",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.glasswake"
+  ]
+ },
+ {
+  "name": "Wounded Machine",
+  "family": "Fx",
+  "base": "woundmechanism",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.woundmechanism"
+  ]
+ },
+ {
+  "name": "Next Room Muffle",
+  "family": "Fx",
+  "base": "nextroom",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.nextroom"
+  ]
+ },
+ {
+  "name": "Oxide Bloom Texture",
+  "family": "Fx",
+  "base": "oxidebloom",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.oxidebloom"
+  ]
+ },
+ {
+  "name": "Leviathan Groan",
+  "family": "Fx",
+  "base": "leviathan",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.leviathan"
+  ]
+ },
+ {
+  "name": "Shatter Peal",
+  "family": "Fx",
+  "base": "shatterpeal",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.shatterpeal"
+  ]
+ },
+ {
+  "name": "Filament Hum",
+  "family": "Fx",
+  "base": "filament",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.filament"
+  ]
+ },
+ {
+  "name": "Nave Inhale",
+  "family": "Fx",
+  "base": "naveinhale",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.naveinhale"
+  ]
+ },
+ {
+  "name": "Drowned Lyre",
+  "family": "Fx",
+  "base": "drownedlyre",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.drownedlyre"
+  ]
+ },
+ {
+  "name": "Loom Weave",
+  "family": "Fx",
+  "base": "loom",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.loom"
+  ]
+ },
+ {
+  "name": "Held Breath",
+  "family": "Fx",
+  "base": "heldbreath",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.heldbreath"
+  ]
+ },
+ {
+  "name": "Bowed Iron",
+  "family": "Fx",
+  "base": "bowediron",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.bowediron"
+  ]
+ },
+ {
+  "name": "Parallax Drift",
+  "family": "Fx",
+  "base": "parallax",
+  "range": [
+   43,
+   72
+  ],
+  "library": [
+   "factory.parallax"
+  ]
+ },
+ {
+  "name": "Undertow Pull",
+  "family": "Fx",
+  "base": "undertow",
+  "range": [
+   36,
+   60
+  ],
+  "library": [
+   "factory.undertow"
+  ]
+ },
+ {
+  "name": "Dark Pad Library",
+  "family": "Pad",
+  "base": "darkpad",
+  "range": [
+   36,
+   84
+  ],
+  "library": [
+   "factory.darkpad"
+  ]
+ },
+ {
+  "name": "Dark Pad Shimmer Layer",
+  "family": "Pad",
+  "base": "darkpad",
+  "range": [
+   36,
+   84
+  ],
+  "library": [
+   "factory.darkpad"
+  ]
+ },
+ {
+  "name": "Grand Piano Hall",
+  "family": "Keys",
+  "base": "grandpiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.grandpiano"
+  ]
+ },
+ {
+  "name": "Grand Piano Close",
+  "family": "Keys",
+  "base": "grandpiano",
+  "range": [
+   28,
+   96
+  ],
+  "library": [
+   "factory.grandpiano"
+  ]
+ },
+ {
+  "name": "Dark Strings Section",
+  "family": "Orchestral",
+  "base": "darkstrings",
+  "range": [
+   36,
+   84
+  ],
+  "library": [
+   "factory.darkstrings"
+  ]
+ }
+]

@@ -1,0 +1,50 @@
+day = 1052
+title = "Two touches at once"
+minutes = 25
+gate = "ss-1"
+
+[[step]]
+kind = "review"
+item = "day-1051/ss-r1"
+text = "Warm up: the right hand of bars 1–4."
+
+[[step]]
+kind = "read"
+text = """
+Bars 1–8 together. The hands have different touches at the same moment — the right hand joined, the left hand detached. That's harder than it sounds, because hands like to copy each other. Go slowly enough to hear both touches clearly, then let the tempo rise.
+"""
+
+[[step]]
+kind = "try"
+exercise = "ss-1"
+text = "Together, bars 1–8, slowly."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "ss-1"
+text = "In time from ♩ = 48: right hand smooth, left hand short."
+
+[[step]]
+kind = "perform"
+exercise = "read1052"
+text = "Sight-reading in A minor, in 2/4."
+
+[[exercise]]
+id = "ss-1"
+tempo = 60
+meter = [2, 4]
+ladder = { from = 48, to = 60, step = 4 }
+right = "E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, E5 s, C5 s, E5 s | D5 s, C5 s, B4 s, A4 s, G#4 e, E4 e | E5 s, D#5 s, E5 s, C5 s, A4 s, C5 s, E5 s, A5 s | G#5 s, A5 s, G#5 s, E5 s, D5 s, B4 s, G#4 s, B4 s | C5 s, B4 s, C5 s, E5 s, A5 s, B5 s, C6 s, A5 s | F5 s, E5 s, D5 s, F5 s, E5 s, D5 s, C5 s, B4 s"
+left = "A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+B2 e, E2 e, r e | A2 e, C3+E3 e, E2 e, C3+E3 e | E2 e, G#2+D3 e, B1 e, G#2+D3 e | A2 e, C3+E3 e, E2 e, C3+E3 e | D2 e, F2+A2 e, E2 e, G#2+D3 e"
+check = { window = 70, touch = { right = "legato", left = "staccato" } }
+
+[[exercise]]
+id = "read1052"
+tempo = 76
+meter = [2, 4]
+read = { hand = "both", position = "Am", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10521, marks = true }
+check = { window = 90 }

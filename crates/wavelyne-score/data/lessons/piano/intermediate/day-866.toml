@@ -1,0 +1,78 @@
+day = 866
+title = "Night Bus Blues: the last four bars"
+minutes = 25
+gate = "blu-866"
+
+[[step]]
+kind = "review"
+item = "day-865/lan-865"
+text = "Warm up: Lantern Song, bars 13–16."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9 to 12: C7, B flat 7, F7, and the ending. In bar 12 the right hand plays two notes, then a beat of silence, then the last chord on beat four with an accent — and the left hand lands it with you.
+
+The silence is part of the groove. Count it, feel it, and land the last chord exactly together.
+"""
+
+[[step]]
+kind = "try"
+exercise = "blu-r-866"
+text = "Right hand, bars 7–12."
+
+[[step]]
+kind = "try"
+exercise = "blu-866"
+text = "Hands together, bars 9–12."
+
+[[step]]
+kind = "timed"
+exercise = "blu-866"
+text = "In time from ♩ = 80. Land the last chord together."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "stac-866"
+text = "E flat major, hands together, staccato: short and bouncing."
+
+[[step]]
+kind = "perform"
+exercise = "rd-866"
+text = "Sight-reading in six-eight."
+
+[[exercise]]
+id = "blu-r-866"
+tempo = 84
+meter = [4, 4]
+swing = true
+right = "r e, F4 e 1, Ab4 e 2, A4 e 3 ~, A4 q 3, C5 q 5 | D5 e 5, C5 e 4, A4 e 2, F4 e 1 ~, F4 h 1 | r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+check = { window = 70 }
+
+[[exercise]]
+id = "blu-866"
+tempo = 80
+meter = [4, 4]
+ladder = { from = 80, to = 92, step = 4 }
+swing = true
+right = "r e, G4 e 1, Bb4 e 2, C5 e 3 ~, C5 q 3, E5 q 5 > | D5 e 4, C5 e 3, Bb4 e 2, Ab4 e 1 ~, Ab4 h 1 | r e, A4 e 1, C5 e 2, Eb5 e 4 ~, Eb5 e 4, D5 e 3, C5 e 2, A4 e 1 | C5 e 2, F5 e 5 ~, F5 q 5, r q, F4+A4+Eb5 q 1+2+5 >"
+left = "C3 q 5, E3 q 3, G3 q 2, A3 q 1 | Bb2 q 5, D3 q 3, F3 q 2, G3 q 1 | F2 q 5, A2 q 3, C3 q 2, D3 q 1 | F2 q 5, C3 q 1, r q, F2+Eb3 q 5+1 >"
+check = { window = 80 }
+
+[[exercise]]
+id = "stac-866"
+tempo = 88
+ladder = { from = 88, to = 96, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "rd-866"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "D", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8661 }
+check = { window = 80 }

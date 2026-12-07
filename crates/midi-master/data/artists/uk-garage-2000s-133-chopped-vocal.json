@@ -1,0 +1,241 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-garage-2000s-133-chopped-vocal",
+  "type": "artist",
+  "name": "UK Garage 2000s · 133 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "uk-garage"
+  ],
+  "era": "2000-2001",
+  "genres": [
+    "garage",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "uk-garage",
+    "rnb-2000s",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 131,
+      "max": 135,
+      "mode": 133
+    },
+    "keys": {
+      "values": [
+        "Bbm",
+        "Fm",
+        "Cm",
+        "Gm",
+        "Am"
+      ],
+      "weights": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        3
+      ],
+      "anchors": [
+        "1"
+      ],
+      "secondaryAnchor": "3&",
+      "syncopation": 0.85,
+      "offbeat8thShare": 0.7
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": true,
+      "layerClapOffsetMs": [
+        4,
+        12
+      ],
+      "offSnare": {
+        "pos": [
+          "2a",
+          "3e",
+          "3a",
+          "4e"
+        ],
+        "prob": 0.6
+      },
+      "ghost": {
+        "prob": 0.5,
+        "pos": [
+          "1a",
+          "4a"
+        ],
+        "vel": [
+          0.22,
+          0.42
+        ]
+      },
+      "offGridMs": [
+        0,
+        8
+      ]
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.85,
+      "velocities": {
+        "main": [
+          0.58,
+          0.86
+        ],
+        "ghost": [
+          0.2,
+          0.46
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "tambourine",
+        "shaker"
+      ],
+      "placement": "offbeat",
+      "densityPerBar": [
+        4,
+        6
+      ],
+      "gainOffsetDb": -3
+    }
+  },
+  "melody": {
+    "register": [
+      64,
+      86
+    ],
+    "densityPerBar": [
+      6,
+      11
+    ],
+    "structure": "riff_loop",
+    "intervals": {
+      "step": 0.5,
+      "third": 0.34,
+      "leap": 0.16
+    },
+    "contour": {
+      "riff": 0.55,
+      "descend": 0.25,
+      "arch": 0.2
+    },
+    "chordToneBias": 0.85,
+    "octaveJumpProb": 0.1,
+    "articulation": "staccato",
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "chopped_vocal"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.25,
+    "styles": {
+      "values": [
+        "bell_echo"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "iv",
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.58,
+      "ninth": 0.3
+    },
+    "harmonicRhythm": {
+      "values": [
+        "2_bars_per_chord",
+        "vamp",
+        "1_per_bar"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      43
+    ],
+    "glideProb": 0.18,
+    "passingTones": [
+      "P5",
+      "m7"
+    ],
+    "anticipationProb": 0.2
+  }
+}

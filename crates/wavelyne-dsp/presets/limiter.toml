@@ -1,0 +1,993 @@
+# ⛔ Wavelyne Limiter's factory library (TASK-634; the gate: TASK-604, crate::factory::gate).
+# ⚠ Written by scripts/presets/m12-libraries.mjs from its table in scripts/presets/m12/ —
+# edit the table there, then run it (its header has the level-matching loop).
+[library]
+device = "limiter"
+category = "master"
+
+[[preset]]
+name = "Pop Master Bright And Loud"
+tags = { type = ["mastering"], genre = ["pop"], character = ["loud"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.8
+ceiling = -1.0
+release = 80.0
+
+[[preset]]
+name = "Rock Master Driven"
+tags = { type = ["mastering"], genre = ["rock"], character = ["driven"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Release", param = "release" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 2.3
+ceiling = -0.5
+release = 60.0
+
+[[preset]]
+name = "Dubstep Master Crush"
+tags = { type = ["mastering"], genre = ["dubstep"], character = ["crushed"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 1.5
+ceiling = -0.2
+release = 25.0
+lookahead = 0.5
+
+[[preset]]
+name = "Classical Master Peaks Only"
+tags = { type = ["mastering"], genre = ["classical"], character = ["transparent"] }
+macros = [{ label = "Ceiling", param = "ceiling" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 0.5
+ceiling = -1.0
+release = 500.0
+lookahead = 5.0
+
+[[preset]]
+name = "Cinematic Master Dynamic"
+tags = { type = ["mastering"], genre = ["cinematic"], character = ["dynamic"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 6.0
+gain = 1.5
+ceiling = -2.0
+release = 400.0
+
+[[preset]]
+name = "Podcast Master Even"
+tags = { type = ["mastering"], genre = ["podcast"], character = ["even"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 3.0
+ceiling = -2.0
+release = 150.0
+
+[[preset]]
+name = "Multiband Master Even"
+tags = { type = ["multiband"], genre = ["pop"], character = ["balanced"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Separation", param = "separation" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 2.2
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+
+[[preset]]
+name = "Multiband Lows Protected"
+tags = { type = ["multiband"], genre = ["hip-hop"], character = ["deep"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 2.0
+ceiling = -0.5
+release = 120.0
+multiband = 1.0
+crossover1 = 100.0
+crossover2 = 500.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_priority = 6.0
+band2_priority = 2.0
+
+[[preset]]
+name = "Multiband Vocal Forward"
+tags = { type = ["multiband"], genre = ["pop"], character = ["present"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 1.9
+ceiling = -1.0
+release = 90.0
+multiband = 1.0
+crossover1 = 150.0
+crossover2 = 800.0
+crossover3 = 3000.0
+crossover4 = 9000.0
+band2_gain = 1.0
+band3_gain = 1.5
+band2_priority = 3.0
+band3_priority = 4.0
+
+[[preset]]
+name = "Multiband Bright Top Tamed"
+tags = { type = ["multiband"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 2.5
+ceiling = -1.0
+release = 70.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 700.0
+crossover3 = 3500.0
+crossover4 = 9000.0
+band4_gain = -1.5
+band5_gain = -2.0
+band4_priority = -4.0
+band5_priority = -6.0
+
+[[preset]]
+name = "Multiband Wide Separation"
+tags = { type = ["multiband"], genre = ["edm"], character = ["clean"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Separation", param = "separation" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 1.8
+ceiling = -0.5
+release = 50.0
+multiband = 1.0
+separation = 90.0
+crossover1 = 90.0
+crossover2 = 400.0
+crossover3 = 2000.0
+crossover4 = 7000.0
+
+[[preset]]
+name = "Multiband Low Weight Added"
+tags = { type = ["multiband"], genre = ["trap"], character = ["heavy"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 0.9
+ceiling = -0.5
+release = 120.0
+multiband = 1.0
+crossover1 = 80.0
+crossover2 = 400.0
+crossover3 = 2000.0
+crossover4 = 8000.0
+band1_gain = 2.5
+band1_priority = 4.0
+
+[[preset]]
+name = "Multiband Air Lifted"
+tags = { type = ["multiband"], genre = ["pop"], character = ["shiny"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.5
+ceiling = -1.0
+release = 80.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 3000.0
+crossover4 = 10000.0
+band4_gain = 1.0
+band5_gain = 2.5
+band5_priority = 3.0
+
+[[preset]]
+name = "Multiband Mud Held Down"
+tags = { type = ["multiband"], genre = ["rock"], character = ["clean"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 3.0
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 100.0
+crossover2 = 450.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = -2.0
+band2_priority = -5.0
+
+[[preset]]
+name = "Multiband Gentle Linked"
+tags = { type = ["multiband"], genre = ["jazz"], character = ["natural"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 1.5
+ceiling = -1.0
+release = 200.0
+multiband = 1.0
+priority_link = 1.0
+separation = 20.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+
+[[preset]]
+name = "Multiband Smile Push"
+tags = { type = ["multiband"], genre = ["edm"], character = ["hyped"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 0.8
+ceiling = -0.5
+release = 60.0
+multiband = 1.0
+crossover1 = 100.0
+crossover2 = 500.0
+crossover3 = 3000.0
+crossover4 = 9000.0
+band1_gain = 2.0
+band2_gain = -1.0
+band3_gain = -1.0
+band4_gain = 1.0
+band5_gain = 2.0
+band1_priority = 3.0
+band5_priority = 3.0
+
+[[preset]]
+name = "Drum Bus Peak Shave"
+tags = { type = ["drum bus"], genre = ["rock"], character = ["punchy"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Attack", param = "attack" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 1.0
+gain = 3.0
+ceiling = -2.0
+release = 40.0
+attack = 3.0
+
+[[preset]]
+name = "Bass Steady Ceiling"
+tags = { type = ["bass"], genre = ["funk"], character = ["steady"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 3.0
+ceiling = -2.0
+release = 150.0
+
+[[preset]]
+name = "Sub Clip Free"
+tags = { type = ["sub bass"], genre = ["trap"], character = ["heavy"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 4.0
+ceiling = -1.0
+release = 200.0
+lookahead = 5.0
+
+[[preset]]
+name = "Guitar Bus Brick"
+tags = { type = ["guitar bus"], genre = ["metal"], character = ["dense"] }
+macros = [{ label = "Push", param = "gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 3.0
+ceiling = -2.0
+release = 50.0
+
+[[preset]]
+name = "Stem Safety Net"
+tags = { type = ["stem"], genre = ["any"], character = ["transparent"] }
+macros = [{ label = "Ceiling", param = "ceiling" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 0.5
+ceiling = -0.5
+release = 100.0
+
+[[preset]]
+name = "Unlinked Stereo Peaks"
+tags = { type = ["mix bus"], genre = ["any"], character = ["wide"] }
+macros = [{ label = "Release Link", param = "release_link" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+transient_link = 20.0
+release_link = 40.0
+
+[[preset]]
+name = "Warm Finish"
+tags = { type = ["multiband"], genre = ["pop"], character = ["warm"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 0.8
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 2.0
+band2_gain = 1.0
+band4_gain = -1.0
+band5_gain = -1.5
+
+[[preset]]
+name = "Bright Finish"
+tags = { type = ["multiband"], genre = ["pop"], character = ["bright"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -1.0
+band4_gain = 1.5
+band5_gain = 3.0
+
+[[preset]]
+name = "Mid Forward Finish"
+tags = { type = ["multiband"], genre = ["rock"], character = ["forward"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 1.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = 1.5
+band3_gain = 2.0
+band5_gain = -1.0
+
+[[preset]]
+name = "Scooped Finish"
+tags = { type = ["multiband"], genre = ["metal"], character = ["scooped"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 1.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 2.0
+band2_gain = -2.0
+band3_gain = -1.0
+band4_gain = 1.0
+band5_gain = 2.0
+
+[[preset]]
+name = "Low Heavy Finish"
+tags = { type = ["multiband"], genre = ["trap"], character = ["heavy"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 0.6
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 3.5
+
+[[preset]]
+name = "Lean Lows Finish"
+tags = { type = ["multiband"], genre = ["pop"], character = ["lean"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -3.0
+
+[[preset]]
+name = "Air Only Finish"
+tags = { type = ["multiband"], genre = ["pop"], character = ["open"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band5_gain = 3.5
+
+[[preset]]
+name = "Presence Finish"
+tags = { type = ["multiband"], genre = ["rock"], character = ["present"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band3_gain = 2.5
+
+[[preset]]
+name = "Body Finish"
+tags = { type = ["multiband"], genre = ["soul"], character = ["full"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 7.0
+gain = 1.2
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = 2.5
+
+[[preset]]
+name = "Dark Smooth Finish"
+tags = { type = ["multiband"], genre = ["lo-fi"], character = ["dark"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 6.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band4_gain = -2.0
+band5_gain = -3.5
+
+[[preset]]
+name = "Low Mid Cleared Finish"
+tags = { type = ["multiband"], genre = ["hip-hop"], character = ["clean"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = -2.5
+
+[[preset]]
+name = "Upper Mid Eased Finish"
+tags = { type = ["multiband"], genre = ["rock"], character = ["smooth"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 6.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band3_gain = -2.5
+
+[[preset]]
+name = "Vocal Clarity Finish"
+tags = { type = ["multiband"], genre = ["pop"], character = ["clear"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -1.0
+band2_gain = -1.0
+band3_gain = 2.0
+band4_gain = 1.0
+
+[[preset]]
+name = "Club Weight Finish"
+tags = { type = ["multiband"], genre = ["house"], character = ["heavy"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 0.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 3.0
+band2_gain = 1.0
+band3_gain = -1.0
+band5_gain = 1.0
+
+[[preset]]
+name = "Broadcast Even Finish"
+tags = { type = ["multiband"], genre = ["broadcast"], character = ["even"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -1.0
+band3_gain = 1.0
+band5_gain = -1.0
+
+[[preset]]
+name = "Tilt Up Finish"
+tags = { type = ["multiband"], genre = ["edm"], character = ["bright"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 1.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -2.0
+band2_gain = -1.0
+band4_gain = 1.0
+band5_gain = 2.0
+
+[[preset]]
+name = "Tilt Down Finish"
+tags = { type = ["multiband"], genre = ["soul"], character = ["warm"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 7.0
+gain = 1.0
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 2.0
+band2_gain = 1.0
+band4_gain = -1.0
+band5_gain = -2.0
+
+[[preset]]
+name = "Hyped Edges Finish"
+tags = { type = ["multiband"], genre = ["edm"], character = ["hyped"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 0.2
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 3.0
+band3_gain = -1.0
+band5_gain = 3.0
+
+[[preset]]
+name = "Narrow Band Finish"
+tags = { type = ["multiband"], genre = ["lo-fi"], character = ["retro"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 7.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -4.0
+band2_gain = 1.0
+band3_gain = 2.0
+band4_gain = -1.0
+band5_gain = -5.0
+
+[[preset]]
+name = "Sub Trimmed Finish"
+tags = { type = ["multiband"], genre = ["drum and bass"], character = ["tight"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 1.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -1.5
+band2_gain = 0.5
+band5_gain = 0.5
+
+[[preset]]
+name = "Dense Low Ceiling Wall"
+tags = { type = ["mastering"], genre = ["edm"], character = ["dense"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Ceiling", param = "ceiling" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 3.0
+ceiling = -3.0
+release = 40.0
+
+[[preset]]
+name = "Glue Deep Ceiling Squeeze"
+tags = { type = ["effect"], genre = ["lo-fi"], character = ["squeezed"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Ceiling", param = "ceiling" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 7.0
+gain = 3.0
+ceiling = -4.5
+release = 300.0
+
+[[preset]]
+name = "Deep Scoop Finish"
+tags = { type = ["multiband"], genre = ["dubstep"], character = ["scooped"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 0.8
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 3.0
+band2_gain = -1.5
+band3_gain = -1.5
+band5_gain = 1.0
+
+[[preset]]
+name = "Sub Lift Finish"
+tags = { type = ["multiband"], genre = ["trap"], character = ["deep"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 1.2
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 2.5
+band2_gain = -0.5
+band5_gain = -0.5
+
+[[preset]]
+name = "Telephone Band Finish"
+tags = { type = ["multiband"], genre = ["lo-fi"], character = ["retro"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -5.0
+band3_gain = 3.0
+band5_gain = -5.0
+
+[[preset]]
+name = "Gentle Frown Finish"
+tags = { type = ["multiband"], genre = ["jazz"], character = ["mellow"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 6.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -1.0
+band2_gain = 0.5
+band3_gain = 1.0
+band4_gain = 0.5
+band5_gain = -1.0
+
+[[preset]]
+name = "Kick Space Finish"
+tags = { type = ["multiband"], genre = ["house"], character = ["tight"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 1.0
+gain = 1.7
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 1.5
+band2_gain = -1.0
+band4_gain = 0.5
+
+[[preset]]
+name = "Vocal Air Finish"
+tags = { type = ["multiband"], genre = ["r&b"], character = ["bright"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = -0.5
+band3_gain = 1.0
+band4_gain = 2.0
+band5_gain = 1.5
+
+[[preset]]
+name = "Rumble Out Finish"
+tags = { type = ["multiband"], genre = ["any"], character = ["clean"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -4.0
+
+[[preset]]
+name = "Box Out Finish"
+tags = { type = ["multiband"], genre = ["rock"], character = ["open"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = -1.5
+band3_gain = -1.0
+band4_gain = 0.5
+band5_gain = 0.5
+
+[[preset]]
+name = "Mid Focus Finish"
+tags = { type = ["multiband"], genre = ["pop"], character = ["focused"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 4.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band2_gain = -1.0
+band3_gain = 1.5
+band4_gain = -1.0
+
+[[preset]]
+name = "Lifted Finish"
+tags = { type = ["multiband"], genre = ["edm"], character = ["lifted"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 3.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -2.0
+band3_gain = 1.0
+band4_gain = 1.0
+band5_gain = 1.0
+
+[[preset]]
+name = "Upper Mid Forward Finish"
+tags = { type = ["multiband"], genre = ["rock"], character = ["forward"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 5.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band3_gain = 1.5
+band4_gain = 1.5
+
+[[preset]]
+name = "Low Half Lift Finish"
+tags = { type = ["multiband"], genre = ["hip-hop"], character = ["full"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 0.9
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 1.5
+band2_gain = 1.5
+
+[[preset]]
+name = "Low Half Trim Finish"
+tags = { type = ["multiband"], genre = ["folk"], character = ["lean"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 0.0
+gain = 2.5
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = -1.5
+band2_gain = -1.5
+
+[[preset]]
+name = "Weight And Air Finish"
+tags = { type = ["multiband"], genre = ["trap"], character = ["hyped"] }
+macros = [{ label = "Push", param = "gain" }, { label = "Low", param = "band1_gain" }, { label = "High", param = "band5_gain" }]
+provenance = "code:wavelyne-authored"
+[preset.set]
+character = 2.0
+gain = 1.1
+ceiling = -1.0
+release = 100.0
+multiband = 1.0
+crossover1 = 120.0
+crossover2 = 600.0
+crossover3 = 2500.0
+crossover4 = 8000.0
+band1_gain = 2.0
+band5_gain = 2.0

@@ -1,0 +1,40 @@
+day = 11
+title = "The quiet test"
+minutes = 20
+gate = "quiet-balance"
+
+[[step]]
+kind = "read"
+text = """
+Here is a check mixers use every day. Turn your listening volume right down, so low you can barely hear the loop. At that level only the loudest parts still come through. If the melody is among them, the balance has its priorities right; if all you hear is drums and bass, the melody is likely too low.
+
+A second check: play the mix for a moment on something small, a phone speaker or one earbud. Most people will hear your music on something like it. Neither check replaces your main speakers; each shows you something they hide.
+"""
+
+[[step]]
+kind = "make"
+id = "quiet-balance"
+tool = "mixer"
+text = "Balance the loop with faders from the bottom up, the melody first. Then try the quiet test and adjust until the melody survives it: at least 2 LU above every other strip, peaks at −6 dBFS or under."
+start = { style = "rnb-2000s", seed = 11, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "Return your listening volume to its usual place, then rest a minute."
+
+[[step]]
+kind = "make"
+id = "small-speaker"
+tool = "mixer"
+text = "Play the mix for one minute on a phone speaker or a single earbud, if you have one nearby, then a minute on your usual pair. Listen for which parts vanish on the small one."
+minutes = 2
+start = { style = "rnb-2000s", seed = 11, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "vanish-note"
+tool = "notebook"
+text = "Write what survived the quiet test, and what disappeared on the small speaker."
+targets = ["items:2"]

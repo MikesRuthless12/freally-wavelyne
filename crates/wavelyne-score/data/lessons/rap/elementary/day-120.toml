@@ -1,0 +1,69 @@
+day = 120
+title = "Choosing a pocket"
+minutes = 30
+gate = "laid-back-open"
+
+[[step]]
+kind = "read"
+text = """
+You met the **pocket** in Beginner, and on R93 you chose a lean for the concept song and held it. This week you learn to hold a lean without drifting, and to switch it — between sections, between blocks, and on the snare.
+
+**On** the beat: locked to the grid. Square, clear, in control.
+
+**Ahead** of the beat — pushing: each syllable a hair early. It sounds urgent, restless, hungry, like someone with more to say than the bar allows.
+
+**Behind** the beat — laid back: each syllable a hair late. It sounds relaxed, heavy, sure of itself, like someone who has all the time in the world.
+
+The differences are tiny: ten to thirty milliseconds. The ear feels them long before it can name them. The pocket readout under the grid shows your average offset, and which side of the beat it falls on.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Today's beat is **G-funk**: about 95 beats a minute, a hard snare on two and four, shuffled hats, a high, whining synth lead and a deep bass that slides between its notes. It is sunny and unhurried, and its flows very often sit a little behind.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pocket-taps"
+text = "A two-bar flow rhythm. Watch it once on the grid."
+
+[[step]]
+kind = "timed"
+exercise = "pocket-taps"
+reps = 3
+text = "Tap it three times: dead on, then leaning a little late, then a little early. All three pass if you stay steady — the lean is yours to feel."
+
+[[step]]
+kind = "make"
+id = "laid-back-open"
+tool = "flow"
+text = "Start a new song from today's G-funk example. Write bars 1 to 8 of Verse 1 and tap them leaning slightly behind the beat."
+start = { style = "g-funk", seed = 120, song = true }
+targets = ["fits", "pocket:45"]
+
+[[step]]
+kind = "read"
+text = """
+The pocket target passes when your taps average within 45 milliseconds of the grid: room for a deliberate lean, but not for drifting. Read the readout. If it says ahead, you rushed — common when you're thinking about leaning back. If it says behind by more than about 30, the lean may be turning into lateness.
+"""
+
+[[step]]
+kind = "make"
+id = "dead-on"
+tool = "flow"
+text = "Tap the same eight bars again, this time dead on the grid, and compare the readout with your laid-back take."
+targets = ["pocket:30"]
+
+[[step]]
+kind = "make"
+id = "two-readouts"
+tool = "notebook"
+text = "Write both readouts — laid back and dead on — and one line on how the same words felt in each."
+targets = ["items:3"]
+
+[[exercise]]
+id = "pocket-taps"
+tempo = 95
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "e s s e e q e e | e s s e e h" }

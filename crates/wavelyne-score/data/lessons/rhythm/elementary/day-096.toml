@@ -1,0 +1,57 @@
+day = 96
+title = "Two against three on your own"
+minutes = 25
+gate = "two-three-first"
+
+[[step]]
+kind = "review"
+item = "day-092/two-three-bar"
+text = "Warm up: two against three in a bar of three, with the click on every beat."
+
+[[step]]
+kind = "read"
+text = """
+Today the polyrhythm loses its click, in two stages: first the click on beat one only, then the count-in and nothing after it.
+
+Without a click, two against three keeps itself honest if both hands stay even on their own. The right hand's three must be three equal steps; the left hand's two must be two equal steps. If one hand goes uneven, "cold cup of tea" turns lopsided, and you'll hear it at once.
+"""
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "No app, no click: tap two against three on your thighs, as slowly as you like, saying “cold cup of tea”. Then a little faster."
+
+[[step]]
+kind = "timed"
+exercise = "two-three-one"
+text = "The click on beat one only. The right hand's three carries beats two and three."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out, and sit down tall."
+
+[[step]]
+kind = "timed"
+exercise = "two-three-first"
+text = "The count-in, then nothing. Hold the tempo you were given and keep both hands even."
+
+[[step]]
+kind = "perform"
+exercise = "two-three-first"
+text = "One take without stopping, on your own after the count-in."
+
+[[exercise]]
+id = "two-three-one"
+tempo = 60
+meter = [3, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }
+
+[[exercise]]
+id = "two-three-first"
+tempo = 60
+meter = [3, 4]
+click = "first"
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | h. | q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | h. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

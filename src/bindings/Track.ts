@@ -3,10 +3,13 @@ import type { AutomationLane } from "./AutomationLane";
 import type { AutomationMode } from "./AutomationMode";
 import type { CompRegion } from "./CompRegion";
 import type { DeviceChain } from "./DeviceChain";
+import type { DeviceGroup } from "./DeviceGroup";
 import type { DrumLane } from "./DrumLane";
+import type { DrumMap } from "./DrumMap";
 import type { InputRouting } from "./InputRouting";
 import type { OutputRouting } from "./OutputRouting";
 import type { Send } from "./Send";
+import type { StripFx } from "./StripFx";
 import type { TrackId } from "./TrackId";
 import type { TrackKind } from "./TrackKind";
 
@@ -46,6 +49,16 @@ parentId: TrackId | null,
  */
 chain: DeviceChain, 
 /**
+ * ⛔⛔ **THE GROUPS OVER THAT CHAIN** — TASK-102.
+ *
+ * ⚠ **Beside the chain rather than inside it**, because `DeviceChain` is
+ * `#[serde(transparent)]` over its `Vec` and a second field there would
+ * change the shape of every `.wavelyne` ever written. ⚠ `serde(default)`, so
+ * an older build opens a project with groups in it and a newer build opens
+ * one without.
+ */
+deviceGroups: Array<DeviceGroup>, 
+/**
  * Where it takes input from.
  */
 input: InputRouting, 
@@ -65,6 +78,14 @@ gainDb: number,
  * Pan, −1.0 hard left to 1.0 hard right.
  */
 pan: number, 
+/**
+ * ⛔ **The strip's own seven effects** — Low, Mid, High, Room, Echo, Heat
+ * and Pitch Mod. See [`StripFx`].
+ *
+ * ⚠ `serde(default)`, so a `.wavelyne` written before it opens with every
+ * knob at zero — which is exact bypass, so it sounds as it always did.
+ */
+fx: StripFx, 
 /**
  * Whether it is muted.
  */
@@ -90,6 +111,49 @@ monitor: boolean,
  */
 frozen: boolean, 
 /**
+ * ⛔⛔ **LOCKED: ITS NOTES AND CLIPS CANNOT BE CHANGED** — TASK-393A (owner,
+ * 2026-11-02, TASK-390: the sheet tray chip's *Lock* "locks the track").
+ *
+ * ▶ While it is on, every edit that would change what this track plays —
+ * a note in the piano roll or the drum grid, a step in the rack, a clip
+ * placed, moved, trimmed, split, pasted, converted or deleted, a take
+ * recorded into it, a file dropped on it — is refused where it starts:
+ * this machine's own gestures, undos and redos (`Project::commit`,
+ * `History`), naming the track ([`crate::project::ApplyError::Locked`]).
+ * ⛔⛔ A peer's operation is admitted (R1, the M4 code review): it was
+ * asked on the peer's machine, whose own UI refuses it once the lock
+ * arrives, so every machine converges. ⚠ And a take that started while
+ * the track was unlocked lands at Stop (R2).
+ * ⚠ The lock itself, the name, the colour, the fader, the pan, mute and
+ * solo, the devices and the routing stay free: it guards the music, not
+ * the mix.
+ *
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens unlocked —
+ * and a track field ([`crate::op::TrackField::Locked`]), so it is saved,
+ * undone and carried to a room's peers like the mute is.
+ */
+locked: boolean, 
+/**
+ * ⛔⛔ **A CLASSIC'S PART, WHICH STAYS IN WAVELYNE** — FR-118, TASK-408
+ * (Freally Handscore's *only a classic's chords may be dragged*): the
+ * title of the public-domain classic whose melody, counter or bass this
+ * track carries; `None` for every other track.
+ *
+ * ▶ Handscore's melody check locks every part of a classic but its
+ * chords. A classic opened as a project or as lesson material marks the
+ * tracks it lands, and every door that drags a track out of Wavelyne
+ * (`wavelyne_app::dragout`: the arrangement's handles, the Sheets tray's
+ * grip and *Drag all*) refuses a marked one, saying why. ⚠ The track's
+ * own, so it is saved and opened, undone and redone, copied with the track
+ * and carried to a room's peers with it — and no edit takes it off: it is
+ * not a [`crate::op::TrackField`].
+ *
+ * ⚠ `serde(default)` and left out when `None`, so every `.wavelyne`
+ * written before it — and every track that is not a classic's — reads and
+ * writes exactly as it did.
+ */
+classic?: string, 
+/**
  * ⛔ **This track's notes are a DRUM KIT** — TASK-057, FR-021.
  *
  * ⛔ **It is a property of the TRACK, not of a pattern.** A choke group
@@ -103,7 +167,7 @@ frozen: boolean,
  * the only thing that says a track is a kit; when a drum instrument exists,
  * this is what it will set.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 drumKit: boolean, 
 /**
@@ -118,13 +182,25 @@ drumKit: boolean,
  */
 drumLanes: Array<DrumLane>, 
 /**
+ * ⛔⛔ **The Drum Map** — TASK-380B (Freally Handscore's FR-152): which
+ * kit piece each row of an imported drum part plays, **non-destructively**.
+ *
+ * ⛔ The notes stay as they came; `clipwindow::placed_notes` — the one
+ * placement rule — sounds each through this map, so playback, the export
+ * and the stage hear and see the same piece. `None` is no map: every note
+ * plays its own pitch, as it always has.
+ *
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
+ */
+drumMap: DrumMap | null, 
+/**
  * ⛔ **Its automation** — TASK-058, FR-021.
  *
  * ⚠ **In target order, one lane per parameter.** Two lanes for one
  * parameter would be two answers to where the fader is, and whichever a
  * reader found first would win. Checked on apply.
  *
- * ⚠ `serde(default)` so a `.ronin` written before it opens.
+ * ⚠ `serde(default)` so a `.wavelyne` written before it opens.
  */
 automation: Array<AutomationLane>, 
 /**

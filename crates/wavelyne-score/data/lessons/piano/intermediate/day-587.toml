@@ -1,0 +1,47 @@
+day = 587
+title = "Lantern Bourrée by heart"
+minutes = 25
+gate = "bourree-mem-all"
+
+[[step]]
+kind = "review"
+item = "day-586/bourree-mem-1-8"
+text = "Warm up: the first half from memory."
+
+[[step]]
+kind = "read"
+text = "The second half's map: bar 9 is bar 1's shape in G major; bar 11 runs upward in eighths; bar 12 falls to D♯; bars 13–14 repeat bars 1–2; then the new ending, with the sixteenths in bar 15."
+
+[[step]]
+kind = "try"
+exercise = "bourree-mem-9-16"
+memory = true
+text = "Bars 9–16 from memory, the first note of each bar lit."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "perform"
+exercise = "bourree-mem-all"
+memory = true
+text = "The whole Bourrée, from memory."
+
+[[exercise]]
+id = "bourree-mem-9-16"
+tempo = 72
+meter = [4, 4]
+given = "first"
+right = "G5 q 5, D5 e 3, B4 e 2, G4 q 1, B4 e 2, D5 e 3 | E5 q 4, C5 e 2, E5 e 4, D5 q 3, A4 q 1 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, C5 e 3, D5 e 4, E5 e 5, C5 e 3 | A5 e 4, G5 e 3, F#5 e 2, E5 e 1, D#5 q 2, B4 q 1 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+left = "G3 e 1, F#3 e 2, G3 q 1, D3 q 4, B2 q 5 | C3 q 4, E3 q 2, D3 q 3, F#3 q 1 | E3 q 3, G3 q 1, C3 q 5, A2 q 5 | B2 q 5, D#3 q 3, F#3 q 1, B2 q 5 | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 1, E2 q 5, A2 q 2, B2 q 1 | E2 h. 5, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-mem-all"
+tempo = 80
+meter = [4, 4]
+pickup = 1
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1 | E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5 | G5 q 5, D5 e 3, B4 e 2, G4 q 1, B4 e 2, D5 e 3 | E5 q 4, C5 e 2, E5 e 4, D5 q 3, A4 q 1 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, C5 e 3, D5 e 4, E5 e 5, C5 e 3 | A5 e 4, G5 e 3, F#5 e 2, E5 e 1, D#5 q 2, B4 q 1 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4 | E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5 | G3 e 1, F#3 e 2, G3 q 1, D3 q 4, B2 q 5 | C3 q 4, E3 q 2, D3 q 3, F#3 q 1 | E3 q 3, G3 q 1, C3 q 5, A2 q 5 | B2 q 5, D#3 q 3, F#3 q 1, B2 q 5 | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 1, E2 q 5, A2 q 2, B2 q 1 | E2 h. 5, r q"
+check = { window = 70 }

@@ -1,0 +1,72 @@
+day = 568
+title = "Lantern Bourrée"
+minutes = 25
+gate = "bourree-rh-1-8"
+
+[[step]]
+kind = "review"
+item = "day-566/arp566-am"
+text = "Warm up: the A minor arpeggio, hands together."
+
+[[step]]
+kind = "read"
+text = """
+The third piece: **Lantern Bourrée**, a lively Baroque dance in E minor. A **bourrée** is a quick dance in two that starts on an upbeat — here, one beat before bar 1.
+
+Like the Gavotte, it's written in two **voices**: each hand has a melody of its own, and they answer each other. Baroque keyboard music likes clear, bright fingers: quarter notes lightly detached, eighths smooth.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bourree-listen"
+text = "Listen to the whole dance."
+
+[[step]]
+kind = "try"
+exercise = "bourree-rh-1-4"
+text = "The upbeat and bars 1–4, right hand."
+
+[[step]]
+kind = "try"
+exercise = "bourree-rh-5-8"
+text = "Bars 5–8, right hand."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "bourree-rh-1-8"
+text = "The upbeat and bars 1–8, right hand, in time."
+
+[[exercise]]
+id = "bourree-listen"
+tempo = 100
+meter = [4, 4]
+pickup = 1
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1 | E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5 | G5 q 5, D5 e 3, B4 e 2, G4 q 1, B4 e 2, D5 e 3 | E5 q 4, C5 e 2, E5 e 4, D5 q 3, A4 q 1 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, C5 e 3, D5 e 4, E5 e 5, C5 e 3 | A5 e 4, G5 e 3, F#5 e 2, E5 e 1, D#5 q 2, B4 q 1 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 1, D#5 q 2 | E5 e 3, G5 e 5, F#5 e 4, E5 e 3, C5 e 1, A4 e 3, B4 s 4, A4 s 3, G4 s 2, F#4 s 1 | E4 h. 2, r q"
+left = "r q | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 2, B2 q 5, C3 q 4, A2 q 5 | A2 e 5, B2 e 4, C3 e 3, A2 e 5, B2 h 4 | E3 e 5, F#3 e 4, G3 e 3, A3 e 2, B3 q 1, B2 q 5 | A2 q 5, C3 q 3, D3 q 2, F#3 q 1 | G2 q 5, B2 q 3, C3 q 2, D3 q 1 | G2 q 5, D3 q 1, G2 h 5 | G3 e 1, F#3 e 2, G3 q 1, D3 q 4, B2 q 5 | C3 q 4, E3 q 2, D3 q 3, F#3 q 1 | E3 q 3, G3 q 1, C3 q 5, A2 q 5 | B2 q 5, D#3 q 3, F#3 q 1, B2 q 5 | E3 q 3, G3 e 1, F#3 e 2, E3 q 3, B2 q 5 | A2 q 5, C3 q 4, B2 q 5, B3 q 1 | E3 q 1, E2 q 5, A2 q 2, B2 q 1 | E2 h. 5, r q"
+
+[[exercise]]
+id = "bourree-rh-1-4"
+tempo = 72
+meter = [4, 4]
+pickup = 1
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-rh-5-8"
+tempo = 72
+meter = [4, 4]
+right = "E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5"
+check = { window = 80 }
+
+[[exercise]]
+id = "bourree-rh-1-8"
+tempo = 76
+meter = [4, 4]
+pickup = 1
+right = "B4 q 3 | E5 q 5, B4 e 3, G4 e 2, E4 q 1, G4 e 2, B4 e 3 | C5 q 4, A4 e 2, C5 e 4, B4 q 3, F#4 q 1 | G4 e 2, F#4 e 1, G4 e 2, A4 e 3, B4 q 1, E5 q 4 | C5 e 2, B4 e 1, A4 e 3, G4 e 2, F#4 q 1, B4 q 1 | E5 q 3, G5 e 5, F#5 e 4, E5 q 3, B4 q 1 | C5 e 2, D5 e 3, E5 e 4, C5 e 2, A4 q 1, D5 q 4 | B4 e 2, C5 e 3, D5 e 4, B4 e 2, E5 e 5, C5 e 3, A4 q 1 | B4 s 3, A4 s 2, G4 s 1, A4 s 2, G4 q 1, r q, D5 q 5"
+check = { window = 75 }

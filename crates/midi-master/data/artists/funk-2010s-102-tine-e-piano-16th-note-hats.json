@@ -1,0 +1,122 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-2010s-102-tine-e-piano-16th-note-hats",
+  "type": "artist",
+  "name": "Funk 2010s · 102 BPM · tine e-piano, 16th-note hats",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "funk"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "funk",
+    "instrumental",
+    "soul"
+  ],
+  "relatedGenres": [
+    "funk",
+    "neo-soul",
+    "boom-bap"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 88,
+      "max": 118,
+      "mode": 102
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.92,
+        "vel": [
+          0.14,
+          0.32
+        ]
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    },
+    "percs": {
+      "densityPerBar": [
+        1,
+        3
+      ]
+    },
+    "hihat": {
+      "fillDensity": 0.95
+    }
+  },
+  "melody": {
+    "register": [
+      55,
+      82
+    ],
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "intervals": {
+      "step": 0.4,
+      "third": 0.28,
+      "leap": 0.32
+    },
+    "articulation": "staccato",
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "rhodes"
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.5,
+    "styles": {
+      "values": [
+        "answer_lick"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      60
+    ],
+    "glideProb": 0.05,
+    "anticipationProb": 0.45,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M2",
+      "P8",
+      "M3"
+    ]
+  },
+  "chords": {
+    "voicing": {
+      "register": [
+        61,
+        85
+      ]
+    }
+  }
+}

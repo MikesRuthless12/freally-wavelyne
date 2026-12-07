@@ -1,0 +1,35 @@
+day = 311
+title = "Looking back: 6/8"
+minutes = 25
+gate = "silent-311"
+
+[[step]]
+kind = "read"
+text = "Today: six-eight time."
+
+[[step]]
+kind = "review"
+item = "day-287/ships-review"
+text = "I Saw Three Ships."
+
+[[step]]
+kind = "review"
+item = "day-282/row-round"
+text = "Row, Row, Row Your Boat as a round."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "silent-311"
+text = "Silent Night."
+
+[[exercise]]
+id = "silent-311"
+tempo = 66
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 80, balance = 10, pedal = "legato" }

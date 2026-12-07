@@ -1,0 +1,79 @@
+day = 63
+title = "Review: nine weeks"
+minutes = 25
+review = true
+gate = "nine-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: the tune in the bass, naturals, a minuet at sight, changing position, A minor, and the dotted quarter. Today's new piece uses the last two together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-058/natural-read"
+text = "Naturals in G."
+
+[[step]]
+kind = "review"
+item = "day-059/minuet-a"
+text = "The minuet's eight bars."
+
+[[step]]
+kind = "review"
+item = "day-061/minor-tune"
+text = "The first tune in A minor."
+
+[[step]]
+kind = "review"
+item = "day-062/dotted-tune"
+text = "Long-short: the dotted quarter."
+
+[[step]]
+kind = "try"
+exercise = "nine-week-piece"
+text = "A new piece in A minor, both hands. The look first; mark the dotted rhythms in your mind."
+
+[[step]]
+kind = "timed"
+exercise = "nine-week-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "nine-week-piece"
+text = "Perform it: long-short where it's dotted, smooth where it's slurred, no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "nine-week-piece"
+tempo = 76
+meter = [4, 4]
+right = "(E5 q. 5, D5 e 4, C5 q 3, B4 q 2 | A4 h 1), C5 h 3 | (D5 q. 4, C5 e 3, B4 q 2, C5 q 3 | E5 w 5) | (A4 q. 1, B4 e 2, C5 q 3, D5 q 4 | E5 h 5), D5 h 4 | (C5 q 3, B4 e 2, C5 e 3, B4 q 2, G4 q 1 | A4 w 1)"
+left = "A2 w 5 | A2 h 5, E3 h 1 | D3 w 2 | A2 h 5, C3 h 3 | A2 w 5 | C3 h 3, D3 h 2 | E3 w 1 | A2 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 631 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 632 }
+check = { notes = 0.85, window = 100 }

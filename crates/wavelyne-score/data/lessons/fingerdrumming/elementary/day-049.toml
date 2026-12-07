@@ -1,0 +1,74 @@
+day = 49
+title = "Review: ghosts and open hats"
+minutes = 25
+review = true
+gate = "review-groove"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week the snare learned to whisper: ghost notes before, after and between the backbeats, and then under sixteenth hats. Then the open hat moved to the "and" of 2 and to the "a". Today each comes back once, then they meet in one eight-bar groove.
+
+Tomorrow is a checkpoint, so treat today as a calm run-through, not a test.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/ghost-on-the-a"
+text = "Ghost notes on the “a”."
+
+[[step]]
+kind = "review"
+item = "day-044/ghost-after"
+text = "Ghosts on the bounce after the backbeat."
+
+[[step]]
+kind = "review"
+item = "day-045/ghost-between"
+text = "Ghosts either side of the kick on 3."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake both hands out, and roll your shoulders back a few times."
+
+[[step]]
+kind = "review"
+item = "day-046/sixteenth-ghosts"
+text = "Ghosts under sixteenth hats."
+
+[[step]]
+kind = "review"
+item = "day-047/open-and-close"
+text = "Open hats on the “and” of 2 and 4."
+
+[[step]]
+kind = "review"
+item = "day-048/open-on-the-a"
+text = "The open hat on the “a”."
+
+[[step]]
+kind = "read"
+text = """
+The week's groove is four bars played twice, with eighth hats. Each bar has its own ghosts: on the "a"s in bar 1, on the bounce in bar 2, either side of 3 in bar 3, and on the bounce again in bar 4. The hat opens on the "and" of 2 and 4 in bar 2, and on the "a" of 4 in bar 4.
+
+The click is on beat one only. Count the bar numbers, and listen for the three heights all the way through.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "review-groove"
+text = "Follow the sheet and count the bar numbers along with it."
+
+[[step]]
+kind = "perform"
+exercise = "review-groove"
+text = "One take, all eight bars, start to finish."
+
+[[exercise]]
+id = "review-groove"
+tempo = 80
+meter = [4, 4]
+click = "one"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... .... x.x. .... | x... .... x.x. .... | x... .... x... .... | x... .... x... .... | x... .... x.x. ....", snare = ".... X..g .... X..g | .... Xg.. .... Xg.. | .... X..g .g.. X... | .... Xg.. .... X... | .... X..g .... X..g | .... Xg.. .... Xg.. | .... X..g .g.. X... | .... Xg.. .... X...", hat = "x.x. x.x. x.x. x.x. | x.x. x... x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x... x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", openhat = ".... .... .... .... | .... ..x. .... ..x. | .... .... .... .... | .... .... .... ...x | .... .... .... .... | .... ..x. .... ..x. | .... .... .... .... | .... .... .... ...x", sticking = "L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 L2 R2 L1R2 R2 L2R2 L2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L1R2 L2R2 R2 R3  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2 L2  L1R2 R2 L2R2 L2 R2 L1R2 R2 L2R2 L2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L2 R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1R2 L1R2 L2R2 R2 R3" }
+check = { window = 100, accents = "written" }

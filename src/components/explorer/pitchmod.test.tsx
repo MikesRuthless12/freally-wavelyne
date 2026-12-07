@@ -13,7 +13,7 @@
  * 248 rows long, so "it looked fine" is not a check anybody performs.
  */
 
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,9 +30,53 @@ import { useMixer } from '../../state/seam';
 import { Browser } from './Browser';
 
 vi.mock('../../lib/backend', () => ({
+  // ⚠ The real module exports this; a mock that omits it throws
+  // \"No hasBackend export is defined\" as soon as any path reaches it.
+  hasBackend: vi.fn(() => true),
   callBackend: vi.fn(() => Promise.resolve(undefined)),
   callBackendResult: vi.fn(() => Promise.resolve(undefined)),
 }));
+
+const { callBackend } = await import('../../lib/backend');
+
+/**
+ * What `browser_place` answers, which is what the LIST ends up holding.
+ *
+ * ⛔⛔ **THE BROWSER RE-FETCHES ITS PLACE ON EVERY MOUNT**, deliberately — see
+ * the lane effect in `Browser.tsx`, whose ref starts `undefined` so a remount
+ * cannot leave a producer looking at the previous lane's plugins. So seeding
+ * `useBrowser.devices` and answering `undefined` to every command is a fixture
+ * that **empties itself** one microtask after render: the store is overwritten
+ * with `devices ?? []`.
+ *
+ * ⚠ **And that is why this file was the only one that went red.** Its siblings
+ * drive the pills with `fireEvent`, which is synchronous and never lets the
+ * pending fetch resolve; `userEvent` awaits, so the wipe lands between the click
+ * and the assertion. ▶ A gate that only passes because nothing flushed the
+ * microtask queue is a gate passing for the wrong reason — so this answers the
+ * command the way the backend does instead.
+ */
+let served: readonly DeviceRow[] = [];
+
+/**
+ * ⚠ **Lets the mount-time fetch land.** The three tests below that press nothing
+ * would otherwise assert before it resolves and draw React's *"an update was not
+ * wrapped in act"* warning as the state arrived afterwards — the same fetch the
+ * clicking tests flush by awaiting `user.click`.
+ */
+const settle = async (): Promise<void> => {
+  await act(async () => {
+    await Promise.resolve();
+  });
+};
+
+/** Puts a set of rows behind `browser_place`, the way the backend serves them. */
+function serve(devices: readonly DeviceRow[]): void {
+  served = devices;
+  vi.mocked(callBackend).mockImplementation((command: string) =>
+    Promise.resolve(command === 'browser_place' ? [...served] : undefined),
+  );
+}
 
 /** One row, with the two fields these tests care about. */
 function device(name: string, pitchMod: boolean): DeviceRow {
@@ -44,9 +88,15 @@ function device(name: string, pitchMod: boolean): DeviceRow {
     // name — so *Flute* survived a search for "c" through its family and the
     // test failed for a reason that had nothing to do with the pill.
     whatItIs: pitchMod ? 'Strings & Winds' : 'Struck',
+    domain: 'instrument',
     canHear: true,
     needsSample: false,
     pitchMod,
+    // ⚠ The tag axes. These tests are about the pitch-mod pill, so the values
+    // only have to be present and consistent — a pitched instrument holds a
+    // line, a struck one is percussion.
+    family: pitchMod ? 'Orchestral' : 'Percussion',
+    roles: pitchMod ? ['melody'] : ['percussion'],
   };
 }
 
@@ -65,6 +115,7 @@ const DEVICES: readonly DeviceRow[] = [
 ];
 
 beforeEach(() => {
+  serve(DEVICES);
   useBrowser.setState({
     home: { places: [], roots: [], kits: [] },
     // ⚠ **A history whose cursor sits on the place**, rather than a `view`
@@ -85,6 +136,7 @@ beforeEach(() => {
       totalLatencySamples: 0,
       totalLatencyMs: 0,
       collapsed: false,
+      groups: [],
       drops: [],
     },
   });
@@ -92,11 +144,13 @@ beforeEach(() => {
 });
 
 describe('the pitch-modulation pill', () => {
-  it('starts unpressed, showing both halves of the roster', () => {
+  it('starts unpressed, showing both halves of the roster', async () => {
     // ⛔ **`null` is the default and it is "both".** A browser that opened
     // filtered would hide 157 instruments from a producer who never asked it to.
     render(<Browser />);
-    expect(screen.getByTestId('browser-pitchmod-any')).toHaveAttribute('aria-pressed', 'true');
+    await settle();
+    // ⚠ THE LAYOUT PASS (TASK-437I): the pills are one segmented switch, so `aria-checked`.
+    expect(screen.getByTestId('browser-pitchmod-any')).toHaveAttribute('aria-checked', 'true');
     for (const row of DEVICES) {
       expect(screen.getByText(row.name)).toBeInTheDocument();
     }
@@ -135,20 +189,22 @@ describe('the pitch-modulation pill', () => {
     const withPitch = screen.getByTestId('browser-pitchmod-with');
 
     await user.click(withPitch);
-    expect(withPitch).toHaveAttribute('aria-pressed', 'true');
+    expect(withPitch).toHaveAttribute('aria-checked', 'true');
     expect(screen.queryByText('Marimba')).not.toBeInTheDocument();
 
     await user.click(withPitch);
-    expect(withPitch).toHaveAttribute('aria-pressed', 'false');
+    expect(withPitch).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByTestId('browser-pitchmod-any')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByText('Marimba')).toBeInTheDocument();
   });
 
-  it('marks the rows that have it and only those', () => {
+  it('marks the rows that have it and only those', async () => {
     // ⛔ **The half of the question the pill does not answer.** A filter only
     // helps somebody who already knows to look for one; this is what tells a
     // producer who is just scrolling. ⚠ Drawn on the ones that HAVE it — an
     // absent mark beside an inert knob reads the same way as a "no" mark would.
     render(<Browser />);
+    await settle();
     const marks = screen.getAllByRole('img', { name: 'Pitch mod' });
     expect(marks).toHaveLength(2);
 
@@ -175,14 +231,17 @@ describe('the pitch-modulation pill', () => {
     expect(screen.queryByText('Flute')).not.toBeInTheDocument();
   });
 
-  it('is absent where the question does not apply', () => {
+  it('is absent where the question does not apply', async () => {
     // ⛔ **Not disabled — absent.** An effect rack has no pitch to modulate, so
     // a pill there could only ever answer "none of these". This project refuses
     // controls that can only fail.
+    // ⚠ **Both ends, because the browser re-reads on mount** — see `serve`.
+    serve([device('Wavelyne EQ', false), device('Wavelyne Compressor', false)]);
     useBrowser.setState({
-      devices: [device('Whetstone', false), device('Vise', false)],
+      devices: [device('Wavelyne EQ', false), device('Wavelyne Compressor', false)],
     });
     render(<Browser />);
+    await settle();
     expect(screen.queryByTestId('browser-pitchmod-pills')).not.toBeInTheDocument();
   });
 });

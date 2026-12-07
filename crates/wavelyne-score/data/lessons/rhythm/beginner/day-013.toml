@@ -1,0 +1,65 @@
+day = 13
+title = "Eighths on the move"
+minutes = 25
+gate = "eighth-walk"
+
+[[step]]
+kind = "review"
+item = "day-012/first-eighths"
+text = "Warm up: yesterday's eighths, counted “one-and, two-and”."
+
+[[step]]
+kind = "read"
+text = """
+Today the eighths come in longer runs: four in a row, then six. A run of eighths is where rushing creeps in, because the finger enjoys going quickly. Your count is the brake: "one-and-two-and", every word the same distance apart.
+
+Play the eighths lightly, from the finger, with the key only just coming up between them. A small movement is a quick and even one.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eighth-walk"
+slow = true
+text = "Slowly first: runs of eighths that walk between longer notes."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-walk"
+text = "Count out loud. After each run, land the next note exactly on its beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake your hands out, and take three slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+Now yesterday's rhythm, with the click only on beats two and four. Eighths are harder to keep even when the click is quieter, so count the "and"s as clearly as the numbers.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "eighths-two-four"
+text = "Click on two and four only: you carry beats one and three, and every “and” between."
+
+[[step]]
+kind = "perform"
+exercise = "eighth-walk"
+text = "Today's rhythm in one take, the runs even and the beats steady."
+
+[[exercise]]
+id = "eighth-walk"
+tempo = 72
+meter = [4, 4]
+click = "all"
+ladder = { from = 60, to = 72, step = 4 }
+rhythm = { key = "C4", pattern = "e e e e q q | h e e q | q e e rq q | e e q h | q e e e e q | h rq q | e e e e e e q | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "eighths-two-four"
+tempo = 66
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q e e q | e e q h | q e e q q | e e e e h | q q e e q | h e e q | e e q e e q | w" }
+check = { window = 120, held = 0.8 }

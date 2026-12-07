@@ -1,0 +1,89 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jazz-1950s-120-alto-sax",
+  "type": "artist",
+  "name": "Jazz 1950s · 120 BPM · alto sax",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jazz"
+  ],
+  "era": "1959–1961",
+  "genres": [
+    "jazz",
+    "free jazz",
+    "avant-garde jazz"
+  ],
+  "relatedGenres": [
+    "jazz"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 109,
+      "max": 120,
+      "mode": 120
+    }
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "ride"
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "v"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      }
+    ],
+    "maxChords": 2,
+    "chordDurationBeats": [
+      8,
+      64
+    ]
+  },
+  "melody": {
+    "phraseBars": 3,
+    "timbreHint": "alto_sax"
+  },
+  "bassline": {
+    "rhythm": "pedal_vamp"
+  },
+  "arrangement": {
+    "structures": [
+      {
+        "sections": [
+          "hook",
+          "hook",
+          "bridge",
+          "bridge",
+          "verse",
+          "hook",
+          "outro"
+        ],
+        "weight": 3
+      }
+    ],
+    "sectionRules": {
+      "verse": {
+        "parts": [
+          "drums",
+          "bassline",
+          "melody"
+        ]
+      }
+    }
+  }
+}

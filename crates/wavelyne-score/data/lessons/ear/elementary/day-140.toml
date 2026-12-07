@@ -1,0 +1,45 @@
+day = 140
+title = "Review: new keys, full range"
+minutes = 25
+review = true
+gate = "prog-g-long"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought B flat major and G minor, hidden sevenths, syncopation across two bars, octave-wide four-bar tunes and long minor tunes with nothing lit. Visit each, then hear eight-chord progressions in G.
+"""
+
+[[step]]
+kind = "review"
+item = "day-134/tune-bb"
+text = "Tunes in B flat."
+
+[[step]]
+kind = "review"
+item = "day-136/chord-seventh-or-not"
+text = "Triad or seventh?"
+
+[[step]]
+kind = "review"
+item = "day-137/clap-sync-two"
+text = "Syncopation across two bars."
+
+[[step]]
+kind = "review"
+item = "day-139/tune-am-long-unlit"
+text = "Long minor tunes, nothing lit."
+
+[[step]]
+kind = "break"
+text = "A short rest."
+
+[[step]]
+kind = "ask"
+exercise = "prog-g-long"
+text = "Eight chords in G: play the bass line back. Listen in two phrases of four."
+
+[[exercise]]
+id = "prog-g-long"
+tempo = 76
+ear = { kind = "progression", seed = 1401, count = 3, key = "G", progressions = ["I vi IV V I IV V I", "I V vi IV I IV V I", "I IV I V vi IV V I"], range = ["E2", "E5"] }

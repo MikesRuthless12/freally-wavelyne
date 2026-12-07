@@ -1,0 +1,65 @@
+day = 865
+title = "Lantern Song, bars 13–16"
+minutes = 25
+gate = "lan-865"
+
+[[step]]
+kind = "review"
+item = "day-864/blu-864"
+text = "Warm up: the blues, bars 1–4."
+
+[[step]]
+kind = "read"
+text = """
+The last phrase. In bar 14 the A flat chord turns minor: C becomes C flat for the second half of the bar. Play that second chord a little softer and let the change be heard — a shadow passing over.
+
+Then slow down through bars 15 and 16 (a *ritardando*) and hold the last chord until the sound has almost gone. The course follows your slowing.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lan-r-865"
+text = "Right hand, bars 13–16: two voicings in bar 14, the top note singing each time."
+
+[[step]]
+kind = "try"
+exercise = "lan-865"
+text = "Hands together, slowing at the end."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "lan-865"
+text = "In time from ♩ = 54; let the last two bars slow."
+
+[[step]]
+kind = "perform"
+exercise = "rd-865"
+text = "Sight-reading in F sharp minor."
+
+[[exercise]]
+id = "lan-r-865"
+tempo = 56
+meter = [4, 4]
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, Bb5 e 5 | Eb5+C6 h 1+5, Eb5+Cb6 h 1+5 | G5 q. 3, Bb5 e 5, F5 q. 2, D5 e 1 | G4+Eb5 w 1+5"
+check = { window = 70, top = 10 }
+
+[[exercise]]
+id = "lan-865"
+tempo = 54
+meter = [4, 4]
+ladder = { from = 54, to = 62, step = 4 }
+rit = 2
+right = "Bb4 q 1, Eb5 q 2, G5 q. 4, Bb5 e 5 | Eb5+C6 h 1+5, Eb5+Cb6 h 1+5 | G5 q. 3, Bb5 e 5, F5 q. 2, D5 e 1 | G4+Eb5 w 1+5"
+left = "Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2 | Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2, Ab2 e 5, Eb3 e 2, Ab3 e 1, Eb3 e 2 | Bb2 e 5, Eb3 e 2, G3 e 1, Eb3 e 2, Bb2 e 5, F3 e 2, Ab3 e 1, F3 e 2 | Eb2 e 5, Bb2 e 2, Eb3 e 1, Bb2 e 2, Eb2 h 5"
+check = { window = 70, pedal = "legato" }
+
+[[exercise]]
+id = "rd-865"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "F#m", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8651 }
+check = { window = 80 }

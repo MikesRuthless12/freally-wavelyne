@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "funk-1990s-110-electric-piano",
+  "type": "artist",
+  "name": "Funk 1990s · 110 BPM · electric piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "funk"
+  ],
+  "era": "1992-2017",
+  "genres": [
+    "funk",
+    "acid jazz",
+    "disco",
+    "soul"
+  ],
+  "relatedGenres": [
+    "funk",
+    "house",
+    "dance-pop",
+    "neo-soul"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 98,
+      "max": 124,
+      "mode": 110
+    },
+    "scales": {
+      "values": [
+        "dorian",
+        "mixolydian",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.82,
+        "vel": [
+          0.16,
+          0.34
+        ]
+      }
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      84
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "timbreHint": "electric_piano"
+  },
+  "bassline": {
+    "followRootsProb": 0.3,
+    "rhythm": "independent_riff",
+    "register": [
+      28,
+      60
+    ],
+    "anticipationProb": 0.45,
+    "glideProb": 0.1,
+    "passingTones": [
+      "P5",
+      "m7",
+      "M3",
+      "P8"
+    ]
+  },
+  "chords": {
+    "voicing": {
+      "register": [
+        61,
+        85
+      ]
+    }
+  }
+}

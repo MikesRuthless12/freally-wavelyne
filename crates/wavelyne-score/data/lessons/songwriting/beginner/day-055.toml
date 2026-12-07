@@ -1,0 +1,42 @@
+day = 55
+title = "Reading the whole grade"
+minutes = 30
+gate = "report"
+
+[[step]]
+kind = "read"
+text = """
+You've met most of the hit-readiness grade's twelve checks one at a time. Here they are together, in three groups. None is a prediction; each is a measurement of a craft habit.
+
+**The arrangement**: hook returns (three choruses), chorus early (by a minute), intro length (under about 15 seconds), variety (three kinds of section and a clip that returns), contrast (the chorus set apart from the verses), and **tempo** — the song's speed inside its style's usual range.
+
+**The parts**: hook strength (a repeating figure and a lift), range (10 to 19 semitones) and contour (mostly steps, not too many repeats).
+
+**The words**: **syllables** (at least eight lines in ten fitting their bars, no word split by a rest), rhyme (half the lines rhyming with a neighbour) and refrain (a line that comes back).
+"""
+
+[[step]]
+kind = "make"
+id = "report"
+tool = "lyrics"
+text = "Open song 1 and read every check in its grade. Pick the three notes that would change the song most, and fix them one at a time."
+minutes = 14
+start = { style = "pop-2020s", seed = 101, song = true }
+targets = ["grade:syllables", "grade:tempo", "grade:variety"]
+
+[[step]]
+kind = "break"
+text = "A short break: stand, stretch, breathe."
+
+[[step]]
+kind = "read"
+text = """
+A grade is a map, not a destination. A ballad might fail *chorus early* and be exactly as slow as it should be. A chant-like chorus might fail *contour* on purpose. When a check measures something you chose, mark it intended and move on; when it shows you something you didn't notice, that's what it's for.
+"""
+
+[[step]]
+kind = "make"
+id = "report-notes"
+tool = "notebook"
+text = "Three lines: the three notes you acted on, and what each change did. Save 'Song 1 – report'."
+targets = ["items:3"]

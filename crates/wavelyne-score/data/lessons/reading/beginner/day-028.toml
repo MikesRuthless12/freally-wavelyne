@@ -1,0 +1,86 @@
+day = 28
+title = "Review: four weeks"
+minutes = 25
+review = true
+gate = "four-week-piece"
+
+[[step]]
+kind = "read"
+text = """
+Four weeks of reading. This week your hands came together: one holding, both moving, columns down the page, a tune over its bass. Today, a look back and a new piece to perform.
+"""
+
+[[step]]
+kind = "review"
+item = "day-024/hold-piece-2"
+text = "The left hand moving under held notes."
+
+[[step]]
+kind = "review"
+item = "day-025/parallel-piece"
+text = "Both hands moving together."
+
+[[step]]
+kind = "review"
+item = "day-026/column-piece-2"
+text = "Columns, in three."
+
+[[step]]
+kind = "review"
+item = "day-027/melody-bass"
+text = "The tune singing over its bass."
+
+[[step]]
+kind = "try"
+exercise = "four-week-piece"
+text = "A new eight-bar piece: the full look first — time, each hand's place, shape, length. Then read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "four-week-piece"
+text = "In time with the click."
+
+[[step]]
+kind = "break"
+text = "A short rest before the performance."
+
+[[step]]
+kind = "perform"
+exercise = "four-week-piece"
+text = "Perform it straight through: steady beat, the tune on top, no stopping."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading for two hands."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "And one more."
+
+[[step]]
+kind = "read"
+text = """
+Two Days left in this section: a longer piece tomorrow, then a checkpoint. Keep the daily sight-reading going — it's the part that grows fastest with practice.
+"""
+
+[[exercise]]
+id = "four-week-piece"
+tempo = 63
+meter = [4, 4]
+right = "G4 q 5, E4 q 3, F4 q 4, D4 q 2 | E4 h 3, C4 h 1 | D4 q 2, E4 q 3, F4 q 4, G4 q 5 | E4 w 3 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | E4 q 3, F4 q 4, D4 h 2 | E4 q 3, C4 q 1, D4 q 2, G4 q 5 | C4 w 1"
+left = "C3 h 5, E3 h 3 | C3 w 5 | G3 h 1, F3 h 2 | C3 h 5, G3 h 1 | E3 h 3, G3 h 1 | C3 h 5, G3 h 1 | C3 h 5, G3 h 1 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 281 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 282 }
+check = { notes = 0.8, window = 150 }

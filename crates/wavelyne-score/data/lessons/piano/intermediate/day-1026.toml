@@ -1,0 +1,61 @@
+day = 1026
+title = "The Lullaby as a duet"
+minutes = 25
+gate = "lu-acc"
+
+[[step]]
+kind = "timed"
+exercise = "c1026"
+text = "Warm up: C major in contrary motion, two octaves."
+
+[[step]]
+kind = "read"
+text = """
+The famous **Lullaby** in three, as a duet. Rocking music asks for the gentlest accompaniment: first the stage sings and you rock the cradle underneath, then you take the tune.
+
+Keep the first beat of each bar a little deeper than the other two, like a cradle swinging.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lu-acc"
+text = "You play the harmony; the stage sings."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "lu-acc"
+text = "In time, gently."
+
+[[step]]
+kind = "timed"
+exercise = "lu-tune"
+text = "Swap: the tune is yours."
+
+[[exercise]]
+id = "c1026"
+tempo = 100
+ladder = { from = 88, to = 104, step = 4 }
+scale = { key = "C", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "lu-acc"
+tempo = 76
+along = "right"
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "both"
+check = { window = 70 }
+
+[[exercise]]
+id = "lu-tune"
+tempo = 76
+along = "left"
+classic = "brahms-lullaby"
+bars = [1, 17]
+hands = "both"
+check = { window = 70 }

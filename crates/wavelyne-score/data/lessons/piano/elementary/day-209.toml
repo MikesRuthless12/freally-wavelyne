@@ -1,0 +1,40 @@
+day = 209
+title = "Sight-reading, both hands together"
+minutes = 25
+gate = "sight-g2"
+
+[[step]]
+kind = "review"
+item = "day-208/molly"
+text = "Warm up: Molly Malone."
+
+[[step]]
+kind = "read"
+text = "Grade 2 sight-reading has both hands together, and the right hand may move outside its five-finger position. Keep the same routine — key, time, starting notes, rhythms, high and low — and add one more question: *where do the hands move?*"
+
+[[step]]
+kind = "try"
+exercise = "sight-g2"
+text = "Four bars, both hands, in G."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-g2-3"
+text = "A performance take: four bars in three."
+
+[[exercise]]
+id = "sight-g2"
+tempo = 60
+read = { hand = "both", position = "G", bars = 4, lengths = ["q", "h", "e"], range = 7, seed = 2091 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-g2-3"
+tempo = 60
+meter = [3, 4]
+read = { hand = "both", position = "C", bars = 4, lengths = ["q", "h", "h."], range = 7, seed = 2092 }
+check = { window = 100 }

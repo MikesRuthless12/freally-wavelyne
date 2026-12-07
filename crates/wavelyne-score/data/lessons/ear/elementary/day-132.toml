@@ -1,0 +1,49 @@
+day = 132
+title = "Chords down low"
+minutes = 25
+gate = "chord-low"
+
+[[step]]
+kind = "review"
+item = "day-131/tune-octave-am"
+text = "Warm up: octave-wide minor tunes."
+
+[[step]]
+kind = "read"
+text = """
+Chords sound thicker down low, and their colours blur: close notes in the bass rumble together. That is why bass parts usually play single notes and leave the chords to the middle of the piano.
+
+Today every kind of chord, in every position, sits lower than before — some deep in the bass. Listen past the rumble for the colour. If it's hard, imagine the same chord an octave or two higher, where you know it well, and answer from there.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "chord-low"
+memory = true
+text = "Listen to a few chords down low."
+
+[[step]]
+kind = "ask"
+exercise = "chord-low"
+text = "Play the lit note, then the chord above it, in the position you heard."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands and let your shoulders drop."
+
+[[step]]
+kind = "ask"
+exercise = "clap-four-bars-b"
+text = "Four-bar rhythms."
+
+[[exercise]]
+id = "chord-low"
+tempo = 72
+given = "first"
+ear = { kind = "chord", seed = 1321, count = 8, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["C2", "C5"] }
+
+[[exercise]]
+id = "clap-four-bars-b"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 1322, count = 4, rhythms = ["q q e e q h. q q. e e e q w", "e e q q e e q. e h s s s s q q q h h", "q e q e q q e q e q e. s q h w", "h re e q q q h re e e e q q h. rq", "s e s q q q e s s q h q q. e q w"] }

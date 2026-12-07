@@ -1,0 +1,15 @@
+{
+  "note": "Written by npm run art:renders; checked by art:renders:check.",
+  "files": {
+    "studio_dark.hdr": {
+      "bytes": 186967,
+      "sha256": "7f1ed1451d49efb754195ee85e93feb715aa73caa4487851d4861075bbe34fcd",
+      "ground": "#090c09"
+    },
+    "studio_light.hdr": {
+      "bytes": 174408,
+      "sha256": "a602ea42e2eba1c23b997d2348d25ed34ff5cd1f27e91a473ba7c6617c092f8d",
+      "ground": "#eef1ec"
+    }
+  }
+}

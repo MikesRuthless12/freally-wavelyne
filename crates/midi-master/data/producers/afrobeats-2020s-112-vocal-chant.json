@@ -1,0 +1,141 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "afrobeats-2020s-112-vocal-chant",
+  "type": "producer",
+  "name": "Afrobeats 2020s · 112 BPM · vocal chant",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "afrobeats"
+  ],
+  "era": "2021-present",
+  "genres": [
+    "producer",
+    "afrobeats",
+    "street-pop",
+    "fuji",
+    "amapiano"
+  ],
+  "relatedGenres": [
+    "afrobeats",
+    "amapiano",
+    "afro-house"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 103,
+      "max": 113,
+      "mode": 112
+    },
+    "keys": {
+      "values": [
+        "Am",
+        "G"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "major",
+        "major_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        4,
+        2,
+        2
+      ]
+    },
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2a"
+      ],
+      "syncopation": 0.42,
+      "tresilloBias": 0.2
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "transient": "medium"
+    },
+    "percs": {
+      "lanes": [
+        "tomLow",
+        "tomHigh",
+        "cowbell",
+        "shaker",
+        "conga"
+      ],
+      "densityPerBar": [
+        7,
+        12
+      ],
+      "gainOffsetDb": -2
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "8t"
+      ],
+      "velocityRampRange": [
+        58,
+        104
+      ],
+      "descendProb": 0.4,
+      "gapProb": 0.4,
+      "grouping": [
+        "even"
+      ],
+      "pitchWalk": 3
+    }
+  },
+  "melody": {
+    "register": [
+      58,
+      78
+    ],
+    "densityPerBar": [
+      3,
+      6
+    ],
+    "structure": "call_response",
+    "motifPitchCount": [
+      3,
+      6
+    ],
+    "loopVerbatim": true,
+    "timbreHint": "vocal_chant"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.12,
+      "seventh": 0.52,
+      "ninth": 0.36
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.78,
+    "register": [
+      28,
+      45
+    ],
+    "glideProb": 0.4,
+    "anticipationProb": 0.4
+  }
+}

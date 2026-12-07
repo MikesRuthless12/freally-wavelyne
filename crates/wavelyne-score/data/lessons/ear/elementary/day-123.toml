@@ -1,0 +1,49 @@
+day = 123
+title = "E minor, every progression"
+minutes = 25
+gate = "prog-em-all"
+
+[[step]]
+kind = "review"
+item = "day-122/tune-four-f-wide"
+text = "Warm up: long tunes in F."
+
+[[step]]
+kind = "read"
+text = """
+Every minor progression and ending you know, in E minor: the backbone, the dramatic VI, the slow build of i–iv–VI–V, and the surprise V to VI.
+
+Home is E minor, iv is A minor, V is B major, VI is C major. The bass line starts on the E below Middle C. Listen for the bright D sharp in V — it marks the moments of greatest pull towards home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-em-all"
+memory = true
+text = "Listen to a few progressions in E minor."
+
+[[step]]
+kind = "ask"
+exercise = "prog-em-all"
+text = "Four chords in E minor: play the bass line back."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "clap-three-quick-b"
+text = "Quick rhythms in three."
+
+[[exercise]]
+id = "prog-em-all"
+tempo = 72
+ear = { kind = "progression", seed = 1231, count = 5, key = "Em", progressions = ["i iv V i", "i VI iv V", "i iv VI V", "i iv V VI"], range = ["G2", "G5"] }
+
+[[exercise]]
+id = "clap-three-quick-b"
+tempo = 80
+meter = [3, 4]
+given = "first"
+ear = { kind = "rhythm", seed = 1232, count = 6, rhythms = ["s s s s q q", "q. e q", "e e s s s s q", "h e e", "q e. s q", "e. s e. s q", "q s s s s q"] }

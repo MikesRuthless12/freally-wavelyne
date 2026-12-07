@@ -3,6 +3,7 @@ import type { ClipLanding } from "./ClipLanding";
 import type { CutAt } from "./CutAt";
 import type { FadeCurve } from "./FadeCurve";
 import type { Marker } from "./Marker";
+import type { PaletteKind } from "./PaletteKind";
 import type { TempoMark } from "./TempoMark";
 import type { TimeSigMark } from "./TimeSigMark";
 
@@ -10,7 +11,7 @@ import type { TimeSigMark } from "./TimeSigMark";
  * ⛔ **Every edit the arrangement can make, as one door.**
  *
  * ⚠ Internally tagged and `camelCase`, like every other type that crosses the
- * seam — see `ronin_project::op` for why the wire shape is decided once.
+ * seam — see `wavelyne_project::op` for why the wire shape is decided once.
  */
 export type ArrangementEdit = { "do": "moveClips", 
 /**
@@ -92,15 +93,15 @@ clip: string,
 /**
  * Whether it is muted.
  */
-muted: boolean, } | { "do": "setClipLoop", 
+muted: boolean, } | { "do": "setClipsMuted", 
 /**
- * Which clip.
+ * Which clips.
  */
-clip: string, 
+clips: Array<string>, 
 /**
- * Whether it repeats.
+ * Whether they are muted.
  */
-loopEnabled: boolean, } | { "do": "setClipFades", 
+muted: boolean, } | { "do": "setClipFades", 
 /**
  * Which clip.
  */
@@ -176,7 +177,106 @@ startTick: number,
 /**
  * How long it is.
  */
-lengthTicks: number, } | { "do": "setTrackHeight", 
+lengthTicks: number, 
+/**
+ * ⛔⛔ **Which notes to point at, or `None` for a new empty
+ * pattern.**
+ *
+ * ⚠ A [`MidiSourceId`](wavelyne_project::id::MidiSourceId), so the
+ * clip is a **live reference**: place it twice and one edit to the
+ * source changes both placements. That is the whole of TASK-037A and
+ * the reason *Make unique* exists to break it on purpose.
+ */
+source: string | null, } | { "do": "placeRackPattern", 
+/**
+ * Which pattern.
+ */
+pattern: string, 
+/**
+ * Where on the timeline.
+ */
+startTick: number, } | { "do": "paintClips", 
+/**
+ * What the picker's entry is.
+ */
+kind: PaletteKind, 
+/**
+ * Its id, as the picker lists it.
+ */
+id: string, 
+/**
+ * The lane it is painted on. ⚠ A Pattern Rack pattern's rows have their
+ * own tracks, so it reads only the starts.
+ */
+track: string, 
+/**
+ * Where each copy starts.
+ */
+starts: Array<number>, } | { "do": "mergePatterns", 
+/**
+ * The clips, on one track.
+ */
+clips: Array<string>, } | { "do": "stretchClip", 
+/**
+ * Which clip.
+ */
+clip: string, 
+/**
+ * Where it starts now.
+ */
+startTick: number, 
+/**
+ * How long it is now.
+ */
+lengthTicks: number, } | { "do": "cloneTrack", 
+/**
+ * Which track.
+ */
+track: string, } | { "do": "autoNameTrack", 
+/**
+ * Which track.
+ */
+track: string, } | { "do": "groupClips", 
+/**
+ * The clips, two or more.
+ */
+clips: Array<string>, } | { "do": "ungroupClips", 
+/**
+ * The clips.
+ */
+clips: Array<string>, } | { "do": "moveTrack", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * Which way.
+ */
+step: number, } | { "do": "insertTime", 
+/**
+ * Where the room opens.
+ */
+at: number, 
+/**
+ * How much room.
+ */
+ticks: number, } | { "do": "deleteTime", 
+/**
+ * Where the span starts.
+ */
+from: number, 
+/**
+ * Where it ends.
+ */
+to: number, } | { "do": "setTracksHeight", 
+/**
+ * Which tracks.
+ */
+tracks: Array<string>, 
+/**
+ * How tall, in pixels.
+ */
+height: number, } | { "do": "setTrackHeight", 
 /**
  * Which track.
  */
@@ -200,7 +300,19 @@ track: string,
 /**
  * Which group, or nothing.
  */
-parent: string | null, } | { "do": "setLength", 
+parent: string | null, } | { "do": "setTrackLocked", 
+/**
+ * Which track.
+ */
+track: string, 
+/**
+ * Whether its notes and clips are locked.
+ */
+locked: boolean, } | { "do": "setAudioMidiBalance", 
+/**
+ * Where the slider is.
+ */
+balance: number, } | { "do": "setLength", 
 /**
  * How far it runs now.
  */
@@ -234,10 +346,18 @@ map: Array<TimeSigMark>, } | { "do": "rerollSeed",
  */
 seed: number, } | { "do": "setSnap", 
 /**
- * The grid, in ticks.
+ * The mode, as its token.
  */
-ticks: number, } | { "do": "setMetronome", 
+mode: string, } | { "do": "setMetronome", 
 /**
  * Whether it clicks.
+ */
+on: boolean, } | { "do": "setMixerView", 
+/**
+ * The view, as its token: one of `wavelyne_project::project::MIXER_VIEWS`.
+ */
+view: string, } | { "do": "setMasterEffects", 
+/**
+ * Whether the master's effects play.
  */
 on: boolean, };

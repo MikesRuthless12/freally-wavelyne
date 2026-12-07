@@ -1,0 +1,89 @@
+day = 54
+title = "Short, and strong"
+minutes = 25
+gate = "accent-tune"
+
+[[step]]
+kind = "review"
+item = "day-053/slur-tune"
+text = "Warm up: the phrases joined by slurs."
+
+[[step]]
+kind = "read"
+text = """
+Two more signs that change how a note is played. Listen first: a tune played short and bouncing, then one with a few notes leaning hard.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "staccato-tune"
+memory = true
+text = "Listen: every note short, with air between."
+
+[[step]]
+kind = "read"
+text = """
+A dot above or below a note head means **staccato**: short and detached, the key let go well before the next note. The beat doesn't change — only the note gets shorter, and the gap is silence.
+
+The sign **>** over a note is an **accent**: play that note clearly louder than its neighbours. It points at the note like an arrow.
+"""
+
+[[step]]
+kind = "try"
+exercise = "staccato-tune"
+text = "Every note in this tune is staccato: bounce off each key, keeping the beat even."
+
+[[step]]
+kind = "timed"
+exercise = "staccato-tune"
+text = "In time, short and crisp."
+
+[[step]]
+kind = "break"
+text = "Let your wrists go floppy and shake them gently."
+
+[[step]]
+kind = "try"
+exercise = "accent-tune"
+text = "Find the accents in your look, then play: those notes stand out, the rest stay even."
+
+[[step]]
+kind = "timed"
+exercise = "accent-tune"
+text = "In time. Only the marked notes louder."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G. The look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "staccato-tune"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 1, B4 q 3, A4 q 2, C5 q 4 | B4 q 3, D5 q 5, B4 h 3 | C5 q 4, A4 q 2, B4 q 3, G4 q 1 | A4 q 2, F#4 q 1, G4 h 1"
+check = { touch = "staccato" }
+
+[[exercise]]
+id = "accent-tune"
+tempo = 72
+meter = [4, 4]
+right = "G4 q 1 >, A4 q 2, B4 q 3, G4 q 1 | D5 h 5 >, B4 h 3 | C5 q 4 >, B4 q 3, A4 q 2, C5 q 4 | B4 h 3, A4 h 2 | G4 q 1 >, B4 q 3, D5 q 5 >, B4 q 3 | C5 q 4, A4 q 2, B4 h 3 | A4 q 2 >, G4 q 1, A4 q 2, F#4 q 1 | G4 w 1"
+left = "G2 w 5 | G2 w 5 | C3 w 2 | D3 w 1 | G2 w 5 | C3 w 2 | D3 w 1 | G2 w 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 69
+sight = { seed = 541 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 69
+sight = { seed = 542 }
+check = { notes = 0.85, window = 120 }

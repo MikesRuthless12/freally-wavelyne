@@ -1,0 +1,85 @@
+day = 7
+title = "Review: the first week"
+minutes = 25
+review = true
+gate = "week-one-tune"
+
+[[step]]
+kind = "read"
+text = """
+Every seventh Day is a review Day. Coming back to what you learned a few days ago, after a little time away, is what makes it stick. Today: the week's exercises one by one, then a new short tune over all three strings.
+"""
+
+[[step]]
+kind = "review"
+item = "day-002/high-e-steps"
+text = "E, F and G on the high E."
+
+[[step]]
+kind = "review"
+item = "day-003/two-strings"
+text = "B to G across two strings."
+
+[[step]]
+kind = "review"
+item = "day-004/four-fingers"
+text = "The four-finger walk."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the guitar down, shake out your hands, and roll your shoulders."
+
+[[step]]
+kind = "review"
+item = "day-005/ode-tune"
+text = "Ode to Joy."
+
+[[step]]
+kind = "review"
+item = "day-006/saints-tune"
+text = "When the Saints, pickup and all."
+
+[[step]]
+kind = "read"
+text = """
+In a performance you keep going, whatever happens. If a note goes wrong, don't stop to fix it: keep counting and put the next note on its beat. A listener notices a stopped tune far more than one wrong note.
+
+Today's tune is new: eight bars over the G, B and high E strings, using every note you know. Look through the TAB first and find the places where it changes string.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-one-tune"
+view = "front"
+text = "Eight bars, from the open G up to the high G and home again."
+
+[[step]]
+kind = "try"
+exercise = "week-one-tune"
+text = "Wait mode first, to learn the notes."
+
+[[step]]
+kind = "timed"
+exercise = "week-one-tune"
+text = "Play it through in time, counting out loud."
+
+[[step]]
+kind = "perform"
+exercise = "week-one-tune"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's your first week: the open strings, eight fretted notes on three strings, and three tunes. Next week the hand learns to hold several strings at once: your first chords.
+"""
+
+[[exercise]]
+id = "week-one-tune"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "pick"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "3:0 q, 3:2 q 2, 2:0 q, 2:1 q 1 | 2:3 h 3, 2:1 h 1 | 2:0 q, 2:1 q 1, 2:3 q 3, 1:0 q | 1:1 h 1, 1:0 h | 1:3 q 3, 1:1 q 1, 1:0 q, 2:3 q 3 | 2:1 q 1, 2:3 q 3, 2:0 h | 3:2 q 2, 2:0 q, 2:1 q 1, 3:2 q 2 | 3:0 w"
+check = { window = 150 }

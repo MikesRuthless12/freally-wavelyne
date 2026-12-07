@@ -1,0 +1,85 @@
+day = 125
+title = "Two octaves: the whole neck"
+minutes = 25
+gate = "two-octave-am"
+
+[[step]]
+kind = "review"
+item = "day-124/shuffle-fills"
+text = "Warm up: the shuffle with fills."
+
+[[step]]
+kind = "read"
+text = """
+The scale shapes you know cover one octave. To go higher, the hand **shifts**: it plays part of the scale in one position, then moves up and plays the rest in another. A smooth shift is quick and quiet: the thumb travels with the hand, and the finger that lands first is already the right one for its note.
+
+First, **G major** over two octaves, from the E string's fret 3 to the G string's fret 12: the first octave in the second position, then a shift to the seventh position on the A, and a last small shift with the index at the top.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-octave-g"
+view = "side"
+text = "G major, two octaves up and back down."
+
+[[step]]
+kind = "try"
+exercise = "two-octave-g"
+text = "Wait mode: practise each shift until it's quiet."
+
+[[step]]
+kind = "timed"
+exercise = "two-octave-g"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your fretting arm."
+
+[[step]]
+kind = "read"
+text = """
+Now **A minor** over two octaves, from the E string's fret 5 to the G string's fret 14: the first octave in the minor shape at the fifth position, then a shift to the ninth position for the second, with a stretch to fret 14 at the top. Up there the frets are close together: the fingers almost touch.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-octave-am"
+view = "side"
+text = "A minor, two octaves up and back down."
+
+[[step]]
+kind = "timed"
+exercise = "two-octave-am"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-octave-am"
+text = "One take, every shift smooth."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 125: two octaves and the whole neck. Tomorrow is the review Day for the triplets week.
+"""
+
+[[exercise]]
+id = "two-octave-g"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 96, step = 6 }
+bass = "4:3 e 2, 4:5 e 4, 3:2 e 1, 3:3 e 2, 3:5 e 4, 2:2 e 1, 2:4 e 3, 2:5 e 4 | 2:7 e 1, 2:9 e 3, 2:10 e 4, 1:7 e 1, 1:9 e 3, 1:11 e 1, 1:12 e 2, 1:11 e 1 | 1:9 e, 1:7 e, 2:10 e, 2:9 e, 2:7 e, 2:5 e, 2:4 e, 2:2 e | 3:5 e, 3:3 e, 3:2 e, 4:5 e, 4:3 q, r q"
+check = { window = 90 }
+
+[[exercise]]
+id = "two-octave-am"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 96, step = 6 }
+bass = "4:5 e 1, 4:7 e 3, 4:8 e 4, 3:5 e 1, 3:7 e 3, 3:8 e 4, 2:5 e 1, 2:7 e 3 | 2:9 e 1, 2:10 e 2, 2:12 e 4, 1:9 e 1, 1:10 e 2, 1:12 e 4, 1:14 e 4, 1:12 e | 1:10 e, 1:9 e, 2:12 e, 2:10 e, 2:9 e, 2:7 e, 2:5 e, 3:8 e | 3:7 e, 3:5 e, 4:8 e, 4:7 e, 4:5 q, r q"
+check = { window = 90 }

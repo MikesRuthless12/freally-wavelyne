@@ -1,0 +1,81 @@
+day = 5
+title = "Notes that lean, notes that rest"
+minutes = 25
+gate = "lean-tune"
+
+[[step]]
+kind = "review"
+item = "day-004/numbers-tune-g"
+text = "Warm up: the number tune in G."
+
+[[step]]
+kind = "read"
+text = """
+Not every scale degree feels the same. **1, 3 and 5** feel settled: they are the notes of the home chord, and a melody can rest on them. The others **lean**:
+
+7 leans hard up to 1 — only a half step away. 4 leans down to 3, another half step. 2 slips to 1 (or up to 3). 6 sinks to 5.
+
+A good melody is a walk between leaning notes and resting ones. The lean makes you want the next note; the rest gives it to you.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lean-home"
+text = "Each leaning note, then where it wants to go: 7 to 1, 4 to 3, 2 to 1, 6 to 5. Hold the first note and feel the pull before you let it fall."
+
+[[step]]
+kind = "read"
+text = """
+Your left hand can play by number too. A **bassline** on 1, 4 and 5 is the floor of countless songs. In C, those are C, F and G. Here the 4 and 5 sit below the 1, so the bass moves only a short way.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bass-145"
+text = "Left hand: 1, 4, 5, 1 — C, F, G, C — four even beats on each."
+
+[[step]]
+kind = "timed"
+exercise = "bass-145"
+text = "The bassline with the click. Lock each note to the beat, like a drummer's kick."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and roll your wrists in slow circles."
+
+[[step]]
+kind = "read"
+text = """
+Now put both together. The stage plays the bass; you play a melody above it that leans and lands: a 4 falling to 3, a 6 falling to 5, and a 7 that rises home to 1 at the very end.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lean-tune"
+text = "Right hand over the stage's bass. In the last two bars, hold the B (7) and let it rise to C (1)."
+
+[[step]]
+kind = "timed"
+exercise = "lean-tune"
+text = "In time with the bass. Listen for that final 7 to 1: the strongest pull in the scale."
+
+[[exercise]]
+id = "lean-home"
+tempo = 60
+meter = [4, 4]
+right = "B3 h, C4 h | F4 h, E4 h | D4 h, C4 h | A4 h, G4 h"
+
+[[exercise]]
+id = "bass-145"
+tempo = 72
+meter = [4, 4]
+left = "C3 q, C3 q, C3 q, C3 q | F2 q, F2 q, F2 q, F2 q | G2 q, G2 q, G2 q, G2 q | C3 w"
+
+[[exercise]]
+id = "lean-tune"
+tempo = 72
+meter = [4, 4]
+along = "left"
+right = "G4 q, E4 q, F4 q, E4 q | A4 q, F4 q, A4 q, G4 q | F4 q, D4 q, B3 h | C4 w"
+left = "C3 w | F2 w | G2 w | C3 w"
+check = { hand = "right" }

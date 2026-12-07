@@ -1,0 +1,53 @@
+day = 102
+title = "The second meaning"
+minutes = 30
+gate = "verse-two"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a receipt found in a pocket weeks later. The faded print, the fold lines, what was bought, the afternoon it brings back."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+In verse 2 the refrain has to mean its second thing, with every word unchanged. Two moves make that happen.
+
+First, the situation moves: a later time, a new place, someone else in the room. Second, the hinge is rebuilt so the listener can only hear the new meaning. Before *keep the change* the second time, a hinge like *you cut your hair and quit the night shift* turns three words about money into a wish.
+
+If the second meaning arrives as a small surprise, so much the better, as long as the listener gets it on the first hearing.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-two"
+tool = "lyrics"
+minutes = 12
+start = { style = "pop-2020s", seed = 101, song = true }
+text = "Open Lyric eleven and duplicate the first Verse, so the melody comes with it. Write verse 2 so the refrain, word for word, can only mean its second thing."
+targets = ["grade:refrain", "lines:verse:4", "pov:verse:second", "fits"]
+
+[[step]]
+kind = "break"
+text = "Walk to a window and back, saying the two hinge lines out loud, one after the other."
+
+[[step]]
+kind = "read"
+text = "Play both Verses and listen to the refrain twice. If it sounds the same both times, the hinge needs the work, not the refrain. If it sounds like a joke, ask whether the song wants a smile there: a turning refrain can be sad, sly or plain."
+
+[[step]]
+kind = "make"
+id = "second-hinge"
+tool = "lyrics"
+text = "Rewrite the hinge of verse 2 until the second meaning is the only one that fits. Keep the refrain exactly as it is, every word and every mark."
+targets = ["grade:refrain", "fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version called *Two meanings*. One line: what in verse 2 makes the listener hear the refrain afresh."
+targets = ["words:12"]

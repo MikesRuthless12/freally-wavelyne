@@ -1,0 +1,75 @@
+day = 54
+title = "Phrygian: minor with a flat 2"
+minutes = 25
+gate = "phrygian-riff"
+
+[[step]]
+kind = "review"
+item = "day-053/lydian-float"
+text = "Warm up: the Lydian float over F."
+
+[[step]]
+kind = "read"
+text = """
+**Phrygian** is the white keys from E: E F G A B C D E. Beside E natural minor (which has F♯), one note differs: Phrygian has **F** — a lowered 2nd, only a half step above home.
+
+That half step sits right on top of the home note, and it's dark and tense. Heavy rock and metal riffs, a lot of drill and dark trap, and flamenco-flavoured music all lean on it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "phrygian-scale"
+text = "E Phrygian, up and down. The very first step, E to F, is a half step: that's the Phrygian shadow."
+
+[[step]]
+kind = "try"
+exercise = "phrygian-riff"
+text = "Left hand: a heavy riff on E, with F a half step above it. Short, low and steady."
+
+[[step]]
+kind = "timed"
+exercise = "phrygian-riff"
+text = "The riff in time. Keep the eighths tight and the rests clean."
+
+[[step]]
+kind = "break"
+text = "Stand up and let your arms swing loosely."
+
+[[step]]
+kind = "read"
+text = """
+In chords, Phrygian's home is minor (E minor — the 3- of C), and the chord a half step above home is major (F — the 4 of C). Rocking between them, **3- 4 3- 4**, is the Phrygian sound in a single move.
+"""
+
+[[step]]
+kind = "try"
+exercise = "phrygian-chords"
+text = "E Phrygian, charted in C: 3- 4 3- 4, then 3- 2- 4 3-. E minor is home."
+
+[[step]]
+kind = "chart"
+style = "trap"
+seed = 54
+text = "Find this chart's home chord and the chord most often beside it. Are their roots a half step apart, a whole step, or further?"
+
+[[step]]
+kind = "timed"
+exercise = "phrygian-chords"
+text = "The Phrygian chords in time. Let the F chord press down on the E minor."
+
+[[exercise]]
+id = "phrygian-scale"
+tempo = 72
+meter = [4, 4]
+right = "E4 q, F4 q, G4 q, A4 q | B4 q, C5 q, D5 q, E5 q | D5 q, C5 q, B4 q, A4 q | G4 q, F4 q, E4 h"
+
+[[exercise]]
+id = "phrygian-riff"
+tempo = 84
+meter = [4, 4]
+left = "E2 e, E2 e, F2 q, E2 e, E2 e, r q | E2 e, E2 e, F2 q, G2 q, F2 q | E2 e, E2 e, F2 q, E2 e, E2 e, r q | D2 q, F2 q, E2 h"
+
+[[exercise]]
+id = "phrygian-chords"
+tempo = 76
+chords = { key = "C", numbers = "3- 4 3- 4 3- 2- 4 3-", hand = "left", pattern = "blocked" }

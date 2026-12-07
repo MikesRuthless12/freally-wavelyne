@@ -1,0 +1,42 @@
+day = 93
+title = "Lines that start late"
+minutes = 30
+gate = "late"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a dripping tap. The gap between the drops, the plink in the sink, the stain it's made, lying awake counting."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+Where a phrase starts says something too. A line that starts right on beat one sounds sure of itself. A line that starts after a rest sounds hesitant, as if the singer took a breath to decide. A line that starts before the bar line leans in, eager to be heard.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "late-start"
+text = "The same four notes twice: first starting on beat one, then starting after a beat's rest and squeezed into the rest of the bar. Listen to the second phrase hesitate."
+
+[[step]]
+kind = "make"
+id = "late"
+tool = "lyrics"
+start = { style = "neo-soul", seed = 92, song = true }
+text = "Open Lyric ten. In the part editor, move the first notes of two Verse lines later so each line starts after a rest, then make the words fit their bars again."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "read"
+text = "Play the Verse. Do the late lines sound like someone choosing their words? Put the hesitation where the feeling is most uncertain, and keep at least one line starting firmly on the beat for contrast."
+
+[[exercise]]
+id = "late-start"
+tempo = 84
+meter = [4, 4]
+right = "E4 q, D4 q, C4 q, D4 q | E4 h, r h | r q, E4 q, D4 e, C4 e, D4 q | E4 h, r h"
+check = { window = 150 }

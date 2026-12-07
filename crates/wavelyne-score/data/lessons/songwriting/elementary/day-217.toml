@@ -1,0 +1,29 @@
+day = 217
+title = "Review: the club track"
+minutes = 25
+review = true
+gate = "club-review"
+
+[[step]]
+kind = "read"
+text = "Review Day, and the end of the genre modules. Play the club track and describe it in craft words."
+
+[[step]]
+kind = "make"
+id = "club-review"
+tool = "song"
+minutes = 9
+text = "Play the club track from start to finish, then Check its drop and its build."
+targets = ["energy:hook:verse", "bars:hook:16", "grade:hookStrength"]
+
+[[step]]
+kind = "make"
+id = "club-describe"
+tool = "notebook"
+minutes = 5
+text = "Three sentences: what the build does, what the drop's hook does, what the breakdown holds back."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = "Next week: writing to a brief, with a deadline."

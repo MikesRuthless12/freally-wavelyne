@@ -1,0 +1,76 @@
+day = 40
+title = "Approach notes: walking into the next chord"
+minutes = 25
+gate = "approach-scale"
+
+[[step]]
+kind = "review"
+item = "day-039/bass-tones"
+text = "Warm up: the chord-tone bassline."
+
+[[step]]
+kind = "read"
+text = """
+An **approach note** is a note just before a chord change that leads into the next root — a step above it or a step below. It isn't a chord tone; it's a signpost pointing at where the music goes next. Put it on the last beat of the bar.
+
+It can come from the scale (a whole or half step, in key) or from outside it (always a half step: a **chromatic** approach). Scale approaches sound smooth; chromatic ones sound slinkier.
+"""
+
+[[step]]
+kind = "try"
+exercise = "approach-scale"
+text = "1 6- 4 5 1 in C. Each bar's last note steps into the next root: B to A, G to F, F♯ to G, B to C."
+
+[[step]]
+kind = "timed"
+exercise = "approach-scale"
+text = "In time, with the stage's chords above. Let the fourth beat lean forward."
+
+[[step]]
+kind = "break"
+text = "Rest your hands on your knees and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Chromatic approaches are always a half step from the target: from below (B to C, E to F) or from above (D♭ to C, A♭ to G). One black key can lead you into anything.
+"""
+
+[[step]]
+kind = "try"
+exercise = "approach-chromatic"
+text = "2- 5 1 6- in C, with half-step approaches: A♭ into G, D♭ into C, G♯ into A. Hear each one tip into the next chord."
+
+[[step]]
+kind = "chart"
+style = "boom-bap"
+seed = 40
+text = "Pick two chords side by side in this chart. Name the second one's root, then the notes a half step above and below it: either could lead in."
+
+[[step]]
+kind = "timed"
+exercise = "approach-chromatic"
+text = "In time. The approach notes are short and light; the roots land firmly."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Choose 1 4 5 1 in any key and walk a bass through it: the root on beat one, chord tones after it, and an approach note into every change."
+
+[[exercise]]
+id = "approach-scale"
+tempo = 76
+meter = [4, 4]
+along = "right"
+right = "E4+G4+C5 w | E4+A4+C5 w | F4+A4+C5 w | D4+G4+B4 w | E4+G4+C5 w"
+left = "C3 q, E3 q, G3 q, B2 q | A2 q, C3 q, E3 q, G2 q | F2 q, A2 q, C3 q, F#2 q | G2 q, B2 q, D3 q, B2 q | C3 w"
+check = { hand = "left" }
+
+[[exercise]]
+id = "approach-chromatic"
+tempo = 76
+meter = [4, 4]
+along = "right"
+right = "F4+A4+C5 w | F4+G4+B4 w | E4+G4+C5 w | E4+A4+C5 w"
+left = "D3 q, F3 q, A2 q, Ab2 q | G2 q, B2 q, D3 q, Db3 q | C3 q, E3 q, G2 q, G#2 q | A2 q, E2 q, A2 h"
+check = { hand = "left" }

@@ -1,0 +1,86 @@
+day = 92
+title = "Two against three"
+minutes = 30
+gate = "two-three-bar"
+
+[[step]]
+kind = "review"
+item = "day-024/three-four-eighths"
+text = "Warm up in three, with eighths: “one and two and three and”."
+
+[[step]]
+kind = "read"
+text = """
+A **polyrhythm** is two even pulses at once, each cutting the bar into a different number of parts. The first and most common is **two against three**.
+
+Take a bar of three. The right hand plays three quarter notes. The left hand plays two dotted quarters: two even notes across the same bar. Count in eighths, "one and two and three and". The right hand plays on "one", "two" and "three". The left hand plays on "one" and on the "and" of two.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Put the two together and you get four sounds: "one", "two", "and", "three". Say it as a phrase: **cold cup of tea**. "Cold" is both hands, "cup" is the right, "of" is the left, "tea" is the right. Learn the shape on one key first.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "combined-rhythm"
+text = "The two hands' rhythm played on one key: cold, cup, of, tea."
+
+[[step]]
+kind = "timed"
+exercise = "combined-rhythm"
+text = "Say “cold cup of tea” as you play. The third note is exactly halfway through beat two."
+
+[[step]]
+kind = "watch"
+exercise = "left-dotted"
+text = "The left hand's part alone: two even dotted quarters to a bar."
+
+[[step]]
+kind = "timed"
+exercise = "left-dotted"
+text = "Left hand only: count “one and two and three and”, pressing on “one” and on the “and” of two."
+
+[[step]]
+kind = "break"
+text = "Stand up and tap two against three on your thighs: right hand three, left hand two. Slowly."
+
+[[step]]
+kind = "watch"
+exercise = "two-three-bar"
+slow = true
+text = "Now split between the hands: the right plays three, the left plays two, and together they say “cold cup of tea”."
+
+[[step]]
+kind = "timed"
+exercise = "two-three-bar"
+text = "Keep each hand even on its own. The tempo rises a little each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "two-three-bar"
+text = "One take without stopping. Listen for “cold cup of tea” in every bar."
+
+[[exercise]]
+id = "combined-rhythm"
+tempo = 60
+meter = [3, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q | q e e q | q e e q | h." }
+
+[[exercise]]
+id = "left-dotted"
+tempo = 60
+meter = [3, 4]
+click = "all"
+left = "C3 q., C3 q. | C3 q., C3 q. | C3 q., C3 q. | C3 h."
+
+[[exercise]]
+id = "two-three-bar"
+tempo = 60
+meter = [3, 4]
+click = "all"
+ladder = { from = 48, to = 60, step = 4 }
+rhythm = { key = "C4", pattern = "q q q | q q q | q q q | q q q | q q q | q q q | q q q | h.", left = "q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | q. q. | h.", left_key = "C3" }
+check = { window = 100 }

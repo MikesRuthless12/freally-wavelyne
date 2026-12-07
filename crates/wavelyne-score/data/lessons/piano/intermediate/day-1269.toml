@@ -1,0 +1,49 @@
+day = 1269
+title = "Looking back: what you can do"
+minutes = 30
+gate = "t-bb"
+
+[[step]]
+kind = "read"
+text = """
+The Intermediate section is almost over, so it's worth looking back at how far you have come.
+
+You now play scales in every major and minor key, at speed, a third and a sixth apart and in sixteenths; arpeggios and both sevenths. You play music in two voices, a sonatina, Romantic pieces with pedal and rubato, jazz ballads from lead sheets with rootless voicings, and a toccata. You read music with chords and changes of key at sight. You play from memory, recover from slips, and can build and perform a programme.
+
+Today, something from the end of the Elementary section — and something of your own.
+"""
+
+[[step]]
+kind = "review"
+item = "day-400/g2-swing"
+text = "Sunday Swing, from the Elementary checkpoint. Notice how it feels now."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "lamp-backing"
+seconds = 120
+text = "Make up your own tune over Night Window's chords: the stage loops the left hand. Long notes, a few swung eighths, and a push or two."
+
+[[step]]
+kind = "timed"
+exercise = "t-bb"
+text = "B flat major in sixteenths, hands together, up to ♩ = 60."
+
+[[exercise]]
+id = "lamp-backing"
+tempo = 63
+meter = [4, 4]
+swing = true
+left = "E3+G3+A3 w 5+2+1 | F3+A3+C4 w 5+3+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 h. 5+2+1, E3+G3+C4 q 5+3+1 ~ | E3+G3+C4 w 5+3+1 | F#3+B3+C4 w 5+2+1 | F3+A3+Bb3 w 5+2+1 | E3+A3+Bb3 w 5+2+1 | E3+G3+A3 w 5+2+1 | Eb3+G3+A3 w 5+2+1 | D3+F3+A3 w 5+3+1 | Db3+F3+Ab3 h. 5+3+1, C3+E3+G3 q 5+3+1 ~ | C3+E3+G3 w 5+3+1 | C3+F#3+B3 w 5+2+1 | Bb2+D3+F3 h 5+3+1, Bb2+D3+E3 h 5+2+1 | A2+C3+E3+G3 w 5+4+2+1"
+check = { window = 60 }
+
+[[exercise]]
+id = "t-bb"
+tempo = 52
+ladder = { from = 52, to = 60, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "s" }
+check = { window = 50, spread = 40, touch = "legato" }

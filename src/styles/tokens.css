@@ -1,161 +1,223 @@
 /*
- * Freally Ronin — design tokens
+ * Freally Wavelyne — design tokens
  * =============================
  *
- * ⛔ ONE FILE. Every colour, space, radius, duration and font stack in the
- * product resolves here. A hard-coded `#1a1a1a` in a component breaks the light
- * theme, and the light theme is not optional — ESLint's `no-restricted-syntax`
- * rule makes a raw hex outside this file an error.
+ * ⛔ ONE FILE FOR WAVELYNE'S OWN TOKENS, ON TOP OF THE FREALLY UI KIT. Every
+ * colour, space, radius, duration and font stack in the product resolves here
+ * or in the kit this file imports first. A hard-coded `#1a1a1a` in a component
+ * breaks the light theme — ESLint's `no-restricted-syntax` rule makes a raw hex
+ * outside this file an error.
  *
- * ⛔ THE COLOUR VALUES ARE BYTE-IDENTICAL TO FREALLY MIDI MASTER.
- * The whole Freally suite reads as one family because these hexes are the same
- * in all of them. Changing one here is changing it for the suite, and it is a
- * conversation with the owner rather than an edit.
- * Source of truth: `docs/product-vision.md` § 5, which copied them from
- * `Freally MIDI Master/src/styles/tokens.css`.
+ * ⛔⛔ **THE PALETTE IS THE FREALLY UI KIT'S** (owner, 2026-10-06: *"i want all
+ * my apps to be done in light and dark mode with the 'Freally green' for all
+ * apps in my fleet"*, *"just like Flipcopy"*). `src/ui-kit/theme.css` is a copy
+ * of `Freally Bugs/ui-kit/kit/`, synced and never edited (`check-ui-kit.mjs`):
+ * the room (`--color-bg`, `--color-surface*`, `--color-border`), Freally green
+ * (`--color-primary` is `#79d920` in both themes — ⛔ a fill and a glow, never
+ * ink: green words, lines and rings are `--color-primary-ink` and
+ * `--color-focus`), the words, the meters' LEDs, depth, the chassis, the well
+ * and the glass. Nothing here redeclares one of them.
  *
- * ⚠ THE LIGHT PALETTE IS NAMED EXACTLY ONCE, as `--light-*`, and both light
- * selectors map onto those names. Writing the values twice — once in the media
- * query and once in `[data-theme='light']` — is how a one-sided edit ships an
- * out-of-contrast theme with a completely green test suite. `tokens.contrast`
- * parses the `--light-*` block for exactly this reason.
+ * ⚠ **WAVELYNE'S OWN LIGHT VALUES ARE NAMED EXACTLY ONCE**, as `--light-*`,
+ * and the light selector maps onto those names; `tokens.contrast` parses the
+ * `--light-*` block, and the kit's two blocks, for exactly this reason.
  *
- * RESOLUTION ORDER — identical to Freally MIDI Master:
- *   1. `:root`                                                       → dark, the default
- *   2. `@media (prefers-color-scheme: light) :root:not([data-theme])` → light
- *   3. `:root[data-theme='dark' | 'light']`                          → explicit choice wins
+ * RESOLUTION — the kit's, and only the kit's:
+ *   1. `:root`, `:root[data-theme='dark']` → dark, the default
+ *   2. `:root[data-theme='light']`         → light
+ * ⛔ **No colour-scheme media query.** The producer's choice is the only
+ * switch: *System* is resolved by `state/theme.ts`, which writes the attribute.
  */
 
+@import '../ui-kit/theme.css';
+/* ⛔ TASK-1343: the kit's accessibility layer (colour vision, high contrast, forced colours),
+ * after the theme it repaints; `state/accessibility.ts` writes the attributes it reads. */
+@import '../ui-kit/a11y.css';
+
 /* ─────────────────────────────────────────────────────────────────────────
- * The light palette. Named here, applied by the two selectors further down.
- * ⛔ Light is NOT an inversion of dark — the dark accents are unreadable on
- * white, so the purple, the cyan and every status colour are darker values
- * chosen to clear their ratio on a white surface.
+ * Wavelyne's own light values. Named here, applied by the light selector
+ * further down. ⛔ Light is NOT an inversion of dark — the dark accents are
+ * unreadable on white, so each is a darker value chosen to clear its ratio.
  * ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --light-bg: #fafafc;
-  --light-surface: #ffffff;
-  --light-surface-2: #f1f2f6;
-  --light-border: #d8dbe3;
-  --light-primary: #7e22ce;
-  --light-primary-hot: #9333ea;
-  --light-signal: #0e7490;
-  --light-text: #14161c;
-  --light-text-2: #4b5361;
-  --light-text-3: #5f6673;
-  --light-success: #15803d;
-  --light-warning: #b45309;
-  --light-error: #b91c1c;
   --light-info: #1d4ed8;
-  --light-shadow-float: 0 8px 24px rgb(15 18 26 / 0.16);
-  --light-glow-primary: 0 0 24px rgb(126 34 206 / 0.28);
 
-  /* Ronin's own tokens, light half. Same rule: named once, mapped below. */
-  --light-meter-low: #15803d;
-  --light-meter-mid: #b45309;
-  --light-meter-hot: #b91c1c;
-  --light-meter-clip: #7f1d1d;
+  /* Wavelyne's own tokens, light half. Same rule: named once, mapped below.
+   * ⚠ The meter's and the fader's own colours went when both became the
+   * Freally renders (2026-10-06): the LEDs are the kit's `--color-meter-*` and
+   * the fader is the playbook's picture — see `.wavelyne-meter` and
+   * `.wavelyne-fader` in `controls.css` for what each one owes its owner. */
   --light-track-audio: #0e7490;
   --light-track-midi: #7e22ce;
   --light-track-group: #4b5361;
 
-  /* ⛔ The fader. Owner's report, 2026-08-26: "the slider needs to be different
-   * colours than the background, not the same colour as the background, they
-   * blend in too much." The cap was `--color-surface-2` fading to
-   * `--color-surface`, which IS the strip behind it — so the control had no
-   * edge at all in its lower half. `--fader-cap` is checked against all three
-   * grounds by `tokens.contrast.test.ts`, because blending in is measurable and
-   * the fix has to be measured rather than eyeballed. */
-  --light-fader-cap: #5b6373;
-  --light-fader-grip: #f1f2f6;
-  --light-fader-groove: #d0d4dd;
+  /* ⛔ **The hardware set, lit on the light ground** — the Freally playbook's
+   * Blender renders (`public/ui/fader/light`, `npm run art:fader`). Every
+   * Freally app draws its knobs, faders, sliders, switches and keys from this
+   * one set, in a dark and a light variant; see `--hw-art-*` below.
+   * `src/components/hardware/art.test.ts` holds every layer here to the set. */
+  --light-hw-art-button_atlas: url('/ui/fader/light/button_atlas.webp');
+  --light-hw-art-fader_cap: url('/ui/fader/light/fader_cap.webp');
+  --light-hw-art-fader_cap_shadow: url('/ui/fader/light/fader_cap_shadow.webp');
+  --light-hw-art-fader_track: url('/ui/fader/light/fader_track.webp');
+  --light-hw-art-knob_atlas: url('/ui/fader/light/knob_atlas.webp');
+  --light-hw-art-knob_pointer: url('/ui/fader/light/knob_pointer.webp');
+  --light-hw-art-knob_shadow: url('/ui/fader/light/knob_shadow.webp');
+  --light-hw-art-slider_thumb: url('/ui/fader/light/slider_thumb.webp');
+  --light-hw-art-switch_knob: url('/ui/fader/light/switch_knob.webp');
+  --light-hw-art-switch_knob_shadow: url('/ui/fader/light/switch_knob_shadow.webp');
+  --light-hw-art-switch_track_off: url('/ui/fader/light/switch_track_off.webp');
+  --light-hw-art-switch_track_on: url('/ui/fader/light/switch_track_on.webp');
+  --light-hw-art-toggle_atlas: url('/ui/fader/light/toggle_atlas.webp');
+  --light-hw-art-meter_bezel: url('/ui/fader/light/meter_bezel.webp');
+  --light-hw-art-meter_glass: url('/ui/fader/light/meter_glass.webp');
+  --light-hw-art-lamp_off: url('/ui/fader/light/lamp_off.webp');
+  --light-hw-art-lamp_on: url('/ui/fader/light/lamp_on.webp');
+  --light-hw-art-lamp_warn: url('/ui/fader/light/lamp_warn.webp');
+  --light-hw-art-lamp_stop: url('/ui/fader/light/lamp_stop.webp');
+  --light-hw-art-meter_cell_off_green: url('/ui/fader/light/meter_cell_off_green.webp');
+  --light-hw-art-meter_cell_off_green_across: url('/ui/fader/light/meter_cell_off_green_across.webp');
+  --light-hw-art-meter_cell_off_yellow: url('/ui/fader/light/meter_cell_off_yellow.webp');
+  --light-hw-art-meter_cell_off_yellow_across: url('/ui/fader/light/meter_cell_off_yellow_across.webp');
+  --light-hw-art-meter_cell_off_red: url('/ui/fader/light/meter_cell_off_red.webp');
+  --light-hw-art-meter_cell_off_red_across: url('/ui/fader/light/meter_cell_off_red_across.webp');
+  --light-hw-art-meter_cell_on_green: url('/ui/fader/light/meter_cell_on_green.webp');
+  --light-hw-art-meter_cell_on_green_across: url('/ui/fader/light/meter_cell_on_green_across.webp');
+  --light-hw-art-meter_cell_on_yellow: url('/ui/fader/light/meter_cell_on_yellow.webp');
+  --light-hw-art-meter_cell_on_yellow_across: url('/ui/fader/light/meter_cell_on_yellow_across.webp');
+  --light-hw-art-meter_cell_on_red: url('/ui/fader/light/meter_cell_on_red.webp');
+  --light-hw-art-meter_cell_on_red_across: url('/ui/fader/light/meter_cell_on_red_across.webp');
+  --light-switch-lit: #cfff6c;
+  --light-switch-unlit: #caced2;
   --light-grid-bar: #d8dbe3;
   --light-grid-beat: #f1f2f6;
   --light-peer-1: #7e22ce;
   --light-peer-2: #0e7490;
   --light-peer-3: #b45309;
   --light-peer-4: #15803d;
+  /* ⛔ Every device's ink, light half (see `--device-ink` below): the yellow made amber, to read
+     on the light screen. */
+  --light-device-ink: #6f5200;
+  /* ⚠ No glow on the light theme's LCD: a reflective screen does not shine. */
+  --light-look-glow: 0%;
   --light-blade: #14161c;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * DARK — the default and the signature look.
- * A near-black studio with one blade of light in it.
+ * DARK — the default: Wavelyne's own tokens on the kit's dark room.
  * ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --color-bg: #0b0c10; /* Window ground */
-  --color-surface: #14161c; /* Panels, track headers, modals */
-  --color-surface-2: #1b1e26; /* Raised surfaces, inputs, clip bodies */
-  --color-border: #262b36; /* Dividers, grid lines, control outlines */
-  --color-primary: #a855f7; /* Selection, active state, focus ring, brand */
-  --color-primary-hot: #c084fc; /* Hover / pressed on primary */
-  --color-signal: #22d3ee; /* ⛔ Playhead and generation FX ONLY */
-  --color-text: #e8eaf0; /* Body copy */
-  --color-text-2: #9aa3b2; /* Secondary copy */
-
-  /* ⛔ --color-text-3 is the ≥3:1 tier: large text and non-text UI only.
-   * Never small body copy, and never combined with --text-micro. */
-  --color-text-3: #6e7787;
-
-  --color-success: #4ade80; /* Confirmed, connected, armed-and-ready */
-  --color-warning: #fbbf24; /* Approaching a limit */
-  --color-error: #f87171; /* Clipping, failure, disconnected */
   --color-info: #60a5fa; /* Neutral notice */
 
-  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45);
-  --glow-primary: 0 0 24px rgb(168 85 247 / 0.35);
+  /* ⛔⛔ **THE HIGH-CONTRAST PROMPTER'S OWN PAIR** — TASK-119, § F-14.
+   *
+   * ▶ § F-14 asks for *"a high-contrast mode"* on a surface a vocalist reads
+   * *"from two metres away"*. ⛔ **These two are drawn against EACH OTHER and
+   * never against a ground**, which is why they carry no `--color-` prefix and
+   * why `tokens.contrast.test.ts` exempts them by name: a ratio against
+   * `--color-surface` would be a number about a combination that never appears
+   * on screen. The pair measures 21:1, and `e2e/prompter.spec.ts` measures it
+   * as rendered rather than trusting these two lines.
+   *
+   * ⛔ **The same answer in both themes, deliberately.** A light-theme
+   * remapping would make "high contrast" mean two different pictures depending
+   * on a setting that has nothing to do with the room the singer is standing
+   * in — and white on black is what every prompter in the world does. ⚠ It is
+   * a mode a producer switches on for a take, not the application's theme. */
+  --prompter-ink: #ffffff;
+  --prompter-ground: #000000;
 
-  /* ── Ronin's own tokens ──────────────────────────────────────────────
+  /* ── Wavelyne's own tokens ──────────────────────────────────────────────
    * Additions, not overrides. Nothing above changes. */
-
-  /* The mixer's meter ladder. */
-  --meter-low: #4ade80; /* −∞ to −12 dBFS */
-  --meter-mid: #fbbf24; /* −12 to −3 dBFS */
-  --meter-hot: #f87171; /* −3 to 0 dBFS */
-  --meter-clip: #ffffff; /* Over — latches until clicked */
 
   /* Track kinds. ⚠ Defaults: a user recolours any track, and the picker offers
    * a fixed palette drawn from these so a recoloured project still passes
    * contrast in both themes. */
   --track-audio: #22d3ee;
+  /* ⛔ **STILL PURPLE, AND THAT IS THE DECISION RATHER THAN AN OVERSIGHT.**
+   * ▶ 2026-09-16, when the brand went green: this is a CATEGORY, not the
+   * brand. Its whole job is to not be `--track-audio` at a glance, and audio is
+   * cyan. ⚠ Turning it the brand green would also make every MIDI track the
+   * colour of selection and focus. */
   --track-midi: #a855f7;
   --track-group: #9aa3b2;
 
-  /* ⛔ **The fader is an object, and it has to look like one.** Owner's report,
-   * 2026-08-26. See the light half for the defect this replaces.
+  /* ⛔⛔ **THE HARDWARE SET — ONE SET, EVERY FREALLY APP** (owner, 2026-10-06:
+   * *"all my apps will have the same exact blender based controls"*). The
+   * knob's cap, the fader's track and cap, the slider's thumb, the on/off
+   * switch and the command and toggle keys are the Freally playbook's Blender
+   * renders (`blender/fader.py`), copied in byte for byte by `npm run
+   * art:fader` and held by `sync-fader-art.mjs --check` — the same files
+   * Freally Flipcopy ships.
    *
-   * ⚠ **The cap carries the contrast, the groove does not, and that is
-   * physics rather than a shortcut.** You cannot make anything 3:1 *darker*
-   * than a near-black ground — the maths has no solution — so a recess on this
-   * palette reads by its edges, exactly as a real one does. The cap is the part
-   * that must be unmistakably not-the-background, and it is the part the gate
-   * measures. */
-  --fader-cap: #c3cad8;
-  --fader-grip: #14161c;
-  --fader-groove: #05060a;
+   * ⚠ **Root-relative, so they resolve against the page.** A relative `url()`
+   * in a bundled stylesheet resolves against the bundle's own address, and the
+   * layers sit in `public/`, at the root. ⚠ **Declared here rather than
+   * injected at runtime** (Flipcopy injects a `<style>`): the Tauri window's
+   * CSP is the gate an injected sheet would have to get through, and this file
+   * is the one place a token is declared. The theme swaps the set as it swaps
+   * every colour, with no re-render. */
+  --hw-art-button_atlas: url('/ui/fader/dark/button_atlas.webp');
+  --hw-art-fader_cap: url('/ui/fader/dark/fader_cap.webp');
+  --hw-art-fader_cap_shadow: url('/ui/fader/dark/fader_cap_shadow.webp');
+  --hw-art-fader_track: url('/ui/fader/dark/fader_track.webp');
+  --hw-art-knob_atlas: url('/ui/fader/dark/knob_atlas.webp');
+  --hw-art-knob_pointer: url('/ui/fader/dark/knob_pointer.webp');
+  --hw-art-knob_shadow: url('/ui/fader/dark/knob_shadow.webp');
+  --hw-art-slider_thumb: url('/ui/fader/dark/slider_thumb.webp');
+  --hw-art-switch_knob: url('/ui/fader/dark/switch_knob.webp');
+  --hw-art-switch_knob_shadow: url('/ui/fader/dark/switch_knob_shadow.webp');
+  --hw-art-switch_track_off: url('/ui/fader/dark/switch_track_off.webp');
+  --hw-art-switch_track_on: url('/ui/fader/dark/switch_track_on.webp');
+  --hw-art-toggle_atlas: url('/ui/fader/dark/toggle_atlas.webp');
+  --hw-art-meter_bezel: url('/ui/fader/dark/meter_bezel.webp');
+  --hw-art-meter_glass: url('/ui/fader/dark/meter_glass.webp');
+  --hw-art-lamp_off: url('/ui/fader/dark/lamp_off.webp');
+  --hw-art-lamp_on: url('/ui/fader/dark/lamp_on.webp');
+  --hw-art-lamp_warn: url('/ui/fader/dark/lamp_warn.webp');
+  --hw-art-lamp_stop: url('/ui/fader/dark/lamp_stop.webp');
+  --hw-art-meter_cell_off_green: url('/ui/fader/dark/meter_cell_off_green.webp');
+  --hw-art-meter_cell_off_green_across: url('/ui/fader/dark/meter_cell_off_green_across.webp');
+  --hw-art-meter_cell_off_yellow: url('/ui/fader/dark/meter_cell_off_yellow.webp');
+  --hw-art-meter_cell_off_yellow_across: url('/ui/fader/dark/meter_cell_off_yellow_across.webp');
+  --hw-art-meter_cell_off_red: url('/ui/fader/dark/meter_cell_off_red.webp');
+  --hw-art-meter_cell_off_red_across: url('/ui/fader/dark/meter_cell_off_red_across.webp');
+  --hw-art-meter_cell_on_green: url('/ui/fader/dark/meter_cell_on_green.webp');
+  --hw-art-meter_cell_on_green_across: url('/ui/fader/dark/meter_cell_on_green_across.webp');
+  --hw-art-meter_cell_on_yellow: url('/ui/fader/dark/meter_cell_on_yellow.webp');
+  --hw-art-meter_cell_on_yellow_across: url('/ui/fader/dark/meter_cell_on_yellow_across.webp');
+  --hw-art-meter_cell_on_red: url('/ui/fader/dark/meter_cell_on_red.webp');
+  --hw-art-meter_cell_on_red_across: url('/ui/fader/dark/meter_cell_on_red_across.webp');
 
-  /* ⛔⛔ **THE KNOB'S METAL, DESCRIBED ONCE** — ported from Freally MIDI
-   * Master's knob so the two products' controls are the same object.
-   *
-   * ▶ **Owner's finding, 2026-08-29:** Ronin's knob was FLAT — a solid fill and
-   * a `drop-shadow` — against a gradient cap, a bevelled rim, a shaped shadow, a
-   * specular sliver and tick marks in the other product. *"Yours are the more
-   * realistic ones. Ronin's are flat."* ⚠ A gap against this project's own
-   * recorded instruction: *"ensure that they are detailed and with
-   * ULTRA-REALISTIC knobs and devices."*
-   *
-   * ⛔ **Derived from `--color-surface-2` with `color-mix`, not written as
-   * hexes**, so the cap recolours with the theme rather than needing a light
-   * twin per stop. That is half the reason the knob is SVG and not a
-   * knob-film PNG. ⚠ They live HERE rather than on `.ronin-knob` because this
-   * file is the one place a token is declared and `tokens.defined.test.ts`
-   * enforces it — a component-local token would be a second place tokens live,
-   * invisible to the gate. */
-  --knob-cap-top: color-mix(in srgb, var(--color-surface-2) 74%, #fff 26%);
-  --knob-cap-mid: var(--color-surface-2);
-  --knob-cap-bottom: color-mix(in srgb, var(--color-surface-2) 72%, #000 28%);
-  --knob-rim-top: color-mix(in srgb, var(--color-surface-2) 60%, #000 40%);
-  --knob-rim-bottom: color-mix(in srgb, var(--color-surface-2) 78%, #fff 22%);
+  /* ⛔⛔ **EVERY COMMAND KEY IS ONE WIDTH** (owner, 2026-10-06: *"ensure that
+   * all button widths are wide enough to carry all translations and that they
+   * are all the same width for every single button"*). The width is the
+   * Freally UI kit's `--hard-key-w` (260 px, one width in every app);
+   * `e2e/hardware-keys.spec.ts` renders every key's label in all eighteen
+   * languages into one and fails on any that overflows. ⛔ Fixed sizes, never
+   * scaled with the window: a dialog sits outside the scaled frame, so a key
+   * that scaled would be two widths in one window (`controls.css`). The render's frame is 400 × 180 around a
+   * 320 × 100 cap, so the key stands taller than its visible cap. */
+  --hard-key-type: 0.75rem;
+  /* The toggle key (M, S, R, I): the render's square, never under the floor —
+   * and in a channel strip, two to a row of its 62 px (`strip.fits.test.ts`). */
+  --hard-toggle-size: 30px;
+  --strip-key-size: 28px;
+  /* ⛔ The mixer's long-throw fader and the LED meter beside it: Freally
+   * Flipcopy's 180 px, the same in every Freally app (owner, 2026-10-06). */
+  --mixer-fader-h: 180px;
+
+  /* ⚠ The key's height (`--hard-key-h`), the slider's and the switch's sizes
+   * and the render's proportions are the kit's (`src/ui-kit/theme.css`);
+   * `hardware/art.test.ts` holds the switch's to the render's anchors. */
+  /* ⛔ **The word pressed into the switch is read against the render.** The
+   * track's centre, sampled from `switch_track_{on,off}.png` in each variant:
+   * lit lime on both grounds, mid-grey unlit on the dark one. The word sits on
+   * a backing of exactly that colour, so it looks the same and the contrast
+   * gate measures what a person sees — a `border-image` is invisible to it.
+   * The inks are the kit's (`--switch-word-on`, `--switch-word-off`). */
+  --switch-lit: #c0ff60;
+  --switch-unlit: #707275;
 
   /* ⛔ **Session Rewind's per-author hue** — TASK-063, FR-024.
      ⚠ A DEFAULT, not a palette entry: the strip sets it per moment from the
@@ -165,6 +227,18 @@
      transparent. */
   --rewind-hue: 210;
 
+  /* ⛔ **The Pattern Rack's playhead** — TASK-387C. ⚠ DEFAULTS, not palette
+     entries: each step sets its own index (`--rack-cell`) and the rack's root
+     the step the playhead is in (`--rack-step`), from the meter snapshot. They
+     never match at rest, so a rack whose values never arrive rings nothing. */
+  --rack-cell: 0;
+  --rack-step: -1;
+  /* ⛔ TASK-398C, defaults too: how many step columns a row draws (each row's
+     steps set it), and how lit an ON step is — its velocity (each step sets
+     its own). */
+  --rack-shown: 16;
+  --rack-lit: 100%;
+
   /* The arrangement grid. */
   --grid-bar: #262b36;
   --grid-beat: #1b1e26;
@@ -172,10 +246,33 @@
   /* ⛔ A peer's colour is the same in every surface, always — cursor, camera
    * tile ring, Split Sheet row, Kumite turn indicator. Four peers, and the
    * limit is said out loud rather than discovered. */
+  /* ⛔⛔ **PEER 1 STAYS PURPLE BECAUSE PEER 4 IS ALREADY GREEN.**
+   * ⚠ These four exist to tell four people apart in a live room, so they are
+   * spaced around the wheel rather than chosen for looks. ▶ Moving peer 1 to
+   * the brand green when `--peer-4` is `#4ade80` would put two collaborators in
+   * the same colour -- and the person who could not tell whose cursor was whose
+   * would have no way to say what was wrong. */
   --peer-1: #a855f7;
   --peer-2: #22d3ee;
   --peer-3: #fbbf24;
   --peer-4: #4ade80;
+
+  /* ⛔⛔ **ONE INK FOR EVERY DEVICE, YELLOW** — the owner, 2026-11-17: *"they should all have the
+   * same colors for their spectrums and stuff, whether it's the yellow or whatever like
+   * Ableton's"*; *"i think yellow goes good with the green knobs"*. Every device's picture is
+   * drawn in it, and its card's top edge carries it, whatever its family. It was one accent per
+   * family (TASK-679C, 2026-11-14: a reverb blue-violet, a compressor teal, an EQ cyan…); a family
+   * still names what a device is (`data-family`), and no longer its colour. ⚠ The ink is a
+   * picture's and a card's edge, never a control's: knobs keep the fleet's green pointer and arc,
+   * toggles their four looks (green when on), focus its green ring. It clears 4.5:1 on every
+   * ground and display window in both themes (`tokens.contrast.test.ts`, `kit.contrast.test.ts`),
+   * so it may be a figure as well as a line. */
+  --device-ink: #ffcf5a;
+  /* ⛔ The ink a look face, screen or card is drawn in, and a look panel's top edge. */
+  --look-accent: var(--device-ink);
+  --look-panel-accent: var(--color-ctl-line);
+  /* How strongly a picture's lines glow on the screen: the dark glass's soft light. */
+  --look-glow: 55%;
 
   /* The cut wipe's leading edge. */
   --blade: #e8eaf0;
@@ -213,6 +310,63 @@
   --text-body: 0.9375rem; /* Body */
   --text-small: 0.8125rem; /* Track names, device labels */
 
+  /* ⛔ **What a vocalist reads from two metres away** — § F-14, TASK-118.
+   *
+   * ▶ § F-14, verbatim: *"a vocalist reads this from two metres away, so the
+   * minimum prompter type size is much larger than the app's body size and is
+   * its own token."* ⚠ **Its own token rather than `--text-h2`** precisely
+   * because the two are free to move apart: shrinking the app's headings must
+   * never shrink the words somebody is singing off a screen behind a
+   * microphone. 1.375rem is 22 px at the default scale, which is a little over
+   * twice `--text-small`. */
+  --text-prompter: 1.375rem;
+
+  /* ⛔⛔ **THE FLOOR OF THE PROMPTER'S TYPE SIZE, AND IT IS NOT
+   * `--text-prompter`** — TASK-119, § F-14.
+   *
+   * ⚠ **Two tokens, because they answer two questions.** `--text-prompter`
+   * above sizes the one line inside the 72 px lane, where the words share the
+   * screen with a timeline; this one is the smallest the *prompter* may be in
+   * the floating and detached modes, where the words are the only thing on
+   * screen and a vocalist is two metres from it with a microphone in the way.
+   * ⛔ Collapsing them would mean either a lane that no longer fits its row or
+   * a prompter nobody can read across a live room.
+   *
+   * ▶ 3rem is 48 px at the default scale — **3.2× `--text-body`** — which is
+   * roughly the angular size of 12 px read at arm's length. ⚠ The number is not
+   * gated; `e2e/prompter.spec.ts` measures the *rendered* `font-size` against
+   * the *rendered* body size in a real layout engine, because a token that
+   * exists and is never applied passes every check this repository has. */
+  --text-prompter-min: 3rem;
+
+  /* ⛔ **A RUNTIME PROPERTY, DECLARED HERE BECAUSE EVERY PROPERTY IS.**
+   *
+   * ▶ How large the producer has set the prompter, written inline by
+   * `PrompterView` from the stored preference. ⚠ The stylesheet still applies
+   * `max(var(--text-prompter-min), …)` over it: a floor enforced only in
+   * TypeScript is a floor one `setState` away from being gone, and this is the
+   * one measurement a singer cannot work around. See `--preview-progress` for
+   * why a JavaScript-written property is declared rather than exempted. */
+  --prompter-size: 4rem;
+
+  /* ⛔ **HOW FAR THE COLUMN TRAVELS PER FRAME — AND IT IS NOT A CLOCK.**
+   *
+   * ▶ § F-14's *"scroll speed"*, translated: the transport owns when a line
+   * becomes current, so the only honest degree of freedom left is how long the
+   * column takes to *travel* to it. ⛔ **Which line is lit is never eased** —
+   * that is computed from the playhead tick on the frame it moved. This is a
+   * `transition-duration` on a transform and nothing else. ⚠ 120 ms is under
+   * two frames of a 60 Hz redraw at the default, so the words are there before
+   * a singer's eye has finished moving; the control's ceiling is 400 ms. */
+  --prompter-glide: 120ms;
+
+  /* ⛔ **WHICH LINE OF THE SHOWN WINDOW IS THE ONE BEING SUNG** — an index,
+   * written inline by `PrompterView` and turned into a travel by one `calc` in
+   * `prompter.css`. ⚠ Declared rather than exempted, like `--preview-progress`:
+   * a property that only ever arrives from JavaScript is one typo away from a
+   * column that silently never moves, with the `var()` fallback hiding it. */
+  --prompter-at: 0;
+
   /* ⛔ **The device grid's column** — `build-stock-plugins-prompts.md` § 3.4.
    *
    * ▶ *"A single column grid, `--device-col` wide, with devices sized in whole
@@ -225,6 +379,31 @@
    * § Component philosophy puts the floor at 28 px and this is comfortably
    * above it. */
   --device-col: 4.5rem;
+
+  /* ⛔⛔ **HOW WIDE ONE DEVICE IN A CHAIN IS** — TASK-099.
+   *
+   * ▶ Ableton's device panels are a fixed, learnable width, and that is what
+   * makes a chain scannable: the eye learns one shape and then counts them.
+   * ⚠ **NOT `--device-col`**, which is 4.5rem — the generator GRID's column, a
+   * different thing that happens to have a similar name. A card that width fits
+   * a title and nothing else.
+   *
+   * ⚠ Wide enough for four knobs across at 56px each plus the padding.
+   * ⚠ TASK-679C: 16rem, so four named cells (3.5rem each) sit across a card with their names
+   * whole, and the card's head carries its switch, its name and its preset menu. */
+  --device-card: 16rem;
+
+  /* ⛔ **One height per row of cards** — TASK-679C (the owner's card: the face in small). Its
+   * head, its picture, its main knobs and its foot fit with room for a sidechain picker. */
+  --device-card-h: 16.5rem;
+
+  /* ⛔ **A card's head**: tall enough for its name and the worn preset's line under it, so every
+   * card's picture starts on one line — and what the rack's group tick lines up with
+   * (`devicepick.test.ts`). */
+  --device-card-head: 42px;
+
+  /* What a card shrinks to when it is folded — title bar only, read sideways. */
+  --device-card-folded: 2.25rem;
 
   /* ⛔ --text-micro is for numbers and never for sentences, and it is never
    * combined with --color-text-3. */
@@ -247,12 +426,36 @@
   --duration-generate: 640ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* ── Ronin's own motion ──────────────────────────────────────────────
+  /* ── Wavelyne's own motion ──────────────────────────────────────────────
    * One diagonal wipe — the cut — for the splash, every modal, every panel
    * show/hide and the theme swap. One signature, recognisable from a
    * two-second clip. */
   --duration-cut: 260ms;
+  /* ⛔⛔ **A PANEL'S CUT IS FASTER THAN A MOMENT'S** — owner, 2026-09-06: *"the
+   * mixer needs to hide and show faster."*
+   *
+   * ⚠ **The same SHAPE, a shorter time.** The signature is the diagonal wipe,
+   * not its duration — the splash, a modal and the theme swap are *moments* a
+   * producer sees a few times a session, and 260 ms is right for those. Showing
+   * the mixer is a workaday gesture done dozens of times an hour, and at 260 ms
+   * it reads as the application thinking rather than as a panel moving.
+   *
+   * ⛔ **Not by lowering `--duration-cut`**, which would take the signature off
+   * the splash and every modal at the same time.
+   *
+   * ⛔⛔ **AND NOW EACH MOVE IS ITS ROW OF THE FREALLY TIMING TABLE** — owner,
+   * 2026-10-06: the interface sounds (`src/components/motion/motion.json`). Each
+   * sound is exactly as long as its move (owner, 2026-09-30, for every Freally
+   * app), so the move is as long as its sound: a modal's cut opens in 220 ms and
+   * closes in 180, a panel's shows in 320 and hides in 280. ⚠ The splash and the
+   * theme swap are not in the table and keep `--duration-cut`.
+   * `ui_sfx.length.test.ts` holds these four to the table. */
+  --duration-modal-open: 220ms;
+  --duration-modal-close: 180ms;
+  --duration-panel-show: 320ms;
+  --duration-panel-hide: 280ms;
   --duration-splash: 2400ms; /* leap → strike → cut — mandatory, nothing skips it */
+
   --ease-blade: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ⛔ **The axis every transition in the app shares** — § F-21 and § F-22.
@@ -314,20 +517,38 @@
    * whole declaration invalid, so a missing variable does not fall back to
    * something sensible, it removes the size from every region at once.
    *
-   * ⛔ These four numbers are also `DEFAULTS.panelSizes` in
+   * ⛔ These nine numbers are also `DEFAULTS.panelSizes` in
    * `src/state/preferences.ts`, and `preferences.read.test.ts` fails if the two
    * disagree. Two copies is a real cost and it is paid deliberately: the only
    * way to have one would be to leave the CSS invalid until JavaScript runs. */
-  --explorer-width: 280px;
-  --room-width: 240px;
+  --explorer-width: 320px;
+  --room-width: 300px;
   --editor-height: 260px;
   --mixer-height: 160px;
+  /* ⛔ The stage's band under the arrangement (TASK-372). */
+  --stage-height: 320px;
+  /* ⛔ The Pattern Rack's compact band above the arrangement (TASK-398B/C). */
+  --patterns-height: 220px;
+  /* ⛔ The Sheets panel's band (TASK-390). */
+  --sheets-height: 320px;
+  /* ⛔ The Lessons panel's column, left of the centre (TASK-401). */
+  --lessons-width: 380px;
+  /* ⛔ The Final check window's band, docked in under the Mixer (Phase M6). */
+  --finalcheck-height: 420px;
 
   --track-height-min: 28px;
   --track-height-default: 64px;
   --track-height-max: 320px;
   --lane-height: 40px; /* automation lanes */
   --ruler-height: 28px;
+
+  /* ⛔ **The Lyric Lane's own row** — TASK-118, § F-14.
+   *
+   * ⚠ Two things stacked: a strip of line blocks at `--text-small`, and the
+   * prompter line under it at `--text-prompter` (22 px of type plus its
+   * leading), with `--space-1` of air. Anything less clips the prompter, which
+   * is the one thing in the lane that has to be readable across a room. */
+  --lyric-lane-height: 72px;
   --titlebar-height: 32px; /* the borderless custom titlebar */
 
   /* ⛔ **A RUNTIME PROPERTY, DECLARED HERE BECAUSE EVERY PROPERTY IS.**
@@ -360,99 +581,179 @@
    * its own 24 px target and overhangs the strip, exactly as the panel buttons
    * do in a 32 px titlebar. */
   --statusbar-height: 22px;
+
+  /* ⛔⛔ **THE LAYOUT PASS — DIRECTION C, HARDWARE MODERN** — TASK-437A/B (the
+   * owner's pick, 2026-11-04; `design-system/freally-wavelyne/MASTER.md`).
+   * Matte graphite (brushed aluminium in light), controls in recessed wells
+   * with a 1 px lit lower edge, flush caps, LED dots, display windows. ⚠ Each
+   * colour has its light twin below (`--light-*`), mapped in the light block;
+   * the pairs each is drawn in are measured by `kit.contrast.test.ts`. */
+  --color-ctl-line: #636e66; /* a control's border: ≥ 3:1 on every ground */
+  --color-ctl-line-hover: var(--color-text-2);
+  --color-well: #0b0f0b; /* a recessed well's floor */
+  --color-cap-top: #20271f; /* a flush cap's gradient, top … */
+  --color-cap-bot: #171c16; /* … and foot */
+  --color-cap-latched: #0f130e; /* a latched (on) cap's floor */
+  --color-display-bg: #040604; /* a display window */
+  --color-display-ink: var(--color-primary);
+  --color-display-label: var(--color-text-2);
+  --color-led-off: #1e2620;
+  --color-led-ring: var(--color-ctl-line);
+  --color-menu-bg: #161c16;
+  --color-menu-hover: #222b22;
+  /* ⚠ A tooltip is its theme inverted: the ink and ground of the page swapped. */
+  --color-tip-bg: var(--color-text);
+  --color-tip-ink: var(--color-bg);
+  --kit-lit-edge: rgb(255 255 255 / 7.5%);
+  --kit-well-shadow: inset 0 1px 3px rgb(0 0 0 / 75%), inset 0 0 0 1px rgb(0 0 0 / 25%);
+  --kit-cap-hi: rgb(255 255 255 / 6%);
+  --kit-raise:
+    0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px rgb(0 0 0 / 55%), 0 1px 2px rgb(0 0 0 / 60%);
+  --kit-display-glow: 0 0 6px rgb(121 217 32 / 45%);
+  --kit-led-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
+  /* ⛔ The rendered lamp's light on the panel round it (TASK-679K): the dark theme's glow; none
+     in the light, where the lamp's own lens is the light (the flat dot's ring there drew a second
+     ring round the rendered bezel). */
+  --kit-lamp-glow: 0 0 6px rgb(121 217 32 / 75%), 0 0 1px rgb(121 217 32 / 100%);
+  --kit-chassis: linear-gradient(180deg, #151a15 0%, #121712 100%);
+  --kit-chassis-2: linear-gradient(180deg, #1b221b 0%, #171d17 100%);
+  /* ⚠ Light only: brushed aluminium, hairlines far below text contrast. */
+  --kit-brush: none;
+  /* ⛔ TASK-437F: the piano roll's own ground and grid (`pages/editor.md`) — the bar line
+   * at 3:1 on the ground in both themes (`pianoroll/grid.test.ts`), the beat and the
+   * snap's step lines tiers below it, alternate bars shaded. */
+  --roll-ground: #0e120e;
+  --roll-grid-bar: rgb(232 234 240 / 46%);
+  --roll-grid-beat: rgb(232 234 240 / 22%);
+  --roll-grid-step: rgb(232 234 240 / 12%);
+  --roll-bar-shade: rgb(255 255 255 / 3%);
+  --light-roll-ground: #f5f7f2;
+  --light-roll-grid-bar: rgb(17 22 17 / 52%);
+  --light-roll-grid-beat: rgb(17 22 17 / 25%);
+  --light-roll-grid-step: rgb(17 22 17 / 13%);
+  --light-roll-bar-shade: rgb(17 22 17 / 3.5%);
+  --light-ctl-line: #7a8479;
+  --light-ctl-line-hover: #3a4339;
+  --light-well: #dfe5da;
+  --light-cap-top: #fdfefc;
+  --light-cap-bot: #e6eae3;
+  --light-cap-latched: #e3e9de;
+  --light-display-bg: #cdd6c1;
+  --light-display-ink: #1c4204;
+  --light-display-label: #3c4639;
+  --light-led-off: #d3dacd;
+  --light-led-ring: #6f7a6c;
+  --light-menu-bg: #fbfcfa;
+  --light-menu-hover: #e6ece1;
+  --light-kit-lit-edge: rgb(255 255 255 / 95%);
+  --light-kit-well-shadow: inset 0 1px 3px rgb(40 52 38 / 32%), inset 0 0 0 1px rgb(40 52 38 / 6%);
+  --light-kit-cap-hi: rgb(255 255 255 / 100%);
+  --light-kit-raise:
+    0 1px 0 rgb(255 255 255 / 100%) inset, 0 10px 28px rgb(40 52 38 / 18%),
+    0 1px 2px rgb(40 52 38 / 22%);
+  --light-kit-display-glow: none;
+  --light-kit-led-glow: 0 0 0 1px #2d6a06, 0 0 5px rgb(108 200 26 / 65%);
+  --light-kit-lamp-glow: none;
+  --light-kit-chassis: linear-gradient(180deg, #fbfcfa 0%, #f2f5ef 100%);
+  --light-kit-chassis-2: linear-gradient(180deg, #eef1eb 0%, #e5e9e1 100%);
+  --light-kit-brush: repeating-linear-gradient(
+    0deg,
+    rgb(255 255 255 / 0%) 0 1px,
+    rgb(60 72 58 / 2.2%) 1px 2px,
+    rgb(255 255 255 / 35%) 2px 3px
+  );
+
+  /* ⛔ Wavelyne Grain Layers' rock (TASK-465): the plan's strata palette, one family a layer,
+     top to bottom — content, the same in both themes, framed by each theme's ground. */
+  --color-rock-1: #c79a62;
+  --color-rock-2: #5c5148;
+  --color-rock-3: #d8cfb8;
+  --color-rock-4: #3d4650;
+  --color-rock-5: #b5782f;
+  --color-rock-6: #efe9da;
+  --color-rock-7: #8c3b22;
+  --color-rock-8: #6f7f55;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
- * LIGHT, by OS preference — only when the user has made no explicit choice.
- * ⚠ Every declaration below is a mapping onto --light-*. If you find yourself
- * typing a hex in this block, the value belongs in the --light-* block above.
- * ───────────────────────────────────────────────────────────────────────── */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
-    color-scheme: light;
-    --color-bg: var(--light-bg);
-    --color-surface: var(--light-surface);
-    --color-surface-2: var(--light-surface-2);
-    --color-border: var(--light-border);
-    --color-primary: var(--light-primary);
-    --color-primary-hot: var(--light-primary-hot);
-    --color-signal: var(--light-signal);
-    --color-text: var(--light-text);
-    --color-text-2: var(--light-text-2);
-    --color-text-3: var(--light-text-3);
-    --color-success: var(--light-success);
-    --color-warning: var(--light-warning);
-    --color-error: var(--light-error);
-    --color-info: var(--light-info);
-    --shadow-float: var(--light-shadow-float);
-    --glow-primary: var(--light-glow-primary);
-    --meter-low: var(--light-meter-low);
-    --meter-mid: var(--light-meter-mid);
-    --meter-hot: var(--light-meter-hot);
-    --meter-clip: var(--light-meter-clip);
-    --track-audio: var(--light-track-audio);
-    --track-midi: var(--light-track-midi);
-    --track-group: var(--light-track-group);
-    --fader-cap: var(--light-fader-cap);
-    --fader-grip: var(--light-fader-grip);
-    --fader-groove: var(--light-fader-groove);
-    --grid-bar: var(--light-grid-bar);
-    --grid-beat: var(--light-grid-beat);
-    --peer-1: var(--light-peer-1);
-    --peer-2: var(--light-peer-2);
-    --peer-3: var(--light-peer-3);
-    --peer-4: var(--light-peer-4);
-    --blade: var(--light-blade);
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * LIGHT, chosen explicitly. Wins over the OS preference.
+ * LIGHT — Wavelyne's own tokens; the kit maps its palette itself.
  * ───────────────────────────────────────────────────────────────────────── */
 :root[data-theme='light'] {
-  color-scheme: light;
-  --color-bg: var(--light-bg);
-  --color-surface: var(--light-surface);
-  --color-surface-2: var(--light-surface-2);
-  --color-border: var(--light-border);
-  --color-primary: var(--light-primary);
-  --color-primary-hot: var(--light-primary-hot);
-  --color-signal: var(--light-signal);
-  --color-text: var(--light-text);
-  --color-text-2: var(--light-text-2);
-  --color-text-3: var(--light-text-3);
-  --color-success: var(--light-success);
-  --color-warning: var(--light-warning);
-  --color-error: var(--light-error);
   --color-info: var(--light-info);
-  --shadow-float: var(--light-shadow-float);
-  --glow-primary: var(--light-glow-primary);
-  --meter-low: var(--light-meter-low);
-  --meter-mid: var(--light-meter-mid);
-  --meter-hot: var(--light-meter-hot);
-  --meter-clip: var(--light-meter-clip);
   --track-audio: var(--light-track-audio);
   --track-midi: var(--light-track-midi);
   --track-group: var(--light-track-group);
-  --fader-cap: var(--light-fader-cap);
-  --fader-grip: var(--light-fader-grip);
-  --fader-groove: var(--light-fader-groove);
   --grid-bar: var(--light-grid-bar);
   --grid-beat: var(--light-grid-beat);
   --peer-1: var(--light-peer-1);
   --peer-2: var(--light-peer-2);
   --peer-3: var(--light-peer-3);
   --peer-4: var(--light-peer-4);
+  --device-ink: var(--light-device-ink);
+  --look-glow: var(--light-look-glow);
   --blade: var(--light-blade);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
- * DARK, chosen explicitly. The first `:root` block is already dark, so this
- * selector exists to beat the light media query when a user asks for dark on a
- * light-mode OS. It restates no colour — restating them is the drift.
- * ───────────────────────────────────────────────────────────────────────── */
-:root[data-theme='dark'] {
-  color-scheme: dark;
+  --hw-art-button_atlas: var(--light-hw-art-button_atlas);
+  --hw-art-fader_cap: var(--light-hw-art-fader_cap);
+  --hw-art-fader_cap_shadow: var(--light-hw-art-fader_cap_shadow);
+  --hw-art-fader_track: var(--light-hw-art-fader_track);
+  --hw-art-knob_atlas: var(--light-hw-art-knob_atlas);
+  --hw-art-knob_pointer: var(--light-hw-art-knob_pointer);
+  --hw-art-knob_shadow: var(--light-hw-art-knob_shadow);
+  --hw-art-slider_thumb: var(--light-hw-art-slider_thumb);
+  --hw-art-switch_knob: var(--light-hw-art-switch_knob);
+  --hw-art-switch_knob_shadow: var(--light-hw-art-switch_knob_shadow);
+  --hw-art-switch_track_off: var(--light-hw-art-switch_track_off);
+  --hw-art-switch_track_on: var(--light-hw-art-switch_track_on);
+  --hw-art-toggle_atlas: var(--light-hw-art-toggle_atlas);
+  --hw-art-meter_bezel: var(--light-hw-art-meter_bezel);
+  --hw-art-meter_glass: var(--light-hw-art-meter_glass);
+  --hw-art-lamp_off: var(--light-hw-art-lamp_off);
+  --hw-art-lamp_on: var(--light-hw-art-lamp_on);
+  --hw-art-lamp_warn: var(--light-hw-art-lamp_warn);
+  --hw-art-lamp_stop: var(--light-hw-art-lamp_stop);
+  --hw-art-meter_cell_off_green: var(--light-hw-art-meter_cell_off_green);
+  --hw-art-meter_cell_off_green_across: var(--light-hw-art-meter_cell_off_green_across);
+  --hw-art-meter_cell_off_yellow: var(--light-hw-art-meter_cell_off_yellow);
+  --hw-art-meter_cell_off_yellow_across: var(--light-hw-art-meter_cell_off_yellow_across);
+  --hw-art-meter_cell_off_red: var(--light-hw-art-meter_cell_off_red);
+  --hw-art-meter_cell_off_red_across: var(--light-hw-art-meter_cell_off_red_across);
+  --hw-art-meter_cell_on_green: var(--light-hw-art-meter_cell_on_green);
+  --hw-art-meter_cell_on_green_across: var(--light-hw-art-meter_cell_on_green_across);
+  --hw-art-meter_cell_on_yellow: var(--light-hw-art-meter_cell_on_yellow);
+  --hw-art-meter_cell_on_yellow_across: var(--light-hw-art-meter_cell_on_yellow_across);
+  --hw-art-meter_cell_on_red: var(--light-hw-art-meter_cell_on_red);
+  --hw-art-meter_cell_on_red_across: var(--light-hw-art-meter_cell_on_red_across);
+  --switch-lit: var(--light-switch-lit);
+  --switch-unlit: var(--light-switch-unlit);
+  /* ⛔ The layout pass's direction C (TASK-437B): see the dark block. */
+  --color-ctl-line: var(--light-ctl-line);
+  --color-ctl-line-hover: var(--light-ctl-line-hover);
+  --color-well: var(--light-well);
+  --color-cap-top: var(--light-cap-top);
+  --color-cap-bot: var(--light-cap-bot);
+  --color-cap-latched: var(--light-cap-latched);
+  --color-display-bg: var(--light-display-bg);
+  --color-display-ink: var(--light-display-ink);
+  --color-display-label: var(--light-display-label);
+  --color-led-off: var(--light-led-off);
+  --color-led-ring: var(--light-led-ring);
+  --color-menu-bg: var(--light-menu-bg);
+  --color-menu-hover: var(--light-menu-hover);
+  --kit-lit-edge: var(--light-kit-lit-edge);
+  --kit-well-shadow: var(--light-kit-well-shadow);
+  --kit-cap-hi: var(--light-kit-cap-hi);
+  --kit-raise: var(--light-kit-raise);
+  --kit-display-glow: var(--light-kit-display-glow);
+  --kit-led-glow: var(--light-kit-led-glow);
+  --kit-lamp-glow: var(--light-kit-lamp-glow);
+  --kit-chassis: var(--light-kit-chassis);
+  --kit-chassis-2: var(--light-kit-chassis-2);
+  --kit-brush: var(--light-kit-brush);
+  --roll-ground: var(--light-roll-ground);
+  --roll-grid-bar: var(--light-roll-grid-bar);
+  --roll-grid-beat: var(--light-roll-grid-beat);
+  --roll-grid-step: var(--light-roll-grid-step);
+  --roll-bar-shade: var(--light-roll-bar-shade);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -470,6 +771,10 @@
     --duration-fast: 0ms;
     --duration-generate: 0ms;
     --duration-cut: 0ms;
+    --duration-modal-open: 0ms;
+    --duration-modal-close: 0ms;
+    --duration-panel-show: 0ms;
+    --duration-panel-hide: 0ms;
     --duration-splash: 0ms;
   }
 
@@ -482,3 +787,38 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ⛔⛔ THE PRODUCER'S OWN REDUCE — the same path as the system's.
+ *
+ * ▶ The Freally family's *Reduce* (owner, 2026-10-06; TASK-F01), Settings ▸
+ * Appearance ▸ Reduced motion, written by `state/motion.ts` as
+ * `html[data-motion='reduce']`. ⛔ It is the block above, word for word —
+ * `motion.reduced.test.ts` holds the two equal, so a duration added to one and
+ * forgotten in the other fails the gate rather than animating for one of the
+ * two people who asked it not to.
+ * ───────────────────────────────────────────────────────────────────────── */
+html[data-motion='reduce'] {
+  --duration-fast: 0ms;
+  --duration-generate: 0ms;
+  --duration-cut: 0ms;
+  --duration-modal-open: 0ms;
+  --duration-modal-close: 0ms;
+  --duration-panel-show: 0ms;
+  --duration-panel-hide: 0ms;
+  --duration-splash: 0ms;
+}
+
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ⛔ **Quick changes no move the stylesheet makes** (TASK-F02's speed, since TASK-679O): the
+ * titlebar's turn was the one thing it halved here, and the wordmark now stands still. What Quick
+ * still speeds is said in script: the stage's camera (`StageView.tsx`) and the sheets' page turn
+ * (`sheets/pace.ts`). */

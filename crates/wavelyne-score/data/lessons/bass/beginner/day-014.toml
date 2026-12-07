@@ -1,0 +1,85 @@
+day = 14
+title = "Review: the second week"
+minutes = 25
+review = true
+gate = "week-two-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week you met the bass clef, followed four chords, played your first eighth notes and found every chord's fifth, above and below. Today each comes back once, then a new song puts them together.
+"""
+
+[[step]]
+kind = "review"
+item = "day-008/open-reading"
+text = "The open strings, read from the staff."
+
+[[step]]
+kind = "review"
+item = "day-009/pop-roots-quarters"
+text = "Am, F, C, G, a root on every beat."
+
+[[step]]
+kind = "review"
+item = "day-010/driving-pop"
+text = "The same chords in driving eighths."
+
+[[step]]
+kind = "break"
+text = "A short rest. Put the bass down and shake out both hands."
+
+[[step]]
+kind = "review"
+item = "day-011/fifth-shape"
+text = "The root–fifth shape on G and C."
+
+[[step]]
+kind = "review"
+item = "day-013/two-beat-song"
+text = "The country two-beat in G."
+
+[[step]]
+kind = "read"
+text = """
+Today's song goes back to **Am, F, C, G**, in eighth notes, but the last two eighths of every bar jump to the chord's **fifth**. It's a small change, and the line suddenly moves.
+
+Watch the hand: Am and F are played in the first position, with the index over fret 1. For **C** and **G** the hand moves up two frets, the index onto fret 3, so the little finger can reach the fifths at fret 5. Make that move during the last eighth of the F bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "week-two-song"
+view = "side"
+text = "Eighths on each root, the fifth at the end of each bar."
+
+[[step]]
+kind = "try"
+exercise = "week-two-song"
+text = "Wait mode: practise the move up to the third position."
+
+[[step]]
+kind = "timed"
+exercise = "week-two-song"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "week-two-song"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's two weeks. Next week: the **octave**, the root, fifth and octave together, a waltz in three-four, and the first scale.
+"""
+
+[[exercise]]
+id = "week-two-song"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 60, to = 84, step = 4 }
+bass = "3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 2:2 e 2, 2:2 e 2 | 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 3:3 e 4, 3:3 e 4 | 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 2:5 e 4, 2:5 e 4 | 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 3:5 e 4, 3:5 e 4 | 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 3:0 e, 2:2 e 2, 2:2 e 2 | 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 4:1 e 1, 3:3 e 4, 3:3 e 4 | 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 3:3 e 1, 2:5 e 4, 2:5 e 4 | 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 4:3 e 1, 3:5 e 4, 3:5 e 4 | 3:0 w"
+check = { window = 150 }

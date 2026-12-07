@@ -1,0 +1,68 @@
+day = 60
+title = "Secondary dominants: five of five"
+minutes = 25
+gate = "five-of-five"
+
+[[step]]
+kind = "review"
+item = "day-059/flat-seven"
+text = "Warm up: 1 ♭7 4 1."
+
+[[step]]
+kind = "read"
+text = """
+Any chord can have a 5 of its own. The 5 of G is D, so a D major chord — or D7 — pulls to G the way G pulls to C. In C, that chord is a **2** — major, not 2- — or **27** with its seventh. Its F♯ is the giveaway: it isn't in C major, and it leans up to G.
+
+A chord like this is a **secondary dominant**: a dominant borrowed for a moment by a chord that isn't home. **1 27 57 1** is home, the 5's own 5, the 5, home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "five-of-five"
+text = "1 27 57 1 in C, then 6- 27 57 1. Listen to the F♯ in each 27 step up to the G."
+
+[[step]]
+kind = "try"
+exercise = "five-of-five"
+text = "Your turn. The 27 is D, F♯ and C: one black key in a white-key song."
+
+[[step]]
+kind = "timed"
+exercise = "five-of-five"
+text = "In time. Each 27 points at the 57; each 57 points home."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch your back, and sit down again."
+
+[[step]]
+kind = "read"
+text = """
+The same trick works for the minor chords. The 5 of 6- (A minor) is E, so a **3** or **37** leads into 6-. You played it as the minor key's cadence; in a major song it's a passing visit. And the 5 of 2- (D minor) is A, so a **67** leads into 2-.
+"""
+
+[[step]]
+kind = "try"
+exercise = "secondary-tour"
+text = "1 37 6- 67 2- 57 1 1 in C: each seventh chord is the 5 of the chord after it."
+
+[[step]]
+kind = "chart"
+style = "jazz"
+seed = 60
+text = "Jazz charts are full of secondary dominants. Look for a 27, 37 or 67 — a plain 7 on a number that's usually minor."
+
+[[step]]
+kind = "timed"
+exercise = "secondary-tour"
+text = "The tour in time. Hear each borrowed sharp lean into the next chord."
+
+[[exercise]]
+id = "five-of-five"
+tempo = 72
+chords = { key = "C", numbers = "1 27 57 1 6- 27 57 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "secondary-tour"
+tempo = 72
+chords = { key = "C", numbers = "1 37 6- 67 2- 57 1 1", hand = "left", pattern = "blocked" }

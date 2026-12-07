@@ -1,0 +1,78 @@
+day = 102
+title = "Coming in on time: rounds"
+minutes = 25
+gate = "d-round"
+
+[[step]]
+kind = "review"
+item = "day-101/thick-read"
+text = "Warm up: the tune in thirds."
+
+[[step]]
+kind = "read"
+text = """
+In a **round**, everyone plays the same tune, but they start at different times. Today the stage starts the tune, and you come in two bars later — reading your part while you hear the same music running ahead of you.
+
+That's real ensemble reading: counting your rests, entering exactly on time, and holding your line while another one moves around it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "d-round"
+text = "First, hear the tune on its own."
+
+[[step]]
+kind = "try"
+exercise = "d-round"
+text = "Learn it from the page, slowly, before you join the round."
+
+[[step]]
+kind = "timed"
+exercise = "d-round"
+text = "The round: the stage starts, and you enter two bars later. Count those two bars carefully."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "timed"
+exercise = "classic-round"
+text = "A very old round in C, read from the page: the stage leads, you follow two bars behind. Its first notes dip below Middle C."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in D."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "d-round"
+tempo = 72
+meter = [4, 4]
+round = 2
+right = "D4 h 1, F#4 h 3 | A4 h 5, F#4 h 3 | D4 q 1, E4 q 2, F#4 q 3, G4 q 4 | A4 q 5, G4 q 4, F#4 h 3 | A4 e 5, G4 e 4, F#4 e 3, E4 e 2, D4 h 1 | F#4 q 3, E4 q 2, D4 h 1 | A3 h 1, D4 h 2 | D4 w 2"
+
+[[exercise]]
+id = "classic-round"
+tempo = 88
+classic = "frere-jacques"
+bars = [1, 8]
+hands = "right"
+round = 2
+
+[[exercise]]
+id = "sight-1"
+tempo = 76
+sight = { seed = 1021 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 76
+sight = { seed = 1022 }
+check = { notes = 0.85, window = 100 }

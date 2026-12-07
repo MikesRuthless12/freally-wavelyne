@@ -1,0 +1,63 @@
+day = 141
+title = "Depth: near and far"
+minutes = 30
+gate = "depth"
+
+[[step]]
+kind = "read"
+text = """
+Arranging decides what plays and when. The **Mixer** decides where each part sits: near or far, left or right, low or high. This week you use it for **depth and separation**, so every part you arranged can be heard in its own place.
+
+The Mixer works on a short loop. Each part has a strip: its fader for level, its pan, three EQ bands, Room and Echo, and more. When you press Check, the loop is printed through your mix and measured. Nothing you do here changes the mix of your own projects.
+"""
+
+[[step]]
+kind = "make"
+id = "listen"
+tool = "mixer"
+text = "Load today's loop, an R&B groove, and solo each strip in turn: what does each part sound like alone, and where does it seem to sit?"
+start = { style = "rnb-2000s", seed = 141, bars = 8 }
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "read"
+text = """
+Depth is an illusion made of three things. A part sounds **near** when it is louder, drier and brighter. It sounds **far** when it is quieter and wrapped in more of a space: in the Mixer, more **Room**.
+
+The lead belongs at the front, where the listener's attention is. Pads and held chords sit well further back, like a backdrop behind a singer.
+"""
+
+[[step]]
+kind = "make"
+id = "depth"
+tool = "mixer"
+text = "Bring the Melody to the front, at least 3 LU louder than every other strip, and push the Chords back with Room. Check measures each strip's loudness in the print, and looks for Room turned up on the Chords."
+minutes = 10
+targets = ["lead:melody:3", "send:chords:room"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute: quiet helps them reset."
+
+[[step]]
+kind = "read"
+text = """
+**LU** stands for loudness unit, the meter's measure of how loud a strip sounds to the ear. One LU is a small step; three is clearly noticeable.
+
+If the Melody only leads because everything else is quiet, the loop can lose its weight. Try the opposite way round: leave the Melody where it is and bring the others down one at a time, listening after each.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Bring the Counter a little closer and the Drums a little back, and listen: does the Melody still lead? Check wants it at least 2 LU above every other strip."
+targets = ["lead:melody:2"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "One line: list the five parts from nearest to furthest, as you hear them now."
+targets = ["items:1"]

@@ -1,0 +1,43 @@
+day = 130
+title = "A verse melody that talks"
+minutes = 30
+gate = "verse-tune"
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Say verse 1 aloud in rhythm, then tap that rhythm on one key, three times over. Notice where the words hurry and where they rest."
+
+[[step]]
+kind = "read"
+text = """
+A verse melody often stays close to speech: a narrow range of a fifth or so, repeated notes, quick notes on the small words, and phrases that start just after the bar line rather than on it. The listener follows the story because the tune isn't asking for attention yet.
+
+Rests matter as much as notes. A rest of a beat or more between phrases lets the singer breathe and the listener take in the line. The **phrases** target counts a section's phrases by those rests.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-tune"
+tool = "song"
+minutes = 10
+text = "Record a new verse 1 melody from the keyboard: four phrases within about a fifth, each starting just after the bar line, with a rest of a beat or more between them."
+targets = ["melody:verse", "phrases:verse:4", "grade:contrast"]
+
+[[step]]
+kind = "read"
+text = """
+Play the verse into the chorus. If both sit in the same place and move at the same speed, the chorus won't feel like an arrival. Contrast reads how far apart they are, and its note names which of the three — energy, register, density — is still close.
+"""
+
+[[step]]
+kind = "make"
+id = "verse-tune-fit"
+tool = "lyrics"
+minutes = 6
+text = "Fit verse 1's words to the new melody. Verse 2 can wait for the review Day."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *talking verse*. Play verse 1 with the Melody row soloed and listen to how close to speech it sits."

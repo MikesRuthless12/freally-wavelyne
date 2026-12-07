@@ -1,0 +1,42 @@
+day = 22
+title = "Title first"
+minutes = 30
+gate = "title-list"
+
+[[step]]
+kind = "read"
+text = """
+This week you write a whole song **title first**. A title is a promise, and the song keeps it: every section is built to point at those few words. Lyric one grew from object writing towards a title; Lyric two starts from the title and grows outwards.
+
+Titles are everywhere: a phrase you overhear, an instruction (*Leave It on the Step*), a time (*Ten Past Eight*), a place, an image, a contradiction, a question, a common phrase bent out of shape.
+"""
+
+[[step]]
+kind = "make"
+id = "title-list"
+tool = "notebook"
+minutes = 10
+text = "Twenty titles in ten minutes, one to a line. Don't judge them yet; quantity first."
+targets = ["timer", "items:20"]
+
+[[step]]
+kind = "read"
+text = "Say each title aloud. A strong one makes the listener ask something: who said that, why, what happened next? The song is your answer to that question."
+
+[[step]]
+kind = "make"
+id = "shortlist"
+tool = "notebook"
+text = "Pick your three favourites. Under each, write the question it makes a listener ask."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "worksheet"
+tool = "notebook"
+text = "Choose one: it's the title of Lyric two. Fill its rhyme worksheet — the key word at the top, then at least eleven rhymes from at least three rungs, each labelled."
+targets = ["items:12"]
+
+[[step]]
+kind = "read"
+text = "Keep the other titles; a list like this is a store you'll come back to. Tomorrow: what your title sounds like, and where it sits in the tune."

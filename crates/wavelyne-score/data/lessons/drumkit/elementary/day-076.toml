@@ -1,0 +1,91 @@
+day = 76
+title = "Open-hat barks"
+minutes = 25
+gate = "barks"
+
+[[step]]
+kind = "review"
+item = "day-075/crossstick-groove"
+text = "Warm up: cross-stick verse, snare chorus."
+
+[[step]]
+kind = "read"
+text = """
+You've opened the hats on an "and" before, letting them sizzle until the foot closes them. A **bark** is the loud, short version: a hard **accented** stroke on the open hats, shut again sharply on the very next beat. "Tss-**CHUK**". It's a staple of rock, funk and disco grooves.
+
+The timing lives in the left foot. It lifts **just before** the stroke, so the hats are open when the stick hits, and presses down **exactly on the next beat**, so the bark is cut off right there.
+"""
+
+[[step]]
+kind = "read"
+text = """
+On the stage, watch the left foot: it rises a moment before the "and" of four, and presses down on the 1 as the right hand plays the closed hat again. The bark is as long as an eighth note, no longer.
+
+First a bark on the "and" of four only, every bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bark-on-four"
+view = "side"
+text = "The bark on the “and” of four, shut on the 1. Watch the left foot."
+
+[[step]]
+kind = "try"
+exercise = "bark-on-four"
+text = "In Wait mode: the foot lifts, the stick barks, the foot shuts on 1."
+
+[[step]]
+kind = "timed"
+exercise = "bark-on-four"
+text = "With the click. A short, loud bark, closed right on the beat."
+
+[[step]]
+kind = "break"
+text = "Feet off the pedals; stretch your legs, and roll each ankle a few times."
+
+[[step]]
+kind = "read"
+text = """
+Now two barks a bar: on the "and" of two and the "and" of four, each shut on the next beat. That's twice as much work for the left foot, and it gives the groove a lot of swagger.
+
+Keep the closed hats light so the barks stand out, and keep the bark short: a bark that rings into the next beat is just an open hat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "barks"
+text = "Four bars with barks on the “and” of two and of four."
+
+[[step]]
+kind = "timed"
+exercise = "barks"
+text = "Faster as you pass. Tss-CHUK, tss-CHUK."
+
+[[step]]
+kind = "perform"
+exercise = "barks"
+text = "One take, every bark shut on the beat."
+
+[[step]]
+kind = "read"
+text = """
+That's the bark. Tomorrow is review day: the ride, the bell, both feet, the cross-stick and the barks, all in one piece.
+"""
+
+[[exercise]]
+id = "bark-on-four"
+tempo = 80
+meter = [4, 4]
+click = "all"
+kit = { steps = 8, hat = "xxxxxxx. xxxxxxx.", openhat = ".......X .......X", snare = "..x...x. ..x...x.", kick = "x...x... x...x..." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "barks"
+tempo = 88
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 76, to = 88, step = 4 }
+kit = { steps = 8, hat = "xxx.xxx. xxx.xxx. xxx.xxx. xxx.xxx.", openhat = "...X...X ...X...X ...X...X ...X...X", snare = "..x...x. ..x...x. ..x...x. ..x...x.", kick = "x...x... x...x.x. x...x... x.x.x..." }
+check = { window = 80, accents = "written" }

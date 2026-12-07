@@ -76,11 +76,12 @@ export function Beat() {
   return (
     <button
       type="button"
-      className="ronin-transport-beat"
+      className="wavelyne-transport-beat"
       data-role="metronome"
       aria-pressed={on}
       aria-label={t('transport.metronome')}
-      title={t('transport.metronome')}
+      // ⚠ The kit's tooltip (THE LAYOUT PASS, TASK-437I), never the browser's own.
+      data-tip={t('transport.metronome')}
       data-hint={t('hints.metronome')}
       data-testid="transport-metronome"
       onClick={() => {
@@ -90,15 +91,15 @@ export function Beat() {
       {/* ⚠ `data-beat` is written by the frame loop and read by CSS, so the swap
           costs no React render at all — see `layout.css`. */}
       <span
-        className="ronin-beat"
+        className="wavelyne-beat"
         data-testid="transport-beat"
         data-beat=""
         aria-hidden="true"
         ref={pair}
       >
-        <span className="ronin-beat-dot" data-side="left" />
-        <span className="ronin-beat-letter">M</span>
-        <span className="ronin-beat-dot" data-side="right" />
+        <span className="wavelyne-beat-dot" data-side="left" />
+        <span className="wavelyne-beat-letter">M</span>
+        <span className="wavelyne-beat-dot" data-side="right" />
       </span>
     </button>
   );

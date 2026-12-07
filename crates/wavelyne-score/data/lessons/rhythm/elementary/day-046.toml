@@ -1,0 +1,68 @@
+day = 46
+title = "Syncopation over a steady left hand"
+minutes = 25
+gate = "syncopation-two-hands"
+
+[[step]]
+kind = "review"
+item = "day-033/two-hands-first"
+text = "Warm up: two keys, two rhythms, one count."
+
+[[step]]
+kind = "read"
+text = """
+Syncopation feels strongest against something steady. Today the left hand plays every beat on C3, and the right hand plays the off-beat figures from Day 43 on Middle C.
+
+Listen for two things: the places where the hands meet (on the beat) and the places where the right hand speaks alone (the "ands"). The left hand's notes are the numbers of your count, so it keeps the beat for both of you.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "meeting-points"
+slow = true
+view = "front"
+text = "Watch the hands: together on the beat, the right hand alone on the “ands”."
+
+[[step]]
+kind = "timed"
+exercise = "meeting-points"
+text = "Count “one-and, two-and” out loud. The left hand never stops, even while the right hand holds."
+
+[[step]]
+kind = "read"
+text = """
+Now the click thins out to beats two and four, the stage from Day 10. You don't lose anything: the left hand already plays all four beats. Let it be your click.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "syncopation-two-hands"
+text = "Eight bars: the off-beat figure moves around the bar while the left hand walks."
+
+[[step]]
+kind = "timed"
+exercise = "syncopation-two-hands"
+text = "With the click on two and four. If the hands come apart, it's usually the right hand pulling the left one early."
+
+[[step]]
+kind = "break"
+text = "Hands in your lap. Roll your wrists slowly, a few times each way."
+
+[[step]]
+kind = "perform"
+exercise = "syncopation-two-hands"
+text = "One take without stopping: the left hand steady, the right hand off the beat."
+
+[[exercise]]
+id = "meeting-points"
+tempo = 66
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | e q e q q | e q e h", left = "q q q q | q q q q | q q q q | q q h", left_key = "C3" }
+
+[[exercise]]
+id = "syncopation-two-hands"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "e q e q q | e q e h | q e q e q | q q h | e q e e q e | q e q e q | e q e q q | w", left = "q q q q | q q q q | q q q q | q q h | q q q q | q q q q | q q q q | w", left_key = "C3" }

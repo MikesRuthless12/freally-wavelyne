@@ -1,0 +1,117 @@
+day = 887
+title = "The technique set, start to finish"
+minutes = 30
+gate = "e-887"
+
+[[step]]
+kind = "review"
+item = "day-886/blu-x-886"
+text = "Warm up: the blues, bars 9–11."
+
+[[step]]
+kind = "read"
+text = """
+Today the technique set runs as it will at the checkpoint: each item once, calmly, with a breath between. No second tries unless something stops completely.
+
+E major, C sharp minor, A flat in contrary motion, B flat staccato, the chromatic scale, the E major arpeggio and the E flat seventh.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "e-887"
+text = "E major, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "csm-887"
+text = "C sharp harmonic minor."
+
+[[step]]
+kind = "timed"
+exercise = "abc-887"
+text = "A flat major, contrary motion."
+
+[[step]]
+kind = "timed"
+exercise = "bbs-887"
+text = "B flat major, staccato."
+
+[[step]]
+kind = "break"
+text = "A breath. Shake out the hands."
+
+[[step]]
+kind = "timed"
+exercise = "chr-887"
+text = "Chromatic from E, two octaves, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "arpe-887"
+text = "E major arpeggio, hands together."
+
+[[step]]
+kind = "timed"
+exercise = "eb7-887"
+text = "The E flat seventh, hands together."
+
+[[step]]
+kind = "perform"
+exercise = "rd-887"
+text = "Sight-reading in A minor."
+
+[[exercise]]
+id = "e-887"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+scale = { key = "E", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "csm-887"
+tempo = 96
+ladder = { from = 96, to = 100, step = 4 }
+scale = { key = "C#", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "abc-887"
+tempo = 92
+ladder = { from = 92, to = 100, step = 4 }
+scale = { key = "Ab", mode = "major", octaves = 2, hand = "both", contrary = true, length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bbs-887"
+tempo = 92
+ladder = { from = 92, to = 96, step = 4 }
+scale = { key = "Bb", mode = "major", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "staccato" }
+
+[[exercise]]
+id = "chr-887"
+tempo = 88
+ladder = { from = 88, to = 92, step = 4 }
+scale = { key = "E", mode = "chromatic", octaves = 2, hand = "both", length = "e" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "arpe-887"
+tempo = 84
+ladder = { from = 84, to = 88, step = 4 }
+arpeggio = { key = "E", mode = "major", octaves = 2, hand = "both", span = "octave" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "eb7-887"
+tempo = 80
+ladder = { from = 80, to = 84, step = 4 }
+arpeggio = { key = "Eb", mode = "major", octaves = 2, hand = "both", span = "octave", chord = "dominant-7" }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "rd-887"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Am", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 8871 }
+check = { window = 80 }

@@ -1,0 +1,60 @@
+day = 49
+title = "Review: all twelve, upwards"
+minutes = 25
+review = true
+gate = "int-all-up"
+
+[[step]]
+kind = "read"
+text = """
+You now know every interval inside the octave — twelve of them. This review visits the week's new ones and the two unsettled chords, then asks all twelve together, upwards.
+"""
+
+[[step]]
+kind = "review"
+item = "day-043/int-sixths"
+text = "Major and minor sixths."
+
+[[step]]
+kind = "review"
+item = "day-046/int-sevenths"
+text = "Minor and major sevenths."
+
+[[step]]
+kind = "review"
+item = "day-048/int-tritone"
+text = "The tritone and its neighbours."
+
+[[step]]
+kind = "review"
+item = "day-047/chord-four"
+text = "Four kinds of chord."
+
+[[step]]
+kind = "break"
+text = "A short rest before all twelve."
+
+[[step]]
+kind = "read"
+text = """
+Sort first, then name. Small (a second or a third): close together, neighbours or chord notes. Middle (a fourth, the tritone or a fifth): firm, restless or open. Large (a sixth, a seventh or the octave): sweet, straining or blended.
+
+Once you know the family, the colour tells you which member it is.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "int-all-up"
+memory = true
+text = "Listen to a few from all three families."
+
+[[step]]
+kind = "ask"
+exercise = "int-all-up"
+text = "Any interval up to the octave, upwards from the lit note."
+
+[[exercise]]
+id = "int-all-up"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 491, count = 12, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "up", range = ["C3", "C5"] }

@@ -1,0 +1,91 @@
+day = 96
+title = "Splash and china, and the click every other bar"
+minutes = 25
+gate = "colours"
+
+[[step]]
+kind = "review"
+item = "day-095/straight-triplet-fills"
+text = "Warm up: triplet fills in the straight groove."
+
+[[step]]
+kind = "read"
+text = """
+Two more cymbals, both for **colour** rather than for keeping time.
+
+The **splash** is small and thin: a quick, bright "tsh!" that dies away almost at once. It's for a single accent in the middle of a phrase, usually with a kick under it. The **china** has its edge turned up and sounds trashy and explosive. Some drummers ride on it through a heavy chorus, or hit it once to end a phrase with a bang.
+"""
+
+[[step]]
+kind = "read"
+text = """
+First the splash. In bar two of this groove the hats leave out the "and" of four, and the right hand flicks the splash there instead, accented, with the kick. Strike it with a quick glancing blow and pull the stick away so it can ring.
+
+On the stage the right hand darts out to the splash and is back on the hats for the next 1.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "splash-accent"
+view = "front"
+text = "Two bars: the groove, then a splash and a kick on the “and” of four."
+
+[[step]]
+kind = "try"
+exercise = "splash-accent"
+text = "In Wait mode: the splash and the kick together."
+
+[[step]]
+kind = "timed"
+exercise = "splash-accent"
+text = "With the click. A quick flick, back to the hats."
+
+[[step]]
+kind = "break"
+text = "Put the sticks down and shake out your right arm."
+
+[[step]]
+kind = "read"
+text = """
+Now four bars: two of the groove with the splash, then a crash on the 1 of bar three and two bars riding the **china** on the beats, with the snare accented: a heavy, trashy chorus.
+
+And the click steps back: from today it sounds only on **the first beat of every other bar**. You'll hear it on the 1 of bar one and bar three, and nothing in between. The bars without a click are yours to hold.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "colours"
+text = "Two bars with the splash, two bars on the china."
+
+[[step]]
+kind = "timed"
+exercise = "colours"
+text = "Faster as you pass, the click every other bar."
+
+[[step]]
+kind = "perform"
+exercise = "colours"
+text = "One take, with colour."
+
+[[step]]
+kind = "read"
+text = """
+Splash and china: two colours on the palette. Tomorrow, the shape that most songs are built from: the **four-bar phrase**, with a fill at its end.
+"""
+
+[[exercise]]
+id = "splash-accent"
+tempo = 84
+meter = [4, 4]
+click = "one"
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxx.", splash = "........ .......X", snare = "..x...x. ..x...x.", kick = "x...x... x...x..x" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "colours"
+tempo = 92
+meter = [4, 4]
+click = "bar-two"
+ladder = { from = 80, to = 92, step = 4 }
+kit = { steps = 8, hat = "xxxxxxxx xxxxxxx. ........ ........", splash = "........ .......X ........ ........", crash = "........ ........ x....... ........", china = "........ ........ ..x.x.x. x.x.x.x.", snare = "..x...x. ..x...x. ..X...X. ..X...X.", kick = "x...x... x...x..x x...x.x. x...x.x." }
+check = { window = 80, accents = "written" }

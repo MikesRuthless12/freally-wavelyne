@@ -1,0 +1,42 @@
+day = 167
+title = "The revision log"
+minutes = 25
+gate = "log"
+
+[[step]]
+kind = "read"
+text = """
+Every rewrite this week sits in a named version, and every named version has a diff against the song as it is now. Today you read them all, and write down why.
+
+A **revision log** is a plain list: what changed, and the reason. It sounds like paperwork, but it is how writers learn their own habits: the kind of line they always cut, the rhyme they always reach for, the change they make and then undo.
+"""
+
+[[step]]
+kind = "make"
+id = "log"
+tool = "notebook"
+minutes = 12
+text = "Open the diff for each rewrite you made this week. One line per change: the lyric, what changed, and why."
+targets = ["timer", "items:5"]
+
+[[step]]
+kind = "break"
+text = "Read your log back once, standing up."
+
+[[step]]
+kind = "read"
+text = "Look for a change in the log that has no reason, or whose reason is only *it sounded better*. Better how? Name it, or put the old line back."
+
+[[step]]
+kind = "make"
+id = "undo"
+tool = "lyrics"
+text = "If a change in your log has no reason you can name, open that lyric and put the old line back. If every change has a reason, play your favourite rewrite instead."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "make"
+id = "habits"
+tool = "notebook"
+text = "One line: a habit of yours the log shows, something you often cut, add or change."
+targets = ["words:12"]

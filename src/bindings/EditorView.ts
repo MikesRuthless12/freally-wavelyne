@@ -3,6 +3,10 @@ import type { AutomationLane } from "./AutomationLane";
 import type { AutomationMode } from "./AutomationMode";
 import type { EditorCcLane } from "./EditorCcLane";
 import type { EditorDrumLane } from "./EditorDrumLane";
+import type { EditorDrumMachine } from "./EditorDrumMachine";
+import type { EditorDrumMap } from "./EditorDrumMap";
+import type { EditorGhost } from "./EditorGhost";
+import type { EditorGhostChoice } from "./EditorGhostChoice";
 import type { EditorKata } from "./EditorKata";
 import type { EditorNote } from "./EditorNote";
 import type { Scale } from "./Scale";
@@ -12,9 +16,13 @@ import type { Scale } from "./Scale";
  */
 export type EditorView = { 
 /**
- * Which clip was opened.
+ * ⛔ **Which clip was opened — or `None` for a Pattern Rack row's PART**
+ * (TASK-387B): notes that are not placed anywhere yet, so there is no clip,
+ * no window onto them and no place on the timeline. ⚠ Every surface that
+ * addresses the CLIP (Repeat, the automation lane, a take's comp, an
+ * audition) asks this first; the notes are [`Self::source_id`]'s either way.
  */
-clip: string, 
+clip: string | null, 
 /**
  * The source it plays. ⚠ Note edits address THIS, not the clip.
  */
@@ -40,6 +48,16 @@ windowStartTick: number,
  */
 windowLengthTicks: number, 
 /**
+ * ⛔⛔ **WHERE THE CLIP SITS ON THE TIMELINE** — CRA3.
+ *
+ * ▶ Everything else here is in the SOURCE's ticks, but a track's automation
+ * is in the TIMELINE's. The panel under the roll drew and committed lane
+ * points on the source axis, so a clip at bar 9 put its point at bar 1.
+ * ⚠ With this and [`Self::window_start_tick`], source tick `s` is timeline
+ * tick `clip_start_tick + s − window_start_tick`, both ways.
+ */
+clipStartTick: number, 
+/**
  * Ticks per quarter note, so the roll can draw a grid.
  */
 ppq: number, 
@@ -47,6 +65,11 @@ ppq: number,
  * The session's scale, for highlighting and folding.
  */
 scale: Scale, 
+/**
+ * ⛔ **Is the session locked to that scale?** — B5-9. ⚠ The roll draws the
+ * control; the MODEL enforces it. See `Project::in_key`.
+ */
+scaleLock: boolean, 
 /**
  * The notes, in time order.
  */
@@ -59,6 +82,22 @@ ccLanes: Array<EditorCcLane>,
  * ⛔ Were there more notes than [`MAX_NOTES`]? ⚠ Said, never hidden.
  */
 truncated: boolean, 
+/**
+ * ⛔⛔ **THE NOTES OF SOMEBODY ELSE'S CLIP, BEHIND THESE** — B5-1.
+ *
+ * ⚠ Empty whenever [`GhostSource::None`] was asked for, which is what the
+ * roll opens on. See [`EditorGhost`] for why they carry no identity.
+ */
+ghosts: Array<EditorGhost>, 
+/**
+ * ⛔ **Which clips could be put behind this one** — what the picker offers.
+ *
+ * ⚠ **Answered by the model rather than assembled by the panel.** A list
+ * the front end built from the arrangement would be a second opinion about
+ * which clips hold notes, and it would be wrong for exactly the clips a
+ * producer just made.
+ */
+ghostChoices: Array<EditorGhostChoice>, 
 /**
  * ⛔ **Whether the clip repeats its pattern to fill itself** —
  * `loop_enabled`, the same field the audio editor toggles.
@@ -79,6 +118,22 @@ drumKit: boolean,
  * ordinary unnamed, unmuted, unchoked voice — see `Track::drum_lanes`.
  */
 drumLanes: Array<EditorDrumLane>, 
+/**
+ * ⛔ **The pattern's swing** — TASK-380A: whole percent past straight,
+ * 0–25 (50–75 %). The grid's off-beat sixteenths sit this far late.
+ */
+swing: number, 
+/**
+ * ⛔ **The track's drum machine**, when its instrument is one (`drum_machine`)
+ * — TASK-380A: the grid's rows are named by its pads, and its choke
+ * picker writes their Choke controls.
+ */
+drumMachine: EditorDrumMachine | null, 
+/**
+ * ⛔ **The track's Drum Map, as the panel draws it for this pattern** —
+ * TASK-380B; `None` for a track that is not a drum kit.
+ */
+drumMap: EditorDrumMap | null, 
 /**
  * ⛔ **The track's automation**, in target order — TASK-058, FR-021.
  */

@@ -1,0 +1,39 @@
+day = 63
+title = "Review: hooks that stay"
+minutes = 25
+review = true
+gate = "chorus5-check"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Behind you: rewrite week, the Beginner checkpoint, and song 5's title-first chorus. Today, two tests of a hook — one from Check, one from your own memory.
+"""
+
+[[step]]
+kind = "make"
+id = "memory"
+tool = "notebook"
+text = "Without opening it, write song 1's chorus from memory, a line each. Then a line on what came back first: the title, the tune, a rhythm, a word."
+minutes = 5
+targets = ["items:4"]
+
+[[step]]
+kind = "make"
+id = "chorus5-check"
+tool = "lyrics"
+text = "Play song 5's chorus five times. Check it, and change one word that a listener could see, hear or touch more clearly."
+minutes = 10
+start = { style = "pop-2000s", seed = 561, song = true }
+targets = ["title:last", "stress:80", "cliches:0", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch."
+
+[[step]]
+kind = "make"
+id = "bank"
+tool = "notebook"
+text = "Five titles for the bank, each a common phrase with a twist."
+targets = ["items:5"]

@@ -1,0 +1,137 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "michigan-off-grid-2010s-138-low-piano-driven-808-ii",
+  "type": "artist",
+  "name": "Michigan Off-Grid 2010s · 138 BPM · low piano, driven sub II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "michigan-offgrid"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "rap"
+  ],
+  "relatedGenres": [
+    "michigan-offgrid",
+    "detroit-bounce",
+    "trap"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 145,
+      "mode": 138
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        3,
+        6
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.45,
+      "lockTo808": 0.3,
+      "offbeat8thShare": 0.4
+    },
+    "snare": {
+      "placement": "halftime_3",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.22
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "staccato",
+      "slideProb": 0,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "medium"
+    }
+  },
+  "modes": [
+    {
+      "name": "lane",
+      "weight": 3,
+      "chords": {
+        "harmonicRhythm": "vamp"
+      },
+      "melody": {
+        "densityPerBar": [
+          2,
+          4
+        ],
+        "timbreHint": "low_piano"
+      }
+    },
+    {
+      "name": "crossover",
+      "weight": 2,
+      "chords": {
+        "harmonicRhythm": "1_per_bar"
+      },
+      "melody": {
+        "densityPerBar": [
+          4,
+          7
+        ],
+        "timbreHint": "bell_string"
+      },
+      "countermelody": {
+        "densityRatio": 0.5
+      }
+    }
+  ],
+  "melody": {
+    "densityPerBar": [
+      2,
+      5
+    ],
+    "register": [
+      60,
+      88
+    ],
+    "chordToneBias": 0.85,
+    "timbreHint": "low_piano"
+  },
+  "countermelody": {
+    "densityRatio": 0.25
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 3
+      }
+    ],
+    "impliedByRiff": true
+  }
+}

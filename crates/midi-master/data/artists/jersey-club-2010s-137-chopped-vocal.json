@@ -1,0 +1,121 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2010s-137-chopped-vocal",
+  "type": "artist",
+  "name": "Jersey Club 2010s · 137 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "house",
+    "philly-club",
+    "baltimore-club"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 132,
+      "max": 140,
+      "mode": 137
+    },
+    "halfTime": false
+  },
+  "drums": {
+    "percs": {
+      "lanes": [
+        "shaker",
+        "cowbell"
+      ],
+      "densityPerBar": [
+        5,
+        9
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.04,
+      "register": [
+        26,
+        40
+      ]
+    },
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ]
+    }
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.3,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "answer_lick"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "voicing": {
+      "style": "open",
+      "register": [
+        50,
+        76
+      ],
+      "topVoiceStepwise": true
+    },
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

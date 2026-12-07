@@ -1,0 +1,60 @@
+day = 1010
+title = "The second half together"
+minutes = 25
+gate = "es-2"
+
+[[step]]
+kind = "review"
+item = "day-1007/es-r2"
+text = "Warm up: the melody of bars 9–16."
+
+[[step]]
+kind = "read"
+text = """
+Bars 9–16 together. Let the line grow towards bar 12 and give the long G a warm, full sound; then let the last four bars come down gently, like the end of a day.
+
+A small breath after bar 12 is allowed. The surprise chord deserves a moment before the song turns for home.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-2"
+slow = true
+text = "Bars 9–16 at half speed."
+
+[[step]]
+kind = "try"
+exercise = "es-2"
+text = "Together, at your own pace."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "es-2"
+text = "In time from ♩ = 48."
+
+[[step]]
+kind = "perform"
+exercise = "read1010"
+text = "Sight-reading in F minor."
+
+[[exercise]]
+id = "es-2"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 48, to = 60, step = 4 }
+rit = 2
+breathe = [4]
+right = "C5 q, Eb5 q, Ab5 h | G5 q., F5 e, Eb5 h | F5 q, Ab5 q, D5 q, F5 q | G5 h., Eb5 q | C5 q, Eb5 q, Ab4 q, C5 q | Bb4 q., Eb5 e, G4 q, Bb4 q | D5 h, C5 q, Ab4 q | Bb4 q, G4 q, Eb4 h"
+left = "Ab2+Eb3+Ab3 h, C3+Eb3+Ab3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | C3+Eb3+G3 w | Ab2+C3+Eb3 h, F2+C3+F3 h | Bb2+Eb3+G3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "read1010"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Fm", bars = 8, lengths = ["q", "e", "h"], range = 8, seed = 10101, marks = true }
+check = { window = 90 }

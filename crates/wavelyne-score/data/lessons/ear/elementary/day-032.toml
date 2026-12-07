@@ -1,0 +1,62 @@
+day = 32
+title = "Whole chords"
+minutes = 20
+gate = "chord-maj-min"
+
+[[step]]
+kind = "review"
+item = "day-031/int-fourth-fifth"
+text = "Warm up: fourths and fifths."
+
+[[step]]
+kind = "read"
+text = """
+Until now you answered major or minor with one note, the third. Today you play the whole chord. The stage plays the chord's lowest note on its own, then the chord. Your answer is the same: the low note, then all three notes together.
+
+The low note is lit. From it, build the chord you heard. For a major chord, the middle note is four keys above the bottom (counting black keys); for a minor chord, three. The top note is seven keys above the bottom in both — the fifth you already know.
+
+So the colour decides one finger only: the middle one.
+"""
+
+[[step]]
+kind = "try"
+exercise = "chords-on-roots"
+text = "Four chords: C major, D minor, F major, A minor. Listen to the colour change from chord to chord."
+
+[[step]]
+kind = "watch"
+exercise = "chord-maj-min"
+memory = true
+text = "Listen: the low note, then its chord."
+
+[[step]]
+kind = "ask"
+exercise = "chord-maj-min"
+text = "Play the lit note, then the whole chord you heard on it: major or minor."
+
+[[step]]
+kind = "break"
+text = "Spread your hand wide over the keys, then let it relax into its natural curve."
+
+[[step]]
+kind = "ask"
+exercise = "int-up-three"
+text = "A fourth, a fifth or a major third above the lit note."
+
+[[exercise]]
+id = "chords-on-roots"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 w 1+3+5 | D4+F4+A4 w 1+3+5 | F4+A4+C5 w 1+3+5 | A3+C4+E4 w 1+3+5"
+
+[[exercise]]
+id = "chord-maj-min"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 321, count = 8, qualities = ["major", "minor"], range = ["G3", "C6"] }
+
+[[exercise]]
+id = "int-up-three"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 322, count = 8, intervals = ["P5", "P4", "M3"], direction = "up", range = ["C3", "C5"] }

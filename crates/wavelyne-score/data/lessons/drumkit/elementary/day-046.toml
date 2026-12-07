@@ -1,0 +1,84 @@
+day = 46
+title = "Funk with ghost notes"
+minutes = 25
+gate = "funk-ghosts"
+
+[[step]]
+kind = "review"
+item = "day-045/funk-sixteenths"
+text = "Warm up with yesterday's sixteenth-note funk groove."
+
+[[step]]
+kind = "read"
+text = """
+Now the two halves of this section meet: the syncopated kick and the ghost notes. The hats go back to eighths, which leaves the sixteenths in between free for the left hand's ghosts and the right foot's kicks. Between them, nearly every sixteenth gets something, but each limb plays only a few notes.
+
+It's a two-bar groove. In the first bar the ghosts sit on the "a" of two, the "e" of three and the "a" of four, with the kick on "one" and the "and" of three. In the second the kick gets busy, on "one", its "and", the "a" of two and the "and" of three, and the ghosts slip in on the "e" of three and the "and" of four.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-ghosts-slow"
+view = "front"
+text = "The two bars, slowly: listen for the ghosts and the kicks taking turns."
+
+[[step]]
+kind = "try"
+exercise = "funk-ghosts-slow"
+text = "Wait mode: count every sixteenth, and name each note before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "funk-ghosts-slow"
+text = "In time, slowly: a strong backbeat, plain hats and kicks, whispered ghosts."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your arms and legs, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Funk lives in the difference between loud and soft. The backbeat cracks, the hats and the kick sit in the middle, and the ghosts are barely there. If the ghosts creep up in volume, the groove turns into a busy snare part and loses its pocket.
+
+The check listens to all three heights again. Keep the left hand's ghosts low even when the foot is busy right next to them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "funk-ghosts"
+view = "front"
+text = "Four bars of ghost-note funk."
+
+[[step]]
+kind = "timed"
+exercise = "funk-ghosts"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "funk-ghosts"
+text = "One take, start to finish, three heights all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 46: ghost notes and syncopated kicks in one funk groove. Tomorrow the hats open up inside it.
+"""
+
+[[exercise]]
+id = "funk-ghosts-slow"
+tempo = 68
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... X..g .g.. X..g | .... X... .g.. X.g.", kick = "x... .... ..x. .... | x.x. ...x ..x. ...." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "funk-ghosts"
+tempo = 80
+meter = [4, 4]
+click = "all"
+ladder = { from = 68, to = 80, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... X..g .g.. X..g | .... X... .g.. X.g. | .... X..g .g.. X..g | .... X... .g.. X.g.", kick = "x... .... ..x. .... | x.x. ...x ..x. .... | x... .... ..x. .... | x.x. ...x ..x. ...." }
+check = { window = 100, accents = "written" }

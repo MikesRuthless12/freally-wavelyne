@@ -1,0 +1,72 @@
+day = 69
+title = "Coming back in"
+minutes = 25
+gate = "come-back-in"
+
+[[step]]
+kind = "review"
+item = "day-060/count-in-only"
+text = "Warm up: dotted quarters, with only the count-in to start you."
+
+[[step]]
+kind = "read"
+text = """
+Everybody slips. What makes a performer is what happens next: the music doesn't stop for a wrong note, so neither do you.
+
+Today the stage stops the music at a bar it chooses, without warning. Your job is to keep counting through the silence and come back in exactly at the next bar line, as if nothing had happened.
+"""
+
+[[step]]
+kind = "read"
+text = """
+How to do it: keep "one, two, three, four" going out loud through the gap. Come back in on "one", with whatever note the sheet has there. Don't try to catch up the bit you missed; that part is gone.
+
+It's the same in a band. Lose your place, and you listen for the next "one" and jump back in.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "drop-quarters"
+text = "Day 1's quarter notes. Watch what happens when the music stops, and where it starts again."
+
+[[step]]
+kind = "timed"
+exercise = "drop-quarters"
+text = "When the music stops, keep counting out loud and come back in on the next “one”."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your hands, and take a slow breath."
+
+[[step]]
+kind = "read"
+text = """
+Now a rhythm with long notes in it, and the click only on two and four. If the music stops in the middle of a dotted quarter, the next bar line can feel a long way off. Count it in, and come back in on time.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "come-back-in"
+text = "Day 31's dotted quarters. Through every gap, keep counting and come in on “one”."
+
+[[step]]
+kind = "perform"
+exercise = "come-back-in"
+text = "One take without stopping, whatever the music does. Back in at every bar line."
+
+[[exercise]]
+id = "drop-quarters"
+tempo = 72
+meter = [4, 4]
+click = "all"
+drop = true
+rhythm = { key = "C4", pattern = "q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q | q q q q" }
+
+[[exercise]]
+id = "come-back-in"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+drop = true
+rhythm = { key = "C4", pattern = "q. e q q | q. e h | q q q. e | w | q. e q. e | q q h | q. e q q | w" }
+check = { held = 0.8 }

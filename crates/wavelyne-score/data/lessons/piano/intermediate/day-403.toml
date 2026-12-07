@@ -1,0 +1,73 @@
+day = 403
+title = "D major in eighths"
+minutes = 25
+gate = "d-two-ht-e"
+
+[[step]]
+kind = "review"
+item = "day-402/hummingbird"
+text = "Warm up: Hummingbird, light and even."
+
+[[step]]
+kind = "read"
+text = """
+Yesterday's D major went in quarter notes. Today it goes in eighths, two to a click: twice as many notes from the same calm hands.
+
+Move the thumb early. While 2 and 3 are playing, the thumb is already travelling under the hand towards its next key, so it arrives without a jolt.
+"""
+
+[[step]]
+kind = "try"
+exercise = "d-two-ht-e"
+text = "Hands together in eighths, at your own pace first."
+
+[[step]]
+kind = "timed"
+exercise = "d-two-ht-e"
+text = "In time, up the ladder: three clean runs at a step before the next."
+
+[[step]]
+kind = "break"
+text = "Rest your hands in your lap for a moment."
+
+[[step]]
+kind = "read"
+text = "Sixteenths against a steadier hand: the right hand runs while the left keeps the beat in quarters. Let the left hand be the anchor the right hand leans on."
+
+[[step]]
+kind = "timed"
+exercise = "two-speeds"
+text = "Right hand in sixteenths, left hand in quarters, each on its own key."
+
+[[step]]
+kind = "try"
+exercise = "hummingbird-both"
+text = "Hummingbird with its left hand. Let the long left-hand notes sit still under the running right."
+
+[[step]]
+kind = "timed"
+exercise = "hummingbird-both"
+text = "Both hands in time."
+
+[[exercise]]
+id = "d-two-ht-e"
+tempo = 56
+scale = { key = "D", mode = "major", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 52, to = 64, step = 4 }
+check = { window = 70, spread = 60, touch = "legato" }
+
+[[exercise]]
+id = "two-speeds"
+tempo = 56
+meter = [4, 4]
+rhythm = { key = "C4", pattern = "s s s s s s s s q q | s s s s q s s s s q | q s s s s q s s s s | s s s s s s s s h", left = "q q q q | q q q q | q q q q | q q h", left_key = "C3" }
+check = { window = 80 }
+
+[[exercise]]
+id = "hummingbird-both"
+tempo = 54
+meter = [4, 4]
+ladder = { from = 50, to = 66, step = 4 }
+right = "C4 q 1, D4 s 2, E4 s 3, F4 s 4, G4 s 5, E4 q 3, C4 q 1 | D4 s 2, E4 s 3, D4 s 2, C4 s 1, D4 q 2, G4 h 5 | E4 s 3, F4 s 4, G4 s 5, F4 s 4, E4 s 3, D4 s 2, C4 s 1, D4 s 2, E4 q 3, C4 q 1 | D4 s 2, C4 s 1, D4 s 2, E4 s 3, C4 h. 1"
+left = "C3 h 5, G3 h 1 | B2 h 5, G3 h 1 | C3 h 5, G3 h 1 | G3 q 1, C3 h. 5"
+check = { window = 80 }

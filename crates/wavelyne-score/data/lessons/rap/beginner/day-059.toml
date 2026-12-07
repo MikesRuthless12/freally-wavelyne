@@ -1,0 +1,45 @@
+day = 59
+title = "Three songs side by side"
+minutes = 30
+gate = "song-three-polish"
+
+[[step]]
+kind = "review"
+item = "day-046/hook-holes"
+text = "Warm up: the hook with holes."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow's checkpoint looks at all three songs together. Today, listen to them that way: one after another, as a set.
+
+Some things will change from song to song: the style, the tempo, who is speaking, the gears. Some things will stay the same in all three, and those are your **habits**: a rhyme sound you return to, a favourite landing, a way of starting bars. Habits are not faults. Knowing them means you can keep the ones you like and break the others on purpose.
+
+First, a last polish for Song 3.
+"""
+
+[[step]]
+kind = "make"
+id = "song-three-polish"
+tool = "flow"
+text = "Open Song 3, retake any bar whose tap you can now hear is loose, and make sure its intro is short and its hook comes round three times."
+start = { style = "lofi-hiphop", seed = 5, song = true }
+targets = ["grade:introLength", "grade:hookReturns", "fits", "pocket:40"]
+
+[[step]]
+kind = "break"
+text = "Stand up and get a glass of water before the listening."
+
+[[step]]
+kind = "make"
+id = "portfolio-list"
+tool = "notebook"
+text = "Play the three songs in order, then write one line per song: its style and tempo, how it rhymes, its gears and spaces, and its pocket number."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "habits"
+tool = "notebook"
+text = "Under the list, name two habits you hear in all three songs."
+targets = ["items:2"]

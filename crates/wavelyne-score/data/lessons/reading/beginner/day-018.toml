@@ -1,0 +1,89 @@
+day = 18
+title = "The left hand in three"
+minutes = 25
+gate = "three-turns"
+
+[[step]]
+kind = "review"
+item = "day-017/rest-tune"
+text = "Warm up: the tune with rests."
+
+[[step]]
+kind = "read"
+text = """
+Today the left hand reads in three. Bass parts in this kind of music often hold one long note while the beats go by, so the counting has to carry on inside your head.
+
+Read the bass staff from its landmarks: bass C in space 2, bass F on line 4.
+"""
+
+[[step]]
+kind = "try"
+exercise = "bass-waltz"
+text = "Left hand, C position, in three. Read it slowly; count all three beats under each long note."
+
+[[step]]
+kind = "timed"
+exercise = "bass-waltz"
+text = "In time with the click."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand, then the right."
+
+[[step]]
+kind = "read"
+text = """
+Now the hands share the music in three. The right hand sits in G position, the left in C position, and they take turns — two bars each. When one hand rests, have it ready over its keys for its next entry.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-turns"
+text = "Watch the phrases pass from treble to bass and back."
+
+[[step]]
+kind = "try"
+exercise = "three-turns"
+text = "Your turn. Read each staff as its two bars arrive."
+
+[[step]]
+kind = "timed"
+exercise = "three-turns"
+text = "In time. Look ahead to the other staff before the hand-over."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in G position: the look — time signature, first note, shape — then go."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another. Steady beat, no stopping."
+
+[[exercise]]
+id = "bass-waltz"
+tempo = 66
+meter = [3, 4]
+left = "C3 q 5, E3 q 3, G3 q 1 | F3 h. 2 | E3 q 3, D3 q 4, C3 q 5 | D3 h. 4 | E3 h 3, F3 q 2 | G3 h. 1 | F3 q 2, E3 q 3, D3 q 4 | C3 h. 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "three-turns"
+tempo = 66
+meter = [3, 4]
+right = "B4 q 3, C5 q 4, D5 q 5 | B4 h. 3 | r h. | r h. | A4 q 2, B4 q 3, C5 q 4 | A4 h. 2 | r h. | G4 h. 1"
+left = "r h. | r h. | E3 q 3, F3 q 2, G3 q 1 | E3 h. 3 | r h. | r h. | D3 q 4, E3 q 3, F3 q 2 | r h."
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 63
+sight = { seed = 181 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 63
+sight = { seed = 182 }
+check = { notes = 0.8, window = 150 }

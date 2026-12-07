@@ -1,0 +1,40 @@
+day = 69
+title = "Does the balance hold?"
+minutes = 25
+gate = "holds"
+
+[[step]]
+kind = "read"
+text = """
+Remember Day 2: your ears hear a different balance at different volumes. A mix brought up to the streaming reference will usually be played louder than you mixed it, and a quiet listener will hear it softer still. The balance has to hold across both.
+
+So once a print is at its loudness, check it again at a quiet listening level and at your usual one. If the melody sinks when it is quiet, or the low end swells when it is loud, a small change inside the mix usually settles it.
+"""
+
+[[step]]
+kind = "make"
+id = "holds"
+tool = "mixer"
+text = "Mix the loop and bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under. Then listen quietly and at your usual level, and adjust until the melody leads at both, by at least 2 LU in the print."
+start = { style = "country-pop", seed = 69, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1", "lead:melody:2"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "two-volumes"
+tool = "mixer"
+text = "One more pass at two listening volumes, very quiet and usual. Change only what the quiet pass tells you."
+minutes = 3
+start = { style = "country-pop", seed = 69, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "hold-note"
+tool = "notebook"
+text = "One line: what changed between the two volumes, and what you did about it."
+targets = ["words:10"]

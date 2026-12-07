@@ -1,0 +1,76 @@
+day = 149
+title = "Checkpoint, part one: technique"
+minutes = 30
+checkpoint = true
+gate = "cp-elem-technique"
+
+[[step]]
+kind = "read"
+text = """
+The Elementary section ends with a two-part **checkpoint**. Today, the technique you've built since Day 31; tomorrow, two whole pieces.
+
+As always, a checkpoint shows you where you stand. Play your best, keep going whatever happens, and use the summary to choose what to practise next.
+"""
+
+[[step]]
+kind = "review"
+item = "day-145/read-page"
+text = "Reading: the page in F."
+
+[[step]]
+kind = "review"
+item = "day-137/jazz-chorus"
+text = "Walking: the jazz chorus."
+
+[[step]]
+kind = "break"
+text = "Put the bass down, shake out your hands, and take a few slow breaths."
+
+[[step]]
+kind = "read"
+text = """
+The technique study, nine bars in one take:
+
+- **G major over two octaves**, up and back down, with its shifts;
+- the **A7** and **Am7** arpeggios, up and down;
+- a bar of **sixteenths with ghost notes**;
+- a bar of **legato**: a hammer-on, two pull-offs and a slide;
+- and a long A to finish.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "cp-elem-technique"
+view = "side"
+text = "The whole technique study."
+
+[[step]]
+kind = "try"
+exercise = "cp-elem-technique"
+text = "Wait mode once through, to set every shape."
+
+[[step]]
+kind = "timed"
+exercise = "cp-elem-technique"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "cp-elem-technique"
+text = "One take, start to finish."
+
+[[step]]
+kind = "read"
+text = """
+That's the first half of the checkpoint. Tomorrow: a walking blues and a final song.
+"""
+
+[[exercise]]
+id = "cp-elem-technique"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+ladder = { from = 66, to = 92, step = 4 }
+bass = "4:3 e 2, 4:5 e 4, 3:2 e 1, 3:3 e 2, 3:5 e 4, 2:2 e 1, 2:4 e 3, 2:5 e 4 | 2:7 e 1, 2:9 e 3, 2:10 e 4, 1:7 e 1, 1:9 e 3, 1:11 e 1, 1:12 e 2, 1:11 e 1 | 1:9 e, 1:7 e, 2:10 e, 2:9 e, 2:7 e, 2:5 e, 2:4 e, 2:2 e | 3:5 e, 3:3 e, 3:2 e, 4:5 e, 4:3 q, r q | 4:5 e 2, 3:4 e 1, 3:7 e 4, 2:5 e 2, 2:7 e 4, 2:5 e 2, 3:7 e 4, 3:4 e 1 | 4:5 e 1, 4:8 e 4, 3:7 e 3, 2:5 e 1, 2:7 e 3, 2:5 e 1, 3:7 e 3, 4:8 e 4 | 4:5 s, 4:5 s x, 4:5 s x, 4:5 s, 2:5 s, 4:5 s x, 2:7 s, 4:5 s x, 4:5 s, 4:5 s x, 3:7 s, 4:5 s x, 4:8 s, 4:7 s, 4:5 s, 4:5 s x | 4:5 e 1, 4:5 s 1, 4:7 s 3 H, 4:8 e 4, 4:7 s 3, 4:5 s 1 P, 3:5 e 1, 3:7 s 3, 3:5 s 1 P, 2:5 e 1, 2:7 e 1 S | 2:7 w 1"
+check = { window = 90 }

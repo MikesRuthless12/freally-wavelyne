@@ -1,0 +1,54 @@
+day = 52
+title = "The pedal"
+minutes = 25
+gate = "pedal"
+
+[[step]]
+kind = "read"
+text = """
+A **pedal** is one bass note held, or repeated, while the chords above it change. The name comes from the organ, where a player can hold a low note with a foot.
+
+Against a pedal the chords rub, then fit, then rub again, and the listener feels the tension build. When the bass finally moves to the hook's first root, the tension lets go. That makes a pedal a natural tool for a pre-chorus.
+"""
+
+[[step]]
+kind = "make"
+id = "find"
+tool = "song"
+text = "Carry on with your R&B song. Open the first hook's Bass clip and note its first note: that's often the best note to land on after a pedal."
+start = { style = "rnb-2000s", seed = 41, song = true }
+minutes = 3
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "pedal"
+tool = "song"
+text = "Make the pre-chorus's Bass unique and replace its line with one note, held or repeated in eighths, all the way through; try the key's home note, or the note five steps above it. Check wants the first hook above the pre-chorus in energy."
+minutes = 10
+targets = ["energy:hook:pre-chorus"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Listen to the chords against the pedal. Some bars will sound settled, others will lean. That leaning is the point. If one bar leans further than you want, try the other pedal note, or let the pedal move on the pre-chorus's very last beat, stepping into the hook.
+"""
+
+[[step]]
+kind = "make"
+id = "release"
+tool = "song"
+text = "Play the pre-chorus into the hook three times, and adjust the pedal's last beat until the hook's first bass note feels like a release."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Pedal'. One line: which note did you choose, and where does the tension feel strongest?"
+targets = ["items:1"]

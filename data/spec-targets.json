@@ -1,0 +1,124 @@
+{
+  "$comment": [
+    "⛔ THE SPEC GATE'S DELIVERY TARGETS — Phase M6, TASK-419 (FR-127), Freally Finalcheck's plan § 8 and TASK-038.",
+    "",
+    "Each target is a list of rules over an exported file, of thirteen kinds: integratedLufs (target ± tolerance),",
+    "shortTermMax, momentaryMax, rangeMax (LRA), truePeakMax, samplePeakMax (dB), sampleRate, bitDepth and channels",
+    "(the values allowed), length (seconds, min and/or max), leadingSilenceMax and trailingSilenceMax (seconds),",
+    "clippingRunMax (samples in a row at full scale). Each rule is a 'fail' or a 'warn'.",
+    "",
+    "⛔ EDITABLE DATA, NOT A PROMISE. The producer edits these in the Final check window; the edited table is kept",
+    "in this machine's data folder (spec-targets.json) and this shipped one is never written. 'lastVerified' is the",
+    "day the numbers were read from 'sourceNote'; a target never verified, or verified more than 180 days ago, is",
+    "shown unverified. A pass means a file met these rules; it never means any service will accept it."
+  ],
+  "schema": 1,
+  "tableVersion": "2026-11-04",
+  "targets": [
+    {
+      "id": "stream-loud",
+      "label": "Streaming — loud",
+      "category": "streaming",
+      "lastVerified": "2026-11-04",
+      "sourceNote": "Spotify's loudness normalisation reference, -14 LUFS, true peak under -1 dBTP: https://support.spotify.com/us/artists/article/loudness-normalization/",
+      "userEdited": false,
+      "rules": [
+        { "kind": "integratedLufs", "target": -14.0, "tolerance": 1.0, "severity": "fail" },
+        { "kind": "truePeakMax", "max": -1.0, "severity": "fail" },
+        { "kind": "sampleRate", "allowed": [44100, 48000, 88200, 96000], "severity": "warn" },
+        { "kind": "bitDepth", "allowed": [16, 24], "severity": "warn" },
+        { "kind": "clippingRunMax", "max": 0, "severity": "warn" }
+      ]
+    },
+    {
+      "id": "stream-quiet",
+      "label": "Streaming — quiet",
+      "category": "streaming",
+      "lastVerified": null,
+      "sourceNote": "A working value, not a service's figure: -16 LUFS, the level commonly reported for Apple Music's Sound Check (AES TD1008); Apple publishes none.",
+      "userEdited": false,
+      "rules": [
+        { "kind": "integratedLufs", "target": -16.0, "tolerance": 1.0, "severity": "fail" },
+        { "kind": "truePeakMax", "max": -1.0, "severity": "fail" },
+        { "kind": "sampleRate", "allowed": [44100, 48000, 88200, 96000], "severity": "warn" },
+        { "kind": "bitDepth", "allowed": [16, 24], "severity": "warn" }
+      ]
+    },
+    {
+      "id": "ebu-r128",
+      "label": "Broadcast — EBU R 128",
+      "category": "broadcast",
+      "lastVerified": "2026-11-04",
+      "sourceNote": "EBU R 128 v5.0 (November 2023): -23.0 LUFS, true peak not over -1 dBTP; 0.5 LU is this table's working tolerance (R 128 allows 1.0 LU only where the target cannot be attained). https://tech.ebu.ch/publications/r128",
+      "userEdited": false,
+      "rules": [
+        { "kind": "integratedLufs", "target": -23.0, "tolerance": 0.5, "severity": "fail" },
+        { "kind": "truePeakMax", "max": -1.0, "severity": "fail" },
+        { "kind": "sampleRate", "allowed": [48000], "severity": "warn" }
+      ]
+    },
+    {
+      "id": "us-broadcast",
+      "label": "Broadcast — US (ATSC A/85)",
+      "category": "broadcast",
+      "lastVerified": "2026-11-04",
+      "sourceNote": "ATSC A/85:2026-07: -24 LKFS, measured to about 2 dB, true peak -2 dBTP. https://www.atsc.org/atsc-documents/a85-techniques-for-establishing-and-maintaining-audio-loudness-for-digital-television/",
+      "userEdited": false,
+      "rules": [
+        { "kind": "integratedLufs", "target": -24.0, "tolerance": 2.0, "severity": "fail" },
+        { "kind": "truePeakMax", "max": -2.0, "severity": "fail" },
+        { "kind": "sampleRate", "allowed": [48000], "severity": "warn" }
+      ]
+    },
+    {
+      "id": "cd",
+      "label": "CD master",
+      "category": "disc",
+      "lastVerified": "2026-11-04",
+      "sourceNote": "Red Book (IEC 60908): two-channel 16-bit linear PCM at 44.1 kHz. No loudness standard exists; the peak rules are a working ceiling. https://webstore.iec.ch/en/publication/3885",
+      "userEdited": false,
+      "rules": [
+        { "kind": "sampleRate", "allowed": [44100], "severity": "fail" },
+        { "kind": "bitDepth", "allowed": [16], "severity": "fail" },
+        { "kind": "channels", "allowed": [2], "severity": "fail" },
+        { "kind": "samplePeakMax", "max": -0.1, "severity": "fail" },
+        { "kind": "truePeakMax", "max": -0.3, "severity": "warn" },
+        { "kind": "clippingRunMax", "max": 0, "severity": "fail" },
+        { "kind": "length", "min": 4.0, "max": 4740.0, "severity": "fail" }
+      ]
+    },
+    {
+      "id": "distributor-wav",
+      "label": "Distributor WAV",
+      "category": "distributor",
+      "lastVerified": null,
+      "sourceNote": "A working value, not any one distributor's figure: stereo WAV at 16 or 24 bits, 44.1 or 48 kHz, little silence at either end, nothing clipped.",
+      "userEdited": false,
+      "rules": [
+        { "kind": "sampleRate", "allowed": [44100, 48000], "severity": "fail" },
+        { "kind": "bitDepth", "allowed": [16, 24], "severity": "fail" },
+        { "kind": "channels", "allowed": [2], "severity": "fail" },
+        { "kind": "leadingSilenceMax", "max": 2.0, "severity": "warn" },
+        { "kind": "trailingSilenceMax", "max": 10.0, "severity": "warn" },
+        { "kind": "clippingRunMax", "max": 0, "severity": "warn" },
+        { "kind": "length", "min": 30.0, "severity": "warn" }
+      ]
+    },
+    {
+      "id": "custom",
+      "label": "Custom",
+      "category": "custom",
+      "lastVerified": null,
+      "sourceNote": "Yours to fill in.",
+      "userEdited": false,
+      "rules": [
+        { "kind": "integratedLufs", "target": -14.0, "tolerance": 1.0, "severity": "fail" },
+        { "kind": "shortTermMax", "max": -8.0, "severity": "warn" },
+        { "kind": "momentaryMax", "max": -6.0, "severity": "warn" },
+        { "kind": "rangeMax", "max": 12.0, "severity": "warn" },
+        { "kind": "truePeakMax", "max": -1.0, "severity": "fail" },
+        { "kind": "samplePeakMax", "max": -1.0, "severity": "warn" }
+      ]
+    }
+  ]
+}

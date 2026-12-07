@@ -1,0 +1,52 @@
+day = 978
+title = "Lighthouse: one long wave"
+minutes = 25
+gate = "lig-sw-978"
+
+[[step]]
+kind = "review"
+item = "day-977/wal-977"
+text = "Warm up: Snowfall Waltz."
+
+[[step]]
+kind = "read"
+text = """
+Lighthouse is one long wave: it begins quietly, grows through the loop, rises through C sharp minor to the storm in bar 12, and then falls away to the last G sharp.
+
+Plan it: bars 1 to 4 soft, 5 to 8 a little more, 9 to 12 the build, 13 to 16 the calm after.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lig-sw-978"
+text = "The whole piece, shaped as one wave."
+
+[[step]]
+kind = "timed"
+exercise = "lig-sw-978"
+text = "In time. The check listens for the rise and fall."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-978"
+text = "Sight-reading in E flat minor, in six-eight."
+
+[[exercise]]
+id = "lig-sw-978"
+tempo = 66
+meter = [4, 4]
+rit = 2
+right = "B4 q 1, D#5 q 2, G#5 h 5 | F#5 q 4, E5 q 3, B4 h 1 | D#5 q 2, F#5 q 3, B5 h 5 | A#5 q 4, G#5 q 3, F#5 q 2, C#5 q 1 | B4 q 1, D#5 q 2, G#5 q. 4, A#5 e 5 | B5 h 5, G#5 q 3, E5 q 1 | F#5 q 3, D#5 q 2, B4 q 1, D#5 q 2 | A#4 q 1, C#5 q 2, D#5 h 3 | E5 q. 3, D#5 e 2, C#5 q 1, E5 q 3 | D#5 h 2, B4 h 1 | G#5 q. 4, F#5 e 3, E5 q 2, B5 q 5 | C#6 h 5, A#5 q 4, E5 q 1 | B5 q 5, A#5 q 4, G#5 q 3, D#5 q 1 | C#5 h 2, A#4 h 1 | B4 h 2, A#4 h 1 | G#4 w 1"
+left = "G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | F#2 e 5, C#3 e 2, F#3 e 1, C#3 e 2, F#2 e 5, C#3 e 2, F#3 e 1, C#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | B2 e 5, F#3 e 2, B3 e 1, F#3 e 2, B2 e 5, F#3 e 2, B3 e 1, F#3 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2 | C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2, C#3 e 5, G#3 e 2, C#4 e 1, G#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | E2 e 5, B2 e 2, E3 e 1, B2 e 2, E2 e 5, B2 e 2, E3 e 1, B2 e 2 | G2 e 5, C#3 e 2, E3 e 1, C#3 e 2, G2 e 5, C#3 e 2, E3 e 1, C#3 e 2 | D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2, D#2 e 5, G#2 e 2, B2 e 1, G#2 e 2 | D#2 e 5, A#2 e 2, D#3 e 1, A#2 e 2, D#2 e 5, A#2 e 2, C#3 e 1, A#2 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2 | G#2 e 5, D#3 e 2, G#3 e 1, D#3 e 2, G#2+G#3 h 5+1"
+check = { window = 60, pedal = "legato", dynamics = "swell" }
+
+[[exercise]]
+id = "rd-978"
+tempo = 84
+meter = [6, 8]
+read = { hand = "both", position = "Ebm", bars = 6, lengths = ["q.", "q", "e"], range = 8, seed = 9781 }
+check = { window = 80 }

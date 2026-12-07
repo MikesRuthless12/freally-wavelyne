@@ -1,0 +1,85 @@
+day = 49
+title = "Review: power chords and palm muting"
+minutes = 25
+review = true
+gate = "power-riff-one"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week brought power chords, open and movable, palm muting, and power chords along the low E. Today they come back, with two old friends from the pentatonic weeks, then a riff that mixes single notes and power chords.
+"""
+
+[[step]]
+kind = "review"
+item = "day-046/first-power"
+text = "Power chords along the low E, ringing."
+
+[[step]]
+kind = "review"
+item = "day-047/e5-chug"
+text = "The E5 chug."
+
+[[step]]
+kind = "review"
+item = "day-048/low-e-progression"
+text = "The palm-muted progression."
+
+[[step]]
+kind = "break"
+text = "A short rest. Lift both hands off the guitar and shake them out."
+
+[[step]]
+kind = "review"
+item = "day-044/climb-to-box"
+text = "From the pentatonic weeks: the climb from the nut to the box."
+
+[[step]]
+kind = "review"
+item = "day-045/first-solo"
+text = "And your first solo."
+
+[[step]]
+kind = "read"
+text = """
+Today's riff is palm-muted from start to finish. The open low E chugs away, and power chords jump out of it: G5 and A5 between the chugs in the first bar, then A5 and G5 as quarter notes to end the second. Two bars, played twice.
+
+The first finger and the third hover over the low E and A strings, ready to drop onto fret 3 or fret 5 between the open notes.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "power-riff-one"
+view = "front"
+text = "Chugs and power chords: a two-bar riff, twice."
+
+[[step]]
+kind = "try"
+exercise = "power-riff-one"
+text = "Wait mode first, to learn where the chords fall."
+
+[[step]]
+kind = "timed"
+exercise = "power-riff-one"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "power-riff-one"
+text = "One take, start to finish, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's the week. Next week the power chord moves over to the A string, and the chug learns light and shade.
+"""
+
+[[exercise]]
+id = "power-riff-one"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "palmMute"
+ladder = { from = 64, to = 84, step = 4 }
+tab = "6:0 e, 6:0 e, 6:3+5:5 e 1+3, 6:0 e, 6:0 e, 6:5+5:7 e 1+3, 6:0 e, 6:3+5:5 e 1+3 | 6:0 e, 6:0 e, 6:3+5:5 e 1+3, 6:0 e, 6:5+5:7 q 1+3, 6:3+5:5 q 1+3 | 6:0 e, 6:0 e, 6:3+5:5 e 1+3, 6:0 e, 6:0 e, 6:5+5:7 e 1+3, 6:0 e, 6:3+5:5 e 1+3 | 6:0 e, 6:0 e, 6:3+5:5 e 1+3, 6:0 e, 6:5+5:7 q 1+3, 6:3+5:5 q 1+3"
+check = { window = 100 }

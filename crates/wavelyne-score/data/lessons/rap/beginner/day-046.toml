@@ -1,0 +1,58 @@
+day = 46
+title = "A hook with holes"
+minutes = 30
+gate = "song-two-hook"
+
+[[step]]
+kind = "review"
+item = "day-045/run-on"
+text = "Warm up: the sentence over the bar line."
+
+[[step]]
+kind = "make"
+id = "song-two-titles"
+tool = "notebook"
+text = "List eight possible titles for Song 2, short enough to chant."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+A trap hook is often built from short phrases with **space** between them: three or four words, a gap, the same again. The drums fill the holes, and the repetition does the rest. Song 1's hook was simple; this one is simple *and* full of air.
+
+Short chanted words land well on the beat; a quick triplet now and then gives the hook its bounce. A new check: *hook phrases 4*, the first hook falls into four phrases, a rest of a beat or more after each.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "hook-holes"
+text = "Three chanted words and a rest; a triplet, a held word and a long gap; then the same with a longer run."
+
+[[step]]
+kind = "timed"
+exercise = "hook-holes"
+text = "Tap it with the click; the gaps are part of the hook."
+
+[[step]]
+kind = "make"
+id = "song-two-hook"
+tool = "flow"
+text = "Type Song 2's title into the title field, then write an eight-bar hook with the title in it, four phrases with space after each and a line that returns; tap it in."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:hook:8", "phrases:hook:4", "title:hook", "grade:refrain"]
+
+[[step]]
+kind = "break"
+text = "Stand up and chant the hook once, quietly, with the gaps."
+
+[[step]]
+kind = "read"
+text = """
+Play the hook with the beat and listen to the holes. What fills them: the snare, a bass slide, nothing? If a gap sounds empty rather than open, try ending the phrase before it on a longer word. Save a version called *Song 2, hook*.
+"""
+
+[[exercise]]
+id = "hook-holes"
+tempo = 140
+rhythm = { key = "C4", pattern = "q q q rq | t t t q rh | q q q rq | t t t t t t q rq" }
+check = { window = 70 }

@@ -1,0 +1,51 @@
+day = 28
+title = "Review: four weeks of ears"
+minutes = 20
+review = true
+gate = "tune-five-unlit"
+
+[[step]]
+kind = "read"
+text = """
+Four weeks. This week's tunes grew from three notes to five, the rhythms grew to two bars, and major and minor turned up on new roots. Today you revisit them, then play five-finger tunes with nothing lit.
+"""
+
+[[step]]
+kind = "review"
+item = "day-022/tune-four"
+text = "Four-note tunes from home."
+
+[[step]]
+kind = "review"
+item = "day-023/clap-two-bars"
+text = "Two-bar rhythms."
+
+[[step]]
+kind = "review"
+item = "day-025/third-on-e"
+text = "Major or minor on E."
+
+[[step]]
+kind = "review"
+item = "day-027/together-again"
+text = "Thirds and fifths, together."
+
+[[step]]
+kind = "break"
+text = "A short rest before the last drill."
+
+[[step]]
+kind = "watch"
+exercise = "tune-five-unlit"
+memory = true
+text = "Five-finger tunes in C, nothing lit. Listen to a few."
+
+[[step]]
+kind = "ask"
+exercise = "tune-five-unlit"
+text = "Thumb on home C. Play each tune back, from C up to G and home again."
+
+[[exercise]]
+id = "tune-five-unlit"
+tempo = 72
+ear = { kind = "melody", seed = 281, count = 6, bars = 1, span = 5, lengths = ["q", "h"] }

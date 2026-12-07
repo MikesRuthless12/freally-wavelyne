@@ -1,0 +1,44 @@
+[package]
+name = "wavelyne-project"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+description = "The `.wavelyne` project model, the operation log, undo/redo, autosave and Session Rewind."
+
+[dependencies]
+serde.workspace = true
+# The manifest inside the `.wavelyne` container is JSON — TASK-040.
+serde_json.workspace = true
+thiserror.workspace = true
+ts-rs.workspace = true
+
+# ⚠ Identity for every entity in the project — `prd.md` § 3 says `Uuid` and it
+# means it. MIT / Apache-2.0, and it costs nothing to add: `uuid` was already in
+# `Cargo.lock` transitively through Tauri, so this makes a direct dependency of
+# a crate that was being compiled anyway.
+#
+# ⛔ **Why a random id rather than a counter.** Two peers in a room both create a
+# track; a per-project counter gives them both `track-7` and last-writer-wins
+# then silently merges two different tracks into one. The id has to be unique
+# without anybody being asked, which is the whole reason this is a v4 UUID.
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+# ⛔ **The mutation-surface gate parses this crate's own source** — TASK-038,
+# `tests/every_mutation_is_an_op.rs`. It walks every `impl` block for a public
+# method taking `&mut self` and fails on any that is not on the allowlist,
+# because that is a function able to change project state without producing an
+# `Operation`.
+#
+# ⚠ A regex over the source would pass on a signature split across two lines and
+# would be defeated by a comment containing the words. `syn` parses it properly,
+# it is MIT / Apache-2.0, and it is already in the graph as `serde_derive`'s own
+# dependency.
+syn = { version = "2", features = ["full", "visit"] }
+
+[lints]
+workspace = true

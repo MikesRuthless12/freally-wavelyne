@@ -1,0 +1,54 @@
+day = 76
+title = "A new groove for the bridge"
+minutes = 30
+gate = "groove"
+
+[[step]]
+kind = "read"
+text = """
+So far your bridges have changed by losing parts. A bridge can also change its **groove**: the same players, playing a new pattern. The drums move from the kit's snare and hats to the rim and the toms. The bass stops moving and holds long notes. The chords play sparse stabs instead of a steady comp.
+
+The listener hears a different room in the same house. When the hook's groove returns, it sounds like coming home.
+"""
+
+[[step]]
+kind = "make"
+id = "bridge"
+tool = "song"
+text = "Carry on with your neo-soul song. Play the bridge; if your song has no bridge, insert an 8-bar one before the last hook and paste the hook's Drums, Bass and Chords into it."
+start = { style = "neo-soul", seed = 71, song = true }
+minutes = 4
+targets = ["has:bridge"]
+
+[[step]]
+kind = "make"
+id = "groove"
+tool = "song"
+text = "Make the bridge's clips unique and give it a new groove: drums on rim and toms, a bass holding long notes, sparse chord stabs, and at most three parts. Check allows three parts in each bridge, with the first hook above the first bridge in energy."
+minutes = 14
+targets = ["parts:bridge:3", "energy:hook:bridge"]
+
+[[step]]
+kind = "break"
+text = "Rest your ears for a minute."
+
+[[step]]
+kind = "read"
+text = """
+Play from the second hook through the bridge into the last hook. Listen especially to the return: the moment the hook's groove comes back. If the bridge's new groove sounds like a different song, keep one thread from the hook in it, perhaps the hats or a single chord.
+"""
+
+[[step]]
+kind = "make"
+id = "thread"
+tool = "song"
+text = "Decide whether the bridge needs one thread from the hook's groove, and add it or leave it out."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Bridge groove'. One line: what changes in the groove, and what stays?"
+targets = ["items:1"]

@@ -1,0 +1,68 @@
+day = 30
+title = "Minor sevenths and the two-five-one"
+minutes = 25
+gate = "two-five-one"
+
+[[step]]
+kind = "review"
+item = "day-029/five-seven"
+text = "Warm up: 1 4 57 1, 6- 2- 57 1."
+
+[[step]]
+kind = "read"
+text = """
+Add a seventh to a minor triad and you get a **minor seventh** chord. In C, **2-7** is D–F–A–C ("two minor seven"). It's softer than the 57: it leans without pushing.
+
+**2-7 57 1** is the **two-five-one**: away, tension, home, every chord a seventh or landing on one. In jazz it's on nearly every page; in R&B, soul and neo-soul it's the sound of a smooth arrival.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-five-one"
+text = "2-7 57 1 in C, twice. Watch how few notes move between the chords."
+
+[[step]]
+kind = "try"
+exercise = "two-five-one"
+text = "In C: 2-7 57 1 6-7, then 2-7 57 1 1. The 6-7 is A minor seven: A, C, G."
+
+[[step]]
+kind = "timed"
+exercise = "two-five-one"
+text = "In time. Smooth and connected: each chord straight into the next."
+
+[[step]]
+kind = "break"
+text = "Stand and stretch, then sit back down."
+
+[[step]]
+kind = "read"
+text = """
+Look at the voicings: 2-7 is D, F and C; 57 is G, B and F; then the 1. The C falls to B; the F stays; then B rises to C and F falls to E. Moving chord to chord by the nearest notes is **voice leading**, and the two-five-one is the cleanest example there is.
+"""
+
+[[step]]
+kind = "try"
+exercise = "two-five-one-g"
+text = "In G: 2-7 57 1 1 — A minor seven, D seven, G."
+
+[[step]]
+kind = "chart"
+style = "jazz"
+seed = 30
+text = "A jazz chart: look for a 2-7 followed by a 57. How many times does the two-five turn up?"
+
+[[step]]
+kind = "timed"
+exercise = "two-five-one-g"
+text = "The two-five-one in G, in time."
+
+[[exercise]]
+id = "two-five-one"
+tempo = 72
+chords = { key = "C", numbers = "2-7 57 1 6-7 2-7 57 1 1", hand = "left", pattern = "blocked" }
+
+[[exercise]]
+id = "two-five-one-g"
+tempo = 72
+chords = { key = "G", numbers = "2-7 57 1 1", hand = "left", pattern = "blocked" }

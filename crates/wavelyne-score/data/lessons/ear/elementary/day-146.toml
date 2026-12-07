@@ -1,0 +1,55 @@
+day = 146
+title = "A practice round: intervals and chords"
+minutes = 25
+gate = "round-chords"
+
+[[step]]
+kind = "read"
+text = """
+Four Days to the checkpoint. Today and the Day after tomorrow are practice rounds, each covering half of what the checkpoint will ask. Today: intervals and chords.
+
+Treat it like a rehearsal. Take each question as it comes, and notice which kinds still make you hesitate. Those are the ones to listen for most carefully over the next few Days.
+"""
+
+[[step]]
+kind = "ask"
+exercise = "round-int-both"
+text = "Any interval, rising or falling, from the lit note."
+
+[[step]]
+kind = "ask"
+exercise = "round-int-together"
+text = "Any interval, the two notes together."
+
+[[step]]
+kind = "break"
+text = "A real break: stand up, walk around, have a drink of water."
+
+[[step]]
+kind = "ask"
+exercise = "round-chords"
+text = "Every kind of chord, in every position, on a lit bass note."
+
+[[step]]
+kind = "read"
+text = """
+Which questions made you pause? Make a mental note of them. Tomorrow's review brings this week back, and the Day after brings the second half of the practice round.
+"""
+
+[[exercise]]
+id = "round-int-both"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1461, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "both", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "round-int-together"
+tempo = 80
+given = "first"
+ear = { kind = "interval", seed = 1462, count = 10, intervals = ["m2", "M2", "m3", "M3", "P4", "TT", "P5", "m6", "M6", "m7", "M7", "P8"], direction = "together", range = ["C3", "C5"] }
+
+[[exercise]]
+id = "round-chords"
+tempo = 80
+given = "first"
+ear = { kind = "chord", seed = 1463, count = 10, qualities = ["major", "minor", "diminished", "augmented", "dominant-7", "major-7", "minor-7"], inversions = true, range = ["G3", "C6"] }

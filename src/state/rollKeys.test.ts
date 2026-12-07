@@ -14,6 +14,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EditorNote } from '../bindings/EditorNote';
 import type { EditorView } from '../bindings/EditorView';
 
+import { emptyClip, fixtureNote } from '../test/editor';
+
 const { callBackendResult } = vi.hoisted(() => ({
   callBackendResult: vi.fn((_command: string, _args?: Record<string, unknown>) =>
     Promise.resolve({ value: undefined } as { value?: unknown; error?: string }),
@@ -35,31 +37,21 @@ const { runRollCommand, selectNotes, setFolded, setSnap, resetEditorForTest, use
 const PPQ = 960;
 const SOURCE = '33333333-3333-4333-8333-333333333333';
 
-function note(over: Partial<EditorNote> = {}): EditorNote {
-  return { id: 'n1', startTick: 0, lengthTicks: 480, pitch: 60, velocity: 100, ...over };
-}
+// ⚠ The shared fixture — see `src/test/editor.ts`.
+const note = fixtureNote;
 
 function view(notes: EditorNote[]): EditorView {
   return {
-    clip: '11111111-1111-4111-8111-111111111111',
-    sourceId: SOURCE,
-    name: 'Verse',
-    lengthTicks: PPQ * 16,
-    windowStartTick: 0,
-    windowLengthTicks: PPQ * 16,
-    looping: false,
-    resolved: [],
-    ppq: PPQ,
-    scale: { root: 0, kind: 'major' },
-    notes,
-    ccLanes: [],
-    truncated: false,
-    track: 'track-1',
-    drumKit: false,
-    drumLanes: [],
-    automation: [],
-    automationMode: 'read',
-    katas: [],
+    ...emptyClip({
+      clip: '11111111-1111-4111-8111-111111111111',
+      sourceId: SOURCE,
+      name: 'Verse',
+      lengthTicks: PPQ * 16,
+      windowLengthTicks: PPQ * 16,
+      ppq: PPQ,
+      track: 'track-1',
+      notes,
+    }),
   };
 }
 
@@ -185,13 +177,21 @@ describe('an editor chord reaching the piano roll', () => {
     expect(sent()).toMatchObject({ pitches: [{ note: 'low', pitch: 0 }] });
   });
 
-  it('⛔ Shift+D duplicates AFTER, as new notes', () => {
-    // A copy must not move the original: `addNotes`, never `moveNotes`.
+  it('⛔ Shift+D duplicates AFTER, and NAMES the notes rather than rebuilding them', () => {
+    // ⛔⛔ **`duplicateNotes`, not `addNotes` — and the change is the whole
+    // point.** ▶ This used to send a `NewNote` built in TypeScript out of four
+    // fields, so the moment B5-2's `chance` and B5-3's `velocityDeviation`
+    // existed every duplicated note silently lost both. ⚠ Naming the notes and
+    // letting the model copy them with `..note.clone()` carries a new field by
+    // construction, so this assertion is about a class of defect rather than
+    // about one field.
     selectNotes(['a']);
     press('editor.duplicateAfter');
     expect(sent()).toMatchObject({
-      do: 'addNotes',
-      notes: [{ startTick: 480, lengthTicks: 480, pitch: 60, velocity: 100 }],
+      do: 'duplicateNotes',
+      notes: ['a'],
+      // ⚠ The note is 480 ticks long and starts at 0, so *after* is 480.
+      offsetTicks: 480,
     });
   });
 
@@ -199,8 +199,10 @@ describe('an editor chord reaching the piano roll', () => {
     selectNotes(['b']);
     press('editor.duplicateInPlace');
     expect(sent()).toMatchObject({
-      do: 'addNotes',
-      notes: [{ startTick: PPQ, pitch: 64 }],
+      do: 'duplicateNotes',
+      notes: ['b'],
+      // ⚠ Zero is what makes it *in place*.
+      offsetTicks: 0,
     });
   });
 

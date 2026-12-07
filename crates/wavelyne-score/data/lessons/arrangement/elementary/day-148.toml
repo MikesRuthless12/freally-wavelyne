@@ -1,0 +1,62 @@
+day = 148
+title = "The final project: study and plan"
+minutes = 30
+gate = "form"
+
+[[step]]
+kind = "read"
+text = """
+The last weeks of Elementary are yours. You'll make one arrangement with everything this section has practised: the rhythm section shaped section by section, lines doubled and answered, a dip and a climb before the last hook, an intro, an ending and a join at every boundary, and a depth pass in the Mixer.
+
+Choose a genre you love. It can be one you've arranged before or a new one: the moves carry across.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Pick a style in the left panel and generate a whole song in it, or load today's example, a pop song. Play it through once."
+start = { style = "pop-2020s", seed = 148, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study it: one line per section with its kind, bars, the parts playing and the energy readout."
+minutes = 8
+targets = ["items:6"]
+
+[[step]]
+kind = "read"
+text = """
+Two plans today. The **form**: your genre's usual shape, from your notes on genre templates, adjusted to this song. The **energy plan**: a number for each section, and the reason for it.
+
+The other plans, for the rhythm section and for the lines, come on the Days that use them.
+"""
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back to plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write the energy plan: one line per section in your planned form, each with a number and its reason."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "form"
+tool = "song"
+text = "Shape the song's form to your plan: add, move, resize or delete sections. Check wants at least six sections, each a multiple of four bars, unless you mark a shorter one intended."
+minutes = 8
+targets = ["sections:6", "fours"]
+
+[[step]]
+kind = "make"
+id = "aim"
+tool = "notebook"
+text = "Save a version called 'Final — plan'. One line: the genre, and the one thing you most want this arrangement to do."
+targets = ["items:1"]

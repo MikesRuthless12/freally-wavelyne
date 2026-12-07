@@ -1,0 +1,53 @@
+day = 256
+title = "Reading in the new keys"
+minutes = 25
+gate = "sight-newkeys"
+
+[[step]]
+kind = "review"
+item = "day-225/d-scale-rh"
+text = "Warm up: D major."
+
+[[step]]
+kind = "read"
+text = "Sight-reading in D major, E minor and G minor — the Grade 2 keys. In your look first, name the sharps or flats out loud, and find them in the music before you start."
+
+[[step]]
+kind = "try"
+exercise = "sight-d"
+text = "Four bars in D, right hand."
+
+[[step]]
+kind = "try"
+exercise = "sight-newkeys"
+text = "Four bars in E minor, both hands."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-gm"
+text = "A performance take: four bars in G minor."
+
+[[exercise]]
+id = "sight-d"
+tempo = 60
+meter = [4, 4]
+read = { hand = "right", position = "D", bars = 4, lengths = ["q", "h", "e"], seed = 2561 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-newkeys"
+tempo = 60
+meter = [4, 4]
+read = { hand = "both", position = "Em", bars = 4, lengths = ["q", "h"], seed = 2562 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-gm"
+tempo = 60
+meter = [3, 4]
+read = { hand = "right", position = "Gm", bars = 4, lengths = ["q", "h", "h."], seed = 2563 }
+check = { window = 100 }

@@ -1,0 +1,79 @@
+day = 883
+title = "The Gigue from memory"
+minutes = 25
+gate = "gig-883"
+
+[[step]]
+kind = "review"
+item = "day-882/lan-882"
+text = "Warm up: Lantern Song."
+
+[[step]]
+kind = "read"
+text = """
+A Baroque dance is built like a house: two halves of eight bars. The first goes from D to A, the second from A back home to D. Bars 1 and 3 share a skipping shape; bars 2 and 4 run downwards.
+
+In the second half, remember the bass walking down — A, G, F sharp, E, D — and the right hand will follow it. Learn the map first, then the notes hang on it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "gig-a-883"
+memory = true
+text = "The first half from memory."
+
+[[step]]
+kind = "try"
+exercise = "gig-b-883"
+memory = true
+text = "The second half from memory."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "gig-883"
+memory = true
+text = "The whole Gigue from memory, in time."
+
+[[step]]
+kind = "perform"
+exercise = "rd-883"
+text = "Sight-reading in B flat, in six-eight."
+
+[[exercise]]
+id = "gig-a-883"
+tempo = 100
+meter = [6, 8]
+pickup = 1
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q."
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q."
+check = { window = 60 }
+
+[[exercise]]
+id = "gig-b-883"
+tempo = 100
+meter = [6, 8]
+pickup = 1
+right = "E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "gig-883"
+tempo = 100
+meter = [6, 8]
+pickup = 1
+ladder = { from = 100, to = 112, step = 4 }
+right = "A4 e 1 | D5 q 2, F#5 e, A5 q 5, F#5 e | G5 e 4, F#5 e, E5 e, D5 e 1, C#5 e 3, B4 e | A4 q 1, D5 e, F#5 q, A5 e 5 | B5 e 5, A5 e, G5 e, F#5 e, E5 e 1, D5 e | E5 s 3, D5 s 2, E5 e 3, C#5 e 2, A4 q 1, E5 e 4 | F#5 q 5, D5 e 3, B4 q 1, D5 e 3 | B4 e 1, C#5 e 2, D5 e 3, E5 q 4, G#4 e 1 | A4 q. 2, r q, E5 e 1 | A5 q 5, E5 e, C#5 q, A4 e 1 | B4 e 2, C#5 e 3, D5 e 1, E5 e 2, F#5 e 3, G5 e 4 | A5 q 5, F#5 e, D5 q, B4 e 1 | E5 q 4, G5 e 5, C#5 q 2, E5 e 4 | D5 e 1, F#5 e 2, A5 e 3, D6 q 5, A5 e 3 | B5 e 4, G5 e 2, D5 e 1, C#6 e 5, A5 e 3, E5 e 1 | F#5 e 3, E5 e 2, D5 e 1, E5 s 2, F#5 s 3, E5 e 2, C#5 e 1 | D5 q. 2, r q"
+left = "r e | D3 q., D2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., D2 q. | G2 q, B2 e, D3 q, B2 e | A2 q., C#3 q. | B2 q, D3 e, F#3 q, D3 e | E3 q., E2 q. | A2 q., r q. | A2 q., E3 q. | G2 q, E3 e, C#3 q, A2 e | F#2 q., D3 q. | E2 q., A2 q. | D2 q., A2 q. | G2 q, B2 e, A2 q, C#3 e | F#2 q., A2 q. | D2+D3 q. 5+1, r q"
+check = { window = 60 }
+
+[[exercise]]
+id = "rd-883"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "Bb", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 8831 }
+check = { window = 80 }

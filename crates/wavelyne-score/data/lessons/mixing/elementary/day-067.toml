@@ -1,0 +1,39 @@
+day = 67
+title = "Two prints"
+minutes = 30
+gate = "mix-print"
+
+[[step]]
+kind = "read"
+text = """
+Mixers often deliver a song twice. The **mix print** keeps its headroom, peaking around −6 dBFS, ready for whoever masters it. The **reference print** is the same mix brought up to about the loudness it will be heard at, so the artist can play it beside other music and judge it fairly.
+
+The two differ only in level. The balance, the tone and the depth are the same; nothing new is added to make the reference loud. Today you make both from one mix, in that order: the mix print first, then the reference.
+"""
+
+[[step]]
+kind = "make"
+id = "mix-print"
+tool = "mixer"
+text = "The mix print: mix the loop fully with the Master at 0 dB, the melody leading by at least 2 LU, peaks at −6 dBFS or under. Press Check and note its loudness."
+start = { style = "rnb-2000s", seed = 67, bars = 8 }
+targets = ["peak-db:-6", "lead:melody:2", "comp:melody"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "reference"
+tool = "mixer"
+text = "The reference print: the same mix, the Master raised to about −14 LUFS within 1 LU, true peak at −1 dBTP or under. Change inside the mix only what the ceiling forces you to."
+start = { style = "rnb-2000s", seed = 67, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "print-sheet"
+tool = "notebook"
+text = "A short delivery note: each print's peak, true peak and loudness, one a line, and anything you changed for the reference."
+targets = ["items:3"]

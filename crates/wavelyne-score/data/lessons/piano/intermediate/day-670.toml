@@ -1,0 +1,37 @@
+day = 670
+title = "Hearing the dominant seventh"
+minutes = 25
+gate = "ear670-v7"
+
+[[step]]
+kind = "review"
+item = "day-669/bells-mem-all"
+text = "Warm up: Bell Tower from memory."
+
+[[step]]
+kind = "read"
+text = "A major chord sounds settled. A dominant seventh sounds as if it's waiting for something. The stage plays a bass note, then a chord: play both back, and notice which chords were waiting."
+
+[[step]]
+kind = "ask"
+exercise = "ear670-v7"
+text = "A bass note, then a chord: play both back."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "ask"
+exercise = "ear670-int"
+text = "Two notes together: play them back. The minor seventh is the restless one."
+
+[[exercise]]
+id = "ear670-v7"
+tempo = 60
+ear = { kind = "chord", seed = 6701, count = 6, qualities = ["major", "dominant-7"] }
+
+[[exercise]]
+id = "ear670-int"
+tempo = 60
+ear = { kind = "interval", seed = 6702, count = 6, intervals = ["P5", "M6", "m7", "P8"], direction = "together" }

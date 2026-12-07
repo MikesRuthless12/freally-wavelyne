@@ -1,0 +1,85 @@
+day = 69
+title = "Eight bars on your own"
+minutes = 30
+gate = "eight-bars-alone"
+
+[[step]]
+kind = "review"
+item = "day-067/count-in-phrase"
+text = "Warm up: the four-bar phrase after the count-in only."
+
+[[step]]
+kind = "read"
+text = """
+Tomorrow is a checkpoint, and its last piece is eight bars with a fill, after the count-in only. Today you build exactly that, in two stages: first with the click every other bar, then with the count-in alone.
+
+The groove is two bars long. The first has ghost notes on the "a" of 2; the second has the kick on the "a" of 2, the bounce after the backbeat, and the hat opening on the "and" of 4. A crash opens each half.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Bar 4 ends with the one-beat snare fill: a small "halfway" mark. Bar 8 is the big fill: the snare, the high and mid toms, the low tom, then the floor tom and the kick together on 4 and its "and". Then the crash, and the phrase is done.
+
+Count the bar numbers out loud all the way through. The bar numbers are what tell your hands which fill is coming.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "eight-bars-bar-two"
+text = "The eight bars and the landing, with the click every other bar."
+
+[[step]]
+kind = "try"
+exercise = "eight-bars-bar-two"
+text = "At your own pace, to settle the fills in your hands."
+
+[[step]]
+kind = "timed"
+exercise = "eight-bars-bar-two"
+text = "With the click every other bar. Three heights in the groove, plain hits in the fills."
+
+[[step]]
+kind = "break"
+text = "Stand up, walk round the room once, and sit back down with your wrists up."
+
+[[step]]
+kind = "read"
+text = """
+Now the same eight bars after the count-in only. If you lose your place, don't stop: keep the hats going, find the next bar's 1, and carry on. Coming back in is a skill too, and the take's summary will tell you how steady you stayed.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "eight-bars-alone"
+text = "Alone after the count-in, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "eight-bars-alone"
+text = "One take, start to finish. The count is yours."
+
+[[step]]
+kind = "read"
+text = """
+That's eight bars on your own: a groove, two fills and a landing, kept in time by nothing but your count. Tomorrow's checkpoint looks back over everything since Day 31.
+"""
+
+[[exercise]]
+id = "eight-bars-bar-two"
+tempo = 80
+meter = [4, 4]
+click = "bar-two"
+fingers = "index-middle"
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... x.x. | x... .... .... ....", snare = ".... X..g .... X... | .... Xg.. .... X... | .... X..g .... X... | .... Xg.. .... xxxx | .... X..g .... X... | .... Xg.. .... X... | .... X..g .... X... | xxxx .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", openhat = ".... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ..xx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... x.x. | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 R2 L2 R2 L2  L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - L1- L1-  L1-" }
+check = { window = 80, accents = "written" }
+
+[[exercise]]
+id = "eight-bars-alone"
+tempo = 84
+meter = [4, 4]
+click = "first"
+fingers = "index-middle"
+ladder = { from = 68, to = 84, step = 4 }
+pads = { steps = 16, kick = "x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... ...x x... .... | x... .... x.x. .... | x... .... .... x.x. | x... .... .... ....", snare = ".... X..g .... X... | .... Xg.. .... X... | .... X..g .... X... | .... Xg.. .... xxxx | .... X..g .... X... | .... Xg.. .... X... | .... X..g .... X... | xxxx .... .... .... | .... .... .... ....", hat = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x... | x.x. x.x. x.x. x.x. | .... .... .... .... | .... .... .... ....", openhat = ".... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ..x. | .... .... .... .... | .... .... .... .... | .... .... .... ....", tom1 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... xx.. .... .... | .... .... .... ....", tom2 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... ..xx .... .... | .... .... .... ....", tom3 = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... xxxx .... | .... .... .... ....", floor = ".... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... x.x. | .... .... .... ....", crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ....", sticking = "L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 R2 L2 R2 L2  L1- R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 R2 L2R2 L2 R2 L1 L1R2 R2 L2R2 R2  L1R2 R2 L2R2 R2 L2 L1R2 L1R2 L2R2 R2  L1R2 L2 R2 L2 - - - - - - - - L1- L1-  L1-" }
+check = { window = 80, accents = "written" }

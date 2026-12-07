@@ -1,0 +1,46 @@
+day = 195
+title = "The plain and the particular"
+minutes = 30
+gate = "particular"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a steamed-up car window. The finger-drawn face, the drips running down, the blurred street lights, the engine ticking as it warms."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+A last look at the words themselves. Two things hide in a nearly finished lyric.
+
+**Stock phrases**, the ones the scan knows and the ones it doesn't: anything you have heard in a hundred songs. And **vague words**: *things*, *stuff*, *somehow*, *everything*, *the way you are*. Both let a line slide past the ear.
+
+Swap each for something particular from your notebooks: a thing with a mark on it, a place with a name, an action a camera could film. Your object writing pages are full of them.
+"""
+
+[[step]]
+kind = "make"
+id = "particular"
+tool = "lyrics"
+minutes = 12
+start = { style = "neo-soul", seed = 190, song = true }
+text = "Open Lyric nineteen and swap every stock phrase and every vague word for something particular, taken from your object writing if you can."
+targets = ["cliches:0", "fits"]
+
+[[step]]
+kind = "break"
+text = "Flick back through your notebook and find the oddest detail you've ever written down."
+
+[[step]]
+kind = "read"
+text = "Read the song once for sense alone. Has a swap changed what a line means? If so, decide whether the new meaning belongs."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Particular*. One line: the vaguest word you found, and what replaced it."
+targets = ["words:12"]

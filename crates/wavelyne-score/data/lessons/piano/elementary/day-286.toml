@@ -1,0 +1,41 @@
+day = 286
+title = "Reading in 6/8"
+minutes = 25
+gate = "sight-68"
+
+[[step]]
+kind = "review"
+item = "day-285/silent"
+text = "Warm up: Silent Night."
+
+[[step]]
+kind = "read"
+text = "Sight-reading in 6/8. In your look first, find the beats: where does beat \"four\" fall in each bar? Group the eighths in threes with your eyes."
+
+[[step]]
+kind = "try"
+exercise = "sight-68"
+text = "Four bars in 6/8, right hand."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes."
+
+[[step]]
+kind = "perform"
+exercise = "sight-68-both"
+text = "A performance take: four bars, both hands."
+
+[[exercise]]
+id = "sight-68"
+tempo = 96
+meter = [6, 8]
+read = { hand = "right", position = "G", bars = 4, lengths = ["q.", "q", "e"], seed = 2861 }
+check = { window = 100 }
+
+[[exercise]]
+id = "sight-68-both"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "C", bars = 4, lengths = ["q.", "q", "e"], seed = 2862 }
+check = { window = 100 }

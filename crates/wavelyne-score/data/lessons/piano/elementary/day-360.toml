@@ -1,0 +1,37 @@
+day = 360
+title = "Sunday Swing from memory"
+minutes = 25
+gate = "swing-mem"
+
+[[step]]
+kind = "review"
+item = "day-356/trio-c"
+text = "Warm up: Sunday Swing."
+
+[[step]]
+kind = "read"
+text = "Sunday Swing from memory — you learned it this way on Day 320. Today with its new ending."
+
+[[step]]
+kind = "perform"
+exercise = "swing-mem"
+memory = true
+text = "From memory, with the ending."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-254/arps-63"
+text = "The A minor arpeggio."
+
+[[exercise]]
+id = "swing-mem"
+tempo = 112
+meter = [4, 4]
+swing = true
+chords = { key = "C", progression = "I V7 I V7 IV I V7 I", hand = "left", pattern = "blocked" }
+right = "E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, E4 q 3 | D4 e 2, E4 e 3, D4 e 2, C4 e 1, D4 h 2 | E4 e 3, G4 e 5, E4 e 3, D4 e 2, C4 q 1, A4 q 5 | G4 w 4 | A4 e 5, G4 e 4, E4 e 3, G4 e 4, A4 q 5, G4 q 4 | E4 e 3, D4 e 2, C4 e 1, D4 e 2, E4 h 3 | D4 e 2, E4 e 3, G4 e 5, E4 e 3, D4 q 2, E4 q 3 | C4+E4+G4 w 1+3+5"
+check = { window = 80, balance = 8 }

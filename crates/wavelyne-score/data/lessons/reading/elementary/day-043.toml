@@ -1,0 +1,104 @@
+day = 43
+title = "Sharps, flats and naturals"
+minutes = 25
+gate = "acc-read"
+
+[[step]]
+kind = "review"
+item = "day-042/six-week-piece"
+text = "Warm up: the review piece in F."
+
+[[step]]
+kind = "read"
+text = """
+Sometimes a single note steps outside the key for a moment. Listen for it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "acc-tune"
+memory = true
+text = "Listen. In C position, one note is brighter than you'd expect, and later it comes back to normal."
+
+[[step]]
+kind = "try"
+exercise = "acc-tune"
+memory = true
+text = "Play it back by ear. The bright note is the black key just right of F."
+
+[[step]]
+kind = "read"
+text = """
+A **sharp** (♯) raises a note to the very next key on the right. A **flat** (♭) lowers it to the next key on the left. A **natural** (♮) cancels either, back to the white key.
+
+Signs like these written in the music, rather than in the key signature, are **accidentals**. An accidental lasts until the next bar line, then it's forgotten — though music often adds a reminder natural in the following bar.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "acc-tune"
+text = "The tune with its music. Find the sharp, and the F that comes back."
+
+[[step]]
+kind = "timed"
+exercise = "acc-tune"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "acc-read"
+text = "A piece in F where B♭ is the rule and B natural the exception. Watch for the naturals and where each one ends."
+
+[[step]]
+kind = "timed"
+exercise = "acc-read"
+text = "In time. Remember: each accidental lasts to the bar line, and no further."
+
+[[step]]
+kind = "try"
+exercise = "acc-bass"
+text = "Accidentals in the bass, left hand in C position."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading in F. Key first in the look — then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "acc-tune"
+tempo = 63
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F#4 q 4 | G4 h 5, F#4 h 4 | F4 q 4, E4 q 3, D4 q 2, E4 q 3 | C4 w 1"
+
+[[exercise]]
+id = "acc-read"
+tempo = 63
+meter = [4, 4]
+right = "F4 q 1, G4 q 2, A4 q 3, Bb4 q 4 | A4 h 3, B4 h 4 | C5 q 5, B4 q 4, A4 q 3, G4 q 2 | A4 q 3, Bb4 q 4, G4 h 2 | A4 e 3, B4 e 4, C5 q 5, Bb4 q 4, A4 q 3 | G4 q 2, A4 q 3, F4 h 1"
+
+[[exercise]]
+id = "acc-bass"
+tempo = 63
+meter = [4, 4]
+left = "C3 q 5, D3 q 4, E3 q 3, F#3 q 2 | G3 h 1, D3 h 4 | E3 q 3, F3 q 2, G3 q 1, F#3 q 2 | G3 h 1, C3 h 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 66
+sight = { seed = 431 }
+check = { notes = 0.85, window = 120 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 66
+sight = { seed = 432 }
+check = { notes = 0.85, window = 120 }

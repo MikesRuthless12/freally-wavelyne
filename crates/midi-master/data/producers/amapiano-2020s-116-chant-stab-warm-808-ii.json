@@ -1,0 +1,140 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2020s-116-chant-stab-warm-808-ii",
+  "type": "producer",
+  "name": "Amapiano 2020s · 116 BPM · chant stab, warm sub II",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "amapiano"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "afro-house",
+    "afrobeats"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 113,
+      "max": 120,
+      "mode": 116
+    },
+    "halfTime": false,
+    "swing": {
+      "grid": "16th",
+      "amount": 0.57
+    },
+    "scales": {
+      "values": [
+        "natural_minor"
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "syncopation": 0.18,
+      "lockTo808": 0.2,
+      "velocityRange": [
+        0.82,
+        0.85
+      ]
+    },
+    "snare": {
+      "placement": "backbeat_24",
+      "layered": false,
+      "offGridMs": 0
+    },
+    "hihat": {
+      "base": "16th",
+      "continuous": true,
+      "fillDensity": 0.8
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "slideProb": 0.9,
+      "register": [
+        19,
+        36
+      ],
+      "distortion": "light",
+      "portamentoMs": 100
+    },
+    "percs": {
+      "lanes": [
+        "rim",
+        "perc",
+        "shaker",
+        "timbale",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        7,
+        11
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -1
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "register": [
+      60,
+      84
+    ],
+    "chordToneBias": 0.9,
+    "endVariation": false,
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "timbreHint": "chant_stab"
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VII"
+        ],
+        "weight": 5
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  }
+}

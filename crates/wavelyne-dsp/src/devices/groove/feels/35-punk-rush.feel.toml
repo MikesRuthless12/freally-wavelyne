@@ -1,0 +1,58 @@
+format_version = 1
+
+[meta]
+id = "punk-rush"
+name = "Punk Rush"
+genre = ["punk"]
+reference_bpm = 180
+time_signature = [4, 4]
+steps = 16
+bars = 1
+description = "Everything ahead of the beat, the hats most of all, swelling across the bar."
+
+[provenance]
+author = "Freally Wavelyne"
+method = "drafted by hand from the musical intent of Freally Feel's table of forty feels (the owner's own plan), step by step, for the owner to judge by ear; no recording, groove template or other product was read or measured"
+authored_on = "2026-11-04"
+external_sources = []
+derived_from = []
+reviewed = false
+
+[scaling]
+default_k = 0.2
+
+[lane.kick]
+offset_ms = [-5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5, -5]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.snare]
+offset_ms = [-7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.hat_closed]
+offset_ms = [-10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.hat_open]
+offset_ms = [-9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9, -9]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.ride]
+offset_ms = [-8, -8, -8, -8, -8, -8, -8, -8, -8, -8, -8, -8, -8, -8, -8, -8]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.crash]
+offset_ms = [-6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.tom_lo]
+offset_ms = [-6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.tom_mid]
+offset_ms = [-6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]
+
+[lane.tom_hi]
+offset_ms = [-6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6, -6]
+vel_ratio = [0.92, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.99, 0.99, 1, 1.01, 1.02, 1.03, 1.04, 1.05, 1.06]

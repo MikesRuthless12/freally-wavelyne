@@ -1,0 +1,77 @@
+day = 10
+title = "Major and minor triads"
+minutes = 25
+gate = "major-minor-pairs"
+
+[[step]]
+kind = "review"
+item = "day-009/triads-c-lh"
+text = "Warm up: the triads of C in the left hand."
+
+[[step]]
+kind = "read"
+text = """
+A triad's colour comes from its third. A **major triad** has a major third at the bottom (four half steps) and a minor third on top (three): C–E–G. A **minor triad** is the other way round, minor third at the bottom and major on top: C–E♭–G. The fifth stays the same in both.
+
+So to turn a major triad minor, lower its middle note by one half step. One key, and the mood changes.
+"""
+
+[[step]]
+kind = "try"
+exercise = "major-minor-pairs"
+text = "Each chord major, then minor: C, F, G and D. Only the middle finger moves, down one key."
+
+[[step]]
+kind = "read"
+text = """
+In a major key, the triads on 1, 4 and 5 are major. The triads on 2, 3 and 6 are minor. (The one on 7 is neither — it has a story of its own, later.) In C: C, F and G are major; D minor, E minor and A minor are minor.
+
+That's the same pattern you found with thirds two Days ago, because the third decides.
+"""
+
+[[step]]
+kind = "try"
+exercise = "c-triads-quality"
+text = "The three major chords of C (C, F, G, and C again), then the three minor ones (D minor, E minor, A minor). Hear the two families."
+
+[[step]]
+kind = "break"
+text = "Shake your hands out and take a few slow breaths."
+
+[[step]]
+kind = "ask"
+exercise = "quality-ear"
+text = "Each question plays a root, then a chord on it. Play both back — and decide first: major or minor?"
+
+[[step]]
+kind = "read"
+text = """
+Producers use this constantly. A minor chord darkens a moment; a major one lifts it. Swap one chord's third in a loop and the whole loop changes mood, while everything else stays the same.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "major-minor-pairs"
+text = "The pairs in time: major for two beats, minor for two."
+
+[[step]]
+kind = "free"
+seconds = 60
+text = "Play any white-key triad and listen: major or minor? Then move its middle note by one key and listen again."
+
+[[exercise]]
+id = "major-minor-pairs"
+tempo = 66
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, C4+Eb4+G4 h 1+3+5 | F4+A4+C5 h 1+3+5, F4+Ab4+C5 h 1+3+5 | G4+B4+D5 h 1+3+5, G4+Bb4+D5 h 1+3+5 | D4+F#4+A4 h 1+3+5, D4+F4+A4 h 1+3+5 | C4+E4+G4 w 1+3+5"
+
+[[exercise]]
+id = "c-triads-quality"
+tempo = 60
+meter = [4, 4]
+right = "C4+E4+G4 h 1+3+5, F4+A4+C5 h 1+3+5 | G4+B4+D5 h 1+3+5, C5+E5+G5 h 1+3+5 | D4+F4+A4 h 1+3+5, E4+G4+B4 h 1+3+5 | A4+C5+E5 w 1+3+5"
+
+[[exercise]]
+id = "quality-ear"
+tempo = 72
+ear = { kind = "chord", qualities = ["major", "minor"], seed = 10, count = 6 }

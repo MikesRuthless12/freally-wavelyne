@@ -1,0 +1,169 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "amapiano-2020s-113-piano-stab",
+  "type": "producer",
+  "name": "Amapiano 2020s · 113 BPM · piano stab",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "amapiano"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "amapiano",
+    "sgija",
+    "dance"
+  ],
+  "relatedGenres": [
+    "amapiano",
+    "house",
+    "afro-house",
+    "afrobeats"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 112,
+      "max": 113,
+      "mode": 113
+    },
+    "halfTime": false,
+    "keys": {
+      "values": [
+        "Db",
+        "Dbm",
+        "Gm",
+        "Bbm",
+        "Fm",
+        "Dm",
+        "A"
+      ],
+      "weights": [
+        3,
+        2,
+        3,
+        2,
+        2,
+        2,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        4
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.12,
+      "tresilloBias": 0.06,
+      "offbeat8thShare": 0.08
+    },
+    "snare": {
+      "rimshotLayer": true,
+      "lockedBackbeat": false,
+      "offSnare": {
+        "prob": 0.7,
+        "pos": [
+          "2&",
+          "4&"
+        ]
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim",
+        "woodblock",
+        "perc",
+        "perc2",
+        "cowbell",
+        "snap"
+      ],
+      "densityPerBar": [
+        9,
+        13
+      ],
+      "placement": "any",
+      "gainOffsetDb": -1
+    },
+    "bass808": null
+  },
+  "bassline": {
+    "rhythm": "independent_riff",
+    "followRootsProb": 0.45,
+    "register": [
+      24,
+      40
+    ],
+    "glideProb": 0.66,
+    "anticipationProb": 0.36,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "5",
+        "1"
+      ],
+      [
+        "1",
+        "b7",
+        "1",
+        "5"
+      ],
+      [
+        "1",
+        "5",
+        "1",
+        "b7"
+      ],
+      [
+        "1",
+        "4",
+        "5",
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      54,
+      75
+    ],
+    "densityPerBar": [
+      1,
+      4
+    ],
+    "structure": "riff_loop",
+    "contour": {
+      "riff": 0.78,
+      "descend": 0.14,
+      "arch": 0.08
+    },
+    "chordToneBias": 0.84,
+    "timbreHint": "piano_stab"
+  },
+  "countermelody": {
+    "densityRatio": 0.7
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.3,
+      "seventh": 0.52,
+      "ninth": 0.18
+    },
+    "voicing": {
+      "style": "close",
+      "register": [
+        48,
+        72
+      ]
+    }
+  }
+}

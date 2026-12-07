@@ -1,0 +1,63 @@
+day = 3
+title = "Build the hook first, then subtract"
+minutes = 30
+gate = "subtract"
+
+[[step]]
+kind = "read"
+text = """
+Many arrangers work backwards. They make the biggest section first, the hook with everything in it, and then take parts away to make the quieter sections. This is called **subtractive arranging**.
+
+Taking away is easier to judge than adding. You always know what the full version sounds like, and every quieter section is plainly part of the same song. Today you build a whole song this way, from a single hook.
+"""
+
+[[step]]
+kind = "make"
+id = "hook"
+tool = "song"
+text = "Load today's example and delete every section except the first Hook, then loop it: this is your strongest section. Check looks for a section of the Hook kind."
+start = { style = "pop-2020s", seed = 3, song = true }
+targets = ["has:hook"]
+
+[[step]]
+kind = "read"
+text = """
+Now copy the hook into a skeleton of 64 bars: Intro 8, Verse 16, Hook 8, Verse 16, Hook 8, Outro 8. Duplicate makes a copy right after a section, playing the same clips. Then change each copy's kind in its menu and drag its edge to resize it.
+
+For today every section plays the hook's own music. That's fine: you're practising the arranging, not the writing.
+"""
+
+[[step]]
+kind = "make"
+id = "skeleton"
+tool = "song"
+text = "Duplicate the hook five times and turn the copies into Intro 8, Verse 16, Hook 8, Verse 16, Hook 8 and Outro 8. Check counts six sections or more, and *fours* checks that every section is a multiple of four bars."
+minutes = 8
+targets = ["sections:6", "fours"]
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your back, and look at something far away for a moment."
+
+[[step]]
+kind = "read"
+text = """
+Now subtract. Switch parts off section by section; a part you switch off keeps its clip, so you can always bring it back. Keep the hooks full. Make the verses lighter, the intro the barest of all, and let the outro wind down.
+
+Change one big thing at each boundary, not five. And listen for returns: a part that comes back after sitting out often hits harder than a part the listener has never heard.
+"""
+
+[[step]]
+kind = "make"
+id = "subtract"
+tool = "song"
+text = "Switch parts off until the hooks are the fullest sections, the verses lighter and the intro the barest. Check compares the first of each kind: the hook must have more parts playing than the verse, and the verse more than the intro."
+minutes = 10
+targets = ["more-parts:hook:verse", "more-parts:verse:intro"]
+
+[[step]]
+kind = "make"
+id = "boundary"
+tool = "notebook"
+text = "Play all 64 bars. Write one line about the boundary where the most changes, and which part makes the change."
+targets = ["items:1"]

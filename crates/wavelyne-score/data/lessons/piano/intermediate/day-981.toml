@@ -1,0 +1,54 @@
+day = 981
+title = "A long tune in G flat"
+minutes = 25
+gate = "danny-981"
+
+[[step]]
+kind = "review"
+item = "day-980/stu-980"
+text = "Warm up: Study in B."
+
+[[step]]
+kind = "read"
+text = """
+A long-breathed tune, moved into G flat major: the Londonderry Air. Its phrases are four bars each, and the third phrase climbs to the top of the whole tune.
+
+Play it as a singer would sing it — joined, the long notes held, a breath only at the ends of phrases. In G flat every note but F and C flat (played on B) is a black key, so the hand lies deep in the keys.
+"""
+
+[[step]]
+kind = "try"
+exercise = "danny-r-981"
+text = "The tune alone, singing."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "danny-981"
+text = "Both hands."
+
+[[step]]
+kind = "timed"
+exercise = "danny-981"
+text = "In time."
+
+[[exercise]]
+id = "danny-r-981"
+tempo = 69
+shift = 6
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "right"
+check = { window = 70, touch = "legato" }
+
+[[exercise]]
+id = "danny-981"
+tempo = 69
+shift = 6
+classic = "danny-boy-londonderry-air"
+bars = [1, 17]
+hands = "both"
+check = { window = 70, balance = 8 }

@@ -1,0 +1,170 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "rage-2020s-152-bright-pluck-gritty-808-iii",
+  "type": "producer",
+  "name": "Rage 2020s · 152 BPM · bright pluck, gritty sub III",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "rage"
+  ],
+  "era": "2020-present",
+  "genres": [
+    "rap",
+    "rage",
+    "producer"
+  ],
+  "relatedGenres": [
+    "rage",
+    "plugg",
+    "dark-trap"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 170,
+      "mode": 152
+    },
+    "halfTime": true,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "aeolian"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "anchors": [
+        "1"
+      ],
+      "lockTo808": 1
+    },
+    "hihat": {
+      "continuous": false,
+      "fillDensity": 0.35,
+      "rolls": {
+        "vocab": {
+          "values": [
+            "16T",
+            "32",
+            "32T"
+          ],
+          "weights": [
+            3,
+            3,
+            2
+          ]
+        },
+        "positions": [
+          "phrase_end",
+          "pre_downbeat"
+        ],
+        "freqPerBar": 0.6,
+        "velocityRamp": true,
+        "burstOnly": true
+      }
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "distortion": "heavy",
+      "clipping": true,
+      "slideProb": 0.3,
+      "slidePositions": [
+        "phrase_end"
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8,
+      "snareRollLadder": true
+    }
+  },
+  "melody": {
+    "register": [
+      72,
+      96
+    ],
+    "articulation": "staccato",
+    "phraseBars": {
+      "values": [
+        1,
+        2
+      ],
+      "weights": [
+        2,
+        3
+      ]
+    },
+    "timbreHint": "bright_pluck"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.9,
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "arp",
+        "bell_echo",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp",
+        "2_bars_per_chord"
+      ],
+      "weights": [
+        5,
+        2
+      ]
+    }
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 2,
+      "verse": 8,
+      "hook": 8,
+      "outro": 2
+    },
+    "transitions": {
+      "dropOutBeats": {
+        "prob": 0.8,
+        "beats": 2
+      }
+    }
+  }
+}

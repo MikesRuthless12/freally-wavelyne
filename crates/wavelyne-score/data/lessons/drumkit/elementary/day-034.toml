@@ -1,0 +1,84 @@
+day = 34
+title = "Ghosts and the kick together"
+minutes = 25
+gate = "ghost-two-bar"
+
+[[step]]
+kind = "review"
+item = "day-033/ghost-between"
+text = "Warm up: ghosts around the kick on three and after the backbeat."
+
+[[step]]
+kind = "read"
+text = """
+So far the kick has stayed on "one" and "three" under your ghosts. Today it moves onto the "and"s as well, the way it did in the rock beat, and the ghosts weave in and out of it.
+
+The groove is two bars, a **question and an answer**. The first bar has the rock beat's kicks on "three" and its "and", and ghosts on the "a" of two and of four. The second has kicks on "one", the "and" of one and the "and" of three, and ghosts on the "a" of two and the "e" of three, either side of a "three" left empty.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-and-kick"
+view = "front"
+text = "The two-bar groove, slowly: listen to the kicks and the ghosts taking turns."
+
+[[step]]
+kind = "try"
+exercise = "ghost-and-kick"
+text = "Wait mode: count the sixteenths and name each note before you play it."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-and-kick"
+text = "In time, slowly. Ghosts soft, backbeat strong, kicks and hats plain."
+
+[[step]]
+kind = "break"
+text = "Stand up, shake out your legs and arms, and sit back down."
+
+[[step]]
+kind = "read"
+text = """
+When the left hand and the right foot play close together, they can start to pull each other along: the ghost gets louder when the kick does, or the kick gets timid when the ghost does. Keep them independent. The foot plays a normal stroke whatever the hand is doing, and the hand whispers whatever the foot is doing.
+
+If that's hard, play the two bars with the hats and the kick only, then add the backbeat, then the ghosts last.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "ghost-two-bar"
+view = "front"
+text = "Four bars: the question and the answer, twice."
+
+[[step]]
+kind = "timed"
+exercise = "ghost-two-bar"
+text = "Four bars, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "ghost-two-bar"
+text = "One take, start to finish, every limb at its own height."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 34: ghosts and a moving kick, each at its own height. Tomorrow is a review Day.
+"""
+
+[[exercise]]
+id = "ghost-and-kick"
+tempo = 68
+meter = [4, 4]
+click = "all"
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... X..g .... X..g | .... X..g .g.. X...", kick = "x... .... x.x. .... | x.x. .... ..x. ...." }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "ghost-two-bar"
+tempo = 84
+meter = [4, 4]
+click = "all"
+ladder = { from = 72, to = 84, step = 4 }
+kit = { steps = 16, hat = "x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x.", snare = ".... X..g .... X..g | .... X..g .g.. X... | .... X..g .... X..g | .... X..g .g.. X...", kick = "x... .... x.x. .... | x.x. .... ..x. .... | x... .... x.x. .... | x.x. .... ..x. ...." }
+check = { window = 100, accents = "written" }

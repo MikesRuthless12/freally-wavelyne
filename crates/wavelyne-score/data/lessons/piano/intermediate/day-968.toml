@@ -1,0 +1,50 @@
+day = 968
+title = "D flat a third apart"
+minutes = 25
+gate = "db3-968"
+
+[[step]]
+kind = "review"
+item = "day-967/arpdb-967"
+text = "Warm up: the D flat arpeggio."
+
+[[step]]
+kind = "read"
+text = """
+A third apart in a black-key key: the left hand on D flat, the right on the F a tenth above. Each hand keeps its D flat fingering, so the thumbs still play only C and F — but now at different moments in each hand.
+
+Then B flat minor a third apart, its relative: the left hand on B flat, the right on the D flat a tenth above.
+"""
+
+[[step]]
+kind = "try"
+exercise = "db3-968"
+text = "D flat major a third apart, slowly."
+
+[[step]]
+kind = "timed"
+exercise = "db3-968"
+text = "In time from ♩ = 60."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "timed"
+exercise = "bbm3-968"
+text = "B flat harmonic minor a third apart."
+
+[[exercise]]
+id = "db3-968"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "Db", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "bbm3-968"
+tempo = 60
+ladder = { from = 60, to = 72, step = 4 }
+scale = { key = "Bb", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }

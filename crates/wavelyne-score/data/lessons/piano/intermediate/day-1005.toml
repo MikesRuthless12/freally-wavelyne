@@ -1,0 +1,65 @@
+day = 1005
+title = "A breath at the half-close"
+minutes = 25
+gate = "es-breath"
+
+[[step]]
+kind = "timed"
+exercise = "third1005"
+text = "Warm up: E♭ major, a third apart."
+
+[[step]]
+kind = "read"
+text = """
+Bar 4 is a **half-close**: the music pauses on the dominant chord as if asking a question, and bar 5 begins the answer. Singers breathe there, and so can you. Let the last beat of bar 4 stretch a fraction, then start bar 5 calmly, back in tempo.
+
+Rubato is borrowing: take a little time, then give it back. The bar line is still there; you just lean on it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "es-breath"
+text = "Hear the small breath after bar 4 and the slowing in bar 8."
+
+[[step]]
+kind = "try"
+exercise = "es-breath"
+text = "Bars 1–8 with a breath after bar 4."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "es-breath"
+text = "In time. The breath is a moment, not a stop."
+
+[[step]]
+kind = "perform"
+exercise = "read1005"
+text = "Sight-reading in C minor, in three."
+
+[[exercise]]
+id = "third1005"
+tempo = 84
+ladder = { from = 76, to = 88, step = 4 }
+scale = { key = "Eb", mode = "major", octaves = 2, hand = "both", length = "e", apart = 3 }
+check = { window = 60, spread = 40, touch = "legato" }
+
+[[exercise]]
+id = "es-breath"
+tempo = 60
+meter = [4, 4]
+rit = 1
+breathe = [4]
+right = "Bb4 h., G4 q | Ab4 q, C5 q, Eb5 q, D5 q | C5 h, Bb4 q, G4 q | F4 w | Bb4 h., G4 q | Ab4 q, C5 q, F5 q, Eb5 q | D5 q., C5 e, Bb4 q, Ab4 q | G4 w"
+left = "Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+Eb3 h, Bb2+D3+Ab3 h | C3+Eb3+G3 h, G2+Bb2+Eb3 h | Bb2+D3+F3 w | Eb2+Bb2+Eb3 h, G2+Bb2+Eb3 h | Ab2+C3+F3 w | Bb2+D3+Ab3 w | Eb2+Bb2+Eb3 w"
+check = { window = 70, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "read1005"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "h", "e", "h."], range = 8, seed = 10051, marks = true }
+check = { window = 90 }

@@ -12,82 +12,204 @@
  * is the frame around it.
  */
 
-.ronin-arrangement {
+.wavelyne-arrangement {
   display: flex;
   flex: 1;
-  min-height: 0;
+  /* ⛔⛔ **HELD TO ITS REGION** — M3's closeout probe (2026-10-31), on the
+   * owner's 1707 × 1019 window. ▶ `.wavelyne-region-body` was a BLOCK
+   * container, so the `flex: 1` and `min-height: 0` here meant nothing: the grid
+   * grew to every track (12 tracks, 1 234 px in a 443 px region), every header
+   * rendered, and the region scrolled the toolbar and the ruler away under the
+   * wheel. ⚠ The region's body is a column now (below), which this `flex: 1`
+   * fills, and the tracks' cells are contained (`contain: size`), so the
+   * tracks cannot grow it. ⚠ Never a `height`: run 10's `height: 100%` was its
+   * minimum too, so Session Rewind hung below the region and the tracks' floor
+   * could not show. `layout.holds.test.ts` holds it. */
+  /* ⛔ **`auto`, never 0**: the toolbar and the grid's floor (the ruler and the
+   * horizontal bar) are the arrangement's own minimum — a zero minimum let the
+   * region's column squeeze them out over Session Rewind. */
+  min-height: auto;
   min-width: 0;
   flex-direction: column;
 }
 
+/* ⛔⛔ **THE ARRANGEMENT OVER SESSION REWIND, IN ONE COLUMN** — M3's closeout
+ * probe, run 10 (2026-10-31). ▶ Session Rewind shares the arrangement's region
+ * (`regionContent.tsx`): with the arrangement the region's whole height, it hung
+ * 53 px below it, and the region still scrolled the toolbar and the ruler away.
+ * ⚠ So the region's body lays the two out as a column: the arrangement takes
+ * what Session Rewind leaves. */
+.wavelyne-region-body:has(> .wavelyne-arrangement) {
+  display: flex;
+  /* ⛔ **It never scrolls** (owner, 2026-10-31): a native scroll here slid the
+   * toolbar away under the region's heading. ⚠ `clip`, not `hidden`, which is
+   * still a scroll container that a focused control can scroll. */
+  overflow: clip;
+  flex-direction: column;
+}
+
 /* ── The toolbar ───────────────────────────────────────────────────────────*/
-.ronin-arr-toolbar {
+.wavelyne-arr-toolbar {
   display: flex;
   flex: none;
+  /* ⛔ **It wraps** — M3's closeout probe (2026-10-31). ▶ At the owner's
+   * window the readout ran past the region's edge ("… of 120" cut off) and the
+   * region grew a native scrollbar SIDEWAYS, which slides the whole
+   * arrangement — headers and all — under the producer. A second line costs
+   * the timeline a row's height; the grid below takes what is left. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-1) var(--space-2);
   border-block-end: 1px solid var(--color-border);
+  /* ⛔ **Never scrolled away** (the owner's screenshot, 2026-10-31: the stage
+   * open, the arrangement's region short, the wrapped toolbar's first row cut
+   * off under the region's heading). ▶ When the region is shorter than the
+   * toolbar and the grid's floor, the region's body scrolls; the toolbar stays
+   * at its top, drawn over what passes under it. */
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--chassis-fill);
 }
 
-.ronin-arr-field {
+.wavelyne-arr-field {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.ronin-arr-field select {
-  min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-  font-size: var(--text-small);
-}
-
 /* ⚠ The tempo. `font-variant-numeric: tabular-nums` so the field does not
  * change width as the digits change — a control that jitters while you type in
  * it is one nobody trusts. */
-.ronin-arr-number {
+.wavelyne-arr-number {
   width: calc(var(--space-8) * var(--ui-scale));
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-border);
+  /* ⛔ Direction C (TASK-437I): a recessed display window, its digits lit. */
+  border: 1px solid var(--color-ctl-line);
   border-radius: var(--radius-control);
-  background: var(--color-surface-2);
-  color: var(--color-text);
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-display-ink);
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
-/* ⛔ **The metre picker, beside the tempo.** `setTimeSignature` has existed
-   since TASK-051 and nothing in the interface could reach it.
-
-   ⚠ Sized like the number field it sits next to, so the pair reads as one
-   control group rather than as a field and a dropdown that happen to be
-   adjacent. */
-.ronin-arr-select {
-  min-width: calc(var(--space-8) * var(--ui-scale));
-  min-height: var(--hit-target-min);
-  color: var(--color-text);
+/* ⛔ The bounce key's count, on its cap (TASK-437I): how many clips a press
+ * turns into audio, never a surprise. */
+.wavelyne-arr-count {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 1px;
+  min-inline-size: 14px;
+  padding-inline: 2px;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+  line-height: 14px;
+  text-align: center;
 }
 
-.ronin-arr-tools,
-.ronin-arr-zoom {
+/* ⛔⛔ **The arrangement's body: the picker, then the grid** — TASK-437O. */
+.wavelyne-arr-body {
   display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ⛔ **The picker** — beside the tracks, as narrow as its names allow: the
+ * timeline keeps the room. A chassis column, its list a recessed well. */
+.wavelyne-arr-picker {
+  display: flex;
+  flex: none;
+  flex-direction: column;
   gap: var(--space-1);
+  inline-size: calc(var(--track-header-width) * 0.8);
+  min-height: 0;
+  padding: var(--space-1);
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--chassis-flat);
+}
+
+.wavelyne-arr-picker-empty {
+  margin: 0;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+/* ⛔ The picker's type, unused-only, order and hear (TASK-437S): one wrapping row of kit
+ * controls above the list. */
+.wavelyne-arr-picker-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.wavelyne-arr-picker-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-well);
+  box-shadow: var(--kit-well-shadow);
+}
+
+.wavelyne-arr-picker-list:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.wavelyne-arr-picker-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-1);
+  min-height: var(--hit-target-min);
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.wavelyne-arr-picker-option[data-active='true'],
+.wavelyne-arr-picker-option:hover:not(:disabled) {
+  background: var(--color-menu-hover);
+}
+
+/* ⚠ The current entry: green ink and a lit LED — shape as well as colour. */
+.wavelyne-arr-picker-option[aria-selected='true'],
+.wavelyne-arr-picker-option[aria-selected='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-arr-picker-name {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-arr-picker-detail {
+  grid-column: 2;
+  color: var(--color-text-2);
+  font-size: var(--text-small);
 }
 
 /* ⛔ How long the project is, and what the ceiling is — TASK-045A wants the
  * limit said out loud rather than discovered at a refused drop. */
-.ronin-arr-length {
+.wavelyne-arr-length {
   color: var(--color-text-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -95,9 +217,9 @@
   white-space: nowrap;
 }
 
-/* A refusal, in the producer's words — "118.4 minutes in, and a Ronin project
+/* A refusal, in the producer's words — "118.4 minutes in, and a Wavelyne project
  * runs to 120 minutes" is a sentence somebody can act on. */
-.ronin-arr-problem {
+.wavelyne-arr-problem {
   display: flex;
   flex: none;
   align-items: center;
@@ -109,83 +231,474 @@
 }
 
 /* ── The grid ──────────────────────────────────────────────────────────────*/
-.ronin-arr-grid {
+/* ── A CLIP CONVERSION ── TASK-099A ──────────────────────────────────────*/
+
+/* ⚠ The same shape as the problem line above it: one row, out of the way, and
+ * gone when there is nothing to say. */
+.wavelyne-convert {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-convert-what {
+  flex: none;
+  color: var(--color-text);
+}
+
+/* ⚠ The secondary lines — what could not be pitched, which instrument was
+ * used, which effects ran. Dimmer, and they wrap rather than push the dismiss
+ * button off the end. */
+.wavelyne-convert-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ⛔ **A determinate bar.** TASK-099A: never an indeterminate spinner — a
+ * producer watching one cannot tell a slow conversion from a stuck one. */
+.wavelyne-convert-track {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  inline-size: 8rem;
+  block-size: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+}
+
+.wavelyne-convert-fill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+}
+
+/* ⚠ **The figure in words beside the bar**, because a bar alone is a colour
+ * and a length — Part D, no meaning carried by appearance alone. */
+.wavelyne-convert-percent {
+  flex: none;
+  color: var(--color-text-2);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ⛔ **The right-click menu on a clip.**
+ *
+ * ⚠ **`position: fixed`**, because it is placed from the pointer's CLIENT
+ * coordinates. Absolute inside the scrolling surface would put it wherever the
+ * arrangement happened to be scrolled to. */
+.wavelyne-clip-menu {
+  position: fixed;
+  /* ⚠ Above the surface, below the modal scrim at 50 — the same ceiling
+   * `menus.css` respects, and for the same reason: the EULA gate always wins. */
+  z-index: 20;
+  display: flex;
+  min-inline-size: 12rem;
+  flex-direction: column;
+  padding: var(--space-1);
+  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it —
+   * the one glass rule in `modal.css`, which lists this menu. */
+}
+
+.wavelyne-clip-menu > button {
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-align: start;
+}
+
+.wavelyne-clip-menu > button:hover:not(:disabled) {
+  background: var(--color-surface-2);
+}
+
+/* ⛔ A choice of one in a menu (TASK-437S: a marker's action) — the fleet's toggle looks: gray
+ * off, white off under the pointer, Freally green on, with or without the pointer. */
+.wavelyne-clip-menu > .wavelyne-menu-radio {
+  color: var(--color-text-2);
+}
+
+.wavelyne-clip-menu > .wavelyne-menu-radio:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-clip-menu > .wavelyne-menu-radio[aria-checked='true'],
+.wavelyne-clip-menu > .wavelyne-menu-radio[aria-checked='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+/* ⛔ A clip's name and colour (TASK-437S): the field over the track header's swatches, in the
+ * menu's glass, at the menu's place. */
+.wavelyne-clip-label {
+  gap: var(--space-2);
+}
+
+.wavelyne-clip-label-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.wavelyne-clip-label-field input {
+  min-height: var(--hit-target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-ctl-line);
+  border-radius: var(--radius-control);
+  background: var(--color-display-bg);
+  box-shadow: var(--kit-well-shadow);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+/* ⚠ Two classes: the glass rule in `modal.css` names the swatch row on its own. */
+.wavelyne-clip-label .wavelyne-clip-label-colours {
+  position: static;
+  flex-wrap: wrap;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ⚠ "The track's colour": no colour of its own, so a diagonal through the plain chassis. */
+.wavelyne-clip-label-inherit {
+  background: linear-gradient(
+    to top right,
+    var(--color-surface-2) calc(50% - 1px),
+    var(--color-text-2) 50%,
+    var(--color-surface-2) calc(50% + 1px)
+  );
+}
+
+.wavelyne-arr-grid {
   display: grid;
   flex: 1;
-  min-height: 0;
+  /* ⛔⛔ **THE TOOLBAR AND THE RULER STAY WHOLE; THE TRACKS GIVE WAY** — owner,
+   * 2026-10-31, from his window with the stage open. ▶ A one-track floor here
+   * made a ~130 px region scroll natively to it, and the toolbar's first row
+   * was cut off under the region's heading. ⚠ So the floor is the ruler and the
+   * horizontal bar alone: the tracks' row goes down to nothing, and their own
+   * bar (`TrackScrollbar`) reaches every track. */
+  min-height: calc(var(--ruler-height) + var(--scrollbar-size));
   min-width: 0;
   /* ⚠ The header column is fixed and the timeline takes everything left over —
    * § F-35 applied to the arrangement: the space a resize adds goes to the
    * thing a producer wants more of. */
-  grid-template-columns: var(--track-header-width) minmax(0, 1fr);
-  /* ⛔ A third row for the horizontal scrollbar — owner's requirement. It
-   * sits under the timeline and shares its column, so the thumb's travel is
-   * measured against exactly the width the clips are drawn in. */
-  grid-template-rows: var(--ruler-height) minmax(0, 1fr) var(--scrollbar-size);
+  /* ⛔ A third column for the tracks' own scrollbar (`TrackScrollbar`, M3's
+   * closeout): `auto`, so it is the bar's width while the tracks overflow and
+   * nothing at all while they fit. */
+  grid-template-columns: var(--track-header-width) minmax(0, 1fr) auto;
+  /* ⛔ The zoom bar's row FIRST, above the ruler — TASK-437P (owner,
+   * 2026-11-04: *"a horizontal scrollbar above the arrangement view"*). It
+   * shares the timeline's column, so the thumb's travel is measured against
+   * exactly the width the clips are drawn in. */
+  grid-template-rows: var(--scrollbar-size) var(--ruler-height) minmax(0, 1fr);
+}
+
+/* ⚠ **Every cell names its column**, because a third one now exists: placed by
+ * order alone, the headers would land beside the ruler. A corner and the
+ * headers are the first column; the ruler, the lyric lane, the timeline and
+ * its bar the second. The tracks' bar is the third, in the timeline's row —
+ * counted from the END of the rows, so the lyric lane's row cannot move it. */
+.wavelyne-arr-grid > .wavelyne-arr-corner,
+.wavelyne-arr-grid > .wavelyne-arr-headers {
+  grid-column: 1;
+}
+
+.wavelyne-arr-grid > .wavelyne-arr-ruler,
+.wavelyne-arr-grid > .wavelyne-lyric-lane,
+.wavelyne-arr-grid > .wavelyne-arr-surface,
+.wavelyne-arr-grid > .wavelyne-arr-scrollbar:not(.wavelyne-arr-vscrollbar) {
+  grid-column: 2;
+}
+
+.wavelyne-arr-grid > .wavelyne-arr-vscrollbar {
+  grid-column: 3;
+  grid-row: -2 / -1;
+}
+
+/* ⛔ **The Lyric Lane opens a fourth row under the ruler** — TASK-118, § F-14.
+ *
+ * ⛔ **A fourth row rather than a taller ruler.** `layout.ts`'s `rowAt`,
+ * `hitTest` and `dropAt` all convert a pointer's y into a track row measured
+ * from the top of the timeline canvas; a strip added *inside* that region would
+ * make clips draw one place and get grabbed from another, which is the failure
+ * `layout.ts`'s own header names. ⚠ The row exists only while the lane does,
+ * so a session that never presses the toggle is laid out exactly as before. */
+.wavelyne-arr-grid[data-lyrics='true'] {
+  min-height: calc(var(--ruler-height) + var(--lyric-lane-height) + var(--scrollbar-size));
+  grid-template-rows:
+    var(--scrollbar-size) var(--ruler-height) var(--lyric-lane-height)
+    minmax(0, 1fr);
+}
+
+/* ⛔ **The Lyric Lane** — TASK-118, FR-025, § F-14. */
+.wavelyne-lyric-lane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-block-end: 1px solid var(--color-border);
+  /* ⚠ The region's own face, grain and all, so the lane is the panel and not a
+     band across it (the kit's `--chassis-flat`). */
+  background: var(--chassis-flat);
+}
+
+/* ⚠ The blocks are positioned in ticks, so this is the coordinate space the
+ * timeline canvas draws in — one scroll position for the whole surface. */
+.wavelyne-lyric-blocks {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wavelyne-lyric-block {
+  position: absolute;
+  inset-block: var(--space-1);
+  overflow: hidden;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+/* ⛔ **The line being sung.** ⚠ A border as well as a colour, because § 9
+ * forbids meaning carried by colour alone. ⛔ The green as a line is the kit's
+ * ink, never the lime — lime on the light ground is 1.6:1. */
+.wavelyne-lyric-block[aria-current='true'] {
+  border-color: var(--color-primary-ink);
+  color: var(--color-text);
+}
+
+.wavelyne-lyric-block:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ⛔ **What a vocalist reads.** § F-14: from two metres away. */
+.wavelyne-lyric-prompter {
+  margin: 0;
+  overflow: hidden;
+  padding-inline: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-prompter);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wavelyne-lyric-word {
+  color: var(--color-text-2);
+}
+
+/* ⛔⛔ **THE SYLLABLE THE PLAYHEAD IS ON** — § F-14 names the accent for
+ * exactly this. ⛔ It is a WORD, so it is the kit's green ink
+ * (`--color-primary-ink`), never the lime, which is 1.6:1 on the light ground.
+ * ⚠ It is also underlined: a highlight that were only a hue would
+ * be invisible to a producer who cannot separate the two, which § 9 forbids. */
+/* ⚠ **`data-active`, not the testid it used to select on** — TASK-119. The same
+ * word is drawn in three places now (the lane, the floating prompter, the
+ * detached window) and each carries its own testid so `getByTestId` has one
+ * answer per surface; styling off one of those names would have lit the lane and
+ * left the prompter grey. The state is an attribute of its own for that reason. */
+.wavelyne-lyric-word[data-active='true'] {
+  color: var(--color-primary-ink);
+  text-decoration: underline;
+}
+
+.wavelyne-lyric-rest {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-lyric-controls {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding-inline: var(--space-2);
+}
+
+.wavelyne-lyric-input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+
+.wavelyne-lyric-count {
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-lyric-empty {
+  margin: 0;
+  padding: var(--space-2);
+  color: var(--color-text-2);
+  font-size: var(--text-small);
+}
+
+.wavelyne-lyric-problem {
+  color: var(--color-error);
+  font-size: var(--text-small);
 }
 
 /* ⛔ **The horizontal scrollbar.** A wheel modifier is not a way to see how
  * long your song is; a proportional thumb is. ⚠ Drawn even when there is
  * nothing to scroll, so the layout does not jump when a project opens. */
-.ronin-arr-scrollbar {
+.wavelyne-arr-scrollbar {
   position: relative;
   overflow: hidden;
-  border-block-start: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--chassis-flat);
   /* ⛔ A pointer gesture, so the bar must not be a pannable surface itself. */
   touch-action: none;
 }
 
-.ronin-arr-scrollbar[aria-disabled='true'] .ronin-arr-thumb {
+/* ⛔ The song's clips, small, under the thumb (TASK-437S): a picture, never a target. */
+.wavelyne-arr-minimap {
+  position: absolute;
+  inset: 2px 0;
+  width: 100%;
+  height: calc(100% - 4px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.wavelyne-arr-scrollbar[aria-disabled='true'] .wavelyne-arr-thumb {
   opacity: 0.4;
 }
 
-.ronin-arr-scrollbar:focus-visible {
-  outline: 2px solid var(--color-primary);
+.wavelyne-arr-scrollbar:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
-.ronin-arr-thumb {
+.wavelyne-arr-thumb {
   position: absolute;
   inset-block: 2px;
-  inset-inline-start: 0;
+  /* ⛔ CRA11: PHYSICAL left, because `Scrollbar` moves it with a physical
+     `translateX` and the timeline it scrolls never mirrors. `inset-inline-start`
+     is the right edge under `dir="rtl"`, which pushed the thumb off the end of
+     its own track in Arabic. `ClipMenu` places itself the same way. */
+  left: 0;
   border-radius: var(--radius-control);
   background: var(--color-text-3);
   cursor: grab;
 }
 
-.ronin-arr-thumb:hover {
+/* ⛔ The bar is disabled by `aria-disabled` (no project): its thumb and ends take no hover (488.2). */
+.wavelyne-arr-scrollbar:not([aria-disabled='true']) .wavelyne-arr-thumb:hover:not(:disabled) {
   background: var(--color-primary);
 }
 
-.ronin-arr-corner {
-  border-inline-end: 1px solid var(--color-border);
-  border-block-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+/* ⛔ **The zoom bar's two ends** — TASK-437P. Each end of the thumb is a zoom
+ * handle: a grip of two engraved lines, the resize cursor over it. ⚠ Physical
+ * left and right, like the thumb itself (CRA11): the timeline never mirrors. */
+.wavelyne-arr-thumb-end {
+  position: absolute;
+  inset-block: 0;
+  width: 6px;
+  border-radius: var(--radius-control);
+  background: var(--color-ctl-line);
+  cursor: ew-resize;
 }
 
-.ronin-arr-ruler {
+.wavelyne-arr-thumb-end[data-end='start'] {
+  left: 0;
+}
+
+.wavelyne-arr-thumb-end[data-end='end'] {
+  right: 0;
+}
+
+.wavelyne-arr-scrollbar:not([aria-disabled='true']) .wavelyne-arr-thumb-end:hover:not(:disabled) {
+  background: var(--color-text);
+}
+
+/* ⛔ **The tracks' bar** (`TrackScrollbar`) — the horizontal bar turned on its
+ * side: its edge against the timeline, the thumb inset the same 2 px, moved by
+ * a `translateY` from the top. */
+.wavelyne-arr-vscrollbar {
+  width: var(--scrollbar-size);
+  /* ⚠ The zoom bar's own rule is under it (it sits above the ruler since
+   * TASK-437P); the tracks' bar has none. */
+  border-block-end: 0;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.wavelyne-arr-vscrollbar .wavelyne-arr-thumb {
+  inset: 0 2px auto;
+}
+
+.wavelyne-arr-corner {
+  border-inline-end: 1px solid var(--color-border);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--chassis-flat);
+}
+
+.wavelyne-arr-ruler {
   position: relative;
   min-width: 0;
   cursor: ew-resize;
   touch-action: none;
 }
 
-.ronin-arr-headers {
+.wavelyne-arr-headers {
   position: relative;
   min-height: 0;
-  overflow: hidden;
+  /* ⛔ **`clip`, not `hidden`** — M3's closeout. A hidden box is still a
+   * scroll container: a header control focused from the keyboard scrolled the
+   * column natively, out of step with the canvas beside it. Clipped, the only
+   * thing that moves a header is the arrangement's one position (`scrollY`),
+   * which the focus now brings the track into (`Arrangement`'s `onFocus`). */
+  overflow: clip;
   border-inline-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--chassis-flat);
 }
 
-.ronin-arr-headers-inner {
+/* ⛔⛔ **THE TRACKS' CELLS ARE THEIR OWN SIZE** — M3's closeout probe, run 10.
+ * ▶ The header column holds every track (12 tracks, 1 152 px) and the canvas
+ * its own drawn height: as the arrangement's content, either made it as tall
+ * as its tracks the moment nothing fixed its height. ⚠ Both scroll what they
+ * hold by the arrangement's one position, so neither has a size of its own to
+ * give the grid: the row is what the arrangement leaves it, down to its floor. */
+.wavelyne-arr-grid > .wavelyne-arr-headers,
+.wavelyne-arr-grid > .wavelyne-arr-surface {
+  contain: size;
+}
+
+.wavelyne-arr-headers-inner {
   position: relative;
   inset-inline: 0;
 }
 
-.ronin-arr-canvas {
+.wavelyne-arr-canvas {
   position: relative;
+  /* ⛔⛔ **HELD TO ITS ROW** — M3's closeout probe, run 10. ▶ `prepareCanvas`
+   * (`draw.ts`) sizes the canvas from this holder, and the holder had no height
+   * but the canvas's own: it kept the height it was first drawn at (425 px in a
+   * 22 px row), hung out over the scrollbar, and made the region scroll. */
+  height: 100%;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -195,27 +708,82 @@
 /* ⛔ The blade's cursor. A tool whose cursor does not change is a tool nobody
  * knows is armed — and the blade deletes nothing but it does cut, which is a
  * change a producer should see coming. */
-.ronin-arr-canvas[data-tool='blade'] {
+.wavelyne-arr-canvas[data-tool='blade'] {
   cursor: crosshair;
 }
 
-.ronin-arr-canvas[data-tool='draw'] {
+.wavelyne-arr-canvas[data-tool='draw'] {
   cursor: cell;
 }
 
-.ronin-arr-canvas:focus-visible {
-  outline: 2px solid var(--color-primary);
+/* ⛔⛔ **THE TRIM BRACKETS** — owner, 2026-09-16: *"if you go to the left side
+   of a midi/audio clip, can you ensure that mouse cursor is this `[` and when
+   you are on the right side of a midi/audio clip that the mouse cursor is this
+   `]` for resizing"*.
+
+   ⛔ **`ew-resize` after the comma is not decoration — it is the whole safety
+   net.** ▶ A custom cursor is ignored outright by a browser that will not load
+   the image, by a platform that refuses the size, and by a high-contrast mode
+   that overrides pointers. Without a fallback the edge would then show the
+   DEFAULT arrow, which says the clip cannot be resized at all — strictly worse
+   than what was there before this feature.
+
+   ⚠ **The hotspot is the bracket's STEM**, 9 px in on `[` and 15 px in on `]`,
+   so the upright sits exactly on the clip edge the drag will move. A cursor
+   whose hotspot is its centre points a producer at a tick they are not about to
+   grab.
+
+   ⛔ **Black halo under white stroke, and NOT a palette colour.** ▶ Every other
+   colour in this product is a token (§ 3.2) and this deliberately is not: a
+   cursor is drawn over whatever happens to be beneath it — a clip, its
+   waveform, the grid, in either theme — so it has to carry its own contrast the
+   way the system I-beam does. A `--color-text` bracket would vanish against a
+   clip of that colour. ⚠ `data:` is permitted by `img-src` in the CSP; see
+   `tauri.conf.json`.
+
+   ⚠ **Set from `Timeline`'s `hoverEdge`, which uses the same `hitTest` the
+   press does.** A second opinion about where an edge is would put the bracket
+   somewhere the drag does not trim. */
+.wavelyne-arr-canvas[data-edge='start'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M16 5 H9 V19 H16' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.65'/%3E%3Cpath d='M16 5 H9 V19 H16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      9 12,
+    ew-resize;
+}
+
+.wavelyne-arr-canvas[data-edge='end'] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M8 5 H15 V19 H8' fill='none' stroke='black' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.65'/%3E%3Cpath d='M8 5 H15 V19 H8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      15 12,
+    ew-resize;
+}
+
+/* ⛔ **A tool that is armed outranks the edge it happens to be over.** The
+   blade cuts and the pencil draws wherever they are pressed, including on a
+   clip's edge, so showing a trim bracket there would promise a gesture the
+   press will not make. ⚠ These come after the two rules above on purpose —
+   same specificity, later wins. */
+.wavelyne-arr-canvas[data-tool='blade'][data-edge] {
+  cursor: crosshair;
+}
+
+.wavelyne-arr-canvas[data-tool='draw'][data-edge] {
+  cursor: cell;
+}
+
+.wavelyne-arr-canvas:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
-.ronin-arr-surface {
+.wavelyne-arr-surface {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 /* ── One track's header ────────────────────────────────────────────────────*/
-.ronin-track-header {
+.wavelyne-track-header {
   position: relative;
   display: flex;
   /* ⚠ `stretch`, so the kind badge runs the full height of the row beside a
@@ -224,7 +792,7 @@
   gap: var(--space-1);
   padding-inline-end: var(--space-1);
   border-block-end: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--chassis-flat);
   overflow: hidden;
   /* ⛔ **A pointer drag, not an HTML5 one** — see `lib/pointerDrag.ts`. Without
    * this, a touch or pen drag on a header scrolls the surface instead of
@@ -237,7 +805,7 @@
  * with headers whose names were an ellipsis and nothing else. Stacking is what
  * every DAW does, and it costs nothing: a row short enough not to fit two lines
  * already hides its buttons. */
-.ronin-track-body {
+.wavelyne-track-body {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -247,7 +815,7 @@
   overflow: hidden;
 }
 
-.ronin-track-line {
+.wavelyne-track-line {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -258,7 +826,7 @@
  * not a signal — the badge is a different silhouette per kind, so the
  * distinction survives a monochrome display and every kind of colour blindness.
  * The bar is the kind's colour and the shape is the glyph inside it. */
-.ronin-track-kind {
+.wavelyne-track-kind {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -268,33 +836,64 @@
   border-inline-start: 3px solid currentcolor;
 }
 
-.ronin-track-kind[data-kind='group'] {
+/* ⛔⛔ **THE KIND IN A WORD**, beside the name — owner, 2026-09-04.
+ *
+ * ⚠ **Sized so it cannot push the name out.** A 196 px header has about ten
+ * pixels spare, so this is the smallest readable step, `flex: none` so it never
+ * grows, and the name keeps the flexible half of the row. */
+.wavelyne-track-kindword {
+  flex: none;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  /* ⚠ **`--color-text-2`, not `--color-text-3`.** `tokens.css` says the 3 tier
+   * is "never combined with --text-micro" — it is the >=3:1 tier for large text
+   * and non-text UI, and this is small type a producer has to read. */
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+}
+
+/* ⚠ **MIDI is the one that changes what you may drop**, so it is the one that
+ * carries the accent — audio stays quiet. ⛔ A word and its frame, so the green
+ * ink, never the lime. */
+.wavelyne-track-kindword[data-kind='midi'] {
+  color: var(--color-primary-ink);
+  border-color: color-mix(in srgb, var(--color-primary-ink) 45%, transparent);
+}
+
+.wavelyne-track-kind[data-kind='group'] {
   border-inline-start-style: double;
   border-inline-start-width: 5px;
 }
 
-.ronin-track-kind[data-kind='midi'] {
+.wavelyne-track-kind[data-kind='midi'] {
   border-inline-start-style: dashed;
 }
 
-.ronin-track-header[data-selected='true'] {
+/* ⚠ The wash is the lime (a tint is a fill); the edge it hangs from is a line,
+   so it is the ink. */
+.wavelyne-track-header[data-selected='true'] {
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  box-shadow: inset 2px 0 0 var(--color-primary);
+  box-shadow: inset 2px 0 0 var(--color-primary-ink);
 }
 
 /* ⛔ **A drag a producer can aim.** The dragged header dims and the one it would
  * land on carries a line along the edge it would arrive at. Without either, a
  * pointer drag is indistinguishable from a stuck click — which is how the HTML5
  * version went a whole phase without anybody noticing it did nothing. */
-.ronin-track-header[data-dragging='true'] {
+.wavelyne-track-header[data-dragging='true'] {
   opacity: 0.5;
 }
 
-.ronin-track-header[data-drop-target='true'] {
-  box-shadow: inset 0 0 0 2px var(--color-primary);
+.wavelyne-track-header[data-drop-target='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-primary-ink);
 }
 
-.ronin-track-name {
+.wavelyne-track-name {
   min-width: 0;
   overflow: hidden;
   color: var(--color-text);
@@ -303,11 +902,11 @@
   white-space: nowrap;
 }
 
-.ronin-track-name-field {
+.wavelyne-track-name-field {
   min-width: 0;
   flex: 1;
   min-height: var(--hit-target-min);
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-primary-ink);
   border-radius: var(--radius-control);
   background: var(--color-bg);
   color: var(--color-text);
@@ -316,22 +915,27 @@
 
 /* ⚠ A MIDI track with no instrument makes no sound, and this is the difference
  * a producer needs to see before they wonder why. */
-.ronin-track-badge {
+.wavelyne-track-badge {
   flex: none;
   padding-inline: var(--space-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   font-size: var(--text-micro);
 }
 
-.ronin-track-buttons {
+.wavelyne-track-buttons {
   display: flex;
   flex: none;
   gap: 2px;
 }
 
-.ronin-track-colours {
+/* The track header's M, S, R and I: the strip's toggle keys, at the strip's size. */
+.wavelyne-track-buttons .wavelyne-hard-toggle {
+  --hard-toggle-size: var(--strip-key-size);
+}
+
+.wavelyne-track-colours {
   position: absolute;
   inset-inline-end: var(--space-1);
   inset-block-start: 100%;
@@ -339,13 +943,11 @@
   display: flex;
   gap: 2px;
   padding: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-float);
-  background: var(--color-surface-2);
-  box-shadow: var(--shadow-float);
+  /* ⛔ Glass, as every menu is (the Freally UI kit): the room seen through it —
+   * the one glass rule in `modal.css`, which lists this picker. */
 }
 
-.ronin-track-swatch {
+.wavelyne-track-swatch {
   width: var(--hit-target-min);
   height: var(--hit-target-min);
   border: 1px solid var(--color-border);
@@ -354,7 +956,7 @@
 
 /* ⛔ The height grab. Along the bottom edge, where every DAW puts it — and it
  * commits one operation on release rather than one per pixel. */
-.ronin-track-resize {
+.wavelyne-track-resize {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -365,211 +967,56 @@
   touch-action: none;
 }
 
-.ronin-track-resize:hover {
-  background: var(--color-primary);
+/* ⚠ A five-pixel edge is a line, not a fill, so it is the green ink. */
+.wavelyne-track-resize:hover:not(:disabled) {
+  background: var(--color-primary-ink);
 }
 
 /* ⚠ A short track hides its buttons rather than overflowing them — the mixer
  * strip is where those live at any height, and a row 28 px tall has room for a
  * name or for six buttons but not for both. */
-.ronin-track-header[data-short='true'] .ronin-track-badge {
+.wavelyne-track-header[data-short='true'] .wavelyne-track-badge {
   display: none;
 }
 
-/* ⛔ **The piano roll** — TASK-055, FR-021.
-
-   ⚠ It lives in this file rather than one of its own because it shares the
-   arrangement's canvas idiom and its tokens: one surface, one ruler, one grid.
-   A second stylesheet would be a second set of answers about what a grid line
-   is worth. */
-.ronin-editor {
+/* ⛔ The drum grid — TASK-057, FR-021.
+ *
+ * ⛔⛔ **THE GRID KEEPS ITS ROOM; THE LANES UNDER IT GIVE WAY** — M3's closeout
+ * probe (2026-10-31). ▶ In the default 260 px editor the grid opened 0 px tall:
+ * the automation lane (197 px) and the take lanes (98 px) keep `flex: 0 0
+ * auto`, the grid's `min-height: 0` gave everything up to them, and its toolbar
+ * and rows then painted over the lanes — no pad row showed at all.
+ *
+ * - **It never shrinks** (`1 0 auto`), and what it counts as its own size is
+ *   its toolbar, its velocity lane and the body's floor of whole rows below —
+ *   never every row of a 33-pad kit, which scroll inside the body. It grows
+ *   into whatever room the lanes leave.
+ * - ⚠ **So the lanes give way the way the piano roll's do**: they keep their
+ *   height and go under the grid, and the editor region scrolls to them (it is
+ *   `overflow: auto`) — never over it.
+ * - ⚠ **`clip`, not `hidden`**: a hidden box is still a scroll container, and
+ *   a focused cell could scroll it with no scrollbar to bring the toolbar
+ *   back. `clip` also leaves its automatic minimum alone. */
+.wavelyne-drums {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
+  overflow: clip;
 }
 
-.ronin-roll-tools {
+/* ⚠ **A zero basis and a floor of three rows** (`LANE_HEIGHT`, 26 px — the
+ * grid's own `layout.ts`; `layout.holds.test.ts` holds the two together). The
+ * zero basis is what keeps every row out of the grid's own size above; the
+ * floor is what keeps the first rows in it. */
+.wavelyne-drums-body {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.ronin-roll-name {
-  overflow: hidden;
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ronin-roll-group {
-  display: flex;
-  gap: 2px;
-}
-
-.ronin-roll-field {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-}
-
-.ronin-roll-button {
-  min-height: var(--hit-target-min);
-  padding: 0 var(--space-2);
-  font-size: var(--text-micro);
-  color: var(--color-text-2);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-.ronin-roll-button:hover {
-  color: var(--color-text);
-  background: var(--color-surface-2);
-}
-
-/* ⚠ Pressed reads the same as Mute, Solo and the metronome do. */
-.ronin-roll-button[aria-pressed='true'] {
-  color: var(--color-primary);
-  background: var(--color-surface-2);
-  border-color: var(--color-primary);
-}
-
-/* ⛔ **The pencil is a glyph, so it is square** — the text buttons beside it
-   are as wide as their word and this one has no word to be as wide as.
-   ⚠ It inherits `[aria-pressed='true']` above rather than lighting itself,
-   which is what makes "the pencil is on" read the same as "Solo is on". */
-.ronin-roll-pencil {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--hit-target-min);
-  padding: 0;
-}
-
-.ronin-roll-pencil svg {
-  width: 16px;
-  height: 16px;
-}
-
-.ronin-roll-select {
-  min-height: var(--hit-target-min);
-  font-size: var(--text-micro);
-  color: var(--color-text);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-}
-
-/* ⛔ **The roll takes the height that is left, and the lane does not.** A
-   velocity lane that grew with the window would push the notes off the top of
-   a short editor — and the editor is the region a producer shrinks first. */
-.ronin-roll-body {
-  display: flex;
-  flex: 1;
+  flex: 1 1 0px;
   flex-direction: column;
-  min-height: 0;
-}
-
-.ronin-roll-canvas {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  cursor: default;
-}
-
-.ronin-roll-canvas[data-tool='draw'] {
-  cursor: crosshair;
-}
-
-.ronin-roll-canvas[data-tool='erase'] {
-  cursor: not-allowed;
-}
-
-.ronin-roll-velocity {
-  position: relative;
-  flex: 0 0 72px;
-  overflow: hidden;
-  cursor: ns-resize;
-  border-top: 1px solid var(--color-border);
-}
-
-.ronin-roll-surface {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* ⚠ Same shape as the arrangement's refusal, including the dismiss button —
-   a refusal a producer cannot clear is one that stays on the screen. */
-.ronin-editor-problem {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--text-micro);
-  color: var(--color-text);
-  background: var(--color-surface-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-/* ⛔ **A controller lane** — TASK-055, FR-021. Same fixed height as the
-   velocity lane and for the same reason: lanes that grew with the window would
-   push the notes off the top of a short editor. */
-.ronin-roll-cc {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  border-top: 1px solid var(--color-border);
-}
-
-.ronin-roll-cc-head {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--space-1);
-  font-size: var(--text-micro);
-  color: var(--color-text-3);
-}
-
-.ronin-roll-cc-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ronin-roll-cc-surface {
-  position: relative;
-  height: 56px;
-  overflow: hidden;
-  cursor: crosshair;
-}
-
-/* ⛔ The drum grid — TASK-057, FR-021. */
-.ronin-drums {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.ronin-drums-body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
+  min-height: calc(3 * 26px);
   overflow: auto;
 }
 
-.ronin-drums-row {
+.wavelyne-drums-row {
   display: flex;
   flex: 0 0 auto;
   gap: var(--space-1);
@@ -580,47 +1027,57 @@
 
 /* ⚠ A muted voice is dimmed rather than hidden: a row that vanished would take
    the control that unmutes it with it. */
-.ronin-drums-row[data-muted='true'] .ronin-drums-steps {
+.wavelyne-drums-row[data-muted='true'] .wavelyne-drums-steps {
   opacity: 0.35;
 }
 
-.ronin-drums-head {
+.wavelyne-drums-head {
   display: flex;
   flex: 0 0 auto;
   gap: var(--space-1);
   align-items: center;
-  width: 148px;
+  /* ⚠ TASK-380A: wide enough for the name, M, S and the choke. */
+  width: 184px;
   padding-left: var(--space-1);
   font-size: var(--text-micro);
   color: var(--color-text-2);
 }
 
-.ronin-drums-name {
+.wavelyne-drums-name {
   flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
   overflow: hidden;
+  font: inherit;
+  color: var(--color-text-2);
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.ronin-drums-mute {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  font-size: var(--text-micro);
-  color: var(--color-text-2);
   cursor: pointer;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+  background: none;
+  border: 0;
 }
 
-.ronin-drums-mute[aria-pressed='true'] {
-  color: var(--color-bg);
-  background: var(--color-primary);
+/* ⛔ TASK-380A: the row's name chooses the velocity lane's row — a toggle in
+ * the fleet's look: gray, white under the pointer, Freally green when it is the
+ * lane's, with its own `:hover` so it stays green there. */
+.wavelyne-drums-name:hover:not(:disabled) {
+  color: var(--color-text);
 }
 
-.ronin-drums-choke {
+.wavelyne-drums-name[aria-pressed='true'],
+.wavelyne-drums-name[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+/* ⛔ A voice's mute is the track's M key, drawn (`HardToggle`, owner
+ * 2026-10-06) — at the hit-target floor whatever the interface scale, because
+ * a lane is a fixed `LANE_HEIGHT` (26 px) and the key must sit inside it. */
+.wavelyne-drums-head .wavelyne-hard-toggle {
+  --hard-toggle-size: calc(var(--hit-target-min) / var(--ui-scale));
+}
+
+.wavelyne-drums-choke {
   flex: 0 0 auto;
   width: 44px;
   height: 18px;
@@ -632,15 +1089,26 @@
   border-radius: var(--radius-control);
 }
 
-.ronin-drums-steps {
+/* ⛔ `direction: ltr` — review of 2026-09-25. A right-to-left locale mirrors
+   the row (the voice column moves right), and that is correct; but the steps
+   are TIME, which runs left to right in every locale, and the automation lane
+   under the grid measures them as such. Mirrored, step 1 drew at the right.
+   ⛔ `touch-action: none` — R5C-8, M3's closeout round five (2026-10-31): a
+   touch on the steps (the grid's, the rack's, either velocity lane) paints, as
+   the mouse does; left to the browser it was taken for a scroll, and the
+   gesture cancelled under the finger. */
+.wavelyne-drums-steps {
   display: flex;
   flex: 1 1 auto;
   gap: 2px;
   min-width: 0;
   overflow-x: auto;
+  direction: ltr;
+  touch-action: none;
 }
 
-.ronin-drums-cell {
+.wavelyne-drums-cell {
+  position: relative;
   flex: 1 0 18px;
   height: 20px;
   padding: 0;
@@ -652,24 +1120,187 @@
 
 /* ⚠ Every fourth step carries the beat mark, so the eye finds the downbeat
    without the component having to know a metre. */
-.ronin-drums-cell[data-beat='true'] {
+.wavelyne-drums-cell[data-beat='true'] {
   border-color: var(--grid-bar);
 }
 
-.ronin-drums-cell[data-on='true'] {
-  background: var(--color-signal);
-  border-color: var(--color-signal);
+/* Under the pointer, an empty step's edge turns white (TASK-340, the toggles'
+ * look). ⚠ After the beat mark, so the step being aimed at says so even on a
+ * downbeat. */
+.wavelyne-drums-cell:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+/* ⛔⛔ **A HIT IS FREALLY GREEN, NOT THE SIGNAL COLOUR** (owner, 2026-10-23:
+ * every toggle, gray off, white under the pointer, green on with the pointer
+ * over it or not; *"never the signal colour"*). A step is an `aria-pressed`
+ * toggle and was lit in `--color-signal`, the colour reserved for the
+ * playhead. ⚠ The lime as the fill and the green ink as its edge, the
+ * kit's rule for a line; the velocity still shades it (`opacity`, inline in
+ * `DrumGrid`). The `:hover` selector is the on rule's own, so a hit under the
+ * pointer keeps its green edge rather than the hover's white. */
+.wavelyne-drums-cell[data-on='true'],
+.wavelyne-drums-cell[data-on='true']:hover:not(:disabled) {
+  background: var(--color-primary);
+  border-color: var(--color-primary-ink);
+}
+
+/* ⛔ TASK-380A: **a hit's velocity is its height** — the green ink rising from
+ * the cell's foot over the lime, Handscore's sequencer's bar. */
+.wavelyne-drums-hit {
+  position: absolute;
+  inset: auto 1px 1px;
+  min-height: 3px;
+  pointer-events: none;
+  background: var(--color-primary-ink);
+  border-radius: 1px;
+}
+
+/* ⛔ A hit played off its step: a notch on the side it was played toward. */
+.wavelyne-drums-hit[data-off]::after {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 6px;
+  content: '';
+  background: var(--color-text);
+}
+
+.wavelyne-drums-hit[data-off='early']::after {
+  left: -1px;
+}
+
+.wavelyne-drums-hit[data-off='late']::after {
+  right: -1px;
+}
+
+/* ⛔ A hit the right-drag's box will take away: an outline, until the button
+ * comes up — and back to a hit if the drag comes back. */
+.wavelyne-drums-cell[data-state='erasing'] .wavelyne-drums-hit {
+  background: none;
+  border: 1px dashed var(--color-error);
+}
+
+/* ⛔ The selected row's velocity lane, under the grid. */
+.wavelyne-drums-lane {
+  height: 48px;
+  border-top: 1px solid var(--color-border);
+}
+
+.wavelyne-drums-lane-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wavelyne-drums-lane .wavelyne-drums-steps {
+  align-self: stretch;
+  padding: 2px 0;
+}
+
+.wavelyne-drums-vel {
+  position: relative;
+  flex: 1 0 18px;
+  cursor: ns-resize;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-drums-vel-bar {
+  position: absolute;
+  inset: auto 3px 0;
+  pointer-events: none;
+  background: var(--color-primary-ink);
+  border-radius: 1px;
+}
+
+/* ⛔ The Drum Map — TASK-380B: which piece each imported row plays. */
+.wavelyne-drum-map {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 40%;
+  padding: var(--space-1);
+  overflow: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wavelyne-drum-map-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.wavelyne-drum-map-rows {
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  border-collapse: collapse;
+}
+
+.wavelyne-drum-map-rows th,
+.wavelyne-drum-map-rows td {
+  padding: 2px var(--space-1);
+  text-align: start;
+}
+
+.wavelyne-drum-map-rows tr[data-changed='true'] .wavelyne-drum-map-note {
+  color: var(--color-text);
+}
+
+.wavelyne-drum-map-number {
+  display: inline-block;
+  min-width: 3ch;
+  margin-inline-end: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-drum-map-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.wavelyne-drum-map-select {
+  height: 20px;
+  font-size: var(--text-micro);
+  color: var(--color-text-2);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-drum-map-changed {
+  margin-inline-start: var(--space-1);
+  color: var(--color-text);
+}
+
+.wavelyne-drum-map-reset {
+  min-width: var(--hit-target-min);
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+}
+
+.wavelyne-drum-map-reset:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-drum-map-reset:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 
 /* ⛔ The automation lane — TASK-058, FR-021. */
-.ronin-auto {
+.wavelyne-auto {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   border-top: 1px solid var(--color-border);
 }
 
-.ronin-auto-head {
+.wavelyne-auto-head {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
@@ -677,43 +1308,46 @@
   padding: var(--space-1);
 }
 
-.ronin-auto-surface {
+/* ⚠ `direction: ltr` for the same reason as the steps: the lane is a
+   timeline, and it is measured against them. */
+.wavelyne-auto-surface {
   position: relative;
   flex: 0 0 auto;
   height: 96px;
+  direction: ltr;
 }
 
 /* ⛔ Take lanes and comping — TASK-059, FR-021. */
-.ronin-comp {
+.wavelyne-comp {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   border-top: 1px solid var(--color-border);
 }
 
-.ronin-comp-hint {
+.wavelyne-comp-hint {
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
-.ronin-comp-lane {
+.wavelyne-comp-lane {
   position: relative;
   flex: 0 0 auto;
   overflow: hidden;
   border-bottom: 1px solid var(--color-border);
 }
 
-.ronin-comp-name {
+.wavelyne-comp-name {
   position: absolute;
   top: 2px;
   left: var(--space-1);
   z-index: 1;
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   pointer-events: none;
 }
 
-.ronin-comp-clip {
+.wavelyne-comp-clip {
   position: absolute;
   top: 14px;
   bottom: 2px;
@@ -728,13 +1362,13 @@
 }
 
 /* ⛔ The take that is HEARD over these bars — the same comp the planner reads. */
-.ronin-comp-clip[data-chosen='true'] {
+.wavelyne-comp-clip[data-chosen='true'] {
   color: var(--color-bg);
   background: var(--track-audio);
   border-color: var(--track-audio);
 }
 
-.ronin-comp-swipe {
+.wavelyne-comp-swipe {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -744,60 +1378,73 @@
 }
 
 /* ⛔ Shadow Takes — TASK-060, FR-019. */
-.ronin-shadows {
+.wavelyne-shadows {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
   border-top: 1px solid var(--color-border);
 }
 
-.ronin-shadows-head {
+.wavelyne-shadows-head {
   display: flex;
   gap: var(--space-2);
   align-items: center;
   padding: var(--space-1);
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
   text-align: left;
   cursor: pointer;
   background: none;
   border: none;
 }
 
-.ronin-shadows-size {
+/* ⛔ A fold is a toggle (TASK-678): white under the pointer, Freally green open. */
+.wavelyne-shadows-head:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.wavelyne-shadows-head[aria-expanded='true'],
+.wavelyne-shadows-head[aria-expanded='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
+}
+
+.wavelyne-shadows-size {
   color: var(--color-text-2);
 }
 
-.ronin-shadows-list {
+.wavelyne-shadows-list {
   padding: 0 0 var(--space-1);
   margin: 0;
   list-style: none;
 }
 
-.ronin-shadows-take {
+/* ⚠ WRAPS: Choose and Delete are the rendered command keys (owner,
+ * 2026-10-06), and a key is never shrunk to fit beside a take's name. */
+.wavelyne-shadows-take {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   align-items: center;
   padding: 2px var(--space-1);
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
-.ronin-shadows-name {
+.wavelyne-shadows-name {
   flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ronin-shadows-lane,
-.ronin-shadows-warn {
+.wavelyne-shadows-lane,
+.wavelyne-shadows-warn {
   flex: 0 0 auto;
   color: var(--color-text-2);
 }
 
 /* ⛔ Session Rewind — TASK-063, FR-024. */
-.ronin-rewind {
+.wavelyne-rewind {
   display: flex;
   flex: 0 0 auto;
   flex-direction: column;
@@ -806,22 +1453,25 @@
   border-top: 1px solid var(--color-border);
 }
 
-.ronin-rewind-head {
+/* ⚠ WRAPS: the head's acts are the rendered command keys (owner, 2026-10-06),
+ * one width for every key, never shrunk to fit. */
+.wavelyne-rewind-head {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   align-items: center;
 }
 
-.ronin-rewind-count {
+.wavelyne-rewind-count {
   font-size: var(--text-micro);
-  color: var(--color-text-3);
+  color: var(--color-text-2);
 }
 
-.ronin-rewind-slider {
+.wavelyne-rewind .wavelyne-hard-range {
   width: 100%;
 }
 
-.ronin-rewind-strip {
+.wavelyne-rewind-strip {
   display: flex;
   gap: 1px;
   height: 10px;
@@ -830,13 +1480,13 @@
 
 /* ⚠ Coloured by author, from a hue the component derives from the id — no
    table to keep in step and no round trip to ask. */
-.ronin-rewind-moment {
+.wavelyne-rewind-moment {
   flex: 0 0 4px;
   background: hsl(var(--rewind-hue) 55% 45%);
   border-radius: 1px;
 }
 
-.ronin-rewind-moment[data-here='true'] {
+.wavelyne-rewind-moment[data-here='true'] {
   background: var(--color-signal);
 }
 
@@ -852,7 +1502,7 @@
 /* ⛔ **The shell holds the toggle and, when open, the board.** ⚠ `flex: none`
    for the same reason the board is: a row that grows takes its pixels from the
    editor above it, and the velocity lane is what loses them. */
-.ronin-keys-shell {
+.wavelyne-keys-shell {
   display: flex;
   flex: none;
   flex-direction: column;
@@ -862,31 +1512,49 @@
 /* ⛔ **The toggle stays whether the board is open or not**, so a persisted
    "closed" is a thing the producer put away rather than a feature they lost.
    ⚠ Full width and short: it is a disclosure header, not a button in a row. */
-.ronin-keys-toggle {
+/*
+ * ⛔⛔ **24 px TALL, AND IT WAS 21.3.**
+ *
+ * ⚠ **A pre-existing failure that Phase 9 is where it was finally caught.**
+ * `--text-micro` at 0.15rem of padding measures 21.3 px, under § F-35's 24 px
+ * minimum for anything you can press — and `resize.spec.ts` flags it at all
+ * eight widths. ▶ It went unseen because the board only ever rendered inside the
+ * piano-roll branch until owner report #16 (2026-09-06) made it reachable, and
+ * the closeout after that ran the gates individually **without Playwright**.
+ *
+ * ⚠ `align-items` and not extra padding, so the label keeps its position and
+ * only the pressable box grows.
+ */
+.wavelyne-keys-toggle {
+  align-items: center;
   background: none;
   border: 0;
   color: var(--color-text-2);
   cursor: default;
+  display: flex;
   font: inherit;
   font-size: var(--text-micro);
+  min-block-size: 24px;
   padding: 0.15rem var(--space-2);
   text-align: start;
   width: 100%;
 }
 
-.ronin-keys-toggle:hover {
+.wavelyne-keys-toggle:hover:not(:disabled) {
   color: var(--color-text);
   background: var(--color-surface-2);
 }
 
 /* ⚠ Open reads as open without a glyph of its own — `aria-expanded` is the
    source of truth for the screen reader and for the paint, so the two cannot
-   disagree. */
-.ronin-keys-toggle[aria-expanded='true'] {
-  color: var(--color-text);
+   disagree. ⛔ A fold is a toggle (TASK-678): open is Freally green, under the
+   pointer too. */
+.wavelyne-keys-toggle[aria-expanded='true'],
+.wavelyne-keys-toggle[aria-expanded='true']:hover:not(:disabled) {
+  color: var(--color-primary-ink);
 }
 
-.ronin-keys {
+.wavelyne-keys {
   display: flex;
   flex: none;
   flex-direction: column;
@@ -896,19 +1564,19 @@
 
 /* ⛔ The macro row, above the board. ⚠ `flex: none` for the same reason the
    whole block is: a row that grows takes its pixels from the editor above. */
-.ronin-macro-row {
+.wavelyne-macro-row {
   flex: none;
   align-items: flex-end;
   gap: var(--space-3);
   padding-bottom: var(--space-1);
 }
 
-.ronin-keys-bar {
+.wavelyne-keys-bar {
   align-items: center;
   gap: var(--space-2);
 }
 
-.ronin-keys-range {
+.wavelyne-keys-range {
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   color: var(--color-text-2);
@@ -916,9 +1584,25 @@
 }
 
 /* ⚠ A fixed height for the same reason the whole block is `flex: none`. */
-.ronin-keys-board {
+.wavelyne-keys-board {
   position: relative;
-  height: 72px;
+  /*
+   * ⛔⛔ **84px, WHICH IS FREALLY MIDI MASTER'S BOARD HEIGHT.**
+   *
+   * ▶ **Owner, 2026-09-10:** *"the virtual keyboard needs to look like an
+   * actual keyboard and you need to be able to see all of it, not just some of
+   * it, like in Freally MIDI Master — i want the same keyboard from there."*
+   *
+   * ⚠ **The geometry was already FMM's** — `BLACK_HEIGHT` is 0.62 in both
+   * products and `keys.ts` came across with it. What had not come across was the
+   * *paint*: flat `--color-surface-2` faces with a one-pixel border read as a
+   * bar chart rather than as keys. Everything below this line is the drawing,
+   * and none of it changes a single coordinate.
+   *
+   * ⚠ **Fixed, so the board is never the thing that grows.** A keyboard that
+   * takes its height from its content pushes the editor below it off screen.
+   */
+  height: 84px;
   overflow: hidden;
   background: var(--color-bg);
   border: 1px solid var(--color-border);
@@ -927,7 +1611,7 @@
   user-select: none;
 }
 
-.ronin-key {
+.wavelyne-key {
   position: absolute;
   top: 0;
   box-sizing: border-box;
@@ -937,22 +1621,92 @@
 /* ⚠ The white keys are the ground the black ones sit on, so they are drawn
    first and the black ones stack above by source order — the same paint order
    `layout()` returns them in, and the same order `keyAt` hit-tests. */
-.ronin-key {
+
+/* ⛔ **The hinge is at the TOP of the key**, so a press shortens it towards the
+   back: the front lip travels and the back does not, which is the whole
+   difference between a key pivoting and a key sliding down the board.
+   ⚠ The reduced-motion block in `motion.css` flattens the transition to
+   0.01 ms globally, which leaves the two pixels and removes the animation —
+   the movement is the cue Mike asked for, the easing is what is vestibular. */
+.wavelyne-key {
+  transform-origin: top center;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard),
+    filter var(--duration-fast) var(--ease-standard);
+}
+
+/* A white key: an ivory face very slightly darker at the back, a front lip, and
+   a soft drop shadow that stands it off the bed. */
+.wavelyne-key:not([data-black='true']) {
   z-index: 0;
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-surface-2) 88%, #000 12%) 0%,
+    var(--color-surface-2) 18%,
+    #fff 100%
+  );
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  border-radius: 0 0 3px 3px;
+  box-shadow:
+    /* the lip's own shadow, cast onto the bed below it */
+    0 3px 3px -1px rgb(0 0 0 / 32%),
+    /* a hairline of light along the very front edge */ inset 0 -2px 0 rgb(255 255 255 / 55%);
 }
 
-.ronin-key[data-black='true'] {
+/* ⛔ **A black key is hard-coded dark in BOTH themes, and that is deliberate.**
+   A real black key is black on a white piano and black on a black one. ⚠ Taking
+   it from `--color-bg` — which is what this used to do — made it near-white in
+   the light theme, so the board had no black keys at all in daylight: two rows
+   of the same colour with a thin line between them. That is the single change
+   that most makes this read as a keyboard.
+   ⚠ Its 62% height comes from `BLACK_HEIGHT` as an inline style, not from here,
+   so the drawing cannot drift from what `keyAt` hit-tests. */
+.wavelyne-key[data-black='true'] {
   z-index: 1;
-  background: var(--color-bg);
+  background: linear-gradient(to bottom, #4a4f57 0%, #23262b 55%, #15171a 100%);
+  border: 0;
+  border-radius: 0 0 3px 3px;
+  box-shadow:
+    0 4px 5px -1px rgb(0 0 0 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    inset 0 -3px 4px rgb(0 0 0 / 45%);
 }
 
-/* ⛔ A held key is unmistakable in BOTH themes, which is why it is the primary
-   token rather than a lightened surface: on a light theme a lightened key is
-   the same colour as its neighbour. */
-.ronin-key[data-held='true'] {
-  background: var(--color-primary);
+/* ⛔⛔ **A PRESSED KEY: FOUR CHANGES, AND COLOUR ALONE IS NOT ENOUGH.**
+   It moves down, it pivots shorter, its lip shadow collapses because the lip is
+   now against the bed, and its face dulls because it has tilted away from the
+   light. ⚠ The old rule filled the key with solid `--color-primary`, which said
+   *which* key without ever saying it was **down**. */
+.wavelyne-key[data-held='true']:not([data-black='true']) {
+  transform: translateY(2px) scaleY(0.978);
+  box-shadow:
+    0 0 1px rgb(0 0 0 / 30%),
+    inset 0 5px 7px -3px rgb(0 0 0 / 42%),
+    inset 0 -1px 0 rgb(255 255 255 / 30%);
+  filter: brightness(0.94);
+}
+
+.wavelyne-key[data-black='true'][data-held='true'] {
+  transform: translateY(2px) scaleY(0.965);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 40%),
+    inset 0 4px 6px -2px rgb(0 0 0 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+  filter: brightness(1.12);
+}
+
+/* ⚠ **The tint is last and deliberately slight.** It says *which* key is
+   sounding at a glance; the geometry above says that it is down. ⛔ A
+   `background-image`, so it lies over the face gradient rather than replacing
+   it — a `background` here would flatten the key back to a coloured rectangle. */
+.wavelyne-key[data-held='true'] {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-primary) 26%, transparent) 0%,
+    color-mix(in srgb, var(--color-primary) 8%, transparent) 100%
+  );
 }
 
 /* ⛔⛔ **THE KEY'S NAME, AT THE FOOT OF THE KEY.**
@@ -967,11 +1721,11 @@
    is a width question, and a component cannot know its own rendered width
    without measuring itself every frame — on a surface that redraws on every
    pointer move. A container query is the right tool and costs nothing. */
-.ronin-key {
+.wavelyne-key {
   container-type: inline-size;
 }
 
-.ronin-key-name {
+.wavelyne-key-name {
   position: absolute;
   inset-inline: 0;
   bottom: 3px;
@@ -999,7 +1753,7 @@
 
 /* ⛔ The landmark. Always drawn, on white and black alike — `C4` on its own
    tells a player where they are on a board of any size. */
-.ronin-key-name[data-landmark='true'] {
+.wavelyne-key-name[data-landmark='true'] {
   display: block;
   font-weight: 700;
 }
@@ -1007,21 +1761,39 @@
 /* ⚠ A black key is a third the width of a white one, so its name sits a little
    higher and smaller — the black key is shorter and its foot is further up the
    board. */
-.ronin-key[data-black='true'] .ronin-key-name {
+.wavelyne-key[data-black='true'] .wavelyne-key-name {
   bottom: 4px;
   font-size: 7px;
 }
 
 /* ⚠ Once a key is wide enough to hold two characters, every key is named. */
 @container (min-width: 18px) {
-  .ronin-key-name {
+  .wavelyne-key-name {
     display: block;
   }
 }
 
-/* ⛔ **A held key's name must survive the fill.** `--color-primary` is painted
-   under it, and `--color-bg` is the token this codebase already uses for text on
-   a filled primary. */
-.ronin-key[data-held='true'] .ronin-key-name {
-  color: var(--color-bg);
+/* ⛔ **A held key's name keeps the contrast its FACE gives it.**
+   ⚠ This used to force `--color-bg` because a held key was filled solid with
+   `--color-primary`. It is not any more — a held white key is still an ivory
+   face under a slight tint — so forcing the background colour onto it made the
+   name vanish the moment the key went down, which is the opposite of what
+   TASK-195 § 2 asked for. Each face now keeps its own rule: dark on white,
+   light on black. */
+.wavelyne-key[data-black='true'][data-held='true'] .wavelyne-key-name {
+  color: #fff;
+}
+
+/*
+ * ⛔ **A track handed to a peer — TASK-112, § F-02.**
+ *
+ * ⚠ Drawn in the header rather than only in the room panel: this is where the
+ * producer is when their own edit is refused, and a refusal with nothing on
+ * screen to explain it reads as the application being broken.
+ */
+.wavelyne-track-handed {
+  align-items: center;
+  color: var(--color-primary-ink);
+  display: flex;
+  flex: none;
 }

@@ -1,0 +1,55 @@
+day = 908
+title = "Reading as if it counts"
+minutes = 25
+gate = "rd-908a"
+
+[[step]]
+kind = "review"
+item = "day-907/t-abc-907"
+text = "Warm up: A flat, contrary motion."
+
+[[step]]
+kind = "read"
+text = """
+At the checkpoint you will have a short time to look at the reading before you play. Use it the same way every time: key, meter, rhythm, the hardest bar, where the hands move.
+
+Today, two readings exactly like that — a look, then one playing, keeping going whatever happens — and a listening drill.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-908a"
+text = "Eight bars in C minor, dynamics marked."
+
+[[step]]
+kind = "perform"
+exercise = "rd-908b"
+text = "Eight bars in A, in six-eight."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "ask"
+exercise = "cad-908"
+text = "Endings, in E flat."
+
+[[exercise]]
+id = "rd-908a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Cm", bars = 8, lengths = ["q", "e", "h", "q."], range = 8, seed = 9081, marks = true }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-908b"
+tempo = 88
+meter = [6, 8]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q.", "q", "e"], range = 8, seed = 9082 }
+check = { window = 80 }
+
+[[exercise]]
+id = "cad-908"
+tempo = 72
+ear = { kind = "progression", key = "Eb", progressions = ["I IV V I", "I ii V I", "I vi IV V", "I IV V vi"], seed = 9083, count = 4 }

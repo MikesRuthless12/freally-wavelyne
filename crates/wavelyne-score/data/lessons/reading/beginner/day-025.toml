@@ -1,0 +1,90 @@
+day = 25
+title = "Hands together: both moving"
+minutes = 25
+gate = "parallel-piece"
+
+[[step]]
+kind = "review"
+item = "day-024/hold-piece"
+text = "Warm up: the right hand moving over held bass notes."
+
+[[step]]
+kind = "read"
+text = """
+Now both hands move at once. Two kinds of movement are easiest to read.
+
+In **contrary motion** the hands mirror each other: one goes up while the other comes down. In **parallel motion** they travel the same way together, like two people walking side by side.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "contrary-piece"
+view = "top"
+text = "Contrary motion: the right hand climbs from Middle C as the left comes down from G. Notice the finger numbers match."
+
+[[step]]
+kind = "try"
+exercise = "contrary-piece"
+text = "Your turn. Thumbs together, then fingers 2, 3, 4 and 5 together."
+
+[[step]]
+kind = "timed"
+exercise = "contrary-piece"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Let your hands go limp and shake them gently."
+
+[[step]]
+kind = "watch"
+exercise = "parallel-piece"
+text = "Parallel motion: both hands an octave apart, moving the same way."
+
+[[step]]
+kind = "try"
+exercise = "parallel-piece"
+text = "Read the right hand's staff; the left plays the same letters an octave lower. The fingers differ, the notes don't."
+
+[[step]]
+kind = "timed"
+exercise = "parallel-piece"
+text = "In time with the click."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading for two hands. In your look, check whether the hands move together or take turns."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more for two hands."
+
+[[exercise]]
+id = "contrary-piece"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, F4 q 4 | G4 w 5 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+left = "G3 q 1, F3 q 2, E3 q 3, D3 q 4 | C3 w 5 | C3 q 5, D3 q 4, E3 q 3, F3 q 2 | G3 w 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "parallel-piece"
+tempo = 60
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, C4 q 1 | E4 q 3, F4 q 4, G4 h 5 | G4 q 5, F4 q 4, E4 q 3, D4 q 2 | C4 w 1"
+left = "C3 q 5, D3 q 4, E3 q 3, C3 q 5 | E3 q 3, F3 q 2, G3 h 1 | G3 q 1, F3 q 2, E3 q 3, D3 q 4 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 56
+sight = { seed = 251 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 56
+sight = { seed = 252 }
+check = { notes = 0.8, window = 150 }

@@ -1,0 +1,53 @@
+day = 92
+title = "Study the lines in a country song"
+minutes = 30
+gate = "enter"
+
+[[step]]
+kind = "read"
+text = """
+This week, the lines in a country song. Country is full of second lines: fills that answer the singer between phrases, long notes that swell under a verse, a lick that opens the song and keeps coming back.
+
+Think of the counter as having a **story** across the song. It may rest at first, answer a little later, play fully in the hooks and take the lead in a solo. Where it rests is part of that story.
+"""
+
+[[step]]
+kind = "make"
+id = "load"
+tool = "song"
+text = "Load today's example, the country-pop song you'll work on this week, and play it through once."
+start = { style = "country-pop", seed = 92, song = true }
+targets = ["song"]
+
+[[step]]
+kind = "make"
+id = "study"
+tool = "notebook"
+text = "Study its lines: one line per section saying what the melody and the counter do there, and where the counter's notes fall against the melody's."
+minutes = 8
+targets = ["items:8"]
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch before you plan."
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Plan the counter's story: one line per section saying whether it rests, answers, plays fully or leads there."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+Begin the story with an entrance. If the counter plays the lick in the intro, then rests through verse 1, its return later is something the listener has been waiting for without knowing it.
+"""
+
+[[step]]
+kind = "make"
+id = "enter"
+tool = "song"
+text = "Paste the hook's Counter into the intro if it has none, switch the counter off in verse 1, and give verse 2 a few answers of its own. Check wants the first hook fuller than verse 1, and a part sitting out between two sections it plays in."
+minutes = 8
+targets = ["more-parts:hook:verse", "drop-out"]

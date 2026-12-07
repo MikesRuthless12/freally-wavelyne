@@ -1,0 +1,89 @@
+day = 58
+title = "Barcarolle: six-eight over a rocking bass"
+minutes = 25
+gate = "barcarolle"
+
+[[step]]
+kind = "review"
+item = "day-057/row-your-boat"
+text = "Warm up with Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+In 6/8 the bass likes to come on the two big beats, **one** and **four**, like a boat rocking: down, and down again. First a warm-up: the thumb on one and four, and the fingers filling each big beat with two eighths above it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rocking-bass"
+view = "front"
+text = "A bass on one and four, two treble notes after each."
+
+[[step]]
+kind = "try"
+exercise = "rocking-bass"
+text = "Now you, in Wait mode: p, then the fingers, p, then the fingers."
+
+[[step]]
+kind = "timed"
+exercise = "rocking-bass"
+text = "With the click, the eighths smooth and even."
+
+[[step]]
+kind = "break"
+text = "Lay the guitar down, roll your shoulders back, and let your hands rest."
+
+[[step]]
+kind = "read"
+text = """
+A **barcarolle** is a boat song, the kind once sung by boatmen on the canals: always in a rocking six-eight. Ours is in A minor, eight bars. In most bars a pinch falls on both big beats, a bass under a melody note, with the long-short lilt between them.
+
+Play it gently, the melody singing and the bass rocking beneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "barcarolle"
+view = "front"
+text = "Listen once: a melody rocking in two."
+
+[[step]]
+kind = "try"
+exercise = "barcarolle"
+text = "Wait mode: read both parts of every pinch."
+
+[[step]]
+kind = "timed"
+exercise = "barcarolle"
+text = "With the click, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "barcarolle"
+text = "One take from start to finish, gently rocking."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 58: six-eight with a thumb bass. Tomorrow one of the oldest songs in three: Greensleeves.
+"""
+
+[[exercise]]
+id = "rocking-bass"
+tempo = 60
+meter = [6, 8]
+click = "all"
+picking = "fingers"
+tab = "5:0 e, 2:1 e, 1:0 e, 5:0 e, 2:1 e, 1:0 e | 6:0 e, 2:0 e, 1:0 e, 6:0 e, 2:0 e, 1:0 e | 4:0 e, 2:3 e, 1:1 e, 5:0 e, 2:1 e, 1:0 e | 6:0 e, 3:1 e, 2:0 e, 5:0 q."
+check = { window = 100 }
+
+[[exercise]]
+id = "barcarolle"
+tempo = 60
+meter = [6, 8]
+click = "all"
+key = "Am"
+ladder = { from = 52, to = 68, step = 4 }
+right = "A2+E4 q, D4 e, E2+C4 q, B3 e | A2+A3 q., C4 q. | D3+F4 q, E4 e, A2+D4 q, C4 e | E2+B3 h. | A2+E4 q, D4 e, E2+C4 q, B3 e | D3+D4 q, E4 e, F4 q, D4 e | E2+E4 q, D4 e, B3 q, G#3 e | A2+A3 h."
+check = { window = 100 }

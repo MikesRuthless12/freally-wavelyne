@@ -116,11 +116,11 @@ describe('a track header', () => {
     render(<TrackHeader track={track()} />);
 
     const name = screen.getByText('Kick');
-    const line = name.closest('.ronin-track-line');
+    const line = name.closest('.wavelyne-track-line');
     expect(line).not.toBeNull();
     // ⚠ The buttons are a SIBLING of the name's line, not a neighbour inside it.
-    expect(line?.querySelector('.ronin-track-buttons')).toBeNull();
-    expect(line?.parentElement?.querySelector('.ronin-track-buttons')).not.toBeNull();
+    expect(line?.querySelector('.wavelyne-track-buttons')).toBeNull();
+    expect(line?.parentElement?.querySelector('.wavelyne-track-buttons')).not.toBeNull();
   });
 
   it('⛔ caps how long a track may be named', () => {
@@ -162,13 +162,39 @@ describe('a track header', () => {
     expect(row?.style.height).not.toBe('');
 
     fireEvent.pointerCancel(grip, { clientY: 160, pointerId: 1 });
-    expect(row?.style.height).toBe('');
+    // ⛔ CRA16: back to the height the project HAS — not to no height at all.
+    // ▶ This asserted `''`, which is the header with React's own inline height
+    // stripped off: a row sized by its content, out of line with the canvas.
+    expect(row?.style.height).toBe('96px');
     expect(edits).not.toHaveBeenCalled();
 
     // ⚠ And the listeners are gone: a stray move after the cancel must not
     // resize anything.
     fireEvent.pointerMove(grip, { clientY: 400, pointerId: 1 });
-    expect(row?.style.height).toBe('');
+    expect(row?.style.height).toBe('96px');
     expect(edits).not.toHaveBeenCalled();
+  });
+
+  it('⛔ CRA16 — a height the model REFUSED is put back, not left where the drag was', async () => {
+    // ▶ The drag writes the header's height straight onto the element, and a
+    // landed edit re-renders it with the project's new height. A refused one
+    // re-rendered nothing — so the header stayed at the dragged height while
+    // the project, and the canvas row beside it, kept the old one.
+    edits.mockClear();
+    edits.mockImplementationOnce(() => Promise.resolve(false as unknown as undefined));
+    render(<TrackHeader track={track()} />);
+    const grip = screen.getByTestId(`track-resize-${TRACK_A}`);
+    const row = grip.parentElement;
+
+    fireEvent.pointerDown(grip, { clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(grip, { clientY: 160, pointerId: 1 });
+    expect(row?.style.height).toBe('156px');
+    await act(async () => {
+      fireEvent.pointerUp(grip, { clientY: 160, pointerId: 1 });
+      await Promise.resolve();
+    });
+
+    expect(edits).toHaveBeenCalledTimes(1);
+    expect(row?.style.height).toBe('96px');
   });
 });

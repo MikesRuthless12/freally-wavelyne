@@ -1,0 +1,60 @@
+day = 10
+title = "Bright or dark on G"
+minutes = 20
+gate = "third-on-g"
+
+[[step]]
+kind = "review"
+item = "day-009/third-on-c"
+text = "Warm up: major or minor on Middle C."
+
+[[step]]
+kind = "read"
+text = """
+The same question in a new place. Every chord today is built on the G below Middle C. A major chord on G has B in the middle; a minor chord has B flat.
+
+The colours are the same as yesterday's — major bright, minor darker — even though every note has changed. That is worth noticing: major and minor are a sound, not a set of keys. You will hear them on any note.
+"""
+
+[[step]]
+kind = "try"
+exercise = "g-bright-dark"
+text = "G major, then G minor. Let each chord ring and listen to its colour."
+
+[[step]]
+kind = "watch"
+exercise = "third-on-g"
+memory = true
+text = "Listen to a few chords on G."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-g"
+text = "A chord on G: play B if it was major, B flat if it was minor."
+
+[[step]]
+kind = "break"
+text = "Roll your shoulders back three times, slowly."
+
+[[step]]
+kind = "ask"
+exercise = "clap-rests-more"
+text = "Rhythms with rests: keep counting through the silences."
+
+[[exercise]]
+id = "g-bright-dark"
+tempo = 60
+meter = [4, 4]
+right = "G3+B3+D4 w 1+3+5 | G3+Bb3+D4 w 1+3+5 | G3+B3+D4 h 1+3+5, G3+Bb3+D4 h 1+3+5 | B3 h 3, Bb3 h 3"
+check = { window = 150 }
+
+[[exercise]]
+id = "third-on-g"
+tempo = 72
+ear = { kind = "third", seed = 101, count = 8, qualities = ["major", "minor"], range = ["G3", "D5"] }
+
+[[exercise]]
+id = "clap-rests-more"
+tempo = 72
+given = "first"
+ear = { kind = "rhythm", seed = 102, count = 6, rhythms = ["q q q rq", "q rq q q", "h rh", "q q rh", "q rq h", "h q rq"] }

@@ -1,0 +1,46 @@
+day = 218
+title = "A minor, two octaves, hands together"
+minutes = 25
+gate = "am-two-ht"
+
+[[step]]
+kind = "review"
+item = "day-204/g-two-ht"
+text = "Warm up: G major hands together."
+
+[[step]]
+kind = "read"
+text = "A minor uses C major's fingering in both hands, so hands together it feels like C — with one landmark: the harmonic minor's **G♯**, which is finger 4 in the right hand and finger 2 in the left."
+
+[[step]]
+kind = "watch"
+exercise = "am-two-ht"
+view = "top"
+slow = true
+
+[[step]]
+kind = "try"
+exercise = "am-two-ht-q"
+text = "A harmonic minor, two octaves, hands together, in quarters."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "am-two-ht"
+text = "In eighths, on the ladder."
+
+[[exercise]]
+id = "am-two-ht-q"
+tempo = 48
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "q" }
+check = { window = 80, spread = 50, touch = "legato" }
+
+[[exercise]]
+id = "am-two-ht"
+tempo = 46
+scale = { key = "A", mode = "harmonic-minor", octaves = 2, hand = "both", length = "e" }
+ladder = { from = 46, to = 60, step = 4 }
+check = { window = 80, spread = 50, touch = "legato" }

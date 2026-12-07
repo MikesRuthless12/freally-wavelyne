@@ -1,0 +1,65 @@
+day = 607
+title = "A reading marathon"
+minutes = 25
+gate = "read607c"
+
+[[step]]
+kind = "review"
+item = "day-606/t606-gm"
+text = "Warm up: G melodic minor."
+
+[[step]]
+kind = "read"
+text = "Four short readings in a row, each in a different key. Ten seconds of looking before each one: key, time, shape. Then keep going, whatever happens."
+
+[[step]]
+kind = "perform"
+exercise = "read607a"
+text = "Six bars in F."
+
+[[step]]
+kind = "perform"
+exercise = "read607b"
+text = "Six bars in E minor, in three."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "read607c"
+text = "Eight bars in A major."
+
+[[step]]
+kind = "perform"
+exercise = "read607d"
+text = "Eight bars in G minor."
+
+[[exercise]]
+id = "read607a"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "F", bars = 6, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 6071 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read607b"
+tempo = 66
+meter = [3, 4]
+read = { hand = "both", position = "Em", bars = 6, lengths = ["q", "h", "e", "h."], range = 8, marks = true, seed = 6072 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read607c"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "A", bars = 8, lengths = ["q", "h", "e", "q."], range = 8, marks = true, seed = 6073 }
+check = { window = 90 }
+
+[[exercise]]
+id = "read607d"
+tempo = 66
+meter = [4, 4]
+read = { hand = "both", position = "Gm", bars = 8, lengths = ["q", "h", "e"], range = 8, marks = true, seed = 6074 }
+check = { window = 90 }

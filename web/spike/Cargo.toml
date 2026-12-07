@@ -1,0 +1,37 @@
+# ⛔⛔ **THE WEB GO/NO-GO SPIKE — TASK-098A.**
+#
+# ⚠ **Not a product crate.** It answers two questions and ships nothing: can
+# Wavelyne's DSP run in a browser, and does it produce the SAME SOUND there. If the
+# answer to the second is no, the web build is a different instrument under the
+# same name — the failure the `synth/` fork gate exists to prevent, arriving
+# through a different door.
+#
+# ⛔ **Deliberately outside the workspace** (`[workspace]` below), so a spike
+# cannot drift into the product's dependency graph, its `cargo deny` surface or
+# its release build.
+[package]
+name = "wavelyne-web-spike"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[lib]
+# ⚠ Both: `cdylib` is what `wasm32-unknown-unknown` links, `rlib` is what the
+# native side of the parity check renders through. One source, two worlds — which
+# is the whole point of the comparison.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wavelyne-dsp = { path = "../../crates/wavelyne-dsp" }
+# ⛔ **TASK-098D's candidate remedy**, here to be MEASURED before anything in the
+# product depends on it. MIT/Apache-2.0.
+libm = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+# ⚠ Small, because it is downloaded. Not the reason the spike exists, but worth
+# measuring while we are here.
+panic = "abort"

@@ -1,0 +1,61 @@
+day = 118
+title = "Both strokes at once: a rest-stroke melody over free strokes"
+minutes = 25
+gate = "rest-melody"
+
+[[step]]
+kind = "review"
+item = "day-117/free-melody"
+text = "Warm up: the free-stroke melody."
+
+[[step]]
+kind = "read"
+text = """
+Now the two strokes together, in one hand. The **melody** on the first string is played by **a with a rest stroke**: it lands on the second string and sings out full. The accompaniment under it, **i and m** on the third and second strings, plays **free strokes**, light and in the background. On beat one the thumb plucks its bass together with the melody note, and it rests too, landing on the string below its bass, so the bass is as full as the tune.
+
+It's the classical guitarist's way of making one voice stand in front of the others. The a finger's rest stroke briefly touches the second string as it lands; that's fine, the melody note is the one that matters.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The pattern is the long one from Day 90, with **a** on beats one and three: **p+a, i, m, i, a, i, m, i**. The melody falls on those two beats: **E, G; F, F; E, G; E, G; F, F; E, G; G, F** and a held C. The chords: **C, G7, A minor, E minor, F, C, G and G7** in one bar, and C.
+
+For the F bar: the 3rd finger on the fourth string at the 3rd fret, the 2nd and 1st as for F major 7, and the melody's F with the 1st finger laid flat across the first two strings at the 1st fret.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rest-melody"
+view = "front"
+text = "Listen: the melody in front, the fingers behind it."
+
+[[step]]
+kind = "try"
+exercise = "rest-melody"
+text = "In Wait mode first: a rest stroke on each melody note."
+
+[[step]]
+kind = "break"
+text = "Rest the guitar, and let your right hand hang loosely by your side."
+
+[[step]]
+kind = "timed"
+exercise = "rest-melody"
+text = "With the click, faster as you pass. Melody full, accompaniment soft."
+
+[[step]]
+kind = "perform"
+exercise = "rest-melody"
+text = "One take, the melody singing in front."
+
+[[exercise]]
+id = "rest-melody"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "C"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "5:3+1:0 e 3+0 p+a rest >, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free, 1:3 e 4 a rest >, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free | 6:3+1:1 e 3+1 p+a rest >, 3:0 e i free, 2:0 e m free, 3:0 e i free, 1:1 e 1 a rest >, 3:0 e i free, 2:0 e m free, 3:0 e i free | 5:0+1:0 e p+a rest >, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free, 1:3 e 4 a rest >, 3:2 e 3 i free, 2:1 e 1 m free, 3:2 e 3 i free | 6:0+1:0 e p+a rest >, 3:0 e i free, 2:0 e m free, 3:0 e i free, 1:3 e 4 a rest >, 3:0 e i free, 2:0 e m free, 3:0 e i free | 4:3+1:1 e p+a rest >, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free, 1:1 e a rest >, 3:2 e 2 i free, 2:1 e 1 m free, 3:2 e 2 i free | 5:3+1:0 e 3+0 p+a rest >, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free, 1:3 e 4 a rest >, 3:0 e i free, 2:1 e 1 m free, 3:0 e i free | 6:3+1:3 e 3+4 p+a rest >, 3:0 e i free, 2:0 e m free, 3:0 e i free, 1:1 e a rest >, 3:0 e i free, 2:0 e m free, 3:0 e i free | 5:3+3:0+2:1+1:0 w 3+0+1+0"
+check = { window = 100 }

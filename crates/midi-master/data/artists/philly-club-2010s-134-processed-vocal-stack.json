@@ -1,0 +1,159 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "philly-club-2010s-134-processed-vocal-stack",
+  "type": "artist",
+  "name": "Philly Club 2010s · 134 BPM · processed vocal stack",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "philly-club"
+  ],
+  "era": "2019-2025",
+  "genres": [
+    "club",
+    "rnb",
+    "philly club"
+  ],
+  "relatedGenres": [
+    "philly-club",
+    "jersey-club",
+    "rnb-2000s",
+    "pop-2020s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 134
+    },
+    "halfTime": false,
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian",
+        "major"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "8th"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "continuous": true,
+      "fillDensity": 0.52
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "perc",
+        "perc2",
+        "rim",
+        "shaker",
+        "woodblock"
+      ],
+      "densityPerBar": [
+        6,
+        9
+      ],
+      "placement": "offbeat",
+      "gainOffsetDb": -2
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "monoCutSelf": true,
+      "slideProb": 0.05
+    }
+  },
+  "melody": {
+    "register": [
+      60,
+      81
+    ],
+    "densityPerBar": [
+      4,
+      8
+    ],
+    "structure": "long_arc",
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "octaveJumpProb": 0.08,
+    "timbreHint": "processed_vocal_stack"
+  },
+  "countermelody": {
+    "registerOffset": 12,
+    "densityRatio": 0.45,
+    "fillGapsOnly": true,
+    "styles": {
+      "values": [
+        "answer_lick",
+        "octave_echo"
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i",
+          "VI",
+          "III",
+          "VII"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "i",
+          "iv"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 4,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar",
+        "2_bars_per_chord",
+        "vamp"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  }
+}

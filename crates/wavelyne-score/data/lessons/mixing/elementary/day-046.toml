@@ -1,0 +1,49 @@
+day = 46
+title = "Room or echo?"
+minutes = 25
+gate = "chosen-space"
+
+[[step]]
+kind = "read"
+text = """
+Room and Echo both add space, in different ways. Room surrounds a part with a blur of reflections, softening its edges and pushing it back. Echo adds distinct repeats, which give a sense of space while leaving the part itself clear, and often nearer than the same amount of room would.
+
+So the choice depends on where you want the part to stand. A part that should feel distant and soft suits room. A part that should keep its outline but feel wider and longer suits echo. Today you try both on the counter-melody of a lo-fi loop and keep the one that serves it.
+"""
+
+[[step]]
+kind = "make"
+id = "counter-room"
+tool = "mixer"
+text = "Balance the loop. Turn up the counter's Room until it sits clearly further back, and listen for a few loops."
+minutes = 3
+start = { style = "lofi-hiphop", seed = 46, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "counter-echo"
+tool = "mixer"
+text = "Put the counter's Room back where it started and turn up its Echo instead, until it feels about as spacious. Listen for a few loops."
+minutes = 3
+start = { style = "lofi-hiphop", seed = 46, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before you choose."
+
+[[step]]
+kind = "make"
+id = "chosen-space"
+tool = "mixer"
+text = "Choose room or echo for the counter, or a little of both, and give the chords some Room so they sit behind the melody. Keep the melody at least 1 LU ahead."
+start = { style = "lofi-hiphop", seed = 46, bars = 8 }
+targets = ["send:chords:room", "lead:melody:1", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "space-note"
+tool = "notebook"
+text = "One line: which you chose for the counter, and what the other did that you did not want."
+targets = ["words:12"]

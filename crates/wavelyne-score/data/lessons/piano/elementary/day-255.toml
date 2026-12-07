@@ -1,0 +1,40 @@
+day = 255
+title = "Keeping pieces alive"
+minutes = 25
+gate = "keep-molly"
+
+[[step]]
+kind = "review"
+item = "day-254/arps-63"
+text = "Warm up: the A minor arpeggio."
+
+[[step]]
+kind = "read"
+text = "Pieces fade if they're never played. A good habit: a few older pieces every week, played through once for pleasure. Today: three from the last two months."
+
+[[step]]
+kind = "perform"
+exercise = "keep-molly"
+text = "Molly Malone."
+
+[[step]]
+kind = "review"
+item = "day-224/sailor-review"
+text = "Drunken Sailor."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "review"
+item = "day-231/godrest-review"
+text = "God Rest Ye."
+
+[[exercise]]
+id = "keep-molly"
+tempo = 116
+classic = "molly-malone"
+bars = [1, 16]
+hands = "both"
+check = { window = 80, balance = 10 }

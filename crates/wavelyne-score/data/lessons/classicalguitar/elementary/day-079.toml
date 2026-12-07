@@ -1,0 +1,98 @@
+day = 79
+title = "The left hand joins: A minor 7 and C major 7"
+minutes = 25
+gate = "three-chords"
+
+[[step]]
+kind = "review"
+item = "day-078/pimami-basses"
+text = "Warm up: p i m a m i, the bass moving."
+
+[[step]]
+kind = "read"
+text = """
+So far the arpeggios have been all open strings. Now the left hand holds a chord. The diagram over the music shows its shape, and today's two are easy ones.
+
+**A minor 7**: the **2nd finger** on the fourth string at the **2nd fret**, the **1st finger** on the second string at the **1st fret**. The thumb plays the open A string. **C major 7**: the **3rd finger** on the fifth string at the **3rd fret**, for the bass C, and the **2nd finger** on the fourth string at the 2nd fret; the G, B and high E are open.
+
+The pattern plays only the bass and the top three strings, so the fourth string isn't heard. **Hold the whole shape** anyway: an arpeggio is a chord, and the left hand holds the chord while the right hand spreads it out. Press with the fingertips just behind the frets, the left thumb behind the neck, each finger curved so it doesn't touch the strings beside it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pima-am7"
+view = "front"
+text = "A minor 7: one finger down, p i m a, the open strings ringing."
+
+[[step]]
+kind = "timed"
+exercise = "pima-am7"
+text = "With the click. If the open G or high E sounds dull, curve the 1st finger more."
+
+[[step]]
+kind = "timed"
+exercise = "pima-cmaj7"
+text = "C major 7: the 3rd finger on the bass, p i m a."
+
+[[step]]
+kind = "break"
+text = "Let the left hand hang loose by your side for a moment, and shake it gently."
+
+[[step]]
+kind = "read"
+text = """
+Now change between them, a bar each: **E minor, A minor 7, C major 7, A minor 7**, and again, ending on E minor.
+
+The change happens on the bar line, but the finger moves earlier. While **a** plays the open first string at the end of each bar, the left hand already has a moment free: lift the finger and put the next one down then, so the new bass is ready for the thumb on "one".
+"""
+
+[[step]]
+kind = "watch"
+exercise = "three-chords"
+view = "front"
+text = "Watch the left hand change while the last notes of each bar ring."
+
+[[step]]
+kind = "try"
+exercise = "three-chords"
+text = "In Wait mode, so each change can take the time it needs."
+
+[[step]]
+kind = "timed"
+exercise = "three-chords"
+text = "With the click now, faster as you pass."
+
+[[step]]
+kind = "perform"
+exercise = "three-chords"
+text = "One take, every change on time."
+
+[[exercise]]
+id = "pima-am7"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Am"
+shape = { chord = "Am7", pattern = "p i m a", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "pima-cmaj7"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+shape = { chord = "Cmaj7", pattern = "p i m a", bars = 4 }
+check = { window = 100 }
+
+[[exercise]]
+id = "three-chords"
+tempo = 66
+meter = [4, 4]
+click = "all"
+picking = "fingers"
+key = "Em"
+ladder = { from = 54, to = 66, step = 4 }
+tab = "6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 5:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 6:0 e p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free, 5:0 e p free, 3:0 e i free, 2:1 e 1 m free, 1:0 e a free | 5:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:0 e a free, 5:3 e 3 p free, 3:0 e i free, 2:0 e m free, 1:0 e a free | 6:0+3:0+2:0+1:0 w"
+check = { window = 100 }

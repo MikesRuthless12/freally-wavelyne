@@ -1,0 +1,45 @@
+day = 154
+title = "Review: the ballad so far"
+minutes = 30
+review = true
+gate = "ballad"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. Lyric sixteen has four verses, a narrator with a voice, a refrain they keep claiming, a giveaway detail, another person's words, a reveal and an aftermath.
+
+The question for an unreliable narrator is timing. Too soon, and the listener stops listening to the narrator at all. Too late, and the reveal feels like a trick. Today you check when the listener catches on.
+"""
+
+[[step]]
+kind = "make"
+id = "retell"
+tool = "notebook"
+minutes = 6
+text = "From the lyric alone, one line per verse: what the narrator says, and what a listener would believe by the end of that verse."
+targets = ["timer", "items:4"]
+
+[[step]]
+kind = "make"
+id = "ballad"
+tool = "lyrics"
+minutes = 12
+start = { style = "country-pop", seed = 148, song = true }
+text = "Open Lyric sixteen and mend the verse where your retelling shows the listener seeing through the narrator too soon, or too late."
+targets = ["sections:4", "grade:refrain", "pov:verse:first", "fits"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away. Tell yourself the plot in one breath while you're gone."
+
+[[step]]
+kind = "read"
+text = "Play the whole ballad once more. Notice the refrain: the same words four times, and a different weight each time. Next week the ending, and the craft of cutting a story to its scenes."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Ballad draft*. One line: the verse where the listener now catches on."
+targets = ["words:12"]

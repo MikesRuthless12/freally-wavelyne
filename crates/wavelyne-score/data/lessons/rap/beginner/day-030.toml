@@ -1,0 +1,53 @@
+day = 30
+title = "Say it again"
+minutes = 25
+gate = "hook-eight"
+
+[[step]]
+kind = "review"
+item = "day-029/chant"
+text = "Warm up: *night bus, night bus*."
+
+[[step]]
+kind = "read"
+text = """
+**Repetition** is what makes a hook stick. A verse that repeated itself would feel stuck; a hook that does not repeat feels like another verse. Some ways writers repeat:
+
+The title line twice, at the start of each half. A line that returns at the end of each half. Or the same line with one word changed the last time, so the listener hears the change.
+
+An eight-bar hook is often a four-bar phrase said twice, with the second time bending at the end. A new check, *refrain*, passes when a line comes back word for word somewhere in the song.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "refrain-tap"
+text = "A four-bar phrase, then the same again with a new ending in the last bar."
+
+[[step]]
+kind = "timed"
+exercise = "refrain-tap"
+text = "Tap all eight bars with the click; the final bar stops early and leaves a beat of silence."
+
+[[step]]
+kind = "make"
+id = "hook-eight"
+tool = "flow"
+text = "Grow Song 1's hook to eight bars with the title line said at least twice and a line that returns word for word, then tap it."
+start = { style = "boom-bap", seed = 1, song = true }
+targets = ["lines:hook:8", "title:hook", "grade:refrain", "fits"]
+
+[[step]]
+kind = "break"
+text = "Look away from the screen and hum the hook's rhythm once."
+
+[[step]]
+kind = "read"
+text = """
+Play the hook twice in a row. By the second time, can you say it along with the playback? If one bar keeps slipping out of memory, it is usually the busiest one; simplify it or make it repeat something nearby. Save a version called *Song 1, hook*.
+"""
+
+[[exercise]]
+id = "refrain-tap"
+tempo = 88
+click = "two-four"
+rhythm = { key = "C4", pattern = "q q e e q | e e e e h | q q e e q | e e e e h | q q e e q | e e e e h | q q e e q | e e e e q rq" }

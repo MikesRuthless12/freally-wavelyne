@@ -1,0 +1,47 @@
+day = 182
+title = "Review: one set of bars, one song"
+minutes = 30
+review = true
+gate = "style-song"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week eight plain bars met lo-fi, trap, Jersey club and UK drill, and became a song in the style you chose, with a hook in that style's own voice. Today: drills from earlier weeks, Verse 2 finished, and the song shaped and tapped.
+"""
+
+[[step]]
+kind = "review"
+item = "day-110/threes-on-four"
+text = "Threes against four."
+
+[[step]]
+kind = "review"
+item = "day-164/off-kicks"
+text = "Off-beat taps."
+
+[[step]]
+kind = "make"
+id = "verse-two-close"
+tool = "flow"
+text = "Write and tap bars 9 to 16 of Verse 2, climbing past Verse 1's peak."
+start = { style = "ny-drill", seed = 180, song = true }
+targets = ["bars:verse:16", "fits", "multis:6"]
+
+[[step]]
+kind = "break"
+text = "A minute's rest."
+
+[[step]]
+kind = "make"
+id = "style-song"
+tool = "flow"
+text = "Shape the song with the hook returning three times, fill every Hook, and tap the whole song in one take."
+targets = ["form:verse-chorus", "grade:hookReturns", "pocket:50", "fits"]
+
+[[step]]
+kind = "make"
+id = "style-note"
+tool = "notebook"
+text = "Save a version called 'finished'. Write the song's title, its style, and one line on what the style asked of your writing."
+targets = ["items:3"]

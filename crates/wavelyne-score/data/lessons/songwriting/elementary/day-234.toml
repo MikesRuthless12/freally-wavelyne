@@ -1,0 +1,32 @@
+day = 234
+title = "The craft report, song by song"
+minutes = 30
+gate = "report"
+
+[[step]]
+kind = "read"
+text = """
+Every song in the portfolio comes with its **craft report**: the hit-readiness grade's twelve checks and the lyric checks, with the targets you marked intended. The report describes; it doesn't judge. A check marked intended is a decision you made, and the report keeps it as one.
+
+Today, read the report for each finished song and look for patterns. A check that misses in every song may be a habit worth knowing about — or the sign of a style.
+"""
+
+[[step]]
+kind = "make"
+id = "report"
+tool = "notebook"
+minutes = 12
+text = "One line per finished song: the checks that miss, and whether each is a choice or an accident."
+targets = ["items:6"]
+
+[[step]]
+kind = "make"
+id = "report-fix"
+tool = "song"
+minutes = 10
+text = "Open the song with the most accidents and fix one of them."
+targets = ["fits", "grade:refrain"]
+
+[[step]]
+kind = "read"
+text = "Mark every real choice as intended, in every song, so that each report says what you meant."

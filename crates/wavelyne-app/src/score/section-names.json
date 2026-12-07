@@ -1,0 +1,203 @@
+{
+  "about": "TASK-364A: the words a marker's name is read by, as a section kind, in each of the 18 languages Wavelyne speaks. Each language's six kinds start from the score catalogs' song.kind.* and lessons.word.* words (the words the page shows; grade.rs's tests hold the two together), then the other names a songwriter in that language uses, then the names for a drop (a hook), a breakdown (a bridge) and a build (a pre-chorus), which in many languages are the English words. Lower case. A word with a hyphen or a space matches word by word; a word in a script written without spaces (Japanese, Chinese) matches anywhere in the name. Every name is read against every language, so a word may name one kind only, across all of them.",
+  "languages": {
+    "en": {
+      "intro": ["intro"],
+      "verse": ["verse"],
+      "preChorus": ["pre-chorus", "prechorus", "pre-hook", "prehook"],
+      "hook": ["hook", "chorus", "post-chorus", "postchorus"],
+      "bridge": ["bridge"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build", "pre-drop", "predrop"]
+    },
+    "ar": {
+      "intro": ["مقدمة", "المقدمة"],
+      "verse": ["كوبليه", "الكوبليه"],
+      "preChorus": ["ما قبل اللازمة"],
+      "hook": ["اللازمة", "لازمة", "المذهب", "مذهب"],
+      "bridge": ["جسر", "الجسر"],
+      "outro": ["خاتمة", "الخاتمة"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "de": {
+      "intro": ["intro"],
+      "verse": ["strophe"],
+      "preChorus": ["pre-chorus"],
+      "hook": ["refrain"],
+      "bridge": ["bridge", "mittelteil"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "es": {
+      "intro": ["intro"],
+      "verse": ["estrofa", "verso"],
+      "preChorus": ["pre-estribillo", "preestribillo", "pre-coro", "precoro"],
+      "hook": ["estribillo", "coro"],
+      "bridge": ["puente"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build", "subida"]
+    },
+    "fr": {
+      "intro": ["intro"],
+      "verse": ["couplet"],
+      "preChorus": ["pré-refrain", "pre-refrain"],
+      "hook": ["refrain"],
+      "bridge": ["pont"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build", "montée", "montee"]
+    },
+    "hi": {
+      "intro": ["इंट्रो"],
+      "verse": ["अंतरा", "अन्तरा", "antara"],
+      "preChorus": ["प्री-कोरस"],
+      "hook": ["मुखड़ा", "कोरस", "mukhda"],
+      "bridge": ["ब्रिज"],
+      "outro": ["आउट्रो"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "id": {
+      "intro": ["intro"],
+      "verse": ["bait"],
+      "preChorus": ["pra-reff", "pre-reff"],
+      "hook": ["reff"],
+      "bridge": ["jembatan"],
+      "outro": ["outro", "coda"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "it": {
+      "intro": ["intro"],
+      "verse": ["strofa"],
+      "preChorus": ["pre-ritornello"],
+      "hook": ["ritornello", "inciso"],
+      "bridge": ["ponte", "special"],
+      "outro": ["outro", "coda"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "ja": {
+      "intro": ["イントロ"],
+      "verse": ["aメロ", "バース", "ヴァース"],
+      "preChorus": ["bメロ"],
+      "hook": ["サビ", "フック"],
+      "bridge": ["ブリッジ", "cメロ"],
+      "outro": ["アウトロ", "エンディング"],
+      "drop": ["ドロップ"],
+      "breakdown": ["ブレイクダウン"],
+      "build": ["ビルドアップ", "ビルド"]
+    },
+    "ko": {
+      "intro": ["인트로"],
+      "verse": ["벌스"],
+      "preChorus": ["프리코러스", "프리 코러스"],
+      "hook": ["훅", "코러스", "후렴"],
+      "bridge": ["브리지", "브릿지"],
+      "outro": ["아웃트로", "엔딩"],
+      "drop": ["드롭"],
+      "breakdown": ["브레이크다운"],
+      "build": ["빌드업"]
+    },
+    "nl": {
+      "intro": ["intro"],
+      "verse": ["couplet"],
+      "preChorus": ["pre-chorus"],
+      "hook": ["refrein"],
+      "bridge": ["brug"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "pl": {
+      "intro": ["intro"],
+      "verse": ["zwrotka"],
+      "preChorus": ["przedrefren"],
+      "hook": ["refren"],
+      "bridge": ["mostek"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "pt-BR": {
+      "intro": ["intro"],
+      "verse": ["verso", "estrofe"],
+      "preChorus": ["pré-refrão", "pre-refrão", "pre-refrao"],
+      "hook": ["refrão", "refrao"],
+      "bridge": ["ponte"],
+      "outro": ["outro"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "ru": {
+      "intro": ["вступление", "интро"],
+      "verse": ["куплет"],
+      "preChorus": ["предприпев"],
+      "hook": ["припев", "хук"],
+      "bridge": ["бридж"],
+      "outro": ["концовка", "аутро", "кода"],
+      "drop": ["дроп"],
+      "breakdown": ["брейкдаун"],
+      "build": ["билдап", "билд-ап"]
+    },
+    "tr": {
+      "intro": ["giriş"],
+      "verse": ["kıta"],
+      "preChorus": ["ön nakarat"],
+      "hook": ["nakarat"],
+      "bridge": ["köprü"],
+      "outro": ["çıkış"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "uk": {
+      "intro": ["вступ", "інтро"],
+      "verse": ["куплет"],
+      "preChorus": ["передприспів"],
+      "hook": ["приспів"],
+      "bridge": ["брідж"],
+      "outro": ["кода", "аутро"],
+      "drop": ["дроп"],
+      "breakdown": ["брейкдаун"],
+      "build": ["build"]
+    },
+    "vi": {
+      "intro": ["dạo đầu", "đoạn dạo đầu"],
+      "verse": ["phiên khúc", "phien khuc"],
+      "preChorus": ["tiền điệp khúc", "tien diep khuc"],
+      "hook": ["điệp khúc", "diep khuc"],
+      "bridge": ["đoạn chuyển"],
+      "outro": ["kết", "đoạn kết"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    },
+    "zh-CN": {
+      "intro": ["前奏"],
+      "verse": ["主歌"],
+      "preChorus": ["预副歌", "导歌"],
+      "hook": ["副歌"],
+      "bridge": ["桥段"],
+      "outro": ["尾奏", "结尾"],
+      "drop": ["drop"],
+      "breakdown": ["breakdown"],
+      "build": ["build"]
+    }
+  }
+}

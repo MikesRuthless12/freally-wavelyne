@@ -1,0 +1,48 @@
+{
+  "about": "TASK-679D: what the release app may cost. Each line is a figure `scripts/perf-app.mjs` measures (a path into its perf.json) and the most, or the least, it may be; `npm run probe:perf` holds a run to them, and a figure that went unmeasured fails. The ids are coverage.json's. CPU is a share of ONE core (100 = one core busy), memory the private working set in MB.",
+  "measured": {
+    "at": "2026-11-16",
+    "machine": "Intel Core i9-13900HX, 32 threads, 31.7 GB, Windows 11, a 240 Hz display, WASAPI shared mode (10 ms period)",
+    "run": "target/perf-runs/after-2 (the build of this commit), each figure beside its line below",
+    "margin": "A line is set a third to a half over what was measured, so it catches a fix undone without failing on the machine's own noise; lower it when the figure comes down."
+  },
+  "budgets": {
+    "perf.startup": {
+      "startup.warmMedianMs": { "max": 2500, "measured": 1422 }
+    },
+    "perf.ram": {
+      "ram.startup.totalMb": { "max": 380, "measured": 308.7 },
+      "ram.session.totalMb": { "max": 600, "measured": 493.7 }
+    },
+    "perf.idle": {
+      "idle.cpu.total": { "max": 20, "measured": 12.73 },
+      "hidden.cpu.total": { "max": 3, "measured": 0.75 },
+      "hidden.rates.rafPerSecond": { "max": 1, "measured": 0 },
+      "hidden.rates.meterPerSecond": { "max": 1, "measured": 0 },
+      "session.idle.cpu.total": { "max": 35, "measured": 22.29 },
+      "session.idle.cpu.byKind.app": { "max": 6, "measured": 1.89 }
+    },
+    "perf.ui-frames": {
+      "play.longTasks": { "max": 0, "measured": 0 },
+      "play.rates.rafPerSecond": { "max": 75, "measured": 60.61 },
+      "play.cpu.total": { "max": 190, "measured": 126.36 },
+      "play.cpu.byKind.app": { "max": 95, "measured": 61.72 },
+      "play.audio.meanPercent": { "max": 25, "measured": 12.96 },
+      "play.audio.peakPercent": { "max": 50, "measured": 25.27 },
+      "play.audio.late": { "max": 0, "measured": 0 },
+      "play.xruns": { "max": 0, "measured": 0 }
+    },
+    "perf.ram-growth": {
+      "faces.missedCount": { "max": 0, "measured": 0 },
+      "faces.heapGrowthMb": { "max": 3, "measured": 0.6 },
+      "faces.nodesGrowth": { "max": 20, "measured": 0 },
+      "faces.appGrowthMb": { "max": 8, "measured": 2.1 },
+      "faces.restRafPerSecond": { "max": 75, "measured": 65.4 },
+      "soak.total.perHourMb": { "max": 150, "measured": 44.8 },
+      "soak.app.perHourMb": { "max": 30, "measured": -0.2 },
+      "soak.heapGrowthMb": { "max": 3, "measured": 0.1 },
+      "soak.nodesGrowth": { "max": 20, "measured": 0 },
+      "soak.xruns": { "max": 0, "measured": 0 }
+    }
+  }
+}

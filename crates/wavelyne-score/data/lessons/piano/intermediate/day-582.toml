@@ -1,0 +1,56 @@
+day = 582
+title = "Memory: a map of Evening Lake"
+minutes = 25
+gate = "lake-mem-1-8"
+
+[[step]]
+kind = "review"
+item = "day-581/lake-perf581"
+text = "Warm up: Evening Lake, with the music."
+
+[[step]]
+kind = "read"
+text = """
+Playing from memory is safest when you know a piece in several ways at once: its sound (you can sing it), the feel of it in your hands, the look of the page, and a **map** — what happens where.
+
+Evening Lake's first phrase: bars 1–4 and bars 5–8 start the same way; the second time the tune climbs higher and comes home to E♭. The left hand: a bass, then a chord, in every bar but bar 8. Say the map aloud before you play.
+"""
+
+[[step]]
+kind = "try"
+exercise = "lake-mem-1-4"
+memory = true
+text = "Bars 1–4 from memory. The first note of each bar stays lit to help you."
+
+[[step]]
+kind = "try"
+exercise = "lake-mem-1-8"
+memory = true
+text = "Bars 1–8 from memory, nothing lit."
+
+[[step]]
+kind = "break"
+text = "A short break. Sing the tune to yourself while you rest."
+
+[[step]]
+kind = "timed"
+exercise = "lake-mem-1-8"
+memory = true
+text = "In time, from memory."
+
+[[exercise]]
+id = "lake-mem-1-4"
+tempo = 56
+meter = [4, 4]
+given = "first"
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1"
+check = { window = 80, balance = 8, pedal = "legato" }
+
+[[exercise]]
+id = "lake-mem-1-8"
+tempo = 58
+meter = [4, 4]
+right = "G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 4, Bb4 e 3, Ab4 h 2 | G4 q 1, Bb4 q 2, Eb5 q 3, G5 q 5 | F5 q. 4, Eb5 e 3, D5 h 2 | G4 q. 1, Ab4 e 2, Bb4 h 3 | C5 q. 1, Eb5 e 2, Ab5 h 5 | Bb5 q 5, G5 e 4, Eb5 e 2, D5 q 1, F5 q 3 | Eb5 h. 2, r q"
+left = "Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | Eb3+G3+Bb3 h 5+3+1, C3+Eb3+G3 h 5+3+1 | F2+C3+Eb3 h 5+2+1, Bb1+F2+Bb2 h 5+2+1 | Eb2 h 5, Bb2+Eb3+G3 h 5+2+1 | Ab2 h 5, C3+Eb3+Ab3 h 5+3+1 | G2+Bb2+Eb3 h 5+3+1, Bb1+F2+Ab2 h 5+2+1 | Eb2+Bb2+Eb3 w 5+2+1"
+check = { window = 75, balance = 8, pedal = "legato" }

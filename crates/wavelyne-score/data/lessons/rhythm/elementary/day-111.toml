@@ -1,0 +1,56 @@
+day = 111
+title = "Twelve-eight, longer"
+minutes = 25
+gate = "compound-long"
+
+[[step]]
+kind = "review"
+item = "day-072/twelve-eight"
+text = "Warm up: twelve-eight, four big beats to the bar."
+
+[[step]]
+kind = "read"
+text = """
+A longer reading in twelve-eight: eight bars at a slow, rolling tempo, the feel of a slow ballad or a slow blues. Each bar has four big beats, and each big beat splits into three eighths.
+
+With so many eighths on the page, don't read them one at a time. Read them in threes: each group of three eighths, or quarter and eighth, or dotted quarter, is one big beat. Count the big beats, "one, two, three, four", and feel each one roll in three underneath.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "compound-long"
+text = "Eight bars of twelve-eight. Follow the big beats with your eyes, four to a bar."
+
+[[step]]
+kind = "timed"
+exercise = "compound-long-one"
+text = "With the click on beat one of every bar. Read in threes, one big beat at a time."
+
+[[step]]
+kind = "break"
+text = "Stand up and sway slowly from side to side, four sways to a bar. Then sit down."
+
+[[step]]
+kind = "timed"
+exercise = "compound-long"
+text = "Now the click on every other bar. Keep the big beats rolling through the silent bars."
+
+[[step]]
+kind = "perform"
+exercise = "compound-long"
+text = "One take without stopping. Let the last note ring for its whole bar."
+
+[[exercise]]
+id = "compound-long-one"
+tempo = 90
+meter = [12, 8]
+click = "one"
+rhythm = { key = "C4", pattern = "q. q. q. q. | q e q e q e q e | e e e q. e e e q. | q. q. h. | q e e e e q. q e | e e e e e e q. q. | q e q e e e e q. | w." }
+
+[[exercise]]
+id = "compound-long"
+tempo = 90
+meter = [12, 8]
+click = "bar-two"
+rhythm = { key = "C4", pattern = "q. q. q. q. | q e q e q e q e | e e e q. e e e q. | q. q. h. | q e e e e q. q e | e e e e e e q. q. | q e q e e e e q. | w." }
+check = { held = 0.8 }

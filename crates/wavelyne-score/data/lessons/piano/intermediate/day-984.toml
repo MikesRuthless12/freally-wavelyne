@@ -1,0 +1,69 @@
+day = 984
+title = "Reading: a new key every time"
+minutes = 25
+gate = "rd-984d"
+
+[[step]]
+kind = "review"
+item = "day-983/wal-983"
+text = "Warm up: Snowfall Waltz from memory."
+
+[[step]]
+kind = "read"
+text = """
+Four readings, each in a different new key, one straight after another, so the mind changes key every time. Look at the key signature first, always.
+
+Short lines, steady tempo, no stopping.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "rd-984a"
+text = "B major, in three."
+
+[[step]]
+kind = "perform"
+exercise = "rd-984b"
+text = "B flat minor."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "perform"
+exercise = "rd-984c"
+text = "F sharp major, in six-eight."
+
+[[step]]
+kind = "perform"
+exercise = "rd-984d"
+text = "G sharp minor."
+
+[[exercise]]
+id = "rd-984a"
+tempo = 63
+meter = [3, 4]
+read = { hand = "both", position = "B", bars = 6, lengths = ["q", "h", "h.", "e"], range = 8, seed = 9841 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-984b"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "Bbm", bars = 6, lengths = ["q", "e", "h", "q."], range = 8, seed = 9842 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-984c"
+tempo = 84
+meter = [6, 8]
+read = { hand = "both", position = "F#", bars = 6, lengths = ["q.", "q", "e"], range = 8, seed = 9843 }
+check = { window = 80 }
+
+[[exercise]]
+id = "rd-984d"
+tempo = 63
+meter = [4, 4]
+read = { hand = "both", position = "G#m", bars = 6, lengths = ["q", "e", "h", "q."], range = 8, seed = 9844 }
+check = { window = 80 }

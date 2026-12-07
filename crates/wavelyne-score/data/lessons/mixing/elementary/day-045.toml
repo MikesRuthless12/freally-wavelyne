@@ -1,0 +1,40 @@
+day = 45
+title = "Echo"
+minutes = 25
+gate = "echo-tails"
+
+[[step]]
+kind = "read"
+text = """
+The **Echo** knob adds repeats: the part's notes come back, softer each time, after a short delay. Where Room blurs a sound into a space, Echo keeps it clearer, because each repeat is a copy you can follow.
+
+Used lightly, echo fills the gaps between phrases. A melody stops, and its last note answers itself once or twice, so the loop never feels empty. Used heavily it becomes an effect of its own. Today, lightly: turn Echo up until you hear the repeats clearly, then back it off until you notice them only when the melody rests.
+"""
+
+[[step]]
+kind = "make"
+id = "hear-repeats"
+tool = "mixer"
+text = "Solo the melody and turn its Echo well up so the repeats are obvious. Listen to where they fall, then unsolo."
+minutes = 3
+start = { style = "pop-2020s", seed = 45, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "echo-tails"
+tool = "mixer"
+text = "Balance the loop, then set the melody's Echo so the repeats are felt in the gaps between phrases more than heard. The melody leads by at least 2 LU."
+start = { style = "pop-2020s", seed = 45, bars = 8 }
+targets = ["send:melody:echo", "lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet."
+
+[[step]]
+kind = "make"
+id = "echo-note"
+tool = "notebook"
+text = "One line: where in the loop the echoes made the biggest difference."
+targets = ["words:10"]

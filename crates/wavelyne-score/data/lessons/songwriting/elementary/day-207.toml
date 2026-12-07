@@ -1,0 +1,46 @@
+day = 207
+title = "The breakdown"
+minutes = 30
+gate = "club-breakdown"
+
+[[step]]
+kind = "make"
+id = "club-quiet"
+tool = "notebook"
+minutes = 3
+text = "Three quiet lines the singer could say when the beat falls away."
+targets = ["items:3"]
+
+[[step]]
+kind = "read"
+text = """
+The **breakdown** is the club track's bridge. The drums and the bass fall away, the chords hang, and a voice or a melody is nearly alone. It gives the floor a breath and makes the next drop feel new. Breakdowns are built in eight-bar phrases; sixteen bars is common.
+
+In the Song view, make it the Bridge, renamed *Breakdown*, with the drums and bass switched off so they can return for the last drop. If your track has no bridge, insert one before the last drop.
+"""
+
+[[step]]
+kind = "make"
+id = "club-breakdown"
+tool = "song"
+minutes = 10
+text = "Make the bridge a sixteen-bar breakdown, renamed Breakdown, with two parts or fewer (the melody one of them if it will carry words) and the drums coming back in the drop after it."
+targets = ["has:bridge", "bars:bridge:16", "parts:bridge:2", "drop-out"]
+
+[[step]]
+kind = "read"
+text = """
+Play the breakdown into the last drop. The return of the kick is the moment; everything in the breakdown is there to make you wait for it.
+"""
+
+[[step]]
+kind = "make"
+id = "club-breakdown-words"
+tool = "lyrics"
+minutes = 5
+text = "Give the breakdown one quiet line from your list, or leave it bare and mark this intended."
+targets = ["fits"]
+
+[[step]]
+kind = "read"
+text = "Save a named version called *breakdown*."

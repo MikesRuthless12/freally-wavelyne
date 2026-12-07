@@ -1,0 +1,45 @@
+day = 277
+title = "Improvising the blues"
+minutes = 25
+gate = "blues-backing"
+
+[[step]]
+kind = "review"
+item = "day-266/blues-review"
+text = "Warm up: Twelve-Bar Walk."
+
+[[step]]
+kind = "read"
+text = """
+Over the twelve-bar blues, the **C minor pentatonic** — C, E♭, F, G, B♭ — sounds right on every chord. Add F♯ between F and G and you have the **blues scale**.
+
+The stage plays the shuffle. Start with Twelve-Bar Walk's riff, then change one thing each time round: a note, a rhythm, a rest.
+"""
+
+[[step]]
+kind = "try"
+exercise = "penta-cm"
+text = "C minor pentatonic, up and down."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "free"
+exercise = "blues-backing"
+seconds = 120
+text = "Improvise over two choruses of the blues."
+
+[[exercise]]
+id = "penta-cm"
+tempo = 66
+scale = { key = "C", mode = "minor-pentatonic", octaves = 1, hand = "right", length = "e" }
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "blues-backing"
+tempo = 100
+meter = [4, 4]
+swing = true
+left = "C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1 | F2+C3 q 5+1, F2+D3 q 5+1, F2+C3 q 5+1, F2+D3 q 5+1 | C3+G3 q 5+1, C3+A3 q 5+1, C3+G3 q 5+1, C3+A3 q 5+1 | G2+D3 q 5+1, G2+E3 q 5+1, G2+D3 q 5+1, G2+E3 q 5+1"

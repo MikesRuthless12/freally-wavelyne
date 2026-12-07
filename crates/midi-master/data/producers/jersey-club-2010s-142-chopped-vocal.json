@@ -1,0 +1,134 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jersey-club-2010s-142-chopped-vocal",
+  "type": "producer",
+  "name": "Jersey Club 2010s · 142 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jersey-club"
+  ],
+  "era": "2011-present",
+  "genres": [
+    "club",
+    "dance",
+    "jersey club"
+  ],
+  "relatedGenres": [
+    "jersey-club",
+    "rnb-2000s",
+    "philly-club"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 142,
+      "max": 151,
+      "mode": 142
+    },
+    "keys": {
+      "values": [
+        "Ab",
+        "Abm",
+        "F",
+        "Fm",
+        "Gb",
+        "B",
+        "Db",
+        "D",
+        "A"
+      ],
+      "weights": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "separateLayerProb": 0.4,
+      "subLayerVelocity": [
+        0.7,
+        0.95
+      ]
+    },
+    "snare": {
+      "layered": true,
+      "stack": [
+        "clap",
+        "snap",
+        "snare"
+      ]
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        4
+      ],
+      "weights": [
+        3
+      ]
+    },
+    "endVariation": false,
+    "twoBarCellRepeat": 0.7
+  },
+  "countermelody": {
+    "registerOffset": -12,
+    "densityRatio": 0.2,
+    "fillGapsOnly": false,
+    "styles": {
+      "values": [
+        "sustain_pad",
+        "octave_echo"
+      ],
+      "weights": [
+        4,
+        1
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 1,
+    "voicing": {
+      "style": "open",
+      "register": [
+        48,
+        76
+      ]
+    }
+  },
+  "arrangement": {
+    "drumLoopBars": 4,
+    "synthLoopBars": [
+      4,
+      4
+    ],
+    "structures": [
+      {
+        "sections": [
+          "intro",
+          "hook",
+          "verse",
+          "hook",
+          "hook",
+          "outro"
+        ],
+        "weight": 4
+      }
+    ],
+    "sectionBars": {
+      "intro": 8,
+      "verse": 8,
+      "hook": 16,
+      "outro": 8
+    }
+  }
+}

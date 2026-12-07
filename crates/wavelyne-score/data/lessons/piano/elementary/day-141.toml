@@ -1,0 +1,63 @@
+day = 141
+title = "Loud, then its echo"
+minutes = 25
+gate = "echo-phrase"
+
+[[step]]
+kind = "review"
+item = "day-140/garden"
+text = "Warm up: Garden Minuet."
+
+[[step]]
+kind = "read"
+text = """
+Harpsichords — the keyboards of the early 1700s — couldn't get gradually louder or softer. Instead, composers wrote in **terraces**: a phrase loud (**f**, *forte*), then the same phrase soft (**p**, *piano*), like an echo across a valley.
+
+On the piano we can do both, but in this style the terraces suit the music. The trick is to keep each level steady: the loud phrase evenly loud, the echo evenly soft, and a clear step between them.
+"""
+
+[[step]]
+kind = "try"
+exercise = "echo-loud"
+text = "The phrase, forte: full, steady, not banged."
+
+[[step]]
+kind = "try"
+exercise = "echo-soft"
+text = "The same phrase, piano: soft, but every note still sounds."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "echo-phrase"
+text = "Loud, then its echo, without stopping."
+
+[[step]]
+kind = "timed"
+exercise = "echo-phrase"
+text = "In time: a clear step down at the echo."
+
+[[exercise]]
+id = "echo-loud"
+tempo = 80
+meter = [4, 4]
+right = "G4 e 1, A4 e 2, B4 e 3, C5 e 4, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, G4 h 1"
+check = { window = 80, soft_loud = "loud" }
+
+[[exercise]]
+id = "echo-soft"
+tempo = 80
+meter = [4, 4]
+right = "G4 e 1, A4 e 2, B4 e 3, C5 e 4, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, G4 h 1"
+check = { window = 80, soft_loud = "soft" }
+
+[[exercise]]
+id = "echo-phrase"
+tempo = 80
+meter = [4, 4]
+right = "G4 e 1, A4 e 2, B4 e 3, C5 e 4, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, G4 h 1 | G4 e 1, A4 e 2, B4 e 3, C5 e 4, D5 q 5, B4 q 3 | C5 e 4, B4 e 3, A4 e 2, B4 e 3, G4 h 1"
+left = "G2 h 5, B2 h 3 | C3 q 2, D3 q 1, G2 h 5 | G2 h 5, B2 h 3 | C3 q 2, D3 q 1, G2 h 5"
+check = { window = 80, dynamics = "echo" }

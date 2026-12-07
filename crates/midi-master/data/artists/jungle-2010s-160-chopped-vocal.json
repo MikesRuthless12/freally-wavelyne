@@ -1,0 +1,145 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-2010s-160-chopped-vocal",
+  "type": "artist",
+  "name": "Jungle 2010s · 160 BPM · chopped vocal",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "2019-present",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "footwork"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "jump-up-dnb",
+    "dancehall"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 170,
+      "mode": 160
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        7
+      ],
+      "syncopation": 0.85,
+      "tresilloBias": 0.35
+    },
+    "snare": {
+      "ghost": {
+        "prob": 0.7
+      }
+    },
+    "hihat": {
+      "base": {
+        "values": [
+          "16th",
+          "16T"
+        ],
+        "weights": [
+          3,
+          2
+        ]
+      },
+      "fillDensity": 0.7
+    },
+    "percs": {
+      "lanes": [
+        "conga",
+        "clave",
+        "perc",
+        "shaker",
+        "rim",
+        "snap"
+      ],
+      "densityPerBar": [
+        6,
+        12
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 2,
+      "bigEveryBars": 8
+    },
+    "snareRoll": {
+      "subdivisions": [
+        "16t",
+        "32nd",
+        "16th"
+      ],
+      "grouping": [
+        "even"
+      ]
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.85,
+    "register": [
+      24,
+      38
+    ],
+    "glideProb": 0.2,
+    "anticipationProb": 0.45,
+    "cellShapes": [
+      [
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "1",
+        "7"
+      ],
+      [
+        "1",
+        "5"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      80
+    ],
+    "articulation": "staccato",
+    "motifPitchCount": [
+      2,
+      3
+    ],
+    "timbreHint": "chopped_vocal"
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.4,
+      "ninth": 0.1
+    },
+    "impliedByRiff": true
+  }
+}

@@ -1,0 +1,58 @@
+day = 64
+title = "One word, two meanings"
+minutes = 30
+gate = "double-meaning"
+
+[[step]]
+kind = "make"
+id = "double-list"
+tool = "notebook"
+text = "Warm up: list eight words connected with Song 4's subject that have two everyday meanings (*plate*: a dish, or a load of things to do)."
+targets = ["items:8"]
+
+[[step]]
+kind = "read"
+text = """
+A **double meaning** is a word that is true two ways at once in the same line. The setup leads the listener to one sense; the payoff reveals that the other sense was there all along.
+
+*I've GOT a LOT on my PLATE these DAYS*
+*so I'm SKIP-ping des-SERT till I CLEAR the SPACE*
+
+*Plate* starts as the saying (too much to do) and ends as a dish, because of *dessert*. *Clear* does the same trick in a smaller way. Neither meaning is wrong; the line works because both are true.
+
+The craft is in the setup: it has to make the first meaning so natural that the second arrives as a surprise.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-meanings"
+text = "*Plate* lands on beat three of the first bar; *space* closes the second."
+
+[[step]]
+kind = "timed"
+exercise = "two-meanings"
+text = "Tap it with the click on two and four."
+
+[[step]]
+kind = "make"
+id = "double-meaning"
+tool = "flow"
+text = "Write bars 9 to 12 of Song 4's verse with at least one word from your list working both ways, its second meaning revealed at bar 12; tap the twelve bars."
+start = { style = "boom-bap", seed = 61, song = true }
+targets = ["lines:verse:12", "on-four:6", "fits"]
+
+[[step]]
+kind = "break"
+text = "Stand up and walk to the door and back."
+
+[[step]]
+kind = "read"
+text = """
+Read the double-meaning line to yourself as if you had never heard it. Do both senses come through? If only one does, the setup may be too weak (the listener never thinks of the first sense) or too strong (they never let it go). Adjust the bar before it. Save a version called *Song 4, bar 12*.
+"""
+
+[[exercise]]
+id = "two-meanings"
+tempo = 90
+click = "two-four"
+rhythm = { key = "C4", pattern = "e s s e s s e e q | s s e s s e s s s s q" }

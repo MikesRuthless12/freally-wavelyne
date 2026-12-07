@@ -1,0 +1,58 @@
+day = 499
+title = "Pachelbel's Canon"
+minutes = 25
+gate = "pc-lh"
+
+[[step]]
+kind = "review"
+item = "day-498/chr-two-lh"
+text = "Warm up: the chromatic scale, left hand."
+
+[[step]]
+kind = "read"
+text = """
+**Pachelbel's Canon**, here in a simplified version, is built on a pattern of eight chords that repeats again and again while tunes unfold above it. A repeating bass like this is called a **ground**.
+
+The left hand plays a chord on every beat. The eight-chord pattern fills two bars and comes round four times: twice in bars 1–4, then twice more, a little lower, in bars 5–8. The right hand's tune walks down in quarter notes, then flows in eighths. Today the hands separately.
+"""
+
+[[step]]
+kind = "try"
+exercise = "pc-lh"
+text = "The left hand's chords: feel the pattern come round."
+
+[[step]]
+kind = "timed"
+exercise = "pc-lh"
+text = "In time, the chords soft and together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "pc-rh"
+text = "The right hand's tune, legato and singing."
+
+[[step]]
+kind = "timed"
+exercise = "pc-rh"
+text = "In time, up the ladder."
+
+[[exercise]]
+id = "pc-lh"
+tempo = 60
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "left"
+check = { window = 70, spread = 60 }
+
+[[exercise]]
+id = "pc-rh"
+tempo = 56
+classic = "pachelbel-s-canon-simplified"
+bars = [1, 9]
+hands = "right"
+ladder = { from = 52, to = 66, step = 4 }
+check = { window = 70, touch = "legato" }

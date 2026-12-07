@@ -1,0 +1,110 @@
+day = 61
+title = "A minor"
+minutes = 25
+gate = "minor-read"
+
+[[step]]
+kind = "review"
+item = "day-060/shift-thumb"
+text = "Warm up: the right hand shifting by its finger numbers."
+
+[[step]]
+kind = "read"
+text = """
+Today a new colour. Listen first, and notice that every note is a white key — yet the music doesn't sound like C major at all.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "minor-tune"
+memory = true
+text = "Listen: darker, more serious. And it keeps coming home to A."
+
+[[step]]
+kind = "try"
+exercise = "minor-tune"
+memory = true
+text = "Play it back by ear. Right thumb on the A above Middle C."
+
+[[step]]
+kind = "read"
+text = """
+That is **A minor**. It uses exactly the same notes as C major — no sharps, no flats — so it has the same, empty key signature. The two keys are **relatives**: same notes, different home.
+
+So how do you tell them apart on the page? Look at the ends. A piece in A minor usually finishes on A, and often starts there; its bass leans on A and E. In C major the home is C.
+"""
+
+[[step]]
+kind = "try"
+exercise = "a-minor-five"
+text = "A position: thumb on A in space 2, then B, C, D, E up to space 4."
+
+[[step]]
+kind = "watch"
+exercise = "minor-tune"
+text = "The tune again with its music. Its first and last notes are both A."
+
+[[step]]
+kind = "timed"
+exercise = "minor-tune"
+text = "In time."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch, sit back down."
+
+[[step]]
+kind = "try"
+exercise = "minor-read"
+text = "Six bars in A minor, in three, with a bass. Read it slowly."
+
+[[step]]
+kind = "timed"
+exercise = "minor-read"
+text = "In time."
+
+[[step]]
+kind = "read"
+text = """
+The sight-reading now lives in A minor: right hand, in three, six bars long, with dotted halves. The line may climb one note past the hand, to F on the top line.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "The look — no key signature, so check where home is — then play it through."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another in A minor."
+
+[[exercise]]
+id = "minor-tune"
+tempo = 72
+meter = [3, 4]
+right = "A4 q 1, C5 q 3, E5 q 5 | D5 q 4, C5 q 3, B4 q 2 | C5 q 3, B4 q 2, A4 q 1 | B4 h. 2 | C5 q 3, D5 q 4, E5 q 5 | D5 q 4, B4 q 2, C5 q 3 | B4 q 2, A4 q 1, B4 q 2 | A4 h. 1"
+
+[[exercise]]
+id = "a-minor-five"
+tempo = 72
+five = { key = "A", mode = "minor", hand = "right", pattern = "up-down" }
+
+[[exercise]]
+id = "minor-read"
+tempo = 72
+meter = [3, 4]
+right = "A4 q 1, C5 q 3, E5 q 5 | D5 e 4, C5 e 3, B4 h 2 | C5 q 3, B4 q 2, A4 q 1 | E5 h. 5 | D5 q 4, C5 e 3, B4 e 2, C5 q 3 | A4 h. 1"
+left = "A2 h. 5 | E3 h. 1 | A2 h. 5 | C3 h. 3 | D3 h. 2 | A2 h. 5"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 611 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 612 }
+check = { notes = 0.85, window = 100 }

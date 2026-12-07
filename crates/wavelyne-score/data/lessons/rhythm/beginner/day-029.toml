@@ -1,0 +1,75 @@
+day = 29
+title = "Question and answer"
+minutes = 25
+gate = "answer-phrase"
+
+[[step]]
+kind = "review"
+item = "day-028/week-four-piece"
+text = "Warm up with yesterday's performance piece."
+
+[[step]]
+kind = "read"
+text = """
+Rhythms talk in **phrases**, like sentences. Very often one phrase asks and the next answers. A **question** sounds unfinished: it stops on a short note, or away from beat one, leaving you leaning forward. An **answer** sounds settled: it comes to rest on a long note on a strong beat.
+
+When you play, let each phrase have its shape. Lean on into the question's last note, and let the answer's long note sit down and stay.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "question-and-answer"
+text = "Two bars that ask, two bars that answer. Hear how the first pair stops short and the second settles."
+
+[[step]]
+kind = "timed"
+exercise = "question-and-answer"
+text = "Count out loud. Stop the question cleanly on its rest, and hold the answer's whole note to the end."
+
+[[step]]
+kind = "break"
+text = "Stand up and stretch, then settle your hands back on the keys."
+
+[[step]]
+kind = "watch"
+exercise = "answer-phrase"
+text = "Eight bars: two questions, each with its answer."
+
+[[step]]
+kind = "timed"
+exercise = "answer-phrase"
+text = "With the click on two and four. Shape each phrase, and keep the beat right through the gaps between them."
+
+[[step]]
+kind = "timed"
+exercise = "answer-phrase-on-one"
+text = "The same eight bars with the click on “one” only."
+
+[[step]]
+kind = "free"
+seconds = 90
+text = "Make up a two-bar question on Middle C, then answer it with two bars that settle on a long note. Try a few pairs; nothing is checked."
+
+[[exercise]]
+id = "question-and-answer"
+tempo = 72
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "q e e q q | e e e e q rq | q e e q q | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "answer-phrase"
+tempo = 76
+meter = [4, 4]
+click = "two-four"
+rhythm = { key = "C4", pattern = "e e q e e q | h q rq | e e q e e q | w | q q e e q | e e e e q rq | q q e e q | w" }
+check = { window = 120, held = 0.8 }
+
+[[exercise]]
+id = "answer-phrase-on-one"
+tempo = 76
+meter = [4, 4]
+click = "one"
+rhythm = { key = "C4", pattern = "e e q e e q | h q rq | e e q e e q | w | q q e e q | e e e e q rq | q q e e q | w" }
+check = { window = 120, held = 0.8 }

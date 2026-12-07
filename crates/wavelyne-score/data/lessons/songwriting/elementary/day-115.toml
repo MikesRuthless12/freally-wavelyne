@@ -1,0 +1,41 @@
+day = 115
+title = "Rewrite week: song 7's chords"
+minutes = 30
+gate = "chords7"
+
+[[step]]
+kind = "read"
+text = """
+Song 7 today: the chords-first song. Its rewrite looks at the harmony with fresh ears:
+
+- **Contrast**: does the chorus's change of chords still lift, or have you grown so used to it that it sounds like more of the same?
+- **Colour**: is the borrowed chord under the words that most need it?
+- **Agreement**: wherever a chord changed, does every melody note still sit with it — or lean on purpose?
+"""
+
+[[step]]
+kind = "make"
+id = "chords7"
+tool = "song"
+text = "Bring back song 7's latest version and rework its chords and melody where the three questions point."
+minutes = 15
+start = { style = "pop-60s-70s", seed = 787, song = true }
+targets = ["chord-tones:80", "grade:contrast", "ends-home:hook"]
+
+[[step]]
+kind = "break"
+text = "Two minutes of quiet."
+
+[[step]]
+kind = "make"
+id = "chart7"
+tool = "notebook"
+text = "Write song 7's chart as it now stands, in numbers, a line per section."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "reasons7"
+tool = "notebook"
+text = "A line for each change, and why. Save 'Song 7 – v3'."
+targets = ["items:2"]

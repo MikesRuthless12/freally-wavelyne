@@ -1,0 +1,90 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-and-soul-1960s-81-piano",
+  "type": "artist",
+  "name": "Pop and Soul 1960s · 81 BPM · piano",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "pop-60s-70s"
+  ],
+  "era": "1969–1975",
+  "genres": [
+    "pop",
+    "soft rock"
+  ],
+  "relatedGenres": [
+    "pop-60s-70s",
+    "rock"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 76,
+      "max": 89,
+      "mode": 81
+    },
+    "keys": {
+      "values": [
+        "C",
+        "Ab",
+        "Fm",
+        "Gm"
+      ],
+      "weights": [
+        4,
+        3,
+        3,
+        2
+      ]
+    },
+    "scales": {
+      "values": [
+        "major",
+        "natural_minor"
+      ],
+      "weights": [
+        5,
+        3
+      ]
+    }
+  },
+  "chords": {
+    "maxChords": 5,
+    "harmonicRhythm": {
+      "values": [
+        "1_per_bar"
+      ],
+      "weights": [
+        5
+      ]
+    },
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "IV",
+          "I"
+        ],
+        "weight": 1
+      }
+    ]
+  },
+  "melody": {
+    "timbreHint": "piano"
+  },
+  "bassline": {
+    "followRootsProb": 0.4,
+    "anticipationProb": 0.05,
+    "passingTones": [
+      "m2",
+      "M2"
+    ]
+  }
+}

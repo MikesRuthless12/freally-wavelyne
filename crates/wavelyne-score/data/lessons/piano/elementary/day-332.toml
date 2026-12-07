@@ -1,0 +1,35 @@
+day = 332
+title = "Night Walk with both hands"
+minutes = 25
+gate = "night"
+
+[[step]]
+kind = "review"
+item = "day-331/night-rh"
+text = "Warm up: Night Walk's tune."
+
+[[step]]
+kind = "read"
+text = "Hands together, with the pedal blinking on beats one and three. Listen for clean changes: no smudge of the old chord under the new."
+
+[[step]]
+kind = "try"
+exercise = "night"
+text = "Hands together."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "timed"
+exercise = "night"
+text = "In time."
+
+[[exercise]]
+id = "night"
+tempo = 66
+meter = [4, 4]
+right = "E4 h 3, G4 h 5 | F4 h 4, D4 h 2 | E4 q 3, F4 q 4, G4 h 5 | A4 h 5, G4 h 4 | F4 h 4, E4 h 3 | D4 h 2, G4 h 5 | E4 q 3, D4 q 2, F4 h 4 | E4 w 3"
+left = "C3+G3 h 5+1, A2+E3 h 5+1 | D3+A3 h 5+1, G2+D3 h 5+1 | C3+G3 h 5+1, E3+B3 h 5+1 | F3+C4 h 5+1, C3+G3 h 5+1 | D3+A3 h 5+1, A2+E3 h 5+1 | F2+C3 h 5+1, G2+D3 h 5+1 | C3+G3 h 5+1, G2+F3 h 5+1 | C3+G3 w 5+1"
+check = { window = 80, balance = 10, pedal = "legato" }

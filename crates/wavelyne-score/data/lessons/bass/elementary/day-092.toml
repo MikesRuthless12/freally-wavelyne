@@ -1,0 +1,83 @@
+day = 92
+title = "Jazz: the two-feel"
+minutes = 25
+gate = "blues-two-feel"
+
+[[step]]
+kind = "review"
+item = "day-091/week-thirteen-line"
+text = "Warm up with the Dm7–G7 vamp."
+
+[[step]]
+kind = "read"
+text = """
+In jazz, the bass carries the time for the whole band, and it usually starts a tune in the **two-feel**: two half notes a bar, the **root** on beat one and the **fifth** (or another chord note) on beat three. The drummer's hi-hat closes on two and four, where today's click sounds.
+
+Jazz chords change quickly, often every bar. The most important progression of all is the **two–five–one**: in F, **Gm7, C7, F**. Today in the eighth position: G at the A string's fret 10, C at the E string's fret 8, F at the A string's fret 8, each fifth one string away at the same or a nearby fret.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "two-feel-251"
+view = "front"
+text = "Two-feel over Gm7, C7, F."
+
+[[step]]
+kind = "timed"
+exercise = "two-feel-251"
+text = "In time. Long, full half notes, each ringing up to the next."
+
+[[step]]
+kind = "break"
+text = "Put the bass down. Snap your fingers on two and four while counting all four beats."
+
+[[step]]
+kind = "read"
+text = """
+Now the **jazz blues in F**: the twelve-bar form with jazz's extra chords. F7, B♭7, F7, F7; B♭7, B♭7, F7, D7; Gm7, C7, then two chords a bar, F7 D7, Gm7 C7. Where a bar has two chords, each gets one half note.
+
+At the end of bars 4 and 6, the second half note is a half step below the next root, leading into it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "blues-two-feel"
+view = "front"
+text = "The jazz blues in F, in two."
+
+[[step]]
+kind = "timed"
+exercise = "blues-two-feel"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "blues-two-feel"
+text = "One chorus, and the last F."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 92: the two-feel and the jazz blues. Tomorrow, the bass starts to **walk**.
+"""
+
+[[exercise]]
+id = "two-feel-251"
+tempo = 100
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+bass = "3:10 h, 4:10 h | 4:8 h, 3:10 h | 3:8 h, 4:8 h | 3:8 h, 4:8 h | 3:10 h, 4:10 h | 4:8 h, 3:10 h | 3:8 h, 4:8 h | 3:8 w"
+check = { window = 100 }
+
+[[exercise]]
+id = "blues-two-feel"
+tempo = 108
+meter = [4, 4]
+swing = true
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 100, to = 140, step = 4 }
+bass = "3:8 h, 4:8 h | 4:6 h, 3:8 h | 3:8 h, 2:10 h | 3:8 h, 4:5 h | 4:6 h, 3:8 h | 4:6 h, 3:7 h | 3:8 h, 4:8 h | 4:10 h, 2:7 h | 3:10 h, 4:10 h | 4:8 h, 3:10 h | 3:8 h, 4:10 h | 3:10 h, 4:8 h | 3:8 w"
+check = { window = 100 }

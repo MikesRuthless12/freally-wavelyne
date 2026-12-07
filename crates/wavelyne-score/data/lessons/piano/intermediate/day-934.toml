@@ -1,0 +1,57 @@
+day = 934
+title = "Prelude in B flat minor: bars 1–4"
+minutes = 25
+gate = "pre-934"
+
+[[step]]
+kind = "review"
+item = "day-933/dimres-933"
+text = "Warm up: the chord that leads home."
+
+[[step]]
+kind = "read"
+text = """
+A new piece: **Prelude in B flat minor**, in an old style where one broken-chord pattern runs through every bar and the harmony itself is the music. The right hand plays four notes of the chord up, then back down; the left hand holds two half notes beneath.
+
+Change the pedal with every bar, and listen to each new chord arrive. Bars 1 to 4: B flat minor, E flat minor, F7, B flat minor.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "pre-934"
+text = "Bars 1 to 4."
+
+[[step]]
+kind = "try"
+exercise = "pre-r-934"
+text = "Right hand: the same shape each bar, on a new chord."
+
+[[step]]
+kind = "break"
+text = "A short break: stand up, roll your shoulders, shake out your hands."
+
+[[step]]
+kind = "try"
+exercise = "pre-934"
+text = "Hands together, with the pedal."
+
+[[step]]
+kind = "timed"
+exercise = "pre-934"
+text = "In time from ♩ = 60."
+
+[[exercise]]
+id = "pre-r-934"
+tempo = 66
+meter = [4, 4]
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2"
+check = { window = 70 }
+
+[[exercise]]
+id = "pre-934"
+tempo = 60
+meter = [4, 4]
+ladder = { from = 60, to = 72, step = 4 }
+right = "Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2 | Eb4 e 1, Gb4 e 2, Bb4 e 3, Eb5 e 5, Bb4 e 3, Gb4 e 2, Eb4 e 1, Gb4 e 2 | Eb4 e 1, F4 e 2, A4 e 3, C5 e 5, A4 e 3, F4 e 2, Eb4 e 1, F4 e 2 | Db4 e 1, F4 e 2, Bb4 e 4, Db5 e 5, Bb4 e 4, F4 e 2, Db4 e 1, F4 e 2"
+left = "Bb2 h, F3 h | Eb2 h, Bb2 h | F2 h, C3 h | Bb2 h, Db3 h"
+check = { window = 70, pedal = "legato" }

@@ -1,0 +1,84 @@
+day = 83
+title = "R&B: the dotted eighth"
+minutes = 25
+gate = "rnb-line"
+
+[[step]]
+kind = "review"
+item = "day-082/read-sixteenths"
+text = "Warm up: the D major reading line."
+
+[[step]]
+kind = "read"
+text = """
+A **dotted eighth** lasts three sixteenths; with one sixteenth after it, it fills a beat: “**one**… a”. That little lopsided pair is the bounce of R&B and slow soul: the second note arrives just before the next beat and kicks it forward.
+
+First the rhythm alone, on the roots of A and D, in the fifth position. Feel the short note as a pickup into the next beat.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "dotted-sixteenth"
+view = "front"
+text = "Dotted eighth and sixteenth, on A and D."
+
+[[step]]
+kind = "timed"
+exercise = "dotted-sixteenth"
+text = "In time. The short note late, right before the next beat."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and stretch your fingers gently."
+
+[[step]]
+kind = "read"
+text = """
+Now an R&B line through **Am7, Dm7, Fmaj7, E7**, twice. Each bar opens with the dotted pair on the root, then a little melody up high, the root's octave and its seventh, then a quarter and two eighths falling toward the next chord. Smooth and unhurried: R&B sits slightly behind the beat, never ahead of it.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "rnb-line"
+view = "front"
+text = "The R&B line through Am7, Dm7, Fmaj7 and E7."
+
+[[step]]
+kind = "try"
+exercise = "rnb-line"
+text = "Wait mode once, for the notes."
+
+[[step]]
+kind = "timed"
+exercise = "rnb-line"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "rnb-line"
+text = "One take, smooth and laid back."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 83: the dotted eighth and R&B. Tomorrow is the review Day for the funk week.
+"""
+
+[[exercise]]
+id = "dotted-sixteenth"
+tempo = 72
+meter = [4, 4]
+click = "all"
+picking = "fingerBass"
+bass = "4:5 e., 4:5 s, 4:5 e., 4:5 s, 4:5 e., 4:5 s, 4:5 e., 4:5 s | 4:5 e., 4:5 s, 4:5 e., 4:5 s, 4:5 h | 3:5 e., 3:5 s, 3:5 e., 3:5 s, 3:5 e., 3:5 s, 3:5 e., 3:5 s | 3:5 e., 3:5 s, 3:5 e., 3:5 s, 3:5 h"
+check = { window = 100 }
+
+[[exercise]]
+id = "rnb-line"
+tempo = 72
+meter = [4, 4]
+click = "two-four"
+picking = "fingerBass"
+ladder = { from = 66, to = 88, step = 2 }
+bass = "4:5 e., 4:5 s, 2:5 e, 2:7 s, 2:5 s, 3:7 q, 4:8 e, 3:5 e | 3:5 e., 3:5 s, 1:5 e, 1:7 s, 1:5 s, 2:7 q, 3:8 e, 3:7 e | 3:8 e., 3:8 s, 1:9 e, 1:10 s, 1:9 s, 2:10 q, 2:7 e, 3:8 e | 3:7 e., 3:7 s, 1:7 e, 1:9 s, 1:7 s, 2:9 q, 2:6 e, 4:7 e | 4:5 e., 4:5 s, 2:5 e, 2:7 s, 2:5 s, 3:7 q, 4:8 e, 3:5 e | 3:5 e., 3:5 s, 1:5 e, 1:7 s, 1:5 s, 2:7 q, 3:8 e, 3:7 e | 3:8 e., 3:8 s, 1:9 e, 1:10 s, 1:9 s, 2:10 q, 2:7 e, 3:8 e | 3:7 e., 3:7 s, 1:7 e, 1:9 s, 1:7 s, 2:9 q, 2:6 e, 4:7 e | 4:5 w"
+check = { window = 100 }

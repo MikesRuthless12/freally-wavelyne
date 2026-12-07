@@ -1,0 +1,101 @@
+day = 81
+title = "The A shape, minor: B minor"
+minutes = 25
+gate = "bm-g-d-a"
+
+[[step]]
+kind = "review"
+item = "day-080/am-g-f-e"
+text = "Warm up: Am, G, F and E, the E shape sliding down."
+
+[[step]]
+kind = "read"
+text = """
+The second movable shape comes from the open **Am**, and its root is on **string 5**. Finger the open Am a new way: the **middle finger on string 2** at the first fret, the **ring finger on string 4** and the **little finger on string 3**, both at the second.
+
+Move that shape up two frets and lay your **index finger across strings 5 to 1 at the second fret**: a barre, standing in for the nut, as in the E shape. That's **B minor**, from the **A shape**. The note under the index on string 5 names the chord.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Strum it from **string 5 to string 1**. The barre presses only two strings that ring, 5 and 1; the other three fingers do the rest, so the barre can be lighter than in the E shape, as long as string 1 rings clear under it. Let the **tip of your index** lean lightly against string 6 so it stays quiet: if the strum catches it, you'll hear only a soft thud.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bm-shape"
+view = "front"
+text = "B minor from the A shape: the index barred across strings 5 to 1 at the second fret, three fingers above it."
+
+[[step]]
+kind = "try"
+exercise = "bm-shape"
+text = "Set the shape and strum strings 5 to 1. Check that each of the five rings, string 1 especially."
+
+[[step]]
+kind = "read"
+text = """
+The shape moves like the E shape. With the index at the **third fret** of string 5, it's **C minor**; at the **fifth fret**, **D minor**. Slide it between the three and keep the fingers' shape set as you go.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "minor-moves"
+text = "B minor, C minor, D minor and back to C minor, a bar each."
+
+[[step]]
+kind = "break"
+text = "Put the guitar down and stretch your fingers back gently with the other hand, one by one."
+
+[[step]]
+kind = "read"
+text = """
+Now B minor in a song's company: **Bm, G, D, A**, the other three open chords you know. It's a progression in D major that starts on its minor chord, and it turns up in pop and rock again and again.
+
+From Bm to the open G the whole hand moves down toward the nut; look at G's lowest note on string 6 before you leave Bm.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "bm-g-d-a"
+text = "Bm, G, D, A, a chord a bar, the strum down, down-up, up-down-up."
+
+[[step]]
+kind = "perform"
+exercise = "bm-g-d-a"
+text = "One take, twice round the four chords."
+
+[[step]]
+kind = "read"
+text = """
+That's the A shape in minor, rooted on string 5. Tomorrow its major form, and a song in F made only of barre chords.
+"""
+
+[[exercise]]
+id = "bm-shape"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1 | 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1 | 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1 | 5:2+4:4+3:4+2:3+1:2 w 1+3+4+2+1"
+check = { window = 100 }
+
+[[exercise]]
+id = "minor-moves"
+tempo = 60
+meter = [4, 4]
+click = "all"
+picking = "strum"
+tab = "5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1 | 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1, 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1, 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1, 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1 | 5:5+4:7+3:7+2:6+1:5 q 1+3+4+2+1, 5:5+4:7+3:7+2:6+1:5 q 1+3+4+2+1, 5:5+4:7+3:7+2:6+1:5 q 1+3+4+2+1, 5:5+4:7+3:7+2:6+1:5 q 1+3+4+2+1 | 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1, 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1, 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1, 5:3+4:5+3:5+2:4+1:3 q 1+3+4+2+1 | 5:2+4:4+3:4+2:3+1:2 w 1+3+4+2+1"
+check = { window = 100 }
+
+[[exercise]]
+id = "bm-g-d-a"
+tempo = 64
+meter = [4, 4]
+click = "all"
+picking = "strum"
+ladder = { from = 60, to = 76, step = 4 }
+tab = "5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 q 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0, 5:0+4:2+3:2+2:2+1:0 e 0+1+2+3+0 | 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 q 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1, 5:2+4:4+3:4+2:3+1:2 e 1+3+4+2+1 | 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 q 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3, 6:3+5:2+4:0+3:0+2:0+1:3 e 2+1+0+0+0+3 | 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 q 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2, 4:0+3:2+2:3+1:2 e 0+1+3+2 | 5:0+4:2+3:2+2:2+1:0 w 0+1+2+3+0"
+check = { window = 100 }

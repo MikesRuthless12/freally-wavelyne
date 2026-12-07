@@ -1,0 +1,74 @@
+day = 135
+title = "Without the click: centred"
+minutes = 25
+gate = "centred-dembow"
+
+[[step]]
+kind = "read"
+text = """
+Once the spread is small, look at the average. *Early* means you're rushing, usually in the busiest places: the fills and the sixteenths. *Late* means you're dragging, usually in the gaps, waiting too long for the next hit.
+
+Nudge the whole groove, not one hit. If you're early, lean back: relax the hand that's hurrying and let every hit come a hair later. If you're late, think ahead to the next beat and move a little sooner.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Two styles today, both with the count-in only. Drum & bass can rush: the kick on the “e” tugs everything forward. The dembow can drag, its four steady kicks settling back. Learn which way you lean, and you're halfway to fixing it.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "centred-two-step"
+text = "Drum & bass, count-in only. Then read the average: early, late, or on the grid?"
+
+[[step]]
+kind = "break"
+text = "Stand up and nod along on the slow count for a few bars, then sit back down."
+
+[[step]]
+kind = "timed"
+exercise = "centred-dembow"
+text = "The dembow, count-in only, a little faster each time you pass. Aim for the grid."
+
+[[step]]
+kind = "perform"
+exercise = "centred-dembow"
+text = "One take. Steady, then centred."
+
+[[step]]
+kind = "read"
+text = """
+Steady and centred: when both numbers are small, the time is yours. Tomorrow, the strictest test of all: the linear groove with no click.
+"""
+
+[[exercise]]
+id = "centred-two-step"
+tempo = 85
+meter = [4, 4]
+click = "first"
+fingers = "full"
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. x... .x.. | x... .x.. .x.. .x.."
+snare = "..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x. | ..x. ..x. ..x. ..x."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... ...."
+
+[[exercise]]
+id = "centred-dembow"
+tempo = 92
+meter = [4, 4]
+click = "first"
+fingers = "full"
+ladder = { from = 84, to = 92, step = 4 }
+check = { window = 80 }
+
+[exercise.pads]
+steps = 16
+kick  = "x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... x... x... x... | x... .... .... ...."
+snare = "...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x xxxx | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x ..x. | ...x ..x. ...x xxxx | .... .... .... ...."
+hat   = "..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | ..x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. x.x. x.x. | x.x. x.x. .... .... | .... .... .... ...."
+crash = "x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... .... | .... .... .... .... | .... .... .... .... | .... .... .... .... | x... .... .... ...."

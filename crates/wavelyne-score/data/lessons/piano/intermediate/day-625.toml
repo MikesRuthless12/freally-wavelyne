@@ -1,0 +1,71 @@
+day = 625
+title = "Cadences in A and E; Silent Night in E"
+minutes = 25
+gate = "silent-e625"
+
+[[step]]
+kind = "review"
+item = "day-624/cad624-d"
+text = "Warm up: the cadence in D."
+
+[[step]]
+kind = "try"
+exercise = "cad625-a"
+text = "A, E7, A."
+
+[[step]]
+kind = "try"
+exercise = "cad625-e"
+text = "E, B7, E: the new key."
+
+[[step]]
+kind = "read"
+text = "Silent Night is in 6/8, and today it's moved up into E major. Its rocking rhythm is a dotted quarter, then an eighth and a quarter: long, short-long. Watch the four sharps: the key signature carries them for you, but your fingers have to find them."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "try"
+exercise = "silent-e625-rh"
+text = "Silent Night in E, right hand."
+
+[[step]]
+kind = "try"
+exercise = "silent-e625"
+text = "Both hands, with the pedal."
+
+[[exercise]]
+id = "cad625-a"
+tempo = 60
+meter = [4, 4]
+right = "A3+C#4+E4 h 1+3+5, G#3+D4+E4 h 1+4+5 | A3+C#4+E4 w 1+3+5"
+left = "A2 h 1, E2 h 5 | A2 w 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "cad625-e"
+tempo = 60
+meter = [4, 4]
+right = "E4+G#4+B4 h 1+3+5, D#4+A4+B4 h 1+4+5 | E4+G#4+B4 w 1+3+5"
+left = "E3 h 1, B2 h 5 | E3 w 1"
+check = { window = 70, spread = 50 }
+
+[[exercise]]
+id = "silent-e625-rh"
+tempo = 60
+shift = 4
+classic = "silent-night"
+bars = [1, 12]
+hands = "right"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "silent-e625"
+tempo = 56
+shift = 4
+classic = "silent-night"
+bars = [1, 12]
+hands = "both"
+check = { window = 80, balance = 8, pedal = "legato" }

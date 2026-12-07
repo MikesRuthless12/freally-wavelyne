@@ -1,0 +1,48 @@
+day = 32
+title = "Levelling the melody"
+minutes = 25
+gate = "levelled"
+
+[[step]]
+kind = "read"
+text = """
+A melody played with feeling has loud notes and soft ones. In a mix that can be a problem: set the fader for the loud notes and the soft ones vanish under the chords; set it for the soft ones and the loud ones jump out.
+
+A compressor levels it. Set it so the loudest notes are turned down by about 3 to 6 dB and the soft ones not at all, then raise the fader so the whole melody sits higher. The soft notes are now audible, and the loud ones no longer poke out. The light's reading tells you how much is being taken off: aim for 3 to 6 dB on the loudest notes.
+"""
+
+[[step]]
+kind = "make"
+id = "balance"
+tool = "mixer"
+text = "Balance and pan the loop with the compressors off, the melody first."
+start = { style = "country-pop", seed = 32, bars = 8 }
+targets = ["lead:melody:2", "peak-db:-6"]
+
+[[step]]
+kind = "make"
+id = "levelled"
+tool = "mixer"
+text = "Switch on the melody's compressor and set Threshold and Ratio so its loudest notes lose 3 to 6 dB. Then set its fader so it still leads by at least 2 LU."
+start = { style = "country-pop", seed = 32, bars = 8 }
+targets = ["comp:melody", "lead:melody:2"]
+
+[[step]]
+kind = "break"
+text = "Two minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "soft-notes"
+tool = "mixer"
+text = "Listen only to the melody's softest notes, first with the compressor on, then off with its C key. Which version lets you follow every note?"
+minutes = 3
+start = { style = "country-pop", seed = 32, bars = 8 }
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "settings"
+tool = "notebook"
+text = "Write your Threshold and Ratio, and how many decibels the loudest notes lost."
+targets = ["words:10"]

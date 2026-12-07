@@ -1,0 +1,48 @@
+day = 115
+title = "Progressions in D"
+minutes = 25
+gate = "prog-d"
+
+[[step]]
+kind = "review"
+item = "day-114/clap-two-bars-elem"
+text = "Warm up: two-bar rhythms."
+
+[[step]]
+kind = "read"
+text = """
+D major, a key with two sharps. Home is D, IV is G, V is A, vi is B minor and ii is E minor. The bass line sits in the octave from the D just below Middle C.
+
+A strategy for any key: before naming notes, name each chord's job. Home (I), stepping away (IV, ii), leaning back (V), the minor shadow (vi). Once you have the jobs in order, the bass notes follow from the key.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "prog-d"
+memory = true
+text = "Listen to a few progressions in D."
+
+[[step]]
+kind = "ask"
+exercise = "prog-d"
+text = "Play each bass line back, in D."
+
+[[step]]
+kind = "break"
+text = "Stand, stretch your arms, and sit back down."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four-g-wide"
+text = "Four-bar tunes in G with eighths, from G up to F sharp. The first note of each bar is lit."
+
+[[exercise]]
+id = "prog-d"
+tempo = 72
+ear = { kind = "progression", seed = 1151, count = 4, key = "D", progressions = ["I IV V I", "I vi IV V", "I V vi IV", "ii V I"], range = ["A2", "A5"] }
+
+[[exercise]]
+id = "tune-four-g-wide"
+tempo = 76
+given = "first"
+ear = { kind = "melody", seed = 1152, count = 3, bars = 4, span = 7, lengths = ["q", "e", "h"], key = "G" }

@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "bassline-2000s-140-pitched-vocal-chop",
+  "type": "producer",
+  "name": "Bassline 2000s · 140 BPM · pitched vocal chop",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "bassline"
+  ],
+  "era": "2001–present",
+  "genres": [
+    "bassline",
+    "garage",
+    "house"
+  ],
+  "relatedGenres": [
+    "bassline",
+    "uk-garage",
+    "house",
+    "uk-underground"
+  ],
+  "confidence": "high",
+  "session": {
+    "bpm": {
+      "min": 128,
+      "max": 142,
+      "mode": 140
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0
+      }
+    },
+    "percs": {
+      "lanes": [
+        "shaker",
+        "rim"
+      ]
+    }
+  },
+  "bassline": {
+    "glideProb": 0.45,
+    "anticipationProb": 0.5
+  },
+  "melody": {
+    "timbreHint": "pitched_vocal_chop",
+    "densityPerBar": [
+      3,
+      7
+    ],
+    "emptyBarBias": 0.22
+  },
+  "chords": {
+    "maxChords": 2
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": 8,
+      "verse": 16,
+      "hook": 16,
+      "bridge": 8,
+      "outro": 8
+    }
+  },
+  "modes": [
+    {
+      "name": "classic",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 137,
+          "max": 142,
+          "mode": 140
+        }
+      }
+    },
+    {
+      "name": "modern",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 128,
+          "max": 132,
+          "mode": 130
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+day = 166
+title = "Disco slap"
+minutes = 25
+gate = "disco-slap"
+
+[[step]]
+kind = "review"
+item = "day-165/dead-notes"
+text = "Warm up: the dead-note groove."
+
+[[step]]
+kind = "read"
+text = """
+Disco runs at dance tempo, often well over a hundred beats a minute, and slapped octaves are its bass sound. At that speed the motion must be small and loose: the forearm barely turns, the thumb bounces, the finger pops with a short flick.
+
+First, pumping octaves in eighths on **Am** and **Dm**, thumb–pop, thumb–pop, as even as a machine.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "disco-pump"
+view = "front"
+text = "Pumping octaves on Am and Dm."
+
+[[step]]
+kind = "timed"
+exercise = "disco-pump"
+text = "In time, climbing toward dance tempo. Stay loose."
+
+[[step]]
+kind = "break"
+text = "Put the bass down and shake out your forearm."
+
+[[step]]
+kind = "read"
+text = """
+The disco groove adds a flourish at the end of each bar: two quick slaps and two quick pops, sixteenths, kicking into the next chord. **Am, Dm, G, C**, twice. The flourish should sparkle without rushing.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "disco-slap"
+view = "front"
+text = "The disco slap groove."
+
+[[step]]
+kind = "timed"
+exercise = "disco-slap"
+text = "In time, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "disco-slap"
+text = "One take, on the dance floor."
+
+[[step]]
+kind = "read"
+text = """
+That's Day 166: disco slap. Tomorrow, smooth R&B slap.
+"""
+
+[[exercise]]
+id = "disco-pump"
+tempo = 92
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 84, to = 116, step = 4 }
+bass = "4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop | 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop | 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop | 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop | 4:5 w 1 T"
+check = { window = 90 }
+
+[[exercise]]
+id = "disco-slap"
+tempo = 100
+meter = [4, 4]
+click = "two-four"
+picking = "slap"
+ladder = { from = 92, to = 124, step = 4 }
+bass = "4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 s 4 pop, 2:7 s 4 pop | 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 s 1 T, 3:5 s 1 T, 1:7 s 4 pop, 1:7 s 4 pop | 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 s 1 T, 4:3 s 1 T, 2:5 s 4 pop, 2:5 s 4 pop | 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 s 1 T, 3:3 s 1 T, 1:5 s 4 pop, 1:5 s 4 pop | 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 e 1 T, 2:7 e 4 pop, 4:5 s 1 T, 4:5 s 1 T, 2:7 s 4 pop, 2:7 s 4 pop | 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 e 1 T, 1:7 e 4 pop, 3:5 s 1 T, 3:5 s 1 T, 1:7 s 4 pop, 1:7 s 4 pop | 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 e 1 T, 2:5 e 4 pop, 4:3 s 1 T, 4:3 s 1 T, 2:5 s 4 pop, 2:5 s 4 pop | 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 e 1 T, 1:5 e 4 pop, 3:3 s 1 T, 3:3 s 1 T, 1:5 s 4 pop, 1:5 s 4 pop | 4:5 w 1 T"
+check = { window = 90 }

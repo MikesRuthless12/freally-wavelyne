@@ -1,0 +1,40 @@
+day = 108
+title = "A song in a week: the shape"
+minutes = 30
+gate = "shape8"
+
+[[step]]
+kind = "read"
+text = """
+Day three: the shape. Decide in a minute whether song 8 wants a pre-chorus, a post-chorus, or neither; it always gets a bridge before its last chorus this time, and its chorus within the first minute.
+
+Write the bridge straight after arranging, while the whole song is in your ears: four lines that say what nothing else in the song says.
+"""
+
+[[step]]
+kind = "make"
+id = "shape8"
+tool = "lyrics"
+text = "Arrange song 8 — verses, choruses, any pre- or post-chorus, and an 8-bar Bridge before the last chorus — and write the bridge's four lines."
+minutes = 15
+start = { style = "dance-pop", seed = 888, song = true }
+targets = ["form:verse-chorus-bridge", "grade:hookReturns", "grade:chorusEarly", "lines:bridge:4"]
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and come back to play it through."
+
+[[step]]
+kind = "make"
+id = "first-listen"
+tool = "song"
+text = "Play song 8 from start to end, once, without stopping."
+minutes = 4
+targets = ["timer"]
+
+[[step]]
+kind = "make"
+id = "fix-list"
+tool = "notebook"
+text = "Add the fixes that playing it through brought up, a line each."
+targets = ["items:1"]

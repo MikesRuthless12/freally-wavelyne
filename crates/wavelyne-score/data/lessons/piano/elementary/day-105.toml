@@ -1,0 +1,48 @@
+day = 105
+title = "Review: F major and hands together"
+minutes = 25
+review = true
+gate = "walking"
+
+[[step]]
+kind = "read"
+text = """
+Review Day. This week: F major over two octaves, and your first scales with both hands going the same way.
+"""
+
+[[step]]
+kind = "review"
+item = "day-099/f-two-rh"
+text = "F major two octaves, right hand."
+
+[[step]]
+kind = "review"
+item = "day-100/f-two-lh"
+text = "F major two octaves, left hand."
+
+[[step]]
+kind = "review"
+item = "day-103/c-together-eighths"
+text = "C major hands together in eighths."
+
+[[step]]
+kind = "review"
+item = "due"
+text = "And one older item that is due."
+
+[[step]]
+kind = "break"
+text = "A short break."
+
+[[step]]
+kind = "perform"
+exercise = "walking"
+text = "Perform Two Hands Walking."
+
+[[exercise]]
+id = "walking"
+tempo = 76
+meter = [4, 4]
+right = "C4 e 1, D4 e 2, E4 e 3, F4 e 1, G4 e 2, A4 e 3, B4 e 4, C5 e 5 | G4 h 3, E4 h 1 | F4 q 2, A4 q 4, G4 q 3, F4 q 2 | E4 w 1 | C5 e 5, B4 e 4, A4 e 3, G4 e 2, F4 e 1, E4 e 3, D4 e 2, C4 e 1 | E4 q 3, G4 q 5, F4 q 4, D4 q 2 | E4 q 3, D4 q 2, F4 q 4, D4 q 2 | C4 w 1"
+left = "C3 e 5, D3 e 4, E3 e 3, F3 e 2, G3 e 1, A3 e 3, B3 e 2, C4 e 1 | C3+G3 w 5+1 | C3+A3 h 5+1, B2+G3 h 5+1 | C3+G3 w 5+1 | C4 e 1, B3 e 2, A3 e 3, G3 e 1, F3 e 2, E3 e 3, D3 e 4, C3 e 5 | C3+G3 w 5+1 | B2+G3 w 5+1 | C3+G3 w 5+1"
+check = { window = 80, spread = 50 }

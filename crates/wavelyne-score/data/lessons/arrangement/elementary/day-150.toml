@@ -1,0 +1,53 @@
+day = 150
+title = "Final project: the lines"
+minutes = 30
+gate = "lines"
+
+[[step]]
+kind = "read"
+text = """
+Next the lines above the engine: the melody and the counter. Decide where the melody stands alone and where it's doubled or harmonised. Decide where the counter rests, where it answers in the gaps, where it moves against the melody, and where it leads.
+
+A line that rests early makes its arrival count later.
+"""
+
+[[step]]
+kind = "make"
+id = "plan"
+tool = "notebook"
+text = "Write the lines plan in three lines: where the melody is single, doubled or harmonised; where the counter rests, answers or leads; and which section gets the most lines at once."
+targets = ["items:3"]
+
+[[step]]
+kind = "make"
+id = "lines"
+tool = "song"
+text = "Carry on with your final song and make its lines follow the plan, recording or drawing the counter where it needs a new part. Check wants more parts in the first hook than the first verse, and a part that sits out between two sections it plays in."
+start = { style = "pop-2020s", seed = 148, song = true }
+minutes = 12
+targets = ["more-parts:hook:verse", "drop-out"]
+
+[[step]]
+kind = "break"
+text = "Stand up and shake out your hands."
+
+[[step]]
+kind = "read"
+text = """
+Count the elements in your fullest section. Remember that a doubled line counts once, because it shares one rhythm. If more than four compete at once, the ear stops following any of them. Merge two into one rhythm, or take one out.
+"""
+
+[[step]]
+kind = "make"
+id = "count"
+tool = "song"
+text = "Count the elements in your fullest section and, if more than four compete, merge or remove one; keep the hook above the verse."
+minutes = 5
+targets = ["energy:hook:verse"]
+
+[[step]]
+kind = "make"
+id = "note"
+tool = "notebook"
+text = "Save a version called 'Final — lines'. One line: how many elements play in your fullest section now?"
+targets = ["items:1"]

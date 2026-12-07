@@ -1,0 +1,321 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "pop-2000s-120-acoustic-piano",
+  "type": "artist",
+  "name": "Pop 2000s · 120 BPM · acoustic piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "pop-2000s"
+  ],
+  "era": "2007-present",
+  "genres": [
+    "pop",
+    "pop-2000s",
+    "pop-rock",
+    "soul",
+    "singer-songwriter"
+  ],
+  "relatedGenres": [
+    "pop-2000s",
+    "pop-60s-70s"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 102,
+      "max": 133,
+      "mode": 120
+    },
+    "keys": {
+      "values": [
+        "C",
+        "F",
+        "Db",
+        "Bb",
+        "A",
+        "D"
+      ],
+      "weights": [
+        3,
+        2,
+        2,
+        1,
+        1,
+        1
+      ]
+    },
+    "scales": {
+      "values": [
+        "major"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "humanize": {
+      "quantizeStrength": 0.85,
+      "velocityVar": 0.16,
+      "timingJitterMs": {
+        "kick": 4,
+        "snare": 5,
+        "clap": 6,
+        "closedHat": 5
+      }
+    }
+  },
+  "drums": {
+    "kick": {
+      "densityPerBar": [
+        4,
+        5
+      ],
+      "anchors": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "syncopation": 0.1,
+      "offbeat8thShare": 0.05
+    },
+    "snare": {
+      "stack": [
+        "snare",
+        "clap"
+      ],
+      "layerClapOffsetMs": [
+        4,
+        10
+      ]
+    },
+    "hihat": {
+      "rolls": {
+        "freqPerBar": 0
+      }
+    },
+    "percs": {
+      "lanes": [
+        "perc"
+      ],
+      "densityPerBar": [
+        2,
+        4
+      ],
+      "placement": "any",
+      "gainOffsetDb": -12
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 8,
+      "snareRollLadder": false
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "I",
+          "IV",
+          "ii",
+          "V"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "V",
+          "vi",
+          "IV"
+        ],
+        "weight": 4
+      },
+      {
+        "roman": [
+          "I",
+          "vi"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "IV",
+          "I",
+          "V",
+          "vi"
+        ],
+        "weight": 2
+      },
+      {
+        "roman": [
+          "I",
+          "vi",
+          "IV",
+          "V"
+        ],
+        "weight": 3
+      },
+      {
+        "roman": [
+          "vi",
+          "IV",
+          "I",
+          "V"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "I",
+          "iii",
+          "vi",
+          "IV"
+        ],
+        "weight": 1
+      },
+      {
+        "roman": [
+          "ii",
+          "V",
+          "I"
+        ],
+        "weight": 1
+      }
+    ],
+    "maxChords": 5,
+    "extensions": {
+      "triad": 0.5,
+      "seventh": 0.38,
+      "ninth": 0.12
+    },
+    "timbreHint": "grand_piano"
+  },
+  "melody": {
+    "register": [
+      53,
+      75
+    ],
+    "structure": "long_arc",
+    "contour": {
+      "riff": 0.3,
+      "descend": 0.25,
+      "arch": 0.45
+    },
+    "chordToneBias": 0.62,
+    "timbreHint": "acoustic_piano"
+  },
+  "bassline": {
+    "followRootsProb": 0.6,
+    "passingTones": [
+      "M3",
+      "P5",
+      "M2"
+    ],
+    "timbreHint": "electric_bass"
+  },
+  "countermelody": {
+    "timbreHint": "backing_vocal_stack"
+  },
+  "modes": [
+    {
+      "name": "piano pop",
+      "weight": 3
+    },
+    {
+      "name": "ballad",
+      "weight": 2,
+      "session": {
+        "bpm": {
+          "min": 69,
+          "max": 93,
+          "mode": 80
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            1,
+            2
+          ],
+          "anchors": [
+            "1"
+          ],
+          "fourOnFloorInChorus": false
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.1
+        }
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "IV",
+              "ii",
+              "V"
+            ],
+            "weight": 3
+          },
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 2
+          },
+          {
+            "roman": [
+              "vi",
+              "IV",
+              "I",
+              "V"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "I",
+              "vi",
+              "IV",
+              "V"
+            ],
+            "weight": 1
+          },
+          {
+            "roman": [
+              "IV",
+              "I",
+              "V",
+              "vi"
+            ],
+            "weight": 1
+          }
+        ],
+        "extensions": {
+          "triad": 0.35,
+          "seventh": 0.45,
+          "ninth": 0.2
+        }
+      },
+      "bassline": {
+        "followRootsProb": 0.88
+      },
+      "arrangement": {
+        "sectionRules": {
+          "verse": {
+            "parts": [
+              "chords",
+              "melody",
+              "bass"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

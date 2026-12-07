@@ -1,0 +1,117 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "jungle-1990s-165-cinematic-strings",
+  "type": "artist",
+  "name": "Jungle 1990s · 165 BPM · cinematic strings",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "jungle"
+  ],
+  "era": "1992-2020",
+  "genres": [
+    "jungle",
+    "dnb",
+    "breakbeat",
+    "electronic"
+  ],
+  "relatedGenres": [
+    "jungle",
+    "liquid-dnb",
+    "neurofunk"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 158,
+      "max": 172,
+      "mode": 165
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "dorian"
+      ],
+      "weights": [
+        4,
+        3
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "ghost": {
+        "prob": 0.5
+      }
+    },
+    "percs": {
+      "lanes": [
+        "ride",
+        "rideBell",
+        "rim",
+        "shaker",
+        "conga",
+        "perc"
+      ],
+      "densityPerBar": [
+        4,
+        9
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 4,
+      "bigEveryBars": 8
+    }
+  },
+  "bassline": {
+    "followRootsProb": 0.95,
+    "register": [
+      24,
+      38
+    ],
+    "glideProb": 0.15,
+    "anticipationProb": 0.2,
+    "cellShapes": [
+      [
+        "1"
+      ]
+    ]
+  },
+  "melody": {
+    "register": [
+      58,
+      84
+    ],
+    "structure": "long_arc",
+    "articulation": "legato",
+    "phraseBars": {
+      "values": [
+        8,
+        16
+      ],
+      "weights": [
+        3,
+        2
+      ]
+    },
+    "timbreHint": "cinematic_strings"
+  },
+  "countermelody": {
+    "registerOffset": 12
+  },
+  "chords": {
+    "extensions": {
+      "triad": 0.15,
+      "seventh": 0.45,
+      "ninth": 0.4
+    },
+    "voicing": {
+      "style": "open",
+      "register": [
+        46,
+        82
+      ],
+      "topVoiceStepwise": true
+    }
+  }
+}

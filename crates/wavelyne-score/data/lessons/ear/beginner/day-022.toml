@@ -1,0 +1,60 @@
+day = 22
+title = "Four notes from home"
+minutes = 20
+gate = "tune-four"
+
+[[step]]
+kind = "review"
+item = "day-021/three-lower"
+text = "Warm up: a step, a skip or a fifth, lower down."
+
+[[step]]
+kind = "read"
+text = """
+Today's tunes are four quarter notes long, and they can reach one note further: from C up to F. The first and last notes are home; the two in the middle are the puzzle.
+
+A good habit starts here. While the tune plays, sing along with it silently. When it stops, sing it once more in your head before you touch a key. Your inner voice holds the tune while your fingers go and find it.
+"""
+
+[[step]]
+kind = "try"
+exercise = "four-note-tunes"
+text = "Four tunes of four notes. Sing each one in your head as you play it."
+
+[[step]]
+kind = "watch"
+exercise = "tune-four"
+memory = true
+text = "Listen to a few four-note tunes."
+
+[[step]]
+kind = "ask"
+exercise = "tune-four"
+text = "Play each tune back: home, two notes, home."
+
+[[step]]
+kind = "break"
+text = "Look out of a window, or across the room, for a few seconds. Let your eyes and ears rest."
+
+[[step]]
+kind = "ask"
+exercise = "third-on-a"
+text = "Major or minor on the A below Middle C: C sharp for major, C for minor."
+
+[[exercise]]
+id = "four-note-tunes"
+tempo = 66
+meter = [4, 4]
+right = "C4 q 1, D4 q 2, E4 q 3, C4 q 1 | C4 q 1, E4 q 3, F4 q 4, C4 q 1 | C4 q 1, D4 q 2, D4 q 2, C4 q 1 | C4 q 1, F4 q 4, E4 q 3, C4 q 1"
+check = { window = 150 }
+
+[[exercise]]
+id = "tune-four"
+tempo = 72
+given = "first"
+ear = { kind = "melody", seed = 221, count = 6, bars = 1, span = 4, lengths = ["q"] }
+
+[[exercise]]
+id = "third-on-a"
+tempo = 72
+ear = { kind = "third", seed = 222, count = 6, qualities = ["major", "minor"], range = ["A3", "E5"] }

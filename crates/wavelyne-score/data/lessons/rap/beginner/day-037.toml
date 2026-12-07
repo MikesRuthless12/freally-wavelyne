@@ -1,0 +1,59 @@
+day = 37
+title = "Triplets: three to a beat"
+minutes = 30
+gate = "triplet-bars"
+
+[[step]]
+kind = "review"
+item = "day-036/trap-eighths"
+text = "Warm up: eighths at 140."
+
+[[step]]
+kind = "read"
+text = """
+A **triplet** splits a beat into three equal parts: *one-trip-let, two-trip-let*. A triplet flow rolls; it has a bounce that eighths and sixteenths do not, and over trap drums it is one of the style's signature sounds.
+
+Words fall naturally into triplets when they come in threes: *PICK it up, PUT it down, KEEP it mov-ING*. Each beat gets three syllables, the first one stressed.
+
+On the grid, a triplet does not line up with the sixteenth cells: its three syllables spread evenly across a beat's four cells. So a triplet bar always reads a little off the sixteenth grid in the pocket readout. That is expected.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "triplets"
+text = "*Pick it up, put it down, keep it moving*, then *round and round, up and down, go*: three taps to each beat."
+
+[[step]]
+kind = "try"
+exercise = "triplets"
+text = "Tap it at your own pace, saying *one-trip-let* under your breath if the words get in the way."
+
+[[step]]
+kind = "timed"
+exercise = "triplets"
+text = "Now in time; the tempo climbs as you get it right."
+
+[[step]]
+kind = "make"
+id = "triplet-bars"
+tool = "flow"
+text = "Add bars 5 to 8 to Song 2's verse in triplets, three syllables to a beat for most of each bar, carrying on from bars 1 to 4; tap all eight."
+start = { style = "trap", seed = 3, song = true }
+targets = ["lines:verse:8", "syllables:6:12", "fits"]
+
+[[step]]
+kind = "break"
+text = "Shake out your hand; triplets at this speed are hard work."
+
+[[step]]
+kind = "read"
+text = """
+Play the eight bars and listen for the moment at bar 5 where the eighths turn into triplets. That moment is a **flow switch**, and it is the subject of the rest of the week. Save a version called *Song 2, bars 1 to 8*.
+"""
+
+[[exercise]]
+id = "triplets"
+tempo = 140
+ladder = { from = 110, to = 140, step = 10 }
+rhythm = { key = "C4", pattern = "t t t t t t t t t q | t t t t t t q rq" }
+check = { window = 60 }

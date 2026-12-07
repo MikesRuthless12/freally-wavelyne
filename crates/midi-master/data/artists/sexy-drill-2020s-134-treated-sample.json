@@ -1,0 +1,126 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "sexy-drill-2020s-134-treated-sample",
+  "type": "artist",
+  "name": "Sexy Drill 2020s · 134 BPM · treated sample",
+  "aliases": [],
+  "tier": "standard",
+  "extends": [
+    "sexy-drill"
+  ],
+  "era": "2022-present",
+  "genres": [
+    "rap",
+    "drill",
+    "rnb"
+  ],
+  "relatedGenres": [
+    "sexy-drill",
+    "ny-drill",
+    "rnb-2000s"
+  ],
+  "confidence": "low",
+  "session": {
+    "bpm": {
+      "min": 130,
+      "max": 140,
+      "mode": 134
+    },
+    "halfTime": true
+  },
+  "drums": {
+    "hihat": {
+      "base": "tresillo",
+      "continuous": true,
+      "fillDensity": 0.2,
+      "velocities": {
+        "main": [
+          0.5,
+          0.68
+        ],
+        "ghost": [
+          0.24,
+          0.38
+        ]
+      },
+      "rolls": {
+        "positions": [
+          "phrase_end"
+        ],
+        "freqPerBar": 0.08,
+        "velocityRamp": true
+      }
+    },
+    "percs": {
+      "lanes": [
+        "snap",
+        "perc"
+      ],
+      "densityPerBar": [
+        0,
+        1
+      ]
+    },
+    "bass808": {
+      "role": "bassline",
+      "sustain": "legato",
+      "distortion": "light",
+      "melodicallyIndependent": false,
+      "slideProb": 0.3,
+      "slidesPer4Bars": [
+        1,
+        2
+      ],
+      "slidePositions": [
+        "phrase_end"
+      ]
+    },
+    "fills": {
+      "smallEveryBars": 8,
+      "bigEveryBars": 16,
+      "snareRollLadder": false
+    }
+  },
+  "melody": {
+    "phraseBars": {
+      "values": [
+        2,
+        4
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "timbreHint": "treated_sample"
+  },
+  "countermelody": {
+    "registerOffset": -12
+  },
+  "bassline": {
+    "rhythm": "mirror_kick",
+    "followRootsProb": 0.95,
+    "glideProb": 0.3
+  },
+  "arrangement": {
+    "sectionBars": {
+      "intro": [
+        16,
+        32
+      ],
+      "verse": [
+        12,
+        16
+      ],
+      "hook": 8
+    },
+    "transitions": {
+      "fillBeforeSection": false,
+      "dropOutBeats": {
+        "prob": 0.35,
+        "beats": 4
+      },
+      "switchUpProb": 0
+    }
+  }
+}

@@ -19,13 +19,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { isTestFile, walk } from '../test/files';
 
-import { declarationsIn, readTokensCss } from '../styles/tokens.parse';
+import { declarationsIn, readTokensCss, themeDeclarations } from '../styles/tokens.parse';
 
 import {
   DEFAULTS,
+  KEY_COLUMN_MIN,
   PANEL_IDS,
   SPLIT_IDS,
   parsePreferences,
+  splitMin,
   resetPreferencesForTest,
   usePreferences,
 } from './preferences';
@@ -104,6 +106,80 @@ describe('the stored document is untrusted', () => {
   });
 });
 
+describe('the export settings a pre-release install carries', () => {
+  /**
+   * ⛔⛔ **AN INSTALL THAT PREDATES THE DEFAULT CHANGE STILL EXPORTS STEMS.**
+   *
+   * ▶ `Writes::default()` was master-only until 2026-09-17, when it became all
+   * three — the companion folder is the only export this product has, and stems
+   * and MIDI are its whole specification.
+   *
+   * ⛔ **`update()` persists every key of `DEFAULTS`**, so the first time a
+   * producer changed their theme the old triple was written to disk — and a
+   * stored value beats a default. Without the migration, an install that
+   * predates the change would silently begin writing a companion folder holding
+   * one mixed file, which is exactly the stuck § F-29 exists to prevent.
+   *
+   * ⚠ This is the case that proves the migration runs. Delete it with the
+   * migration at v1.0.0.
+   */
+  it('⛔⛔ migrates the master-only default nobody chose', () => {
+    const read = parsePreferences({
+      export: {
+        ...DEFAULTS.export,
+        writes: { master: true, stems: false, midi: false },
+      },
+    });
+    expect(read.export.writes).toEqual({ master: true, stems: true, midi: true });
+  });
+
+  /**
+   * ⚠ **And it touches nothing else.** A producer who unticked the master, or
+   * who has stems on and MIDI off, made a real choice — the migration is keyed
+   * on the exact old triple for that reason.
+   */
+  it('⚠ leaves any other combination exactly as it was', () => {
+    for (const writes of [
+      { master: false, stems: true, midi: true },
+      { master: true, stems: true, midi: false },
+      { master: false, stems: false, midi: false },
+      { master: true, stems: false, midi: true },
+    ]) {
+      const read = parsePreferences({ export: { ...DEFAULTS.export, writes } });
+      expect(read.export.writes, `${JSON.stringify(writes)} was rewritten`).toEqual(writes);
+    }
+  });
+
+  /**
+   * ⚠ **A document with no `export` block at all is the defaults**, which are
+   * all three — so a fresh install and a migrated one agree.
+   */
+  it('⚠ gives a document with no export block the current defaults', () => {
+    const read = parsePreferences({});
+    expect(read.export.writes).toEqual(DEFAULTS.export.writes);
+  });
+
+  /**
+   * ⛔⛔ **A PART OF THE EXPORT BLOCK IS READ AS ITSELF, THE REST AS THE DEFAULTS — the rule
+   * `prefs::export_settings_in` reads it by in Rust** (the closeout's release-window probe,
+   * 425.5b). ▶ This page writes only the parts that moved (`partsChanged`), so a fresh profile
+   * that chose a folder stored `"export": {"folder": "…"}` and nothing else. Read here, its
+   * missing `writes` came back master-only — stems and MIDI unticked in Settings ▸ Export —
+   * while Rust, reading every missing part as its default, wrote all three.
+   */
+  it('⛔⛔ reads a partial export block as the defaults with its own parts, as Rust does', () => {
+    expect(parsePreferences({ export: { folder: 'x' } }).export).toEqual({
+      ...DEFAULTS.export,
+      folder: 'x',
+    });
+    // ⚠ One level further: a `writes` holding one switch keeps the other two at their defaults.
+    expect(parsePreferences({ export: { writes: { stems: false } } }).export.writes).toEqual({
+      ...DEFAULTS.export.writes,
+      stems: false,
+    });
+  });
+});
+
 describe('the store', () => {
   it('starts at the defaults and not loaded', () => {
     expect(usePreferences.getState().panels).toEqual(DEFAULTS.panels);
@@ -131,12 +207,51 @@ describe('the two copies of the opening sizes agree', () => {
       room: '--room-width',
       editor: '--editor-height',
       mixer: '--mixer-height',
+      stage: '--stage-height',
+      patterns: '--patterns-height',
+      sheets: '--sheets-height',
+      lessons: '--lessons-width',
+      finalcheck: '--finalcheck-height',
     };
     for (const id of SPLIT_IDS) {
       expect(declared.get(property[id]), `${property[id]} is not declared`).toBeDefined();
       expect(declared.get(property[id]), `${property[id]} disagrees with DEFAULTS`).toBe(
         `${DEFAULTS.panelSizes[id]}px`,
       );
+    }
+  });
+});
+
+describe('a key column is never narrower than one key', () => {
+  it("holds KEY_COLUMN_MIN to the kit's key width and the column's padding", () => {
+    // ⛔ One key width in every app (owner, 2026-10-06). A column the splitter
+    // could drag narrower than one key would cut its keys off at the edge.
+    const kit = themeDeclarations('dark');
+    const px = (value: string | undefined) => Number(/^(\d+)px$/.exec(value ?? '')?.[1]);
+    const key = px(kit.get('--hard-key-w'));
+    const padding = px(kit.get('--space-4'));
+    expect(key).toBeGreaterThan(0);
+    expect(KEY_COLUMN_MIN).toBe(key + 2 * padding + 2);
+    // ⛔ The Lessons column (TASK-401) is a key column too: its course map and
+    // day player are command keys.
+    for (const id of ['explorer', 'room', 'lessons'] as const) {
+      expect(splitMin(id)).toBe(KEY_COLUMN_MIN);
+      // and every column opens wide enough for one
+      expect(DEFAULTS.panelSizes[id]).toBeGreaterThanOrEqual(KEY_COLUMN_MIN);
+    }
+  });
+});
+
+describe('the mixer’s knob grids', () => {
+  // ⛔ Folded away unless a document says exactly `true` (owner, 2026-10-10:
+  // the seven knobs on every strip took too much room). A document from before
+  // the key existed keeps the room.
+  it('are folded away unless the document says exactly true', () => {
+    expect(parsePreferences({}).mixerKnobs).toBe(false);
+    expect(DEFAULTS.mixerKnobs).toBe(false);
+    expect(parsePreferences({ mixerKnobs: true }).mixerKnobs).toBe(true);
+    for (const rubbish of ['yes', 1, null, 'true']) {
+      expect(parsePreferences({ mixerKnobs: rubbish }).mixerKnobs, String(rubbish)).toBe(false);
     }
   });
 });

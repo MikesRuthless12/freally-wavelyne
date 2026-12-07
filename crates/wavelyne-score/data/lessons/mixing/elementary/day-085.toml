@@ -1,0 +1,39 @@
+day = 85
+title = "R&B: close and smooth"
+minutes = 30
+gate = "rnb-mix"
+
+[[step]]
+kind = "read"
+text = """
+R&B of the 2000s puts the lead very close: intimate, smooth, as if sung near the listener's ear, with every soft detail heard. Around it, warm, wide chords; crisp, clean drums; a round bass. Space comes mostly from echo and room on the supporting parts, so the lead can stay near and dry.
+
+Smooth is the key word. The lead is compressed so it never jumps out or drops away, its top end is open without being harsh, and nothing in the mix fights it for the middle of the sound. Today's loop gives the melody that job.
+"""
+
+[[step]]
+kind = "make"
+id = "rnb-mix"
+tool = "mixer"
+text = "Mix the loop: the melody compressed, close and leading by at least 2 LU, the chords' Mid turned down to give it a lane, the chords wide with Room, and Echo on the counter."
+start = { style = "rnb-2000s", seed = 85, bars = 8 }
+targets = ["comp:melody", "lead:melody:2", "eq:chords:mid-cut", "send:chords:room", "send:counter:echo"]
+
+[[step]]
+kind = "break"
+text = "Three minutes away from the speakers."
+
+[[step]]
+kind = "make"
+id = "rnb-reference"
+tool = "mixer"
+text = "Bring it to about −14 LUFS within 1 LU, true peak at −1 dBTP or under, and compare the lead's closeness with an R&B reference."
+start = { style = "rnb-2000s", seed = 85, bars = 8 }
+targets = ["lufs:-14:1", "true-peak:-1"]
+
+[[step]]
+kind = "make"
+id = "close-note"
+tool = "notebook"
+text = "One line: the move that brought the melody closest."
+targets = ["words:8"]

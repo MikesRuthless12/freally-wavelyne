@@ -1,0 +1,101 @@
+day = 8
+title = "The bass clef"
+minutes = 25
+gate = "bass-drill"
+
+[[step]]
+kind = "review"
+item = "day-007/week-piece"
+text = "Warm up: last week's eight-bar piece."
+
+[[step]]
+kind = "read"
+text = """
+Lower notes live on a second staff, marked with the **bass clef**. It starts with a dot on line 4, curls round, and puts two dots either side of that same line. Line 4 is F — the F just below Middle C. The bass staff is mostly for the left hand.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Your left hand's C position: little finger on the C an octave below Middle C, then D, E, F and G under fingers 4, 3, 2 and 1.
+
+On the bass staff that is C in space 2, D on the middle line, E in space 3, F on line 4 — between the clef's dots — and G in space 4.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "bass-five"
+view = "top"
+text = "Watch the left hand climb the bass staff from C to G and come back."
+
+[[step]]
+kind = "try"
+exercise = "bass-five"
+text = "Your turn, left hand alone, eyes on the bass staff."
+
+[[step]]
+kind = "try"
+exercise = "bass-drill"
+text = "One note at a time on the bass staff. Use the F between the dots to find your way."
+
+[[step]]
+kind = "timed"
+exercise = "bass-drill"
+text = "The same drill in time: a note on each click."
+
+[[step]]
+kind = "break"
+text = "Shake out the left hand. It has worked hard today."
+
+[[step]]
+kind = "try"
+exercise = "bass-read"
+text = "A four-bar tune for the left hand, read slowly."
+
+[[step]]
+kind = "timed"
+exercise = "bass-read"
+text = "And now in time, holding the whole note to the end."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Sight-reading, back on the treble staff with the right hand. A short look, then keep going."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "Another fresh one."
+
+[[exercise]]
+id = "bass-five"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, D3 q 4, E3 q 3, F3 q 2 | G3 w 1 | G3 q 1, F3 q 2, E3 q 3, D3 q 4 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "bass-drill"
+tempo = 50
+meter = [4, 4]
+drill = { find = ["C3", "D3", "E3", "F3", "G3"], hand = "left", count = 10 }
+check = { window = 200 }
+
+[[exercise]]
+id = "bass-read"
+tempo = 60
+meter = [4, 4]
+left = "C3 q 5, E3 q 3, D3 q 4, F3 q 2 | E3 h 3, G3 h 1 | F3 q 2, E3 q 3, D3 q 4, E3 q 3 | C3 w 5"
+check = { window = 150 }
+
+[[exercise]]
+id = "sight-1"
+tempo = 60
+sight = { seed = 81 }
+check = { notes = 0.8, window = 150 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 60
+sight = { seed = 82 }
+check = { notes = 0.8, window = 150 }

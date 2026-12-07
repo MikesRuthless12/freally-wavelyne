@@ -1,0 +1,64 @@
+day = 110
+title = "Threes over trap"
+minutes = 30
+gate = "threes"
+
+[[step]]
+kind = "watch"
+exercise = "threes-on-four"
+text = "Groups of three sixteenths, over and over, in a bar of four beats. Watch how each group starts in a different place in the beat."
+
+[[step]]
+kind = "timed"
+exercise = "threes-on-four"
+reps = 3
+text = "Tap it slowly first. Count the sixteenths in threes — one-two-three, one-two-three — while the click keeps counting four."
+
+[[step]]
+kind = "read"
+text = """
+On R82 you grouped stresses in threes inside the Jersey club squeeze: three sixteenths, again and again, with a group of four to close the bar, so the stresses roll across the beats instead of sitting on them. Today the threes move to trap, where the fast hats make every slipped stress easy to hear, and you learn to bring a run of threes back home.
+
+*Back to the | start of it | all for the | crowd* — the stresses on *back*, *start*, *all* and *crowd* drift across the beat while the drums stay put. The ear hears two rhythms at once: yours and the beat's. That tension is one of the strongest tools in a flow, and a little goes a long way: two bars felt plenty on R82, and four bars only work if the last one lands.
+"""
+
+[[step]]
+kind = "make"
+id = "threes"
+tool = "flow"
+text = "Rewrite four bars of Verse 2 so their stressed syllables fall every three sixteenths, closing each bar with a group of four or a rest. Tap them."
+start = { style = "trap", seed = 106, song = true }
+targets = ["fits", "bars:verse:16", "pocket:60"]
+
+[[step]]
+kind = "break"
+text = "Stand up and clap the groups of three against your foot tapping four, just for a few bars."
+
+[[step]]
+kind = "read"
+text = """
+Check the stresses on the grid. Each stressed syllable should sit three cells after the last one. Where two stresses are only two cells apart, or four, the pattern has slipped back into the beat.
+
+Then listen. Four bars of threes can pull hard against a trap beat; if the pull runs on too long, the beat can feel lost. One way to land it: let the last bar of the four fall back into plain fours, so the verse clicks back into place.
+"""
+
+[[step]]
+kind = "make"
+id = "land-it"
+tool = "flow"
+text = "Make the last of the four bars fall back into groups of four, so the threes resolve. Tap the four bars again."
+targets = ["fits"]
+
+[[step]]
+kind = "make"
+id = "threes-note"
+tool = "notebook"
+text = "Save a version called 'threes'. Write the bar numbers where the threes start and where they resolve."
+targets = ["items:2"]
+
+[[exercise]]
+id = "threes-on-four"
+tempo = 90
+meter = [4, 4]
+ladder = { from = 70, to = 100, step = 10 }
+rhythm = { key = "C4", pattern = "e. e. e. e. q | e. e. e. e. e. s | e. e. e. e. q | e. e. e. e. e. s" }

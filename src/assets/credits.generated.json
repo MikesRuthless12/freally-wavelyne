@@ -1,54 +1,110 @@
 {
   "generatedBy": "scripts/check-licences.mjs",
   "counts": {
-    "total": 915,
+    "total": 1043,
     "byLicence": {
-      "LicenseRef-AllRightsReserved": 2,
+      "MIT": 769,
+      "Apache-2.0": 116,
+      "BSD-3-Clause": 11,
       "0BSD": 2,
-      "Unlicense": 12,
-      "BSD-3-Clause": 10,
-      "Apache-2.0": 99,
-      "MIT": 694,
+      "Unlicense": 13,
+      "CC0-1.0": 3,
       "BSD-3-Clause AND MIT": 1,
-      "Zlib": 18,
-      "MPL-2.0": 17,
+      "Zlib": 22,
+      "MPL-2.0": 32,
       "Apache-2.0 AND MIT": 1,
-      "CC0-1.0": 1,
       "Unicode-3.0": 18,
-      "ISC": 18,
+      "ISC": 20,
       "Apache-2.0 WITH LLVM-exception": 6,
-      "BSD-2-Clause": 11,
+      "BSD-2-Clause": 12,
+      "Apache-2.0 AND ISC": 1,
+      "MIT AND ISC": 1,
       "MIT AND Unicode-3.0": 1,
+      "CDLA-Permissive-2.0": 1,
       "MIT-0": 1,
       "Python-2.0": 1,
-      "CC-BY-4.0": 1,
-      "BlueOak-1.0.0": 1
+      "CC-BY-4.0": 3,
+      "BlueOak-1.0.0": 1,
+      "OFL-1.1": 2,
+      "AGPL-3.0-only": 5
     }
   },
   "entries": [
     {
-      "kind": "asset",
-      "name": "Freally Ronin application mark",
-      "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "kind": "sdk",
+      "name": "com-scrape-types",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
       "authors": [
-        "Mike Weaver, trading as Havoc Software"
+        "Micah Johnston <micahrjohnston@gmail.com>"
       ],
-      "url": "scripts/generate-icon.mjs",
-      "note": "Drawn from the design tokens by scripts/generate-icon.mjs. Nothing traced, nothing borrowed."
+      "url": "https://github.com/coupler-rs/vst3-rs"
     },
     {
-      "kind": "asset",
-      "name": "Freally Ronin splash artwork",
-      "version": "1",
-      "licence": "LicenseRef-AllRightsReserved",
-      "taken": "LicenseRef-AllRightsReserved",
+      "kind": "sdk",
+      "name": "VST 3 Plug-In SDK",
+      "version": "3.8.0",
+      "licence": "MIT",
+      "taken": "MIT",
       "authors": [
-        "Mike Weaver, trading as Havoc Software"
+        "Steinberg Media Technologies GmbH"
       ],
-      "url": "images/FreallyRoninSplashScreenLogo.png",
-      "note": "Owner-supplied. See ATTRIBUTION.md for provenance and rights."
+      "url": "docs/legal/vst3-sdk.md",
+      "note": "Copyright (c) 2025, Steinberg Media Technologies GmbH — reproduced here because the MIT licence asks for exactly that and nothing more. Wavelyne ships no SDK source: the interfaces reach this binary through the pre-generated bindings inside the vst3 crate, revision v3.8.0_build_66. Read from the licence file itself and recorded in docs/legal/vst3-sdk.md."
+    },
+    {
+      "kind": "sdk",
+      "name": "vst3",
+      "version": "0.3.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Micah Johnston <micahrjohnston@gmail.com>"
+      ],
+      "url": "https://github.com/coupler-rs/vst3-rs"
+    },
+    {
+      "kind": "codec",
+      "name": "flacenc",
+      "version": "0.5.1",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Yotaro Kubo <yotaro@ieee.org>"
+      ],
+      "url": "https://github.com/yotarok/flacenc-rs/"
+    },
+    {
+      "kind": "codec",
+      "name": "opus-pure",
+      "version": "0.2.1",
+      "licence": "BSD-3-Clause",
+      "taken": "BSD-3-Clause",
+      "authors": [],
+      "url": "https://github.com/stephenberry/opus-pure"
+    },
+    {
+      "kind": "codec",
+      "name": "rusty_mp3",
+      "version": "0.7.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Mata Network <https://www.mata.network>"
+      ],
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
+    },
+    {
+      "kind": "codec",
+      "name": "rusty_vorbis",
+      "version": "0.1.1",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Mata Network <https://www.mata.network>"
+      ],
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
     },
     {
       "kind": "crate",
@@ -76,7 +132,7 @@
     {
       "kind": "crate",
       "name": "alloc-no-stdlib",
-      "version": "2.0.4",
+      "version": "3.0.0",
       "licence": "BSD-3-Clause",
       "taken": "BSD-3-Clause",
       "authors": [
@@ -87,13 +143,25 @@
     {
       "kind": "crate",
       "name": "alloc-stdlib",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "licence": "BSD-3-Clause",
       "taken": "BSD-3-Clause",
       "authors": [
         "Daniel Reiter Horn <danielrh@dropbox.com>"
       ],
       "url": "https://github.com/dropbox/rust-alloc-no-stdlib"
+    },
+    {
+      "kind": "crate",
+      "name": "allocator-api2",
+      "version": "0.2.21",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Zakarum <zaq.dev@icloud.com>"
+      ],
+      "url": "https://github.com/zakarumych/allocator-api2",
+      "dev": true
     },
     {
       "kind": "crate",
@@ -142,6 +210,17 @@
     },
     {
       "kind": "crate",
+      "name": "arrayvec",
+      "version": "0.7.8",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "bluss"
+      ],
+      "url": "https://github.com/bluss/arrayvec"
+    },
+    {
+      "kind": "crate",
       "name": "ashpd",
       "version": "0.11.1",
       "licence": "MIT",
@@ -178,7 +257,7 @@
     {
       "kind": "crate",
       "name": "async-executor",
-      "version": "1.14.0",
+      "version": "1.14.1",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -334,6 +413,17 @@
     },
     {
       "kind": "crate",
+      "name": "base64",
+      "version": "0.23.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Marshall Pierce <marshall@mpierce.org>"
+      ],
+      "url": "https://github.com/marshallpierce/rust-base64"
+    },
+    {
+      "kind": "crate",
       "name": "bindgen",
       "version": "0.72.1",
       "licence": "BSD-3-Clause",
@@ -392,6 +482,18 @@
     },
     {
       "kind": "crate",
+      "name": "blake3",
+      "version": "1.8.7",
+      "licence": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+      "taken": "CC0-1.0",
+      "authors": [
+        "Jack O'Connor <oconnor663@gmail.com>",
+        "Samuel Neves"
+      ],
+      "url": "https://github.com/BLAKE3-team/BLAKE3"
+    },
+    {
+      "kind": "crate",
       "name": "block-buffer",
       "version": "0.10.4",
       "licence": "MIT OR Apache-2.0",
@@ -424,7 +526,7 @@
     {
       "kind": "crate",
       "name": "brotli",
-      "version": "8.0.4",
+      "version": "9.1.1",
       "licence": "BSD-3-Clause AND MIT",
       "taken": "BSD-3-Clause AND MIT",
       "authors": [
@@ -436,7 +538,7 @@
     {
       "kind": "crate",
       "name": "brotli-decompressor",
-      "version": "5.0.3",
+      "version": "6.2.0",
       "licence": "BSD-3-Clause/MIT",
       "taken": "BSD-3-Clause",
       "authors": [
@@ -453,6 +555,17 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/Nullus157/bs58-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "built",
+      "version": "0.7.7",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Lukas Lueg <lukas.lueg@gmail.com>"
+      ],
+      "url": "https://github.com/lukaslueg/built"
     },
     {
       "kind": "crate",
@@ -549,7 +662,7 @@
     {
       "kind": "crate",
       "name": "cargo_toml",
-      "version": "0.22.3",
+      "version": "1.0.1",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -600,13 +713,24 @@
     {
       "kind": "crate",
       "name": "cfb",
-      "version": "0.7.3",
+      "version": "0.14.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [
         "Matthew D. Steele <mdsteele@alum.mit.edu>"
       ],
       "url": "https://github.com/mdsteele/rust-cfb"
+    },
+    {
+      "kind": "crate",
+      "name": "cfg_aliases",
+      "version": "0.2.2",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Zicklag <zicklag@katharostech.com>"
+      ],
+      "url": "https://github.com/katharostech/cfg_aliases"
     },
     {
       "kind": "crate",
@@ -698,17 +822,6 @@
     },
     {
       "kind": "crate",
-      "name": "com-scrape-types",
-      "version": "0.1.1",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "Micah Johnston <micahrjohnston@gmail.com>"
-      ],
-      "url": "https://github.com/coupler-rs/vst3-rs"
-    },
-    {
-      "kind": "crate",
       "name": "combine",
       "version": "4.6.7",
       "licence": "MIT",
@@ -733,6 +846,17 @@
     },
     {
       "kind": "crate",
+      "name": "constant_time_eq",
+      "version": "0.4.2",
+      "licence": "CC0-1.0 OR MIT-0 OR Apache-2.0",
+      "taken": "CC0-1.0",
+      "authors": [
+        "Cesar Eduardo Barros <cesarb@cesarb.eti.br>"
+      ],
+      "url": "https://github.com/cesarb/constant_time_eq"
+    },
+    {
+      "kind": "crate",
       "name": "cookie",
       "version": "0.18.2",
       "licence": "MIT OR Apache-2.0",
@@ -742,6 +866,17 @@
         "Alex Crichton <alex@alexcrichton.com>"
       ],
       "url": "https://github.com/SergioBenitez/cookie-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "core-foundation",
+      "version": "0.9.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Servo Project Developers"
+      ],
+      "url": "https://github.com/servo/core-foundation-rs"
     },
     {
       "kind": "crate",
@@ -856,6 +991,40 @@
     },
     {
       "kind": "crate",
+      "name": "cpufeatures",
+      "version": "0.3.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "RustCrypto Developers"
+      ],
+      "url": "https://github.com/RustCrypto/utils"
+    },
+    {
+      "kind": "crate",
+      "name": "crc",
+      "version": "3.4.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Rui Hu <code@mrhooray.com>",
+        "Akhil Velagapudi <4@4khil.com>"
+      ],
+      "url": "https://github.com/mrhooray/crc-rs.git"
+    },
+    {
+      "kind": "crate",
+      "name": "crc-catalog",
+      "version": "2.5.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Akhil Velagapudi <akhilvelagapudi@gmail.com>"
+      ],
+      "url": "https://github.com/akhilles/crc-catalog.git"
+    },
+    {
+      "kind": "crate",
       "name": "crc32fast",
       "version": "1.5.1",
       "licence": "MIT OR Apache-2.0",
@@ -870,6 +1039,24 @@
       "kind": "crate",
       "name": "crossbeam-channel",
       "version": "0.5.16",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "kind": "crate",
+      "name": "crossbeam-deque",
+      "version": "0.8.8",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/crossbeam-rs/crossbeam"
+    },
+    {
+      "kind": "crate",
+      "name": "crossbeam-epoch",
+      "version": "0.9.21",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [],
@@ -898,7 +1085,7 @@
     {
       "kind": "crate",
       "name": "cssparser",
-      "version": "0.36.0",
+      "version": "0.37.0",
       "licence": "MPL-2.0",
       "taken": "MPL-2.0",
       "authors": [
@@ -909,7 +1096,7 @@
     {
       "kind": "crate",
       "name": "cssparser-macros",
-      "version": "0.6.1",
+      "version": "0.7.1",
       "licence": "MPL-2.0",
       "taken": "MPL-2.0",
       "authors": [
@@ -920,24 +1107,13 @@
     {
       "kind": "crate",
       "name": "ctor",
-      "version": "0.8.0",
+      "version": "1.0.13",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
         "Matt Mastracci <matthew@mastracci.com>"
       ],
-      "url": "https://github.com/mmastrac/rust-ctor"
-    },
-    {
-      "kind": "crate",
-      "name": "ctor-proc-macro",
-      "version": "0.0.7",
-      "licence": "Apache-2.0 OR MIT",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Matt Mastracci <matthew@mastracci.com>"
-      ],
-      "url": "https://github.com/mmastrac/rust-ctor"
+      "url": "https://github.com/mmastrac/linktime"
     },
     {
       "kind": "crate",
@@ -1074,13 +1250,13 @@
     {
       "kind": "crate",
       "name": "dirs",
-      "version": "6.0.0",
+      "version": "7.0.0",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
         "Simon Ochsenreither <simon@ochsenreither.de>"
       ],
-      "url": "https://github.com/soc/dirs-rs"
+      "url": "https://codeberg.org/dirs/dirs-rs"
     },
     {
       "kind": "crate",
@@ -1155,7 +1331,7 @@
     {
       "kind": "crate",
       "name": "dom_query",
-      "version": "0.27.0",
+      "version": "0.28.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [
@@ -1206,28 +1382,6 @@
         "Xidorn Quan <me@upsuper.org>"
       ],
       "url": "https://github.com/upsuper/dtoa-short"
-    },
-    {
-      "kind": "crate",
-      "name": "dtor",
-      "version": "0.3.0",
-      "licence": "Apache-2.0 OR MIT",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Matt Mastracci <matthew@mastracci.com>"
-      ],
-      "url": "https://github.com/mmastrac/rust-ctor"
-    },
-    {
-      "kind": "crate",
-      "name": "dtor-proc-macro",
-      "version": "0.0.6",
-      "licence": "Apache-2.0 OR MIT",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Matt Mastracci <matthew@mastracci.com>"
-      ],
-      "url": "https://github.com/mmastrac/rust-ctor"
     },
     {
       "kind": "crate",
@@ -1403,6 +1557,17 @@
     },
     {
       "kind": "crate",
+      "name": "extended",
+      "version": "0.1.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Dietrich Epp <depp@zdome.net>"
+      ],
+      "url": "https://github.com/depp/extended-rs"
+    },
+    {
+      "kind": "crate",
       "name": "fastrand",
       "version": "2.5.0",
       "licence": "Apache-2.0 OR MIT",
@@ -1436,6 +1601,17 @@
     },
     {
       "kind": "crate",
+      "name": "filetime",
+      "version": "0.2.29",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/alexcrichton/filetime"
+    },
+    {
+      "kind": "crate",
       "name": "find-msvc-tools",
       "version": "0.1.11",
       "licence": "MIT OR Apache-2.0",
@@ -1465,6 +1641,18 @@
         "Alex Crichton <alex@alexcrichton.com>"
       ],
       "url": "https://github.com/servo/rust-fnv"
+    },
+    {
+      "kind": "crate",
+      "name": "foldhash",
+      "version": "0.1.5",
+      "licence": "Zlib",
+      "taken": "Zlib",
+      "authors": [
+        "Orson Peters <orsonpeters@gmail.com>"
+      ],
+      "url": "https://github.com/orlp/foldhash",
+      "dev": true
     },
     {
       "kind": "crate",
@@ -1607,6 +1795,42 @@
     },
     {
       "kind": "crate",
+      "name": "g2gen",
+      "version": "1.2.2",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/g2p",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "g2p",
+      "version": "1.2.2",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/g2p",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "g2poly",
+      "version": "1.2.2",
+      "licence": "MIT/Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/g2p",
+      "dev": true
+    },
+    {
+      "kind": "crate",
       "name": "gdk",
       "version": "0.18.2",
       "licence": "MIT",
@@ -1693,6 +1917,17 @@
         "Aaron Trent <novacrazy@gmail.com>"
       ],
       "url": "https://github.com/fizyk20/generic-array.git"
+    },
+    {
+      "kind": "crate",
+      "name": "gethostname",
+      "version": "1.1.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Sebastian Wiesner <sebastian@swsnr.de>"
+      ],
+      "url": "https://codeberg.org/swsnr/gethostname.rs.git"
     },
     {
       "kind": "crate",
@@ -1795,6 +2030,15 @@
     },
     {
       "kind": "crate",
+      "name": "global-hotkey",
+      "version": "0.8.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/tauri-apps/global-hotkey"
+    },
+    {
+      "kind": "crate",
       "name": "gobject-sys",
       "version": "0.18.0",
       "licence": "MIT",
@@ -1839,6 +2083,17 @@
     },
     {
       "kind": "crate",
+      "name": "hash32",
+      "version": "0.3.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Jorge Aparicio <jorge@japaric.io>"
+      ],
+      "url": "https://github.com/japaric/hash32"
+    },
+    {
+      "kind": "crate",
       "name": "hashbrown",
       "version": "0.12.3",
       "licence": "MIT OR Apache-2.0",
@@ -1851,11 +2106,36 @@
     {
       "kind": "crate",
       "name": "hashbrown",
+      "version": "0.15.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Amanieu d'Antras <amanieu@gmail.com>"
+      ],
+      "url": "https://github.com/rust-lang/hashbrown",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "hashbrown",
       "version": "0.17.1",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [],
       "url": "https://github.com/rust-lang/hashbrown"
+    },
+    {
+      "kind": "crate",
+      "name": "heapless",
+      "version": "0.8.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Jorge Aparicio <jorge@japaric.io>",
+        "Per Lindgren <per.lindgren@ltu.se>",
+        "Emil Fresk <emil.fresk@gmail.com>"
+      ],
+      "url": "https://github.com/rust-embedded/heapless"
     },
     {
       "kind": "crate",
@@ -1902,7 +2182,7 @@
     {
       "kind": "crate",
       "name": "html5ever",
-      "version": "0.38.0",
+      "version": "0.39.0",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -1973,6 +2253,15 @@
     },
     {
       "kind": "crate",
+      "name": "hyper-rustls",
+      "version": "0.27.9",
+      "licence": "Apache-2.0 OR ISC OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/hyper-rustls"
+    },
+    {
+      "kind": "crate",
       "name": "hyper-util",
       "version": "0.1.20",
       "licence": "MIT",
@@ -2009,7 +2298,7 @@
     {
       "kind": "crate",
       "name": "ico",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [
@@ -2129,6 +2418,28 @@
     },
     {
       "kind": "crate",
+      "name": "include_dir",
+      "version": "0.7.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Michael Bryan <michaelfbryan@gmail.com>"
+      ],
+      "url": "https://github.com/Michael-F-Bryan/include_dir"
+    },
+    {
+      "kind": "crate",
+      "name": "include_dir_macros",
+      "version": "0.7.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Michael Bryan <michaelfbryan@gmail.com>"
+      ],
+      "url": "https://github.com/Michael-F-Bryan/include_dir"
+    },
+    {
+      "kind": "crate",
       "name": "indexmap",
       "version": "1.9.3",
       "licence": "Apache-2.0 OR MIT",
@@ -2148,7 +2459,7 @@
     {
       "kind": "crate",
       "name": "infer",
-      "version": "0.19.0",
+      "version": "0.22.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [
@@ -2277,6 +2588,26 @@
     },
     {
       "kind": "crate",
+      "name": "jni",
+      "version": "0.22.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "jni team"
+      ],
+      "url": "https://github.com/jni-rs/jni-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "jni-macros",
+      "version": "0.22.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/jni-rs/jni-rs"
+    },
+    {
+      "kind": "crate",
       "name": "jni-sys",
       "version": "0.3.1",
       "licence": "MIT OR Apache-2.0",
@@ -2334,7 +2665,7 @@
     {
       "kind": "crate",
       "name": "json-patch",
-      "version": "3.0.1",
+      "version": "4.2.0",
       "licence": "MIT/Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -2345,12 +2676,13 @@
     {
       "kind": "crate",
       "name": "jsonptr",
-      "version": "0.6.3",
+      "version": "0.7.1",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
         "chance dinkins",
-        "André Sá de Mello <codasm@pm.me>"
+        "André Sá de Mello <codasm@pm.me>",
+        "Oliver Wangler <oliver@wngr.de>"
       ],
       "url": "https://github.com/chanced/jsonptr"
     },
@@ -2364,6 +2696,28 @@
         "Pyfisch <pyfisch@posteo.org>"
       ],
       "url": "https://github.com/pyfisch/keyboard-types"
+    },
+    {
+      "kind": "crate",
+      "name": "keyboard-types",
+      "version": "0.8.3",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Pyfisch <pyfisch@posteo.org>"
+      ],
+      "url": "https://github.com/rust-windowing/keyboard-types"
+    },
+    {
+      "kind": "crate",
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Marvin Löbel <loebel.marvin@gmail.com>"
+      ],
+      "url": "https://github.com/rust-lang-nursery/lazy-static.rs"
     },
     {
       "kind": "crate",
@@ -2427,6 +2781,20 @@
     },
     {
       "kind": "crate",
+      "name": "libm",
+      "version": "0.2.16",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>",
+        "Amanieu d'Antras <amanieu@gmail.com>",
+        "Jorge Aparicio <japaricious@gmail.com>",
+        "Trevor Gross <tg@trevorgross.com>"
+      ],
+      "url": "https://github.com/rust-lang/compiler-builtins"
+    },
+    {
+      "kind": "crate",
       "name": "libredox",
       "version": "0.1.20",
       "licence": "MIT",
@@ -2482,6 +2850,18 @@
     },
     {
       "kind": "crate",
+      "name": "lru",
+      "version": "0.12.5",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Jerome Froelich <jeromefroelic@hotmail.com>"
+      ],
+      "url": "https://github.com/jeromefroe/lru-rs.git",
+      "dev": true
+    },
+    {
+      "kind": "crate",
       "name": "mach2",
       "version": "0.4.3",
       "licence": "BSD-2-Clause OR MIT OR Apache-2.0",
@@ -2492,13 +2872,24 @@
     {
       "kind": "crate",
       "name": "markup5ever",
-      "version": "0.38.0",
+      "version": "0.39.0",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
         "The html5ever Project Developers"
       ],
       "url": "https://github.com/servo/html5ever"
+    },
+    {
+      "kind": "crate",
+      "name": "md-5",
+      "version": "0.10.6",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "RustCrypto Developers"
+      ],
+      "url": "https://github.com/RustCrypto/hashes"
     },
     {
       "kind": "crate",
@@ -2536,6 +2927,17 @@
     },
     {
       "kind": "crate",
+      "name": "midly",
+      "version": "0.5.3",
+      "licence": "Unlicense",
+      "taken": "Unlicense",
+      "authors": [
+        "negamartin"
+      ],
+      "url": "https://github.com/negamartin/midly"
+    },
+    {
+      "kind": "crate",
       "name": "mime",
       "version": "0.3.17",
       "licence": "MIT OR Apache-2.0",
@@ -2555,6 +2957,17 @@
         "Alex Huszagh <ahuszagh@gmail.com>"
       ],
       "url": "https://github.com/Alexhuszagh/minimal-lexical"
+    },
+    {
+      "kind": "crate",
+      "name": "minisign-verify",
+      "version": "0.3.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Frank Denis <github@pureftpd.org>"
+      ],
+      "url": "https://github.com/jedisct1/rust-minisign-verify"
     },
     {
       "kind": "crate",
@@ -2585,7 +2998,7 @@
     {
       "kind": "crate",
       "name": "muda",
-      "version": "0.19.3",
+      "version": "0.20.0",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
@@ -2660,6 +3073,15 @@
     },
     {
       "kind": "crate",
+      "name": "nix",
+      "version": "0.31.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/nix-rust/nix"
+    },
+    {
+      "kind": "crate",
       "name": "nom",
       "version": "7.1.3",
       "licence": "MIT",
@@ -2668,6 +3090,17 @@
         "contact@geoffroycouprie.com"
       ],
       "url": "https://github.com/Geal/nom"
+    },
+    {
+      "kind": "crate",
+      "name": "ntapi",
+      "version": "0.4.3",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "MSxDOS <melcodos@gmail.com>"
+      ],
+      "url": "https://github.com/MSxDOS/ntapi"
     },
     {
       "kind": "crate",
@@ -2697,6 +3130,17 @@
     },
     {
       "kind": "crate",
+      "name": "num-complex",
+      "version": "0.4.6",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/rust-num/num-complex"
+    },
+    {
+      "kind": "crate",
       "name": "num-conv",
       "version": "0.2.2",
       "licence": "MIT OR Apache-2.0",
@@ -2716,6 +3160,17 @@
         "The Rust Project Developers"
       ],
       "url": "https://github.com/rust-num/num-derive"
+    },
+    {
+      "kind": "crate",
+      "name": "num-integer",
+      "version": "0.1.47",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust Project Developers"
+      ],
+      "url": "https://github.com/rust-num/num-integer"
     },
     {
       "kind": "crate",
@@ -2813,6 +3268,15 @@
     },
     {
       "kind": "crate",
+      "name": "objc2-core-video",
+      "version": "0.3.2",
+      "licence": "Zlib OR Apache-2.0 OR MIT",
+      "taken": "Zlib",
+      "authors": [],
+      "url": "https://github.com/madsmtm/objc2"
+    },
+    {
+      "kind": "crate",
       "name": "objc2-encode",
       "version": "4.1.0",
       "licence": "MIT",
@@ -2844,7 +3308,25 @@
     },
     {
       "kind": "crate",
+      "name": "objc2-io-kit",
+      "version": "0.3.2",
+      "licence": "Zlib OR Apache-2.0 OR MIT",
+      "taken": "Zlib",
+      "authors": [],
+      "url": "https://github.com/madsmtm/objc2"
+    },
+    {
+      "kind": "crate",
       "name": "objc2-io-surface",
+      "version": "0.3.2",
+      "licence": "Zlib OR Apache-2.0 OR MIT",
+      "taken": "Zlib",
+      "authors": [],
+      "url": "https://github.com/madsmtm/objc2"
+    },
+    {
+      "kind": "crate",
+      "name": "objc2-osa-kit",
       "version": "0.3.2",
       "licence": "Zlib OR Apache-2.0 OR MIT",
       "taken": "Zlib",
@@ -2922,6 +3404,17 @@
     },
     {
       "kind": "crate",
+      "name": "openssl-probe",
+      "version": "0.2.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/rustls/openssl-probe"
+    },
+    {
+      "kind": "crate",
       "name": "option-ext",
       "version": "0.2.0",
       "licence": "MPL-2.0",
@@ -2930,15 +3423,6 @@
         "Simon Ochsenreither <simon@ochsenreither.de>"
       ],
       "url": "https://github.com/soc/option-ext.git"
-    },
-    {
-      "kind": "crate",
-      "name": "opus-pure",
-      "version": "0.2.1",
-      "licence": "BSD-3-Clause",
-      "taken": "BSD-3-Clause",
-      "authors": [],
-      "url": "https://github.com/stephenberry/opus-pure"
     },
     {
       "kind": "crate",
@@ -2951,6 +3435,17 @@
         "Zeeshan Ali Khan <zeeshanak@gnome.org>"
       ],
       "url": "https://github.com/danieldg/ordered-stream"
+    },
+    {
+      "kind": "crate",
+      "name": "osakit",
+      "version": "0.3.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Marat Dulin <mdevils@gmail.com>"
+      ],
+      "url": "https://github.com/mdevils/rust-osakit"
     },
     {
       "kind": "crate",
@@ -3120,17 +3615,6 @@
     {
       "kind": "crate",
       "name": "png",
-      "version": "0.17.16",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "The image-rs Developers"
-      ],
-      "url": "https://github.com/image-rs/image-png"
-    },
-    {
-      "kind": "crate",
-      "name": "png",
       "version": "0.18.1",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
@@ -3226,6 +3710,17 @@
     },
     {
       "kind": "crate",
+      "name": "primal-check",
+      "version": "0.3.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Huon Wilson <dbau.pp@gmail.com>"
+      ],
+      "url": "https://github.com/huonw/primal"
+    },
+    {
+      "kind": "crate",
       "name": "proc-macro-crate",
       "version": "1.3.1",
       "licence": "MIT OR Apache-2.0",
@@ -3290,6 +3785,17 @@
         "Alex Crichton <alex@alexcrichton.com>"
       ],
       "url": "https://github.com/dtolnay/proc-macro2"
+    },
+    {
+      "kind": "crate",
+      "name": "qrcode",
+      "version": "0.14.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "kennytm <kennytm@gmail.com>"
+      ],
+      "url": "https://github.com/kennytm/qrcode-rust"
     },
     {
       "kind": "crate",
@@ -3379,6 +3885,35 @@
     },
     {
       "kind": "crate",
+      "name": "rayon",
+      "version": "1.12.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rayon-rs/rayon"
+    },
+    {
+      "kind": "crate",
+      "name": "rayon-core",
+      "version": "1.13.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rayon-rs/rayon"
+    },
+    {
+      "kind": "crate",
+      "name": "realfft",
+      "version": "3.5.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "HEnquist <henrik.enquist@gmail.com>"
+      ],
+      "url": "https://github.com/HEnquist/realfft"
+    },
+    {
+      "kind": "crate",
       "name": "redox_syscall",
       "version": "0.5.18",
       "licence": "MIT",
@@ -3448,6 +3983,18 @@
     },
     {
       "kind": "crate",
+      "name": "regex-lite",
+      "version": "0.1.9",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "The Rust Project Developers",
+        "Andrew Gallant <jamslam@gmail.com>"
+      ],
+      "url": "https://github.com/rust-lang/regex"
+    },
+    {
+      "kind": "crate",
       "name": "regex-syntax",
       "version": "0.8.11",
       "licence": "MIT OR Apache-2.0",
@@ -3482,6 +4029,38 @@
     },
     {
       "kind": "crate",
+      "name": "ring",
+      "version": "0.17.14",
+      "licence": "Apache-2.0 AND ISC",
+      "taken": "Apache-2.0 AND ISC",
+      "authors": [],
+      "url": "https://github.com/briansmith/ring"
+    },
+    {
+      "kind": "crate",
+      "name": "rqrr",
+      "version": "0.9.3",
+      "licence": "(MIT OR Apache-2.0) AND ISC",
+      "taken": "MIT AND ISC",
+      "authors": [
+        "WanzenBug <moritz@wanzenbug.xyz>"
+      ],
+      "url": "https://github.com/WanzenBug/rqrr",
+      "dev": true
+    },
+    {
+      "kind": "crate",
+      "name": "rubato",
+      "version": "0.15.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "HEnquist <henrik.enquist@gmail.com>"
+      ],
+      "url": "https://github.com/HEnquist/rubato"
+    },
+    {
+      "kind": "crate",
       "name": "rustc_version",
       "version": "0.4.1",
       "licence": "MIT OR Apache-2.0",
@@ -3502,6 +4081,18 @@
     },
     {
       "kind": "crate",
+      "name": "rustfft",
+      "version": "6.4.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Allen Welkie <allen.welkie at gmail>",
+        "Elliott Mahler <join.together at gmail>"
+      ],
+      "url": "https://github.com/ejmahler/RustFFT"
+    },
+    {
+      "kind": "crate",
       "name": "rustix",
       "version": "1.1.4",
       "licence": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
@@ -3511,6 +4102,60 @@
         "Jakub Konka <kubkon@jakubkonka.com>"
       ],
       "url": "https://github.com/bytecodealliance/rustix"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls",
+      "version": "0.23.46",
+      "licence": "Apache-2.0 OR ISC OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-native-certs",
+      "version": "0.8.4",
+      "licence": "Apache-2.0 OR ISC OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls-native-certs"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-pki-types",
+      "version": "1.15.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/pki-types"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-platform-verifier",
+      "version": "0.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls-platform-verifier"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-platform-verifier-android",
+      "version": "0.1.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/rustls-platform-verifier"
+    },
+    {
+      "kind": "crate",
+      "name": "rustls-webpki",
+      "version": "0.103.16",
+      "licence": "ISC",
+      "taken": "ISC",
+      "authors": [],
+      "url": "https://github.com/rustls/webpki"
     },
     {
       "kind": "crate",
@@ -3525,17 +4170,6 @@
     },
     {
       "kind": "crate",
-      "name": "rusty_mp3",
-      "version": "0.7.0",
-      "licence": "Apache-2.0",
-      "taken": "Apache-2.0",
-      "authors": [
-        "Mata Network <https://www.mata.network>"
-      ],
-      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs"
-    },
-    {
-      "kind": "crate",
       "name": "same-file",
       "version": "1.0.6",
       "licence": "Unlicense/MIT",
@@ -3544,6 +4178,18 @@
         "Andrew Gallant <jamslam@gmail.com>"
       ],
       "url": "https://github.com/BurntSushi/same-file"
+    },
+    {
+      "kind": "crate",
+      "name": "schannel",
+      "version": "0.1.29",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Steven Fackler <sfackler@gmail.com>",
+        "Steffen Butzer <steffen.butzer@outlook.com>"
+      ],
+      "url": "https://github.com/steffengy/schannel-rs"
     },
     {
       "kind": "crate",
@@ -3613,8 +4259,32 @@
     },
     {
       "kind": "crate",
+      "name": "security-framework",
+      "version": "3.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Fackler <sfackler@gmail.com>",
+        "Kornel <kornel@geekhood.net>"
+      ],
+      "url": "https://github.com/kornelski/rust-security-framework"
+    },
+    {
+      "kind": "crate",
+      "name": "security-framework-sys",
+      "version": "2.17.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Fackler <sfackler@gmail.com>",
+        "Kornel <kornel@geekhood.net>"
+      ],
+      "url": "https://github.com/kornelski/rust-security-framework"
+    },
+    {
+      "kind": "crate",
       "name": "selectors",
-      "version": "0.36.1",
+      "version": "0.38.0",
       "licence": "MPL-2.0",
       "taken": "MPL-2.0",
       "authors": [
@@ -3632,6 +4302,17 @@
         "David Tolnay <dtolnay@gmail.com>"
       ],
       "url": "https://github.com/dtolnay/semver"
+    },
+    {
+      "kind": "crate",
+      "name": "seq-macro",
+      "version": "0.3.6",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "David Tolnay <dtolnay@gmail.com>"
+      ],
+      "url": "https://github.com/dtolnay/seq-macro"
     },
     {
       "kind": "crate",
@@ -3846,6 +4527,17 @@
     },
     {
       "kind": "crate",
+      "name": "simd_cesu8",
+      "version": "1.2.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Sean C. Roach <me@seancroach.dev>"
+      ],
+      "url": "https://github.com/seancroach/simd_cesu8"
+    },
+    {
+      "kind": "crate",
       "name": "simd-adler32",
       "version": "0.3.10",
       "licence": "MIT",
@@ -3854,6 +4546,17 @@
         "Marvin Countryman <me@maar.vin>"
       ],
       "url": "https://github.com/mcountryman/simd-adler32"
+    },
+    {
+      "kind": "crate",
+      "name": "simdutf8",
+      "version": "0.1.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Hans Kratz <hans@appfour.com>"
+      ],
+      "url": "https://github.com/rusticstuff/simdutf8"
     },
     {
       "kind": "crate",
@@ -3942,6 +4645,26 @@
     },
     {
       "kind": "crate",
+      "name": "static_vcruntime",
+      "version": "3.0.0",
+      "licence": "MIT OR Apache-2.0 OR Zlib",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/ChrisDenton/static_vcruntime"
+    },
+    {
+      "kind": "crate",
+      "name": "strength_reduce",
+      "version": "0.2.4",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Elliott Mahler <join.together@gmail.com>"
+      ],
+      "url": "http://github.com/ejmahler/strength_reduce"
+    },
+    {
+      "kind": "crate",
       "name": "string_cache",
       "version": "0.9.0",
       "licence": "MIT OR Apache-2.0",
@@ -3976,14 +4699,171 @@
     },
     {
       "kind": "crate",
+      "name": "subtle",
+      "version": "2.6.1",
+      "licence": "BSD-3-Clause",
+      "taken": "BSD-3-Clause",
+      "authors": [
+        "Isis Lovecruft <isis@patternsinthevoid.net>",
+        "Henry de Valence <hdevalence@hdevalence.ca>"
+      ],
+      "url": "https://github.com/dalek-cryptography/subtle"
+    },
+    {
+      "kind": "crate",
       "name": "swift-rs",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
         "The swift-rs contributors"
       ],
       "url": "https://github.com/Brendonovich/swift-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-bundle-flac",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-bundle-mp3",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-adpcm",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>",
+        "Johannes Hackel <geckoxx90@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-alac",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-pcm",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-codec-vorbis",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-common",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-core",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-format-isomp4",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-format-ogg",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-format-riff",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>",
+        "dedobbin <dedobbindedobbin@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
+    },
+    {
+      "kind": "crate",
+      "name": "symphonia-metadata",
+      "version": "0.6.1",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [
+        "Philip Deljanov <philip.deljanov@gmail.com>"
+      ],
+      "url": "https://github.com/pdeljanov/Symphonia"
     },
     {
       "kind": "crate",
@@ -4042,6 +4922,39 @@
     },
     {
       "kind": "crate",
+      "name": "sysinfo",
+      "version": "0.40.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Guillaume Gomez <guillaume1.gomez@gmail.com>"
+      ],
+      "url": "https://github.com/GuillaumeGomez/sysinfo"
+    },
+    {
+      "kind": "crate",
+      "name": "system-configuration",
+      "version": "0.7.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Mullvad VPN"
+      ],
+      "url": "https://github.com/mullvad/system-configuration-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "system-configuration-sys",
+      "version": "0.6.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Mullvad VPN"
+      ],
+      "url": "https://github.com/mullvad/system-configuration-rs"
+    },
+    {
+      "kind": "crate",
       "name": "system-deps",
       "version": "6.2.2",
       "licence": "MIT OR Apache-2.0",
@@ -4055,7 +4968,7 @@
     {
       "kind": "crate",
       "name": "tao",
-      "version": "0.35.3",
+      "version": "0.37.2",
       "licence": "Apache-2.0",
       "taken": "Apache-2.0",
       "authors": [
@@ -4077,6 +4990,17 @@
     },
     {
       "kind": "crate",
+      "name": "tar",
+      "version": "0.4.46",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Alex Crichton <alex@alexcrichton.com>"
+      ],
+      "url": "https://github.com/composefs/tar-rs"
+    },
+    {
+      "kind": "crate",
       "name": "target-lexicon",
       "version": "0.12.16",
       "licence": "Apache-2.0 WITH LLVM-exception",
@@ -4089,7 +5013,7 @@
     {
       "kind": "crate",
       "name": "tauri",
-      "version": "2.11.5",
+      "version": "2.12.5",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4100,7 +5024,7 @@
     {
       "kind": "crate",
       "name": "tauri-build",
-      "version": "2.6.3",
+      "version": "2.7.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4111,7 +5035,7 @@
     {
       "kind": "crate",
       "name": "tauri-codegen",
-      "version": "2.6.3",
+      "version": "2.7.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4122,7 +5046,7 @@
     {
       "kind": "crate",
       "name": "tauri-macros",
-      "version": "2.6.3",
+      "version": "2.7.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4133,7 +5057,7 @@
     {
       "kind": "crate",
       "name": "tauri-plugin",
-      "version": "2.6.3",
+      "version": "2.7.2",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4165,6 +5089,17 @@
     },
     {
       "kind": "crate",
+      "name": "tauri-plugin-global-shortcut",
+      "version": "2.4.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
       "name": "tauri-plugin-single-instance",
       "version": "2.4.3",
       "licence": "Apache-2.0 OR MIT",
@@ -4176,8 +5111,19 @@
     },
     {
       "kind": "crate",
+      "name": "tauri-plugin-updater",
+      "version": "2.14.1",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "Tauri Programme within The Commons Conservancy"
+      ],
+      "url": "https://github.com/tauri-apps/plugins-workspace"
+    },
+    {
+      "kind": "crate",
       "name": "tauri-runtime",
-      "version": "2.11.3",
+      "version": "2.12.2",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4188,7 +5134,7 @@
     {
       "kind": "crate",
       "name": "tauri-runtime-wry",
-      "version": "2.11.4",
+      "version": "2.12.3",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4199,7 +5145,7 @@
     {
       "kind": "crate",
       "name": "tauri-utils",
-      "version": "2.9.3",
+      "version": "2.10.2",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -4383,6 +5329,15 @@
     },
     {
       "kind": "crate",
+      "name": "tokio-rustls",
+      "version": "0.26.5",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/rustls/tokio-rustls"
+    },
+    {
+      "kind": "crate",
       "name": "tokio-util",
       "version": "0.7.19",
       "licence": "MIT",
@@ -4406,15 +5361,6 @@
     {
       "kind": "crate",
       "name": "toml",
-      "version": "0.9.12+spec-1.1.0",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://github.com/toml-rs/toml"
-    },
-    {
-      "kind": "crate",
-      "name": "toml",
       "version": "1.1.4+spec-1.1.0",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
@@ -4430,15 +5376,6 @@
       "authors": [
         "Alex Crichton <alex@alexcrichton.com>"
       ],
-      "url": "https://github.com/toml-rs/toml"
-    },
-    {
-      "kind": "crate",
-      "name": "toml_datetime",
-      "version": "0.7.5+spec-1.1.0",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [],
       "url": "https://github.com/toml-rs/toml"
     },
     {
@@ -4583,8 +5520,19 @@
     },
     {
       "kind": "crate",
+      "name": "transpose",
+      "version": "0.2.3",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Elliott Mahler <join.together@gmail.com>"
+      ],
+      "url": "https://github.com/ejmahler/transpose"
+    },
+    {
+      "kind": "crate",
       "name": "tray-icon",
-      "version": "0.24.2",
+      "version": "0.25.1",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [],
@@ -4625,6 +5573,17 @@
     },
     {
       "kind": "crate",
+      "name": "typed-path",
+      "version": "0.13.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Chip Senkbeil <chip@senkbeil.org>"
+      ],
+      "url": "https://github.com/chipsenkbeil/typed-path"
+    },
+    {
+      "kind": "crate",
       "name": "typeid",
       "version": "1.0.3",
       "licence": "MIT OR Apache-2.0",
@@ -4657,61 +5616,6 @@
     },
     {
       "kind": "crate",
-      "name": "unic-char-property",
-      "version": "0.9.0",
-      "licence": "MIT/Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "The UNIC Project Developers"
-      ],
-      "url": "https://github.com/open-i18n/rust-unic/"
-    },
-    {
-      "kind": "crate",
-      "name": "unic-char-range",
-      "version": "0.9.0",
-      "licence": "MIT/Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "The UNIC Project Developers"
-      ],
-      "url": "https://github.com/open-i18n/rust-unic/"
-    },
-    {
-      "kind": "crate",
-      "name": "unic-common",
-      "version": "0.9.0",
-      "licence": "MIT/Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "The UNIC Project Developers"
-      ],
-      "url": "https://github.com/open-i18n/rust-unic/"
-    },
-    {
-      "kind": "crate",
-      "name": "unic-ucd-ident",
-      "version": "0.9.0",
-      "licence": "MIT/Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "The UNIC Project Developers"
-      ],
-      "url": "https://github.com/open-i18n/rust-unic/"
-    },
-    {
-      "kind": "crate",
-      "name": "unic-ucd-version",
-      "version": "0.9.0",
-      "licence": "MIT/Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "The UNIC Project Developers"
-      ],
-      "url": "https://github.com/open-i18n/rust-unic/"
-    },
-    {
-      "kind": "crate",
       "name": "unicode-ident",
       "version": "1.0.24",
       "licence": "(MIT OR Apache-2.0) AND Unicode-3.0",
@@ -4732,6 +5636,17 @@
         "Manish Goregaokar <manishsmail@gmail.com>"
       ],
       "url": "https://github.com/unicode-rs/unicode-segmentation"
+    },
+    {
+      "kind": "crate",
+      "name": "untrusted",
+      "version": "0.9.0",
+      "licence": "ISC",
+      "taken": "ISC",
+      "authors": [
+        "Brian Smith <brian@briansmith.org>"
+      ],
+      "url": "https://github.com/briansmith/untrusted"
     },
     {
       "kind": "crate",
@@ -4759,7 +5674,7 @@
     {
       "kind": "crate",
       "name": "urlpattern",
-      "version": "0.3.0",
+      "version": "0.6.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [
@@ -4813,17 +5728,6 @@
         "Tim Visee <3a4fb3964f@sinenomine.email>"
       ],
       "url": "https://gitlab.com/timvisee/version-compare"
-    },
-    {
-      "kind": "crate",
-      "name": "vst3",
-      "version": "0.3.0",
-      "licence": "MIT OR Apache-2.0",
-      "taken": "MIT",
-      "authors": [
-        "Micah Johnston <micahrjohnston@gmail.com>"
-      ],
-      "url": "https://github.com/coupler-rs/vst3-rs"
     },
     {
       "kind": "crate",
@@ -5035,6 +5939,15 @@
     },
     {
       "kind": "crate",
+      "name": "web-time",
+      "version": "1.1.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/daxpedda/web-time"
+    },
+    {
+      "kind": "crate",
       "name": "webkit2gtk",
       "version": "2.0.2",
       "licence": "MIT",
@@ -5053,8 +5966,17 @@
     },
     {
       "kind": "crate",
+      "name": "webpki-root-certs",
+      "version": "1.0.9",
+      "licence": "CDLA-Permissive-2.0",
+      "taken": "CDLA-Permissive-2.0",
+      "authors": [],
+      "url": "https://github.com/rustls/webpki-roots"
+    },
+    {
+      "kind": "crate",
       "name": "webview2-com",
-      "version": "0.38.2",
+      "version": "0.39.1",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
@@ -5072,7 +5994,7 @@
     {
       "kind": "crate",
       "name": "webview2-com-sys",
-      "version": "0.38.2",
+      "version": "0.39.1",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
@@ -5125,7 +6047,7 @@
     {
       "kind": "crate",
       "name": "window-vibrancy",
-      "version": "0.6.0",
+      "version": "0.8.1",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -5164,6 +6086,15 @@
       "authors": [
         "Microsoft"
       ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows",
+      "version": "0.62.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
       "url": "https://github.com/microsoft/windows-rs"
     },
     {
@@ -5414,6 +6345,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows-collections",
+      "version": "0.3.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows-core",
       "version": "0.54.0",
       "licence": "MIT OR Apache-2.0",
@@ -5458,6 +6398,15 @@
       "kind": "crate",
       "name": "windows-future",
       "version": "0.2.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows-future",
+      "version": "0.3.2",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [],
@@ -5534,6 +6483,24 @@
     },
     {
       "kind": "crate",
+      "name": "windows-numerics",
+      "version": "0.3.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows-registry",
+      "version": "0.6.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows-result",
       "version": "0.1.2",
       "licence": "MIT OR Apache-2.0",
@@ -5587,6 +6554,17 @@
       "kind": "crate",
       "name": "windows-sys",
       "version": "0.45.0",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Microsoft"
+      ],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
+      "name": "windows-sys",
+      "version": "0.52.0",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -5669,6 +6647,15 @@
     },
     {
       "kind": "crate",
+      "name": "windows-threading",
+      "version": "0.2.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://github.com/microsoft/windows-rs"
+    },
+    {
+      "kind": "crate",
       "name": "windows-version",
       "version": "0.1.7",
       "licence": "MIT OR Apache-2.0",
@@ -5680,15 +6667,6 @@
       "kind": "crate",
       "name": "winnow",
       "version": "0.5.40",
-      "licence": "MIT",
-      "taken": "MIT",
-      "authors": [],
-      "url": "https://github.com/winnow-rs/winnow"
-    },
-    {
-      "kind": "crate",
-      "name": "winnow",
-      "version": "0.7.15",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
@@ -5739,7 +6717,7 @@
     {
       "kind": "crate",
       "name": "wry",
-      "version": "0.55.1",
+      "version": "0.57.1",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [
@@ -5772,6 +6750,54 @@
         "AltF02 <contact@altf2.dev>"
       ],
       "url": "https://github.com/AltF02/x11-rs.git"
+    },
+    {
+      "kind": "crate",
+      "name": "x11rb",
+      "version": "0.13.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Uli Schlachter <psychon@znc.in>",
+        "Eduardo Sánchez Muñoz <eduardosm-dev@e64.io>",
+        "notgull <jtnunley01@gmail.com>"
+      ],
+      "url": "https://github.com/psychon/x11rb"
+    },
+    {
+      "kind": "crate",
+      "name": "x11rb-protocol",
+      "version": "0.13.2",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Uli Schlachter <psychon@znc.in>",
+        "Eduardo Sánchez Muñoz <eduardosm-dev@e64.io>",
+        "notgull <jtnunley01@gmail.com>"
+      ],
+      "url": "https://github.com/psychon/x11rb"
+    },
+    {
+      "kind": "crate",
+      "name": "xattr",
+      "version": "1.6.1",
+      "licence": "MIT OR Apache-2.0",
+      "taken": "MIT",
+      "authors": [
+        "Steven Allen <steven@stebalien.com>"
+      ],
+      "url": "https://github.com/Stebalien/xattr"
+    },
+    {
+      "kind": "crate",
+      "name": "xkeysym",
+      "version": "0.2.1",
+      "licence": "MIT OR Apache-2.0 OR Zlib",
+      "taken": "MIT",
+      "authors": [
+        "John Nunley <jtnunley01@gmail.com>"
+      ],
+      "url": "https://github.com/notgull/xkeysym"
     },
     {
       "kind": "crate",
@@ -5882,6 +6908,17 @@
     },
     {
       "kind": "crate",
+      "name": "zeroize",
+      "version": "1.9.0",
+      "licence": "Apache-2.0 OR MIT",
+      "taken": "Apache-2.0",
+      "authors": [
+        "The RustCrypto Project Developers"
+      ],
+      "url": "https://github.com/RustCrypto/utils"
+    },
+    {
+      "kind": "crate",
       "name": "zerotrie",
       "version": "0.2.5",
       "licence": "Unicode-3.0",
@@ -5912,6 +6949,20 @@
         "Manish Goregaokar <manishsmail@gmail.com>"
       ],
       "url": "https://github.com/unicode-org/icu4x"
+    },
+    {
+      "kind": "crate",
+      "name": "zip",
+      "version": "9.1.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Mathijs van de Nes <git@mathijs.vd-nes.nl>",
+        "Marli Frost <marli@frost.red>",
+        "Ryan Levick <ryan.levick@gmail.com>",
+        "Chris Hennick <hennickc@amazon.com>"
+      ],
+      "url": "https://github.com/zip-rs/zip2"
     },
     {
       "kind": "crate",
@@ -5959,6 +7010,15 @@
       "url": "https://github.com/z-galaxy/zbus/"
     },
     {
+      "kind": "iconset",
+      "name": "lucide-react",
+      "version": "1.34.0",
+      "licence": "ISC",
+      "taken": "ISC",
+      "authors": [],
+      "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.34.0.tgz"
+    },
+    {
       "kind": "npm",
       "name": "@adobe/css-tools",
       "version": "4.5.0",
@@ -5976,6 +7036,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/@asamuzakjp/css-color/-/css-color-3.2.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@axe-core/playwright",
+      "version": "4.13.0",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.13.0.tgz",
       "dev": true
     },
     {
@@ -6225,6 +7295,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-3.0.4.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@dimforge/rapier3d-compat",
+      "version": "0.12.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@dimforge/rapier3d-compat/-/rapier3d-compat-0.12.0.tgz",
       "dev": true
     },
     {
@@ -6739,6 +7819,56 @@
     },
     {
       "kind": "npm",
+      "name": "@reticlehq/babel-plugin",
+      "version": "2.14.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@reticlehq/babel-plugin/-/babel-plugin-2.14.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@reticlehq/browser",
+      "version": "2.14.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@reticlehq/browser/-/browser-2.14.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@reticlehq/core",
+      "version": "2.14.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@reticlehq/core/-/core-2.14.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@reticlehq/react",
+      "version": "2.14.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@reticlehq/react/-/react-2.14.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@reticlehq/vite-plugin",
+      "version": "2.14.0",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@reticlehq/vite-plugin/-/vite-plugin-2.14.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@rolldown/pluginutils",
       "version": "1.0.0-rc.3",
       "licence": "MIT",
@@ -7160,131 +8290,131 @@
     {
       "kind": "npm",
       "name": "@tauri-apps/api",
-      "version": "2.11.1",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/api/-/api-2.11.1.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/api/-/api-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli/-/cli-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-darwin-arm64",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-darwin-arm64/-/cli-darwin-arm64-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-darwin-arm64/-/cli-darwin-arm64-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-darwin-x64",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-darwin-x64/-/cli-darwin-x64-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-darwin-x64/-/cli-darwin-x64-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-linux-arm-gnueabihf",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm-gnueabihf/-/cli-linux-arm-gnueabihf-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm-gnueabihf/-/cli-linux-arm-gnueabihf-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-linux-arm64-gnu",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-gnu/-/cli-linux-arm64-gnu-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-gnu/-/cli-linux-arm64-gnu-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-linux-arm64-musl",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-arm64-musl/-/cli-linux-arm64-musl-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-linux-riscv64-gnu",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-riscv64-gnu/-/cli-linux-riscv64-gnu-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-riscv64-gnu/-/cli-linux-riscv64-gnu-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-linux-x64-gnu",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-gnu/-/cli-linux-x64-gnu-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-linux-x64-musl",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-musl/-/cli-linux-x64-musl-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-linux-x64-musl/-/cli-linux-x64-musl-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-win32-arm64-msvc",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-win32-arm64-msvc/-/cli-win32-arm64-msvc-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-win32-arm64-msvc/-/cli-win32-arm64-msvc-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-win32-ia32-msvc",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-win32-ia32-msvc/-/cli-win32-ia32-msvc-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-win32-ia32-msvc/-/cli-win32-ia32-msvc-2.12.4.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@tauri-apps/cli-win32-x64-msvc",
-      "version": "2.11.4",
+      "version": "2.12.4",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
-      "url": "https://registry.npmjs.org/@tauri-apps/cli-win32-x64-msvc/-/cli-win32-x64-msvc-2.11.4.tgz",
+      "url": "https://registry.npmjs.org/@tauri-apps/cli-win32-x64-msvc/-/cli-win32-x64-msvc-2.12.4.tgz",
       "dev": true
     },
     {
@@ -7325,6 +8455,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/@testing-library/user-event/-/user-event-14.6.6.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@tweenjs/tween.js",
+      "version": "23.1.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@tweenjs/tween.js/-/tween.js-23.1.3.tgz",
       "dev": true
     },
     {
@@ -7458,6 +8598,36 @@
     },
     {
       "kind": "npm",
+      "name": "@types/stats.js",
+      "version": "0.17.4",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@types/stats.js/-/stats.js-0.17.4.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@types/three",
+      "version": "0.186.0",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@types/three/-/three-0.186.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "@types/webxr",
+      "version": "0.5.24",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/@types/webxr/-/webxr-0.5.24.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "@typescript-eslint/eslint-plugin",
       "version": "8.68.0",
       "licence": "MIT",
@@ -7569,71 +8739,71 @@
     {
       "kind": "npm",
       "name": "@vitest/expect",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/expect/-/expect-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/expect/-/expect-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/mocker",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/mocker/-/mocker-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/pretty-format",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/pretty-format/-/pretty-format-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/runner",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/runner/-/runner-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/runner/-/runner-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/snapshot",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/snapshot/-/snapshot-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/spy",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/spy/-/spy-4.1.12.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "@vitest/utils",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/@vitest/utils/-/utils-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/@vitest/utils/-/utils-4.1.12.tgz",
       "dev": true
     },
     {
@@ -7734,6 +8904,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/assertion-error/-/assertion-error-2.0.1.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "axe-core",
+      "version": "4.13.0",
+      "licence": "MPL-2.0",
+      "taken": "MPL-2.0",
+      "authors": [],
+      "url": "https://registry.npmjs.org/axe-core/-/axe-core-4.13.0.tgz",
       "dev": true
     },
     {
@@ -7879,11 +9059,11 @@
     {
       "kind": "npm",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+      "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
       "dev": true
     },
     {
@@ -8243,6 +9423,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "fflate",
+      "version": "0.8.3",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
       "dev": true
     },
     {
@@ -8785,15 +9975,6 @@
     },
     {
       "kind": "npm",
-      "name": "lucide-react",
-      "version": "1.34.0",
-      "licence": "ISC",
-      "taken": "ISC",
-      "authors": [],
-      "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.34.0.tgz"
-    },
-    {
-      "kind": "npm",
       "name": "lz-string",
       "version": "1.5.0",
       "licence": "MIT",
@@ -8810,6 +9991,16 @@
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/magic-string/-/magic-string-0.30.21.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "meshoptimizer",
+      "version": "1.1.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-1.1.1.tgz",
       "dev": true
     },
     {
@@ -9241,11 +10432,11 @@
     {
       "kind": "npm",
       "name": "source-map-js",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "licence": "BSD-3-Clause",
       "taken": "BSD-3-Clause",
       "authors": [],
-      "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.1.tgz",
+      "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
       "dev": true
     },
     {
@@ -9261,11 +10452,11 @@
     {
       "kind": "npm",
       "name": "std-env",
-      "version": "4.3.0",
+      "version": "4.2.0",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/std-env/-/std-env-4.3.0.tgz",
+      "url": "https://registry.npmjs.org/std-env/-/std-env-4.2.0.tgz",
       "dev": true
     },
     {
@@ -9327,6 +10518,15 @@
       "authors": [],
       "url": "https://registry.npmjs.org/tapable/-/tapable-2.3.3.tgz",
       "dev": true
+    },
+    {
+      "kind": "npm",
+      "name": "three",
+      "version": "0.186.1",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/three/-/three-0.186.1.tgz"
     },
     {
       "kind": "npm",
@@ -9498,22 +10698,31 @@
     },
     {
       "kind": "npm",
-      "name": "vite",
-      "version": "7.3.6",
+      "name": "vexflow",
+      "version": "4.2.5",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/vite/-/vite-7.3.6.tgz",
+      "url": "https://registry.npmjs.org/vexflow/-/vexflow-4.2.5.tgz"
+    },
+    {
+      "kind": "npm",
+      "name": "vite",
+      "version": "7.3.7",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/vite/-/vite-7.3.7.tgz",
       "dev": true
     },
     {
       "kind": "npm",
       "name": "vitest",
-      "version": "4.1.11",
+      "version": "4.1.12",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/vitest/-/vitest-4.1.11.tgz",
+      "url": "https://registry.npmjs.org/vitest/-/vitest-4.1.12.tgz",
       "dev": true
     },
     {
@@ -9608,11 +10817,11 @@
     {
       "kind": "npm",
       "name": "ws",
-      "version": "8.21.3",
+      "version": "8.23.1",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
-      "url": "https://registry.npmjs.org/ws/-/ws-8.21.3.tgz",
+      "url": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
       "dev": true
     },
     {
@@ -9657,12 +10866,197 @@
     },
     {
       "kind": "npm",
+      "name": "zod",
+      "version": "3.25.76",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [],
+      "url": "https://registry.npmjs.org/zod/-/zod-3.25.76.tgz",
+      "dev": true
+    },
+    {
+      "kind": "npm",
       "name": "zustand",
       "version": "5.0.15",
       "licence": "MIT",
       "taken": "MIT",
       "authors": [],
       "url": "https://registry.npmjs.org/zustand/-/zustand-5.0.15.tgz"
+    },
+    {
+      "kind": "asset",
+      "name": "Android Open Source Project keyboard word list (LatinIME en_wordlist.combined)",
+      "version": "as packed in src/lyrics/dictionary/en.dic",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "The Android Open Source Project"
+      ],
+      "url": "src/lyrics/dictionary/en.json",
+      "note": "Copyright (C) The Android Open Source Project. The Lyric Lane’s words and how often each is written. Modified: words with digits, spaces, hyphens or full stops and words it marks not a word left out, and the list repacked. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "AutoEq headphone model names",
+      "version": "commit 7ae0f56d53074872b028649617a22bbb4232feb7",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Jaakko Pasanen"
+      ],
+      "url": "https://github.com/jaakkopasanen/AutoEq",
+      "note": "Copyright (c) 2018-2022 Jaakko Pasanen, MIT License. The names of the 522 over-ear headphone models the headphone correction dialog offers (crates/wavelyne-app/data/headphones-autoeq.txt), listed from that commit’s results: names only, no measurement is in this repository or the app. A model’s curve is fetched from that commit only when the producer asks for it and has allowed it. Headphone names are their makers’ trademarks, used only to say which headphone a curve is for."
+    },
+    {
+      "kind": "asset",
+      "name": "Bravura music font (inside VexFlow)",
+      "version": "vexflow 4.2.5",
+      "licence": "OFL-1.1",
+      "taken": "OFL-1.1",
+      "authors": [
+        "Steinberg Media Technologies GmbH"
+      ],
+      "url": "docs/legal/sil-ofl-1.1.md",
+      "note": "Copyright (C) 2015, Steinberg Media Technologies GmbH. The notes, clefs, rests and marks on the sheets, carried inside VexFlow (its Bravura-only entry) as glyph outlines. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md."
+    },
+    {
+      "kind": "asset",
+      "name": "CMU Pronouncing Dictionary (cmudict)",
+      "version": "1993-2015",
+      "licence": "BSD-2-Clause",
+      "taken": "BSD-2-Clause",
+      "authors": [
+        "Carnegie Mellon University"
+      ],
+      "url": "crates/wavelyne-score/data/lyrics/CMUDICT-LICENSE",
+      "note": "Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved. Modified: lower case, the first pronunciation of each word only, each phoneme packed to one character (crates/wavelyne-score/data/lyrics/cmudict.txt), compiled into the lyric tools. The licence's full text, its conditions and its disclaimer are in CMUDICT-LICENSE beside it."
+    },
+    {
+      "kind": "asset",
+      "name": "Freally Wavelyne application icon",
+      "version": "1",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "images/icon-main.png",
+      "note": "Owner-supplied, generated with ChatGPT: Freally Handscore’s icon, Wavelyne’s since 2026-11-17. Usable commercially; copyright ownership is unlikely and trademark is the protection that applies. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "Freally Wavelyne panel glyphs and wordmark",
+      "version": "1",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "src/components/glyphs/geometry.ts",
+      "note": "Drawn by arithmetic from the design tokens — the panel glyphs in src/components/glyphs, and the fallback mark in scripts/generate-icon.mjs. Nothing traced, no icon-pack glyph, no font."
+    },
+    {
+      "kind": "asset",
+      "name": "Freally Wavelyne splash animation",
+      "version": "1",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "images/freally-logo-gif.gif",
+      "note": "Owner-supplied, generated with ChatGPT. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "Groove MIDI Dataset (statistics derived from it)",
+      "version": "1.0.0",
+      "licence": "CC-BY-4.0",
+      "taken": "CC-BY-4.0",
+      "authors": [
+        "Jon Gillick",
+        "Adam Roberts",
+        "Jesse Engel",
+        "Douglas Eck",
+        "David Bamman"
+      ],
+      "url": "https://magenta.tensorflow.org/datasets/groove",
+      "note": "Google LLC / Magenta; Gillick, Roberts, Engel, Eck and Bamman, \"Learning to Groove with Inverse Sequence Transformations\", ICML 2019; licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Freally MIDI Master’s engine (linked here) carries medians and percentiles measured over it (engine/data/humanize/groove.json): notes mapped onto its own lane names, deviations measured against a 16th-note grid and centred on each performance’s median, reduced to one row per lane per style. No performance, phrase, bar or note of the dataset is reproduced."
+    },
+    {
+      "kind": "asset",
+      "name": "Petaluma Script text font (inside VexFlow)",
+      "version": "vexflow 4.2.5",
+      "licence": "OFL-1.1",
+      "taken": "OFL-1.1",
+      "authors": [
+        "Steinberg Media Technologies GmbH"
+      ],
+      "url": "docs/legal/sil-ofl-1.1.md",
+      "note": "Copyright (C) 2018, Steinberg Media Technologies GmbH. VexFlow’s handwritten-style text, loaded with every VexFlow entry. SIL Open Font License 1.1, accepted for fonts only (TASK-390); its full text is in sil-ofl-1.1.md."
+    },
+    {
+      "kind": "asset",
+      "name": "Roboto Slab text font (inside VexFlow)",
+      "version": "vexflow 4.2.5",
+      "licence": "Apache-2.0",
+      "taken": "Apache-2.0",
+      "authors": [
+        "The Roboto Slab Project Authors"
+      ],
+      "url": "docs/legal/sil-ofl-1.1.md",
+      "note": "Copyright (C) 2018, The Roboto Slab Project Authors. VexFlow’s serif text, loaded with every VexFlow entry, as glyph outlines."
+    },
+    {
+      "kind": "asset",
+      "name": "The lesson starts (statistics from E-GMD, WaivOps and PDMX)",
+      "version": "shared-v28",
+      "licence": "CC-BY-4.0",
+      "taken": "CC-BY-4.0",
+      "authors": [
+        "Google LLC / Magenta",
+        "WaivOps (Patchbanks)",
+        "Phillip Long et al."
+      ],
+      "url": "crates/wavelyne-score/data/lesson-starts/index.json",
+      "note": "The 271 starting songs and loops the lessons open were generated by Freally MIDI Master’s engine from its genre style models, whose drum and chord distributions were measured from: the Expanded Groove MIDI Dataset (E-GMD), Google LLC / Magenta, https://magenta.withgoogle.com/datasets/e-gmd; WaivOps, a crowdsourced project managed by Patchbanks, https://www.patchbanks.com/waivops/; and PDMX, Phillip Long et al., \"PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music Processing\" (arXiv:2409.10831), https://zenodo.org/records/15571083. Each is licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: reduced to genre-level distributions; no performance, loop, score or note of any corpus is reproduced."
+    },
+    {
+      "kind": "asset",
+      "name": "The stage’s instrument and hand models",
+      "version": "1",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "public/models/manifest.json",
+      "note": "Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "The stage’s studio light",
+      "version": "1",
+      "licence": "AGPL-3.0-only",
+      "taken": "AGPL-3.0-only",
+      "authors": [
+        "Mike Weaver"
+      ],
+      "url": "public/env/manifest.json",
+      "note": "Two environment maps, one a theme (public/env/studio_dark.hdr, studio_light.hdr): a room and its softboxes rendered by Freally Handscore’s own Blender script (art/blender/studio.py). No borrowed HDRI. See ATTRIBUTION.md."
+    },
+    {
+      "kind": "asset",
+      "name": "word-list (Sindre Sorhus; its words by Loren Brichter)",
+      "version": "as packed in src/lyrics/dictionary/en.dic",
+      "licence": "MIT",
+      "taken": "MIT",
+      "authors": [
+        "Sindre Sorhus",
+        "Loren Brichter"
+      ],
+      "url": "https://github.com/sindresorhus/word-list",
+      "note": "The words that count as spelled right in the Lyric Lane. The package is MIT; its words are dedicated to the public domain (CC0 1.0). See ATTRIBUTION.md."
     }
   ]
 }

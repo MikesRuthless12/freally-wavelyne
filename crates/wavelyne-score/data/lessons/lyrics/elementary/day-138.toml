@@ -1,0 +1,50 @@
+day = 138
+title = "No word twice"
+minutes = 30
+gate = "fresh-words"
+
+[[step]]
+kind = "make"
+id = "object"
+tool = "notebook"
+minutes = 10
+text = "Object writing: a hand-knitted scarf. The dropped stitch, the colour that ran out halfway, who made it, the neck it was meant for."
+targets = ["timer", "words:200"]
+
+[[step]]
+kind = "read"
+text = """
+One sign of the trap is easy to count. If verse 2 uses the same nouns and verbs as verse 1 (*door*, *night*, *wait*, *rain*), it will sound like verse 1 even when the story has moved on.
+
+List verse 1's **content words**, its nouns and main verbs. Then read verse 2 against the list. Every word on both is a word to question.
+
+Some repeats are worth keeping: an object that comes back changed (*the same door, painted blue now*) is the clearest way to show time passing. Keep those on purpose and change the rest.
+"""
+
+[[step]]
+kind = "make"
+id = "word-list"
+tool = "notebook"
+minutes = 4
+text = "Every noun and main verb in verse 1 of Lyric fifteen, one to a line."
+targets = ["timer", "items:8"]
+
+[[step]]
+kind = "make"
+id = "fresh-words"
+tool = "lyrics"
+minutes = 10
+start = { style = "rock", seed = 134, song = true }
+text = "Open Lyric fifteen and change every content word in verse 2 that also appears in verse 1, unless you are repeating it on purpose to show time passing."
+targets = ["fits", "stress:85"]
+
+[[step]]
+kind = "break"
+text = "Name five things in the room you've never once used in a lyric, then stretch."
+
+[[step]]
+kind = "make"
+id = "why"
+tool = "notebook"
+text = "Save a version, *Fresh words*. One line: the one word you kept on purpose, and what its return shows."
+targets = ["words:12"]

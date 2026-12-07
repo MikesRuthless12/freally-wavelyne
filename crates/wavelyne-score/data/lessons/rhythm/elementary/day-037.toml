@@ -1,0 +1,83 @@
+day = 37
+title = "Gallops"
+minutes = 25
+gate = "eighth-two-sixteenths"
+
+[[step]]
+kind = "review"
+item = "day-036/first-sixteenths"
+text = "Warm up: yesterday's groups of four sixteenths."
+
+[[step]]
+kind = "read"
+text = """
+Four sixteenths make a beat, but a beat can also hold an eighth and two sixteenths. With the eighth first, you play on "1, &, a": long, short, short, like a horse's gallop. With the eighth last, you play on "1, e, &": short, short, long.
+
+Keep counting all four syllables, "1 e & a", even when you don't play on all of them. The silent ones hold the others in place.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "gallop-forward"
+slow = true
+text = "The eighth first: “1, &, a”. Listen for the gallop."
+
+[[step]]
+kind = "timed"
+exercise = "gallop-forward"
+text = "Count “1 e & a” out loud and play on “1”, “&” and “a”."
+
+[[step]]
+kind = "watch"
+exercise = "gallop-back"
+slow = true
+text = "The eighth last: “1, e, &”. The gallop turned round."
+
+[[step]]
+kind = "timed"
+exercise = "gallop-back"
+text = "Play on “1”, “e” and “&”, and let the eighth sit until the next beat."
+
+[[step]]
+kind = "break"
+text = "Stand up, stretch, and roll your wrists slowly a few times."
+
+[[step]]
+kind = "watch"
+exercise = "eighth-two-sixteenths"
+text = "Both gallops mixed with groups of four and longer notes."
+
+[[step]]
+kind = "timed"
+exercise = "eighth-two-sixteenths"
+text = "Count every “1 e & a” and switch between the two shapes without a bump in the beat."
+
+[[step]]
+kind = "perform"
+exercise = "eighth-two-sixteenths"
+text = "One take through, each beat's shape clear."
+
+[[exercise]]
+id = "gallop-forward"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "e s s e s s q q | e s s q h | e s s e s s e s s q | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "gallop-back"
+tempo = 60
+meter = [4, 4]
+click = "all"
+rhythm = { key = "C4", pattern = "s s e s s e q q | s s e q h | s s e s s e s s e q | w" }
+check = { held = 0.8 }
+
+[[exercise]]
+id = "eighth-two-sixteenths"
+tempo = 66
+meter = [4, 4]
+click = "all"
+ladder = { from = 54, to = 66, step = 4 }
+rhythm = { key = "C4", pattern = "e s s q s s e q | q e s s h | s s e e s s q q | e s s s s e h | q s s e e s s q | s s s s e s s h | e s s s s e e s s s s e | w" }
+check = { held = 0.8 }

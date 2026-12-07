@@ -5,12 +5,22 @@
  * A P1 requirement since before Phase 1, which had no task until the owner
  * asked for it on 2026-08-26.
  *
- * ⛔ **DETACHMENT IS A SESSION GESTURE, NOT A STORED PREFERENCE.** The owner's
- * rule overrides FR-008's *"layout persists per machine"*: on restart every
- * panel comes back INSIDE the application. A detached window restored onto a
- * display that is no longer connected is off-screen and unreachable, and
- * restarting is the universal fix a producer reaches for — so a layout that
- * survives restart is a layout that survives the fix.
+ * ⛔⛔ **WHERE A PANEL LIVES IS REMEMBERED, AND SINCE TASK-408A WHETHER ITS
+ * WINDOW WAS OPEN** — TASK-398B (owner, 2026-11-02), which partly reverses the
+ * rule this header stated since 2026-08-26 (*"detachment is a session gesture …
+ * on restart every panel comes back INSIDE the application"*).
+ *
+ * ▶ Now the Mixer, the Explorer, the Editor and the Room start as windows of
+ * their own, and any toggled panel can be docked in and popped out again —
+ * *"remembered per machine"*: `Preferences.poppedOut`, read by `state/layout.ts`.
+ * ▶ And each window open when Wavelyne quit comes back at the next launch
+ * (owner, 2026-11-04: *"reopened as left"* — `state/reopen.ts`); one hidden
+ * stays hidden, and a first run opens clean. ⛔ **What the old rule protected is
+ * kept**: a window's remembered place is checked against the displays that are
+ * there before it is used (`wavelyne_app::window::panel_place`), so one left
+ * on an unplugged screen opens beside the main window instead of into nothing.
+ * ⚠ The arrangement and the prompter have no toggle, so their detaching stays
+ * the session gesture it was, never reopened.
  *
  * ⛔ **CLOSING A DETACHED WINDOW HIDES IT; IT IS NEVER DESTROYED**, so geometry,
  * scroll position and every store in that webview survive. The panel button
@@ -31,7 +41,14 @@
 import { create } from 'zustand';
 
 import { callBackend } from '../lib/backend';
-import { DETACHABLE_IDS, type DetachableId } from './preferences';
+import { playMove } from '../lib/interfaceSounds';
+import {
+  DETACHABLE_IDS,
+  PANEL_IDS,
+  type DetachableId,
+  type PanelId,
+  type PoppableId,
+} from './preferences';
 
 interface PanelState {
   /**
@@ -55,6 +72,28 @@ interface PanelState {
    * inside the application window.
    */
   readonly away: Readonly<Record<DetachableId, boolean>>;
+  /**
+   * ⛔⛔ **REGIONS THE PRODUCER ASKED FOR ANYWAY, THOUGH THE WINDOW IS NARROW**
+   * — TASK-116.
+   *
+   * ⚠ **Session state, deliberately not a preference.** ▶ Insisting is an answer
+   * to *this window at this size right now*; persisting it would restore a
+   * cramped layout on a machine where there was room, which is the opposite of
+   * what `product-vision.md`'s collapse order is for.
+   */
+  readonly insisted: Readonly<Record<PanelId, boolean>>;
+  /**
+   * ⛔⛔ **PANELS THE WALKTHROUGH HAS BORROWED INTO THIS WINDOW, AND WHETHER EACH
+   * SHOWS HERE** — TASK-398B's follow-up, M4's `/simplify` (2026-11-02).
+   *
+   * A panel named here is docked in this window whatever `Preferences.poppedOut`
+   * says, and shows by its value here rather than by `Preferences.panels` — read
+   * at the one place each answer is (`state/layout.ts`'s `inWindow` and
+   * `isShown`). ⚠ **Session state, deliberately not a preference**, like
+   * `insisted`: ▶ the walkthrough wrote the preferences instead, so a crash or a
+   * quit half way through left both panels docked on this machine for good.
+   */
+  readonly lent: Readonly<Partial<Record<PoppableId, boolean>>>;
 }
 
 /** Nothing is detached until a producer detaches something. */
@@ -65,10 +104,59 @@ function noneAway(): Record<DetachableId, boolean> {
   >;
 }
 
+/** ⚠ Nothing is insisted on until a producer presses a collapsed region's button. */
+function noneInsisted(): Record<PanelId, boolean> {
+  return Object.fromEntries(PANEL_IDS.map((id) => [id, false])) as Record<PanelId, boolean>;
+}
+
 export const usePanels = create<PanelState>(() => ({
   awake: true,
   away: noneAway(),
+  insisted: noneInsisted(),
+  lent: {},
 }));
+
+/** ⛔ Borrows these panels into this window, each shown — see `lent`. Nothing is written. */
+export function lendPanels(ids: readonly PoppableId[]): void {
+  usePanels.setState({ lent: Object.fromEntries(ids.map((id) => [id, true])) });
+}
+
+/**
+ * ⛔ **Ends one panel's lending**: the producer chose its home while it was lent
+ * (`popOutPanel`, `dockPanel`), so the walkthrough's close leaves it there.
+ */
+export function returnPanel(id: PoppableId): void {
+  if (usePanels.getState().lent[id] === undefined) return;
+  usePanels.setState((state) => {
+    const lent = { ...state.lent };
+    delete lent[id];
+    return { lent };
+  });
+}
+
+/** ⛔ Ends every lending: each panel lives where the preferences say again. */
+export function returnPanels(): void {
+  if (Object.keys(usePanels.getState().lent).length > 0) usePanels.setState({ lent: {} });
+}
+
+/**
+ * ⛔⛔ **SHOW A REGION THE WINDOW SAYS IS TOO NARROW FOR.**
+ *
+ * ▶ **This exists because collapsing used to mean *unreachable*.** `layout.ts`
+ * force-hides the room below 1180 CSS px and its titlebar button was
+ * **disabled**. ⚠ A 1280-*physical*-pixel laptop at the 150 % scaling Windows
+ * ships with is about **853 CSS px** — a number `layout.ts` computes itself — so
+ * on an ordinary machine there was **no way to open a room at all**, which makes
+ * § F-07's sixty-second target unreachable rather than merely slow.
+ *
+ * ⛔ **The collapse ORDER is unchanged and still documented** — peers →
+ * explorer → mixer → editor, `product-vision.md` § Layout system. What changed
+ * is that the automatic hiding is now a **default a producer can overrule**,
+ * not a lock. ▶ Cramped and usable beats correct and unreachable.
+ */
+export function insistOnPanel(id: PanelId): void {
+  usePanels.setState((state) => ({ insisted: { ...state.insisted, [id]: true } }));
+}
 
 /**
  * ⛔ **Which region this window is**, from its own Tauri label.
@@ -129,13 +217,48 @@ export function watchPanelVisibility(): () => void {
   };
 }
 
-/** ⛔ Opens one region in its own window, or shows the one it already has. */
+/**
+ * ⛔ Opens one region in its own window, or shows the one it already has.
+ *
+ * ⛔ **Popping it out is a move with a sound** — the timing table's
+ * `panel.popOut`. ⚠ Only when it is not already out: the same call RAISES a
+ * region that is (`togglePanel`, `showPanel`, `revealArrangement`), and a
+ * window brought to the front has not moved anywhere.
+ */
 export async function detachPanel(region: DetachableId): Promise<void> {
+  if (!usePanels.getState().away[region]) playMove('panel.popOut');
   await callBackend('panel_detach', { region });
 }
 
-/** ⛔ Hides a detached panel. ⚠ It is never destroyed — see the module header. */
+/**
+ * ⛔ Hides a detached panel. ⚠ It is never destroyed — see the module header.
+ *
+ * ⛔ **Popping it back in is a move with a sound** — `panel.popIn`, asked for by
+ * the detached window whose button was pressed; the engine is one, whichever
+ * window names the sound.
+ */
 export async function attachPanel(region: DetachableId): Promise<void> {
+  playMove('panel.popIn');
+  await callBackend('panel_attach', { region });
+}
+
+/**
+ * ⛔ **Opens a panel's own window, or raises it** — TASK-398B: a toggle, for a
+ * panel that lives in one. ⚠ The same command as [[detachPanel]] — Rust's
+ * `panel_detach` makes the window or shows the hidden one — with no pop sound:
+ * nothing moved out of the main window. The caller plays the panel's show.
+ */
+export async function showPanelWindow(region: DetachableId): Promise<void> {
+  await callBackend('panel_detach', { region });
+}
+
+/**
+ * ⛔ **Hides a panel's own window, and the panel still lives there** —
+ * TASK-398B: its toggle again, or the window's own ✕. ⚠ The same command as
+ * [[attachPanel]]: Rust only hides a window, and whether the panel is then
+ * docked is the page's (`Preferences.poppedOut`). The caller plays the hide.
+ */
+export async function hidePanelWindow(region: DetachableId): Promise<void> {
   await callBackend('panel_attach', { region });
 }
 
@@ -173,5 +296,5 @@ export function takePanelMask(mask: number): void {
 
 /** ⚠ Tests only. */
 export function resetPanelsForTest(): void {
-  usePanels.setState({ awake: true, away: noneAway() });
+  usePanels.setState({ awake: true, away: noneAway(), insisted: noneInsisted(), lent: {} });
 }

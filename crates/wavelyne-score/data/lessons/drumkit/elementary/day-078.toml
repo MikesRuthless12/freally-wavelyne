@@ -1,0 +1,91 @@
+day = 78
+title = "Brushes: taps and sweeps"
+minutes = 25
+gate = "brush-swing"
+
+[[step]]
+kind = "review"
+item = "day-077/review-ride"
+text = "Warm up with Review Day's piece, quiet to loud."
+
+[[step]]
+kind = "read"
+text = """
+Today you put the sticks down and pick up **brushes**: a fan of fine wires on a handle. Hold them like sticks, the wires spread out flat below your hands.
+
+A brush makes two sounds. A **tap**, the wires striking the head like a soft stick. And a **sweep**, the wires dragged across the head in time, a soft "shhh" that never stops. Together they're the sound of the jazz ballad and of quiet swing: a bed of hush with the time tapped on top.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The basic pattern splits the work. The **right hand taps** the ride's rhythm on the snare: what the stick played on the ride, the brush now taps on the head. The **left hand sweeps**: from beat two it sweeps across the head to the far side, arriving for beat four, and from four it sweeps back again. Each sweep starts with a little push, a soft accent, on two and on four.
+
+On two and four the left hand's sweep sounds the beat for both, so the sheet gives those notes to the left hand. Watch the stage: the left brush glides across the head in time while the right brush taps.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-quarters"
+view = "top"
+text = "The simplest version: the right brush taps one and three, the left brush sweeps from two and from four."
+
+[[step]]
+kind = "try"
+exercise = "brush-quarters"
+text = "In Wait mode: tap, sweep, tap, sweep. Keep the left brush moving between its strokes."
+
+[[step]]
+kind = "timed"
+exercise = "brush-quarters"
+text = "With the click. The sweep never stops, it only changes direction."
+
+[[step]]
+kind = "break"
+text = "Put the brushes down, open and close your hands, and roll your shoulders back."
+
+[[step]]
+kind = "read"
+text = """
+Now the whole pattern: the right hand taps "ding, ding-a" on one, three and the "let"s of two and four, the left sweeps from two and from four, and the left foot chicks on two and four, as in swing on the ride.
+
+The right hand's taps are light and short. The left hand's sweeps are long and smooth. The two hands move completely differently, and that's the skill.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "brush-swing"
+text = "Four bars of the brush swing pattern, the hi-hat foot on two and four."
+
+[[step]]
+kind = "timed"
+exercise = "brush-swing"
+text = "Faster as you pass. Tap with the right, sweep with the left."
+
+[[step]]
+kind = "perform"
+exercise = "brush-swing"
+text = "One take, the sweep gliding all the way."
+
+[[step]]
+kind = "read"
+text = """
+That's the brush swing pattern, one of the most beautiful sounds a drum kit makes. Tomorrow the feet join it fully.
+"""
+
+[[exercise]]
+id = "brush-quarters"
+tempo = 80
+meter = [4, 4]
+click = "two-four"
+kit = { steps = 4, snare = "xXxX xXxX", sticking = "RLRL RLRL", implement = "brushes" }
+check = { window = 100, accents = "written" }
+
+[[exercise]]
+id = "brush-swing"
+tempo = 96
+meter = [4, 4]
+click = "two-four"
+ladder = { from = 84, to = 96, step = 4 }
+kit = { steps = 12, snare = "x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x | x.. X.x x.. X.x", pedalhat = "... x.. ... x.. | ... x.. ... x.. | ... x.. ... x.. | ... x.. ... x..", sticking = "RLRRLR RLRRLR RLRRLR RLRRLR", implement = "brushes" }
+check = { window = 100, accents = "written" }

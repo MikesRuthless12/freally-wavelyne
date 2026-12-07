@@ -1,0 +1,264 @@
+{
+  "$schema": "../schema/artist-style.schema.json",
+  "id": "uk-drill-2010s-141-detuned-piano",
+  "type": "artist",
+  "name": "UK Drill 2010s · 141 BPM · detuned piano",
+  "aliases": [],
+  "tier": "flagship",
+  "extends": [
+    "uk-drill"
+  ],
+  "era": "2015-present",
+  "genres": [
+    "rap",
+    "drill",
+    "afroswing"
+  ],
+  "relatedGenres": [
+    "uk-drill",
+    "afroswing",
+    "dancehall",
+    "uk-underground"
+  ],
+  "confidence": "medium",
+  "session": {
+    "bpm": {
+      "min": 140,
+      "max": 146,
+      "mode": 141
+    },
+    "keys": {
+      "values": [
+        "Bm",
+        "Bbm"
+      ],
+      "weights": [
+        3,
+        3
+      ]
+    },
+    "scales": {
+      "values": [
+        "natural_minor",
+        "minor_pentatonic"
+      ],
+      "weights": [
+        4,
+        2
+      ]
+    }
+  },
+  "drums": {
+    "snare": {
+      "placement": "drill_3_4"
+    },
+    "bass808": {
+      "sustain": "legato",
+      "slideProb": 0.7,
+      "portamentoMs": [
+        40,
+        75
+      ]
+    }
+  },
+  "melody": {
+    "densityPerBar": [
+      2,
+      4
+    ],
+    "intervals": {
+      "step": 0.82,
+      "third": 0.15,
+      "leap": 0.03
+    },
+    "octaveJumpProb": 0.02,
+    "phraseBars": {
+      "values": [
+        2
+      ],
+      "weights": [
+        1
+      ]
+    }
+  },
+  "chords": {
+    "progressionFamilies": [
+      {
+        "roman": [
+          "i"
+        ],
+        "weight": 5
+      },
+      {
+        "roman": [
+          "i",
+          "VI"
+        ],
+        "weight": 2
+      }
+    ],
+    "maxChords": 2,
+    "harmonicRhythm": {
+      "values": [
+        "vamp"
+      ],
+      "weights": [
+        1
+      ]
+    },
+    "impliedByRiff": true
+  },
+  "kit": {
+    "preview": "drill-default"
+  },
+  "modes": [
+    {
+      "name": "drill",
+      "weight": 4,
+      "session": {
+        "bpm": {
+          "min": 140,
+          "max": 146,
+          "mode": 141
+        }
+      },
+      "drums": {
+        "snare": {
+          "placement": "drill_3_4"
+        },
+        "bass808": {
+          "sustain": "legato",
+          "slideProb": 0.7,
+          "portamentoMs": [
+            40,
+            75
+          ]
+        }
+      },
+      "chords": {
+        "harmonicRhythm": "vamp"
+      }
+    },
+    {
+      "name": "afroswing",
+      "weight": 3,
+      "session": {
+        "bpm": {
+          "min": 98,
+          "max": 112,
+          "mode": 105
+        },
+        "halfTime": false,
+        "keys": {
+          "values": [
+            "Db",
+            "G"
+          ],
+          "weights": [
+            3,
+            2
+          ]
+        },
+        "scales": {
+          "values": [
+            "major",
+            "natural_minor",
+            "minor_pentatonic"
+          ],
+          "weights": [
+            3,
+            3,
+            2
+          ]
+        },
+        "swing": {
+          "grid": "16th",
+          "amount": 0.58
+        }
+      },
+      "drums": {
+        "kick": {
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "anchors": [
+            "1"
+          ],
+          "syncopation": 0.45,
+          "tresilloBias": 0.5
+        },
+        "snare": {
+          "placement": "backbeat_24",
+          "layered": true
+        },
+        "hihat": {
+          "base": "8th",
+          "fillDensity": 0.2
+        },
+        "percs": {
+          "lanes": [
+            "shaker",
+            "rim"
+          ],
+          "densityPerBar": [
+            2,
+            4
+          ],
+          "placement": "any",
+          "gainOffsetDb": -11
+        },
+        "bass808": null
+      },
+      "bassline": {
+        "rhythm": "offbeat_8ths",
+        "followRootsProb": 0.85,
+        "register": [
+          28,
+          48
+        ],
+        "glideProb": 0.1,
+        "passingTones": [
+          "P5",
+          "M3",
+          "M2"
+        ]
+      },
+      "melody": {
+        "register": [
+          60,
+          84
+        ],
+        "densityPerBar": [
+          3,
+          6
+        ],
+        "timbreHint": "clean_guitar"
+      },
+      "chords": {
+        "progressionFamilies": [
+          {
+            "roman": [
+              "I",
+              "V",
+              "vi",
+              "IV"
+            ],
+            "weight": 4
+          },
+          {
+            "roman": [
+              "i",
+              "VI",
+              "III",
+              "VII"
+            ],
+            "weight": 4
+          }
+        ],
+        "maxChords": 4,
+        "harmonicRhythm": "1_per_bar"
+      }
+    }
+  ]
+}

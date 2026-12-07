@@ -1,0 +1,84 @@
+day = 67
+title = "A tune you know, in A minor"
+minutes = 25
+gate = "korobeiniki-a"
+
+[[step]]
+kind = "review"
+item = "day-066/minor-triad-piece"
+text = "Warm up: the tune over minor triads."
+
+[[step]]
+kind = "read"
+text = """
+A famous folk tune in A minor, read at sight. It has everything from the last two weeks: dotted quarters, G♯, and a line that climbs high on the treble staff — in its second half, all the way to the A on the first ledger line above.
+"""
+
+[[step]]
+kind = "perform"
+exercise = "korobeiniki-sight"
+text = "Four bars at sight: the look takes in key, time, the dotted rhythms and the sharps. Then keep going."
+
+[[step]]
+kind = "try"
+exercise = "korobeiniki-a"
+text = "Now eight bars, slowly. The second phrase starts high: find its first note before you begin."
+
+[[step]]
+kind = "timed"
+exercise = "korobeiniki-a"
+text = "In time. Long-short on every dotted quarter."
+
+[[step]]
+kind = "break"
+text = "Stand up for a moment."
+
+[[step]]
+kind = "timed"
+exercise = "korobeiniki-along"
+text = "Along with the stage's chords: you read the tune."
+
+[[step]]
+kind = "perform"
+exercise = "sight-1"
+text = "Fresh sight-reading in A minor."
+
+[[step]]
+kind = "perform"
+exercise = "sight-2"
+text = "One more."
+
+[[exercise]]
+id = "korobeiniki-sight"
+tempo = 80
+classic = "korobeiniki-the-peddlers"
+bars = [1, 4]
+hands = "right"
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "korobeiniki-a"
+tempo = 84
+classic = "korobeiniki-the-peddlers"
+bars = [1, 8]
+hands = "right"
+
+[[exercise]]
+id = "korobeiniki-along"
+tempo = 88
+classic = "korobeiniki-the-peddlers"
+bars = [1, 8]
+hands = "both"
+along = "left"
+
+[[exercise]]
+id = "sight-1"
+tempo = 72
+sight = { seed = 671 }
+check = { notes = 0.85, window = 100 }
+
+[[exercise]]
+id = "sight-2"
+tempo = 72
+sight = { seed = 672 }
+check = { notes = 0.85, window = 100 }

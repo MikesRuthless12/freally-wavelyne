@@ -1,0 +1,48 @@
+day = 18
+title = "Hard or graded"
+minutes = 25
+gate = "graded"
+
+[[step]]
+kind = "read"
+text = """
+Mixers pan in two broad ways. One uses only three places: hard left, centre and hard right, so every part is either in the middle or at an edge. It gives a bold, clear picture with a lot of space between the parts, and it is common in band music.
+
+The other is **graded**: parts spread to many positions, L30 here, R65 there, filling the space between the centre and the edges. It sounds smoother and more blended.
+
+Neither is right. Today you pan the same rock loop both ways and hear the difference for yourself.
+"""
+
+[[step]]
+kind = "make"
+id = "hard-edges"
+tool = "mixer"
+text = "Balance the loop, then pan the hard way: chords L100, counter R100, everything else in the centre."
+start = { style = "rock", seed = 18, bars = 8 }
+targets = ["pan:chords:wide", "pan:counter:wide", "pan:melody:centre"]
+
+[[step]]
+kind = "make"
+id = "hard-note"
+tool = "notebook"
+text = "One line on how the hard picture sounds: its space, its middle, its edges."
+targets = ["words:10"]
+
+[[step]]
+kind = "break"
+text = "A minute of quiet before the second picture."
+
+[[step]]
+kind = "make"
+id = "graded"
+tool = "mixer"
+text = "Now the graded way on the same loop: bring the chords and counter in to positions between 30 and 70, choosing each by ear, and rebalance if a part now sounds louder or softer."
+start = { style = "rock", seed = 18, bars = 8 }
+targets = ["pan:chords:wide", "pan:counter:wide", "pan:melody:centre"]
+
+[[step]]
+kind = "make"
+id = "graded-note"
+tool = "notebook"
+text = "One line comparing the two pictures, and which you kept."
+targets = ["words:10"]
