@@ -45,3 +45,16 @@ The owner came back to the questions the night left for him (`docs/legal/decisio
 ## 4. The three files overwritten at 05:44
 
 Not a patent. `TrackHeader.tsx` and `pdf.test.ts` had been overwritten by their own `*.recovered-stale-2026-11-26` copies, and `masters.rs` by an older version matching no commit, by something other than the night's session. **His decision:** *"Put committed versions back (Recommended)"*. Each overwritten copy was kept beside its file as `<name>.recovered-0544` first; nothing was lost.
+
+## 5. Read, and not reached: the chord-progression link with a harmony indicator (the register's last open item)
+
+**Theirs.**
+
+- **Patent:** US 12,300,203 B2, *Apparatus, method, and computer-readable medium for generating musical pieces*, Mixed In Key LLC; family priority 2018-11-26 (US 15/929,065), this application filed 2023-05-18; **active**, anticipated expiration 2038-11-26 (read 2026-12-06 in the owner's Chrome, Google Patents). Every independent claim (1, 2, 4, 9, 11, 13) needs all of: on a chord selection change, a chord-progression sequence modified; a communication link to a second sequence so changes in the first are effectuated in the second automatically; **and** a displayed visual indicator of the harmonic relationship, or level of harmony, between an element of each (claims 1 and 2: overlaid on one of them).
+
+**Ours.**
+
+- *Freally Wavelyne*, with *Freally MIDI Master* inside it, by Freally. Wavelyne draws **no chord track and no chord-tone, tension or harmony indicator** between a part and a progression (the interface searched 2026-12-06; the design rule of 2026-12-05, `docs/legal/decisions-2026-12-05.md` › the chord track: never parts linked so a chord change rewrites them, never such a display). MIDI Master's parts follow a progression only when they are generated, by its fixed rules, never through a live link that carries a later chord change into them.
+- **How it is different:** the displayed harmonic-relationship indicator, required by every independent claim, is not there, and no live link is either. Not legal advice; the session's reading of the claims.
+- With this the register's *Patents, every feature* row is closed (2026-12-06), every item it held settled as that row lists.
+
