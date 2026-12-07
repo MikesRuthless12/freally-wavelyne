@@ -24,6 +24,10 @@ verified but not published.
   patents outside the stage, the lessons, the engine and the editors; the instruments a user sees
   carry plain names (*Tine Electric Piano*, *Reed Electric Piano*, *Clav*), never a maker's.
   The record: `docs/legal/decisions-2026-12-07.md`.
+- **The classic songs keep their composers' credits.** Every classic in the lessons is in the public
+  domain, and each one still says who wrote it and when (*Ludwig van Beethoven, first published
+  1867*), its title unchanged. A name that is free and legal to use stays; a name is never used as a
+  style or a preset.
 
 ### Legal: nothing of anyone else's (2026-12-05)
 
