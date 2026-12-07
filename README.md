@@ -6,76 +6,93 @@
 
 Arrangement view, piano roll, mixer, VST3 and CLAP hosting, its own instruments —
 and a room you open by pasting a code into Discord.
-**Free, offline-first, and 100% AI-free.**
+**Free forever, offline-first, no ads: nothing generative, and no model but its own.**
 
 Windows · macOS · Linux
 
 **Licence: [AGPL-3.0-only](LICENSE), dual-licensed.** Free for everyone, forever. A closed-source
 commercial licence is available on request: freallyproducts@gmail.com ([Licence](#licence)).
 
+**Every flagship feature, as built today: [Flagship-Features.md](Flagship-Features.md).**
+
 </div>
 
 ---
 
-> **Status: Wavelyne is growing into a larger free DAW, rung by rung.**
-> `v0.16.0` brings **your mix on a phone, a new look and ten new devices**:
-> MixSir sends the mix and every part to a phone on your Wi-Fi from a QR code,
-> to keep there as files; every panel is laid out again with one main key and
-> small icons, dropdowns and switches for the rest; the arrangement gains
-> pattern painting, a zoom bar, a key for every tool, several arrangements in
-> one project and a clip launcher with scenes; the piano roll gains paint, mute
-> and slice tools, notes that slide and glide, and a time selection; and the
-> stage plays several parts at once. The new devices run from Wavelyne Kick
-> Carve and Wavelyne Bass Unison for the low end, Wavelyne Groove's forty
-> feels, Wavelyne Chord Trigger and Wavelyne Glide, to Wavelyne Siren,
-> Wavelyne Dispersion Delay, Wavelyne Grain Layers and Wavelyne Storm.
-> Wavelyne Retro Record keeps the last minutes of what you play, in memory
-> until you save, and the File Explorer gains Find Similar and Kick and Bass
-> Match.
-> `v0.12.0` brought **lessons and the studio's own**: a Lessons panel with
-> fifteen courses that show you how on the stage and then listen as you play,
-> through your own audio input, recording nothing; and a Final check window
-> that exports a master for each destination together, checks each as a phone
-> and a car would play it, and holds a file to a delivery spec. Beside them
-> came pitch moves and a pitch-keeping stretch on audio clips, every device
-> face drawn live, a doubler and a ducker keyed by another track, Granular and
-> a compressor on every mixer strip, *Suggest* on every effect card and *Mix it
-> for me*.
-> `v0.10.0` brought **sheet music**: engraved notation, guitar TAB, the words
-> under the staff, and the PDF.
-> `v0.9.0` brought **the stage**: a 3D stage under the arrangement where hands
-> play any MIDI track on pianos, guitars, basses and drums, following the
-> transport. Beside it come a drum machine with its own kits and a step
-> sequencer, a guitar amp, an instrument browser with all 1,648 instruments,
-> a Pattern Rack that works the way FL Studio's does (with a Pattern / Song
-> switch), a MIDI keyboard's pitch bend, mod wheel and pressure on every
-> instrument, and a new dark graphite knob.
-> `v0.8.0` ships **Freally MIDI Master, Freally Flipcopy and Freally Takelight
-> inside its installer**, as stock plugins in its browser: MIDI Master as its
-> generators and song tool, Flipcopy as its audio↔MIDI copier, Takelight as
-> its vocal chain, with an in-app tutorial for all three. The installer puts
-> them in the system's VST3 and CLAP folders, so every DAW on the machine sees
-> them, and uninstalling Wavelyne leaves them there. A song dragged from MIDI
-> Master lands whole (a track per part, its tempo map and sections), an export
-> carries every hosted plugin, a file comes in as parts, a track drags out as
-> MIDI or audio, and the hit-readiness grade reads any arrangement.
-> `v0.7.0` put the DAW on one engine: its instruments, their library and the
-> audio-to-MIDI extractor are Freally MIDI Master's shared crates, pinned at
-> one tag rather than copied.
-> The `v1.0.0` that was in the owner's testing is shelved (its tag is kept and
-> was never published); the road to the new `v1.0.0` is
-> [the ladder](CHANGELOG.md#the-ladder). **There are no downloads**, and there
-> won't be at `v1.0.0` until the owner decides.
+> **Status: public, open source, and growing rung by rung toward `v1.0.0`.**
+> Wavelyne's source went public on 2026-12-07 under the AGPL-3.0. **There are no
+> installers and no downloads**: you build it on your own machine
+> ([Building from source](#building-from-source)), and nothing built is posted
+> anywhere until the owner has finished testing `v1.0.0`. The last tagged rung
+> is `v0.17.0`. Everything since then is on the working line
+> (`merge/m12-eq-dynamics`) and gets the `v0.20.0` tag at its closeout. GitHub's
+> own runners test every push on Windows, macOS and Linux.
 >
-> ⚠ **The Windows installers are not code-signed** (`packaging/SIGNING_UPGRADE.md`),
-> so SmartScreen says *"Windows protected your PC"* the first time: **More
-> info** → check the file name → **Run anyway**. Updates *are* signed.
+> **New since the last tag.** Everything in this list is built and in the source:
 >
-> **macOS and Linux follow in a later release**, built from source meanwhile —
-> see [Building from source](#building-from-source).
+> - **The studio's own effects, rebuilt** to the best of their kind, each with a
+>   face of its own and a factory library: Wavelyne EQ (twenty-four bands, any of
+>   them dynamic or spectral), the compressors, the limiter, the multiband, the
+>   de-esser and the gates, the console strip and the program EQ, the saturator,
+>   drive, tube, tape and clipper, the echoes and reverbs, the chorus, phaser,
+>   flanger, filter, pitch delay, lo-fi and stutter, and the amp line. Five are
+>   new: **Wavelyne Resonance, Wavelyne Shaper, Wavelyne Voice Changer, Wavelyne
+>   Echo Reverb and Wavelyne Wavetable**, a wavetable synth with a wavetable
+>   editor of its own.
+> - **Wavelyne Tune**: pitch correction for a voice, pulled to the nearest note
+>   of the key you choose. Its face shows the note you sing, how many cents off
+>   it is, and the note it is pulling you to. It is Freally Takelight's tuner,
+>   remade inside Wavelyne.
+> - **Freally MIDI Master is built inside Wavelyne.** Its eight Rust crates (the
+>   generator engine, its instrument library and synth, the audio-to-MIDI
+>   extractor and the rest) are part of this workspace and under this licence.
+>   ⚠ Its panel comes next, so its generators can't be reached from Wavelyne's
+>   window yet.
+> - **Every instrument family on the stage**: keys and organ with a synth
+>   keyboard, accordion and harmonica, folk strings, the harp, mallets and tuned
+>   percussion, bowed strings, woodwinds, brass and hand percussion now play
+>   beside the pianos, guitars, basses and drums, each with hands that follow
+>   the notes. **Nine new courses** of 150 days teach them, which brings the
+>   Lessons panel to twenty-four courses.
+> - **Accessibility**: *Settings ▸ Accessibility* (colour vision, contrast, text
+>   size from 100 to 200 %, reduce motion). A screen reader hears the transport,
+>   a clip arriving and what is selected. The arrangement, the piano roll, the
+>   automation lane and the audio editor all work from the keyboard, and a room
+>   shows who is talking.
+> - **Seventy-nine vocal chains** on the Chains shelf, each landing on an audio
+>   track in one undo step, and **a performance meter** in the title bar.
+> - **The intro plays once**: the very first time Wavelyne opens, before the
+>   licence agreement, and never again. The title bar shows the name as plain
+>   text.
+> - **Report**, on any error, opens a GitHub issue or an email with the details
+>   already filled in. You read it and send it yourself; Wavelyne sends nothing.
+> - **What a legal check changed.** Every feature was checked for patents,
+>   copyright and trademarks, and each decision is recorded in
+>   [`docs/legal/`](docs/legal/). Because of it, Wavelyne never names chords or
+>   keys from a recording (listening shows the notes it heard) and never makes a
+>   drum part from one. Your masters are numbers you set, with the platforms'
+>   figures shown beside them for reference. Other makers' instruments carry
+>   plain names (*Tine Electric Piano*, *Clav*). The reverbs have no room-size
+>   control. A sampler's round robins take one turn for the whole instrument,
+>   and MIDI Master places its pitches by fixed rules.
+> - **Planned, in public:** 514 feature ideas, and the owner's first 100 picks
+>   from them as Phases M20 to M22
+>   ([`docs/feature-candidates.md`](docs/feature-candidates.md)). These are
+>   plans, not features.
+>
+> **Earlier rungs**, in brief: `v0.17.0`, the low-end pair (Wavelyne Sub and
+> Wavelyne Width); `v0.16.0`, the mix on your phone (MixSir), a new look on every
+> panel and ten new devices; `v0.12.0`, lessons and the final check; `v0.10.0`,
+> sheet music; `v0.9.0`, the 3D stage, a drum machine and the Pattern Rack;
+> `v0.7.0`, one engine built on Freally MIDI Master's shared crates. `v0.8.0`
+> bundled MIDI Master, Flipcopy and Takelight as plugins. That bundle is now held
+> out of the build: MIDI Master is being built in instead, and Takelight's tuner
+> is now Wavelyne Tune. The `v1.0.0` that was in the owner's testing is shelved
+> (its tag is kept and was never published). The road to the new one is
+> [the ladder](CHANGELOG.md#the-ladder).
 >
 > **The feature freeze of 11 September 2026 is lifted** while the new rungs
-> are built, and declared again at the `v1.0.0` beta.
+> are built. It will be declared again at the `v1.0.0` beta.
 >
 > **What Wavelyne is:** a **standalone desktop application** for Windows, macOS and
 > Linux. It installs, it runs offline, and it needs no browser and no account.
@@ -89,9 +106,11 @@ commercial licence is available on request: freallyproducts@gmail.com ([Licence]
 > advertising, and nothing in the build asks for payment. Every Freally product
 > is free (the owner, 2026-10-27).
 >
-> **It contains no AI.** No model, no inference, no training, no "smart"
-> anything — and that is enforced by a build gate
-> (`scripts/check-denylist.mjs`), not left as a promise.
+> **Nothing generative, and no model but its own.** Today the build holds no
+> model and no inference runtime at all, and a build gate
+> (`scripts/check-denylist.mjs`) fails on any model or runtime it was not told
+> to admit. The one model planned, a stem separator for `v1.0.0`, is to be
+> made here from the owner's own material only.
 >
 > **It does not phone home.** No telemetry, no analytics, no crash reporting.
 > There are exactly four occasions on which Wavelyne uses the network and you
@@ -100,8 +119,10 @@ commercial licence is available on request: freallyproducts@gmail.com ([Licence]
 > switched that on, which is **off by default** — and MixSir, which serves your
 > mix to a phone on your own network only while you are sending it. The update
 > check asks for one static file and sends nothing about you or your machine,
-> every update is signed, and none is installed without your choice. MixSir
-> contacts nothing beyond your network and takes nothing from the phone.
+> every update is signed, and none is installed without your choice (none is
+> published yet, so today it finds nothing). MixSir contacts nothing beyond
+> your network and takes nothing from the phone. *Report* only opens your
+> browser or your mail app with a report filled in; you send it, not Wavelyne.
 >
 > **Documentation:** the site is in [`docs/`](docs/), built by the Freally site
 > kit and published to [freallyproducts.com/freally-wavelyne](https://freallyproducts.com/freally-wavelyne/)
@@ -111,14 +132,16 @@ commercial licence is available on request: freallyproducts@gmail.com ([Licence]
 
 ## Where it is today
 
-⚠ **"What's in it" below describes the finished product.** This is what is
-actually built, so nobody has to guess which half they are reading.
+This is what is built, part by part. *What's in it*, further down, lists the
+whole product as it stands today, and marks anything still planned as planned.
 
 **Done — the shell.** Wavelyne opens a borderless window it draws itself, in both
-themes and all 18 languages: the panel system with its twelve in-house glyphs,
-the resizable layout frame, the Settings modal, the keyboard shortcut table, the
-core controls, the splash, the first-run agreement, and local crash reporting
-that never sends anything.
+themes and all 18 languages, with its name in the title bar as plain text: the
+panel system with its twelve in-house glyphs, the resizable layout frame, the
+Settings modal, the keyboard shortcut table, the core controls, the intro (once,
+the very first time, before the licence agreement), the first-run agreement, and
+local crash reporting that never sends anything (*Report* fills in an issue or
+an email for you to send).
 
 **Done — it makes a sound.** Audio device I/O, the transport, the mixer with
 real metering, recording to disk and MIDI input. The engine renders with no
@@ -350,21 +373,27 @@ can go and buy, never as the file. ⚠ Corrected on 2026-09-25 — this paragrap
 went on saying the opposite long after it was built. So did the next one about
 the split sheet and video, which Phase 9.5 built.
 
-**Done — lessons.** Freally Handscore's fifteen courses, in a Lessons panel of
-their own (`Ctrl+8`, *View ▸ Lessons*): Piano, Reading, Rhythm, Ear training,
-Theory for producers, Songwriting, Lyric Writing, Rap & Flow, Song
-Arrangement, Mixing, Finger Drumming, Drum Kit, Guitar, Classical Guitar and
-Bass, a day at a time.
+**Done — lessons.** Twenty-four courses in a Lessons panel of their own
+(`Ctrl+8`, *View ▸ Lessons*), a day at a time. Freally Handscore's fifteen:
+Piano, Reading, Rhythm, Ear training, Theory for producers, Songwriting, Lyric
+Writing, Rap & Flow, Song Arrangement, Mixing, Finger Drumming, Drum Kit,
+Guitar, Classical Guitar and Bass. Then nine more of 150 days each, one for
+every other family on the stage: Keys & Organ, Accordion & Harmonica, Folk
+Strings, Harp, Mallets & Tuned Percussion, Bowed Strings, Woodwinds, Brass and
+Hand Percussion. An exercise moves onto the instrument on the stage, each
+phrase by whole octaves into that instrument's own range.
 A step's music plays on real tracks through Wavelyne's own transport while
 the stage lights the keys, the neck or the pads; *Show me* plays it first and
 grades nothing; *Read Aloud* reads it in the computer's own voices, because no
 voice model ships; and the grade names the bar, the beat and the fix. A course
 that listens hears your instrument or your voice through the input Wavelyne
-records from — notes, chords, a kit's strokes, rap syllables — with a tuner
-(A4 415–466 Hz), a latency calibration, and a *Monitor* switch that is off by
-default. Making steps open Wavelyne's own arrangement, Lyric Lane and mixer.
-The 62 public-domain classics open as a lesson or as a project, and only their
-chords may be dragged out. ⛔ **A lesson never touches your project**: it is set
+records from — the notes you play (a chord's notes from the bass up, shown as
+notes and never named), how many hits a kit heard (never which drum), rap
+syllables — and scores your first try at a note, with a tuner (A4 415–466 Hz),
+a latency calibration, and a *Monitor* switch that is off by default. Making
+steps open Wavelyne's own arrangement, Lyric Lane and mixer. The 62
+public-domain classics open as a lesson or as a project, each still crediting
+who wrote it and when, and only their chords may be dragged out. ⛔ **A lesson never touches your project**: it is set
 aside in memory with its unsaved changes and its undo history, and put back
 exactly. History and the portfolio are kept in Wavelyne's data folder, and
 Handscore's are brought over once, its own files never changed. ⚠ The lessons'
@@ -386,20 +415,21 @@ name — the LUFS meter is now the studio's — and the other copy is gone. Pane
 windows that were open when Wavelyne closed open again at launch, where they
 were.
 
-**Done — the final check.** A *Final check* window (`Ctrl+9`): tick the
-destinations from the platform table (streaming services, a CD, a club,
-broadcast, each row with its source and the day it was read), and *Export the
-masters* makes one for each from the same mix, measures it from its file
-against its row, and checks it as a phone and a car would play it. Its
+**Done — the final check.** A *Final check* window (`Ctrl+9`): your masters
+are numbers you set (loudness, ceiling, tolerance and file), with the
+platforms' published figures beside them for reference, each with its source
+and the day it was read. *Export the masters* makes one for each from the same
+mix, measures it from its file against your numbers, and checks it as a phone
+and a car would play it. Its
 *Speakers* tab is *hear it as* — a phone, a car, a laptop, a small speaker,
 earbuds — level-matched and **monitoring only**, never printed. The Loudness
 Staircase measures each section of the song against its step; the Spec Gate
 holds a file to thirteen rules, finds the one gain change that meets them all
 if there is one, and writes an HTML, JSON or PDF report. **Suggest** on every
-effect card measures what reaches it and proposes a setting with its reasons,
-and **Mix it for me** sets the whole mix and lands the master on the first
-destination ticked — each one undo step, by rule and measurement, never a
-model.
+effect card measures what reaches it and proposes a setting with its reasons;
+**Mix it for me** sets the cards from what each track sounds like (never its
+name); and **Land the master** is its own press, on your first master. Each is
+one undo step, by rule and measurement, never a model.
 
 **Done — the mix on your phone (MixSir).** *Send to my phone*, in the Room
 panel, renders the mix and each part and shows a QR code. A phone on the same
@@ -426,6 +456,59 @@ they were, every word in all eighteen languages. The stage plays several parts
 at once, a piano's bass and chords in the left hand and the melody in the right,
 and its hands cross only where nothing else can play the passage.
 
+**Done — the studio's own effects, rebuilt.** Every equaliser, compressor,
+limiter, gate, saturator, echo, reverb, modulation effect and amp, each to the
+best of its kind, with a face of its own and a factory library in which every
+preset is level-matched and heard through the job it was made for. **Wavelyne
+EQ** has twenty-four bands of every shape, from 6 to 96 dB an octave and
+brickwall, at zero latency, natural or linear phase, any band dynamic or
+spectral, and it tunes every Wavelyne EQ in the project from one list.
+**Wavelyne Compressor** has thirteen styles, each named and voiced here;
+**Wavelyne Limiter** has eight algorithms, true peak and a multiband mode;
+**Wavelyne Multiband** floats up to six bands. Most of the dynamics take a key
+from another track, and an effect that answers MIDI hears its track's notes.
+New beside them: **Wavelyne Resonance**, which cuts a resonance only while it
+rings; **Wavelyne Shaper**, a stack of drawn curves; **Wavelyne Voice Changer**,
+pitch and formant apart, and a robot voice that follows MIDI; and **Wavelyne
+Echo Reverb**, with shimmer and freeze.
+
+**Done — Wavelyne Wavetable.** Three oscillators, a sub and noise, unison to 16;
+each oscillator plays a wavetable with its warps, a sample, a multisample,
+grains or a spectrum. Its wavetable editor draws, takes a formula, or imports
+audio and pictures. Two filters, envelopes, LFOs, macros and a modulation
+matrix, an arpeggiator and a clip sequencer, Wavelyne's own effects inside,
+microtuning and MPE, and a face with a 3D view of the table.
+
+**Done — Wavelyne Tune.** Pitch correction for a voice: it starts chromatic and
+pulls each note to the nearest note of the key you choose, with retune speed,
+humanize and flex, in a Mix mode or a low-latency Tracking mode. Its face shows
+the note you sing, how many cents sharp or flat (in words, with a mark on a
+bar), and the note it is pulling you to. It is Freally Takelight's tuner,
+remade inside Wavelyne; Takelight's own chains never came across.
+
+**Done — every family on the stage.** Beside the pianos, guitars, basses and
+drums, the stage now plays keys and organ, a synth keyboard, accordion and
+harmonica, folk strings, the harp, mallets and tuned percussion, bowed strings,
+woodwinds, brass and hand percussion, each with hands that play it. A
+squeezebox's bellows turn only between phrases. The stage's music stand and the
+Sheets reader underline the notes the engine is playing.
+
+**Done — accessibility.** *Settings ▸ Accessibility* offers colour vision
+(red-green, blue-yellow and monochrome, on a colour-blind-safe palette),
+contrast (with Windows' own high-contrast mode respected), text size from 100 to
+200 %, and reduce motion. A screen reader hears the transport (*Playing*,
+*Recording*, *Stopped*), a clip arriving, and what is selected in the
+arrangement and the piano roll. The automation lane and the audio editor work
+from the keyboard and say what they are on, and in a room a *talking* word
+shows who is speaking.
+
+**Done — Freally MIDI Master's code, inside Wavelyne.** MIDI Master's eight
+Rust crates (its generator engine, instrument library and synth, the
+audio-to-MIDI extractor, the encoder, the matcher, drag and picture) are
+members of this workspace, under this licence, built and tested with the rest.
+⚠ **Its panel is not wired in yet**: that, and dragging between MIDI Master and
+the arrangement both ways, are the next steps.
+
 ⛔ **What is not there yet, stated plainly.** **Six devices are named and greyed
 with no controls at all**, and every one has a written reason in the changelog
 rather than a shrug. Four of them need to see something a device cannot: what
@@ -439,7 +522,9 @@ Converting a pattern on a track whose sampler has no file in it is **refused by
 name** rather than handed back as silence. A moved or stretched audio clip is
 still drawn as its file, not as the sound that plays. A song sent to a phone
 is the song as it was when it was sent, and an edit after that needs another
-send. The ladder is in the changelog.
+send. Freally MIDI Master's panel is not in Wavelyne's window yet (its code
+is), and the plugins `v0.8.0` bundled are held out of the build. The ladder is
+in the changelog.
 
 ## What it is
 
@@ -458,6 +543,9 @@ the room relays for everybody else. Nothing to keep running, nothing to pay for,
 nothing anybody can switch off.
 
 ## What's in it
+
+Everything in this list is built and in the source. Anything still to come is
+marked as planned.
 
 **The DAW**
 - Arrangement view with unlimited audio and MIDI tracks, clips drawn from their
@@ -482,12 +570,25 @@ nothing anybody can switch off.
   the file is never touched
 - **VST3 and CLAP hosting, out of process** — a plugin that crashes greys out a
   device instead of losing your session
-- **Ninety-one of its own instruments and effects**, including **Freally
-  Secretarium**, with panels that draw the curve the device is applying —
-  measured against the audio to a tenth of a decibel, not sketched
+- **Ninety-one of its own instruments and effects**, every instrument of
+  Freally MIDI Master's synth among them, with panels that draw the curve the
+  device is applying — measured against the audio to a tenth of a decibel, not
+  sketched
+- **The studio's effects, each the best of its kind**: Wavelyne EQ's
+  twenty-four bands (any of them dynamic or spectral), thirteen compressor
+  styles, a limiter with eight algorithms, a six-band multiband, the saturators,
+  tape, echoes, reverbs, modulation and the amp line, each with a factory
+  library, and **Wavelyne Resonance, Shaper, Voice Changer and Echo Reverb**
+- **Wavelyne Wavetable** — three oscillators, a sub and noise, a wavetable
+  editor that draws, takes a formula or imports audio and pictures, a
+  modulation matrix, an arpeggiator, microtuning and MPE
+- **Wavelyne Tune** — pitch correction for a voice, to the key you choose, its
+  face showing the note you sing and how far off it is
+- **Seventy-nine vocal chains** on the Chains shelf, and **a performance
+  meter** in the title bar
 - **Wavelyne Kick Carve and Wavelyne Bass Unison** for the low end, **Wavelyne
   Groove** with forty named feels, **Wavelyne Chord Trigger** (a whole chord from
-  one key, playable by switch scanning) and **Wavelyne Glide** for 808 slides
+  one key, playable by switch scanning) and **Wavelyne Glide** for sub slides
 - **Wavelyne Siren, Wavelyne Dispersion Delay, Wavelyne Grain Layers and
   Wavelyne Storm** — a siren on a spinning rotor, a laser-zap delay, your samples
   read as rock layers, and rain, thunder and wind made from their physics
@@ -516,14 +617,17 @@ nothing anybody can switch off.
 - **A doubler that prints the same every time, and a ducker keyed by another
   track**, the bass making room for the kick in time
 - **Suggest** on every effect card — it measures what reaches the card and
-  proposes a setting with its reasons — and **Mix it for me**, which sets the
-  whole mix and lands the master in one undo step. Rules and measurement, not a
-  model: the same mix gets the same answer
+  proposes a setting with its reasons — **Mix it for me**, which sets the cards
+  from the sound, and **Land the master**, each one undo step. Rules and
+  measurement, not a model: the same mix gets the same answer
+- **Accessibility** — colour vision, contrast and text size settings, reduce
+  motion, a screen reader told what plays and what is selected, and the editors
+  worked from the keyboard
 
 **The final check**
-- **A master for each destination** — streaming services, a CD, a club,
-  broadcast — exported together from one mix, each measured from its file
-  against its row
+- **A master for each of your targets** — the loudness, ceiling and file you
+  set, with the platforms' published figures beside them for reference —
+  exported together from one mix, each measured from its file
 - **Hear it as** a phone, a car, a laptop, a small speaker or earbuds,
   level-matched and monitoring only, and every master checked as a phone and a
   car would play it
@@ -533,20 +637,38 @@ nothing anybody can switch off.
   gain change that meets them all, and a report as HTML, JSON or PDF
 
 **Lessons**
-- **Fifteen courses**, a day at a time, from piano, guitar, bass and the drums to
-  theory, songwriting, lyrics, rap, arrangement and mixing
+- **Twenty-four courses**, a day at a time, from piano, guitar, bass and the
+  drums to theory, songwriting, lyrics, rap, arrangement and mixing, and one of
+  150 days for every other family on the stage
 - **Show me** plays each step on the stage first; **Read Aloud** reads it in
   your computer's own voices
-- **It listens to you** through your own audio input — notes, chords, a kit's
-  strokes, rap syllables — on this computer only, recording nothing, and names
-  the bar, the beat and the fix
+- **It listens to you** through your own audio input — the notes you play, a
+  kit's hits, rap syllables — on this computer only, recording nothing, and
+  names the bar, the beat and the fix
 - **Your project is set aside, untouched,** while you learn, and comes back
   exactly as it was
-- **62 public-domain classics** and the passages, as a lesson or as a project
+- **62 public-domain classics** and the passages, as a lesson or as a project,
+  each crediting who wrote it
+
+**The stage and the page**
+- **A 3D stage** under the arrangement where hands play any MIDI track,
+  following the transport: pianos, keys and organ, a synth keyboard, guitars,
+  basses, drums, accordion and harmonica, folk strings, the harp, mallets,
+  bowed strings, woodwinds, brass and hand percussion
+- **Sheet music** — engraved notation, guitar TAB, the words under the staff and
+  the PDF; the reader underlines the notes the engine is playing
+
+**Freally MIDI Master, inside**
+- **Its code is part of Wavelyne**: the generator engine, its instrument library
+  and synth, and the audio-to-MIDI extractor, built and tested in this
+  workspace
+- *Planned next:* its panel in Wavelyne's window, and dragging between it and
+  the arrangement both ways
 
 **The room**
 - Up to four producers, peer to peer, no account and no server
-- Live cursors, chat, voice, camera tiles and screen share
+- Live cursors, chat, voice, camera tiles and screen share, with a *talking*
+  word beside whoever is speaking
 - **Takeover** — hand one track to someone else and take it back with one key.
   While they hold it they are the only writer for it, **including you** — and it
   is enforced where edits are checked, not in the interface
@@ -565,7 +687,6 @@ nothing anybody can switch off.
   clip it crosses; the angle sets the crossfade slope
 - **Session Rewind** — scrub your session's history like a video, and branch from
   any point
-- **Stem-to-Generators** — drop audio in and get five role-split generator tracks
 - **Kata** — automation shapes you draw once and stamp everywhere
 - **Shadow Takes** — the takes you didn't choose are never deleted
 - **Session Timelapse** — the DAW exports a finished "how I made this" video
@@ -575,11 +696,14 @@ nothing anybody can switch off.
   ahead is latency; reading the structure costs nothing, and no plugin format
   exposes it
 
+Other companies' product names on this page are their owners' trademarks,
+mentioned only as plain comparisons.
+
 ## Building from source
 
-This is a supported path, not a workaround — on macOS and Linux it is the way
-to run Wavelyne `v1.0.0` until their installers follow, so it is expected to
-work on a clean machine.
+This is the way to run Wavelyne, on every system: there are no installers and
+no downloads, so it is expected to work on a clean machine. GitHub's runners
+build and test it on Windows, macOS and Linux at every push.
 
 **You need**
 
@@ -615,10 +739,10 @@ Every claim on this page is a property of the build, not a setting:
 
 | Claim | What enforces it |
 |---|---|
-| No AI, no model, no inference | `scripts/check-denylist.mjs` fails the build on any ML runtime or model file |
+| Nothing generative, no model or inference runtime (today, none at all) | `scripts/check-denylist.mjs` fails the build on any ML runtime or model file it was not told to admit |
 | Nothing phones home | The same script walks the dependency graph: **no HTTP client is reachable from any Wavelyne component** except `wavelyne-link`, the one network crate, which builds the collaboration sidecar and MixSir's phone sidecar |
 | Every dependency free and permissively licensed | `deny.toml` and `scripts/check-licences.mjs`. GPL and LGPL are denied; an unreadable licence is a **failure**, not a warning |
-| Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an 18 × 2 screenshot sweep in CI |
+| Both themes, 18 languages, WCAG 2.1 AA | A contrast test over every token pair in both themes, and an automated accessibility check (axe, the WCAG 2.1 AA rules) over the panels in the unit tests |
 | A plugin cannot take the DAW down with it | Every hosted plugin runs in a `wavelyne-hostproc` process of its own. ⛔ The application binary does not even *link* a plugin loader — that lives behind a feature only the sandbox turns on, so the process you run cannot open somebody else's shared library at all |
 | Live listening keeps no sound | The `listen-private` CI gate (`scripts/check-listen-private.mjs`) fails the build if listening's code — the detectors, the engine's tap or the bridge — reaches for the file system, a sound file, an encoder or a take, if the bridge names any file but `listen.json`, or if the lessons' page opens the browser's own microphone or records it. `crates/wavelyne-app/tests/listening_keeps_nothing.rs` runs a whole listening session — the tuner, a lesson hearing notes, a calibration kept — with the data and temporary folders pointed at empty ones, and finds the temporary folder still empty and one file in the data folder: `listen.json`, under 8 KB, with no list in it longer than 16 values |
 | Retro Record never reaches an export, and keeps nothing before your yes | `crates/wavelyne-audio/tests/retro_record_is_never_printed.rs` holds its buffer to one feeder, the live audio callback, and finds no offline renderer that names it; `crates/wavelyne-app/tests/a_bounce_never_feeds_retro_record.rs` exports a song three times while it captures and finds each export bit-identical to one made without it, and the buffer holding exactly the input. `retro::tests::nothing_is_captured_before_the_producer_says_yes` and `the_wipe_gives_the_memory_back` hold the consent and the wipe; `a_wipe_leaves_nothing_in_the_hand_over_rings` (in `wavelyne-audio`) and `the_wipe_leaves_nothing_in_the_workers_scratch` find nothing of the input left between the audio thread and the buffer after a wipe; `a_link_planted_at_the_temporary_is_never_written_through` and `a_save_that_fails_half_way_leaves_no_file_of_itself` hold a save to new files of its own, all or none |
@@ -627,8 +751,8 @@ Every claim on this page is a property of the build, not a setting:
 **Live listening in lessons.** When a lesson listens to you, or you use the
 tuner or calibrate your input, Wavelyne hears the input of the audio device
 chosen in *Settings ▸ Audio*, and only while the listening light is on. What it
-hears is analysed on your computer as it arrives — into notes, chords, drum
-strokes, syllables and timing — and then let go. No recording is made, no audio
+hears is analysed on your computer as it arrives — into notes, drum hits,
+syllables and timing — and then let go. No recording is made, no audio
 is written to disk, and nothing is sent anywhere. The only thing listening
 keeps is a small settings file, `listen.json`, in Wavelyne's data folder on
 this computer: the input you chose, your A4 tuning, which courses listen, each
