@@ -4420,7 +4420,7 @@
     "pickerSort": "Jak wybierak porządkuje pozycje.",
     "pickerHear": "Posłuchaj osobno pozycji pod strzałkami, bez wstawiania.",
     "launchRecord": "Nagraj występ: gdy transport gra, każde uruchomienie, zatrzymanie i scena są notowane, a po Stop zapisywane w tej aranżacji tam, gdzie zagrały — jednym cofnięciem.",
-    "launchFollow": "Akcja następcza: gdy ta scena zagra swoje takty, uruchamia się następna, poprzednia, pierwsza lub dowolna inna scena albo zatrzymują się wszystkie ścieżki — w siatce uruchamiania."
+    "launchFollow": "Co gra dalej: gdy ta scena zagra swoje takty, uruchamia się następna, poprzednia, pierwsza lub dowolna inna scena albo zatrzymują się wszystkie ścieżki — w siatce uruchamiania."
   },
   "history": {
     "branchFromHere": "Rozgałęź stąd",
@@ -8855,7 +8855,7 @@
       "bandN": "Pasmo {{n}}",
       "bandOff": "Wyłączone",
       "dynamicsAndSolo": "Dynamika i solo",
-      "instances": "Wszystkie instancje",
+      "instances": "Każdy EQ w projekcie",
       "search": "Szukaj według ścieżki",
       "noInstances": "Żaden Wavelyne EQ nie pasuje.",
       "minimap": "Krzywa korektora na ścieżce {{track}}",

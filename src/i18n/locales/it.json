@@ -4411,7 +4411,7 @@
     "pickerSort": "Come il selettore ordina le voci.",
     "pickerHear": "Ascolta da sola la voce su cui sono le frecce, senza piazzarla.",
     "launchRecord": "Registra l'esecuzione: mentre il trasporto scorre, ogni lancio, arresto e scena viene annotato e allo Stop scritto in questo arrangiamento dove ha suonato, con un solo annulla.",
-    "launchFollow": "Azione di seguito: quando questa scena ha suonato le sue battute, parte la successiva, la precedente, la prima o un'altra qualsiasi, oppure si fermano tutte le tracce, sulla griglia di lancio."
+    "launchFollow": "Cosa suona dopo: quando questa scena ha suonato le sue battute, parte la successiva, la precedente, la prima o un'altra qualsiasi, oppure si fermano tutte le tracce, sulla griglia di lancio."
   },
   "history": {
     "branchFromHere": "Dirama da qui",
@@ -8833,7 +8833,7 @@
       "bandN": "Banda {{n}}",
       "bandOff": "Spenta",
       "dynamicsAndSolo": "Dinamica e solo",
-      "instances": "Tutte le istanze",
+      "instances": "Tutti gli EQ del progetto",
       "search": "Cerca per traccia",
       "noInstances": "Nessun Wavelyne EQ corrisponde.",
       "minimap": "La curva dell’EQ su {{track}}",

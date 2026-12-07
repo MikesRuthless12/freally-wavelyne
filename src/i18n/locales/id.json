@@ -4393,7 +4393,7 @@
     "pickerSort": "Cara pemilih mengurutkan entrinya.",
     "pickerHear": "Dengarkan entri yang ditunjuk panah, sendiri, tanpa menaruhnya.",
     "launchRecord": "Rekam permainan: selama transport berjalan, setiap luncuran, henti, dan adegan dicatat, lalu saat Stop ditulis ke aransemen ini di tempat ia diputar, dalam satu urungkan.",
-    "launchFollow": "Aksi lanjutan: setelah adegan ini memainkan biramanya, adegan berikutnya, sebelumnya, pertama, atau adegan lain diluncurkan, atau semua trek berhenti — di kisi peluncuran."
+    "launchFollow": "Yang diputar berikutnya: setelah adegan ini memainkan biramanya, adegan berikutnya, sebelumnya, pertama, atau adegan lain diluncurkan, atau semua trek berhenti — di kisi peluncuran."
   },
   "history": {
     "branchFromHere": "Cabangkan dari sini",
@@ -8789,7 +8789,7 @@
       "bandN": "Pita {{n}}",
       "bandOff": "Mati",
       "dynamicsAndSolo": "Dinamika dan solo",
-      "instances": "Semua instans",
+      "instances": "Semua EQ di proyek",
       "search": "Cari menurut trek",
       "noInstances": "Tidak ada Wavelyne EQ yang cocok.",
       "minimap": "Kurva EQ di {{track}}",

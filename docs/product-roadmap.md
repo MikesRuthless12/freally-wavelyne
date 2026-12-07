@@ -1154,7 +1154,7 @@ with the work behind them. **If one moves, both move.**
 | **`v0.18.0`** | M12 | Flagship EQ and dynamics — every EQ, compressor, limiter, de-esser and gate raised to the best of its kind, and Wavelyne Resonance. | *planned* |
 | **`v0.19.0`** | M13 | Flagship colour, space and motion — saturation, echo, reverb, modulation and filters raised; Wavelyne Shaper, Voice Changer and Echo Reverb. | *planned* |
 | **`v0.20.0`** | M14 | Wavelyne Wavetable — a flagship wavetable and hybrid synth. | *planned* |
-| **`v0.21.0`** | M15 | Wavelyne Analog, and the layered synth, the sampler, the drums and the player raised. | *planned* |
+| **`v0.21.0`** | M15 | Wavelyne Analog Synth, and the layered synth, the sampler, the drums and the player raised. | *planned* |
 | **`v0.22.0`** | M16 | Wavelyne Retake — Freally Retake's note editor and singer built in. | *planned* |
 | **`v0.23.0`** | M17 | Wavelyne Master, the repair suite and the spectral editor, and the models trained here. | *planned* |
 | **`v0.24.0`** | M18 | Every stock device and every factory preset to the flagship bar. | *planned* |
@@ -14458,7 +14458,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
 | M12 | `v0.18.0` | Flagship EQ and dynamics: Whetstone, Vise, Weld, Ceiling, Strata, Quench, Parry, Guard, Temper, Hilt, Peen raised; **Wavelyne Resonance** |
 | M13 | `v0.19.0` | Flagship colour, space and motion: the saturators, echoes, reverbs, modulation, filters, Wear and the amp raised; **Wavelyne Shaper**, **Wavelyne Voice Changer**, **Wavelyne Echo Reverb** |
 | M14 | `v0.20.0` | **Wavelyne Wavetable**: the Serum 2-class hybrid synth |
-| M15 | `v0.21.0` | **Wavelyne Analog**; Crucible, Quiver, Armory, Flint and the drum devices raised; the simple-instruments shelf |
+| M15 | `v0.21.0` | **Wavelyne Analog Synth**; Crucible, Quiver, Armory, Flint and the drum devices raised; the simple-instruments shelf |
 | M16 | `v0.22.0` | **Wavelyne Retake**: Freally Retake built in by tag (its note editor, chords, lyrics and singer), and installed for other DAWs (2026-10-31) |
 | M17 | `v0.23.0` | **Wavelyne Master**, Sift's repair suite, the **Wavelyne Spectral Editor**, and the in-house models |
 | M18 | `v0.24.0` | Every remaining device and every factory library to the flagship bar; the register closed |
@@ -19856,9 +19856,9 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 
 ---
 
-## Phase M15: Wavelyne Analog and the instrument flagships  ·  rung `v0.21.0`
+## Phase M15: Wavelyne Analog Synth and the instrument flagships  ·  rung `v0.21.0`
 
-**Goal:** **Wavelyne Analog** (Diva, Repro, Sylenth1, Spire and the classic-circuit collections, described generically) built new; **Crucible** raised to Omnisphere-class, **Quiver** to Analog Lab-class, **Armory** and **Flint** to Kontakt-class (without its scripting), the drum devices to Battery, Addictive Drums and Kick-designer class; and a **simple-instruments shelf** of the LABS kind (§ F-45).
+**Goal:** **Wavelyne Analog Synth** (Diva, Repro, Sylenth1, Spire and the classic-circuit collections, described generically) built new; **Crucible** raised to Omnisphere-class, **Quiver** to Analog Lab-class, **Armory** and **Flint** to Kontakt-class (without its scripting), the drum devices to Battery, Addictive Drums and Kick-designer class; and a **simple-instruments shelf** of the LABS kind (§ F-45).
 **Demoable outcome:** a ladder-filter mono bass whose voices drift apart like hardware, a four-layer pad played from an 8-part multi, a kick drawn to the song's key, and a two-knob string patch from MIDI Master's library.
 
 **Phase prompt:**
@@ -19866,12 +19866,12 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 
 **Reference sections:** `build-prompts-guide.md` § F-39, § F-40 (M15's rows), **§ F-45**, § F-48, **§ F-38** (Wavelyne makes none of the library's sounds); `build-stock-plugins-prompts.md` § 2 (the 14 instrument devices); MIDI Master's `docs/build-instruments-prompts.md`.
 
-- [ ] **TASK-680** — **Phase M15 planned with the owner's questions first.** Wavelyne Analog's engine home (as TASK-660 answered for Wavetable); Crucible's layer count (four, as the reference) and the multi's part count; the simple-instruments shelf's size (the reference's count); techniques checked for patents.
+- [ ] **TASK-680** — **Phase M15 planned with the owner's questions first.** Wavelyne Analog Synth's engine home (as TASK-660 answered for Wavetable); Crucible's layer count (four, as the reference) and the multi's part count; the simple-instruments shelf's size (the reference's count); techniques checked for patents.
 
-- [ ] **TASK-681** — **Wavelyne Analog's engine.** Zero-delay-feedback component models: five oscillator models, five filter models (a transistor ladder, a diode cascade, an OTA multimode, a twin Sallen-Key, an aggressive two-pole), three envelope models; four accuracy tiers; per-voice drift and trimmers; mono, poly, duophonic and stacked unison; two LFOs, a matrix, an arpeggiator; effects as Wavelyne's devices; the classic circuits as voicings described generically (*an 8-voice OTA poly*, *a diode acid bass*), never a hardware name.
+- [ ] **TASK-681** — **Wavelyne Analog Synth's engine.** Zero-delay-feedback component models: five oscillator models, five filter models (a transistor ladder, a diode cascade, an OTA multimode, a twin Sallen-Key, an aggressive two-pole), three envelope models; four accuracy tiers; per-voice drift and trimmers; mono, poly, duophonic and stacked unison; two LFOs, a matrix, an arpeggiator; effects as Wavelyne's devices; the classic circuits as voicings described generically (*an 8-voice OTA poly*, *a diode acid bass*), never a hardware name.
   Verify: each filter model's self-oscillation and cutoff tracking against its circuit simulation; the tiers' CPU written down; aliasing under −90 dB at the top tier; the app leg's `@devices.analog`
 
-- [ ] **TASK-682** — **Wavelyne Analog's library and face** — to the reference's count, sources per rule 5, through the preset gate; an original face on the fleet knob, both themes.
+- [ ] **TASK-682** — **Wavelyne Analog Synth's library and face** — to the reference's count, sources per rule 5, through the preset gate; an original face on the fleet knob, both themes.
   Verify: the preset gate; the app leg's `@devices.analog.face`
 
 - [ ] **TASK-683** — **Crucible ← Omnisphere 2, Nexus.** Four layers per patch, each an engine of the 37 or a source from MIDI Master's library, with granular, FM, ring modulation, a waveshaper, up to four harmonised voices and unison; two filters, envelopes and up to eight LFOs per layer; a 24-slot matrix; an arpeggiator per part; a circular performance pad; locks that keep a section while browsing; a multi of eight parts; four effects per layer and four shared, all Wavelyne's devices.
@@ -19899,7 +19899,7 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 - [ ] **TASK-690** — **Their faces**, on the fleet knob and the hardware set, both themes, original layouts.
   Verify: both themes photographed per face and looked at
 
-- [ ] **TASK-691** — **Within their budgets** — Crucible's four layers × eight parts and Wavelyne Analog's top tier under the PRD's thresholds.
+- [ ] **TASK-691** — **Within their budgets** — Crucible's four layers × eight parts and Wavelyne Analog Synth's top tier under the PRD's thresholds.
   Verify: `no_alloc`; the app leg's `@perf.m15`
 
 - [ ] **TASK-692** — **Phase M15 closeout: THE DEFINITION OF DONE, its steps each their own.**
@@ -19910,7 +19910,7 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
   - [ ] **692.5** `ci:linux` green, gate by gate
   - [ ] **692.5a** **the phase's features added to `e2e/app/coverage.json`**, `check-app-coverage.mjs` green; the leg itself **SKIPPED until Phase MR**, and the Done block says so
   - [ ] **692.6** the release build installed (the owner's UAC)
-  - [ ] **692.7** commit `Phase M15: Wavelyne Analog and the instrument flagships [skip ci]` and push (`merge/m15-analog-instruments`)
+  - [ ] **692.7** commit `Phase M15: Wavelyne Analog Synth and the instrument flagships [skip ci]` and push (`merge/m15-analog-instruments`)
   - [ ] **692.8** tag `v0.21.0` and push it
   - [ ] **692.9** `release:local`, kept off GitHub
   - [ ] **692.10** `target:clean`
@@ -20324,7 +20324,7 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 - [ ] **TASK-775** — **Wavelyne Wavetable as a match target** (after Phase M14). `freally-match`'s target trait implemented over Wavelyne Wavetable's patch space — oscillators over its factory tables, positions, unison, filters, envelopes, LFOs, effects — so a matched lead or pad can be re-matched here, from MIDI Master's panel or from the clip, closer than MIDI Master's patch can get. § F-50's rules: bounded parameters, no frame from the source.
   Verify: Wavelyne Wavetable presets rendered here and fitted back within tolerance; the distance against MIDI Master's own fit written down; the app leg's `@match.wavetable`
 
-- [ ] **TASK-776** — **Your plugins' presets, matched for your own tracks.** In the plugin host (out of process, sandboxed), a hosted instrument the user owns → *Match this sound*: test notes at several pitches and velocities rendered through the host into memory and fitted onto Wavelyne Wavetable, Wavelyne Analog or the Drum Machine; or *Match these presets* (TASK-772 (2)), where a preset it cannot load is skipped and named. The results land in the user's *Matched* folder under neutral names; the source plugin and preset are kept as a local note on that machine and stripped from anything written out. ⛔ **Never a pack:** any feature that writes presets or one-shots out as a collection — a kit, a pack, a preset bank, a public share — refuses `plugin-match` sounds and says why. In a project they play like any preset.
+- [ ] **TASK-776** — **Your plugins' presets, matched for your own tracks.** In the plugin host (out of process, sandboxed), a hosted instrument the user owns → *Match this sound*: test notes at several pitches and velocities rendered through the host into memory and fitted onto Wavelyne Wavetable, Wavelyne Analog Synth or the Drum Machine; or *Match these presets* (TASK-772 (2)), where a preset it cannot load is skipped and named. The results land in the user's *Matched* folder under neutral names; the source plugin and preset are kept as a local note on that machine and stripped from anything written out. ⛔ **Never a pack:** any feature that writes presets or one-shots out as a collection — a kit, a pack, a preset bank, a public share — refuses `plugin-match` sounds and says why. In a project they play like any preset.
   Verify: a hosted test instrument built here (no third-party plugin in CI) matched end to end; a pack export holding a matched preset refused; none of the hosted plugin's audio left on disk afterwards; the app leg's `@match.plugin`
 
 - [ ] **TASK-777** — **The EULA: Wavelyne's own sounds are pack-safe.** § 3 says sounds rendered from Wavelyne's own synths and factory presets may go into sample packs the user sells; sounds matched from a reference are theirs to mind; sounds matched from a hosted plugin are for their own tracks, under that plugin's licence; and no pack may carry an artist's, song's, product's or plugin's name. The EULA gate asks again.
@@ -20390,7 +20390,7 @@ Ableton's pages hold Live 8.2–8.4.2 and 9.0.1–9.7.7. Their features grew int
 
 - [ ] **TASK-1401** — ⛔ **Ahead of the ladder: the owner's choices of 2026-12-07 on code already built** (found by the check of his 100, outside the picks; Wavelyne is public, so any session may take this now). Each its own commit, its test watched failing first:
   1. **The word *talkbox* leaves what users see** (*"Plain words (Recommended)"*): TALKBOX is a live US registration for audio software (Reg. 4,364,746). MIDI Master's two style names (`funk-2000s-110-talkbox`, `neo-soul-1990s-98-talkbox`) and the timbre hint (`library/src/presets/timbre.rs`, `data/schema/authored-vocabulary.json`) say *larynx synth* instead, matching the device W-095 names; ids and file names kept, as with *808*. ✅ **Done 2026-12-07:** the names, the G-funk producer's genre tag and the hint `larynx_synth` (`a_larynx_synth_is_the_formant_voice`, red first: it read as a saw lead); `check:names` section 4 reads *talkbox* in any case (red first on the eight places).
-  2. **Three built words that are other products' names** (*"Plain words (Recommended)"*): the clip launcher's *follow actions* → *what plays next*; Wavelyne EQ's *instance list* → *every EQ in the project*; *Wavelyne Analog* → *Wavelyne Analog Synth*. Ids kept; every catalogue in 18 locales.
+  2. **Three built words that are other products' names** (*"Plain words (Recommended)"*): the clip launcher's *follow actions* → *what plays next*; Wavelyne EQ's *instance list* → *every EQ in the project*; *Wavelyne Analog* → *Wavelyne Analog Synth*. Ids kept; every catalogue in 18 locales. ✅ **Done 2026-12-07:** the launcher's help line says *What plays next* and the EQ's tab *Every EQ in the project*, in all 18 languages; *Wavelyne Analog Synth* on the site's ladder (`docs/ladder.json`, 18 catalogues, `CHANGELOG.md`) and through this plan (the dated PRD record and the decisions records keep their words). `check:names` section 4 reads *follow action(s)* and *instance list(s)* in any case, and *Wavelyne Analog* without *Synth* in the app's and the site's words (red first on the 20 places).
   3. **The Song view's *move section*** (`SongEdit::moveSection`): read it. If it is a drag that draws the section moving along a timeline with all its parts, it is changed to a command or a list reorder (Apple US 9,208,821 B2, to 2032-04-29, by his rule); if it is already a button or a list reorder, the reading is written down.
   4. **The roll's time selection** (TASK-437T): pinned by a test that it never stretches notes by a dragged border (Apple US 9,443,501 B1, claims 10, 32 and 40, to 2035-05-13).
   5. **The built devices Bose's claim reaches only at its widest** (*"Record as outside (Recommended)"*): the phaser, Utility's phase rotation, Bass Unison, the Diffuser, Dispersion Delay, springs and crossovers are recorded as read outside in the register, each with its old practice named; none gains a control that delays one band against another.

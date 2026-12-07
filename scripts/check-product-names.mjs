@@ -446,9 +446,27 @@ const OTHERS_NAMES = [
  * (TASK-1401, the owner's choices of 2026-12-07, *"Plain words (Recommended)"*): TALKBOX is a live
  * US registration for audio software (Reg. 4,364,746), and Wavelyne's own words say *larynx synth*.
  * ⚠ A word inside an id or a file name (`funk-2000s-110-talkbox`, kept as the *808* ids were) is
- * not a word a user reads, so a match touching `-` or `_` is passed.
+ * not a word a user reads, so a match touching `-` or `_` is passed. ▶ TASK-1401.2: a clip
+ * launcher's *follow actions* (ours: *what plays next*) and an EQ's *instance list* (ours: *every EQ
+ * in the project*) are other products' feature names.
  */
-const OTHERS_WORDS = ['talkbox', 'talk box'];
+const OTHERS_WORDS = [
+  'talkbox',
+  'talk box',
+  'follow action',
+  'follow actions',
+  'instance list',
+  'instance lists',
+];
+/**
+ * ⛔ Our synth is **Wavelyne Analog Synth**, never *Wavelyne Analog* alone (another company's
+ * instrument is called Analog; TASK-1401.2): held in the app's words and the site's.
+ */
+const ANALOG_ALONE = /Wavelyne Analog(?! Synth)/g;
+const SITE_WORDS = (file) => {
+  const path = repoPath(file);
+  return (path.startsWith('docs/i18n/') && path.endsWith('.json')) || path === 'CHANGELOG.md';
+};
 const OTHERS_WORDS_PATTERN = new RegExp(
   `(?<![A-Za-z_-])(${OTHERS_WORDS.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z_-])`,
   'gi',
@@ -502,6 +520,15 @@ const OUR_WORDS = (file) => {
   for (const line of ['"name": "Funk · talkbox"', '"timbreHint": "talkbox"', 'A Talk Box lead']) {
     if (words(line).length === 0)
       fail('scripts/check-product-names.mjs', 0, `⛔ section 4 misses a word in: ${line}`);
+  }
+}
+for (const file of files.filter((one) => OUR_WORDS(one) || SITE_WORDS(one))) {
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+  for (const [index, line] of lines.entries()) {
+    if (ANALOG_ALONE.test(line)) {
+      fail(file, index + 1, '⛔ "Wavelyne Analog" alone: our synth is Wavelyne Analog Synth');
+    }
+    ANALOG_ALONE.lastIndex = 0;
   }
 }
 for (const file of files.filter(OUR_WORDS_TOO)) {

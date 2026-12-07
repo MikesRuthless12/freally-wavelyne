@@ -4411,7 +4411,7 @@
     "pickerSort": "Cómo ordena el selector sus entradas.",
     "pickerHear": "Escucha a solas la entrada en la que están las flechas, sin colocarla.",
     "launchRecord": "Grabar la interpretación: mientras el transporte avanza se anota cada lanzamiento, parada y escena, y al detenerlo se escribe en este arreglo donde sonó, en un solo deshacer.",
-    "launchFollow": "Acción de seguimiento: cuando esta escena ha sonado sus compases, se lanza la siguiente, la anterior, la primera u otra cualquiera, o se detienen todas las pistas, en la rejilla de lanzamiento."
+    "launchFollow": "Qué suena después: cuando esta escena ha sonado sus compases, se lanza la siguiente, la anterior, la primera u otra cualquiera, o se detienen todas las pistas, en la rejilla de lanzamiento."
   },
   "history": {
     "branchFromHere": "Ramificar desde aquí",
@@ -8833,7 +8833,7 @@
       "bandN": "Banda {{n}}",
       "bandOff": "Desactivada",
       "dynamicsAndSolo": "Dinámica y solo",
-      "instances": "Todas las instancias",
+      "instances": "Todos los EQ del proyecto",
       "search": "Buscar por pista",
       "noInstances": "Ningún Wavelyne EQ coincide.",
       "minimap": "La curva del EQ en {{track}}",

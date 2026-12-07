@@ -4393,7 +4393,7 @@
     "pickerSort": "Cách bộ chọn sắp xếp các mục.",
     "pickerHear": "Nghe riêng mục mà mũi tên đang chỉ, không đặt nó vào.",
     "launchRecord": "Ghi lại màn trình diễn: khi transport đang chạy, mỗi lần phát, dừng và cảnh đều được ghi nhận, và khi Dừng sẽ được ghi vào bản phối này đúng chỗ đã phát, trong một lần hoàn tác.",
-    "launchFollow": "Hành động tiếp theo: khi cảnh này phát xong các ô nhịp của nó, cảnh kế tiếp, trước đó, đầu tiên hoặc một cảnh bất kỳ khác sẽ phát, hoặc mọi track dừng — theo lưới phát."
+    "launchFollow": "Phát gì tiếp theo: khi cảnh này phát xong các ô nhịp của nó, cảnh kế tiếp, trước đó, đầu tiên hoặc một cảnh bất kỳ khác sẽ phát, hoặc mọi track dừng — theo lưới phát."
   },
   "history": {
     "branchFromHere": "Rẽ nhánh từ đây",
@@ -8789,7 +8789,7 @@
       "bandN": "Dải {{n}}",
       "bandOff": "Tắt",
       "dynamicsAndSolo": "Động học và solo",
-      "instances": "Mọi phiên bản",
+      "instances": "Mọi EQ trong dự án",
       "search": "Tìm theo track",
       "noInstances": "Không có Wavelyne EQ nào khớp.",
       "minimap": "Đường cong EQ trên {{track}}",

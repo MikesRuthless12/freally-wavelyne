@@ -4402,7 +4402,7 @@
     "pickerSort": "Hoe de kiezer zijn items ordent.",
     "pickerHear": "Het item onder de pijlen los beluisteren, zonder het te plaatsen.",
     "launchRecord": "De uitvoering opnemen: zolang het transport loopt, wordt elke start, stop en scène genoteerd en bij Stop in dit arrangement geschreven waar het speelde, in één keer ongedaan maken.",
-    "launchFollow": "Vervolgactie: heeft deze scène haar maten gespeeld, dan start de volgende, vorige, eerste of een willekeurige andere scène, of stoppen alle sporen — op het startraster."
+    "launchFollow": "Wat er daarna speelt: heeft deze scène haar maten gespeeld, dan start de volgende, vorige, eerste of een willekeurige andere scène, of stoppen alle sporen — op het startraster."
   },
   "history": {
     "branchFromHere": "Vanaf hier vertakken",
@@ -8811,7 +8811,7 @@
       "bandN": "Frequentieband {{n}}",
       "bandOff": "Uit",
       "dynamicsAndSolo": "Dynamiek en solo",
-      "instances": "Alle instanties",
+      "instances": "Elke EQ in het project",
       "search": "Zoeken op spoor",
       "noInstances": "Geen Wavelyne EQ komt overeen.",
       "minimap": "De EQ-curve op {{track}}",

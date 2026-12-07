@@ -4402,7 +4402,7 @@
     "pickerSort": "Seçicinin öğeleri nasıl sıraladığı.",
     "pickerHear": "Okların üzerindeki öğeyi koymadan tek başına dinle.",
     "launchRecord": "Performansı kaydet: aktarım dönerken her başlatma, durdurma ve sahne not edilir; Durdur'da çaldığı yere, bu aranjmana tek bir geri alma ile yazılır.",
-    "launchFollow": "Devam eylemi: bu sahne ölçülerini çaldıktan sonra sonraki, önceki, ilk ya da başka herhangi bir sahne başlar veya tüm parçalar durur — başlatma ızgarasında."
+    "launchFollow": "Sırada ne çalacak: bu sahne ölçülerini çaldıktan sonra sonraki, önceki, ilk ya da başka herhangi bir sahne başlar veya tüm parçalar durur — başlatma ızgarasında."
   },
   "history": {
     "branchFromHere": "Buradan dallan",
@@ -8811,7 +8811,7 @@
       "bandN": "Bant {{n}}",
       "bandOff": "Kapalı",
       "dynamicsAndSolo": "Dinamik ve solo",
-      "instances": "Tüm örnekler",
+      "instances": "Projedeki tüm EQ'lar",
       "search": "Kanala göre ara",
       "noInstances": "Eşleşen Wavelyne EQ yok.",
       "minimap": "{{track}} üzerindeki EQ eğrisi",

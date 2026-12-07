@@ -5293,7 +5293,7 @@ hashed, and then **retained rather than published**.
 | `v0.18.0` | Flagship EQ and dynamics — every EQ, compressor, limiter, de-esser and gate raised to the best of its kind, and Wavelyne Resonance |
 | `v0.19.0` | Flagship colour, space and motion — saturation, echo, reverb, modulation and filters raised; Wavelyne Shaper, Voice Changer and Echo Reverb |
 | `v0.20.0` | Wavelyne Wavetable — a flagship wavetable and hybrid synth |
-| `v0.21.0` | Wavelyne Analog, and the layered synth, the sampler, the drums and the player raised |
+| `v0.21.0` | Wavelyne Analog Synth, and the layered synth, the sampler, the drums and the player raised |
 | `v0.22.0` | Wavelyne Retake — Freally Retake's note editor and singer built in |
 | `v0.23.0` | Wavelyne Master, the repair suite and the spectral editor, and the models trained here |
 | `v0.24.0` | Every stock device and every factory preset to the flagship bar |

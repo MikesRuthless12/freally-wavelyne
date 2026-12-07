@@ -4402,7 +4402,7 @@
     "pickerSort": "How the picker orders its entries.",
     "pickerHear": "Hear the entry the arrows are on, alone, without placing it.",
     "launchRecord": "Record the performance: while the transport rolls, every launch, stop and scene is noted, and at Stop it is written onto this arrangement where it played, in one undo.",
-    "launchFollow": "Follow action: once this scene has played its bars, the next, previous, first or any other scene launches, or every track stops — on the launch grid."
+    "launchFollow": "What plays next: once this scene has played its bars, the next, previous, first or any other scene launches, or every track stops — on the launch grid."
   },
   "history": {
     "branchFromHere": "Branch from here",
@@ -8811,7 +8811,7 @@
       "bandN": "Band {{n}}",
       "bandOff": "Off",
       "dynamicsAndSolo": "Dynamics and solo",
-      "instances": "All instances",
+      "instances": "Every EQ in the project",
       "search": "Search by track",
       "noInstances": "No Wavelyne EQ matches.",
       "minimap": "The EQ curve on {{track}}",

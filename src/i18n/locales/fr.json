@@ -4411,7 +4411,7 @@
     "pickerSort": "Comment le sélecteur range ses entrées.",
     "pickerHear": "Écouter seule l'entrée sous les flèches, sans la placer.",
     "launchRecord": "Enregistrer la performance : tant que le transport tourne, chaque lancement, arrêt et scène est noté, puis écrit à l'arrêt dans cet arrangement là où il a joué, en une seule annulation.",
-    "launchFollow": "Action d'enchaînement : une fois ses mesures jouées, cette scène lance la suivante, la précédente, la première ou une autre au hasard, ou arrête toutes les pistes — sur la grille de lancement."
+    "launchFollow": "Ce qui joue ensuite : une fois ses mesures jouées, cette scène lance la suivante, la précédente, la première ou une autre au hasard, ou arrête toutes les pistes — sur la grille de lancement."
   },
   "history": {
     "branchFromHere": "Bifurquer ici",
@@ -8833,7 +8833,7 @@
       "bandN": "Bande {{n}}",
       "bandOff": "Désactivée",
       "dynamicsAndSolo": "Dynamique et solo",
-      "instances": "Toutes les instances",
+      "instances": "Tous les EQ du projet",
       "search": "Chercher par piste",
       "noInstances": "Aucun Wavelyne EQ ne correspond.",
       "minimap": "La courbe de l’EQ sur {{track}}",

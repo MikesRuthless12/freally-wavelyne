@@ -4411,7 +4411,7 @@
     "pickerSort": "Como o seletor ordena os itens.",
     "pickerHear": "Ouça sozinho o item onde estão as setas, sem colocá-lo.",
     "launchRecord": "Gravar a performance: enquanto o transporte roda, cada disparo, parada e cena é anotado e, no Stop, gravado neste arranjo onde tocou, em um único desfazer.",
-    "launchFollow": "Ação de sequência: quando esta cena toca seus compassos, a próxima, a anterior, a primeira ou outra qualquer é disparada, ou todas as faixas param — na grade de disparo."
+    "launchFollow": "O que toca depois: quando esta cena toca seus compassos, a próxima, a anterior, a primeira ou outra qualquer é disparada, ou todas as faixas param — na grade de disparo."
   },
   "history": {
     "branchFromHere": "Ramificar daqui",
@@ -8833,7 +8833,7 @@
       "bandN": "Banda {{n}}",
       "bandOff": "Desligada",
       "dynamicsAndSolo": "Dinâmica e solo",
-      "instances": "Todas as instâncias",
+      "instances": "Todos os EQs do projeto",
       "search": "Buscar por faixa",
       "noInstances": "Nenhum Wavelyne EQ corresponde.",
       "minimap": "A curva do EQ em {{track}}",

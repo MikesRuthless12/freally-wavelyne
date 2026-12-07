@@ -3458,7 +3458,7 @@
     },
     {
       "id": "devices.eq.instances",
-      "name": "Every Wavelyne EQ in the project seen and tuned from one instance list",
+      "name": "Every Wavelyne EQ in the project seen and tuned from one list",
       "specs": [],
       "tasks": ["TASK-621"]
     },

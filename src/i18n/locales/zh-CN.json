@@ -4393,7 +4393,7 @@
     "pickerSort": "选择器如何排列条目。",
     "pickerHear": "单独试听方向键所在的条目，不放进编曲。",
     "launchRecord": "录制演奏：走带期间，每次启动、停止和场景都会被记下，停止时按播放的位置写入此编排，撤销一次即可。",
-    "launchFollow": "接续动作：此场景播完设定的小节后，按启动网格启动下一个、上一个、第一个或任意其他场景，或停止所有轨道。"
+    "launchFollow": "接下来播放什么：此场景播完设定的小节后，按启动网格启动下一个、上一个、第一个或任意其他场景，或停止所有轨道。"
   },
   "history": {
     "branchFromHere": "从此处分支",
@@ -8789,7 +8789,7 @@
       "bandN": "频段 {{n}}",
       "bandOff": "关",
       "dynamicsAndSolo": "动态与独奏",
-      "instances": "所有实例",
+      "instances": "项目中的所有 EQ",
       "search": "按轨道搜索",
       "noInstances": "没有匹配的 Wavelyne EQ。",
       "minimap": "{{track}} 上的 EQ 曲线",

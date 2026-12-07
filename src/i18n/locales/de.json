@@ -4402,7 +4402,7 @@
     "pickerSort": "Wie die Auswahl ihre Einträge ordnet.",
     "pickerHear": "Den Eintrag unter den Pfeilen allein anhören, ohne ihn zu setzen.",
     "launchRecord": "Die Performance aufnehmen: Solange der Transport läuft, wird jeder Start, jeder Stopp und jede Szene notiert und bei Stopp dort ins Arrangement geschrieben, wo es lief — mit einem Rückgängig.",
-    "launchFollow": "Folgeaktion: Hat diese Szene ihre Takte gespielt, startet die nächste, vorige, erste oder eine beliebige andere Szene, oder alle Spuren stoppen — im Startraster."
+    "launchFollow": "Was danach spielt: Hat diese Szene ihre Takte gespielt, startet die nächste, vorige, erste oder eine beliebige andere Szene, oder alle Spuren stoppen — im Startraster."
   },
   "history": {
     "branchFromHere": "Von hier verzweigen",
@@ -8811,7 +8811,7 @@
       "bandN": "Frequenzband {{n}}",
       "bandOff": "Aus",
       "dynamicsAndSolo": "Dynamik und Solo",
-      "instances": "Alle Instanzen",
+      "instances": "Jeder EQ im Projekt",
       "search": "Nach Spur suchen",
       "noInstances": "Kein Wavelyne EQ passt.",
       "minimap": "Die EQ-Kurve auf {{track}}",
