@@ -1,0 +1,82 @@
+day = 1
+title = "The open tone"
+minutes = 20
+gate = "u01-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to hand percussion: the congas, the bongos, the djembe, the tabla, the cajon, the darbuka, the frame drum and the handpan, and the small instruments of the percussion table. Most are played with the bare hands, each stroke its own sound. This course starts on the congas.
+
+The stage shows the hands falling onto each drum's head.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Sit with the congas in front of you, their heads at the height of your waist, the higher drum on your left. Let your arms hang loosely and your hands fall onto the heads from the elbows, the fingers together and relaxed.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Strike the edge of the head with the fingers flat and together, the palm just over the rim. Let the hand bounce off: the drum rings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-intro-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-intro-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-intro-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-intro-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q | C4 q, C4 q, C3 q, C3 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 120 }

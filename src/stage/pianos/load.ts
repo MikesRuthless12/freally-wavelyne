@@ -9,8 +9,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import type { PianoId } from './ids';
-import { HIGHEST, LOWEST } from './keys';
+import { KEYS_OF, type PianoId } from './ids';
 
 // ⚠ The names live in `ids.ts`, which three never reaches (TASK-372); here as they always were.
 export { PIANOS, isPiano, type PianoId } from './ids';
@@ -21,14 +20,18 @@ export const isGrand = (id: PianoId) => id === 'grand' || id === 'acoustic';
 export interface PianoModel {
   id: PianoId;
   root: THREE.Object3D;
-  /** Each key's node by MIDI pitch, 21–108. */
+  /** Each key's node by MIDI pitch: 21–108, or a shorter keyboard's own (`KEYS_OF`). */
   keys: Map<number, THREE.Object3D>;
 }
 
-/** Each piano's key nodes by pitch; throws if the model lacks one (the manifest gate's promise). */
-export function keyNodes(root: THREE.Object3D): Map<number, THREE.Object3D> {
+/**
+ * Each keyboard's key nodes by pitch, over the keys it has (`KEYS_OF`, TASK-951); throws if
+ * the model lacks one (the manifest gate's promise).
+ */
+export function keyNodes(root: THREE.Object3D, id: PianoId): Map<number, THREE.Object3D> {
   const keys = new Map<number, THREE.Object3D>();
-  for (let pitch = LOWEST; pitch <= HIGHEST; pitch++) {
+  const [low, high] = KEYS_OF[id];
+  for (let pitch = low; pitch <= high; pitch++) {
     const node = root.getObjectByName(`key_${String(pitch).padStart(3, '0')}`);
     if (!node) throw new Error(`the model has no key_${pitch}`);
     keys.set(pitch, node);
@@ -106,6 +109,12 @@ export async function stageCopy(id: string): Promise<THREE.Object3D> {
  */
 const OWN_NODES = new Set(['lid', 'music_desk', 'prop', 'upper_panel_pivot']);
 
+/**
+ * ⛔ The synth's parts the stage turns or lights (TASK-951): its wheels, its knobs, its octave
+ * and program buttons and their lamps — each kept whole, never merged into the case.
+ */
+const MOVES = /^(knob_|pitch_wheel$|mod_wheel$|octave_|program_)/;
+
 /** Scratch for `mergeCase`. */
 const BAKE = new THREE.Matrix4();
 
@@ -114,28 +123,37 @@ const BAKE = new THREE.Matrix4();
  * that never moves merged with the others of its material into one mesh, each draw then cast
  * once more for the shadow. The keys, which turn, and the parts that fold keep their own nodes.
  */
-export function mergeCase(root: THREE.Object3D): void {
+export function mergeCase(root: THREE.Object3D, keep: RegExp = MOVES): void {
   root.updateMatrixWorld(true);
   const toRoot = root.matrixWorld.clone().invert();
-  const finishes = new Map<THREE.Material, THREE.Mesh[]>();
+  // ⛔ By finish and by the attributes each mesh carries (Phase M14.2: a turned bell has no UVs
+  // where a box beside it in the same brass has them), so only like geometry is merged.
+  const finishes = new Map<string, { material: THREE.Material; meshes: THREE.Mesh[] }>();
   const walk = (node: THREE.Object3D) => {
     for (const child of node.children) {
-      if (OWN_NODES.has(child.name) || /^key_\d/.test(child.name)) continue;
+      if (OWN_NODES.has(child.name) || /^key_\d/.test(child.name) || keep.test(child.name))
+        continue;
       const mesh = child as THREE.Mesh;
       if (mesh.isMesh && !child.children.length && !Array.isArray(mesh.material)) {
-        finishes.set(mesh.material, [...(finishes.get(mesh.material) ?? []), mesh]);
+        const geometry = mesh.geometry;
+        const key = `${mesh.material.uuid} ${Object.keys(geometry.attributes).sort().join(',')} ${geometry.index ? 'i' : ''}`;
+        const finish = finishes.get(key) ?? { material: mesh.material, meshes: [] };
+        finish.meshes.push(mesh);
+        finishes.set(key, finish);
       }
       walk(child);
     }
   };
   walk(root);
-  for (const [material, meshes] of finishes) {
+  for (const { material, meshes } of finishes.values()) {
     if (meshes.length < 2) continue;
     const merged = mergeGeometries(
       meshes.map((mesh) =>
         mesh.geometry.clone().applyMatrix4(BAKE.multiplyMatrices(toRoot, mesh.matrixWorld)),
       ),
     );
+    // A set that would not merge stays as it was drawn.
+    if (!merged) continue;
     const mesh = new THREE.Mesh(merged, material);
     mesh.name = `case_${material.name}`;
     root.add(mesh);
@@ -154,12 +172,12 @@ export async function loadPiano(id: PianoId): Promise<PianoModel> {
     merged.add(model);
   }
   const root = await stageCopy(id);
-  return { id, root, keys: keyNodes(root) };
+  return { id, root, keys: keyNodes(root, id) };
 }
 
 /** For the tests: parse a model's bytes the way `loadPiano` would. */
 export async function parsePiano(id: PianoId, bytes: ArrayBuffer): Promise<PianoModel> {
   const gltf = await new GLTFLoader().parseAsync(bytes, '');
   mergeCase(gltf.scene);
-  return { id, root: gltf.scene, keys: keyNodes(gltf.scene) };
+  return { id, root: gltf.scene, keys: keyNodes(gltf.scene, id) };
 }

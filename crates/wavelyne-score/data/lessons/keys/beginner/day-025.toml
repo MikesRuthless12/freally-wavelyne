@@ -1,0 +1,79 @@
+day = 25
+title = "F position and the first black key: putting it together"
+minutes = 20
+gate = "u05-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Jingle Bells from start to finish, as a performance.
+
+This unit: F position and the first black key. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u05-perform-a"
+view = "top"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u05-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u05-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Jingle Bells. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u05-perform-b"
+text = "Jingle Bells, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u05-perform-b"
+text = "One take from start to finish: Jingle Bells, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-023/u05-thirds-b"
+text = "Warm up again: Aura Lea."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: F position and the first black key. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u05-perform-a"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, Bb4 q, A4 q, G4 q | F4 q, r h."
+left = "F2 h, C3 h | Bb2 h, F3 h | C3 h, G3 h | F2 h, C3 h"
+check = { window = 120 }
+
+[[exercise]]
+id = "u05-perform-b"
+tempo = 62
+meter = [4, 4]
+click = "all"
+classic = "jingle-bells"
+bars = [1, 8]
+hands = "both"
+shift = 12
+check = { window = 120 }

@@ -1,0 +1,77 @@
+day = 71
+title = "Swing on the saxophone"
+minutes = 20
+gate = "u15-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Long-short eighths, the second tongued lightly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u15-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u15-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u15-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Silent Night. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u15-intro-b"
+text = "Silent Night, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u15-intro-b"
+text = "One take from start to finish: Silent Night, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-068/u14-thirds-b"
+text = "Warm up again: Silent Night."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u15-intro-a"
+tempo = 88
+meter = [4, 4]
+click = "all"
+right = "G4 w | B4 w | D5 w | G4 w"
+swing = true
+check = { window = 80 }
+
+[[exercise]]
+id = "u15-intro-b"
+tempo = 82
+meter = [4, 4]
+click = "all"
+classic = "silent-night"
+bars = [1, 8]
+hands = "right"
+swing = true
+check = { window = 80 }

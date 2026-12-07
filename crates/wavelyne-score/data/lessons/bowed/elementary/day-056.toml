@@ -1,0 +1,75 @@
+day = 56
+title = "Dynamics with the bow"
+minutes = 20
+gate = "u12-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+More weight, more speed and a place nearer the bridge make a louder sound.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u12-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u12-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u12-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Shenandoah. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u12-intro-b"
+text = "Shenandoah, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u12-intro-b"
+text = "One take from start to finish: Shenandoah, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-053/u11-thirds-b"
+text = "Warm up again: Shenandoah."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u12-intro-a"
+tempo = 82
+meter = [4, 4]
+click = "all"
+right = "G3 w | B3 w | D4 w | G3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u12-intro-b"
+tempo = 76
+meter = [4, 4]
+click = "all"
+classic = "shenandoah"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

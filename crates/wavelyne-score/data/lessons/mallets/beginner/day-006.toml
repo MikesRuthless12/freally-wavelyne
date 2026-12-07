@@ -1,0 +1,75 @@
+day = 6
+title = "Alternating hands"
+minutes = 20
+gate = "u02-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Right, left, right, left: each hand plays every other note. Keep both strokes the same height.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u02-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u02-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u02-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Twinkle, Twinkle, Little Star. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u02-intro-b"
+text = "Twinkle, Twinkle, Little Star, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u02-intro-b"
+text = "One take from start to finish: Twinkle, Twinkle, Little Star, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-003/u01-thirds-b"
+text = "Warm up again: Twinkle, Twinkle, Little Star."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u02-intro-a"
+tempo = 62
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u02-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "twinkle-twinkle-little-star"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

@@ -53,6 +53,8 @@ const FRAMINGS: Record<HandStand, Partial<Record<HandShot, Readonly<HandFraming>
     // Over the drummer's shoulder: each stick on the piece it strikes, nothing in front.
     hands: { from: 'front', width: 1.1, elevation: 45, behind: true, lift: 0.05 },
   },
+  // ⛔ The touched families (Phase M14.2): both hands and what they play, from behind the player.
+  touch: { hands: { from: 'front', width: 0.9, elevation: 40, behind: true, lift: 0.05 } },
 };
 
 /** The framing of `shot` on `stand`, or none where the stand has no such shot. */

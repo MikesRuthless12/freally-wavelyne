@@ -46,8 +46,19 @@ const UPRIGHT_VIEW: FrontView = {
   target: [0, 0.88, -0.25],
 };
 
-/** The front view for piano `id`. */
-export const frontViewFor = (id: PianoId) => (isGrand(id) ? FRONT_VIEW : UPRIGHT_VIEW);
+/**
+ * ⛔ The synth's front shot (TASK-951): lower than a piano's desk, and looking down a little
+ * more, so its panel of knobs reads behind the hands.
+ */
+const SYNTH_VIEW: FrontView = {
+  ...FRONT_VIEW,
+  elevation: 20,
+  target: [0.0235, 0.8, -0.2],
+};
+
+/** The front view for keyboard `id`. */
+export const frontViewFor = (id: PianoId) =>
+  id === 'synth' ? SYNTH_VIEW : isGrand(id) ? FRONT_VIEW : UPRIGHT_VIEW;
 
 /**
  * How far the camera stands from its target so the keyboard's front edge — the
@@ -513,4 +524,40 @@ export function pianoFace(root: THREE.Object3D): THREE.Box3 | null {
   // The keybed's front under the keys, so the hands' wrists are never cut off.
   face.min.y -= 0.06;
   return face;
+}
+
+/** The touched families' shots (Phase M14.2, TASK-950): how high Front looks down, its lens. */
+const TOUCH_FRONT = { elevation: 30, fov: 34 };
+const TOUCH_SIDE_FOV = 40;
+
+/**
+ * ⛔ A touched instrument's shots (Phase M14.2, TASK-950; the owner's instruction 20: Front, Top
+ * and Side for every instrument), framed on its own box (`body`, the stand left out): Front from
+ * behind the player, looking down over the hands to the music stand beyond; Top from above, the
+ * far side up; Side from the player's right (left, mirrored), along it.
+ */
+export function touchShotPose(
+  shot: Shot,
+  aspect: number,
+  body: THREE.Box3,
+  mirror = false,
+): CameraPose {
+  const corners = [body.min.x, body.max.x].flatMap((x) =>
+    [body.min.y, body.max.y].flatMap((y) =>
+      [body.min.z, body.max.z].map((z) => new THREE.Vector3(x, y, z)),
+    ),
+  );
+  const centre = body.getCenter(new THREE.Vector3());
+  const target = new THREE.Vector3(centre.x, body.max.y - 0.05, centre.z);
+  if (shot === 'top') {
+    return fitted(corners, target, TOP_TILT, TOP_FOV, aspect, new THREE.Vector3(0, 0, -1));
+  }
+  if (shot === 'side') {
+    const flip = mirror ? -1 : 1;
+    const toward = new THREE.Vector3(flip, 0.45, 0.35).normalize();
+    return fitted(corners, target, toward, TOUCH_SIDE_FOV, aspect, new THREE.Vector3(0, 1, 0));
+  }
+  const elevation = (TOUCH_FRONT.elevation * Math.PI) / 180;
+  const toward = new THREE.Vector3(0, Math.sin(elevation), Math.cos(elevation));
+  return fitted(corners, target, toward, TOUCH_FRONT.fov, aspect, new THREE.Vector3(0, 1, 0));
 }

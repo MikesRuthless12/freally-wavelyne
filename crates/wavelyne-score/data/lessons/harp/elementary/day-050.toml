@@ -1,0 +1,77 @@
+day = 50
+title = "Pedals and keys: putting it together"
+minutes = 20
+gate = "u10-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Shenandoah from start to finish, as a performance.
+
+This unit: Pedals and keys. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u10-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u10-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u10-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Shenandoah. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u10-perform-b"
+text = "Shenandoah, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u10-perform-b"
+text = "One take from start to finish: Shenandoah, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-048/u10-thirds-b"
+text = "Warm up again: Away in a Manger."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Pedals and keys. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u10-perform-a"
+tempo = 78
+meter = [4, 4]
+click = "all"
+right = "C3 q, D3 q, E3 q, F3 q | G3 q, F3 q, E3 q, D3 q | C3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u10-perform-b"
+tempo = 72
+meter = [4, 4]
+click = "all"
+classic = "shenandoah"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

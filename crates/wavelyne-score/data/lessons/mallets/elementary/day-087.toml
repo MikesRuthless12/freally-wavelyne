@@ -1,0 +1,77 @@
+day = 87
+title = "The timpani: the scale"
+minutes = 20
+gate = "u18-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: The timpani. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand facing the middle of the instrument, feet apart, close enough that your forearms reach the bars with the elbows a little bent.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u18-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u18-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u18-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, The Itsy Bitsy Spider. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u18-scale-b"
+text = "The Itsy Bitsy Spider, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u18-scale-b"
+text = "One take from start to finish: The Itsy Bitsy Spider, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-083/u17-thirds-b"
+text = "Warm up again: Oh My Darling, Clementine."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u18-scale-a"
+tempo = 98
+meter = [4, 4]
+click = "all"
+right = "A3 e, B3 e, C4 e, D4 e, E4 e, F4 e, G4 e, A4 e | B4 e, C5 e, D5 e, E5 e, F5 e, G5 e, A5 e, G5 e | F5 e, E5 e, D5 e, C5 e, B4 e, A4 e, G4 e, F4 e | E4 e, D4 e, C4 e, B3 e, A3 e, r q."
+check = { window = 80 }
+
+[[exercise]]
+id = "u18-scale-b"
+tempo = 92
+meter = [4, 4]
+click = "all"
+classic = "the-itsy-bitsy-spider"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

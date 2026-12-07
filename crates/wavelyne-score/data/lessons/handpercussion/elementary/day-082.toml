@@ -1,0 +1,75 @@
+day = 82
+title = "Maqsum and Middle Eastern rhythms: the scale"
+minutes = 20
+gate = "u17-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the groove, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Maqsum and Middle Eastern rhythms. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit with the congas in front of you, their heads at the height of your waist, the higher drum on your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u17-scale-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u17-scale-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u17-scale-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u17-scale-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u17-scale-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-078/u16-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u17-scale-a"
+tempo = 96
+meter = [4, 4]
+click = "all"
+right = "C3 e, C4 e, C5 e, C4 e, C3 e, C4 e, C4 e, C4 e | C3 e, C4 e, C5 e, C4 e, C3 e, C4 e, C4 e, C4 e | C3 e, C4 e, C5 e, C4 e, C3 e, C4 e, C4 e, C4 e | C3 e, C4 e, C5 e, C4 e, C3 e, C4 e, C4 e, C4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u17-scale-b"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }

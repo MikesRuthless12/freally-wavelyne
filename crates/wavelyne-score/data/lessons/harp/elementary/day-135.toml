@@ -1,0 +1,77 @@
+day = 135
+title = "Celtic tunes: putting it together"
+minutes = 20
+gate = "u27-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Silent Night from start to finish, as a performance.
+
+This unit: Celtic tunes. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u27-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u27-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u27-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Silent Night. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u27-perform-b"
+text = "Silent Night, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u27-perform-b"
+text = "One take from start to finish: Silent Night, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-133/u27-thirds-b"
+text = "Warm up again: Silent Night."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Celtic tunes. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u27-perform-a"
+tempo = 100
+meter = [6, 8]
+click = "all"
+right = "Eb3 e, F3 e, G3 e, Ab3 e, Bb3 e, Ab3 e | G3 e, F3 e, Eb3 e, r q."
+check = { window = 80 }
+
+[[exercise]]
+id = "u27-perform-b"
+tempo = 94
+meter = [6, 8]
+click = "all"
+classic = "silent-night"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

@@ -11031,7 +11031,7 @@
         "Mike Weaver"
       ],
       "url": "public/models/manifest.json",
-      "note": "Sixteen glTF models — four pianos, the guitars and basses, the pick, the music stand, the pad controller, the drum kit and the hands — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo. Carried byte for byte from Handscore 7949472. See ATTRIBUTION.md."
+      "note": "The glTF models of public/models/ (each named with its sha256 in its manifest.json) — the pianos and the other keyboards (the synth among them), the guitars and basses, the pick, the music stand, the pad controller, the drum kit, the hands and the other families’ instruments — made in Freally Handscore by its own Blender scripts (its art/blender/), every shape and texture computed there: no scan, photo, model or texture borrowed, no maker’s logo or trade dress. Carried byte for byte from Handscore. See ATTRIBUTION.md."
     },
     {
       "kind": "asset",

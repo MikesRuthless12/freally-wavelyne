@@ -121,6 +121,8 @@ export interface NothingLoaded {
  */
 export type StageStand =
   | { kind: 'piano'; piano: string }
+  /** ⛔ A touched family's instrument (Phase M14.2, TASK-950): its model and its family. */
+  | { kind: 'touch'; model: string; family: string }
   | {
       kind: 'guitar';
       /**

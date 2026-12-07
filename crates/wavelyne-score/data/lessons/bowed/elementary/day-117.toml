@@ -1,0 +1,77 @@
+day = 117
+title = "Double stops: the scale"
+minutes = 20
+gate = "u24-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Double stops. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u24-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u24-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u24-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, London Bridge Is Falling Down. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u24-scale-b"
+text = "London Bridge Is Falling Down, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u24-scale-b"
+text = "One take from start to finish: London Bridge Is Falling Down, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-113/u23-thirds-b"
+text = "Warm up again: Twinkle, Twinkle, Little Star."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u24-scale-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, D5 q, E5 q, F5 q | E5 q, D5 q, C5 q, Bb4 q | A4 q, G4 q, F4 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u24-scale-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "london-bridge-is-falling-down"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

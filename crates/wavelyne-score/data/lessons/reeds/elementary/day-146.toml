@@ -1,0 +1,75 @@
+day = 146
+title = "Review: a full accordion piece"
+minutes = 20
+gate = "u30-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Melody, bass and chords together, the bellows planned from start to finish.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u30-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u30-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u30-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Swing Low, Sweet Chariot. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u30-intro-b"
+text = "Swing Low, Sweet Chariot, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u30-intro-b"
+text = "One take from start to finish: Swing Low, Sweet Chariot, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-143/u29-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u30-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "A3 w | C#4 w | E4 w | A3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u30-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "swing-low-sweet-chariot"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

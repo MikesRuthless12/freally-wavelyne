@@ -1,0 +1,73 @@
+day = 111
+title = "Chord inversions"
+minutes = 20
+gate = "u23-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+An inversion puts a different note at the bottom. Moving from C to F to G through inversions keeps the hand in one place — the way keyboard players voice chords.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u23-intro-a"
+view = "top"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u23-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u23-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u23-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u23-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-108/u22-thirds-b"
+text = "Warm up again: Hot Cross Buns."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u23-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "Bb4 w | D5 w | F5 w | Bb4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u23-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+right = "Bb4+D5+F5 w | Eb5+G5+Bb5 w | F5+A5+C6 w | Bb4+D5+F5 w"
+check = { window = 80 }

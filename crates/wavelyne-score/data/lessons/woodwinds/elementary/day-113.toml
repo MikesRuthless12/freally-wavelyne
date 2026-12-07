@@ -1,0 +1,77 @@
+day = 113
+title = "The pan flute: steps and skips"
+minutes = 20
+gate = "u23-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: The pan flute. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u23-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u23-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u23-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Twinkle, Twinkle, Little Star. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u23-thirds-b"
+text = "Twinkle, Twinkle, Little Star, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u23-thirds-b"
+text = "One take from start to finish: Twinkle, Twinkle, Little Star, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-108/u22-thirds-b"
+text = "Warm up again: Hot Cross Buns."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u23-thirds-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "F4 e, A4 e, G4 e, Bb4 e, A4 e, C5 e, Bb4 e, D5 e | C5 e, E5 e, D5 e, F5 e, F5 e, C5 e, A4 e, F4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u23-thirds-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "twinkle-twinkle-little-star"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

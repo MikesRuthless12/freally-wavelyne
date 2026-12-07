@@ -1,0 +1,77 @@
+day = 69
+title = "The saxophone: the chord's notes"
+minutes = 20
+gate = "u14-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: The saxophone. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u14-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u14-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u14-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Minuet in G. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u14-arpeggio-b"
+text = "Minuet in G, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u14-arpeggio-b"
+text = "One take from start to finish: Minuet in G, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-063/u13-thirds-b"
+text = "Warm up again: Danny Boy (Londonderry Air)."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u14-arpeggio-a"
+tempo = 86
+meter = [4, 4]
+click = "all"
+right = "G4 q, B4 q, D5 q, G5 q | D5 q, B4 q, G4 q, G4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u14-arpeggio-b"
+tempo = 80
+meter = [4, 4]
+click = "all"
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

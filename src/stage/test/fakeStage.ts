@@ -34,6 +34,7 @@ const METHODS = [
   'setGuitar',
   'setPads',
   'setKit',
+  'setTouch',
   'dispose',
   // ⛔ TASK-373: the header's settings, drawn.
   'setLabels',
@@ -89,7 +90,7 @@ export function fakeModule(throwing = false, handsWait = false): StageModule {
         if (name === 'keyAt') return 60;
         if (name === 'padAt') return null;
         // The four that stand something resolve once it stands (`Stage`'s own are async).
-        return ['setPiano', 'setGuitar', 'setPads', 'setKit'].includes(name)
+        return ['setPiano', 'setGuitar', 'setPads', 'setKit', 'setTouch'].includes(name)
           ? Promise.resolve()
           : undefined;
       },

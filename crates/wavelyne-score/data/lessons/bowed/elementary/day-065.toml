@@ -1,0 +1,77 @@
+day = 65
+title = "C major and the low second finger: putting it together"
+minutes = 20
+gate = "u13-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Silent Night from start to finish, as a performance.
+
+This unit: C major and the low second finger. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u13-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u13-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u13-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Silent Night. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u13-perform-b"
+text = "Silent Night, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u13-perform-b"
+text = "One take from start to finish: Silent Night, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-063/u13-thirds-b"
+text = "Warm up again: Danny Boy (Londonderry Air)."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: C major and the low second finger. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u13-perform-a"
+tempo = 84
+meter = [4, 4]
+click = "all"
+right = "C4 q, D4 q, E4 q, F4 q | G4 q, F4 q, E4 q, D4 q | C4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u13-perform-b"
+tempo = 78
+meter = [4, 4]
+click = "all"
+classic = "silent-night"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

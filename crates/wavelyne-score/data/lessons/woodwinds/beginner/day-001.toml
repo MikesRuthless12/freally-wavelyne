@@ -1,0 +1,84 @@
+day = 1
+title = "The first sound"
+minutes = 20
+gate = "u01-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the woodwinds: the flute, the piccolo, the clarinet, the oboe, the English horn, the bassoon, the saxophone, the recorder, and the pan flute, the ocarina, the shakuhachi and the whistle. Each is a tube whose notes change as the fingers close its holes and keys. This course starts on the flute and brings the others in along the way.
+
+The stage shows the hands on the keys, each finger closing its key for the note.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Stand or sit tall, shoulders relaxed. Hold the flute to your right, level, the lip plate under your lower lip. The left hand is nearer your face, its thumb on the key underneath; the right hand's thumb supports the flute from below. Breathe low, from the belly.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Blow across the hole, not into it, as across the top of a bottle. Aim the air at the far edge and make the gap between your lips small.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-intro-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-intro-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "right"
+check = { window = 120 }

@@ -1,0 +1,81 @@
+day = 105
+title = "Swing on the accordion: putting it together"
+minutes = 20
+gate = "u21-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Hot Cross Buns from start to finish, as a performance.
+
+This unit: Swing on the accordion. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit on the front of the chair, the accordion on your left thigh, its straps snug on both shoulders.
+
+The eighths swing here: long, then short.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u21-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u21-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u21-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u21-perform-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u21-perform-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-103/u21-thirds-b"
+text = "Warm up again: O Canada."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Swing on the accordion. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u21-perform-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "D4 q, E4 q, F#4 q, G4 q | A4 q, G4 q, F#4 q, E4 q | D4 q, r h."
+swing = true
+check = { window = 80 }
+
+[[exercise]]
+id = "u21-perform-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "both"
+swing = true
+check = { window = 80 }

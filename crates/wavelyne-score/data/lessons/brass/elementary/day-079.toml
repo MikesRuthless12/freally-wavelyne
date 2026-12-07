@@ -1,0 +1,77 @@
+day = 79
+title = "Staccato: the chord's notes"
+minutes = 20
+gate = "u16-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: Staccato. Keep each note short: the check listens for notes under half a beat. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-arpeggio-a"
+view = "side"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, America the Beautiful. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-arpeggio-b"
+text = "America the Beautiful, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-arpeggio-b"
+text = "One take from start to finish: America the Beautiful, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-arpeggio-a"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "F4 q, A4 q, C5 q, F5 q | C5 q, A4 q, F4 q, F4 q"
+check = { window = 80, touch = "staccato" }
+
+[[exercise]]
+id = "u16-arpeggio-b"
+tempo = 84
+meter = [4, 4]
+click = "all"
+classic = "america-the-beautiful"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

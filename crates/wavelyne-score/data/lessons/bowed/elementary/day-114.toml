@@ -1,0 +1,77 @@
+day = 114
+title = "F major: the chord's notes"
+minutes = 20
+gate = "u23-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: F major. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u23-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u23-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u23-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, London Bridge Is Falling Down. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u23-arpeggio-b"
+text = "London Bridge Is Falling Down, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u23-arpeggio-b"
+text = "One take from start to finish: London Bridge Is Falling Down, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-108/u22-thirds-b"
+text = "Warm up again: Hot Cross Buns."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u23-arpeggio-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "F4 q, A4 q, C5 q, F5 q | C5 q, A4 q, F4 q, F4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u23-arpeggio-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "london-bridge-is-falling-down"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

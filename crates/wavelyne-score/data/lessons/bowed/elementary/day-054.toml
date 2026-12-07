@@ -1,0 +1,77 @@
+day = 54
+title = "The viola: the chord's notes"
+minutes = 20
+gate = "u11-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: The viola. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u11-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u11-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u11-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Good King Wenceslas. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u11-arpeggio-b"
+text = "Good King Wenceslas, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u11-arpeggio-b"
+text = "One take from start to finish: Good King Wenceslas, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-048/u10-thirds-b"
+text = "Warm up again: Away in a Manger."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u11-arpeggio-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+right = "G3 q, B3 q, D4 q, G4 q | D4 q, B3 q, G3 q, G3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u11-arpeggio-b"
+tempo = 74
+meter = [4, 4]
+click = "all"
+classic = "good-king-wenceslas"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

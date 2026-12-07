@@ -1,0 +1,75 @@
+day = 36
+title = "Waltz bass"
+minutes = 20
+gate = "u08-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Three beats: the bass on one, the chord on two and three. The waltz is the accordion's home ground.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u08-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u08-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u08-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Amazing Grace. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u08-intro-b"
+text = "Amazing Grace, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u08-intro-b"
+text = "One take from start to finish: Amazing Grace, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-033/u07-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u08-intro-a"
+tempo = 74
+meter = [3, 4]
+click = "all"
+right = "C4 h. | E4 h. | G4 h. | C4 h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u08-intro-b"
+tempo = 68
+meter = [3, 4]
+click = "all"
+classic = "amazing-grace"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

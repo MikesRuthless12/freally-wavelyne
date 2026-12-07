@@ -1,0 +1,75 @@
+day = 81
+title = "Legato tonguing"
+minutes = 20
+gate = "u17-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+A soft 'doo' joins the notes while still separating them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u17-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u17-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u17-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, O Christmas Tree. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u17-intro-b"
+text = "O Christmas Tree, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u17-intro-b"
+text = "One take from start to finish: O Christmas Tree, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-078/u16-thirds-b"
+text = "Warm up again: O Christmas Tree."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u17-intro-a"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "F4 w | A4 w | C5 w | F4 w"
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "u17-intro-b"
+tempo = 86
+meter = [4, 4]
+click = "all"
+classic = "o-christmas-tree"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

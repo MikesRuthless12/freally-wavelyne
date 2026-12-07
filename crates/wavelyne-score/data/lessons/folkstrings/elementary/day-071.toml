@@ -1,0 +1,73 @@
+day = 71
+title = "Hammer-ons and pull-offs"
+minutes = 20
+gate = "u15-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Sound a note, then press a finger behind a higher fret without plucking again: a hammer-on. Lift it with a little flick: a pull-off.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u15-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u15-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u15-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u15-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u15-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-068/u14-thirds-b"
+text = "Warm up again: Silent Night."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u15-intro-a"
+tempo = 88
+meter = [4, 4]
+click = "all"
+right = "A4 w | C5 w | E5 w | A4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u15-intro-b"
+tempo = 82
+meter = [4, 4]
+click = "all"
+right = "A4+C5+E5 w | D5+F5+A5 w | E5+G5+B5 w | A4+C5+E5 w"
+check = { window = 80 }

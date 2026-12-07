@@ -1,0 +1,77 @@
+day = 12
+title = "Whole bows and long notes: the scale"
+minutes = 20
+gate = "u03-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Whole bows and long notes. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u03-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u03-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u03-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Ode to Joy. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u03-scale-b"
+text = "Ode to Joy, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u03-scale-b"
+text = "One take from start to finish: Ode to Joy, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-008/u02-thirds-b"
+text = "Warm up again: Frère Jacques."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u03-scale-a"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "C4 q, D4 q, E4 q, F4 q | G4 q, A4 q, B4 q, C5 q | B4 q, A4 q, G4 q, F4 q | E4 q, D4 q, C4 q, r q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u03-scale-b"
+tempo = 62
+meter = [4, 4]
+click = "all"
+classic = "ode-to-joy"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

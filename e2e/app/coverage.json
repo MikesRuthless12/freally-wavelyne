@@ -1970,9 +1970,9 @@
     },
     {
       "id": "shell.splash",
-      "name": "The splash: the Freally intro, taking no mouse (every click goes through to the apps beneath)",
+      "name": "The splash: the Freally intro, taking no mouse (every click goes through to the apps beneath), and only then the app's window, never behind it",
       "specs": [],
-      "tasks": ["TASK-022", "TASK-134A", "TASK-679M", "TASK-679P"]
+      "tasks": ["TASK-022", "TASK-134A", "TASK-679M", "TASK-679P", "TASK-963"]
     },
     {
       "id": "shell.still-while-idle",
@@ -2840,7 +2840,7 @@
     },
     {
       "id": "lessons.panel",
-      "name": "The Lessons panel: its titlebar button and mortarboard glyph, View ▸ Lessons and Mod+8 (rebindable), hidden by default, a column of its own between the File Explorer and the centre, never a window of its own, loaded the first time it shows; the fifteen courses its first face, each opening its lessons; while a lesson is open a band says the producer's project is set aside, safe, and Back to my project puts it back (lessons_exit); the course map (Continue, the clocks, the sections, weeks and Days), Today (the day player and its lesson bar: Listen, Monitor off by default and kept per course, the privacy light lit exactly while the lesson listens, Input…), History and Classics tabs; a refusal said in the producer's language; every control around the English lesson text in all eighteen languages, right to left in Arabic",
+      "name": "The Lessons panel: its titlebar button and mortarboard glyph, View ▸ Lessons and Mod+8 (rebindable), hidden by default, a column of its own between the File Explorer and the centre, never a window of its own, loaded the first time it shows; the twenty-four courses its first face, each opening its lessons; while a lesson is open a band says the producer's project is set aside, safe, and Back to my project puts it back (lessons_exit); the course map (Continue, the clocks, the sections, weeks and Days), Today (the day player and its lesson bar: Listen, Monitor off by default and kept per course, the privacy light lit exactly while the lesson listens, Input…), History and Classics tabs; a refusal said in the producer's language; every control around the English lesson text in all eighteen languages, right to left in Arabic",
       "specs": [],
       "tasks": ["TASK-401", "TASK-405", "TASK-437H"]
     },
@@ -4157,6 +4157,132 @@
       "name": "No UI long task over 50 ms while the transport plays the demo project; meters, faces and timeline within their draw budget",
       "specs": [],
       "tasks": ["TASK-679D"]
+    },
+    {
+      "id": "stage.synth",
+      "name": "The synth keyboard: every synth sound stands on the classic analog synth, its keys played by both hands, its octave lamps and program lamps lit by the song",
+      "specs": [],
+      "tasks": ["TASK-951"]
+    },
+    {
+      "id": "stage.keys-family",
+      "name": "The keys family on the stage: tine electric piano, reed electric piano, organ, church organ (two manuals and the pedals), harmonium, harpsichord, clav, celesta and toy piano, each its own model, played by the hands from the piano planner",
+      "specs": [],
+      "tasks": ["TASK-952"]
+    },
+    {
+      "id": "stage.mallets",
+      "name": "The mallets: marimba, xylophone, vibraphone (its fans turning) and glockenspiel, each bar struck by its mallet at its note, the four-mallet grip on chords",
+      "specs": [],
+      "tasks": ["TASK-956"]
+    },
+    {
+      "id": "stage.tuned-percussion",
+      "name": "Tubular bells, timpani, steel pan and gong with one mallet a hand, each stroke along its face's own normal; the kalimba under the thumbs",
+      "specs": [],
+      "tasks": ["TASK-956"]
+    },
+    {
+      "id": "stage.brass",
+      "name": "The brass: trumpet, trombone (its slide to each note's position), French horn and tuba, each valve pressed by its finger",
+      "specs": [],
+      "tasks": ["TASK-959"]
+    },
+    {
+      "id": "stage.woodwinds",
+      "name": "The woodwinds: flute, piccolo, clarinet, oboe, English horn, bassoon, saxophone, recorder, pan flute, ocarina, shakuhachi and whistle, each note's keys closed by their fingers from the instrument's chart",
+      "specs": [],
+      "tasks": ["TASK-958"]
+    },
+    {
+      "id": "stage.free-reeds",
+      "name": "The free reeds: accordion and bandoneon (the hands going to each chord's keys and buttons, the bellows opening and closing), melodica and harmonica (its hole carried to the mouth)",
+      "specs": [],
+      "tasks": ["TASK-953"]
+    },
+    {
+      "id": "stage.hand-percussion",
+      "name": "The hand percussion: congas, bongos, djembe, tabla, cajon, darbuka, frame drum and handpan struck flat by the hands on each zone; the percussion table's fifteen instruments struck with sticks",
+      "specs": [],
+      "tasks": ["TASK-960"]
+    },
+    {
+      "id": "stage.folk-strings",
+      "name": "The folk strings: ukulele, mandolin, banjo, dulcimer and sitar (each note stopped at its fret and plucked on its string), the koto plucked by the right hand",
+      "specs": [],
+      "tasks": ["TASK-954"]
+    },
+    {
+      "id": "stage.harp",
+      "name": "The harp: 47 strings, both hands going to their strings, each hand's highest note its thumb's",
+      "specs": [],
+      "tasks": ["TASK-955"]
+    },
+    {
+      "id": "stage.bowed",
+      "name": "The bowed strings: violin, viola, cello, double bass and erhu, each note stopped by the left hand and the bow drawn evenly through it, the bow hand on its stick",
+      "specs": [],
+      "tasks": ["TASK-957"]
+    },
+    {
+      "id": "stage.families.picker",
+      "name": "The stage picker's new families (keys, organs, synths, mallets, brass, woodwinds, free reeds, hand percussion, strings), each instrument chosen and stood on its own model, its four views framing it",
+      "specs": [],
+      "tasks": ["TASK-950", "TASK-962"]
+    },
+    {
+      "id": "lessons.keys",
+      "name": "The Keys & Organ course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.reeds",
+      "name": "The Accordion & Harmonica course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.folkstrings",
+      "name": "The Folk Strings course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.harp",
+      "name": "The Harp course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.mallets",
+      "name": "The Mallets & Tuned Percussion course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.bowed",
+      "name": "The Bowed Strings course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.woodwinds",
+      "name": "The Woodwinds course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.brass",
+      "name": "The Brass course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
+    },
+    {
+      "id": "lessons.handpercussion",
+      "name": "The Hand Percussion course (TASK-961): its map and a Day walked — the exercise on the course's first instrument on the stage, played in Wait mode and in time, judged",
+      "specs": [],
+      "tasks": ["TASK-961"]
     },
     {
       "id": "browser.vocal-chains",

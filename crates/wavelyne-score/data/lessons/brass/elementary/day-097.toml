@@ -1,0 +1,78 @@
+day = 97
+title = "Accents: the scale"
+minutes = 20
+gate = "u20-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Accents. Lean on the first beat of every bar: the check listens for it. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u20-scale-a"
+view = "side"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u20-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u20-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, In the Hall of the Mountain King. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u20-scale-b"
+text = "In the Hall of the Mountain King, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u20-scale-b"
+text = "One take from start to finish: In the Hall of the Mountain King, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-093/u19-thirds-b"
+text = "Warm up again: Joy to the World."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u20-scale-a"
+tempo = 102
+meter = [4, 4]
+click = "all"
+right = "D4 q, E4 q, F#4 q, G4 q | A4 q, B4 q, C#5 q, D5 q | C#5 q, B4 q, A4 q, G4 q | F#4 q, E4 q, D4 q, r q"
+check = { window = 80, accents = "one" }
+
+[[exercise]]
+id = "u20-scale-b"
+tempo = 96
+meter = [4, 4]
+click = "all"
+classic = "in-the-hall-of-the-mountain-king"
+bars = [1, 8]
+hands = "right"
+shift = -12
+check = { window = 80 }

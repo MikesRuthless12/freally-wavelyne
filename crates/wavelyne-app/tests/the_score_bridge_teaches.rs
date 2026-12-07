@@ -591,7 +591,7 @@ fn a_day_is_walked_in_every_course() {
         assert!(outcome["summary"]["notes"].as_u64() >= Some(90));
         walked.push(course.id);
     }
-    assert_eq!(walked.len(), 15, "the fifteen courses");
+    assert_eq!(walked.len(), lessons::COURSES.len(), "every course");
     ok(&ask(&bridge, &mut session, &still(), "lessons_exit", None).1);
     let _ = std::fs::remove_dir_all(dir);
 }

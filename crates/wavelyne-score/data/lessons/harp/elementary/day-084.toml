@@ -1,0 +1,77 @@
+day = 84
+title = "D minor: the chord's notes"
+minutes = 20
+gate = "u17-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: D minor. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u17-arpeggio-a"
+view = "side"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u17-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u17-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, The Itsy Bitsy Spider. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u17-arpeggio-b"
+text = "The Itsy Bitsy Spider, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u17-arpeggio-b"
+text = "One take from start to finish: The Itsy Bitsy Spider, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-078/u16-thirds-b"
+text = "Warm up again: O Christmas Tree."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u17-arpeggio-a"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "D3 q, F3 q, A3 q, D4 q | A3 q, F3 q, D3 q, D3 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u17-arpeggio-b"
+tempo = 86
+meter = [4, 4]
+click = "all"
+classic = "the-itsy-bitsy-spider"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

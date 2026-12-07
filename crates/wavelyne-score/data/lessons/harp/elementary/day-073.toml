@@ -1,0 +1,77 @@
+day = 73
+title = "Harmonics: steps and skips"
+minutes = 20
+gate = "u15-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Harmonics. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u15-thirds-a"
+view = "side"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u15-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u15-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Waltzing Matilda. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u15-thirds-b"
+text = "Waltzing Matilda, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u15-thirds-b"
+text = "One take from start to finish: Waltzing Matilda, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-068/u14-thirds-b"
+text = "Warm up again: Silent Night."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u15-thirds-a"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "F3 e, A3 e, G3 e, Bb3 e, A3 e, C4 e, Bb3 e, D4 e | C4 e, E4 e, D4 e, F4 e, F4 e, C4 e, A3 e, F3 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u15-thirds-b"
+tempo = 86
+meter = [4, 4]
+click = "all"
+classic = "waltzing-matilda"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

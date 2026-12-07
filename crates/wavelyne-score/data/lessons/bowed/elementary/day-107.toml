@@ -1,0 +1,77 @@
+day = 107
+title = "Martelé and accents: the scale"
+minutes = 20
+gate = "u22-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Martelé and accents. Lean on the first beat of every bar: the check listens for it. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u22-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u22-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u22-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Für Elise. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u22-scale-b"
+text = "Für Elise, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u22-scale-b"
+text = "One take from start to finish: Für Elise, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-103/u21-thirds-b"
+text = "Warm up again: O Canada."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u22-scale-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "G3 e, A3 e, B3 e, C4 e, D4 e, E4 e, F#4 e, G4 e | A4 e, B4 e, C5 e, D5 e, E5 e, F#5 e, G5 e, F#5 e | E5 e, D5 e, C5 e, B4 e, A4 e, G4 e, F#4 e, E4 e | D4 e, C4 e, B3 e, A3 e, G3 e, r q."
+check = { window = 80, accents = "one" }
+
+[[exercise]]
+id = "u22-scale-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "fur-elise"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

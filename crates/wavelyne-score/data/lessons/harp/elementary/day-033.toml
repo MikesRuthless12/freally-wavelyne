@@ -1,0 +1,77 @@
+day = 33
+title = "Scales on the harp: steps and skips"
+minutes = 20
+gate = "u07-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Scales on the harp. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u07-thirds-a"
+view = "side"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u07-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u07-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Swing Low, Sweet Chariot. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u07-thirds-b"
+text = "Swing Low, Sweet Chariot, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u07-thirds-b"
+text = "One take from start to finish: Swing Low, Sweet Chariot, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-028/u06-thirds-b"
+text = "Warm up again: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u07-thirds-a"
+tempo = 76
+meter = [4, 4]
+click = "all"
+right = "C3 e, E3 e, D3 e, F3 e, E3 e, G3 e, F3 e, A3 e | G3 e, B3 e, A3 e, C4 e, C4 e, G3 e, E3 e, C3 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u07-thirds-b"
+tempo = 70
+meter = [4, 4]
+click = "all"
+classic = "swing-low-sweet-chariot"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

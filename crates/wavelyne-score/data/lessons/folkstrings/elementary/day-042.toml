@@ -1,0 +1,77 @@
+day = 42
+title = "The mandolin: the scale"
+minutes = 20
+gate = "u09-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: The mandolin. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit upright, the ukulele against your body, its neck rising a little to your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u09-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u09-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u09-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Drunken Sailor. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u09-scale-b"
+text = "Drunken Sailor, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u09-scale-b"
+text = "One take from start to finish: Drunken Sailor, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-038/u08-thirds-b"
+text = "Warm up again: Red River Valley."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u09-scale-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+right = "A4 q, B4 q, C5 q, D5 q | E5 q, F5 q, G5 q, A5 q | G5 q, F5 q, E5 q, D5 q | C5 q, B4 q, A4 q, r q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u09-scale-b"
+tempo = 74
+meter = [4, 4]
+click = "all"
+classic = "drunken-sailor"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

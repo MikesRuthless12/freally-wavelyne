@@ -1,0 +1,78 @@
+day = 89
+title = "F major: the chord's notes"
+minutes = 20
+gate = "u18-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: F major. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u18-arpeggio-a"
+view = "front"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u18-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u18-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, My Grandfather's Clock. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u18-arpeggio-b"
+text = "My Grandfather's Clock, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u18-arpeggio-b"
+text = "One take from start to finish: My Grandfather's Clock, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-083/u17-thirds-b"
+text = "Warm up again: Oh My Darling, Clementine."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u18-arpeggio-a"
+tempo = 94
+meter = [4, 4]
+click = "all"
+right = "F4 q, A4 q, C5 q, F5 q | C5 q, A4 q, F4 q, F4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u18-arpeggio-b"
+tempo = 88
+meter = [4, 4]
+click = "all"
+classic = "my-grandfather-s-clock"
+bars = [1, 8]
+hands = "right"
+shift = 12
+check = { window = 80 }

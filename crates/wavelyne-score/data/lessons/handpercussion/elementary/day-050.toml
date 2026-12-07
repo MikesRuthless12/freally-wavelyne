@@ -1,0 +1,75 @@
+day = 50
+title = "The djembe: putting it together"
+minutes = 20
+gate = "u10-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: the groove to warm up, then the groove, longer from start to finish, as a performance.
+
+This unit: The djembe. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit with the congas in front of you, their heads at the height of your waist, the higher drum on your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u10-perform-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u10-perform-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u10-perform-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u10-perform-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u10-perform-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-048/u10-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The djembe. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u10-perform-a"
+tempo = 78
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u10-perform-b"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }

@@ -1,0 +1,78 @@
+day = 45
+title = "Chords: I, IV and V: putting it together"
+minutes = 20
+gate = "u09-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Away in a Manger from start to finish, as a performance.
+
+This unit: Chords: I, IV and V. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u09-perform-a"
+view = "top"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u09-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u09-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, Away in a Manger. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u09-perform-b"
+text = "Away in a Manger, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u09-perform-b"
+text = "One take from start to finish: Away in a Manger, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-043/u09-thirds-b"
+text = "Warm up again: Deck the Halls."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Chords: I, IV and V. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u09-perform-a"
+tempo = 76
+meter = [4, 4]
+click = "all"
+right = "G4 q, A4 q, B4 q, C5 q | D5 q, C5 q, B4 q, A4 q | G4 q, r h."
+left = "G2 h, D3 h | C3 h, G3 h | D3 h, A3 h | G2 h, D3 h"
+check = { window = 80 }
+
+[[exercise]]
+id = "u09-perform-b"
+tempo = 70
+meter = [4, 4]
+click = "all"
+classic = "away-in-a-manger"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

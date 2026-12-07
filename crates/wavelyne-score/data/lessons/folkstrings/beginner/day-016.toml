@@ -1,0 +1,73 @@
+day = 16
+title = "Strumming patterns"
+minutes = 20
+gate = "u04-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Down on the beat, up between: down, down-up, up-down-up. The hand keeps moving even when it misses the strings.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u04-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u04-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u04-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u04-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u04-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-013/u03-thirds-b"
+text = "Warm up again: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u04-intro-a"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u04-intro-b"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4+E4+G4 w | F4+A4+C5 w | G4+B4+D5 w | C4+E4+G4 w"
+check = { window = 120 }

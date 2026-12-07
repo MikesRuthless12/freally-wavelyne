@@ -432,7 +432,8 @@ fn sheet_answer<'p>(
         symbols_of(&mut arrangement)
     };
     let (family, fretted, frets, strokes, kit) = match stand {
-        Stand::Piano(_) => ("keys", None, Vec::new(), Vec::new(), None),
+        // ⛔ A touched family reads a staff as a keyboard does (Phase M14.2).
+        Stand::Piano(_) | Stand::Touch(_) => ("keys", None, Vec::new(), Vec::new(), None),
         // ⛔ The stage's own move onto the neck, then the stage's own plan.
         Stand::Fretted(instrument) => {
             let plan = fretted_plan(&mut arrangement, instrument, play);

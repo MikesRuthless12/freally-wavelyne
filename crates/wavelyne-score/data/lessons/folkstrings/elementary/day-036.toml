@@ -1,0 +1,73 @@
+day = 36
+title = "The A minor chord"
+minutes = 20
+gate = "u08-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+One finger on the G string's second fret. Its sound is gentle and sad.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u08-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u08-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u08-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u08-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u08-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-033/u07-thirds-b"
+text = "Warm up again: Swing Low, Sweet Chariot."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u08-intro-a"
+tempo = 74
+meter = [4, 4]
+click = "all"
+right = "A4 w | C5 w | E5 w | A4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u08-intro-b"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "A4+C5+E5 w | D5+F5+A5 w | E5+G5+B5 w | A4+C5+E5 w"
+check = { window = 80 }

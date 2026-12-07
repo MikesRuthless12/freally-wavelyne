@@ -1,0 +1,76 @@
+day = 34
+title = "The C major scale and the thumb under: the chord's notes"
+minutes = 20
+gate = "u07-arpeggio-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the arpeggio, the notes of the key's home chord one after another. They are the backbone of the melodies in this key.
+
+This unit: The C major scale and the thumb under. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u07-arpeggio-a"
+view = "top"
+text = "Watch the arpeggio once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u07-arpeggio-a"
+text = "Now you: the arpeggio, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u07-arpeggio-a"
+text = "With the click: the arpeggio, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u07-arpeggio-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u07-arpeggio-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-028/u06-thirds-b"
+text = "Warm up again: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u07-arpeggio-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 q, E4 q, G4 q, C5 q | G4 q, E4 q, C4 q, C4 q"
+left = "C3 h, G3 h | F3 h, C4 h | G3 h, D4 h | C3 h, G3 h"
+check = { window = 80 }
+
+[[exercise]]
+id = "u07-arpeggio-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4+E4+G4 q, C4+E4+G4 q, C4+E4+G4 q, C4+E4+G4 q | F4+A4+C5 q, F4+A4+C5 q, F4+A4+C5 q, F4+A4+C5 q | G4+B4+D5 q, G4+B4+D5 q, G4+B4+D5 q, G4+B4+D5 q | C4+E4+G4 q, C4+E4+G4 q, C4+E4+G4 q, C4+E4+G4 q"
+check = { window = 80 }

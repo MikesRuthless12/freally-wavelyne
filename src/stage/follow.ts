@@ -51,6 +51,7 @@ import type { PartKind } from '../bindings/score';
 import type { BassStrings, FrettedId, GuitarPart } from './guitars/ids';
 import type { StageInput, StageInstrument, StageSong } from './input';
 import { isPiano, type PianoId } from './pianos/ids';
+import { isTouchModel, type TouchModelId } from './touch/ids';
 
 /** A MIDI track the stage can follow, as its picker lists it — the mixer's picker's own shape. */
 export type FollowableTrack = TrackSource;
@@ -118,6 +119,12 @@ export function instrumentFor(stand: StageStand): StageInstrument {
   // ⛔ TASK-376: the layout the bridge planned the fingers on, which colours and plays each pad.
   if (stand.kind === 'pads') return { kind: 'pads', notes: stand.notes };
   if (stand.kind === 'guitar') return { kind: 'guitar', card: stand.card };
+  // ⛔ Phase M14.2: a touched family's model this stage has, else the grand.
+  if (stand.kind === 'touch') {
+    return isTouchModel(stand.model)
+      ? { kind: 'touch', model: stand.model }
+      : { kind: 'piano', piano: 'grand' };
+  }
   return { kind: 'piano', piano: isPiano(stand.piano) ? stand.piano : 'grand' };
 }
 
@@ -136,7 +143,7 @@ export function stageSongOf(answer: StageSongAnswer): StageSong {
 }
 
 /** An instrument the stage can stand, by its asset id: a piano, a guitar or a bass. */
-export type StageModelId = PianoId | FrettedId;
+export type StageModelId = PianoId | FrettedId | TouchModelId;
 
 /**
  * ⛔ **What can play a drum track's drums** (TASK-376), as `stage_get`'s `instrument` names them:

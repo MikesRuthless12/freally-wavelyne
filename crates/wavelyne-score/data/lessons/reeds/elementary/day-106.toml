@@ -1,0 +1,75 @@
+day = 106
+title = "B flat and the flat side"
+minutes = 20
+gate = "u22-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+B flat major and its bass, one row past F. The flat keys sit naturally under the accordion's hands.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u22-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u22-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u22-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, O Canada. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u22-intro-b"
+text = "O Canada, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u22-intro-b"
+text = "One take from start to finish: O Canada, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-103/u21-thirds-b"
+text = "Warm up again: O Canada."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u22-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "Bb3 w | D4 w | F4 w | Bb3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u22-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "o-canada"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

@@ -1,0 +1,77 @@
+day = 18
+title = "Tonguing: steps and skips"
+minutes = 20
+gate = "u04-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Tonguing. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u04-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u04-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u04-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh! Susanna. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u04-thirds-b"
+text = "Oh! Susanna, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u04-thirds-b"
+text = "One take from start to finish: Oh! Susanna, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-013/u03-thirds-b"
+text = "Warm up again: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u04-thirds-a"
+tempo = 70
+meter = [4, 4]
+click = "all"
+right = "C4 q, E4 q, D4 q, F4 q | E4 q, G4 q, F4 q, A4 q | G4 q, B4 q, A4 q, C5 q | C5 q, G4 q, E4 q, C4 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u04-thirds-b"
+tempo = 64
+meter = [4, 4]
+click = "all"
+classic = "oh-susanna"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

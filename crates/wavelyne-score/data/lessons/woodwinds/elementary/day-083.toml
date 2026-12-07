@@ -1,0 +1,77 @@
+day = 83
+title = "Staccato: steps and skips"
+minutes = 20
+gate = "u17-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Staccato. Keep each note short: the check listens for notes under half a beat. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u17-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u17-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u17-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh My Darling, Clementine. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u17-thirds-b"
+text = "Oh My Darling, Clementine, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u17-thirds-b"
+text = "One take from start to finish: Oh My Darling, Clementine, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-078/u16-thirds-b"
+text = "Warm up again: O Christmas Tree."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u17-thirds-a"
+tempo = 96
+meter = [4, 4]
+click = "all"
+right = "G4 e, B4 e, A4 e, C5 e, B4 e, D5 e, C5 e, E5 e | D5 e, F#5 e, E5 e, G5 e, G5 e, D5 e, B4 e, G4 e"
+check = { window = 80, touch = "staccato" }
+
+[[exercise]]
+id = "u17-thirds-b"
+tempo = 90
+meter = [4, 4]
+click = "all"
+classic = "oh-my-darling-clementine"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

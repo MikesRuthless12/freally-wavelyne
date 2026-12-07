@@ -161,6 +161,9 @@ const DOOR = new Set([
   'src/stage/camera/order.ts',
   // ⛔ The pianos' names (TASK-386): the stage's own name says what stands — four strings.
   'src/stage/pianos/ids.ts',
+  // ⛔ The touched families' models and names (Phase M14.2): strings — the models stay behind the
+  // door.
+  'src/stage/touch/ids.ts',
   // ⛔ Whether the stage animates while a song plays (TASK-398F): an agent string and a media
   // query, through `lib/paints3d.ts` — no three.
   'src/stage/plays.ts',

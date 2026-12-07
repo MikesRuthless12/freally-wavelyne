@@ -8,6 +8,7 @@
 
 pub mod costs;
 pub mod fingering;
+pub mod onto;
 pub mod plan;
 pub mod split;
 

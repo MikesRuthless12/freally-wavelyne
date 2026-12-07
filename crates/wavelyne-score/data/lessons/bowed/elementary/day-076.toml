@@ -1,0 +1,75 @@
+day = 76
+title = "Cello hand position"
+minutes = 20
+gate = "u16-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+One finger per semitone: the cellist's hand spans a third, the fingers spread evenly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u16-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u16-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u16-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Waltzing Matilda. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u16-intro-b"
+text = "Waltzing Matilda, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u16-intro-b"
+text = "One take from start to finish: Waltzing Matilda, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: Waltzing Matilda."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u16-intro-a"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u16-intro-b"
+tempo = 84
+meter = [4, 4]
+click = "all"
+classic = "waltzing-matilda"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

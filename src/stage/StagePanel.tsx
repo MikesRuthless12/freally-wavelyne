@@ -23,7 +23,7 @@
  *
  * - **The instrument** (`stage-instrument`): *the track's instrument* (the bridge's `stand_of` —
  *   the factory library's four pianos, six guitars and three basses each as itself, the grand for
- *   any other) or any of the thirteen, for this track alone (`follow.ts`' `chooseInstrument`).
+ *   any other) or any of the stage's own instruments, for this track alone (`follow.ts`' `chooseInstrument`).
  *   ⚠ The look and the hands only: the sound is the track's instrument.
  * - A piano's **key labels** (all keys, white keys, off), and **finger numbers** on any of them —
  *   kept on this machine (`settings.ts`), and drawn by `StageView`.
@@ -32,7 +32,7 @@
  *
  * # ⛔⛔ The drums — TASK-376
  *
- * For a drum track the instrument picker offers what plays drums, never the thirteen (a kit's
+ * For a drum track the instrument picker offers what plays drums, never the stage's own instruments (a kit's
  * voices are not notes): *the track's instrument* (the bridge's `drums_stand` — the pad controller
  * for the drum machine, the studio kit for any other kit), the **pad controller** or the **drum
  * kit** (Handscore's *What plays the drums*, its FR-153). While the kit stands, the drummer's
@@ -89,7 +89,20 @@ import { shotsOf, type Shot } from './camera/order';
 import { GuitarControls } from './GuitarControls';
 import { TONES } from './hands/tones';
 import { BASSES, FRETTED_NAMES, GUITARS, isFretted } from './guitars/ids';
-import { PIANOS, PIANO_NAMES, isPiano } from './pianos/ids';
+import { ACOUSTIC_PIANOS, KEYS, ORGANS, PIANO_NAMES, SYNTHS, isPiano } from './pianos/ids';
+import {
+  BRASS_MODELS,
+  HAND_MODELS,
+  MALLET_MODELS,
+  REED_MODELS,
+  SMALL_NAMES,
+  SMALL_PERCUSSION,
+  STRUNG_MODELS,
+  TOUCH_NAMES,
+  WIND_MODELS,
+  isSmallPercussion,
+  isTouchModel,
+} from './touch/ids';
 import {
   setFingerNumbers,
   setKeyLabels,
@@ -101,15 +114,36 @@ import {
 import { StageView } from './StageView';
 import { setView, standOf, useShownView } from './views';
 
-/** ⛔ The thirteen the stage stands for a melodic track, by family, in the picker's order. */
+/** ⛔ What the stage stands for a melodic track, by family, in the picker's order. */
 const FAMILIES = [
-  { family: 'pianos', models: PIANOS, names: PIANO_NAMES },
+  { family: 'pianos', models: ACOUSTIC_PIANOS, names: PIANO_NAMES },
+  // ⛔ TASK-952: the keys family; TASK-951: the synth every synth sound stands on.
+  { family: 'keys', models: KEYS, names: PIANO_NAMES },
+  { family: 'organs', models: ORGANS, names: PIANO_NAMES },
+  { family: 'synths', models: SYNTHS, names: PIANO_NAMES },
+  // ⛔ TASK-956: the mallets.
+  { family: 'mallets', models: MALLET_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-959: the brass.
+  { family: 'brass', models: BRASS_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-958: the woodwinds.
+  { family: 'woodwinds', models: WIND_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-953: the free reeds.
+  { family: 'reeds', models: REED_MODELS, names: TOUCH_NAMES },
+  // ⛔ TASK-960: the hand drums, then the table's instruments (each asked for by its own id).
+  {
+    family: 'handdrums',
+    models: [...HAND_MODELS.filter((m) => m !== 'perctable'), ...SMALL_PERCUSSION],
+    names: { ...TOUCH_NAMES, ...SMALL_NAMES },
+  },
   { family: 'guitars', models: GUITARS, names: FRETTED_NAMES },
   { family: 'basses', models: BASSES, names: FRETTED_NAMES },
+  // ⛔ TASK-954, TASK-955, TASK-961: the other strings, plucked and bowed.
+  { family: 'strings', models: STRUNG_MODELS, names: TOUCH_NAMES },
 ] as const;
 
-/** Whether `asset` is one of the stage's thirteen. */
-const isStageModel = (asset: string): asset is StageModelId => isPiano(asset) || isFretted(asset);
+/** Whether `asset` is one of the stage's own instruments. */
+const isStageModel = (asset: string): asset is StageModelId =>
+  isPiano(asset) || isFretted(asset) || isTouchModel(asset) || isSmallPercussion(asset);
 
 /** The armed MIDI track, if one is: what every keyboard plays (`midiin.rs`' `Keys`). */
 function useArmedTrack(): string | null {
@@ -163,8 +197,17 @@ export function StagePanel() {
   };
   const familyNames: Readonly<Record<(typeof FAMILIES)[number]['family'], string>> = {
     pianos: t('score:picker.family.pianos'),
+    keys: t('score:picker.family.keys'),
+    organs: t('score:picker.family.organs'),
+    synths: t('score:picker.family.synths'),
+    mallets: t('score:picker.family.mallets'),
+    brass: t('score:picker.family.brass'),
+    woodwinds: t('score:picker.family.woodwinds'),
+    reeds: t('score:picker.family.reeds'),
+    handdrums: t('score:picker.family.handdrums'),
     guitars: t('score:picker.family.guitars'),
     basses: t('score:picker.family.basses'),
+    strings: t('score:picker.family.strings'),
   };
   // ⛔ TASK-377: the shots of what stands, in V's order, and the one the stage frames now.
   const shots = shotsOf(standOf(input?.instrument));
@@ -216,7 +259,7 @@ export function StagePanel() {
           testId="stage-follow"
         />
         {trackId !== null && (piano || fretted || drums) && (
-          // ⛔ TASK-437I: the kit's dropdown — each of the thirteen with its family beside it.
+          // ⛔ TASK-437I: the kit's dropdown — each of the stage's own instruments with its family beside it.
           <Dropdown<string>
             label={t('score:settings.sections.instrument')}
             description={t('panels.stageView.instrumentLabel')}

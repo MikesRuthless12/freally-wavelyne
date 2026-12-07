@@ -1,0 +1,81 @@
+day = 72
+title = "Swing on the saxophone: the scale"
+minutes = 20
+gate = "u15-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: Swing on the saxophone. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall, shoulders relaxed.
+
+The eighths swing here: long, then short.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u15-scale-a"
+view = "front"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u15-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u15-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Minuet in G. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u15-scale-b"
+text = "Minuet in G, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u15-scale-b"
+text = "One take from start to finish: Minuet in G, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-068/u14-thirds-b"
+text = "Warm up again: Silent Night."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u15-scale-a"
+tempo = 92
+meter = [4, 4]
+click = "all"
+right = "G4 e, A4 e, B4 e, C5 e, D5 e, E5 e, F#5 e, G5 e | A5 e, B5 e, C6 e, D6 e, E6 e, F#6 e, G6 e, F#6 e | E6 e, D6 e, C6 e, B5 e, A5 e, G5 e, F#5 e, E5 e | D5 e, C5 e, B4 e, A4 e, G4 e, r q."
+swing = true
+check = { window = 80 }
+
+[[exercise]]
+id = "u15-scale-b"
+tempo = 86
+meter = [4, 4]
+click = "all"
+classic = "minuet-in-g"
+bars = [1, 8]
+hands = "right"
+swing = true
+check = { window = 80 }

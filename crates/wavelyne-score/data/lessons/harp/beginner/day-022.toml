@@ -1,0 +1,77 @@
+day = 22
+title = "The left hand: the scale"
+minutes = 20
+gate = "u05-scale-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the scale, rising and falling, with four beats to a bar. Play every note the same length and the same strength, so the scale sounds like one smooth line.
+
+This unit: The left hand. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u05-scale-a"
+view = "side"
+text = "Watch the scale once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u05-scale-a"
+text = "Now you: the scale, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u05-scale-a"
+text = "With the click: the scale, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Brahms' Lullaby. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u05-scale-b"
+text = "Brahms' Lullaby, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u05-scale-b"
+text = "One take from start to finish: Brahms' Lullaby, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-018/u04-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u05-scale-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C3 q, D3 q, E3 q, F3 q | G3 q, A3 q, B3 q, C4 q | B3 q, A3 q, G3 q, F3 q | E3 q, D3 q, C3 q, r q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u05-scale-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+classic = "brahms-lullaby"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

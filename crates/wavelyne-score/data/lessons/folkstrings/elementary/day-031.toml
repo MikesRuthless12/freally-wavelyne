@@ -1,0 +1,73 @@
+day = 31
+title = "Fingerpicking: thumb and fingers"
+minutes = 20
+gate = "u07-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+The thumb plucks the G and C strings, the index the E, the middle the A. Rest the hand lightly; only the fingers move.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u07-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u07-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u07-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u07-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u07-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-028/u06-thirds-b"
+text = "Warm up again: Jingle Bells."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u07-intro-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u07-intro-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+right = "C4+E4+G4 w | F4+A4+C5 w | G4+B4+D5 w | C4+E4+G4 w"
+check = { window = 80 }

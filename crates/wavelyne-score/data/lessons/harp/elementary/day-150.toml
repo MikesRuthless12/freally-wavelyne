@@ -1,0 +1,77 @@
+day = 150
+title = "Review: a harp piece: putting it together"
+minutes = 20
+gate = "u30-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Deck the Halls from start to finish, as a performance.
+
+This unit: Review: a harp piece. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u30-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u30-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u30-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Deck the Halls. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u30-perform-b"
+text = "Deck the Halls, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u30-perform-b"
+text = "One take from start to finish: Deck the Halls, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-148/u30-thirds-b"
+text = "Warm up again: Red River Valley."
+
+[[step]]
+kind = "read"
+text = """
+That is the course's last Day. Go back to any piece you enjoyed and play it again: you will hear how far you have come.
+"""
+
+[[exercise]]
+id = "u30-perform-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "Eb3 q, F3 q, G3 q, Ab3 q | Bb3 q, Ab3 q, G3 q, F3 q | Eb3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u30-perform-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "deck-the-halls"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

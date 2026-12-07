@@ -1,0 +1,77 @@
+day = 133
+title = "Arpeggios on the keyboard: steps and skips"
+minutes = 20
+gate = "u27-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Arpeggios on the keyboard. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit on the front of the chair, the accordion on your left thigh, its straps snug on both shoulders.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u27-thirds-a"
+view = "side"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u27-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u27-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Aura Lea. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u27-thirds-b"
+text = "Aura Lea, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u27-thirds-b"
+text = "One take from start to finish: Aura Lea, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-128/u26-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u27-thirds-a"
+tempo = 104
+meter = [4, 4]
+click = "all"
+right = "E4 e, G4 e, F#4 e, A4 e, G4 e, B4 e, A4 e, C5 e | B4 e, D5 e, C5 e, E5 e, E5 e, B4 e, G4 e, E4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u27-thirds-b"
+tempo = 98
+meter = [4, 4]
+click = "all"
+classic = "aura-lea"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

@@ -1,0 +1,78 @@
+day = 55
+title = "The F major scale: putting it together"
+minutes = 20
+gate = "u11-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Auld Lang Syne from start to finish, as a performance.
+
+This unit: The F major scale. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u11-perform-a"
+view = "top"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u11-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u11-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Auld Lang Syne. Listen to it once in your head before you play.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u11-perform-b"
+text = "Auld Lang Syne, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u11-perform-b"
+text = "One take from start to finish: Auld Lang Syne, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-053/u11-thirds-b"
+text = "Warm up again: Shenandoah."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The F major scale. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u11-perform-a"
+tempo = 80
+meter = [4, 4]
+click = "all"
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, Bb4 q, A4 q, G4 q | F4 q, r h."
+left = "F2 h, C3 h | Bb2 h, F3 h | C3 h, G3 h | F2 h, C3 h"
+check = { window = 80 }
+
+[[exercise]]
+id = "u11-perform-b"
+tempo = 74
+meter = [4, 4]
+click = "all"
+classic = "auld-lang-syne"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

@@ -37,7 +37,7 @@ export const isHandShot = (shot: Shot): shot is HandShot =>
   (HAND_SHOTS as readonly Shot[]).includes(shot);
 
 /** What stands on the stage (the hand shots are framed for each). */
-export type HandStand = 'piano' | 'guitar' | 'pads' | 'kit';
+export type HandStand = 'piano' | 'guitar' | 'pads' | 'kit' | 'touch';
 
 /** The hand shots each stand has, after its Front, Top and Side, in V's order. */
 export const HAND_SHOTS_OF: Record<HandStand, readonly HandShot[]> = {
@@ -45,6 +45,8 @@ export const HAND_SHOTS_OF: Record<HandStand, readonly HandShot[]> = {
   guitar: ['frettingHand', 'pickingHand'],
   pads: ['hands'],
   kit: ['hands', 'feet'],
+  // ⛔ The touched families (Phase M14.2): both hands, as at the pads.
+  touch: ['hands'],
 };
 
 /** ⛔ The shots on `stand`, in V's order: the standard three, then its hand shots. */

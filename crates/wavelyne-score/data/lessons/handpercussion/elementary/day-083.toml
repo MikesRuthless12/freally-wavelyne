@@ -1,0 +1,75 @@
+day = 83
+title = "Maqsum and Middle Eastern rhythms: steps and skips"
+minutes = 20
+gate = "u17-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: the groove. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: Maqsum and Middle Eastern rhythms. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit with the congas in front of you, their heads at the height of your waist, the higher drum on your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u17-thirds-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u17-thirds-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u17-thirds-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u17-thirds-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u17-thirds-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-078/u16-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u17-thirds-a"
+tempo = 96
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }
+
+[[exercise]]
+id = "u17-thirds-b"
+tempo = 90
+meter = [4, 4]
+click = "all"
+right = "C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q | C3 q, C4 e, C5 e, C3 e, C4 e, C4 q"
+check = { window = 80 }

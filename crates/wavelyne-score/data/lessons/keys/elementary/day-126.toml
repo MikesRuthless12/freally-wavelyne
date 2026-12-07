@@ -1,0 +1,73 @@
+day = 126
+title = "Celesta colour"
+minutes = 20
+gate = "u26-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+The celesta's bell-like notes ring above an orchestra. Play lightly and clearly, each note its own; a heavy hand muddies them.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u26-intro-a"
+view = "top"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u26-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u26-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u26-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u26-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-123/u25-thirds-b"
+text = "Warm up again: Row, Row, Row Your Boat."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u26-intro-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "E4 w | G4 w | B4 w | E4 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u26-intro-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+right = "E4+G4+B4 w | A4+C5+E5 w | B4+D5+F#5 w | E4+G4+B4 w"
+check = { window = 80 }

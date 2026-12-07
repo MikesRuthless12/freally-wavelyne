@@ -1,0 +1,78 @@
+day = 5
+title = "The open strings: putting it together"
+minutes = 20
+gate = "u01-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Frère Jacques from start to finish, as a performance.
+
+This unit: The open strings. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit upright, the ukulele against your body, its neck rising a little to your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Frère Jacques. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-perform-b"
+text = "Frère Jacques, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-perform-b"
+text = "One take from start to finish: Frère Jacques, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-003/u01-thirds-b"
+text = "Warm up again: Twinkle, Twinkle, Little Star."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: The open strings. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u01-perform-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4 q, D4 q, E4 q, F4 q | G4 q, F4 q, E4 q, D4 q | C4 q, r h."
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-perform-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "frere-jacques"
+bars = [1, 8]
+hands = "right"
+shift = 12
+check = { window = 120 }

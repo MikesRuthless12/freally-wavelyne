@@ -1,0 +1,77 @@
+day = 130
+title = "Glissando and portamento: putting it together"
+minutes = 20
+gate = "u26-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Aura Lea from start to finish, as a performance.
+
+This unit: Glissando and portamento. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u26-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u26-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u26-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Aura Lea. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u26-perform-b"
+text = "Aura Lea, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u26-perform-b"
+text = "One take from start to finish: Aura Lea, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-128/u26-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Glissando and portamento. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u26-perform-a"
+tempo = 100
+meter = [4, 4]
+click = "all"
+right = "F4 q, G4 q, A4 q, Bb4 q | C5 q, Bb4 q, A4 q, G4 q | F4 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u26-perform-b"
+tempo = 94
+meter = [4, 4]
+click = "all"
+classic = "aura-lea"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

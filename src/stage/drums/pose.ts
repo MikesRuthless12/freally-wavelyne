@@ -779,6 +779,21 @@ function gripOf(drive: HandDriver): Record<Finger, THREE.Quaternion[]> {
 const frame = new THREE.Matrix4();
 
 /**
+ * ⛔ `drive`'s hand (`side`) holding a stick at `fulcrum`, its tip along `dir` — the kit's own
+ * grip, its fingers closed round it by the hand's IK. A mallet is held the same way (Phase
+ * M14.2, TASK-956: `touch/layer.ts`).
+ */
+export function holdStick(
+  drive: HandDriver,
+  side: Side,
+  fulcrum: THREE.Vector3,
+  dir: THREE.Vector3,
+): void {
+  stickFrame(fulcrum, dir, frame);
+  holdTool(drive, frame, HOLD[side], gripOf(drive));
+}
+
+/**
  * Pose both hands on their sticks for `t` (ms on the song's clock) of `song`: each wrist placed
  * from its stick's fulcrum by the grip, the fingers closed round it.
  */

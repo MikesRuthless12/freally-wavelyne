@@ -1,0 +1,77 @@
+day = 95
+title = "Thumb melodies: putting it together"
+minutes = 20
+gate = "u19-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then The Entertainer from start to finish, as a performance.
+
+This unit: Thumb melodies. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit close, the harp tilted back onto your right shoulder.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u19-perform-a"
+view = "side"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u19-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u19-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Let your hands fall into your lap and relax every finger, one at a time."
+
+[[step]]
+kind = "read"
+text = """
+Next, The Entertainer. Play it slowly first; speed comes from accuracy.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u19-perform-b"
+text = "The Entertainer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u19-perform-b"
+text = "One take from start to finish: The Entertainer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-093/u19-thirds-b"
+text = "Warm up again: Joy to the World."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Thumb melodies. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u19-perform-a"
+tempo = 96
+meter = [4, 4]
+click = "all"
+right = "D3 q, E3 q, F3 q, G3 q | A3 q, G3 q, F3 q, E3 q | D3 q, r h."
+check = { window = 80 }
+
+[[exercise]]
+id = "u19-perform-b"
+tempo = 90
+meter = [4, 4]
+click = "all"
+classic = "the-entertainer"
+bars = [1, 8]
+hands = "both"
+check = { window = 80 }

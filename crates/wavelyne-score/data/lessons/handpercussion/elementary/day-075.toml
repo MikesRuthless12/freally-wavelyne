@@ -1,0 +1,75 @@
+day = 75
+title = "Six-eight feel: putting it together"
+minutes = 20
+gate = "u15-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: the groove to warm up, then the groove, longer from start to finish, as a performance.
+
+This unit: Six-eight feel. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit with the congas in front of you, their heads at the height of your waist, the higher drum on your left.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u15-perform-a"
+view = "front"
+text = "Watch the groove once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u15-perform-a"
+text = "Now you: the groove, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u15-perform-a"
+text = "With the click: the groove, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, the groove, longer. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u15-perform-b"
+text = "the groove, longer, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u15-perform-b"
+text = "One take from start to finish: the groove, longer, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-073/u15-thirds-b"
+text = "Warm up again: the groove, longer."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Six-eight feel. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u15-perform-a"
+tempo = 88
+meter = [6, 8]
+click = "all"
+right = "C3 q., C5 e, C4 e, C5 e | C3 q., C5 e, C4 e, C5 e | C3 q., C5 e, C4 e, C5 e | C3 q., C5 e, C4 e, C5 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u15-perform-b"
+tempo = 82
+meter = [6, 8]
+click = "all"
+right = "C3 q., C5 e, C4 e, C5 e | C3 q., C5 e, C4 e, C5 e | C3 q., C5 e, C4 e, C5 e | C3 q., C5 e, C4 e, C5 e"
+check = { window = 80 }

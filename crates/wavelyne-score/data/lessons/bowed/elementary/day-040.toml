@@ -1,0 +1,77 @@
+day = 40
+title = "Slurs: putting it together"
+minutes = 20
+gate = "u08-perform-b"
+
+[[step]]
+kind = "read"
+text = """
+Today puts the unit together: five notes to warm up, then Deck the Halls from start to finish, as a performance.
+
+This unit: Slurs. Join every note to the next: the check listens for no gaps. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u08-perform-a"
+view = "front"
+text = "Watch five notes once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u08-perform-a"
+text = "Now you: five notes, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u08-perform-a"
+text = "With the click: five notes, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Deck the Halls. Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u08-perform-b"
+text = "Deck the Halls, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u08-perform-b"
+text = "One take from start to finish: Deck the Halls, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-038/u08-thirds-b"
+text = "Warm up again: Red River Valley."
+
+[[step]]
+kind = "read"
+text = """
+That completes the unit: Slurs. Tomorrow a new idea begins.
+"""
+
+[[exercise]]
+id = "u08-perform-a"
+tempo = 74
+meter = [4, 4]
+click = "all"
+right = "D4 q, E4 q, F#4 q, G4 q | A4 q, G4 q, F#4 q, E4 q | D4 q, r h."
+check = { window = 80, touch = "legato" }
+
+[[exercise]]
+id = "u08-perform-b"
+tempo = 68
+meter = [4, 4]
+click = "all"
+classic = "deck-the-halls"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

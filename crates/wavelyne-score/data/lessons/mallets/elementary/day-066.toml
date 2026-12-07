@@ -1,0 +1,75 @@
+day = 66
+title = "Four mallets: holding them"
+minutes = 20
+gate = "u14-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Two mallets in each hand, crossed in the palm or held apart between the fingers. The inner mallets are the hand's thumb side.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u14-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u14-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u14-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Danny Boy (Londonderry Air). Keep the pulse steady even where the notes are hard.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u14-intro-b"
+text = "Danny Boy (Londonderry Air), a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u14-intro-b"
+text = "One take from start to finish: Danny Boy (Londonderry Air), without stopping."
+
+[[step]]
+kind = "review"
+item = "day-063/u13-thirds-b"
+text = "Warm up again: Danny Boy (Londonderry Air)."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u14-intro-a"
+tempo = 86
+meter = [4, 4]
+click = "all"
+right = "A3 w | C4 w | E4 w | A3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u14-intro-b"
+tempo = 80
+meter = [4, 4]
+click = "all"
+classic = "danny-boy-londonderry-air"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

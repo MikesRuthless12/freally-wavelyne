@@ -1,0 +1,77 @@
+day = 23
+title = "F position and the first black key: steps and skips"
+minutes = 20
+gate = "u05-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: F position and the first black key. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit at the middle of the keyboard, upright, your forearms level with the keys and your elbows a little in front of your body.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u05-thirds-a"
+view = "top"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u05-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u05-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Aura Lea. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u05-thirds-b"
+text = "Aura Lea, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u05-thirds-b"
+text = "One take from start to finish: Aura Lea, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-018/u04-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u05-thirds-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "F4 q, A4 q, G4 q, Bb4 q | A4 q, C5 q, Bb4 q, D5 q | C5 q, E5 q, D5 q, F5 q | F5 q, C5 q, A4 q, F4 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u05-thirds-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+classic = "aura-lea"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

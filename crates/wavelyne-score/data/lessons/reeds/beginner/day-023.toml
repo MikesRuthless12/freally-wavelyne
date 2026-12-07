@@ -1,0 +1,77 @@
+day = 23
+title = "G position and the G bass: steps and skips"
+minutes = 20
+gate = "u05-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: G position and the G bass. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: sit on the front of the chair, the accordion on your left thigh, its straps snug on both shoulders.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u05-thirds-a"
+view = "side"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u05-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u05-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Rest your eyes on something far away for a moment, then stretch your fingers wide."
+
+[[step]]
+kind = "read"
+text = """
+Next, Aura Lea. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u05-thirds-b"
+text = "Aura Lea, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u05-thirds-b"
+text = "One take from start to finish: Aura Lea, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-018/u04-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u05-thirds-a"
+tempo = 72
+meter = [4, 4]
+click = "all"
+right = "G3 q, B3 q, A3 q, C4 q | B3 q, D4 q, C4 q, E4 q | D4 q, F#4 q, E4 q, G4 q | G4 q, D4 q, B3 q, G3 q"
+check = { window = 120 }
+
+[[exercise]]
+id = "u05-thirds-b"
+tempo = 66
+meter = [4, 4]
+click = "all"
+classic = "aura-lea"
+bars = [1, 8]
+hands = "both"
+check = { window = 120 }

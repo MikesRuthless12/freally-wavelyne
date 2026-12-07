@@ -305,11 +305,46 @@ pub(super) fn song_of(
     let span = span_of(project, notes.iter());
     let (parts, drums) = match stand {
         Stand::Pads | Stand::Kit => (Vec::new(), Some(drums_of(track, notes, span.ticks))),
-        Stand::Piano(_) | Stand::Fretted(_) => {
+        Stand::Piano(_) | Stand::Fretted(_) | Stand::Touch(_) => {
             (vec![part_of(track, part, notes, span.ticks)], None)
         }
     };
     Ok(arrangement_of(project, id, &span, parts, drums))
+}
+
+/// ⛔ **A keyboard's hands** (Handscore's FR-015–FR-017): the keyboard
+/// planner's plan — ⛔ on a keyboard shorter than the 88 (the synth's 61,
+/// TASK-951), each phrase first moved by whole octaves onto its keys, as a synth
+/// player does with the octave buttons, and the shifts kept for its lamps. The
+/// sound is the track's, untouched: only the stage's copy moves.
+fn keyboard_plan(arrangement: &mut Arrangement, instrument: InstrumentId) -> HandPlan {
+    let keys = hands::plan::keys_of(instrument);
+    let octaves = match hands::plan::reach_of(instrument) {
+        hands::plan::Reach::Octaves if keys != (PIANO_LOW, PIANO_HIGH) => {
+            hands::onto::onto(arrangement, keys)
+        }
+        // ⛔ A celesta's keys sound an octave above where they are written: every note pressed
+        // that much under the note heard (TASK-952).
+        hands::plan::Reach::Written(octaves) => {
+            hands::onto::written(arrangement, octaves);
+            Vec::new()
+        }
+        _ => Vec::new(),
+    };
+    HandPlan {
+        octaves,
+        ..hands::plan(arrangement, instrument)
+    }
+}
+
+/// ⛔ **A touched family's hands** (Phase M14.2, TASK-950): written where it is written (a
+/// xylophone's bars an octave under what it sounds, a glockenspiel's two), then its family's
+/// touch planner — the mallets' sticking first (TASK-956).
+fn touch_plan(arrangement: &mut Arrangement, instrument: InstrumentId) -> HandPlan {
+    if let hands::plan::Reach::Written(octaves) = hands::plan::reach_of(instrument) {
+        hands::onto::written(arrangement, octaves);
+    }
+    wavelyne_score::touch::plan(arrangement, instrument)
 }
 
 /// ⛔ **A guitar's or a bass's hands: the line moved onto the neck, then the
@@ -404,6 +439,9 @@ pub(super) enum Stand {
     Pads,
     /// The studio kit, its drummer planned by the kit's sticking.
     Kit,
+    /// ⛔ A touched family's instrument (Phase M14.2, TASK-950) — the mallets first — its hands
+    /// planned by its family's touch planner (`wavelyne_score::touch`).
+    Touch(InstrumentId),
 }
 
 /// ⛔ **What the stage's header asked to stand** (`stage_get`'s `instrument`):
@@ -442,6 +480,7 @@ pub(super) fn stand_of(track: &Track, chosen: Option<Chosen>) -> Stand {
     };
     match instrument {
         InstrumentId::Piano(model) => Stand::Piano(model),
+        touched if touched.is_touched() => Stand::Touch(touched),
         fretted => Stand::Fretted(fretted),
     }
 }
@@ -536,12 +575,10 @@ fn own_instrument(track: &Track) -> InstrumentId {
     let Some(sounds) = wavelyne_dsp::secretarium::find(voice_for(track).type_id()) else {
         return InstrumentId::default();
     };
-    // ⚠ Not the two rock guitars: their `library()` is the electric's own
-    // string, and they are the electric only through the amp.
-    let own = instruments::ALL
-        .into_iter()
-        .find(|id| !id.amped() && id.library() == sounds.instrument);
-    match own {
+    // ⛔ The score crate's one table (`instruments::standing_for`): the sound's
+    // own row, else the synth for a synth's sound (TASK-951) — ⚠ never the two
+    // rock guitars, which are the electric only through the amp.
+    match instruments::standing_for(sounds.instrument) {
         Some(InstrumentId::ElectricGuitar) => {
             through_the_amp(track).unwrap_or(InstrumentId::ElectricGuitar)
         }
@@ -756,6 +793,12 @@ impl Stand {
             // ⚠ The hand the kit's plan was made for (TASK-376), so the page
             // mirrors the kit exactly when the plan is mirrored.
             Self::Kit => json!({ "kind": "kit", "leftHanded": playing.left_handed }),
+            // ⛔ Phase M14.2: the model the page stands and its family.
+            Self::Touch(instrument) => json!({
+                "kind": "touch",
+                "model": instrument.asset(),
+                "family": instrument.spec().family,
+            }),
         }
     }
 
@@ -763,7 +806,7 @@ impl Stand {
     /// [`on_the_neck`] moves a line onto — or every voice drums can be sent.
     pub(super) const fn keys(self) -> std::ops::RangeInclusive<u8> {
         match self {
-            Self::Piano(_) | Self::Fretted(_) => PIANO,
+            Self::Piano(_) | Self::Fretted(_) | Self::Touch(_) => PIANO,
             Self::Pads | Self::Kit => DRUM_NOTES,
         }
     }
@@ -773,7 +816,7 @@ impl Stand {
     /// [`MAX_DRUM_HITS`] the drums. Past it, [`follow`] plans nothing.
     const fn most(self) -> usize {
         match self {
-            Self::Piano(_) | Self::Fretted(_) => MAX_NOTES,
+            Self::Piano(_) | Self::Fretted(_) | Self::Touch(_) => MAX_NOTES,
             Self::Pads | Self::Kit => MAX_DRUM_HITS,
         }
     }
@@ -787,6 +830,16 @@ const fn piano_id(model: PianoModel) -> &'static str {
         PianoModel::Acoustic => "acoustic",
         PianoModel::Upright => "upright",
         PianoModel::HonkyTonk => "honkytonk",
+        PianoModel::Synth => "synth",
+        PianoModel::ElectricPiano => "epiano",
+        PianoModel::Wurlitzer => "wurlitzer",
+        PianoModel::Organ => "organ",
+        PianoModel::ChurchOrgan => "churchorgan",
+        PianoModel::Harmonium => "harmonium",
+        PianoModel::Harpsichord => "harpsichord",
+        PianoModel::Clavinet => "clavinet",
+        PianoModel::Celesta => "celesta",
+        PianoModel::ToyPiano => "toypiano",
     }
 }
 
@@ -1094,7 +1147,7 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
     // part (its *Plays*, Handscore's FR-063), and the drums are the drums alone.
     let band = match stand {
         Stand::Piano(_) => band_of(project, track, !notes.is_empty(), &ticked),
-        Stand::Fretted(_) | Stand::Pads | Stand::Kit => Vec::new(),
+        Stand::Fretted(_) | Stand::Pads | Stand::Kit | Stand::Touch(_) => Vec::new(),
     };
     // ⛔⛔ Step 4: the tags its notes are played under — the stand follows the notes played —
     // the followed track's and each band member's; in the revision too, as the sheet's are.
@@ -1129,9 +1182,11 @@ pub(super) fn follow(reading: &Reading<'_>, args: Option<&Value>) -> Result<Valu
         }
     };
     let hand_plan = match stand {
-        Stand::Piano(model) => hands::plan(&arrangement, InstrumentId::Piano(model)),
+        Stand::Piano(model) => keyboard_plan(&mut arrangement, InstrumentId::Piano(model)),
         // ⛔ The fretting and the picking hand, by the fretted planner.
         Stand::Fretted(instrument) => fretted_plan(&mut arrangement, instrument, playing),
+        // ⛔ Phase M14.2: a touched family, by its family's planner.
+        Stand::Touch(instrument) => touch_plan(&mut arrangement, instrument),
         // ⛔ The finger-drummer, by the pads' finger planner (PRD FR-139): every
         // hit a pad, a hand and a finger, on the controller's layout (TASK-376).
         Stand::Pads => {

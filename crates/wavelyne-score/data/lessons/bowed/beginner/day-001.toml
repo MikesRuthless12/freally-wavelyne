@@ -1,0 +1,84 @@
+day = 1
+title = "The open strings and the bow"
+minutes = 20
+gate = "u01-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Welcome to the bowed strings: the violin, the viola, the cello, the double bass and the erhu. Each sings when the bow is drawn across a string. There are no frets: your fingers find each note's place by ear. This course starts on the violin and brings in the others as it goes.
+
+The stage shows the left hand stopping the strings and the bow moving with the right.
+"""
+
+[[step]]
+kind = "read"
+text = """
+Stand or sit tall. The violin rests on your left collarbone, your jaw lightly on its chin rest, the scroll pointing forward and a little left. The left hand cradles the neck without squeezing; the right hand holds the bow at the frog, the thumb bent under the stick and the fingers draped over it.
+"""
+
+[[step]]
+kind = "read"
+text = """
+The violin's strings are G, D, A and E. Draw the bow across the A string, straight, halfway between the bridge and the fingerboard.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u01-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u01-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, Hot Cross Buns. Notice where the phrase rises and where it comes to rest.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u01-intro-b"
+text = "Hot Cross Buns, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u01-intro-b"
+text = "One take from start to finish: Hot Cross Buns, without stopping."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u01-intro-a"
+tempo = 60
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u01-intro-b"
+tempo = 56
+meter = [4, 4]
+click = "all"
+classic = "hot-cross-buns"
+bars = [1, 4]
+hands = "right"
+check = { window = 120 }

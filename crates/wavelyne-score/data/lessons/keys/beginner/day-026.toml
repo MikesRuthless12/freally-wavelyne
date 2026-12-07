@@ -1,0 +1,73 @@
+day = 26
+title = "Legato on the organ"
+minutes = 20
+gate = "u06-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Legato means joined: lift each key just as the next goes down, never before and never after. On the organ every gap is heard, so the organ is the best teacher of a true legato.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u06-intro-a"
+view = "top"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u06-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u06-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Stand up, roll your shoulders back three times, and breathe out slowly."
+
+[[step]]
+kind = "read"
+text = """
+Next, the chords. Let the last note ring its full length.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u06-intro-b"
+text = "the chords, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u06-intro-b"
+text = "One take from start to finish: the chords, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-023/u05-thirds-b"
+text = "Warm up again: Aura Lea."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u06-intro-a"
+tempo = 70
+meter = [4, 4]
+click = "all"
+right = "F4 w | A4 w | C5 w | F4 w"
+check = { window = 120, touch = "legato" }
+
+[[exercise]]
+id = "u06-intro-b"
+tempo = 64
+meter = [4, 4]
+click = "all"
+right = "F4+A4+C5 w | Bb4+D5+F5 w | C5+E5+G5 w | F4+A4+C5 w"
+check = { window = 120 }

@@ -1,0 +1,75 @@
+day = 41
+title = "Breathing"
+minutes = 20
+gate = "u09-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Breathe in deep and quick at the phrase's end; play from the support of the belly.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u09-intro-a"
+view = "side"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u09-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u09-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Take three slow breaths, in through the nose and out through the mouth."
+
+[[step]]
+kind = "read"
+text = """
+Next, Red River Valley. Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u09-intro-b"
+text = "Red River Valley, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u09-intro-b"
+text = "One take from start to finish: Red River Valley, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-038/u08-thirds-b"
+text = "Warm up again: Red River Valley."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u09-intro-a"
+tempo = 76
+meter = [4, 4]
+click = "all"
+right = "G3 w | B3 w | D4 w | G3 w"
+check = { window = 80 }
+
+[[exercise]]
+id = "u09-intro-b"
+tempo = 70
+meter = [4, 4]
+click = "all"
+classic = "red-river-valley"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }

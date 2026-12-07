@@ -865,6 +865,13 @@ pub struct HandPlan {
     pub anchors: Vec<HandAnchor>,
     /// Note ids no finger plays (Raw voicing / imports only).
     pub unreachable: Vec<u32>,
+    /// ⛔ A short keyboard's octave buttons (TASK-951): from each tick on, how many octaves the
+    /// player has shifted, as the synth's lamps show. Empty: never shifted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub octaves: Vec<OctaveShift>,
+    /// ⛔ The other families' touches (Phase M14.2, TASK-950): sorted by `start_tick`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub touches: Vec<TouchEvent>,
     /// Total planner cost (for tests and the debug overlay).
     pub cost: f32,
 }
@@ -883,12 +890,52 @@ impl HandPlan {
             kit: None,
             anchors: Vec::new(),
             unreachable: Vec::new(),
+            octaves: Vec::new(),
+            touches: Vec::new(),
             cost: 0.0,
         }
     }
 }
 
-/// MIDI Master's four real pianos.
+/// ⛔ **A touch** (Phase M14.2, TASK-950): a hand's finger — or what it holds — on one part of
+/// the instrument on stage, the counterpart of [`FingerEvent`] at a keyboard. The families the
+/// keyboard and the fretted planners do not play plan touches: a bar struck by a mallet, a
+/// string plucked or stopped, a key or a valve pressed, a head struck.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct TouchEvent {
+    pub note_id: u32,
+    pub start_tick: u32,
+    pub len_ticks: u32,
+    pub pitch: u8,
+    pub vel: u8,
+    pub hand: Hand,
+    /// What touches: 1 thumb … 5 little finger; what a hand holds, which (a mallet: 1 the
+    /// hand's inner, 2 its outer).
+    pub finger: u8,
+    /// The part's node in the model (`bar_060`, `valve_2`, `string_1` …).
+    pub part: String,
+    /// How: "strike" | "press" | "stop" | "bow" | "slide" …
+    pub action: String,
+    /// Where on the part, 0 to 1: a string's stopping place from its nut toward its bridge, a
+    /// trombone's slide position from first toward seventh; 0 where a part has one place.
+    #[serde(default)]
+    pub at: f32,
+}
+
+/// ⛔ A short keyboard's octave shift (TASK-951): from `tick` on, the notes sound `octaves`
+/// octaves from the keys the hands press — the octave buttons a synth player uses to reach a
+/// line its 61 keys do not hold.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct OctaveShift {
+    pub tick: u32,
+    pub octaves: i8,
+}
+
+/// The keyboards the keyboard planner plays: MIDI Master's four real pianos, then the other
+/// keyboards of the stage's families (Wavelyne's Phase M14.2), each with keys of its own
+/// ([`InstrumentSpec::manuals`]) where the 88 put them.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum PianoModel {
@@ -897,6 +944,21 @@ pub enum PianoModel {
     Acoustic,
     Upright,
     HonkyTonk,
+    /// ⛔ The synth (TASK-951, the owner's 2026-11-18): a classic analog keyboard of our own,
+    /// 61 keys, C2 to C7. Every synth sound stands on it.
+    Synth,
+    /// ⛔ The keys family (TASK-952), each its own model and keys.
+    ElectricPiano,
+    Wurlitzer,
+    /// The tonewheel organ; the Rock Organ stands on it too.
+    Organ,
+    ChurchOrgan,
+    Harmonium,
+    Harpsichord,
+    Clavinet,
+    /// Its keys written an octave under the notes it sounds, as a celesta's are.
+    Celesta,
+    ToyPiano,
 }
 
 /// Every instrument the stage can show. `v1.0.0` = the pianos, the guitars and
@@ -924,6 +986,154 @@ pub enum InstrumentId {
     OverdrivenGuitar,
     /// "Distortion Guitar" — the rock guitar through Handscore's amp, high gain.
     DistortionGuitar,
+    /// ⛔ The mallets (Phase M14.2, TASK-956): bars struck by mallets, two in each hand.
+    Mallets(MalletModel),
+    /// ⛔ The brass (Phase M14.2, TASK-959): valves pressed, or a slide moved.
+    Brass(BrassModel),
+    /// ⛔ The woodwinds (Phase M14.2, TASK-958): keys and holes closed by the fingers.
+    Winds(WindModel),
+    /// ⛔ The free reeds (Phase M14.2, TASK-953): keys and buttons, bellows, a harmonica's holes.
+    Reeds(ReedModel),
+    /// ⛔ The hand percussion (Phase M14.2, TASK-960): drums struck by the hands, and the
+    /// percussion table's small instruments struck with sticks.
+    HandDrum(HandDrumModel),
+    /// ⛔ The other strings (Phase M14.2, TASK-954, TASK-955, TASK-957): stopped and plucked,
+    /// stopped and bowed, or plucked open.
+    Strung(StrungModel),
+}
+
+/// ⛔ The other strings, each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum StrungModel {
+    Ukulele,
+    Mandolin,
+    Banjo,
+    Dulcimer,
+    Sitar,
+    Koto,
+    Harp,
+    Violin,
+    Viola,
+    Cello,
+    DoubleBass,
+    Erhu,
+}
+
+/// ⛔ The hand percussion (TASK-960), each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum HandDrumModel {
+    /// A conga and a tumba on their stands.
+    Congas,
+    Bongos,
+    Djembe,
+    /// The bayan (the left hand's) and the dayan (the right's).
+    Tabla,
+    Cajon,
+    Darbuka,
+    FrameDrum,
+    Handpan,
+    /// ⛔ One instrument of the percussion table.
+    Table(SmallPercussion),
+}
+
+/// ⛔ The percussion table's instruments (TASK-960), in their places on it from the left.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum SmallPercussion {
+    Woodblock,
+    Claves,
+    Triangle,
+    Tambourine,
+    Cowbell,
+    Agogo,
+    Guiro,
+    Shaker,
+    Castanets,
+    Vibraslap,
+    SleighBells,
+    FingerCymbals,
+    BellTree,
+    TempleBlocks,
+    Timbales,
+}
+
+/// ⛔ The free reeds (TASK-953), each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum ReedModel {
+    /// The piano accordion: a keyboard for the right hand, bass buttons for the left.
+    Accordion,
+    /// Buttons on both sides.
+    Bandoneon,
+    /// A keyboard blown through a mouthpiece.
+    Melodica,
+    /// The diatonic harmonica in C.
+    Harmonica,
+}
+
+/// ⛔ The woodwinds (TASK-958), each its own model and chart.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum WindModel {
+    /// The alto saxophone, in E♭.
+    Saxophone,
+    Flute,
+    /// Written an octave under what it sounds.
+    Piccolo,
+    /// In B♭.
+    Clarinet,
+    Oboe,
+    /// In F.
+    EnglishHorn,
+    Bassoon,
+    /// The soprano recorder, written an octave under what it sounds.
+    Recorder,
+    /// Twenty pipes in G, carried past the mouth.
+    PanFlute,
+    /// The ten-hole alto in C.
+    Ocarina,
+    /// The 1.8 in D: four holes and the thumb's.
+    Shakuhachi,
+    /// The tin whistle in D: six holes.
+    Whistle,
+}
+
+/// ⛔ The brass instruments (TASK-959), each its own model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum BrassModel {
+    /// B♭, three piston valves under the right hand.
+    Trumpet,
+    /// Tenor, its slide in seven positions.
+    Trombone,
+    /// In F, three rotary valves under the left hand.
+    FrenchHorn,
+    /// B♭, its valves under the right hand.
+    Tuba,
+}
+
+/// ⛔ The mallet instruments (TASK-956), each its own bars and model.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum MalletModel {
+    Marimba,
+    /// Its bars written an octave under what it sounds.
+    Xylophone,
+    Vibraphone,
+    /// Its bars written two octaves under what it sounds.
+    Glockenspiel,
+    /// ⛔ The rest of the tuned percussion (TASK-956): the chimes, a hammer in each hand.
+    TubularBells,
+    /// Four drums, a stick in each hand.
+    Timpani,
+    /// The tenor pan, a stick in each hand.
+    Steelpan,
+    /// One gong, one beater.
+    Gong,
+    /// Seventeen tines under the thumbs.
+    Kalimba,
 }
 
 impl Default for InstrumentId {

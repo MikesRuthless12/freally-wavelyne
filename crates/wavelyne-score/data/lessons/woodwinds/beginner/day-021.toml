@@ -1,0 +1,75 @@
+day = 21
+title = "The right hand: F and E"
+minutes = 20
+gate = "u05-intro-b"
+
+[[step]]
+kind = "read"
+text = """
+Add the right hand's fingers for F, E and D. Keep the fingers close to the keys.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u05-intro-a"
+view = "front"
+text = "Watch long tones once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u05-intro-a"
+text = "Now you: long tones, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u05-intro-a"
+text = "With the click: long tones, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Oh! Susanna. Keep your body loose; tension slows the hands.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u05-intro-b"
+text = "Oh! Susanna, a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u05-intro-b"
+text = "One take from start to finish: Oh! Susanna, without stopping."
+
+[[step]]
+kind = "review"
+item = "day-018/u04-thirds-b"
+text = "Warm up again: Oh! Susanna."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u05-intro-a"
+tempo = 68
+meter = [4, 4]
+click = "all"
+right = "C4 w | E4 w | G4 w | C4 w"
+check = { window = 120 }
+
+[[exercise]]
+id = "u05-intro-b"
+tempo = 62
+meter = [4, 4]
+click = "all"
+classic = "oh-susanna"
+bars = [1, 8]
+hands = "right"
+check = { window = 120 }

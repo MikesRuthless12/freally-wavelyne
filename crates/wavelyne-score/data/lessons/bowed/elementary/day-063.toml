@@ -1,0 +1,77 @@
+day = 63
+title = "C major and the low second finger: steps and skips"
+minutes = 20
+gate = "u13-thirds-b"
+
+[[step]]
+kind = "read"
+text = """
+Today: thirds. Skipping a note asks the hands to know where they are going before they move: look ahead to the next note while you play this one.
+
+This unit: C major and the low second finger. Take it slowly at first; the tempo rises on its own as you pass. Keep the posture you learned on the first Day: stand or sit tall.
+"""
+
+[[step]]
+kind = "watch"
+exercise = "u13-thirds-a"
+view = "front"
+text = "Watch thirds once, the hands and the rhythm."
+
+[[step]]
+kind = "try"
+exercise = "u13-thirds-a"
+text = "Now you: thirds, each note when it is due."
+
+[[step]]
+kind = "timed"
+exercise = "u13-thirds-a"
+text = "With the click: thirds, steady and even."
+
+[[step]]
+kind = "break"
+text = "Put the instrument down, let your arms hang and shake your hands out loosely."
+
+[[step]]
+kind = "read"
+text = """
+Next, Danny Boy (Londonderry Air). Count the first bar aloud before you begin.
+"""
+
+[[step]]
+kind = "timed"
+exercise = "u13-thirds-b"
+text = "Danny Boy (Londonderry Air), a little faster each time you pass."
+
+[[step]]
+kind = "perform"
+exercise = "u13-thirds-b"
+text = "One take from start to finish: Danny Boy (Londonderry Air), without stopping."
+
+[[step]]
+kind = "review"
+item = "day-058/u12-thirds-b"
+text = "Warm up again: Auld Lang Syne."
+
+[[step]]
+kind = "read"
+text = """
+That's today's practice. Tomorrow the unit goes one step further.
+"""
+
+[[exercise]]
+id = "u13-thirds-a"
+tempo = 88
+meter = [4, 4]
+click = "all"
+right = "C4 e, E4 e, D4 e, F4 e, E4 e, G4 e, F4 e, A4 e | G4 e, B4 e, A4 e, C5 e, C5 e, G4 e, E4 e, C4 e"
+check = { window = 80 }
+
+[[exercise]]
+id = "u13-thirds-b"
+tempo = 82
+meter = [4, 4]
+click = "all"
+classic = "danny-boy-londonderry-air"
+bars = [1, 8]
+hands = "right"
+check = { window = 80 }
