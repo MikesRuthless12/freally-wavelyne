@@ -12,7 +12,7 @@ Read these in the roadmap first, in this order. They outrank every section below
 
 1. **⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30** (roadmap, top):
    - free forever, never an ad, never sold;
-   - the licence unchanged until after `v1.0.0`, then GPL-3.0;
+   - the licence: **AGPL-3.0-only, with a commercial licence on request** (his decision of 2026-12-04, which replaced *unchanged until after `v1.0.0`, then GPL-3.0*; the roadmap's *Licence* line and `docs/legal-review.md` › *The licence*);
    - `v1.0.0`'s bar is the best commercial DAWs (the date moves, never the bar);
    - no AI but the MCP server and the in-house models;
    - never a clone.
@@ -56,17 +56,18 @@ asked whether a patent licensed royalty-free to every implementer counts: *"Allo
 - **The workaround record, once he has decided** (the owner: *"ensure that the last new fix patent item is in my documents as task as the recorded decision and why we are holding it in case i ever get a subpoena or something"*; *"i need recorded reasons for my workarounds, what my code will do, does do and how it is different …"*): `docs/legal/decisions-YYYY-MM-DD.md`, linked from `docs/legal-review.md`. **Theirs** first (type, name, number, owner, dates and expiry, status when read, the claim that came near), then **ours** on its own lines (the app and brand, what the code does and will do, what it uses, the code behind it, how it differs, his decision in his words with its date). Every held item is also a roadmap task saying why it is held.
 - **Names a user sees are plain words, never another's model number** (the owner's choice that night: *"808"* became *Sub* / *Sub bass*).
 - **Checked 2026-12-06/07, before Phases M14.2 and M14.7's first code** (`docs/legal/decisions-2026-12-07.md`): **round robins are one counter for the device**, stepped once per onset instant, never a cycle per note or zone (Fable Sounds US 8,404,958 B2, to 2028-01-17; the built devices changed that night); **no separate list of sections** that moves the arrangement's view (Apple US 8,769,421 B2, to 2030-12-05); design rules **D24–D33** hold in every prompt that reaches them (the stage's motion from the notes only; no consistency score or stroke type from audio; no per-plug-in queues across cores; the radial menu chooses tools only; no pressure rise-and-fall to choose; the cursor ring never sized by travel; no keyswitch reassigning keyswitches; no clip dropped into a section by its marker; no vertical order from tags; no per-note results drawn on notation); another DAW's names for its modes, and a maker's names for its instruments, are said in our own plain words.
+- **Checked 2026-12-07, the owner's 100 picks, before any code** (`docs/legal/decisions-2026-12-07-picks.md`; Phases M20–M22, § F-52–F-54): none out, nine changed in design. Design rules **D34–D45** hold in every prompt that reaches them: no section dragged along the timeline (orders typed and laid out); a clip in the one section it starts in, lengths changed by inserting or removing bars; a version is the whole song; one waveform shape coloured from one measure; renders through the project's own devices; no control that delays one frequency range against another (built side-effect delays recorded outside, his choice); nothing captured from, or stretched by, a time selection's border; steps keep their size and tuplet rows span the pattern; a stream between Wavelynes is a live input with no song-time stamps; no capture of one named application; no chord tones beside a scale; vocal edit spans placed by hand. Names: *Larynx Synth* (his word), *Phrase brush*, *Record the computer's sound*, *Walk me through*; *talkbox*, *loopback*, *motif* and other products' feature names never name anything of ours.
 
 ### The licence and the drivers (owner, 2026-11-30; checked the same night)
 
-- **GPL-3.0, open source, no later than `v1.0.0`** (corrected 2026-12-01: *"ASIO needs to be by v1.0.0 because i am using GPL 3.0"*). He chose GPL so Wavelyne can ship ASIO in the open. The repository stays private until its audit is clean (the open-source rule).
+- **AGPL-3.0-only, open source, with a commercial licence on request** (the owner's decision of 2026-12-04; the roadmap's *Licence* line and `docs/legal-review.md` › *The licence*). He said on 2026-12-01: *"ASIO needs to be by v1.0.0 because i am using GPL 3.0"*; on 2026-12-04 AGPL-3.0-only replaced GPL-3.0. He chose a GPL-family licence so Wavelyne can ship ASIO in the open: section 13 of the AGPL-3.0 lets it be combined with the ASIO SDK's GPLv3 option, each part keeping its own licence. The repository is public since 2026-12-07, after its audit was clean (`docs/legal-review.md` › *The history*: rewrites #12 and #13); from now on a flag still open keeps its feature out of every release, while the repository stays public.
 - **The facts:**
   - **VST3:** the VST 3 SDK has been **MIT** since VST 3.8 (October 2025), so hosting VST3 never needs GPL.
   - **ASIO:** the ASIO SDK has been **dual-licensed** since 2025-10-15: Steinberg's own (no fee, closed source allowed, signed) or **GPLv3**.
   - So: **ASIO by `v1.0.0`, under GPLv3 only (TASK-1201; TASK-547A holds the tag).** ⛔ Never Steinberg's signed licence: nothing is signed with a vendor (the global rule).
   - **Nothing of Steinberg's is uploaded:** the SDK is fetched by the build and never committed, and the denylist refuses it in the tree.
   - **The name only:** *ASIO* written as words; no Steinberg or ASIO logo.
-- **No licence can forbid ads or selling;** GPL-3.0 keeps forks open source. Only registered trademarks keep a fork from the name.
+- **No licence can forbid ads or selling;** the AGPL-3.0 keeps forks open source, and copies run as a hosted service too. Only registered trademarks keep a fork from the name.
 
 ---
 
@@ -159,6 +160,128 @@ For Phase M14.7 (and how M14.5 was done), owner 2026-11-30: *"just ensure that t
    - **the fix in Wavelyne's own stack**, in `known_bugs_how.py`: the crate or component, and the test written first.
 
    `render_known_bugs.py` writes the *Known bugs from the field* block at the end of each task and `known-bugs.md`. Re-run it after every study, so the counts stay true.
+
+
+### § F-52: Phase M20, the owner's 100 part 1 — arrangement, clips and sampling (new, 2026-12-07)
+
+For Phase M20 (TASK-1400–TASK-1432, rung `v0.26.0`; the 514 researched ideas and every round's picks are in `docs/feature-candidates.md`). The owner chose these from 514 researched ideas on 2026-12-07: *"i want to keep all my picks, for certain"*; *"if i already have this as a feature … it updates my feature that already exists or adds new life to an existing feature"*; and every one *"100% cleared from any patent/copyright/trademark claim after it is checked again with the workaround being cleared in DAW code"*. The research list, with its sources and the people behind them, is private (`freally-private-docs\Freally Wavelyne\feature-candidates-2026-12-07.md`) and is never copied here.
+
+**The rules of this area**, on top of Part 1:
+- **One song, many versions, one log.** A version is always the whole song, data in the project and operations in the log (D36).
+- **Sections are never dragged** (D34, D35): orders are typed and laid out by a command; a clip belongs to the section it starts in; a section's length changes by inserting or removing bars.
+- **The timeline is the only list of sections.** The section zoom, the sketch areas, the play order and the reference outline are drawn on the arrangement or the transport; none is a separate list that moves the view (Apple US 8,769,421 B2).
+- **Renders go through the project's own devices** (D38); **waveforms keep one shape** (D37).
+- **Copies, never generation.** The DJ intro and outro, the clean edit and the vocal chops move or copy the producer's own audio; nothing is composed.
+- **Cut, never classified,** and no fade written at a detected onset (the Sunhouse and Dolby lines).
+- **The computer's sound is the whole output** (D43), with a notice that the producer is responsible for what they record.
+- **TASK-1401 runs ahead of the ladder:** the owner's choices on code already built (words that are other products' names, the Song view's section move, the roll's time selection, the built devices Bose's claim reaches at its widest). Any session may take it now.
+- **Every task's *Legal line* is code with a test**, written first and watched failing, named in its *Verify*. The record behind each line is `docs/legal/decisions-2026-12-07-picks.md`.
+- **Upgrade, never duplicate:** a task with a *Builds on* line extends that feature's code and its task gains a line pointing here (§ F-51 rule 7).
+
+**TASK-1400's questions for the owner** (asked before any code; his answers go in the roadmap, dated, in his words):
+1. *Every version*'s default file-name pattern (`{song} - {version}` is offered).
+2. The clean edit's default for a marked word: mute, reverse, or a plain tone.
+3. The DJ intro and outro's default length: 16 or 32 bars.
+4. *Record the computer's sound*: on every OS from the start, or Windows first.
+5. The plain names a user sees for the loop player and the layer clip (each through the name check).
+
+**What the check of 2026-12-07 changed in this phase:**
+- **Sections are never dragged** (Apple US 9,208,821 B2, to 2032-04-29): W-008's order is typed and laid out by a command, W-013's sections move by commands. A section's length changes only by inserting or removing bars (the owner's choice).
+- **One waveform shape, coloured by one measure** (W-019): never band waveforms composited.
+- **Renders run through the project's own device instances** (W-018, W-064), never a cloned chain discarded afterwards (Adobe US 9,525,501 B2).
+- **No fade written at a detected onset** (W-066): the pads' own amp envelopes make the chops click-free.
+- **The whole output only** for recording the computer's sound (W-063, the owner's choice).
+
+**The build prompt** (one session):
+> "Read `docs/product-roadmap.md`: *⛔⛔⛔ THE MERGE*, PART M, then Phase M20 (TASK-1400–TASK-1432); this § F-52 and Part 1; and `docs/legal/decisions-2026-12-07-picks.md`.
+> 1. Before any code, Part 1's check: if anything in Phase M20 changed since 2026-12-07, the two agents run again over it, together, and their findings go to the owner.
+> 2. Ask TASK-1400's questions and write his answers into the roadmap.
+> 3. Each task in order: read its *Builds on* tasks and the code they made, and extend that code, never a copy beside it. Write its *Legal line* test first and watch it fail, then the behaviour's tests, then the code. One feature, one commit.
+> 4. Every new view in both themes and 18 locales, on the fleet knob and the fleet cursor; every new feature in `e2e/app/coverage.json` before it is called done.
+> 5. Within the budgets (TASK-1431), then the closeout (TASK-1432), every step its own.
+>
+> Report each task's commit and its legal-line test, and anything only the owner can decide."
+
+**Verify:** every *Legal line* test green; `npm run check:names` green over the new names; the app leg's ids for Phase M20; patents searched and read, nothing of anyone else's copied, another's mark only as a factual mention.
+
+### § F-53: Phase M21, the owner's 100 part 2 — notes, steps and drums (new, 2026-12-07)
+
+For Phase M21 (TASK-1440–TASK-1471, rung `v0.27.0`; the 514 researched ideas and every round's picks are in `docs/feature-candidates.md`). The owner chose these from 514 researched ideas on 2026-12-07: *"i want to keep all my picks, for certain"*; *"if i already have this as a feature … it updates my feature that already exists or adds new life to an existing feature"*; and every one *"100% cleared from any patent/copyright/trademark claim after it is checked again with the workaround being cleared in DAW code"*. The research list, with its sources and the people behind them, is private (`freally-private-docs\Freally Wavelyne\feature-candidates-2026-12-07.md`) and is never copied here.
+
+**The rules of this area**, on top of Part 1:
+- **The producer's own notes, moved.** Strum, voicings, the phrase brush, rotation, the speed curve, tidying and folding change notes the producer wrote; nothing adds a note of its own (MIDI Master stays the only generator; rotation is an edit, the owner's word).
+- **Phrases come from selected notes; steps keep their size; tuplets span the pattern** (D40, D41).
+- **Scale degrees only** (D44): no chord-tone or common-note display.
+- **No key, chord or drum part from a recording.** Tune the kick reads one one-shot's pitch and offers the key the producer set; layers are sorted by loudness, never by kind (the Sunhouse line).
+- **No marked events with a gain change.** The hit-and-tail mode and the drum bus's transient stage blend two continuous envelopes (the Dolby line).
+- **Tunings from the open format** (`.scl` with its keyboard map), read with our own parser.
+- **Every task's *Legal line* is code with a test**, written first and watched failing, named in its *Verify*. The record behind each line is `docs/legal/decisions-2026-12-07-picks.md`.
+- **Upgrade, never duplicate:** a task with a *Builds on* line extends that feature's code and its task gains a line pointing here (§ F-51 rule 7).
+
+**TASK-1440's questions for the owner** (asked before any code; his answers go in the roadmap, dated, in his words):
+1. The three-zone velocities' defaults (40 / 80 / 120 is offered).
+2. Tunings: the whole project first, or per track from the start.
+3. The plain names a user sees for the drum bus device, the step modulator and the note range splitter (each through the name check); the hit-and-tail mode's name inside Wavelyne Transient Split.
+4. Tune the kick: offer the nearest note of the key, or the key's root only.
+5. Accent and glide rows: on bass and synth rows only, or on every row.
+
+**What the check of 2026-12-07 changed in this phase:**
+- **Scale degrees only** (W-045): no chord-tone mode (an individual's US 8,884,147 B1; Mixed In Key US 12,300,203 B2).
+- **The phrase brush captures the selected notes** (W-035), never a time selection; Apple's brush patent claims storing from a time selection and stretching by its border, not painting (read whole in the owner's Chrome).
+- **A step's cell never grows for precision** (W-048) and **tuplet rows span the pattern** (W-052): Apple's step-sequencer patents.
+
+**The build prompt** (one session):
+> "Read `docs/product-roadmap.md`: *⛔⛔⛔ THE MERGE*, PART M, then Phase M21 (TASK-1440–TASK-1471); this § F-53 and Part 1; and `docs/legal/decisions-2026-12-07-picks.md`.
+> 1. Before any code, Part 1's check: if anything in Phase M21 changed since 2026-12-07, the two agents run again over it, together, and their findings go to the owner.
+> 2. Ask TASK-1440's questions and write his answers into the roadmap.
+> 3. Each task in order: read its *Builds on* tasks and the code they made, and extend that code, never a copy beside it. Write its *Legal line* test first and watch it fail, then the behaviour's tests, then the code. One feature, one commit.
+> 4. Every new view in both themes and 18 locales, on the fleet knob and the fleet cursor; every new feature in `e2e/app/coverage.json` before it is called done.
+> 5. Within the budgets (TASK-1470), then the closeout (TASK-1471), every step its own.
+>
+> Report each task's commit and its legal-line test, and anything only the owner can decide."
+
+**Verify:** every *Legal line* test green; `npm run check:names` green over the new names; the app leg's ids for Phase M21; patents searched and read, nothing of anyone else's copied, another's mark only as a factual mention.
+
+### § F-54: Phase M22, the owner's 100 part 3 — recording, mixing, routing and effects (new, 2026-12-07)
+
+For Phase M22 (TASK-1480–TASK-1510, rung `v0.28.0`; the 514 researched ideas and every round's picks are in `docs/feature-candidates.md`). The owner chose these from 514 researched ideas on 2026-12-07: *"i want to keep all my picks, for certain"*; *"if i already have this as a feature … it updates my feature that already exists or adds new life to an existing feature"*; and every one *"100% cleared from any patent/copyright/trademark claim after it is checked again with the workaround being cleared in DAW code"*. The research list, with its sources and the people behind them, is private (`freally-private-docs\Freally Wavelyne\feature-candidates-2026-12-07.md`) and is never copied here.
+
+**The rules of this area**, on top of Part 1:
+- **Monitoring never reaches a file.** Talkback (held, never latched), the monitor section and dim solo touch the monitor outputs only; an export is bit-identical whatever they are set to.
+- **Nothing phones home.** Audio between your own computers is a live input on the local network, opened by the producer, with no song-time stamps (D42).
+- **No control delays one band against another** (D39): the band echo has one delay time; phase rotation finds its own angle.
+- **Spaces chosen, never sized.** The space blender crossfades two whole programs and has no size control (the room-size line).
+- **Carriers drawn with DPW,** never PolyBLEP (the Korg line); no stored singing pitch bends a carrier (Casio).
+- **No name or class sets a setting.** Tidy the project and gain staging act on what the producer chose and on measured levels, one track at a time (the Landr lines).
+- **The phone memo's check comes first** (the owner's condition).
+- **Every task's *Legal line* is code with a test**, written first and watched failing, named in its *Verify*. The record behind each line is `docs/legal/decisions-2026-12-07-picks.md`.
+- **Upgrade, never duplicate:** a task with a *Builds on* line extends that feature's code and its task gains a line pointing here (§ F-51 rule 7).
+
+**TASK-1480's questions for the owner** (asked before any code; his answers go in the roadmap, dated, in his words):
+1. The plain names a user sees for the new devices: the channel vocoder, the rotary speaker, the band echo, the space blender and the Chord Resonator (each through the name check; the Larynx Synth is named).
+2. Audio between your own computers: the code's length, and whether it is limited to the same subnet.
+3. The phone memo (TASK-1483): his condition's check comes first; then how a phone's AAC memo reaches Wavelyne, if the check leaves that open.
+4. The monitor section: two speaker sets or up to four.
+5. Feedback routes: allowed in every project, or switched on per project.
+6. The mixer's own undo: on by default, or an option.
+
+**What the check of 2026-12-07 changed in this phase:**
+- **The band echo has one delay time** (W-099, the owner's choice): Bose US 12,356,159 B2 claims any user control delaying one band against another.
+- **Phase rotation finds its own angle** (W-101); built devices whose frequency-dependent delay is a side effect are recorded as read outside (the owner's choice).
+- **The stream between computers is a live input** with no song-time stamps (W-090): Avid's and Audinate's patents.
+- **The phone memo follows the coding session's design** (W-073) and its check comes first, by the owner's condition.
+
+**The build prompt** (one session):
+> "Read `docs/product-roadmap.md`: *⛔⛔⛔ THE MERGE*, PART M, then Phase M22 (TASK-1480–TASK-1510); this § F-54 and Part 1; and `docs/legal/decisions-2026-12-07-picks.md`.
+> 1. Before any code, Part 1's check: if anything in Phase M22 changed since 2026-12-07, the two agents run again over it, together, and their findings go to the owner.
+> 2. Ask TASK-1480's questions and write his answers into the roadmap.
+> 3. Each task in order: read its *Builds on* tasks and the code they made, and extend that code, never a copy beside it. Write its *Legal line* test first and watch it fail, then the behaviour's tests, then the code. One feature, one commit.
+> 4. Every new view in both themes and 18 locales, on the fleet knob and the fleet cursor; every new feature in `e2e/app/coverage.json` before it is called done.
+> 5. Within the budgets (TASK-1509), then the closeout (TASK-1510), every step its own.
+>
+> Report each task's commit and its legal-line test, and anything only the owner can decide."
+
+**Verify:** every *Legal line* test green; `npm run check:names` green over the new names; the app leg's ids for Phase M22; patents searched and read, nothing of anyone else's copied, another's mark only as a factual mention.
 
 ---
 
