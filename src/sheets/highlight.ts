@@ -310,20 +310,12 @@ export class SheetView {
     const ctx = this.ctx;
     if (!ctx) return;
     const u = this.unit;
-    const cx = (box.x + box.w / 2) * u;
-    const cy = (box.y + box.h / 2) * u;
     ctx.save();
-    // The halo: a soft wash of the theme's green around the head.
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = this.colours.halo;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, (box.w / 2 + 2) * u, (box.h / 2 + 1) * u, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // The head itself in the highlight: `screen` turns the toner the colour
-    // and leaves the paper as it is.
-    ctx.globalCompositeOperation = 'screen';
+    // ⛔⛔ **Underlined, never lit** (step 4, the owner's "Underline the note", 2026-12-06): a
+    // bar in the theme's highlight just under the head, inside the halo's rectangle, so the
+    // regions put back still cover it.
     ctx.fillStyle = this.colours.highlight;
-    ctx.fillRect(box.x * u, box.y * u, box.w * u, box.h * u);
+    ctx.fillRect((box.x - 1) * u, (box.y + box.h + 0.6) * u, (box.w + 2) * u, 1.2 * u);
     ctx.restore();
   }
 

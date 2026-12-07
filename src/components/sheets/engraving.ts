@@ -34,12 +34,14 @@ import { loadSheets, type SheetsModule } from '../../sheets/open';
 import type { SheetView } from '../../sheets/highlight';
 import type { SheetWords } from '../../sheets/track';
 import type { SheetEntry } from './entries';
-import { soundingLines, type SoundingLine } from './sounding';
+import { soundingLines, taggedNotes, type SoundingLine, type TaggedNote } from './sounding';
 
 /** A sheet engraved: its view (its pages, lit on demand) and its notes as the highlight reads them. */
 export interface Engraving {
   readonly view: SheetView;
   readonly lines: readonly SoundingLine[];
+  /** ⛔⛔ Its notes by the tag the engine plays them under (step 4: the reader follows these). */
+  readonly tagged: ReadonlyMap<number, TaggedNote>;
 }
 
 /** The desk's small first page, in CSS pixels across. */
@@ -106,6 +108,7 @@ function* buildSteps(sheets: SheetsModule, ask: EngraveAsk): Generator<void, Eng
   return {
     view: yield* sheets.sheetViewSteps(input, thumbWidth(), look),
     lines: soundingLines(entry.tracks, input.noteOffsets),
+    tagged: taggedNotes(entry.tracks, input.noteOffsets),
   };
 }
 

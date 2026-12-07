@@ -426,6 +426,7 @@ fn bend_at(at_subtick: u64, semitones: f32, range: u8) -> NoteEvent {
     NoteEvent {
         at_subtick,
         message: wavelyne_audio::midi::Message::PitchBend { semitones, range },
+        tag: wavelyne_audio::notes::NO_TAG,
     }
 }
 
@@ -590,6 +591,7 @@ fn strike_events(
                     controller: wavelyne_audio::live::MOD_WHEEL,
                     value: note.expression.mod_x.min(127),
                 },
+                tag: wavelyne_audio::notes::NO_TAG,
             },
         ));
     }
@@ -601,6 +603,7 @@ fn strike_events(
                 message: wavelyne_audio::midi::Message::ChannelPressure {
                     value: note.expression.mod_y.min(127),
                 },
+                tag: wavelyne_audio::notes::NO_TAG,
             },
         ));
     }
@@ -627,6 +630,7 @@ fn owned_events(
                     note: pitch,
                     value: note.expression.mod_x.min(127),
                 },
+                tag: wavelyne_audio::notes::NO_TAG,
             },
         ));
     }
@@ -639,6 +643,7 @@ fn owned_events(
                     note: pitch,
                     value: note.expression.mod_y.min(127),
                 },
+                tag: wavelyne_audio::notes::NO_TAG,
             },
         ));
     }
@@ -1429,6 +1434,12 @@ impl Playback {
                     for placed in &all {
                         let (note, pitch) = (placed.note, placed.pitch);
                         let (on, off) = (placed.on_tick * PER, placed.off_tick * PER);
+                        // ⛔⛔ Which note of the song this is, as the sheet tags it too
+                        // (step 4: the Sheets reader follows the notes played).
+                        let tag = wavelyne_audio::notes::note_tag(
+                            &clip.id.to_bytes(),
+                            &note.id.to_bytes(),
+                        );
                         // ⛔⛔ **TASK-437T — A SLIDE STRIKES NOTHING; A GLIDE RAMPS.** Before the
                         // early-out below, because a ramp's points fall in windows its note's
                         // own on and off may not. ⚠ Asked by the same chance and lane as a
@@ -1542,7 +1553,8 @@ impl Playback {
                                     note.struck_at(on, note_pass),
                                     note.pan,
                                     note.fine,
-                                ),
+                                )
+                                .tagged(tag),
                             ));
                             // ⛔ TASK-437T: and just after it, its own mods — see [`owned_events`].
                             owned_events(
@@ -1561,7 +1573,7 @@ impl Playback {
                         }
                         if (from..to).contains(&off) {
                             // ⛔ TASK-437T: let go as hard as it says — see [`released`].
-                            keyed.push((OnTick::Release(pitch), released(off, pitch, note)));
+                            keyed.push((OnTick::Release(pitch), released(off, pitch, note).tagged(tag)));
                             ended.push(held);
                         }
                     }
@@ -3733,6 +3745,64 @@ mod tests {
         );
     }
 
+    /// ⛔⛔ **STEP 4 — THE WORKER PLAYS EACH NOTE UNDER THE TAG ITS SHEET GIVES IT** (the
+    /// owner's "Follow the played notes", 2026-12-06; Avid US 7,790,975 B2): the Sheets reader
+    /// finds the note the engine is playing by that tag alone, so the two must be one — and one
+    /// note placed twice is two notes of the song.
+    #[test]
+    fn the_worker_plays_each_note_under_the_tag_its_sheet_gives_it() {
+        const PER: u64 = wavelyne_audio::transport::SUBTICKS_PER_TICK;
+        let mut project = Project::new(AuthorId::nil(), "Tags", 0);
+        let track = Track::new(TrackKind::Midi, "Keys");
+        let id = track.id;
+        project
+            .commit(ops::add_track(track), 1)
+            .expect("commits")
+            .expect("applies");
+        let mut source = wavelyne_project::source::MidiSource::empty("Bar", 3_840);
+        let note = ops::note(AuthorId::nil(), 0, 960, 60, 90);
+        source.notes.insert(note.id, note);
+        let source_id = source.id;
+        project
+            .commit(ops::add_midi_source(source), 2)
+            .expect("commits")
+            .expect("applies");
+        for (at, version) in [(0, 3), (3_840, 4)] {
+            project
+                .commit(ops::place_pattern(id, source_id, at, 3_840, "Bar"), version)
+                .expect("commits")
+                .expect("applies");
+        }
+
+        let mut worker = Playback::new(48_000);
+        worker.reproject(&project);
+        let notes = NoteBank::new(worker.slots_needed());
+        worker.seek_notes(&notes, 0);
+        worker.plan_notes(&project, &notes, 0, 7_680 * PER);
+        let slot = worker.slot_of(id).expect("has a slot") as usize;
+        let mut events = [NoteEvent::off(0, 0); 16];
+        let taken = notes
+            .ring(slot)
+            .expect("has a ring")
+            .drain_until(u64::MAX, &mut events);
+        let played: Vec<(u64, u64)> = events[..taken]
+            .iter()
+            .filter(|event| matches!(event.message, wavelyne_audio::midi::Message::NoteOn { .. }))
+            .map(|event| (event.at_subtick / PER, event.tag))
+            .collect();
+        let track = project.track(id).expect("the track");
+        let sheet: Vec<(u64, u64)> = crate::score::tags_on(&project, track, &(0..=127))
+            .into_iter()
+            .map(|(on, _, tag)| (on, tag))
+            .collect();
+        assert_eq!(played.len(), 2, "{played:?}");
+        assert_eq!(played, sheet, "the sheet's tags are the ones the worker plays");
+        assert_ne!(played[0].1, played[1].1, "one note placed twice is two notes");
+        assert!(played
+            .iter()
+            .all(|&(_, tag)| tag != wavelyne_audio::notes::NO_TAG));
+    }
+
     /// ⛔⛔ **TASK-400B — ON ONE SUBTICK THE RELEASES GO OUT FIRST, AND A CHORD
     /// IS STRUCK FROM ITS LOWEST NOTE UP, WHATEVER ORDER ITS NOTES' IDS FALL
     /// IN.** ▶ Found by `tests/a_midi_master_song_drag_sounds_the_same_here.rs`
@@ -4928,7 +4998,8 @@ mod expression_plays {
             message: Message::Control {
                 controller: wavelyne_audio::live::MOD_WHEEL,
                 value: 0
-            }
+            },
+            tag: wavelyne_audio::notes::NO_TAG,
         }));
         assert!(
             events.contains(&NoteEvent {
@@ -4936,7 +5007,8 @@ mod expression_plays {
                 message: Message::NoteOff {
                     note: 62,
                     velocity: 20
-                }
+                },
+                tag: wavelyne_audio::notes::NO_TAG,
             }),
             "⛔ the release velocity did not go out: {events:?}"
         );

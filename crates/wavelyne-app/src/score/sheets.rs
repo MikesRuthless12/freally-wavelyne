@@ -105,6 +105,7 @@ use wavelyne_score::sticking::kit::{KitOptions, KitPlan};
 use super::registry::Reading;
 use super::stage::{
     fretted_plan, holds_a_note, notes_on, playing, revision_hasher, scale_of, song_of, stand_of,
+    tags_on,
     Asked, Placed, Stand, TooMany,
 };
 use super::wire::BridgeError;
@@ -209,6 +210,9 @@ struct Sheet<'p> {
     kit: Option<KitPlan>,
     symbols: Vec<(u32, String)>,
     lyrics: Option<&'p LyricTrack>,
+    /// ⛔⛔ Each of its notes as `[tick, pitch, tag]`: the tag the engine plays it under, which
+    /// the reader underlines when the engine says it is playing it (step 4).
+    tags: Vec<(u32, u8, u64)>,
 }
 
 /// ⛔⛔ **`sheets_get { trackIds?, known?, songKnown?, stampKnown? }`** — see
@@ -389,8 +393,14 @@ fn sheet_answer<'p>(
     // ⛔ What its sheet is read as: the stage's stand for it, nothing chosen.
     let stand = stand_of(track, None);
     let notes = notes_on(project, track, &stand.keys());
+    let tags = tags_on(project, track, &stand.keys());
     let lyrics = project.lyrics_for(track.id);
-    let named = track_revision(project, track, stand, &notes, lyrics);
+    // ⚠ The tags in the revision too: a clip placed again with the same notes is other notes.
+    let named = {
+        let mut hash = DefaultHasher::new();
+        (track_revision(project, track, stand, &notes, lyrics), &tags).hash(&mut hash);
+        hash.finish()
+    };
     let revision = named.to_string();
     if known == Some(revision.as_str()) {
         return TrackAnswer::named(id, Some(revision));
@@ -466,6 +476,10 @@ fn sheet_answer<'p>(
             kit,
             symbols,
             lyrics,
+            tags: tags
+                .into_iter()
+                .map(|(on, pitch, tag)| (u32::try_from(on).unwrap_or(u32::MAX), pitch, tag))
+                .collect(),
         }),
         ..TrackAnswer::named(id, Some(revision))
     }

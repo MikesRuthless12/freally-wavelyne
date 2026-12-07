@@ -80,7 +80,7 @@ pub const ANY_LAP: u64 = u64::MAX;
 /// event is a frame inside the block it arrived in, and a scheduled one is a
 /// frame on the timeline, because the worker knew the tempo map and the
 /// callback does not.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy)]
 pub struct NoteEvent {
     /// ⛔ **Where it happens on the musical timeline, in subticks.**
     ///
@@ -88,6 +88,38 @@ pub struct NoteEvent {
     pub at_subtick: u64,
     /// What happens. ⚠ Already transposed by the clip's placement.
     pub message: Message,
+    /// ⛔⛔ **Which note of the song this is** — [`note_tag`] of its clip and its note, or
+    /// [`NO_TAG`]. The ring keeps the tag of each note it has down, and that is what the Sheets
+    /// reader follows: the notes the engine is actually playing, never a tick or a tempo (Avid
+    /// US 7,790,975 B2; the owner's "Follow the played notes", 2026-12-06).
+    pub tag: u64,
+}
+
+/// ⛔ **Two events are equal when they happen at the same moment and say the same thing**: the
+/// tag names which note of the song it is, not what happens, so it is left out — an event the
+/// worker tags is still the note-on a test or a peer expects.
+impl PartialEq for NoteEvent {
+    fn eq(&self, other: &Self) -> bool {
+        self.at_subtick == other.at_subtick && self.message == other.message
+    }
+}
+
+/// No note of the song: a key played by hand, a release, a wheel.
+pub const NO_TAG: u64 = 0;
+
+/// ⛔ **The one tag of a note of the song**: FNV-1a over its clip's id and its own, kept to
+/// 53 bits so the page holds it exactly as a number, and never [`NO_TAG`]. ⛔ The worker tags
+/// what it plays and the sheet tags what it engraves with this same function, so a note the
+/// engine plays is found on the sheet by its identity alone.
+#[must_use]
+pub fn note_tag(clip: &[u8], note: &[u8]) -> u64 {
+    const MASK: u64 = (1 << 53) - 1;
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in clip.iter().chain(note) {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    (hash & MASK).max(1)
 }
 
 impl NoteEvent {
@@ -110,6 +142,7 @@ impl NoteEvent {
                 pan,
                 fine,
             },
+            tag: NO_TAG,
         }
     }
 
@@ -129,7 +162,15 @@ impl NoteEvent {
                 note: note.min(MAX_PITCH),
                 velocity: velocity.min(MAX_PITCH),
             },
+            tag: NO_TAG,
         }
+    }
+
+    /// ⛔ This event as the note of the song `tag` names — see [`note_tag`].
+    #[must_use]
+    pub const fn tagged(mut self, tag: u64) -> Self {
+        self.tag = tag;
+        self
     }
 
     /// Everything off, at a frame.
@@ -138,6 +179,7 @@ impl NoteEvent {
         Self {
             at_subtick,
             message: Message::AllNotesOff,
+            tag: NO_TAG,
         }
     }
 }
@@ -209,6 +251,16 @@ pub struct NoteRing {
     /// released by name instead, from what this ring itself had down; the
     /// all-off is kept for Stop. See [`Self::release`].
     releasing: [AtomicU32; 4],
+    /// Each event's [`NoteEvent::tag`], beside `frames` and `words`.
+    tags: Box<[AtomicU64]>,
+    /// ⛔⛔ **The tag of the note down at each pitch** ([`NO_TAG`] when none, or when the note
+    /// is not the song's) — what the Sheets reader underlines. ⚠ Written by the callback as it
+    /// applies an event, read by the page's poll: a snapshot, never a queue.
+    held: Box<[AtomicU64]>,
+    /// The last note of the song this ring started, and how many it has started: the page
+    /// turns once the last note of its page has started.
+    last: AtomicU64,
+    starts: AtomicU64,
 }
 
 impl NoteRing {
@@ -221,7 +273,15 @@ impl NoteRing {
         words.resize_with(RING_EVENTS, || AtomicU64::new(0));
         let mut laps = Vec::with_capacity(RING_EVENTS);
         laps.resize_with(RING_EVENTS, || AtomicU64::new(ANY_LAP));
+        let mut tags = Vec::with_capacity(RING_EVENTS);
+        tags.resize_with(RING_EVENTS, || AtomicU64::new(NO_TAG));
+        let mut held = Vec::with_capacity(usize::from(MAX_PITCH) + 1);
+        held.resize_with(usize::from(MAX_PITCH) + 1, || AtomicU64::new(NO_TAG));
         Self {
+            tags: tags.into_boxed_slice(),
+            held: held.into_boxed_slice(),
+            last: AtomicU64::new(NO_TAG),
+            starts: AtomicU64::new(0),
             frames: frames.into_boxed_slice(),
             words: words.into_boxed_slice(),
             laps: laps.into_boxed_slice(),
@@ -274,6 +334,7 @@ impl NoteRing {
             self.frames[slot].store(event.at_subtick, Ordering::Relaxed);
             // ⚠ Stored before the `Release` of the cursor, like the other two.
             self.laps[slot].store(lap, Ordering::Relaxed);
+            self.tags[slot].store(event.tag, Ordering::Relaxed);
             // ⚠ `frame: 0`, because the timeline frame rides beside the word
             // rather than inside it — `pack`'s own frame field is 32 bits and a
             // session is longer than that many frames.
@@ -371,6 +432,7 @@ impl NoteRing {
             let event = NoteEvent {
                 at_subtick: at,
                 message,
+                tag: self.tags[slot].load(Ordering::Relaxed),
             };
             self.apply(event);
             out[taken] = event;
@@ -401,6 +463,12 @@ impl NoteRing {
         };
         let pitch = usize::from(note.min(MAX_PITCH));
         let (word, bit) = (pitch / 32, 1_u32 << (pitch % 32));
+        // ⛔ The note of the song at this pitch now: this one, or none.
+        self.held[pitch].store(if down { event.tag } else { NO_TAG }, Ordering::Relaxed);
+        if down && event.tag != NO_TAG {
+            self.last.store(event.tag, Ordering::Relaxed);
+            self.starts.fetch_add(1, Ordering::Relaxed);
+        }
         if down {
             // ⚠ **Only if it was not already down.** A pattern with two notes
             // at one pitch overlapping is legal, and counting both would leave
@@ -425,6 +493,32 @@ impl NoteRing {
             owed.fetch_or(down.swap(0, Ordering::Relaxed), Ordering::Relaxed);
         }
         self.sounding.store(0, Ordering::Relaxed);
+        self.let_go();
+    }
+
+    /// Nothing of the song is held: a release or a silence lets every tag go.
+    fn let_go(&self) {
+        for tag in &*self.held {
+            tag.store(NO_TAG, Ordering::Relaxed);
+        }
+    }
+
+    /// ⛔⛔ **The notes of the song this ring is playing**, by tag, into `out` (the page's
+    /// poll; never the audio thread).
+    pub fn playing(&self, out: &mut Vec<u64>) {
+        for (pitch, tag) in self.held.iter().enumerate() {
+            let tag = tag.load(Ordering::Relaxed);
+            if tag != NO_TAG && self.is_down(u8::try_from(pitch).unwrap_or(MAX_PITCH)) {
+                out.push(tag);
+            }
+        }
+    }
+
+    /// ⛔ **How many notes of the song this ring has started, and the last**: the page sees a
+    /// note started between two polls by the count moving.
+    #[must_use]
+    pub fn last_started(&self) -> (u64, u64) {
+        (self.starts.load(Ordering::Relaxed), self.last.load(Ordering::Relaxed))
     }
 
     /// Writes the owed note-offs into `out`, at subtick 0, as many as fit.
@@ -456,6 +550,7 @@ impl NoteRing {
             word.store(0, Ordering::Relaxed);
         }
         self.sounding.store(0, Ordering::Relaxed);
+        self.let_go();
     }
 
     /// ⛔ **How many notes are sounding right now.**
@@ -555,11 +650,104 @@ impl NoteBank {
     pub fn dropped(&self) -> u64 {
         self.rings.iter().map(NoteRing::dropped).sum()
     }
+
+    /// ⛔⛔ **WHAT THE ENGINE IS PLAYING, AS THE PAGE READS IT** — `meter://localhost/notes`
+    /// (the meters' door, never `invoke`): little-endian, `u32` rings, `u32` notes playing, then
+    /// each ring's `(f64 started, f64 last)` ([`NoteRing::last_started`]), then each note playing's
+    /// tag as an `f64` (every tag is under 2^53, so exact). The Sheets reader underlines those and
+    /// turns its page on them — the notes played, never a tick (Avid US 7,790,975 B2).
+    #[must_use]
+    pub fn heard(&self) -> Vec<u8> {
+        let mut playing = Vec::new();
+        for ring in &*self.rings {
+            ring.playing(&mut playing);
+        }
+        let mut out = Vec::with_capacity(8 + self.rings.len() * 16 + playing.len() * 8);
+        out.extend_from_slice(&u32::try_from(self.rings.len()).unwrap_or(u32::MAX).to_le_bytes());
+        out.extend_from_slice(&u32::try_from(playing.len()).unwrap_or(u32::MAX).to_le_bytes());
+        #[allow(clippy::cast_precision_loss)]
+        for (started, last) in self.rings.iter().map(NoteRing::last_started) {
+            out.extend_from_slice(&(started as f64).to_le_bytes());
+            out.extend_from_slice(&(last as f64).to_le_bytes());
+        }
+        #[allow(clippy::cast_precision_loss)]
+        for tag in playing {
+            out.extend_from_slice(&(tag as f64).to_le_bytes());
+        }
+        out
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ Step 4 (the owner's "Follow the played notes", 2026-12-06): a note of the song is held
+    /// by its tag from its on to its off, and the last started stays.
+    #[test]
+    fn a_note_of_the_song_is_held_by_its_tag_until_its_off() {
+        let ring = NoteRing::new();
+        ring.push(&[
+            NoteEvent::on(0, 60, 100).tagged(7),
+            NoteEvent::on(0, 64, 100),
+            NoteEvent::off(960, 60).tagged(7),
+        ]);
+        let mut out = [NoteEvent::off(0, 0); 8];
+        ring.drain_until(0, &mut out);
+        let mut playing = Vec::new();
+        ring.playing(&mut playing);
+        assert_eq!(playing, vec![7], "the hand's note is not the song's");
+        assert_eq!(ring.last_started(), (1, 7));
+        ring.drain_until(960, &mut out);
+        playing.clear();
+        ring.playing(&mut playing);
+        assert!(playing.is_empty());
+        assert_eq!(ring.last_started(), (1, 7), "the last started stays");
+    }
+
+    #[test]
+    fn a_release_or_a_silence_lets_every_tag_go() {
+        let ring = NoteRing::new();
+        ring.push(&[NoteEvent::on(0, 60, 100).tagged(9)]);
+        let mut out = [NoteEvent::off(0, 0); 8];
+        ring.drain_until(0, &mut out);
+        ring.release();
+        let mut playing = Vec::new();
+        ring.playing(&mut playing);
+        assert!(playing.is_empty());
+        ring.push(&[NoteEvent::on(10, 62, 100).tagged(11), NoteEvent::all_off(20)]);
+        ring.drain_until(20, &mut out);
+        ring.playing(&mut playing);
+        assert!(playing.is_empty());
+    }
+
+    #[test]
+    fn a_tag_is_one_notes_own_and_never_none() {
+        let (clip, a, b) = ([1u8; 16], [2u8; 16], [3u8; 16]);
+        assert_eq!(note_tag(&clip, &a), note_tag(&clip, &a));
+        assert_ne!(note_tag(&clip, &a), note_tag(&clip, &b));
+        assert_ne!(note_tag(&a, &clip), note_tag(&clip, &a), "the clip and the note are not interchangeable");
+        for tag in [note_tag(&clip, &a), note_tag(&[], &[])] {
+            assert_ne!(tag, NO_TAG);
+            assert!(tag < 1 << 53, "the page holds it exactly");
+        }
+    }
+
+    #[test]
+    fn the_bank_says_what_it_plays_as_the_page_reads_it() {
+        let bank = NoteBank::new(2);
+        bank.ring(1).unwrap().push(&[NoteEvent::on(0, 60, 100).tagged(5)]);
+        let mut out = [NoteEvent::off(0, 0); 8];
+        bank.ring(1).unwrap().drain_until(0, &mut out);
+        let bytes = bank.heard();
+        let word = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
+        let real = |at: usize| f64::from_le_bytes(bytes[at..at + 8].try_into().unwrap());
+        assert_eq!((word(0), word(4)), (2, 1));
+        assert_eq!((real(8), real(16)), (0.0, 0.0));
+        assert_eq!((real(24), real(32)), (1.0, 5.0));
+        assert!((real(40) - 5.0).abs() < f64::EPSILON);
+        assert_eq!(bytes.len(), 48);
+    }
 
     fn on(at: u64, pitch: u8) -> NoteEvent {
         NoteEvent::on(at, pitch, 100)

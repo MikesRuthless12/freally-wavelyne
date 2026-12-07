@@ -35,15 +35,22 @@ vi.mock('../../lib/backend', async (importOriginal) => ({
   hasBackend: () => true,
 }));
 vi.mock('../../score/lib/ipc', () => ({ invoke }));
+// ⛔⛔ Step 4: what the engine says it is playing (`meter://localhost/notes`), set by each test.
+const engine = vi.hoisted(() => ({
+  says: { playing: new Set<number>(), rings: [] as { started: number; last: number }[] },
+}));
+vi.mock('../../lib/notesBridge', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../lib/notesBridge')>()),
+  readHeard: () => Promise.resolve(engine.says),
+}));
 
 import type { ChannelStrip } from '../../bindings/ChannelStrip';
-import type { Arrangement, PlayedNote } from '../../bindings/score';
+import type { PlayedNote } from '../../bindings/score';
 import { useShortcuts } from '../../lib/useShortcuts';
 import type { SongMaps, TrackSheet } from '../../score/lib/bridge-types';
 import { scoreClock } from '../../score/state/transport';
 import { resetSheetsForTest, useSheetsData } from '../../sheets/data';
 import { SheetView } from '../../sheets/highlight';
-import { soundingAt } from '../../stage/sounding';
 import { resetPreferencesForTest, usePreferences } from '../../state/preferences';
 import { useMixer } from '../../state/seam';
 import { resetEngravingsForTest } from './engraving';
@@ -87,8 +94,19 @@ const MELODY = [
 /** A bass a bar a note — its ids from 0 too, as `sheets_get` numbers every track's. */
 const BASS_NOTES = Array.from({ length: 8 }, (_, i) => note(i, i * BAR, BAR, 40 + (i % 3)));
 
-const sheet = (name: string, notes: PlayedNote[], more: Partial<TrackSheet> = {}): TrackSheet => ({
+/** The tag the engine plays a track's note under, in the test: each track its own thousand. */
+const tagOf = (base: number, id: number) => base + id + 1;
+const VOX_TAGS = 0;
+const BASS_TAGS = 1000;
+
+const sheet = (
+  name: string,
+  notes: PlayedNote[],
+  more: Partial<TrackSheet> = {},
+  base = VOX_TAGS,
+): TrackSheet => ({
   name,
+  tags: notes.map((n) => [n.startTick, n.pitch, tagOf(base, n.id)] as [number, number, number]),
   family: 'keys',
   plays: 'melody',
   strings: 0,
@@ -110,7 +128,7 @@ function project(vox: PlayedNote[] = MELODY): void {
       {
         trackId: BASS,
         revision: 'r2',
-        sheet: sheet('Bass', BASS_NOTES, { plays: 'bass', symbols: [[0, 'C']] }),
+        sheet: sheet('Bass', BASS_NOTES, { plays: 'bass', symbols: [[0, 'C']] }, BASS_TAGS),
         tooMany: null,
       },
     ],
@@ -169,6 +187,20 @@ async function reading(): Promise<HTMLElement> {
   return screen.getByTestId('sheets-reader');
 }
 
+/**
+ * ⛔⛔ **The engine says it is playing `tags`** (and each ring started `rings`), while the song
+ * plays: the reader asks, the answer arrives, and the next frame draws it.
+ */
+async function playing(tags: number[], rings: { started: number; last: number }[] = []) {
+  engine.says = { playing: new Set(tags), rings };
+  scoreClock.report({ playing: true, tick: 0, bpm: 120, loopTicks: 0 }, performance.now());
+  frame();
+  await act(async () => {
+    await new Promise((done) => setTimeout(done, 0));
+  });
+  frame();
+}
+
 const lit = (reader: HTMLElement) =>
   (reader.dataset.lit ?? '')
     .split(',')
@@ -197,6 +229,8 @@ beforeEach(() => {
   HTMLElement.prototype.scrollTo = scrolled;
   scrolled.mockClear();
   scoreClock.jumpTo(0, performance.now());
+  scoreClock.report({ playing: false, tick: 0, bpm: 120, loopTicks: 0 }, performance.now());
+  engine.says = { playing: new Set(), rings: [] };
 });
 
 afterEach(() => {
@@ -250,80 +284,68 @@ describe('⛔ the reader’s keys: 1–9 and Esc, while the Sheets panel shows (
   });
 });
 
-describe('⛔⛔ the note lit at a tick is the one sounding (TASK-394, @sheets.highlights)', () => {
-  /** The stage's own answer for `notes` as one heard part (its notes sorted, as a part's are). */
-  const stageSays = (notes: PlayedNote[], tick: number) =>
-    [
-      ...soundingAt(
-        {
-          parts: [
-            {
-              kind: 'melody',
-              notes: [...notes].sort((a, b) => a.startTick - b.startTick || a.pitch - b.pitch),
-              muted: false,
-              solo: false,
-              locked: false,
-            },
-          ],
-          drums: null,
-        } as unknown as Arrangement,
-        tick,
-      ),
-    ].sort((a, b) => a - b);
-
-  it('lights exactly the stage’s sounding notes on a track’s sheet, tick by tick', async () => {
+describe('⛔⛔ the notes underlined are the ones the engine plays (step 4, @sheets.highlights)', () => {
+  // ⛔ The owner's "Follow the played notes" and "Underline the note" (2026-12-06; Avid US
+  // 7,790,975 B2): the reader holds no clock — it underlines what the engine says it is playing.
+  it('underlines exactly the notes the engine says it is playing on a track’s sheet', async () => {
     project();
     render(<SheetsPanel />);
     fireEvent.click(screen.getByTestId(`sheets-open-${VOX}`));
     const reader = await reading();
-    for (const tick of [0, 480, 1920, 2000, 2880, 3839, 4 * BAR + 10, 5 * BAR + 100]) {
-      scoreClock.jumpTo(tick, performance.now());
-      frame();
-      expect(lit(reader), `tick ${tick}`).toEqual(stageSays(MELODY, tick));
-      expect(lit(reader).length, `tick ${tick} lit nothing`).toBeGreaterThan(0);
+    for (const ids of [[0], [2, 32], [5], [33], []]) {
+      await playing(ids.map((id) => tagOf(VOX_TAGS, id)));
+      expect(lit(reader), `playing ${ids.join(',')}`).toEqual(ids);
     }
   });
 
-  it('lights nothing of a track the mixer does not hear', async () => {
+  it('⛔ a playhead alone underlines nothing: no tick is ever looked up', async () => {
+    // ⚠ Watched red on the old reader, which lit the notes under the clock's tick.
     project();
-    hearing({ [VOX]: false, [BASS]: true });
     render(<SheetsPanel />);
     fireEvent.click(screen.getByTestId(`sheets-open-${VOX}`));
     const reader = await reading();
     scoreClock.jumpTo(1920, performance.now());
-    frame();
+    await playing([]);
     expect(lit(reader)).toEqual([]);
   });
 
-  it('⛔ lights each track’s own note on the full score — never another’s with the same id', async () => {
+  it('underlines nothing of a track the mixer does not hear', async () => {
     project();
     hearing({ [VOX]: false, [BASS]: true });
     render(<SheetsPanel />);
+    fireEvent.click(screen.getByTestId(`sheets-open-${VOX}`));
+    const reader = await reading();
+    await playing([tagOf(VOX_TAGS, 2), tagOf(VOX_TAGS, 32)]);
+    expect(lit(reader)).toEqual([]);
+  });
+
+  it('⛔ underlines each track’s own note on the full score — never another’s with the same id', async () => {
+    project();
+    hearing({ [VOX]: true, [BASS]: true });
+    render(<SheetsPanel />);
     fireEvent.click(screen.getByTestId('sheets-open-score'));
     const reader = await reading();
-    scoreClock.jumpTo(BAR + 10, performance.now());
-    frame();
-    // The bass's note 1 (bar 2) is the score's 35: the melody's ids 0–33 come first.
+    // The bass's note 1 is the score's 35: the melody's ids 0–33 come first.
+    await playing([tagOf(BASS_TAGS, 1)]);
     expect(lit(reader)).toEqual([MELODY.length + 1]);
-    hearing({ [VOX]: true, [BASS]: false });
-    frame();
-    expect(lit(reader)).toEqual(stageSays(MELODY, BAR + 10));
+    await playing([tagOf(VOX_TAGS, 1)]);
+    expect(lit(reader)).toEqual([1]);
   });
 });
 
 describe('⛔ the reader rests while nothing moves (EFF#3)', () => {
-  it('draws nothing again while the playhead stands and the mixer hears the same', async () => {
-    // ⚠ Watched red with the frame loop as it was: every frame drew every page, the song stopped
-    // or not, and asked the mixer for every line.
+  it('draws nothing again while the engine says the same and the mixer hears the same', async () => {
     project();
     hearing({ [VOX]: true, [BASS]: true });
     render(<SheetsPanel />);
     fireEvent.click(screen.getByTestId(`sheets-open-${VOX}`));
     const reader = await reading();
-    scoreClock.jumpTo(1920, performance.now());
+    await playing([tagOf(VOX_TAGS, 2)]);
+    expect(lit(reader)).toEqual([2]);
+    // Stopped: nothing sounds, and nothing is asked.
+    scoreClock.report({ playing: false, tick: 0, bpm: 120, loopTicks: 0 }, performance.now());
     frame();
-    const before = lit(reader);
-    expect(before.length).toBeGreaterThan(0);
+    expect(lit(reader)).toEqual([]);
     const draw = vi.spyOn(SheetView.prototype, 'draw');
     frame();
     frame();
@@ -332,24 +354,21 @@ describe('⛔ the reader rests while nothing moves (EFF#3)', () => {
     hearing({ [VOX]: true, [BASS]: true });
     frame();
     expect(draw).not.toHaveBeenCalled();
-    // The ear changing is news, the playhead still: the Vox's notes go dark.
+    // The ear changing is news.
     hearing({ [VOX]: false, [BASS]: true });
     frame();
     expect(draw).toHaveBeenCalled();
-    expect(lit(reader)).toEqual([]);
-    // And so is the playhead moving.
+    // And so is a new reading from the engine.
     hearing({ [VOX]: true, [BASS]: true });
     draw.mockClear();
-    scoreClock.jumpTo(2880, performance.now());
-    frame();
+    await playing([tagOf(VOX_TAGS, 3), tagOf(VOX_TAGS, 32)]);
     expect(draw).toHaveBeenCalled();
-    // The quarter at 2880 and the half held over it from 1920.
     expect(lit(reader)).toEqual([3, 32]);
   });
 });
 
-describe('⛔ the pages turn by themselves while the song plays (TASK-394, @sheets.page-turns)', () => {
-  it('moves to the playhead’s page as the song reaches it', async () => {
+describe('⛔ the pages turn by themselves while the song plays (step 4, @sheets.page-turns)', () => {
+  it('stands at the page of the last note the engine started', async () => {
     // Forty-eight bars of eighths: pages enough to turn.
     const long = Array.from({ length: 48 * 8 }, (_, i) => note(i, i * 480, 480, 60 + (i % 12)));
     project(long);
@@ -365,22 +384,17 @@ describe('⛔ the pages turn by themselves while the song plays (TASK-394, @shee
     const pages = screen.getAllByTestId(/^sheets-reader-page-\d+$/).length;
     expect(pages, 'the sheet runs to more than one page').toBeGreaterThan(1);
     expect(reader.dataset.page).toBe('0');
-    // ⛔ Playing: the clock runs on by itself, and the reader with it.
-    let now = performance.now() + 10_000;
-    const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
-    scoreClock.report({ playing: true, tick: 0, bpm: 120, loopTicks: 0 }, now);
-    frame();
+    // ⚠ The first reading is where the counts stand; then the engine starts notes.
+    await playing([], [{ started: 0, last: 0 }]);
+    await playing([tagOf(VOX_TAGS, 0)], [{ started: 1, last: tagOf(VOX_TAGS, 0) }]);
     expect(reader.dataset.page).toBe('0');
-    // 47 bars on at 120 BPM: two seconds a bar.
-    now += 47 * 2000;
-    frame();
+    const far = long.length - 1;
+    await playing([tagOf(VOX_TAGS, far)], [{ started: 2, last: tagOf(VOX_TAGS, far) }]);
     expect(Number(reader.dataset.page)).toBe(pages - 1);
     expect(screen.getByTestId('sheets-reader-page').textContent).toBe(`Page ${pages} of ${pages}`);
     expect(scrolled).toHaveBeenCalled();
     const last = scrolled.mock.calls.at(-1)![0] as { top: number };
     expect(last.top).toBeGreaterThan((pages - 1) * 1400 - 800);
-    scoreClock.report({ playing: false, tick: 0, bpm: 120, loopTicks: 0 }, now);
-    clock.mockRestore();
   });
 });
 
@@ -453,9 +467,8 @@ describe('⛔ the lead sheet (TASK-395, @lyrics.lead-sheet)', () => {
     expect(reader.getAttribute('aria-label')).toBe('Lead sheet · Vox');
     // The melody strikes no chords: the bass's, named.
     expect(reader.textContent).toContain('Chords from Bass');
-    scoreClock.jumpTo(1920, performance.now());
-    frame();
-    expect(lit(reader).length).toBeGreaterThan(0);
+    await playing([tagOf(VOX_TAGS, 2)]);
+    expect(lit(reader)).toEqual([2]);
   });
 
   it('⛔ says why a track with no notes has no lead sheet', async () => {
