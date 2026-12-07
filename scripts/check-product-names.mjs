@@ -441,6 +441,27 @@ const OTHERS_NAMES = [
   'Groove Pool',
   'AudioWarp',
 ];
+/**
+ * ⛔ **Other companies' names that read as ordinary words**, so they are matched in any case
+ * (TASK-1401, the owner's choices of 2026-12-07, *"Plain words (Recommended)"*): TALKBOX is a live
+ * US registration for audio software (Reg. 4,364,746), and Wavelyne's own words say *larynx synth*.
+ * ⚠ A word inside an id or a file name (`funk-2000s-110-talkbox`, kept as the *808* ids were) is
+ * not a word a user reads, so a match touching `-` or `_` is passed.
+ */
+const OTHERS_WORDS = ['talkbox', 'talk box'];
+const OTHERS_WORDS_PATTERN = new RegExp(
+  `(?<![A-Za-z_-])(${OTHERS_WORDS.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z_-])`,
+  'gi',
+);
+/** Where those words would be ours: the app's words, and MIDI Master's style names and hints. */
+const OUR_WORDS_TOO = (file) => {
+  const path = repoPath(file);
+  return (
+    OUR_WORDS(file) ||
+    (path.startsWith('crates/midi-master/data/') && path.endsWith('.json')) ||
+    path === 'crates/midi-master/library/src/presets/timbre.rs'
+  );
+};
 /** `file:name` pairs that are plain facts in the app's own words, each with its reason. */
 const OTHERS_NAMES_FACTUAL = new Map([]);
 const OTHERS_NAMES_PATTERN = new RegExp(
@@ -472,6 +493,27 @@ const OUR_WORDS = (file) => {
         0,
         `⛔ section 4 misses another company's name in: ${line}`,
       );
+  }
+  const words = (line) => [...line.matchAll(OTHERS_WORDS_PATTERN)].map((m) => m[1]);
+  for (const line of ['"id": "funk-2000s-110-talkbox"', '"timbreHint": "larynx_synth"']) {
+    if (words(line).length > 0)
+      fail('scripts/check-product-names.mjs', 0, `section 4 flags an id or our word: ${line}`);
+  }
+  for (const line of ['"name": "Funk · talkbox"', '"timbreHint": "talkbox"', 'A Talk Box lead']) {
+    if (words(line).length === 0)
+      fail('scripts/check-product-names.mjs', 0, `⛔ section 4 misses a word in: ${line}`);
+  }
+}
+for (const file of files.filter(OUR_WORDS_TOO)) {
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+  for (const [index, line] of lines.entries()) {
+    for (const match of line.matchAll(OTHERS_WORDS_PATTERN)) {
+      fail(
+        file,
+        index + 1,
+        `⛔ "${match[1]}" is another company's name: say it in plain words of our own`,
+      );
+    }
   }
 }
 for (const file of files.filter(OUR_WORDS)) {

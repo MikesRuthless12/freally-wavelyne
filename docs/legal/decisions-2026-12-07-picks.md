@@ -245,7 +245,7 @@ Counts: **30 clear**, **61 clear with a design line**, **9 changed in design**, 
 
 ## 6. Found outside the 100, and what is done
 
-- **The word *talkbox* in built words users see:** two of MIDI Master's style names and a timbre hint. His choice: plain words (*larynx synth*), ids and file names kept, as with *808*. A task ahead of the ladder in Phase M20.
+- **The word *talkbox* in built words users see:** two of MIDI Master's style names and a timbre hint. His choice: plain words (*larynx synth*), ids and file names kept, as with *808*. A task ahead of the ladder in Phase M20. ✅ **Done 2026-12-07 (TASK-1401.1):** the two style names say *larynx synth*, the G-funk producer's genre tag too, and the timbre hint is `larynx_synth` (the formant voice, hollow, as before; `a_larynx_synth_is_the_formant_voice`). `check-product-names.mjs` section 4 now reads *talkbox* and *talk box* in any case in the app's words and MIDI Master's style data, ids and file names passed.
 - **Three built words that are other products' names:** the clip launcher's *follow actions* (→ *what plays next*), Wavelyne EQ's *instance list* (→ *every EQ in the project*), the device name *Wavelyne Analog* (→ *Wavelyne Analog Synth*). His choice: plain words; the same task.
 - **The Song view's *move section*:** to be read. If it is a drag that draws a section moving along a timeline with all its parts, it is changed to a command or a list reorder (D34); if it is a button or a list reorder, the reading is written here. The same task.
 - **The piano roll's built time selection** (insert space, delete space, trim over a span): pinned by a test that it never stretches notes by a dragged border (D40). The same task.

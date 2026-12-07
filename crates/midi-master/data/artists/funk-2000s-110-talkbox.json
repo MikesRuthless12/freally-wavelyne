@@ -2,7 +2,7 @@
   "$schema": "../schema/artist-style.schema.json",
   "id": "funk-2000s-110-talkbox",
   "type": "artist",
-  "name": "Funk 2000s · 110 BPM · talkbox",
+  "name": "Funk 2000s · 110 BPM · larynx synth",
   "aliases": [],
   "tier": "standard",
   "extends": [
@@ -93,7 +93,7 @@
       4,
       9
     ],
-    "timbreHint": "talkbox"
+    "timbreHint": "larynx_synth"
   },
   "countermelody": {
     "registerOffset": -12,

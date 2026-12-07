@@ -216,7 +216,7 @@ const NOUNS: &[(&str, Instrument)] = &[
     ("chant_stab", Instrument::Choir),
     ("whisper", Instrument::Whisper),
     ("vocoder", Instrument::Formant),
-    ("talkbox", Instrument::Formant),
+    ("larynx_synth", Instrument::Formant),
     ("formant", Instrument::Formant),
     ("vocal_lead", Instrument::VocalLead),
     ("choir", Instrument::Choir),
@@ -349,7 +349,7 @@ const TONES: &[(&str, Tone)] = &[
     ("airy", Tone::Airy), ("spacey", Tone::Airy), ("delay_soaked", Tone::Airy),
     ("spring_reverb", Tone::Airy), ("glass", Tone::Airy),
     ("hollow", Tone::Hollow), ("wah", Tone::Hollow), ("filtered", Tone::Hollow),
-    ("gated", Tone::Hollow), ("vocoder", Tone::Hollow), ("talkbox", Tone::Hollow),
+    ("gated", Tone::Hollow), ("vocoder", Tone::Hollow), ("larynx_synth", Tone::Hollow),
 ];
 
 /// Hints that describe **no instrument**: a sample, a vocal delivery, a band.
@@ -452,6 +452,17 @@ mod tests {
             Some((Instrument::Bell, Tone::Bright))
         );
         assert_eq!(resolve("pad"), Some((Instrument::WarmPad, Tone::Natural)));
+    }
+
+    /// ⛔ TASK-1401 (the owner, 2026-12-07, *"Plain words (Recommended)"*): the voice a mouth
+    /// shapes a synth's sound into is called a **larynx synth**, never by another company's
+    /// registered name, and it plays what that hint always played: the formant voice, hollow.
+    #[test]
+    fn a_larynx_synth_is_the_formant_voice() {
+        assert_eq!(
+            resolve("larynx_synth"),
+            Some((Instrument::Formant, Tone::Hollow))
+        );
     }
 
     #[test]
