@@ -75,6 +75,21 @@ pub const MAGIC_BEFORE_THE_RENAME: &[u8; 8] = b"RONINJ\x1a\x0a";
 /// The journal layout this build reads and writes.
 pub const JOURNAL_VERSION: u32 = 1;
 
+/// ⛔ **A journal's file extension** (step 6, 2026-12-06: the product's old name out of what it
+/// writes).
+pub const EXTENSION: &str = "wavelynejournal";
+
+/// ⛔ The extension journals had before: one left by an older build is still found, recovered
+/// and swept, never lost.
+pub const EXTENSION_BEFORE: &str = "oscillatejournal";
+
+/// Whether `path` is a journal, of either name.
+#[must_use]
+pub fn is_journal(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext == EXTENSION || ext == EXTENSION_BEFORE)
+}
+
 /// ⛔ **The size of the asterisk on "your work is always saved".**
 ///
 /// At most this much wall-clock work is at risk from a power cut. ⚠ Stated in
@@ -652,7 +667,7 @@ pub fn discard(journal_path: &Path) -> Result<(), JournalError> {
 /// ⛔ **Every launch opens a journal for the session it just created**, and a
 /// session the producer closed without saving leaves that file behind. Found by
 /// running the real application rather than by any test: one empty
-/// `.oscillatejournal` per launch, for ever.
+/// journal per launch, for ever.
 ///
 /// ⛔ **Only zero-length files, and never the one passed in.** A journal with
 /// *any* content might hold work nobody has recovered yet, and deleting that is
@@ -669,7 +684,7 @@ pub fn sweep_empty(dir: &Path, keep: &Path) -> usize {
     let mut removed = 0;
     for entry in entries.flatten() {
         let path = entry.path();
-        if path == keep || path.extension().is_none_or(|ext| ext != "oscillatejournal") {
+        if path == keep || !is_journal(&path) {
             continue;
         }
         let is_empty = fs::metadata(&path)
@@ -690,7 +705,7 @@ pub fn sweep_empty(dir: &Path, keep: &Path) -> usize {
 /// litter they did not ask for and would reasonably delete.
 #[must_use]
 pub fn journal_path_in(dir: &Path, project: &Project) -> PathBuf {
-    dir.join(format!("{}.oscillatejournal", project.id()))
+    dir.join(format!("{}.{EXTENSION}", project.id()))
 }
 
 /// How old an orphaned journal may be and still be offered — OWNER-C2.
@@ -720,7 +735,7 @@ pub const ORPHAN_MAX_AGE: Duration = Duration::from_secs(60 * 60 * 24 * 7);
 ///
 /// ▶ Launch used to parse exactly ONE file — the journal named for the project
 /// being opened. It now scans the data directory and may parse **any**
-/// `.oscillatejournal` in it, so the surface is worth stating:
+/// journal in it, so the surface is worth stating:
 ///
 /// - ⛔ **Bounded.** [`read`] refuses anything without the magic, caps each
 ///   record at [`MAX_RECORD_BYTES`], and counts damaged records as `skipped`
@@ -739,7 +754,7 @@ pub fn newest_orphan(dir: &Path, keep: &Path, now: SystemTime) -> Option<PathBuf
     let mut best: Option<(SystemTime, PathBuf)> = None;
     for entry in entries.flatten() {
         let path = entry.path();
-        if path == keep || path.extension().is_none_or(|ext| ext != "oscillatejournal") {
+        if path == keep || !is_journal(&path) {
             continue;
         }
         let Ok(modified) = entry.metadata().and_then(|meta| meta.modified()) else {
@@ -801,10 +816,19 @@ mod tests {
     use crate::ops;
     use crate::track::{Track, TrackKind};
 
+    /// ⛔ Step 6: a journal left under the old name is still a journal — found, recovered, swept.
+    #[test]
+    fn a_journal_under_the_old_name_is_still_one() {
+        assert!(is_journal(Path::new("a.wavelynejournal")));
+        assert!(is_journal(Path::new("a.oscillatejournal")));
+        assert!(!is_journal(Path::new("a.wavelyne")));
+        assert!(!is_journal(Path::new("a")));
+    }
+
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join("wavelyne-journal-tests");
         let _ = fs::create_dir_all(&dir);
-        let path = dir.join(format!("{name}.oscillatejournal"));
+        let path = dir.join(format!("{name}.{EXTENSION}"));
         let _ = fs::remove_file(&path);
         path
     }
@@ -1237,9 +1261,9 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
 
-        let empty = dir.join("empty.oscillatejournal");
-        let holds_something = dir.join("full.oscillatejournal");
-        let current = dir.join("current.oscillatejournal");
+        let empty = dir.join(format!("empty.{EXTENSION}"));
+        let holds_something = dir.join(format!("full.{EXTENSION}"));
+        let current = dir.join(format!("current.{EXTENSION}"));
         let not_ours = dir.join("something-else.txt");
 
         fs::write(&empty, b"").unwrap();

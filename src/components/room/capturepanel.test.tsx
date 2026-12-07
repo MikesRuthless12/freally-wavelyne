@@ -8,7 +8,7 @@
  *
  * ⛔ **Every case asserts on BEHAVIOUR, not on the source.** A test that grepped
  * for `media_consent` would be the vacuous shape recorded in
- * `[[ronin-gates-that-match-their-own-text]]` — green over a panel that imported
+ * `[[lesson-gates-that-match-their-own-text]]` — green over a panel that imported
  * the name and never called it.
  */
 

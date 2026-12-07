@@ -240,7 +240,7 @@ fn the_shipped_sidecar_answers_pings_and_turns_offers_into_codes() {
         "the sidecar answered {got} to RELAY_MAKE"
     );
     assert!(
-        wire.starts_with("OSCILLATER1\n"),
+        wire.starts_with("WAVELYNER1\n"),
         "an envelope looks like: {wire}"
     );
 
@@ -275,7 +275,7 @@ fn the_shipped_sidecar_answers_pings_and_turns_offers_into_codes() {
     ask(
         &mut child,
         kind::RELAY_READ,
-        format!("{bob}\n{alice}\n{alice}\nOSCILLATER1\nnot-a-peer\n*\nhello\nmike").as_bytes(),
+        format!("{bob}\n{alice}\n{alice}\nWAVELYNER1\nnot-a-peer\n*\nhello\nmike").as_bytes(),
     );
     let (got, said) = answer(&mut child);
     assert_eq!(got, kind::REFUSED);

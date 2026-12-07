@@ -37,7 +37,7 @@
 //!
 //! # ⛔⛔ WHAT THIS FOUND: THE JOURNAL IS KEYED BY PROJECT ID
 //!
-//! `journal_path_in` is `dir/<project id>.oscillatejournal`, and
+//! `journal_path_in` is `dir/<project id>.wavelynejournal`, and
 //! `Session::pending_recovery` looks for the journal belonging to **the project
 //! now open**. ▶ So a recovery reaches a producer when the next launch opens the
 //! same project, and a save is what makes that possible.
@@ -538,7 +538,7 @@ fn a_dead_process_leaves_a_journal_that_reads_the_same_way_twice() {
 #[test]
 fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
     // ⛔⛔ **THE HALF OF RECOVERY THAT DOES NOT REACH A PRODUCER, STATED OUT
-    // LOUD.** ▶ A journal is named `<project id>.oscillatejournal` and
+    // LOUD.** ▶ A journal is named `<project id>.wavelynejournal` and
     // `pending_recovery` looks for the one belonging to the project now open. A
     // session that was **never saved** has no file to reopen, so the next launch
     // mints a brand-new project with a brand-new id — and the journal holding an
@@ -560,10 +560,7 @@ fn an_unsaved_session_that_crashes_is_orphaned_and_that_is_worth_knowing() {
         .expect("the directory is there")
         .filter_map(Result::ok)
         .map(|entry| entry.path())
-        .filter(|path| {
-            path.extension()
-                .is_some_and(|ext| ext == "oscillatejournal")
-        })
+        .filter(|path| path.extension().is_some_and(|ext| ext == "wavelynejournal"))
         .filter(|path| std::fs::metadata(path).is_ok_and(|meta| meta.len() > 0))
         .collect();
     assert_eq!(
@@ -817,10 +814,7 @@ fn recoverable_journals(dir: &Path) -> Vec<PathBuf> {
     entries
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| {
-            path.extension()
-                .is_some_and(|ext| ext == "oscillatejournal")
-        })
+        .filter(|path| path.extension().is_some_and(|ext| ext == "wavelynejournal"))
         .filter(|path| {
             wavelyne_project::journal::read(path)
                 .is_ok_and(|replay| replay.snapshot.is_some() || !replay.operations.is_empty())

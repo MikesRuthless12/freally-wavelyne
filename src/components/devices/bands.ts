@@ -11,7 +11,7 @@
  *
  * The roster already names them `freq1`, `gain1`, `q1`, `shape1`, `freq2` …, so
  * a band is discoverable without a second table. ▶ **And a second table is
- * exactly what must not be added**: `[[ronin-two-constants-one-name]]` records
+ * exactly what must not be added**: `[[lesson-two-constants-one-name]]` records
  * what happens when two places name the same thing, and a hand-written map of
  * device → bands would be wrong the first time a device gained one.
  *

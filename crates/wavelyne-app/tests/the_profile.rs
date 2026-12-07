@@ -406,7 +406,7 @@ fn saving_is_linear_in_the_log_and_the_log_is_in_the_file_on_purpose() {
     // ⚠ **Asserted as GROWTH, not by looking for the word `log` in the JSON.**
     // A gate that searched for a field name would pass on a field renamed and
     // fail on a field merely moved, which is the shape recorded in
-    // `[[ronin-gates-that-match-their-own-text]]`. ▶ Forty times the operations
+    // `[[lesson-gates-that-match-their-own-text]]`. ▶ Forty times the operations
     // must make a substantially bigger file, over the same one track and twenty
     // clips throughout.
     //

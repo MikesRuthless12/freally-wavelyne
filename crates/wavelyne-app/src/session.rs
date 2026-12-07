@@ -2674,7 +2674,7 @@ impl Session {
 
     /// The half of recovery that used to reach nobody — OWNER-C2.
     ///
-    /// ⛔⛔ **A journal is named `<project id>.oscillatejournal`, and a session
+    /// ⛔⛔ **A journal is named `<project id>.wavelynejournal`, and a session
     /// that was NEVER SAVED has no file to reopen** — so the next launch mints a
     /// brand-new project with a brand-new id and never looks for it. ▶ The work
     /// was on the disk the whole time and nothing offered it, and that is
@@ -3298,7 +3298,7 @@ pub fn journal_dir() -> Option<PathBuf> {
 /// project** — #5. See [`Session::room_journal`].
 ///
 /// ⚠ The project's id stays at the front so a person looking in the folder can
-/// tell whose it is; the `.oscillatejournal` extension stays so the sweep and
+/// tell whose it is; the journal's own extension stays so the sweep and
 /// the orphan scan still see it. ⚠ Unique per adoption — the clock and a
 /// process-wide count — so a rejoin never reopens, appends to or deletes last
 /// session's.
@@ -3309,8 +3309,9 @@ fn room_journal_path(dir: &Path, project: &Project) -> PathBuf {
         .duration_since(SystemTime::UNIX_EPOCH)
         .map_or(0, |since| since.as_nanos());
     dir.join(format!(
-        "{}.room-{nanos:x}-{count}.oscillatejournal",
-        project.id()
+        "{}.room-{nanos:x}-{count}.{}",
+        project.id(),
+        wavelyne_project::journal::EXTENSION
     ))
 }
 

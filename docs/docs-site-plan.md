@@ -16,7 +16,7 @@ TASK-154 flips it. Until then the site's honest answer to "where do I get it" is
 
 ## Shape — the same as the other Freally sites
 
-Freally MIDI Master's and Freally Teleprompt's sites share a structure and Ronin
+Freally MIDI Master's and Freally Teleprompt's sites share a structure and Wavelyne
 uses it, so the family reads as a family.
 
 ```

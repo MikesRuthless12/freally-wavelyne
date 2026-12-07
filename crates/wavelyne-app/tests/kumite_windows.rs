@@ -68,7 +68,7 @@ fn scratch(name: &str) -> PathBuf {
 /// at a source that is not in this project"*, long before the turn check runs.
 /// ▶ Every case below would then be green for a reason that has nothing to do
 /// with a battle, which is the shape recorded in
-/// `[[ronin-a-green-from-an-unverified-fixture]]`.
+/// `[[lesson-a-green-from-an-unverified-fixture]]`.
 const PATTERN: &str = "11111111-2222-3333-4444-555555555555";
 
 fn pattern_id() -> MidiSourceId {

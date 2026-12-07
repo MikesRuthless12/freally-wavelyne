@@ -21,7 +21,7 @@
  *
  * The obvious test greps for a kind's name — and a bare identifier matches the
  * `use` line, the doc comment and the enum declaration itself, which is the
- * vacuous shape recorded in `[[ronin-gates-that-match-their-own-text]]`. This
+ * vacuous shape recorded in `[[lesson-gates-that-match-their-own-text]]`. This
  * compares **two sets**, and a set comparison cannot match its own text because
  * neither side is a substring search.
  *

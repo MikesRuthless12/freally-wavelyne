@@ -222,7 +222,7 @@ impl SynthEngine {
     ///
     /// ▶ Without this the pool builds itself one voice at a time, each on the
     /// note that first claims it — which is an allocation in the render
-    /// callback on the ninth simultaneous note. ⚠ Ronin calls it from
+    /// callback on the ninth simultaneous note. ⚠ Wavelyne calls it from
     /// `Crucible::set_param`, off the audio thread;
     /// `no_stock_device_allocates_while_it_is_processing` strikes an
     /// eight-note chord twice and holds it to zero allocations.

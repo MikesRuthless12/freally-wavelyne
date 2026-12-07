@@ -37,10 +37,10 @@ Freally File Manager's roadmap › *TASK-DOCS1* is the model (`42a97d2`, `deef38
     - `docs/product-vision.md`, `docs/unique-features-approval.md`, `docs/build-explorer-prompts.md`;
     - the marked notes under `private/`: the 2026-10-10 DoD reviews, the M3 closeout handoff (with its `.records-2026-11-01.md`), the four `product-roadmap.before-*.md` snapshots of 2026-11-14, the 2026-11-15 task list, and the carried-scratchpad reports.
   - **`docs/build-prompts-guide.md` in full:** it holds 7 sections for a 2.35 MB roadmap. Write a prompt for every part and phase (the merge's M0 onward, every rung), with its version and its state. The done ones are a record: what was asked, what was built, the commit. Add the closeout prompt, the future-ladder prompt, session hygiene and troubleshooting. The form is MIDI Master's and Flipcopy's guides; the other prompt guides here (`build-mixsir-prompts.md`, `build-stock-plugins-prompts.md`, `build-explorer-prompts.md`) stay as they are, completed where marked.
-- [ ] **TASK-OLDMAP — the old roadmaps, reconciled** (the owner's *"old roadmap task / build-prompts-guide task, maybe even a future task"*). The old Oscillate (and Ronin) roadmaps and guides are stored on this PC:
+- [ ] **TASK-OLDMAP — the old roadmaps, reconciled** (the owner's *"old roadmap task / build-prompts-guide task, maybe even a future task"*). The old Wavelyne (and Wavelyne) roadmaps and guides are stored on this PC:
   - **The pre-rename tree:** `Havoc Software\_rewrite-backups\2026-12-01\Freally Oscillate (before the Wavelyne rename)\`. Its docs equal today's, renamed (checked 2026-12-03: roadmap 2,320,633 B then, 2,351,223 B now; the other prompt guides byte-equal or within bytes).
   - **Every ref before the rename:** `…\freally-oscillate-all-refs-before-wavelyne.bundle` (165 MB). `git clone` it into a scratch folder (never over this repo) to read each older version of `docs/product-roadmap.md` and `docs/build-prompts-guide.md` back to the first commit. This includes the Ronin and Oscillate eras the current roadmap's title still shows (*Freally Ronin — The Roadmap*).
-  - **On GitHub:** `freally-private-docs/Freally Oscillate/` and this repo's own branches (`merge/m0-plan` … `merge/m12-eq-dynamics`, `integrate/m12-14`, `fix/*`) and releases, read with `gh`, read only.
+  - **On GitHub:** `freally-private-docs/Freally Wavelyne/` and this repo's own branches (`merge/m0-plan` … `merge/m12-eq-dynamics`, `integrate/m12-14`, `fix/*`) and releases, read with `gh`, read only.
   - **The folded-in plans:** Backroll (M10), Klaxon (M9), Playmaker (M8), and Lowend and Downpour where kept. They are in `freally-private-docs/Freally <name>/`. Songbench and Glowform were dropped (*THE MERGE*), and the owner confirmed it on 2026-12-03: *"songbench and glowform were taken out"*.
 
   **The work:** walk every task and prompt in those old roadmaps and guides, and put each in one table (`docs/old-roadmaps-reconciled.md`): **done** (the commit that did it), **carried** (where today's roadmap holds it), or **not yet**. Each *not yet* goes into today's roadmap as a task in its proper rung, or as a future task in *THE FUTURE LADDER*, with the old wording quoted. A dropped product's tasks are listed as dropped, never revived. The old guide's prompts that today's guide lacks go into the rebuilt guide.
@@ -87,10 +87,10 @@ The rule in full is in `~/.claude/CLAUDE.md` › *The local CI runner stays, alw
   3. the local `ci:linux` kept in step;
   4. then no more `[skip ci]`.
 
-# Freally Ronin — The Roadmap
+# Freally Wavelyne — The Roadmap
 
 **Date:** 2026-08-24
-**Product:** Freally Ronin — a free, cross-platform (Windows/macOS/Linux) DAW with native peer-to-peer collaboration · Mike Weaver
+**Product:** Freally Wavelyne — a free, cross-platform (Windows/macOS/Linux) DAW with native peer-to-peer collaboration · Mike Weaver
 **Baseline:** nothing exists yet. Phase 0 creates the repository.
 **Licence:** **AGPL-3.0-only, with a closed-source commercial licence on request** since 2026-12-04 (`4f533927`; the owner's decision, the global rule *The licence*: anyone may change it and must share their changes, a hosted service included; whoever wants to keep changes closed asks him, freallyproducts@gmail.com). Versions published earlier keep the licence they were published with. The repository is **private** until THE LEGAL REVIEW (TASK-1320, the register `docs/legal-review.md`) leaves nothing flagged; ⛔ no lawyer: a flag is settled by the clean alternative (owner, 2026-12-01, *Clean by construction*); ASIO through the SDK's GPL-3.0 option (TASK-1201). (Was *Proprietary, All Rights Reserved; GPL-3.0 once public*: 2026-11-30 to 2026-12-04.) · **Price:** free, permanently, never an ad · **AI:** none, by charter, but the MCP server (Build N0) and the in-house models (THE FLAGSHIP STANDARD)
 **Current phase (2026-11-10):** ▶ **PART M — THE MERGE, Phase M11: the flagship standard and the low-end pair** (`v0.17.0`) is next, on a new branch from `merge/m7-mixsir`, with TASK-600's questions first. **Phases M7 to M10 closed together 2026-11-10** under one closeout (TASK-488; the owner, 2026-11-04: *"do all of these waves together"*): `c8db7456` on `merge/m7-mixsir`, tag `v0.16.0`, both pushed; no `v0.13.0`–`v0.15.0` tags. 488.6, the per-machine install, was done on his word the same evening, and the site was published on his word, with no downloads. ⛔ **Open for the owner:** TASK-437L, his judgment of the layout pass, put off on 2026-11-09 with the release window's probe; then TASK-437M. **Phases M5 (Lessons) and M6 (The studio's own) closed together 2026-11-04** under one closeout (TASK-425; owner, 2026-11-04): `fc71ba35` on `merge/m5-lessons`, tag `v0.12.0` (no `v0.11.0`), both pushed; the site published with no downloads; 425.6, the per-machine install, done on his word the same evening. ⛔ **TASK-424 is open, for the owner:** the busiest studio's audio-thread line (PRD § 7, 25 % of a block) reads about 100–112 %, and every remedy left changes the sound (`Live-To-Do.md`'s first decision). **Phase M4 closed 2026-11-03** (`c74d0f13`, tag `v0.10.0`, the site published with no downloads; installed per-machine the same day). Phase M3 closed 2026-10-31 (`23974cdf`, tag `v0.9.0`, installed per-machine). Phase M2 closed 2026-10-30 (`a643513c`, tag `v0.8.0`; its 369.6, the per-machine install, waits for the owner's UAC). M1 closed 2026-10-28 (`161ed87`, `v0.7.0`). TASK-370's questions are answered; TASK-387A carries MIDI Master's preset carrier. ⛔ The testing: the `coverage.json` app leg is built in Phase MR and run at `v1.0.0`, `v2.0.0` and `v3.0.0`; every closeout adds its features to `coverage.json` (*THE WEBKIT LEG › Freally Wavelyne: three times*). Read *⛔⛔⛔ THE MERGE* below first.
@@ -296,7 +296,7 @@ Decided in Freally Handscore's session (its roadmap's owner instructions 159–1
 
 ⛔ **Rules of this repo reversed by these decisions — each put to the owner as the first act of Phase M0 (TASK-300); answered 2026-10-27, four confirmed and the first declined and narrowed:**
 
-1. **No generators** (*⛔⛔ THERE ARE NO GENERATORS IN RONIN*, owner 2026-09-02/03: generation came from MIDI Master as a hosted plugin) → ~~the generators are built in (165)~~ ⛔ **declined: the rule STANDS** (2026-10-27/28, the answers above). No generator is built into Wavelyne; **MIDI Master ships with it** as its generators and song tool.
+1. **No generators** (*⛔⛔ THERE ARE NO GENERATORS IN WAVELYNE*, owner 2026-09-02/03: generation came from MIDI Master as a hosted plugin) → ~~the generators are built in (165)~~ ⛔ **declined: the rule STANDS** (2026-10-27/28, the answers above). No generator is built into Wavelyne; **MIDI Master ships with it** as its generators and song tool.
 2. **Never notation** (the charter's out-of-scope list, PRD § 14) → **Handscore's sheets come in** (159: *"everything that Wavelyne and Handscore were both ever going to have"*): engraving, TAB, the sheet reader, the PDF.
 3. **Sold through Polar** (*SELLING, THROUGH POLAR*, 2026-10-09) → **free** (164 (3, 8)): charter rule 1 stands again; no trial, no licence key, no payment code, ever.
 4. **The feature freeze** (declared 2026-09-11, *"in force … until `v1.0.0` stable ships"*) → **lifted for the merge**: PART M adds features before `v1.0.0`; a new freeze is declared at the merged beta (TASK-501).
@@ -675,8 +675,8 @@ decision to bring back to the owner.
    ever. Enforced by `scripts/check-denylist.mjs`, which fails the build if an
    ML runtime, model file or inference crate enters the graph.
 3. **Nothing phones home.** No telemetry, analytics or crash reporting. The only
-   network traffic Ronin makes is a peer connection the user opened, and a STUN
-   lookup shown in Settings. No HTTP client links outside `ronin-link`.
+   network traffic Wavelyne makes is a peer connection the user opened, and a STUN
+   lookup shown in Settings. No HTTP client links outside `wavelyne-link`.
 4. **Every dependency free of charge and permissively licensed.** MIT,
    Apache-2.0, BSD, MPL-2.0, ISC, CC BY 4.0. ⛔ **GPL and LGPL are denied** — the
    product is proprietary and All Rights Reserved. `cargo deny` fails the build,
@@ -1127,7 +1127,7 @@ with the work behind them. **If one moves, both move.**
 | Version | Phases | What lands | Public site says |
 |---|---|---|---|
 | **`v0.0.1`** | 0 | The repo, the CI spine, the licence and the EULA — and an empty window that already **installs** from an MSI, an NSIS, a DMG, an AppImage and a deb | *done* |
-| **`v0.1.0`** | 1 + 2 | **It looks like Ronin and it makes a sound.** Borderless window with its own − □ ✕, the panel system, both themes, 18 locales, the Settings modal, the EULA gate, the bug reporter, the splash — then audio device I/O, transport, the graph, the mixer rack with real metering, recording and MIDI input | *done* |
+| **`v0.1.0`** | 1 + 2 | **It looks like Wavelyne and it makes a sound.** Borderless window with its own − □ ✕, the panel system, both themes, 18 locales, the Settings modal, the EULA gate, the bug reporter, the splash — then audio device I/O, transport, the graph, the mixer rack with real metering, recording and MIDI input | *done* |
 | **`v0.2.0`** | 3 + 4 | **It is a DAW.** The `.ronin` project over an operation log that never loses a change, unlimited undo, and the arrangement view with clips drawn from their own content | *done* |
 | **`v0.2.5`** | 5 | ⛔ **A big phase on its own rung — the editors.** Piano roll, drum grid, automation lanes, comping, Shadow Takes, the Cut, Kata, Session Rewind | *done* |
 | **`v0.3.0`** | 6 + 7 | **It hosts your plugins and it has its own.** VST3 **and** CLAP out of process with the scanner, sandboxing and full delay compensation — then Freally Secretarium, the samplers and the stock effect rack | *done* |
@@ -1491,7 +1491,7 @@ is written for.
     recorded in `Live-To-Do.md` so it is not discovered at Phase 11.
 
 - [x] **TASK-002** — Scaffold the Cargo workspace and the Tauri 2 app.
-  Files: `Cargo.toml`, `rust-toolchain.toml`, `crates/ronin-app/`, `src-tauri/`
+  Files: `Cargo.toml`, `rust-toolchain.toml`, `crates/wavelyne-app/`, `src-tauri/`
   Notes: Workspace members per `prd.md` §2.3, even where a crate is a stub — an
   empty crate that compiles is cheaper than a later restructure. Pin the
   toolchain exactly; an unpinned compiler re-resolves on every clean build.
@@ -1504,7 +1504,7 @@ is written for.
   compiling stub with a `//!` comment naming what it will hold and the ⛔ rule it
   will be held to. `rust-toolchain.toml` pins `1.97.1` exactly.
   - **`[profile.dev.package."*"] opt-level = 3` and `[profile.test] opt-level = 3`**,
-    with Ronin's own crates left at `0` so a debugger can still follow them.
+    with Wavelyne's own crates left at `0` so a debugger can still follow them.
   - **`[workspace.lints]`** so a new crate cannot opt out of the standard by
     omission. `unwrap_used` and `expect_used` are warnings — and CI runs clippy
     with `-D warnings`, so `clippy.toml` sets `allow-unwrap-in-tests` or every
@@ -1519,23 +1519,23 @@ is written for.
     story — a crash greying out one device while the transport runs needs
     unwinding, and so does the forced-panic row in the legal and privacy matrix.
   - ⚠ **The `#[tauri::command]` wrappers live in `src-tauri`, not in
-    `ronin-app`, and this is forced rather than chosen.**
+    `wavelyne-app`, and this is forced rather than chosen.**
     `tauri::generate_context!` reads `tauri.conf.json` **and** the permission
     manifest that `tauri_build::build()` emits, and resolves both relative to the
     crate being compiled — so only the crate with that build script can host
     them. A `pub fn` command in a library crate also fails with `error[E0255]`
     (`__cmd__…` defined twice) and the message names the function and explains
-    nothing. `ronin-app` keeps what the commands *answer* and has no `tauri`
+    nothing. `wavelyne-app` keeps what the commands *answer* and has no `tauri`
     dependency at all, which is the useful half of the split: it tests in
     milliseconds and without a window.
   - ⚠ **The application mark is drawn, not cropped from the splash.**
     `FreallyRoninSplashScreenLogo.png` is a full-body figure at 1024×1536; at the
-    16 px a taskbar renders it is mud. `scripts/generate-icon.mjs` draws Ronin's
+    16 px a taskbar renders it is mud. `scripts/generate-icon.mjs` draws Wavelyne's
     own mark — one blade of light on the near-black ground, in `--color-primary`
     running to `--blade` — from the tokens, with `zlib` and nothing else, so
     there is no traced logo, no icon-pack glyph and no native image dependency
     to break on somebody's machine. ⛔ The mobile icon sets `tauri icon` emits
-    were deleted: Ronin has no mobile app and a checked-in Android manifest icon
+    were deleted: Wavelyne has no mobile app and a checked-in Android manifest icon
     implies one.
 
 - [x] **TASK-003** — Scaffold the React front end.
@@ -1575,13 +1575,13 @@ is written for.
   `--light-*` and both light selectors map onto it — writing the values twice is
   how a one-sided edit ships an out-of-contrast theme with a green test suite.
   Typography is the OS stack, **not** vendored Noto; put the generic family last
-  in every stack or it makes everything after it unreachable. Add Ronin's own
+  in every stack or it makes everything after it unreachable. Add Wavelyne's own
   tokens (meter ladder, track kinds, grid, `--peer-1..4`, `--blade`, track
   heights, `--duration-cut`, `--duration-splash`, `--ease-blade`).
   **Build spec:** `build-prompts-guide.md` § F-24.
 
   **Done — 2026-08-24.** Every colour byte-identical to `product-vision.md` § 5,
-  the OS font stacks from § F-24, and Ronin's own tokens — meter ladder, track
+  the OS font stacks from § F-24, and Wavelyne's own tokens — meter ladder, track
   kinds, grid, `--peer-1..4`, `--blade`, track heights, `--duration-cut`,
   `--duration-splash`, `--ease-blade`, `--ruler-height`, `--titlebar-height`.
   - ⛔ **The light palette is named once, as `--light-*`,** and both light
@@ -1643,7 +1643,7 @@ is written for.
 
   **Done — 2026-08-24.** All 18 catalogs, statically imported and bundled.
   - ⛔ **Bundled, not fetched.** A lazily-loaded catalog is a network request,
-    and charter rule 3 says the only traffic Ronin makes is a peer connection
+    and charter rule 3 says the only traffic Wavelyne makes is a peer connection
     the user opened. A DAW that reaches for a JSON file to render its own menus
     does not work offline.
   - **`PICKER_ORDER` is derived, not declared** — English filtered out and put
@@ -1712,7 +1712,7 @@ is written for.
   `llama*`, `ggml*`, `openai*`, `whisper*`), any model file extension in the
   tree (`.onnx`, `.gguf`, `.safetensors`, `.pt`, `.tflite`), any analytics or
   telemetry SDK, and any HTTP client linked from a crate other than
-  `ronin-link`. The allowlist is a written list with a reason per entry, and a
+  `wavelyne-link`. The allowlist is a written list with a reason per entry, and a
   second test fails when an entry outlives the dependency it excuses.
 
   **Done — 2026-08-24.** Clean over 441 crates, 361 npm packages and 13 workspace
@@ -1722,8 +1722,8 @@ is written for.
     A name-based check would fail forever, or be switched off. This one **cuts
     the allowlisted carriers out of the dependency graph and asks what is still
     reachable** — so `reqwest` behind `tauri` passes, and `reqwest` added to
-    `ronin-audio` does not. `carrier` entries say "reaching this *through* that
-    is not Ronin's doing", which is a different claim from "this is fine".
+    `wavelyne-audio` does not. `carrier` entries say "reaching this *through* that
+    is not Wavelyne's doing", which is a different claim from "this is fine".
   - ⚠ **Prefix matching for the ML and telemetry families; EXACT matching for
     HTTP clients.** `undici-types` is TypeScript declarations shipped with
     `@types/node` — no code, no socket — and a prefix match fails the build on a
@@ -1818,12 +1818,12 @@ is written for.
     every one of them as a misspelling of itself. ALL CAPS is likewise a
     deliberate house style in the ⛔ notes, and is accepted.
   - ⚠ **The word boundary is "not a letter or digit", not a list of punctuation
-    somebody thought of.** Enumerating it missed `<` in `Freally Ronin</title>`,
+    somebody thought of.** Enumerating it missed `<` in `Freally Wavelyne</title>`,
     `*` in `**Freally Secretarium**` and `/` in a source path — three failures on
     three correct spellings, which is exactly how a name gate teaches people to
     ignore it.
   - **Naming a competitor is not the offence; the construction is.** The README
-    says Ronin's piano roll is measured against FL Studio's and Ableton's, and it
+    says Wavelyne's piano roll is measured against FL Studio's and Ableton's, and it
     should. What fails is `Freally <someone else's mark>`, a ™ or © we are
     asserting over a mark that is not ours, ownership language, or a competitor's
     name inside `productName`, a window title or a package name.
@@ -1871,7 +1871,7 @@ is written for.
     `dist/`, so a bug that only exists after a production build — a stripped
     custom property, a tree-shaken catalogue — is exactly what this suite has to
     be able to see, and a dev-server run is blind to all of it.
-  - ⚠ **Chromium only, and the limit is stated rather than discovered.** Ronin
+  - ⚠ **Chromium only, and the limit is stated rather than discovered.** Wavelyne
     renders in the OS's own webview — WebView2, WKWebView, WebKitGTK — and
     Playwright can drive none of them. ⛔ **A green run here is not a claim that
     the app looks right on macOS.** Real HiDPI, per-OS font fallback and the
@@ -1896,7 +1896,7 @@ is written for.
   Notes: `README.md` carries the **status block** stating plainly that there are
   no downloads and will not be until `v1.0.0`, that it is proprietary and All
   Rights Reserved, and that it is free and AI-free. `CHANGELOG.md` starts at
-  *Unreleased*. `ATTRIBUTION.md` records the Ronin splash artwork's provenance
+  *Unreleased*. `ATTRIBUTION.md` records the Wavelyne splash artwork's provenance
   and rights on day one.
 
   **Done — 2026-08-24.** All eight documents in place.
@@ -1919,7 +1919,7 @@ is written for.
   adapted only where the product genuinely differs.** Copy
   `Freally MIDI Master/LICENSE` and `EULA.md` and change: the product name, the
   description of what the Software does (a DAW, not a MIDI-generating plugin),
-  and § 5's network paragraph — ⚠ **Ronin is not "makes no outbound connections"**,
+  and § 5's network paragraph — ⚠ **Wavelyne is not "makes no outbound connections"**,
   because collaboration is a deliberate outbound connection the user opens. § 5
   must say exactly that: no account, no telemetry, no automatic connection of any
   kind, and the only network traffic is a peer connection the user initiated plus
@@ -1929,7 +1929,7 @@ is written for.
     (view, build and run locally, run pre-built binaries free of charge for
     personal *and* commercial use, modify locally solely to prepare a PR), the
     same contribution grant, the same six reserved rights, the same **OUTPUT**
-    clause — ⛔ *what a user makes with Ronin is theirs, with no royalty and no
+    clause — ⛔ *what a user makes with Wavelyne is theirs, with no royalty and no
     attribution requirement* — the same third-party clause, the same no-warranty
     block, and the same contact address.
   - `EULA.md` — the same fourteen sections, the same free-of-charge-in-full
@@ -2025,7 +2025,7 @@ is written for.
   `EULA.md` § 5 and `SECURITY.md` each said no HTTP client is *linked* outside
   the collaboration components. Tauri links one into every application it
   builds. Both now make the claim that is true **and stronger** — nothing in
-  Ronin can *reach* one — and `SECURITY.md` also names the WebView2 bootstrapper
+  Wavelyne can *reach* one — and `SECURITY.md` also names the WebView2 bootstrapper
   the installer downloads, which "every downloaded executable is pinned" did not
   cover. ⛔ These are the documents that get quoted back at us.
 
@@ -2107,7 +2107,7 @@ is written for.
 
 ## Phase 1: The shell — window, panels, themes, settings, splash  ·  rung `v0.1.0` (1 of 2)
 
-**Goal:** the application *looks* like Freally Ronin, in both themes and 18
+**Goal:** the application *looks* like Freally Wavelyne, in both themes and 18
 languages, with every panel togglable, before a single sample has been played.
 **Demoable outcome:** a borderless window with its own controls, the splash
 running the leap-and-cut, the Settings modal open, panels showing and hiding
@@ -2122,7 +2122,7 @@ from image buttons, in Japanese, in light theme.
 `product-vision.md` §5 in full.
 
 - [x] **TASK-016** — Borderless window with a custom titlebar and − □/❐ ✕.
-  Files: `src-tauri/tauri.conf.json`, `crates/ronin-app/src/window.rs`, `src/components/titlebar/Titlebar.tsx`
+  Files: `src-tauri/tauri.conf.json`, `crates/wavelyne-app/src/window.rs`, `src/components/titlebar/Titlebar.tsx`
   Notes: `decorations: false`, `transparent: false`. The drag region is the
   titlebar minus the interactive controls — a drag region that swallows button
   clicks is the classic bug here. ⚠ **Button order follows the OS**: minimise /
@@ -2138,7 +2138,7 @@ from image buttons, in Japanese, in light theme.
     `@tauri-apps/api/window`.** Minimise, maximise, close and start-dragging are
     *core* commands and each needs a capability entry to be reachable; a command
     this crate registers needs none. The permission surface stays at nothing and
-    `ronin-app`'s rule stays true — the front end talks to the seam and to
+    `wavelyne-app`'s rule stays true — the front end talks to the seam and to
     nothing else.
   - ⛔ **Aero-snap survives because dragging is `start_dragging`**, not
     `mousemove` deltas. Moving the window ourselves is the obvious
@@ -2150,10 +2150,10 @@ from image buttons, in Japanese, in light theme.
     the bug in the wild, where ✕ does nothing because the OS move loop took the
     pointer on `mousedown`. Double-click is checked **before** the drag starts,
     because once the OS owns the pointer no second `mousedown` ever arrives.
-  - ⚠ **The geometry restore is guarded, in `ronin-app::window`.** A geometry
+  - ⚠ **The geometry restore is guarded, in `wavelyne-app::window`.** A geometry
     saved on a monitor that has since been unplugged restores the application
     into nothing — running, responding, and with no titlebar on screen to drag
-    it back by, because Ronin draws its own. The check asks whether enough of
+    it back by, because Wavelyne draws its own. The check asks whether enough of
     the window's **top strip** would land on a display that is actually there.
     Nine cases, all pure, including the one CI cannot produce.
   - ⚠ **Controls sit on the trailing edge, so an RTL locale mirrors them** —
@@ -2216,11 +2216,11 @@ from image buttons, in Japanese, in light theme.
     (everything but the sweep), so a new spec joins it automatically. Same class
     of failure as TRAP 13.
 
-- [x] **TASK-017A** — The panel glyph set — FL-Studio-legible, Ronin-original.
+- [x] **TASK-017A** — The panel glyph set — FL-Studio-legible, Wavelyne-original.
   Files: `src/components/glyphs/*.tsx`, `src/components/glyphs/glyphs.silhouette.test.ts`
   Notes: ⛔ **Glyphs, the way FL Studio's toolbar has glyphs — a row of small
   pictograms you learn once and then hit without reading — but drawn in-house
-  and unique to Ronin.** Twelve of them: Arrangement, Piano roll, Drum grid,
+  and unique to Wavelyne.** Twelve of them: Arrangement, Piano roll, Drum grid,
   Mixer, File Explorer, Generators, Devices, Room, Lyrics, Automation,
   Timelapse, Settings. 24 × 24 grid, 2 px stroke, inline SVG using
   `currentColor` so they take the theme. ⛔ **Every glyph must still be
@@ -2248,7 +2248,7 @@ from image buttons, in Japanese, in light theme.
   - ⚠ **Two glyphs were redrawn on owner instruction, 2026-08-24, and § F-34's
     table was amended to match rather than left to disagree with the code:**
     **Settings** is now a **gear** (six flat-topped teeth — eight thins to a
-    plain disc at 16 px, which is `timelapse`'s shape) instead of the Ronin's
+    plain disc at 16 px, which is `timelapse`'s shape) instead of the Wavelyne's
     crossguard; **Piano roll** is now an **actual keyboard** — four white keys,
     three filled black keys — instead of "two white keys and one black with a
     note block above", which merged into two stacked rectangles at 16 px and
@@ -2386,7 +2386,7 @@ from image buttons, in Japanese, in light theme.
   **Done — 2026-08-24.** All ten sections, `Esc` closes, live apply, per-machine
   persistence, and it opens and closes on the cut.
   - ⛔ **Five sections have no subsystem and say so** — Audio, MIDI, Plugins,
-    Recording, Collaboration. A sample-rate picker for a device Ronin cannot
+    Recording, Collaboration. A sample-rate picker for a device Wavelyne cannot
     open is worse than an empty panel: the empty panel is honest, and the picker
     looks like a bug the first time somebody changes it and nothing happens.
     This is `prd.md` § 8's *empty* state, designed, not a forgotten placeholder.
@@ -2398,7 +2398,7 @@ from image buttons, in Japanese, in light theme.
     held in state and turned on from an effect. So the focus effect ran before
     the dialog existed, focus stayed on the button that opened it, and **`Esc`
     could not close the modal at all**. Entry is synchronous now.
-  - ⛔ **A second real bug, in the shape of `<Cut>`:** `.ronin-cut` sets
+  - ⛔ **A second real bug, in the shape of `<Cut>`:** `.wavelyne-cut` sets
     `mask-image`, which **creates a stacking context**, so a modal wrapped in one
     had its `z-index: 50` scrim trapped inside it and the layout's splitters —
     `position: relative; z-index: 1` — painted straight over the dialog. Found
@@ -2433,7 +2433,7 @@ from image buttons, in Japanese, in light theme.
     silently break the layout — the hook exists for that case and the component
     is built on it.
   - ⛔ **Reduced motion is two different branches in the code**, not a class
-    computed with a ternary: there is no `.ronin-cut` in the reduced tree at
+    computed with a ternary: there is no `.wavelyne-cut` in the reduced tree at
     all, so the mask layer cannot be mounted-but-not-animated, and
     `classes.defined` can see both names.
   - ⛔ **`motion.cut.test.tsx` scans for a second wipe** — `@keyframes ronin-cut*`
@@ -2448,7 +2448,7 @@ from image buttons, in Japanese, in light theme.
 
 - [x] **TASK-022** — The splash screen: the leap, the strike, and the cut.
   Files: `src/components/splash/Splash.tsx`, `src/components/splash/splash.css`, `images/FreallyRoninSplashScreenLogo.png`
-  Notes: See `docs/splash-spec.md` for the frame-by-frame timing. The Ronin
+  Notes: See `docs/splash-spec.md` for the frame-by-frame timing. The Wavelyne
   scales and translates toward the viewer while the blade arcs down; at the
   moment of the strike a diagonal wipe clears the splash to reveal the
   arrangement. Budget `--duration-splash` 2400 ms **and it must not extend cold
@@ -2496,7 +2496,7 @@ from image buttons, in Japanese, in light theme.
   with nothing behind it to be revealed from; masking it in showed the
   application frame *through* it for the length of the cut. The mask in
   `motion.css` now hangs off `data-cut` rather than off the class, so a surface
-  can wear the cut for its exit alone — an unanimated `.ronin-cut` is not
+  can wear the cut for its exit alone — an unanimated `.wavelyne-cut` is not
   unmasked, it is invisible, which is the bug that shipped for a whole task.
 
   ⛔ **SECOND AMENDMENT, same day: it is a separate transparent window.** The
@@ -2544,7 +2544,7 @@ from image buttons, in Japanese, in light theme.
 
   ⚠ **`macos-private-api` is now on**, because macOS refuses window transparency
   without it. Tauri notes this makes an application ineligible for the Mac App
-  Store; Ronin ships from GitHub and charter rule 5 forbids downloads before
+  Store; Wavelyne ships from GitHub and charter rule 5 forbids downloads before
   `v1.0.0`, so the trade is real and was made deliberately.
 
   **Done — 2026-08-24.**
@@ -2663,9 +2663,9 @@ from image buttons, in Japanese, in light theme.
     the user presses on the way to every other chord.
 
 - [x] **TASK-024A** — The first-run EULA gate.
-  Files: `src/components/eula/Eula.tsx`, `crates/ronin-app/src/eula.rs`
+  Files: `src/components/eula/Eula.tsx`, `crates/wavelyne-app/src/eula.rs`
   Notes: ⛔ **Same behaviour as Freally MIDI Master's `Eula` component.** The
-  full agreement is presented the first time Ronin opens, and **nothing works
+  full agreement is presented the first time Wavelyne opens, and **nothing works
   until the user chooses Agree** — no project opens, nothing plays, nothing
   exports, nothing saves. *Decline* is not a penalty: it leaves the application
   inert and the agreement reopenable, and accepting later makes it usable
@@ -2682,14 +2682,14 @@ from image buttons, in Japanese, in light theme.
     It is shown as **plain text**, not rendered Markdown: putting a parser
     between a legal document and the person agreeing to it means any renderer
     bug becomes a clause nobody can read.
-  - ⛔ **No dismiss and no `Esc`** — the two things every other modal in Ronin
+  - ⛔ **No dismiss and no `Esc`** — the two things every other modal in Wavelyne
     has, deliberately absent — and **no shortcut works behind it**. "Nothing
     works until Agree" has to mean nothing, or `Mod+,` opens Settings on top of
     the gate.
   - ⛔ **Acceptance carries the text's hash**, so a materially changed agreement
     asks again. Tested from both sides: a planted acceptance of *other* text
     brings the gate back, and a matching one does not.
-  - ⚠ **`crates/ronin-app/src/eula.rs` was NOT created**, and that is a
+  - ⚠ **`crates/wavelyne-app/src/eula.rs` was NOT created**, and that is a
     deliberate departure from this task's file list. Rust would have to
     `include_str!` the agreement and hash it while the front end read the same
     file to render it — **two readers and two hash implementations that must
@@ -2707,7 +2707,7 @@ from image buttons, in Japanese, in light theme.
     of them would eventually be the stale one.
 
 - [x] **TASK-024B** — The bug and crash reporting feature.
-  Files: `src/components/report/{ReportDialog,ErrorBoundary}.tsx`, `crates/ronin-app/src/crash.rs`, `src/components/settings/GeneralSection.tsx`
+  Files: `src/components/report/{ReportDialog,ErrorBoundary}.tsx`, `crates/wavelyne-app/src/crash.rs`, `src/components/settings/GeneralSection.tsx`
   Notes: ⛔ **Same design as Freally MIDI Master's, and the same rule: a report
   is written locally, shown to the user in full, and leaves the machine only if
   they choose to send it.** Nothing is ever transmitted automatically — that is
@@ -2721,16 +2721,16 @@ from image buttons, in Japanese, in light theme.
     keeps going and the project keeps its state** — the user experiences this as
     "the panel went blank", not as a crash, and the notice is how they learn
     otherwise.
-  Folder: `%APPDATA%\Freally Ronin\crashes\` · `~/Library/Application Support/Freally Ronin/crashes/` ·
-  `~/.local/share/Freally Ronin/crashes/`. Newest **20** kept, the rest dropped.
+  Folder: `%APPDATA%\Freally Wavelyne\crashes\` · `~/Library/Application Support/Freally Wavelyne/crashes/` ·
+  `~/.local/share/Freally Wavelyne/crashes/`. Newest **20** kept, the rest dropped.
   **Settings → General names the most recent crash and offers a button that opens
   the folder**, and the notice is dismissible and ⛔ must not return for a crash
   it has already named — dismissal is recorded against that specific crash.
   The report dialog shows the entire report before anything happens to it, and
   offers: **Copy to clipboard**, **Save a copy**, and **Open a pre-filled GitHub
   issue in your browser** — ⚠ that last one hands the text to the browser via a
-  URL; ⛔ **Ronin itself never makes the request**, which is what keeps the
-  no-HTTP-client-outside-`ronin-link` gate honest.
+  URL; ⛔ **Wavelyne itself never makes the request**, which is what keeps the
+  no-HTTP-client-outside-`wavelyne-link` gate honest.
   Ship `docs/runbooks/crash.md` alongside it, adapted from Freally MIDI Master's:
   the two failure classes, the questions that separate them ("did the sound keep
   going?"), where the files are, what to collect, and ⛔ **do not ask the user to
@@ -2763,7 +2763,7 @@ from image buttons, in Japanese, in light theme.
   - ⛔ **Dismissal is per crash, by name**, and the test that proves it fails
     the moment it becomes a global flag — watched failing. A notice that never
     comes back never tells anybody about the *next* one.
-  - ⛔ **Ronin never makes the request.** *Open a pre-filled issue* hands a URL
+  - ⛔ **Wavelyne never makes the request.** *Open a pre-filled issue* hands a URL
     to the operating system, which hands it to the browser; the unit test spies
     on `fetch` and asserts it was never called. ⚠ `open_external` refuses
     anything that is not `https:` — a `file:` URL reaching a platform opener is
@@ -2828,7 +2828,7 @@ from image buttons, in Japanese, in light theme.
 
 ## Phase 2: It makes a sound — audio I/O, transport, mixer, recording  ·  rung `v0.1.0` (2 of 2)
 
-**Goal:** Ronin opens an audio device, plays, records, and meters honestly.
+**Goal:** Wavelyne opens an audio device, plays, records, and meters honestly.
 **Demoable outcome:** arm a track, hear yourself, record, play it back, watch
 the meter go green → yellow → red, on all three operating systems.
 
@@ -2845,17 +2845,17 @@ merged on 2026-08-25 — PRs #5 to #8, `main` at `v0.1.0`, 10/10 CI green on thr
 operating systems — but **the checkboxes here were never marked**, and this
 document is how the next session knows where it is. ⛔ An unmarked finished task
 gets done twice; a session opening this file would have rebuilt the audio engine
-that is already in `crates/ronin-audio/`.
+that is already in `crates/wavelyne-audio/`.
 
 ⚠ **No "Done" blocks are invented for these eleven.** Writing decision records
 after the fact from the outside is how a roadmap starts lying. What Phase 2
 actually decided is recorded where it was written down at the time: the
 `v0.1.0` entry in `CHANGELOG.md`, the ⛔ comment blocks in
-`crates/ronin-audio/`, the three rows added to `Live-To-Do.md`'s audio matrix,
+`crates/wavelyne-audio/`, the three rows added to `Live-To-Do.md`'s audio matrix,
 and traps 8 and 9 in `HANDOFF.md`.
 
-- [x] **TASK-026** — `ronin-audio`: device enumeration and stream opening.
-  Files: `crates/ronin-audio/src/device.rs`
+- [x] **TASK-026** — `wavelyne-audio`: device enumeration and stream opening.
+  Files: `crates/wavelyne-audio/src/device.rs`
   Notes: `cpal` for WASAPI (shared **and** exclusive), CoreAudio and
   ALSA/PipeWire. Report the **measured** round-trip latency, not the driver's
   claim, and assert in a test that the reported number matches measurement
@@ -2869,7 +2869,7 @@ and traps 8 and 9 in `HANDOFF.md`.
     - **KB-330 · A device's channel choices are forgotten or mapped to the wrong channels when the device or its channel count changes** — **2 of 9** DAWs read: Live 10.0.6; REAPER 6.73, 6.74. *Their fix:* keep channel choices by the channel's name and position, and re-map them, with a notice, when the count changes. *Here:* check. *Fix in Wavelyne:* `wavelyne-audio`: channel selections stored by name and index; a dummy-backend test that changes the device's channel count.
 
 - [x] **TASK-027** — The lock-free audio graph and the atomic swap.
-  Files: `crates/ronin-audio/src/graph.rs`, `crates/ronin-audio/src/schedule.rs`
+  Files: `crates/wavelyne-audio/src/graph.rs`, `crates/wavelyne-audio/src/schedule.rs`
   Notes: The scheduler builds an immutable render graph off the audio thread and
   publishes it by atomic pointer swap; the audio thread only ever reads. ⛔ No
   allocation, no lock, no syscall, no logging inside `process`.
@@ -2884,7 +2884,7 @@ and traps 8 and 9 in `HANDOFF.md`.
     - **KB-046 · Memory grows over hours of playback, or a deadlock appears after days** — **2 of 9** DAWs read: Ardour 6.8; REAPER 4.52, 6.11, 7.25. *Their fix:* fixed a display leak and a lock order. *Here:* check (a soak test). *Fix in Wavelyne:* A nightly six-hour soak on the dummy backend, memory growth under a bound (not in every CI run).
 
 - [x] **TASK-028** — The counting-allocator test and the per-block budget test.
-  Files: `crates/ronin-audio/tests/audio_thread.rs`
+  Files: `crates/wavelyne-audio/tests/audio_thread.rs`
   Notes: ⛔ **Write this before the graph gets complicated, not after.** A global
   allocator that counts allocations, armed only during `process`, failing on
   any. The budget test prints a table of cost per block at 128 and 512 frames so
@@ -2892,7 +2892,7 @@ and traps 8 and 9 in `HANDOFF.md`.
   it on purpose and watch it go red.
 
 - [x] **TASK-029** — Transport: play, stop, record, locate, loop, tempo map, time-signature map, metronome, count-in.
-  Files: `crates/ronin-audio/src/transport.rs`
+  Files: `crates/wavelyne-audio/src/transport.rs`
   Notes: Ticks at 960 PPQ are the unit of truth; seconds are derived from the
   tempo map (§6 — structural invariants). Looping is sample-accurate at the loop
   point, including mid-buffer.
@@ -2903,7 +2903,7 @@ and traps 8 and 9 in `HANDOFF.md`.
     - **KB-176 · The playhead runs past the loop, or the loop changes during recording** — **2 of 9** DAWs read: Ardour 8.10; FL Studio 20.1. *Their fix:* clamp the playhead; lock the loop while recording. *Here:* check. *Fix in Wavelyne:* Clamp the playhead to the loop; lock the loop while recording; tests.
 
 - [x] **TASK-030** — The mixer: channels, fader, pan, mute, solo, sends, groups, master.
-  Files: `crates/ronin-audio/src/mixer.rs`
+  Files: `crates/wavelyne-audio/src/mixer.rs`
   Notes: Solo is exclusive-with-modifier and must handle nested groups without
   double-summing. Pan law is documented and constant across the app.
   - ⚠ **Known bugs from the field** (Phase M14.7, the owner's rule of 2026-11-30): bugs other DAWs fixed that touch this feature, most common first, counted over the 9 DAWs read so far. Generated from `private/session-2026-11-30/changelogs/known_bugs.py` by `render_known_bugs.py`; edit the register, not this block.
@@ -2916,7 +2916,7 @@ and traps 8 and 9 in `HANDOFF.md`.
     - **KB-342 · Clicking a fader, knob or pan control without dragging nudges its value** — **1 of 9** DAWs read: REAPER 0.53, 6.30, 6.33. *Their fix:* a click with no movement past a small threshold changes nothing and makes no undo step. *Here:* check. *Fix in Wavelyne:* The fader, knob and pan controls ignore clicks without movement; vitests that click without dragging.
 
 - [x] **TASK-031** — Metering into a shared-memory ring.
-  Files: `crates/ronin-audio/src/meter.rs`, `src/lib/meterBridge.ts`
+  Files: `crates/wavelyne-audio/src/meter.rs`, `src/lib/meterBridge.ts`
   Notes: The audio thread writes peak, RMS and clip-latch into a lock-free ring;
   the UI reads it at frame rate. ⛔ **Never via Tauri IPC** — a meter through a
   JSON channel is a meter that lies under load. §5 applies: the number drawn is
@@ -2934,7 +2934,7 @@ and traps 8 and 9 in `HANDOFF.md`.
   That lands at TASK-205, before `v1.0.0`.
 
 - [x] **TASK-033** — Audio recording: arm, input select, monitoring, count-in, punch in/out.
-  Files: `crates/ronin-audio/src/record.rs`
+  Files: `crates/wavelyne-audio/src/record.rs`
   Notes: Writes through a ring buffer to disk on a separate thread. The waveform
   draws while recording. Disk-full stops cleanly and **keeps the take up to that
   point** with a name, rather than discarding it.
@@ -3018,7 +3018,7 @@ and traps 8 and 9 in `HANDOFF.md`.
     - **KB-343 · 14-bit controller pairs (MSB/LSB) are paired wrongly** — **1 of 9** DAWs read: REAPER 5.92. *Their fix:* pair MSB and LSB per channel and controller number, with a timeout; tests for interleaved pairs. *Here:* check. *Fix in Wavelyne:* MIDI input pairs 14-bit controllers per channel and number; tests with interleaved pairs.
 
 - [x] **TASK-035** — Device hot-plug and sample-rate change handling.
-  Files: `crates/ronin-audio/src/device.rs`
+  Files: `crates/wavelyne-audio/src/device.rs`
   Notes: Unplugging the interface stops the transport, names the device in a
   banner, leaves the project untouched, and offers *Resume* on reconnect. An
   xrun counter shows the real count — ⛔ never silent, never smoothed.
@@ -3031,7 +3031,7 @@ and traps 8 and 9 in `HANDOFF.md`.
 - [x] **TASK-036** — **Phase Gate 2.**
   Notes: THE DEFINITION OF DONE. `Live-To-Do.md` gains its first real matrix:
   **a physical audio interface on each OS**, which no CI job can answer.
-  **Tag `v0.1.0`** — the rung is Phases 1 + 2 together: it looks like Ronin and
+  **Tag `v0.1.0`** — the rung is Phases 1 + 2 together: it looks like Wavelyne and
   it makes a sound.
 
 - [ ] **REL-0.1.0** — **The end-to-end release build for `v0.1.0`.**
@@ -3057,7 +3057,7 @@ reopen, and everything is exactly where it was.
 
 **Reference sections:** `prd.md` §3 (data model, in full), §2.7, §6 FR-010–FR-012, §12.
 
-- [x] **TASK-036A** — ⛔ **One instance of Ronin, not several.**
+- [x] **TASK-036A** — ⛔ **One instance of Wavelyne, not several.**
   Files: `src-tauri/src/main.rs`, `src-tauri/Cargo.toml`, `ATTRIBUTION.md`
   Notes: **Owner's request, 2026-08-26** — *"if you try to record in multiple
   instances at the same time then more than likely you are going to run into
@@ -3104,7 +3104,7 @@ reopen, and everything is exactly where it was.
     *same* process; single-instance is about a second process. Nobody should
     "fix" one by breaking the other.
 
-  ⚠ `Live-To-Do.md` gains a row: **launch Ronin, then launch it again** — the
+  ⚠ `Live-To-Do.md` gains a row: **launch Wavelyne, then launch it again** — the
   first window comes to the front and no second window appears. ⛔ And **kill it
   with Task Manager, then launch it** — it must start, which is the stale-lock
   case that no automated test on a runner will ever produce.
@@ -3129,7 +3129,7 @@ reopen, and everything is exactly where it was.
   playing, `main` after — and **raise nothing** when neither is, because the
   first process is mid-startup and will show its own window.
 
-  ⚠ **The rule itself lives in `ronin_app::window::focus_target`, pure**, for
+  ⚠ **The rule itself lives in `wavelyne_app::window::focus_target`, pure**, for
   the same reason the geometry guard does: the two cases that matter — "the
   splash is up and `main` is hidden", and "neither window exists yet" — cannot
   be produced on a CI runner. `src-tauri` supplies the real visibility and maps
@@ -3143,7 +3143,7 @@ reopen, and everything is exactly where it was.
   case.
 
   ⚠ **`argv` is deliberately NOT wired yet.** The callback takes it and ignores
-  it until TASK-041 gives Ronin something to open — carrying a `.ronin` path
+  it until TASK-041 gives Wavelyne something to open — carrying a `.wavelyne` path
   through a parameter nothing reads is exactly HANDOFF trap 10. Wired at
   TASK-041.
 
@@ -3153,7 +3153,7 @@ reopen, and everything is exactly where it was.
   on its splash, and launch one while the first is minimised.
 
 - [x] **TASK-037** — The `Operation` type and the log.
-  Files: `crates/ronin-project/src/op.rs`, `crates/ronin-project/src/log.rs`
+  Files: `crates/wavelyne-project/src/op.rs`, `crates/wavelyne-project/src/log.rs`
   Notes: ⛔ **Every mutation in the entire product is one of these.** Fields:
   `id`, `authorId`, `lamport`, `kind`, `target`, `before`, `after`, `timestamp`.
   Design the wire format now — it is the collaboration protocol in Phase 9, and
@@ -3161,7 +3161,7 @@ reopen, and everything is exactly where it was.
   gesture (a marquee drag moving 40 notes) is **one** operation with 40 targets,
   not 40 operations, because undo granularity is a product decision.
 
-  **Done 2026-08-26.** `crates/ronin-project/src/op.rs` and `log.rs`, with the
+  **Done 2026-08-26.** `crates/wavelyne-project/src/op.rs` and `log.rs`, with the
   model in `id.rs`, `source.rs`, `clip.rs`, `track.rs` and `project.rs`.
 
   ⛔ **The wire format, decided here and now frozen.** Every struct is
@@ -3197,7 +3197,7 @@ reopen, and everything is exactly where it was.
   different order — still undoes to a value that was really there.
 
 - [x] **TASK-037A** — ⛔ **A clip references its content; it never owns it.**
-  Files: `crates/ronin-project/src/source.rs`, `crates/ronin-project/src/clip.rs`
+  Files: `crates/wavelyne-project/src/source.rs`, `crates/wavelyne-project/src/clip.rs`
   Notes: **Owner's question, 2026-08-25:** *"are we going to have a per-pattern
   viewer and an arrangement view like FL Studio / Ableton, or just an
   arrangement view, and do I need both?"* The answer to the second half is what
@@ -3268,13 +3268,13 @@ reopen, and everything is exactly where it was.
     - **KB-128 · A project of thousands of files runs out of file handles** — **3 of 9** DAWs read: Reason 13.3.1; Ardour 4.0, 4.6; REAPER 6.12. *Their fix:* raise the limit; open files on demand. *Here:* check. *Fix in Wavelyne:* Open media on demand and raise the open-file limit on macOS and Linux at start; a 3,000-file project test.
 
 - [x] **TASK-038** — The mutation-surface test.
-  Files: `crates/ronin-project/tests/every_mutation_is_an_op.rs`
+  Files: `crates/wavelyne-project/tests/every_mutation_is_an_op.rs`
   Notes: Walks the public mutation API and fails on any function that changes
   project state without producing an `Operation`. ⛔ This is the gate that keeps
   §4 true as the codebase grows; without it the rule decays within two phases.
   Watch it fail (§7).
 
-  **Done 2026-08-26.** `crates/ronin-project/tests/every_mutation_is_an_op.rs`.
+  **Done 2026-08-26.** `crates/wavelyne-project/tests/every_mutation_is_an_op.rs`.
   ⛔ **Two halves, and both are needed.**
 
   1. The crate's own source is parsed with `syn` — not grepped — and any public
@@ -3300,13 +3300,13 @@ reopen, and everything is exactly where it was.
   because HANDOFF trap 15 is a gate that selects nothing and prints a tick.
 
 - [x] **TASK-039** — Unlimited undo / redo over the log.
-  Files: `crates/ronin-project/src/history.rs`
+  Files: `crates/wavelyne-project/src/history.rs`
   Notes: Undo is **per author** from day one — even before there are other
   authors — because retrofitting authorship into undo is the same trap as
   retrofitting the log. 10,000 operations must stay under 200 MB and undo in
   under 16 ms; assert both.
 
-  **Done 2026-08-26.** `crates/ronin-project/src/history.rs`.
+  **Done 2026-08-26.** `crates/wavelyne-project/src/history.rs`.
 
   ⛔ **One field on `Operation` is the entire undo model, and redo is the same
   act.** `undoes: Option<OpId>` names what an operation reversed. An undo is a
@@ -3343,14 +3343,14 @@ reopen, and everything is exactly where it was.
   *"unlimited"* is the word FR-012 uses and a depth cap would pass the other two.
 
 - [x] **TASK-040** — The `.ronin` container: manifest + binary chunks.
-  Files: `crates/ronin-project/src/file/{mod,manifest,chunk}.rs`
+  Files: `crates/wavelyne-project/src/file/{mod,manifest,chunk}.rs`
   Notes: Versioned. ⛔ **Every length prefix is bounds-checked before it reaches
   `Vec::with_capacity`.** Freally MIDI Master found exactly this bug in
   `nih-plug`: an untrusted `u64` decoding to a ~1 exabyte allocation, which
   Rust turns into an abort no host can catch. A hostile project file must error,
   never abort. Add a fuzz-shaped test that feeds truncated and mutated files.
 
-  **Done 2026-08-26.** `crates/ronin-project/src/file/{mod,manifest,chunk}.rs`.
+  **Done 2026-08-26.** `crates/wavelyne-project/src/file/{mod,manifest,chunk}.rs`.
   Magic `RONIN\x1a\x0a\x0d`, a `u32` container version, a chunk directory, then
   the payloads. ⚠ The magic uses the PNG trick — a DOS EOF byte then LF then CR
   — so a transfer that mangled line endings shows up as a magic mismatch here
@@ -3382,13 +3382,13 @@ reopen, and everything is exactly where it was.
   conflating them would break every reader on every model change.
 
 - [x] **TASK-041** — *(▶ M14.7 adds to this built feature: TASK-1310 (Live 8–9).)* Save, Save As, open, recent projects, and a newer-schema refusal.
-  Files: `crates/ronin-project/src/io.rs`, `src/components/menus/FileMenu.tsx`
-  Notes: A project written by a newer Ronin refuses to open, **names both
+  Files: `crates/wavelyne-project/src/io.rs`, `src/components/menus/FileMenu.tsx`
+  Notes: A project written by a newer Wavelyne refuses to open, **names both
   versions**, and offers read-only where the manifest allows it. ⛔ Never
   silently drop fields it does not understand.
 
-  **Done 2026-08-26.** `crates/ronin-project/src/io.rs`, `file/manifest.rs`, the
-  seam in `crates/ronin-app/src/session.rs`, and the UI in
+  **Done 2026-08-26.** `crates/wavelyne-project/src/io.rs`, `file/manifest.rs`, the
+  seam in `crates/wavelyne-app/src/session.rs`, and the UI in
   `src/components/menus/FileMenu.tsx`.
 
   ⛔ **A save never truncates the file it is replacing.** `File::create`
@@ -3402,7 +3402,7 @@ reopen, and everything is exactly where it was.
   sibling rather than the system temporary directory, because a rename across
   file systems is a copy and a copy is not atomic.
 
-  ⛔ **A newer schema refuses, names BOTH versions and the Ronin that wrote it,
+  ⛔ **A newer schema refuses, names BOTH versions and the Wavelyne that wrote it,
   and offers read-only where the manifest allows.** The version is parsed from
   its own tiny `Envelope` struct **before** the project is, so a file from the
   future produces the version error rather than a confusing shape error about a
@@ -3432,7 +3432,7 @@ reopen, and everything is exactly where it was.
     - **KB-306 · The save dialog hangs on a link to an unplugged drive** — **1 of 9** DAWs read: Live 8.2.7. *Their fix:* resolve links with a timeout, off the UI thread. *Here:* check. *Fix in Wavelyne:* Resolve links on a worker with a timeout; a test with a link to a missing drive.
 
 - [x] **TASK-041A** — ⛔ **The default session, and a session history you can act on.**
-  Files: `crates/ronin-project/src/template.rs`, `src/components/menus/RecentProjects.tsx`
+  Files: `crates/wavelyne-project/src/template.rs`, `src/components/menus/RecentProjects.tsx`
   Notes: **Owner's questions, 2026-08-25.** Two things, both partly covered and
   neither finished.
 
@@ -3467,7 +3467,7 @@ reopen, and everything is exactly where it was.
   - Remove a row, and clear the list. ⚠ A recent-projects list is a record of
     what somebody has been working on, so it is theirs to clear.
 
-  **Done 2026-08-26.** `crates/ronin-project/src/template.rs` and `io.rs`, with
+  **Done 2026-08-26.** `crates/wavelyne-project/src/template.rs` and `io.rs`, with
   the seam in `session.rs` and the UI in `src/components/menus/`.
 
   **The default session.** `Template` carries tracks with their names, colours,
@@ -3503,11 +3503,11 @@ reopen, and everything is exactly where it was.
   whole list cleared — ⚠ *"a record of what somebody has been working on, so it
   is theirs to clear"*. ⛔ **A missing file greys out and keeps its row**, so an
   external drive plugged back in restores it; a row that vanished could not.
-  ⛔ `project_reveal` refuses a path Ronin has no record of, so an arbitrary
+  ⛔ `project_reveal` refuses a path Wavelyne has no record of, so an arbitrary
   string from the page cannot become an argument to Explorer or Finder.
 
 - [x] **TASK-042** — ⛔ **Crash recovery to the moment of the crash — a write-ahead journal.**
-  Files: `crates/ronin-project/src/journal.rs`, `crates/ronin-project/src/autosave.rs`
+  Files: `crates/wavelyne-project/src/journal.rs`, `crates/wavelyne-project/src/autosave.rs`
   Notes: **Owner's decision, 2026-08-25:** *"let's do the autosave at crash, as
   long as you can recover the entire workflow from the moment the crash
   happened."* The outcome is the requirement. ⛔ **The mechanism is not a
@@ -3532,7 +3532,7 @@ reopen, and everything is exactly where it was.
   | Failure | What is lost |
   |---|---|
   | A plugin crashes | ⚠ Nothing. TASK-067 sandboxes it out of process, so one device greys out (FR-042) and the transport keeps running |
-  | Ronin panics | Nothing. The panic is unwinding, so the handler flushes the journal before the crash report (F-28) |
+  | Wavelyne panics | Nothing. The panic is unwinding, so the handler flushes the journal before the crash report (F-28) |
   | Hard kill (`SIGKILL`, Task Manager) | At most the operations still in the OS page cache — and the OS writes those anyway, so in practice nothing |
   | Power loss | At most one flush interval, because only `fsync` survives it |
 
@@ -3572,7 +3572,7 @@ reopen, and everything is exactly where it was.
      saving: TASK-067 runs every plugin in its own process, so a crash greys out
      one device (FR-042) and the transport keeps running. Nothing is lost
      because nothing stopped.
-  2. **Ronin itself crashes.** Autosave plus the recovery prompt. ⚠ The
+  2. **Wavelyne itself crashes.** Autosave plus the recovery prompt. ⚠ The
      operation log (TASK-037) is what makes this good rather than adequate — the
      sidecar is a log, so recovery replays to the last operation rather than
      rolling back to the last 30-second boundary.
@@ -3588,7 +3588,7 @@ reopen, and everything is exactly where it was.
   five seconds writes constantly during exactly the moments a producer is
   listening, and disk contention during recording is how takes get dropouts.
 
-  **Done 2026-08-26.** `crates/ronin-project/src/journal.rs`, with the flush
+  **Done 2026-08-26.** `crates/wavelyne-project/src/journal.rs`, with the flush
   boundaries wired through `session.rs` and the window stated in the File menu.
 
   ⛔ **The mechanism is the requirement.** Every `Operation` is appended to a
@@ -3623,14 +3623,14 @@ reopen, and everything is exactly where it was.
   accept or a discard resets. ⚠ And the handle is dropped **before** the file is
   removed, because on Windows an open handle keeps the file.
 
-  ⚠ Journals live in Ronin's own data directory rather than beside the `.ronin`:
+  ⚠ Journals live in Wavelyne's own data directory rather than beside the `.wavelyne`:
   an unsaved project has no folder of its own, and a stray `.journal` beside
   somebody's song is litter they would reasonably delete.
   - ⚠ **Known bugs from the field** (Phase M14.7, the owner's rule of 2026-11-30): bugs other DAWs fixed that touch this feature, most common first, counted over the 9 DAWs read so far. Generated from `private/session-2026-11-30/changelogs/known_bugs.py` by `render_known_bugs.py`; edit the register, not this block.
     - **KB-012 · A recording interrupted by a crash is lost** — **3 of 9** DAWs read: Ardour 9.8; Live 8.2, 9.2, 9.6, 9.7.6, 10.0.1, 10.1.2, 11.0.10, 11.3.4, 11.3.10, 12.4, 12.4.1, 12.4.3; FL Studio 20.8, 21.2.99. *Their fix:* repair the file's header, keep all but the last seconds, place it where it was recorded. *Here:* prevented: `wavelyne-audio/src/wav.rs` (a killed recording recovered from its header). *Fix in Wavelyne:* Already in `wav.rs`; keep its test.
 
 - [x] **TASK-043** — `ts-rs` bindings and the drift gate.
-  Files: `crates/ronin-project/src/*` (`#[derive(TS)]`), `src/lib/bindings/`, `scripts/check-bindings.mjs`
+  Files: `crates/wavelyne-project/src/*` (`#[derive(TS)]`), `src/lib/bindings/`, `scripts/check-bindings.mjs`
   Notes: The TypeScript types are generated from the Rust types, and CI fails if
   the checked-in bindings differ from a fresh generation. Same gate Freally MIDI
   Master runs.
@@ -3641,7 +3641,7 @@ reopen, and everything is exactly where it was.
 
   ⚠ **Two real problems the gate caught rather than a formality.** ⛔ Four field
   enums had `#[derive(TS)]` without an `export_to`, so ts-rs wrote them to
-  `crates/ronin-project/bindings/` — a directory nothing imports, outside the
+  `crates/wavelyne-project/bindings/` — a directory nothing imports, outside the
   `tsconfig` project, which turned up as fifty-three ESLint parse errors.
   ⚠ And `DeviceChain` used `#[ts(type = "Device[]")]`, which writes the
   TypeScript text verbatim and generates **no import**, so the binding referred
@@ -3724,13 +3724,13 @@ reopen, and everything is exactly where it was.
   (`io::save` creates missing parents and renames over the target) **and made
   `project_open`, `project_open_read_only` and `project_reveal` accept the same
   path afterwards.** The gate was enforced on three commands of four and
-  defeated by the fourth. ⚠ Ronin's own front end never passed a path — it was
+  defeated by the fourth. ⚠ Wavelyne's own front end never passed a path — it was
   pure attack surface. **The parameter is gone**: a path is trustworthy because
   the producer picked it in a native dialog, and `remember_offer` is now only
   ever called on a picker result.
 
   ⚠ **MEDIUM — the save's temporary file was predictable and followed
-  symlinks.** `song.ronin.saving` opened with `File::create`
+  symlinks.** `song.wavelyne.saving` opened with `File::create`
   (`O_CREAT|O_WRONLY|O_TRUNC`, follows links). Anybody who could write to the
   producer's project folder — a shared drive, a synced folder, a group-writable
   directory — could pre-create that name pointing at `~/.bashrc`, and the next
@@ -3743,7 +3743,7 @@ reopen, and everything is exactly where it was.
   ⚠ **And one below the reporting bar, closed anyway**: the whole-`Clip` check
   arm did not validate the gain the whole-`Track` arm does, and no arm checked
   that a value's own id matched the target it was filed under. Nothing in
-  Ronin's code can produce a mismatch — every builder derives the target from
+  Wavelyne's code can produce a mismatch — every builder derives the target from
   the value — but **a `.ronin` file's operation log is untrusted and could**,
   leaving an entity that draws, plays, and that no later operation can address.
   ⛔ Closed now rather than after Phase 4 wires clips to the mixer.
@@ -3782,8 +3782,8 @@ reopen, and everything is exactly where it was.
 
   ⛔ **NO COMMAND IN THE SEAM COMMITS A PROJECT OPERATION.** `project_undo`,
   `project_redo`, `project_save` and the rest are all wired — but nothing in the
-  UI can *change* a project. The mixer's *Add track* goes to `ronin-audio`'s
-  `Mixer`, which is a different type from `ronin-project`'s `Track` and always
+  UI can *change* a project. The mixer's *Add track* goes to `wavelyne-audio`'s
+  `Mixer`, which is a different type from `wavelyne-project`'s `Track` and always
   was.
 
   **So in the shipped build:** Undo and Redo are permanently greyed out, the
@@ -3800,7 +3800,7 @@ reopen, and everything is exactly where it was.
   the gate: before ticking a Phase Gate, drive the phase's own demoable outcome
   through the shipped UI.**
 
-  ⚠ **`argv` was never wired**, so double-clicking a `.ronin` while Ronin is
+  ⚠ **`argv` was never wired**, so double-clicking a `.wavelyne` while Wavelyne is
   running does not open it. TASK-036A's Done block says *"wired at TASK-041"*
   and TASK-041 did not do it — a promise made in one task's record and dropped
   in the next.
@@ -3828,7 +3828,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
 *Layout* and *Motion*.
 
 - [x] **TASK-045B** — ⛔ **Make Phase 3 reachable: the mixer edits the PROJECT, and `argv` opens a file.**
-  Files: `src-tauri/src/main.rs`, `crates/ronin-app/src/session.rs`,
+  Files: `src-tauri/src/main.rs`, `crates/wavelyne-app/src/session.rs`,
   `src/state/mixer.ts`
   Notes: **Found 2026-08-26 by building the installer for the owner**, after
   Phase Gate 3 had already been ticked. ⛔ **Nothing in the UI commits a project
@@ -3836,8 +3836,8 @@ trimmed, split, faded, snapped, looped — at 60 fps.
   never appears, and the crash-recovery offer never appears — the journal is
   always empty. Phase 3's demoable outcome is unreachable from the application.
 
-  ⚠ **The mixer's `Add track` is `ronin_audio::mixer::Mixer`, not
-  `ronin_project::Track`**, and the two were never joined. That is the actual
+  ⚠ **The mixer's `Add track` is `wavelyne_audio::mixer::Mixer`, not
+  `wavelyne_project::Track`**, and the two were never joined. That is the actual
   work: a track is a project entity, the audio mixer is a *projection* of it,
   and the arrangement view needs exactly that relationship anyway.
 
@@ -3856,7 +3856,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
     application, Phase 3 is green in CI and unproven in the product.
 
 - [x] **TASK-045C** — ⛔ **Select a strip, and Delete removes that track.**
-  Files: `src/components/mixer/{MixerRack,ChannelStrip}.tsx`, `crates/ronin-app/src/mixer.rs`
+  Files: `src/components/mixer/{MixerRack,ChannelStrip}.tsx`, `crates/wavelyne-app/src/mixer.rs`
   Notes: **Owner's requirement, 2026-08-26.** Clicking a strip selects it;
   `Delete` removes the track through `Session::commit`, so it is one undo press
   and its clips go with it.
@@ -3946,7 +3946,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
 
 - [x] **TASK-045H** — ⛔ **The count-in: off by default, 3–5 seconds or 1–4 bars.**
   Files: `src/components/settings/RecordingSection.tsx`, `src/state/countIn.ts`,
-  `crates/ronin-audio/src/transport.rs`
+  `crates/wavelyne-audio/src/transport.rs`
   Notes: **Owner's requirement, 2026-08-26.** Off is the default: Record means
   record, on the press. A count-in is something a producer asks for.
 
@@ -3982,7 +3982,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
     - **KB-322 · At an interface scale above 100 %, drags misbehave and drawing slows** — **1 of 9** DAWs read: Live 9.2, 9.2.3. *Their fix:* work in device pixels throughout; cache scaled drawing. *Here:* check (`uiScale.ts`). *Fix in Wavelyne:* Interface maths in device pixels at every scale (`uiScale.ts`); vitests at 125 % and 175 %.
 
 - [x] **TASK-045A** — ⛔ **The playhead, and a timeline that extends to 120 minutes.**
-  Files: `src/components/arrangement/{Playhead,Timeline}.tsx`, `crates/ronin-project/src/length.rs`
+  Files: `src/components/arrangement/{Playhead,Timeline}.tsx`, `crates/wavelyne-project/src/length.rs`
   Notes: **Owner's requirement, 2026-08-25.** Two things TASK-045 did not say and
   both are load-bearing.
 
@@ -4017,7 +4017,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
   distinct by `--track-audio` / `--track-midi` **and** by shape.
 
 - [x] **TASK-047** — Clips drawn from their own content.
-  Files: `src/components/arrangement/Clip.tsx`, `crates/ronin-explorer/src/peaks.rs`
+  Files: `src/components/arrangement/Clip.tsx`, `crates/wavelyne-explorer/src/peaks.rs`
   Notes: Audio clips draw a real waveform from a cached peak file; MIDI clips
   draw their notes. ⚠ Peak generation happens off the UI and audio threads and
   is cached beside the project. Redraw on zoom must stay inside one frame — test
@@ -4075,12 +4075,12 @@ trimmed, split, faded, snapped, looped — at 60 fps.
 
   **What shipped:**
 
-  - **`ronin_app::drop`** — `kind_of`, `accepts`, and `plan`, which turns a
+  - **`wavelyne_app::drop`** — `kind_of`, `accepts`, and `plan`, which turns a
     decoded drag into **one `Gesture`**: four loops dropped together are one
     undo press. Files land **end to end**, not stacked on one tick.
   - **MIDI lands as notes on the PROJECT's grid.** A `.mid` written at 120 BPM
     dropped into a 174 BPM project covers the bars it covers *here* —
-    `ronin_explorer::smf` reads it, the same reader the browser previews with,
+    `wavelyne_explorer::smf` reads it, the same reader the browser previews with,
     and the seconds are converted against the project's tempo map.
   - **Empty ground makes the right kind of track, named after the file**; a
     wrong-kind drop on a lane **refuses and creates nothing**, which is this
@@ -4095,7 +4095,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
     would have landed a drop that happened over the detached mixer, using
     coordinates measured from a different window's corner.
 
-  ⚠ **Gates, each watched failing:** 16 in `ronin_app::drop`, 12 in
+  ⚠ **Gates, each watched failing:** 16 in `wavelyne_app::drop`, 12 in
   `arrangement/drop.test.ts`, 8 in `state/drop.test.ts`, and — the one that
   matters most — **4 in `dropwiring.test.tsx`, which renders the real
   `Timeline` and drives the real snapshot.** ⛔ Deleting the `takeDrop()` call
@@ -4110,7 +4110,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
   a file up in Explorer and let go of it over a window. `Live-To-Do.md` carries
   the rows.
 
-  Files: `crates/ronin-app/src/drop.rs`, `src-tauri/src/main.rs`, `src/state/drop.ts`, `src/components/arrangement/{dropTarget.ts,Timeline.tsx,draw.ts}`
+  Files: `crates/wavelyne-app/src/drop.rs`, `src-tauri/src/main.rs`, `src/state/drop.ts`, `src/components/arrangement/{dropTarget.ts,Timeline.tsx,draw.ts}`
   Notes: ⛔ **The history of this entry, kept because it is the argument for the
   design above.** It
   was marked done on a webview `onDragOver`/`onDrop` pair that **cannot fire**:
@@ -4136,7 +4136,7 @@ trimmed, split, faded, snapped, looped — at 60 fps.
     - **KB-304 · Importing the same file twice crashes** — **2 of 9** DAWs read: Live 8.3.1; REAPER 6.19. *Their fix:* share one source for identical files. *Here:* check. *Fix in Wavelyne:* One source per content hash on import (`intake.rs`); a test importing a file twice.
 
 - [x] **TASK-050** — Track groups and folders.
-  Files: `crates/ronin-audio/src/mixer.rs`, `src/components/arrangement/GroupTrack.tsx`
+  Files: `crates/wavelyne-audio/src/mixer.rs`, `src/components/arrangement/GroupTrack.tsx`
   Notes: A group is a real bus with its own device chain and fader, not a
   drawing convenience. Collapse shows a summary of the children's clips.
 
@@ -4185,13 +4185,13 @@ one undo press.
 Nothing in the interface committed a project operation, so Undo, Redo, the
 unsaved marker and the crash-recovery offer could never light up — Phase 3's
 demoable outcome was unreachable from the application. It is fixed
-*structurally*: `ronin_app::mixer::Projection` makes the engine's mixer a
+*structurally*: `wavelyne_app::mixer::Projection` makes the engine's mixer a
 **projection of the project's tracks**, every rack gesture names a `TrackId` and
 becomes an operation, and the engine re-reads. One direction, and there is no
 longer a path by which the two can disagree.
 
 ⚠ **`argv` is wired at last** — promised in TASK-036A's Done block and dropped at
-TASK-041. Double-clicking a `.ronin` opens it, both when Ronin is running and
+TASK-041. Double-clicking a `.wavelyne` opens it, both when Wavelyne is running and
 when it is not.
 
 ### ⛔ What the gates found that review did not
@@ -4200,7 +4200,7 @@ Four defects, each of a kind this project has a written lesson about:
 
 1. ⛔ **`placements_of` was O(every clip in the project), asked once per visible
    clip.** A screenful of a 400 000-clip project took **57 seconds**. Found by
-   `crates/ronin-app/tests/two_hundred_tracks.rs` — TASK-052's own gate, on its
+   `crates/wavelyne-app/tests/two_hundred_tracks.rs` — TASK-052's own gate, on its
    first run. Now `log n` from an index: **2.4 ms**.
 2. ⛔ **`content_end_tick` walked every clip** to answer one number the ruler
    asks for on every read — 22 ms at FR-013's size. Also indexed: **49 µs**.
@@ -4342,8 +4342,8 @@ session's history and fork it.
 **Reference sections:** `prd.md` §6 FR-017–FR-026, §8.4; Build Philosophy §10.
 
 - [x] **TASK-053A** — ⛔ **The scheduler reads the project's clips. An arrangement that PLAYS.**
-  Files: `crates/ronin-audio/src/{player,graph,mixer}.rs`,
-  `crates/ronin-app/src/mixer.rs`, `crates/ronin-explorer/src/peaks.rs`
+  Files: `crates/wavelyne-audio/src/{player,graph,mixer}.rs`,
+  `crates/wavelyne-app/src/mixer.rs`, `crates/wavelyne-explorer/src/peaks.rs`
   Notes: **Found at Phase Gate 4, 2026-08-26, and added at the owner's request.**
   Phase 4 draws clips, edits them, saves them and undoes them — and
   `Mixer::to_graph` builds the render plan from **channels only**. Nothing reads
@@ -4385,7 +4385,7 @@ session's history and fork it.
      (Build Philosophy § 3). A clip's samples come off a **disk**, which is all
      three. ⚠ So the player streams through a ring filled by a worker, exactly
      as `record.rs` drains one — and the counting allocator gate in
-     `crates/ronin-audio/tests/audio_thread.rs` must cover the new `process`
+     `crates/wavelyne-audio/tests/audio_thread.rs` must cover the new `process`
      path or this task is not done. **A file read in the callback is the single
      worst thing that could be added to this codebase.**
   2. ⛔ **The plan is built off the audio thread and handed over**, like every
@@ -4426,16 +4426,16 @@ session's history and fork it.
 
   Three pieces, one per crate, along the line the audio thread's one rule draws:
 
-  - `ronin_explorer::stream::Source` opens a `.wav` and decodes at a frame
+  - `wavelyne_explorer::stream::Source` opens a `.wav` and decodes at a frame
     offset. `read_at(from, out)` allocates nothing per read; `MAX_READ_FRAMES`
     bounds it. It calls `local_file` first, so the security guard covers this
     path too.
-  - `ronin_app::playback::Playback` is the worker. ⛔ **It plans under the
+  - `wavelyne_app::playback::Playback` is the worker. ⛔ **It plans under the
     project's lock and reads files without it** — `plan(&Project, &PlayerBank,
     frame)` is clip lookups and clones, `render(&[Wanted], &PlayerBank)` is the
     I/O. A worker holding `with_session` across a disk read would freeze the
-    window for as long as the disk took, and Ronin draws its own titlebar.
-  - `ronin_audio::player::PlayRing` is the lock-free ring, with a generation
+    window for as long as the disk took, and Wavelyne draws its own titlebar.
+  - `wavelyne_audio::player::PlayRing` is the lock-free ring, with a generation
     counter so a seek cannot be mistaken for a wrap, and `NodeKind::Player`
     drains it. The player is **per track**, so FR-013's 400 000 clips are still
     one node each way.
@@ -4454,14 +4454,14 @@ session's history and fork it.
   and this is the task that names it — it is carried to **TASK-055A**, where the
   audio clip editor makes it visible, and recorded in HANDOFF.
 
-  **Proven by** `crates/ronin-app/tests/an_arrangement_plays.rs`: five tests that
+  **Proven by** `crates/wavelyne-app/tests/an_arrangement_plays.rs`: five tests that
   assert the **samples in the device buffer**, not any of the joins. Removing the
   player node turns them red.
 
 
   ### ✅ THE TWO CARRIES ARE CLOSED — 2026-08-28
 
-  ⛔ **Sample-rate conversion is built.** `ronin_explorer::resample` — a stateless
+  ⛔ **Sample-rate conversion is built.** `wavelyne_explorer::resample` — a stateless
   polyphase windowed-sinc interpolator, behind `Source::open_at`, so everything
   past that door is in **session frames**. A 44.1 kHz file in a 48 kHz session
   played about 1.5 semitones sharp and 8.8 % short, and nothing said so.
@@ -4478,7 +4478,7 @@ session's history and fork it.
   bounds it, which is the case this task named: *"a one-tick source under a
   two-hour clip is ten million repetitions, and a file can ask for exactly that."*
 
-  ⛔ **And the MIDI note stream is built** — `ronin_audio::notes`, `plan_notes`,
+  ⛔ **And the MIDI note stream is built** — `wavelyne_audio::notes`, `plan_notes`,
   and `NodeKind::Instrument`. ⚠ **Keyed in SUBTICKS, not frames**: a note is an
   event on the musical timeline and the callback already knows where it is in
   subticks, so neither side needs a tempo map. Phase 7 replaces the silence at
@@ -4558,7 +4558,7 @@ session's history and fork it.
      `ProjectSettings`, thirteen kinds, `Chromatic` being how a producer turns
      the feature off. ⚠ `serde(default)` so a `.ronin` written before the
      field opens.
-  2. **The editor seam.** `ronin_app::editor` — `EditorView` is what the roll
+  2. **The editor seam.** `wavelyne_app::editor` — `EditorView` is what the roll
      draws, `EditorEdit` is every gesture, `editor_view`/`editor_edit` are the
      commands. Everything in ticks from the start of the **source**.
   3. **The roll.** Keyboard gutter, key rows, scale highlighting and folding,
@@ -4585,7 +4585,7 @@ session's history and fork it.
     - **KB-213 · Drawn notes: no minimum length, long notes snapped wrong, sounding twice, previews short or late** — **2 of 9** DAWs read: Reason 13.3; Ardour 5.4, 7.0, 8.10. *Their fix:* a minimum length; snap the end; one note-off; preview at once. *Here:* check. *Fix in Wavelyne:* A minimum note length; snapped ends; one note-off; an instant preview; vitests and Rust tests.
 
 - [x] **TASK-055A** — ⛔ **The audio clip editor, and the rule that decides which editor opens.**
-  Files: `src/components/editors/audio/*`, `crates/ronin-project/src/clip_edit.rs`
+  Files: `src/components/editors/audio/*`, `crates/wavelyne-project/src/clip_edit.rs`
   Notes: **Owner's requirement, 2026-08-25:** *"you should be able to edit each
   audio/MIDI file in your arrangement view individually with a piano roll editor
   or a waveform type of editor like Ableton's or FL Studio's, and it should be
@@ -4628,7 +4628,7 @@ session's history and fork it.
 
   Two commits: the panel and the routing rule, then the zoom, the handles and the
   file reads. `src/components/editors/audio/*`, `src/state/audioEditor.ts`,
-  `crates/ronin-app/src/editor.rs`, `crates/ronin-project/src/clip.rs`.
+  `crates/wavelyne-app/src/editor.rs`, `crates/wavelyne-project/src/clip.rs`.
 
   **Shipped:** the waveform at the clip's own zoom **down to the sample**
   (`audio_editor_window` reads the file below 256 frames per pixel, because the
@@ -4665,7 +4665,7 @@ session's history and fork it.
   1. **The clip loop plays, and there is a button for it** — see TASK-053A above.
      Both editors have it, on the same operation, because a pattern repeats
      exactly as a sample does.
-  2. **Transient markers.** `ronin_explorer::onsets` — rectified energy flux with
+  2. **Transient markers.** `wavelyne_explorer::onsets` — rectified energy flux with
      an adaptive threshold — and `editor::transients` asks it about a CLIP,
      answering in frames from the clip's own start. ⛔ **One detector**, which is
      why this was carried rather than half-built: TASK-094 calls the same one.
@@ -4675,7 +4675,7 @@ session's history and fork it.
      now a statement of fact rather than a warning.
 
 - [x] **TASK-056** — Note transforms.
-  Files: `crates/ronin-project/src/transform.rs`
+  Files: `crates/wavelyne-project/src/transform.rs`
   Notes: Invert, reverse, stretch, legato, quantize (with strength and swing),
   humanize, transpose-to-scale. **Each is one undo step.** ⛔ Generation writes
   on the grid and feel is applied after — `transform` then `humanize`, in that
@@ -4732,7 +4732,7 @@ session's history and fork it.
   in playback.
 
 - [x] **TASK-058** — Automation lanes.
-  Files: `src/components/editors/automation/*`, `crates/ronin-audio/src/automation.rs`
+  Files: `src/components/editors/automation/*`, `crates/wavelyne-audio/src/automation.rs`
   Notes: Every parameter, including hosted-plugin parameters. Draw, pencil,
   line, curve tools; read / write / latch / touch modes; per-point curve
   handles. Automation is sample-accurate at the audio thread and is **read**,
@@ -4742,7 +4742,7 @@ session's history and fork it.
 
   ### ✅ DONE — 2026-08-28
 
-  `crates/ronin-project/src/automation.rs`, `crates/ronin-audio/src/automation.rs`,
+  `crates/wavelyne-project/src/automation.rs`, `crates/wavelyne-audio/src/automation.rs`,
   `src/components/editors/automation/`.
 
   ⛔ **SAMPLE-ACCURATE, AND THE SPAN IS WHAT MAKES IT SO.** `RenderPlan::set_span`
@@ -4777,7 +4777,7 @@ session's history and fork it.
     - **KB-162 · A send's automation is wrong at its first point after reloading** — **1 of 9** DAWs read: Studio One 4.x. *Their fix:* restore the lane before playback reads it. *Here:* check. *Fix in Wavelyne:* Restore lanes before playback reads them; a reload test.
 
 - [x] **TASK-059** — Comping with take lanes.
-  Files: `crates/ronin-project/src/takes.rs`, `src/components/editors/comp/*`
+  Files: `crates/wavelyne-project/src/takes.rs`, `src/components/editors/comp/*`
   Notes: Record repeatedly into take lanes; choose per region with a drag;
   crossfades at the seams; the comp is one undo step. Swipe-to-comp must work
   during playback.
@@ -4785,7 +4785,7 @@ session's history and fork it.
 
   ### ✅ DONE — 2026-08-28
 
-  `crates/ronin-project/src/takes.rs`, `crates/ronin-app/src/playback.rs`,
+  `crates/wavelyne-project/src/takes.rs`, `crates/wavelyne-app/src/playback.rs`,
   `src/components/editors/comp/`.
 
   ⛔ **A COMP IS A LIST OF CHOICES, NOT A COPY.** Every take stays where it was
@@ -4807,7 +4807,7 @@ session's history and fork it.
     - **KB-200 · Editing a clip in a take lane moves the track's automation** — **1 of 9** DAWs read: Cakewalk 2019.07. *Their fix:* take-lane edits leave track automation alone. *Here:* check. *Fix in Wavelyne:* Take-lane edits leave track automation alone; a test.
 
 - [x] **TASK-060** — **Shadow Takes** (FR-019).
-  Files: `crates/ronin-project/src/takes.rs`
+  Files: `crates/wavelyne-project/src/takes.rs`
   Notes: Unchosen takes are **never deleted** — they collapse into a ghost lane
   and survive save/reload indefinitely. The only way to lose one is an explicit
   *Delete take* on that specific take. Size is bounded by telling the user what
@@ -4826,7 +4826,7 @@ session's history and fork it.
   `ShadowTakes.tsx` draws the ghost lane, and the takes survive save and reload.
 
 - [x] **TASK-061** — **The Cut** (FR-020).
-  Files: `src/components/editors/blade/*`, `crates/ronin-project/src/cut.rs`
+  Files: `src/components/editors/blade/*`, `crates/wavelyne-project/src/cut.rs`
   Notes: A blade stroke across the arrangement splits **every clip it crosses**
   at the exact intersection, and the stroke's angle sets the crossfade slope —
   steep is a hard cut, shallow is a long blend. A live readout shows the
@@ -4838,7 +4838,7 @@ session's history and fork it.
 
   ### ✅ DONE — 2026-08-28
 
-  `crates/ronin-project/src/cut.rs`, `src/components/editors/blade/`.
+  `crates/wavelyne-project/src/cut.rs`, `src/components/editors/blade/`.
 
   ⛔ **The stroke's ANGLE is the crossfade.** `angle_of` is `dx.atan2(dy.abs())`
   — steep is a hard cut, shallow is a long blend — and the live readout says the
@@ -4855,7 +4855,7 @@ session's history and fork it.
   horizontal-stroke guard that could only be reached on a **collapsed** row.
 
 - [x] **TASK-062** — **Kata** — reusable automation shapes (FR-023).
-  Files: `crates/ronin-project/src/kata.rs`, `src/components/editors/kata/*`
+  Files: `crates/wavelyne-project/src/kata.rs`, `src/components/editors/kata/*`
   Notes: A drawn curve becomes a named object with a length in beats or bars, a
   sync mode, and per-stamp amount and variance. Editing the shape updates every
   stamp. Stamps are references, not copies — assert that in a test, because a
@@ -4865,7 +4865,7 @@ session's history and fork it.
 
   ### ✅ DONE — 2026-08-28
 
-  `crates/ronin-project/src/kata.rs`.
+  `crates/wavelyne-project/src/kata.rs`.
 
   ⛔ **A stamp is a REFERENCE, not a copy** — the thing this task's own notes said
   to assert, because a copy-on-stamp implementation looks identical until the
@@ -4880,7 +4880,7 @@ session's history and fork it.
   being divided by 32 767.
 
 - [x] **TASK-063** — **Session Rewind** and **Branch** (FR-024).
-  Files: `src/components/history/SessionRewind.tsx`, `crates/ronin-project/src/rewind.rs`
+  Files: `src/components/history/SessionRewind.tsx`, `crates/wavelyne-project/src/rewind.rs`
   Notes: A second timeline over the operation log. Scrubbing rebuilds project
   state by replaying to a Lamport stamp — with periodic snapshots so scrubbing
   10,000 operations stays interactive rather than replaying from zero. **Branch**
@@ -4891,7 +4891,7 @@ session's history and fork it.
 
   ### ✅ DONE — 2026-08-28
 
-  `crates/ronin-project/src/rewind.rs`, `src/components/history/SessionRewind.tsx`.
+  `crates/wavelyne-project/src/rewind.rs`, `src/components/history/SessionRewind.tsx`.
 
   ⛔ **SCRUBBING IS A VIEW.** `replay_to` builds a NEW project and hands back only
   its arrangement; the log and the producer's own session are untouched. § F-10's
@@ -4911,7 +4911,7 @@ session's history and fork it.
 
 - [x] **TASK-063A** — ⛔ **Detachable panels — FR-008, and it had no task.**
   Files: `src/components/layout/{Region,DetachButton}.tsx`, `src/state/panels.ts`,
-  `src-tauri/src/main.rs`, `crates/ronin-app/src/store.rs`
+  `src-tauri/src/main.rs`, `crates/wavelyne-app/src/store.rs`
   Notes: **Owner's request, 2026-08-26.** ⚠ **`prd.md` FR-008 is P1 and has
   been since before Phase 1** — *"Multi-window — editors, mixer and room
   detachable to a second display"* — and Phase 1 listed it as a reference
@@ -4950,7 +4950,7 @@ session's history and fork it.
     frame rate, so two windows are two drains of the same bank. Measure it.
   - ⚠ Theme, locale and reduced-motion must be applied per window at creation,
     or a detached panel opens in the wrong theme for one frame.
-  - ⚠ A detached window needs its own titlebar — Ronin is borderless, so it
+  - ⚠ A detached window needs its own titlebar — Wavelyne is borderless, so it
     inherits the same custom controls, and the drag region rules with them.
   - ⛔ **CLOSING A DETACHED WINDOW HIDES IT. IT IS NEVER DESTROYED.** Owner's
     rule, 2026-08-26, and it replaces an earlier note in this task that said
@@ -4990,7 +4990,7 @@ session's history and fork it.
 
   ### ✅ DONE — 2026-08-28
 
-  `src-tauri/src/main.rs`, `crates/ronin-app/src/window.rs`, `src/state/panels.ts`,
+  `src-tauri/src/main.rs`, `crates/wavelyne-app/src/window.rs`, `src/state/panels.ts`,
   `src/state/across.ts`, `src/state/windows.ts`,
   `src/components/layout/{PanelWindow,regionContent}.tsx`.
 
@@ -5168,7 +5168,7 @@ from Task Manager without losing the project.
   `mda` files stay BSD-like). This task does not go away; it gets much shorter —
   read the `LICENSE` inside the **pinned SDK revision**, record it verbatim, and
   ⛔ **record the trademark terms separately.** MIT covers the code and not the
-  name: calling Ronin VST-compatible and showing the VST logo are still
+  name: calling Wavelyne VST-compatible and showing the VST logo are still
   Steinberg's to permit.
 
   ✅ **CLOSED 2026-08-28 — `docs/legal/vst3-sdk.md`.** The **MIT License**,
@@ -5181,7 +5181,7 @@ from Task Manager without losing the project.
   name. `prd.md` § 15 Q1 and `ATTRIBUTION.md` Q1 are both closed.
 
 - [x] **TASK-066** — The `Device` abstraction that stock and hosted plugins both implement.
-  Files: `crates/ronin-host/src/device.rs`
+  Files: `crates/wavelyne-host/src/device.rs`
   Notes: Written **before** either implementation, and proven against a hosted
   plugin first — an interface designed only against our own code will not
   survive somebody else's. Parameters, state, latency reporting, bus layouts,
@@ -5207,8 +5207,8 @@ from Task Manager without losing the project.
     - **KB-237 · Pitched samples lose their highs** — **1 of 9** DAWs read: Reason 4.0.1, 5.0.1. *Their fix:* high-quality interpolation by default. *Here:* check. *Fix in Wavelyne:* High-quality interpolation by default; a frequency-response test.
     - **KB-238 · A sidechain input is silent when the main input is** — **1 of 9** DAWs read: Bitwig 3.3. *Their fix:* process the sidechain regardless. *Here:* check. *Fix in Wavelyne:* Process a sidechain with a silent main input; a test.
 
-- [x] **TASK-067** — `ronin-hostproc`: the sandbox binary.
-  Files: `crates/ronin-hostproc/src/main.rs`
+- [x] **TASK-067** — `wavelyne-hostproc`: the sandbox binary.
+  Files: `crates/wavelyne-hostproc/src/main.rs`
   Notes: One process per plugin instance. Audio crosses by shared-memory ring;
   control by a command channel. Restricted working directory, no elevation. ⛔
   A crash here is a greyed-out device with a *Reload* button and a name — never
@@ -5221,7 +5221,7 @@ from Task Manager without losing the project.
   not the cost and would cost the property that makes it safe — **a pipe closes
   when the child dies**. ⛔ It would also be a third `unsafe` site, and the
   workspace manifest says a third site is a conversation rather than an edit.
-  ⛔ `crates/ronin-hostproc/tests/the_real_sandbox.rs` drives the **shipped
+  ⛔ `crates/wavelyne-hostproc/tests/the_real_sandbox.rs` drives the **shipped
   binary** over a real pipe: it answers, it names a plugin that is not there, it
   refuses a hostile block and survives, and killing it from outside greys the
   device out while the audio path keeps rendering silence.
@@ -5229,7 +5229,7 @@ from Task Manager without losing the project.
     - **KB-073 · A plugin crash takes the engine down or leaves a stray process** — **5 of 9** DAWs read: Bitwig 2.5, 5.2; Cakewalk 2021.01; Live 8.2.7, 10.1.2, 10.1.9, 11.1, 11.1.5, 11.2, 12.1.5, 12.3.1, 12.3.5, 12.4; REAPER 6.67; FL Studio 20.9, 21.2.2, 21.2.3, 21.2.99, 24.0.99, 24.2.99, 25.2.3. *Their fix:* run plugins in their own process; clean up on crash. *Here:* prevented: the sandbox (TASK-067). *Fix in Wavelyne:* Already the sandbox (TASK-067); keep its crash tests.
 
 - [x] **TASK-068** — CLAP hosting.
-  Files: `crates/ronin-host/src/clap.rs`
+  Files: `crates/wavelyne-host/src/clap.rs`
   Notes: `clack-host` (MIT, pure Rust). Params, state, note ports, transport,
   latency, GUI. This is the easier of the two and it is written first so the
   `Device` abstraction is exercised before the C++ bridge lands.
@@ -5240,7 +5240,7 @@ from Task Manager without losing the project.
   argued against a real format before the second one landed.
 
 - [x] **TASK-069** — VST3 hosting. ⚠ **The binding is an open decision again — read this before starting.**
-  Files: `crates/ronin-host/src/vst3.rs` (and `vst3-bridge/`, `build.rs`, only if the bridge survives)
+  Files: `crates/wavelyne-host/src/vst3.rs` (and `vst3-bridge/`, `build.rs`, only if the bridge survives)
   Notes: The surface either way is small and audited — component instantiation,
   bus activation, `process`, parameter get/set, state get/set, editor attach —
   and the SDK revision is pinned exactly with the reason in the manifest.
@@ -5265,7 +5265,7 @@ from Task Manager without losing the project.
   whose `src/bindings.rs` ships pre-generated with `build = false`. ⛔ **There
   is no C++ in this repository**: no SDK vendored, no toolchain in the build,
   none on three runners, none in the README. Five COM objects are implemented on
-  Ronin's side — `IHostApplication`, `IComponentHandler`, `IBStream`,
+  Wavelyne's side — `IHostApplication`, `IComponentHandler`, `IBStream`,
   `IParameterChanges`/`IParamValueQueue` and `IEventList`.
   ⛔ **The class id is passed as sixteen RAW BYTES.** It went through
   `CString::new` first, which refuses an interior nul — and about six TUIDs in
@@ -5291,13 +5291,13 @@ from Task Manager without losing the project.
     - **KB-339 · A missing plugin's automation loses its parameter names** — **1 of 9** DAWs read: REAPER 6.65. *Their fix:* store parameter names with the automation in the project. *Here:* check. *Fix in Wavelyne:* Parameter names saved with automation; a test that loads a project whose plugin is missing.
 
 - [x] **TASK-070** — The plugin scanner.
-  Files: `crates/ronin-host/src/scan.rs`, `src/components/explorer/PluginsTab.tsx`
+  Files: `crates/wavelyne-host/src/scan.rs`, `src/components/explorer/PluginsTab.tsx`
   Notes: Runs in a throwaway process with a per-plugin timeout and a blocklist
   for anything that crashed the scanner twice. ⛔ The UI never blocks — the scan
   reports progress by name and the user can work while it runs. Results cached
   with a path + mtime + size key.
 
-  ✅ **BUILT.** A throwaway `ronin-hostproc --describe` per file, with a
+  ✅ **BUILT.** A throwaway `wavelyne-hostproc --describe` per file, with a
   fifteen-second timeout, a blocklist at two failures, progress reported **by
   name**, and a cache keyed on path + mtime + size. ⛔ **A bundle is not
   descended into** — a `.vst3` is a directory, and walking inside it offers the
@@ -5312,7 +5312,7 @@ from Task Manager without losing the project.
     - **KB-337 · Two plugins with the same id: one hides the other, or both are listed twice** — **1 of 9** DAWs read: REAPER 6.58, 6.59. *Their fix:* key the plugin list by id and path; show both, marked, and let the user choose. *Here:* check. *Fix in Wavelyne:* The scan list keyed by id and path; a test with two fixture plugins sharing an id.
 
 - [x] **TASK-070A** — ⛔ **Plugin scan paths: the defaults, and up to five of the user's own.**
-  Files: `src/components/settings/PluginsSection.tsx`, `crates/ronin-host/src/paths.rs`
+  Files: `src/components/settings/PluginsSection.tsx`, `crates/wavelyne-host/src/paths.rs`
   Notes: **Owner's requirement, 2026-08-25.** TASK-070 builds the scanner; this
   decides *where it looks*, and without it the scanner has nothing to scan.
 
@@ -5348,7 +5348,7 @@ from Task Manager without losing the project.
   ⛔ **Rescan means every path, every time** — the defaults that are enabled and
   every user folder — with the same progress reporting and the same blocklist
   TASK-070 defines. ⚠ A rescan that only walked the folder that changed is the
-  optimisation that makes "I moved my plugins and Ronin still cannot find them"
+  optimisation that makes "I moved my plugins and Wavelyne still cannot find them"
   a support question; the cache key is already path + mtime + size, so a full
   walk of an unchanged folder is cheap and is the honest default.
 
@@ -5366,14 +5366,14 @@ from Task Manager without losing the project.
     - **KB-307 · Choosing a drive's root or a system folder as a plugin folder crashes the scan** — **2 of 9** DAWs read: Live 8.2.5; REAPER 6.44, 6.46. *Their fix:* refuse system roots; scan only plugin files. *Here:* check (`paths.rs` refuses five-plus folders; roots to check). *Fix in Wavelyne:* `paths.rs` refuses system roots; a test.
 
 - [x] **TASK-071** — Plugin editors as native child windows.
-  Files: `crates/ronin-host/src/editor.rs`
-  Notes: The plugin's own window, parented to a Ronin window, position remembered
+  Files: `crates/wavelyne-host/src/editor.rs`
+  Notes: The plugin's own window, parented to a Wavelyne window, position remembered
   per project. HiDPI and per-monitor scaling handled explicitly — this is where
   hosts usually get it wrong.
 
   ⚠ **PARTLY BUILT, and the part that is not is named here rather than left to
   be discovered.** ✅ The plugin's window is created in the sandbox and parented
-  to a Ronin window; the size it reports crosses the seam; the placement is
+  to a Wavelyne window; the size it reports crosses the seam; the placement is
   clamped to the displays that are **actually plugged in**, so a window
   remembered on a monitor that has been unplugged comes back rather than being
   unreachable; and HiDPI is handled in **one** place, with the units each format
@@ -5392,7 +5392,7 @@ from Task Manager without losing the project.
     - **KB-302 · Moving or deleting a plugin while its window is open crashes** — **3 of 9** DAWs read: Live 8.4.2, 9.0.5, 11.3.20; REAPER 6.36; FL Studio 20.5, 21.2. *Their fix:* close or re-parent the window before the plugin moves or goes. *Here:* check. *Fix in Wavelyne:* `hostwindow.rs`: close or re-parent the plugin's window before a move or delete; a sandbox fixture test.
 
 - [x] **TASK-071A** — ⛔ **The device rack — a card per plugin, per lane.**
-  Files: `src/components/devices/{DeviceRack,DeviceCard,ChainDropTarget}.tsx`, `crates/ronin-project/src/chain.rs`
+  Files: `src/components/devices/{DeviceRack,DeviceCard,ChainDropTarget}.tsx`, `crates/wavelyne-project/src/chain.rs`
   Notes: **Owner's question, 2026-08-25:** *"are you going to have individual
   cards for the VST3/CLAP plugins / MIDI effects / audio effects that are added
   per the lane, like what Ableton has, so you can actually see what plugins you
@@ -5448,7 +5448,7 @@ from Task Manager without losing the project.
   Rust and carried on the rack.
 
 - [x] **TASK-072** — Plugin-delay compensation, graph-wide.
-  Files: `crates/ronin-audio/src/pdc.rs`
+  Files: `crates/wavelyne-audio/src/pdc.rs`
   Notes: Includes latency reported from inside sandboxes. ⛔ Verified by a **null
   test**: the same signal through a latency-reporting plugin and around it must
   cancel to silence. That test is the only proof that counts.
@@ -5471,7 +5471,7 @@ from Task Manager without losing the project.
     - **KB-338 · Delay-compensation lines start with stale audio** — **1 of 9** DAWs read: REAPER 6.57, 6.71. *Their fix:* zero every compensation delay line when it is made and at play start. *Here:* check. *Fix in Wavelyne:* Compensation delay lines zeroed at creation and play start; a test that starts playback twice.
 
 - [x] **TASK-073** — Missing-plugin placeholders.
-  Files: `crates/ronin-host/src/identity.rs`
+  Files: `crates/wavelyne-host/src/identity.rs`
   Notes: A device the machine does not have becomes a named placeholder that
   **keeps its state and its automation** and offers *Locate…*. Losing state
   because a plugin moved is unacceptable.
@@ -5484,7 +5484,7 @@ from Task Manager without losing the project.
   **verifies** the file before it binds and names both plugins when it refuses.
 
 - [x] **TASK-074** — Freeze and bounce-in-place.
-  Files: `crates/ronin-audio/src/freeze.rs`
+  Files: `crates/wavelyne-audio/src/freeze.rs`
   Notes: Freezing releases the plugin sandboxes for that track — which is the
   whole point on a machine that is running out of cores.
 
@@ -5508,7 +5508,7 @@ from Task Manager without losing the project.
   favourite plugin loads — `Live-To-Do.md` carries that matrix.
 
   ✅ **BUILT, in two halves.** ⛔ The half that needs no plugin runs on **every**
-  CI runner and drives the **shipped** `ronin-hostproc` over a real pipe: it
+  CI runner and drives the **shipped** `wavelyne-hostproc` over a real pipe: it
   answers, it names a plugin that is not there, it refuses a hostile block
   without dying, and it describes a non-plugin without crashing.
   ⚠ **Nothing is downloaded.** A build that fetches an executable and runs it is
@@ -5734,9 +5734,9 @@ from Task Manager without losing the project.
 
   ⚠ **The lesson is about the METHOD, not the types.** `rustup` already had the
   Linux and macOS standard libraries on this machine, so
-  `cargo clippy -p ronin-host --features hosting --target x86_64-apple-darwin`
-  would have found all nine in ninety seconds — and `ronin-host` and
-  `ronin-hostproc` cross-check cleanly because neither links `cpal`. ⛔ **Any
+  `cargo clippy -p wavelyne-host --features hosting --target x86_64-apple-darwin`
+  would have found all nine in ninety seconds — and `wavelyne-host` and
+  `wavelyne-hostproc` cross-check cleanly because neither links `cpal`. ⛔ **Any
   future phase that touches a C ABI should run that before pushing**: it is the
   one class of defect where "green here" carries no information at all about
   there.
@@ -5756,7 +5756,7 @@ from Task Manager without losing the project.
 
 ## Phase 7: Its own sound — stock instruments and effects  ·  rung `v0.3.0` (2 of 2)
 
-**Goal:** Ronin makes a good noise with nothing installed.
+**Goal:** Wavelyne makes a good noise with nothing installed.
 **Demoable outcome:** a full track written and mixed using only stock devices,
 in both themes, with every knob showing what it does.
 
@@ -5766,7 +5766,7 @@ The six that remain are `Quarry`, `Herald`, `Bevel`, `Outpost`, `Ember` and
 `Salvage`; each is blocked on a seam rather than on DSP, and `CHANGELOG.md`
 names what each is waiting for. ⚠ The roster's own honest number is
 `registry::implemented_count()`, and
-`crates/ronin-app/tests/the_public_claims_match_the_roster.rs` now fails if
+`crates/wavelyne-app/tests/the_public_claims_match_the_roster.rs` now fails if
 `README.md` or `CHANGELOG.md` disagrees with it.
 
 **Phase prompt:**
@@ -5781,7 +5781,7 @@ names what each is waiting for. ⚠ The roster's own honest number is
 THE CHECKBOXES.** Added 2026-08-26 on the owner's instruction — *"i need to have
 as many stock plugins as ableton does as well"*, *"i do not want the 'Same'
 stock plugins … i want my own unique one's just as many though and with their
-own names relating to 'Freally Ronin'"*, and *"ensure that they are detailed and
+own names relating to 'Freally Wavelyne'"*, and *"ensure that they are detailed and
 with ULTRA-REALISTIC knobs and devices"*.
 
 | File | What it owns | Count |
@@ -5796,8 +5796,8 @@ between 75 devices that read as one product and 75 that read as a folder.
 
 ▶ **The count, done honestly: 75 stock devices against Live 12.4.3 Suite's 80**,
 and the whole gap is Live's legacy shelf — eight superseded devices it carries
-for project compatibility and Ronin has no reason to ship. On devices a producer
-would actually reach for, Ronin is ahead: 45 audio effects **of which 17 exist
+for project compatibility and Wavelyne has no reason to ship. On devices a producer
+would actually reach for, Wavelyne is ahead: 45 audio effects **of which 17 exist
 nowhere else**, 16 note devices against 14, and an instrument set on 975
 modelled instruments rather than twelve engines.
 
@@ -5810,7 +5810,7 @@ compressor; it is a category no plugin format can enter.
 
 - [x] **TASK-077** — Import the synth core as `synth/`, unchanged.
   ⛔ **Done.** `synth/` is imported and `the_synth_is_not_forked` compares it byte for byte against `Freally MIDI Master`'s copy. ⚠ One change has been made **upstream and here together** — `SynthEngine::prime`, which builds a voice's modelled state off the audio thread; without it the ninth simultaneous note allocated in the render callback, in both products. ⛔ **One import, not two.**
-  Files: `synth/`, `crates/ronin-dsp/src/instruments/secretarium.rs`
+  Files: `synth/`, `crates/wavelyne-dsp/src/instruments/secretarium.rs`
   Notes: The DSP core is host-agnostic already — that was the point of how it was
   written. It arrives as a crate and is wrapped as a `Device`; ⛔ do not fork or
   rewrite it, and keep it buildable as its own standalone plugin so fixes flow
@@ -5826,7 +5826,7 @@ compressor; it is a category no plugin format can enter.
   differ, and **every difference is line-wrapping. Not one token differs.**
 
   ⚠ **So "bring over Freally MIDI Master" and "bring over Freally Secretarium"
-  are the same act.** Ronin lifts this crate **once** and gets every factory
+  are the same act.** Wavelyne lifts this crate **once** and gets every factory
   instrument in it — piano, vocal, wind, reed, bowed, modal, percussion,
   worldperc, drummachine, string voice, impact, resonator, wavetable and the
   rest. Importing "both" would be importing the same 32k lines twice under two
@@ -5837,7 +5837,7 @@ compressor; it is a category no plugin format can enter.
   code *already adapted to a Freally workspace*: rustfmt'd to the shared config,
   and carrying the documented scoped `#![allow]` block that lets 32k lines of
   imported DSP pass `cargo clippy -D warnings` without giving our own code any
-  slack. Ronin runs the same gate, so that integration work is already done and
+  slack. Wavelyne runs the same gate, so that integration work is already done and
   redoing it from the origin would be re-deriving it.
 
   ⚠ **Freally Secretarium stays the upstream for changes.** A DSP fix goes to
@@ -5848,15 +5848,15 @@ compressor; it is a category no plugin format can enter.
   ▶ **AND THE CRATE IS ABOUT TO GET MUCH LARGER — 2026-08-26.** `Freally MIDI
   Master`'s **Phase 4.8** takes this same crate from 13 engines to **37** and
   from 225 instruments to **975**, which is **1,614,600 factory presets and
-  still not one file on disk**. ⛔ Ronin gets every one of them **by importing
-  once**, exactly as this task already says — there is no Ronin instrument-DSP
-  work and there must never be. `docs/build-instruments-prompts.md` is the Ronin
+  still not one file on disk**. ⛔ Wavelyne gets every one of them **by importing
+  once**, exactly as this task already says — there is no Wavelyne instrument-DSP
+  work and there must never be. `docs/build-instruments-prompts.md` is the Wavelyne
   side of it and it authors no DSP: it covers the browser tree, the category
   tags, the rack library and the three ways a DAW can *undo* an instrument's
   realism.
   ⚠ **If Phase 7 arrives before that phase has landed, import what exists and do
   not wait.** The crate is the same crate at 225 instruments or at 975 and the
-  count is not a Ronin dependency. What must never happen is Ronin authoring the
+  count is not a Wavelyne dependency. What must never happen is Wavelyne authoring the
   missing ones itself to get ahead — which is precisely the fork this task
   exists to prevent, arriving through a door marked "just these few".
 
@@ -5866,7 +5866,7 @@ compressor; it is a category no plugin format can enter.
   its `mod.rs` that carries no module declarations.
   `the_factory_library_is_not_forked` re-derives that slice and fails naming the
   line; `style_sound`, `palette` and `user` stayed behind and a fourth test fails
-  if one appears. Files: `factory/`, `crates/ronin-dsp/src/secretarium.rs`.
+  if one appears. Files: `factory/`, `crates/wavelyne-dsp/src/secretarium.rs`.
 
   ▶ **The roster was 197 and the reason is worth keeping.** It **walked** each
   engine's `Kind::ALL`, so it could only see instruments a modelled engine names
@@ -5901,8 +5901,8 @@ compressor; it is a category no plugin format can enter.
   kits"* narrowing was reversed the same day: *"don't forget the 'Drum Packs' and
   'Drum One Shots' libraries … so that way i can have an actual good 'Drum'
   library for my app"*. Eleven kits and 407 CC0 one-shots are bundled — see
-  `crates/ronin-dsp/src/kits.rs`, which records why the **audio** was copied and
-  the generator was not (`kitgen` draws from ChaCha8 and Ronin's `rng` is
+  `crates/wavelyne-dsp/src/kits.rs`, which records why the **audio** was copied and
+  the generator was not (`kitgen` draws from ChaCha8 and Wavelyne's `rng` is
   SplitMix64, so a port would ship different drums under the same names). ⛔ Loops
   are still out.
 
@@ -5922,16 +5922,16 @@ compressor; it is a category no plugin format can enter.
 
   | What | Where today | Move |
   |---|---|---|
-  | DSP engines | `synth/` | ✅ nothing to do — Ronin already imports it |
+  | DSP engines | `synth/` | ✅ nothing to do — Wavelyne already imports it |
   | `Instrument::ALL` — the 248 | `plugin/src/synth/presets/taxonomy.rs` | ⛔ extract |
   | Instrument → engine + per-kind wiring | `…/engine_map.rs` | ⛔ extract |
   | Preset generation, articulation, tone | `…/generator.rs`, `articulation.rs`, `tone.rs` | ⛔ extract |
   | `timbreHint` → instrument | `…/timbre.rs` | ⛔ extract |
   | ⚠ Style→sound mapping (the one part that DOES read models) | `…/style_sound.rs` | **leave in the plugin** — it is the artists/producers half Mike excluded |
 
-  **Do it by moving `plugin/src/synth/presets/` into the `synth` crate** (or a sibling crate beside it that both import). Then Freally MIDI Master and Ronin build the same 248 instruments from one source, and **410,688 presets cost zero bytes on disk in both** — they are a pure function of `PresetId`.
+  **Do it by moving `plugin/src/synth/presets/` into the `synth` crate** (or a sibling crate beside it that both import). Then Freally MIDI Master and Wavelyne build the same 248 instruments from one source, and **410,688 presets cost zero bytes on disk in both** — they are a pure function of `PresetId`.
 
-  ⛔ **The two alternatives are already forbidden by this roadmap.** Re-deriving the catalogue in Ronin is *"writing a violin twice"*; depending on `plugin` pulls `nih-plug`, `wry`, `symphonia` and the compiled-in dataset, which `link/Cargo.toml` refuses for exactly that reason.
+  ⛔ **The two alternatives are already forbidden by this roadmap.** Re-deriving the catalogue in Wavelyne is *"writing a violin twice"*; depending on `plugin` pulls `nih-plug`, `wry`, `symphonia` and the compiled-in dataset, which `link/Cargo.toml` refuses for exactly that reason.
 
   ⚠ **The counts in TASK-077 are stale.** It says 225 going to 975. Freally MIDI Master shipped **248** on 2026-09-01 (225 + 20 drum-machine voices + SoloStrings, Whistle, CelestaBar). Import what exists; no number here is a target.
 
@@ -5949,7 +5949,7 @@ compressor; it is a category no plugin format can enter.
 
 - [x] **TASK-078** — The sampler.
   ⛔ **Done.** `Flint` and `Armory`, over one pooled voice allocator with band-limited reads (`sample::read_scaled`) and a real filter envelope. `Armory`'s 128×128 key-by-velocity table is built off the audio thread, so a note costs one index.
-  Files: `crates/ronin-dsp/src/instruments/sampler.rs`
+  Files: `crates/wavelyne-dsp/src/instruments/sampler.rs`
   Notes: Multi-sample, round-robin, velocity layers, loop points, per-voice
   filter and envelopes. Decoding is `symphonia`, off the audio thread; band-
   limited rate conversion is `rubato`, also off the audio thread, **once**, at
@@ -5959,21 +5959,21 @@ compressor; it is a category no plugin format can enter.
 
 - [x] **TASK-079** — The drum sampler.
   ⛔ **Done.** `Hammer` and `Bench` — sixteen pads, choke groups faded rather than cut, and a pitch envelope that starts the head fast and settles it.
-  Files: `crates/ronin-dsp/src/instruments/drumkit.rs`
+  Files: `crates/wavelyne-dsp/src/instruments/drumkit.rs`
   Notes: Pads, choke groups, per-pad pitch/filter/envelope/pan/level, drag a
   sample onto a pad from the File Explorer.
   **Build spec:** `build-stock-plugins-prompts.md` § 2 — `Bench` (pad grid), `Hammer` (single pad), and `Skin`/`Bronze`/`Sideband`, the nine **modelled** drum voices. ⛔ Modelled, not sampled: batch SP-02.
 
 - [x] **TASK-080** — The effect rack, part 1: EQ, compressor, limiter, gate, utility.
   ⛔ **Done.** All of it, and part 2 with it — the twenty-eight core effects are built.
-  Files: `crates/ronin-dsp/src/fx/{eq,comp,limiter,gate,utility}.rs`
+  Files: `crates/wavelyne-dsp/src/fx/{eq,comp,limiter,gate,utility}.rs`
   Notes: EQ with a draggable curve and spectrum behind it. Compressor with a
   real gain-reduction meter and a transfer curve. ⛔ Every meter obeys §5.
   **Build spec:** `build-audio-midi-prompts.md` § 2.1 — `Whetstone`, `Hilt`, `Temper`, `Vise`, `Weld`, `Strata`, `Parry`, `Ceiling`, `Stance`. Batches AM-B1, AM-B2. ⛔ AM-A1 (shared DSP primitives) and AM-A3 (the metering layer) come first, or this batch builds its own oversampler and its own analyser and then there are two of each.
 
 - [x] **TASK-080A** — ⛔ **Stock note devices — the category that was missing entirely.**
   ⛔ **Done, all sixteen.** The last two needed seams: `Yield` a cross-track pitch-occupancy publication, `Press` three new `NoteMessage` variants for MPE.
-  Files: `crates/ronin-dsp/src/note/*`, `crates/ronin-project/src/chain.rs`
+  Files: `crates/wavelyne-dsp/src/note/*`, `crates/wavelyne-project/src/chain.rs`
   Notes: **Owner's question, 2026-08-25.** ⚠ **MIDI effects did not exist
   anywhere in this project's specification** — not in FR-043 (audio effects
   only), not in FR-044 (instruments), and not in `Device.kind`, which read
@@ -6007,7 +6007,7 @@ compressor; it is a category no plugin format can enter.
 
 - [x] **TASK-081** — The effect rack, part 2: saturation, chorus, phaser, flanger, delay, reverb, filter, stereo tools.
   ⛔ **Done.**
-  Files: `crates/ronin-dsp/src/fx/*.rs`
+  Files: `crates/wavelyne-dsp/src/fx/*.rs`
   Notes: Delay syncs to the tempo map. Reverb is an algorithmic design we own —
   ⛔ no GPL impulse-response library, and no borrowed impulse responses.
   **Build spec:** `build-audio-midi-prompts.md` § 2.1 — nineteen devices across batches AM-B3, AM-B4 and AM-B5. ⛔ `Foil`, `Coil`, `Chamber` and `Baffle` are the four where a captured impulse response is the obvious shortcut, and all four are models. The charter's nothing-borrowed clause, with a CI check behind it.
@@ -6028,14 +6028,14 @@ compressor; it is a category no plugin format can enter.
   **Build spec:** `build-prompts-guide.md` § F-20.
 
 - [x] **TASK-084** — Device presets, and **recipe strings** (FR-046).
-  Files: `crates/ronin-dsp/src/preset.rs`
+  Files: `crates/wavelyne-dsp/src/preset.rs`
   Notes: A device's state exports as a short pasteable line; pasting reproduces
   it exactly. ⛔ Malformed input errors safely — this string arrives from Discord
   and is therefore untrusted (bounds-check before allocation, as TASK-040).
   **Build spec:** `build-prompts-guide.md` § F-18.
 
 - [x] **TASK-084A** — ⛔ **Chain presets — a whole rack saved and recalled.**
-  Files: `crates/ronin-project/src/chain_preset.rs`, `src/components/devices/ChainPresetMenu.tsx`
+  Files: `crates/wavelyne-project/src/chain_preset.rs`, `src/components/devices/ChainPresetMenu.tsx`
   Notes: **Owner's question, 2026-08-25:** *"can we save groups of VST3s and
   their settings as presets — or groups of stock plugins?"* Yes, and nothing
   covered it: TASK-084 is **one device's** state as a pasteable recipe string
@@ -6072,7 +6072,7 @@ compressor; it is a category no plugin format can enter.
 
 - [x] **TASK-191** — ⛔ **THE SIGNATURE SEVENTEEN — the devices that are the reason to switch.**
   ⛔ **Thirteen of the seventeen are built.** `Quarry`, `Herald` and `Bevel` are carries with written reasons; `Sift`, `Ply` and `Rein` came in on 2026-08-30 with the seams they needed. ⚠ **`Rein` ships without § 2's `Pressure Depth`**: the project model records no per-note pressure, so the control would be a knob with nothing behind it.
-  Files: `crates/ronin-dsp/src/fx/signature/*.rs`, `crates/ronin-project/src/graph_query.rs`, `src/components/devices/*`
+  Files: `crates/wavelyne-dsp/src/fx/signature/*.rs`, `crates/wavelyne-project/src/graph_query.rs`, `src/components/devices/*`
   **Build spec:** `build-audio-midi-prompts.md` § 2.2 and § 3. Batches AM-C1 through AM-C4.
   Notes: **Owner's instruction, 2026-08-26:** *"come up with some cool one's for my project to ensure that it is unique and demands attention."* TASK-080 and TASK-081 give a producer the tools they cannot work without; **these are the ones they cannot get anywhere else.**
   ⛔ **Nine of the seventeen use something a plugin structurally cannot do**, and the spec's § 3 says which and how. `Waypoint` reads the arrangement for the next section boundary and begins its gain move before the chorus arrives. `Guard` opens on note-ons two bars ahead rather than on a threshold. `Herald` renders the next four bars on a worker and reverses them into the tail. `Quarry` carves this track against every track Masking Radar flags. `Feint` and `Wear` are deterministic from the seed, so a re-roll is one undo step and a recall is byte-identical.
@@ -6086,7 +6086,7 @@ compressor; it is a category no plugin format can enter.
   ⛔ **Built 2026-08-30:** `Crucible`, `Quiver`, `Filings`, `Muster`, and — from
   TASK-078/079's list — `Flint`, `Armory`, `Hammer`, `Bench`. **`Outpost`,
   `Ember` and `Salvage` are carries, each blocked on a layer rather than on
-  DSP** — `Outpost` needs MIDI port I/O, which Ronin does not have at all;
+  DSP** — `Outpost` needs MIDI port I/O, which Wavelyne does not have at all;
   `Ember` needs a post-fader capture ring on the graph; `Salvage` needs the
   producer's sample library, which is the File Explorer's job in Phase 8.
   ⚠ **`Crucible` reaches THIRTEEN engines, not thirty-seven**, because thirteen
@@ -6097,14 +6097,14 @@ compressor; it is a category no plugin format can enter.
   that can hold a rack recurses, and a nested chain's controls have nowhere to
   live: a device's parameters are a flat `Vec<f64>`. Both say so in the
   registry.
-  Files: `crates/ronin-dsp/src/instruments/*.rs`, `src/components/devices/*`
+  Files: `crates/wavelyne-dsp/src/instruments/*.rs`, `src/components/devices/*`
   **Build spec:** `build-stock-plugins-prompts.md` § 2, batches SP-03 and SP-04 — `Crucible`, `Quiver`, `Outpost`, `Ember`, `Filings`, `Muster`, `Salvage`.
   Notes: ⛔ **`Crucible` is the important one and it is the one most likely to be under-built.** It is the front panel for **37 synthesis engines**, and a panel that only exposes what a wavetable needs makes the other 36 unreachable — the engine selects the parameter block and the panel follows it. `Freally MIDI Master`'s TASK-147 solved this once for a plugin; ⚠ read it as the specification, not as code to move, because that project's surface is a webview over a bridge and this one is not.
   ⚠ `Quiver` is the rack, and it is what the first-party rack library is saved into — see `build-instruments-prompts.md` RI-06 and RI-07, and TASK-084A for the format.
   Verify: `Crucible` reaches every one of the 37 engines' parameter blocks; zero allocation on the audio thread across 10,000 blocks per device; `Outpost` compensates its round-trip latency to the sample.
 
 - [x] **TASK-193** — **The full gate suite over all 75 devices.**
-  Files: `crates/ronin-dsp/tests/*.rs`, `e2e/devices.spec.ts`
+  Files: `crates/wavelyne-dsp/tests/*.rs`, `e2e/devices.spec.ts`
   **Build spec:** `build-audio-midi-prompts.md` § 4 (the DSP half, eleven checks) and `build-stock-plugins-prompts.md` § 5 (the UI half, twelve checks).
   Notes: ⛔ **Six of the twenty-three checks assert absences** — no allocation, no divergence from a seed, no silently dropped note, no bitmap control, no motion under the reduced-motion setting, no analysis while hidden — and **an absence-check passes trivially against a device that does nothing.** Those six get sabotaged on purpose before their checkboxes are ticked. `HANDOFF.md` § TRAPS records what happened the last five times one did not.
   ⚠ **Check 9 is one test run twenty-odd times and it is worth its own line:** feed a −20 dBFS sine at 1 kHz into every device that draws a spectrum and assert the display reads −20 dB at 1 kHz. It is the difference between a calibrated analyser and a moving picture, and nothing else catches the second one.
@@ -6154,7 +6154,7 @@ compressor; it is a category no plugin format can enter.
   than left as a number. Fifteen devices, four seams under them, and the three
   bugs below.
 
-  ⛔ **`ronin-hostproc.exe` was in NO installer, so no plugin could ever load.**
+  ⛔ **`wavelyne-hostproc.exe` was in NO installer, so no plugin could ever load.**
   `tauri.conf.json` declared neither an `externalBin` nor a `bundle.resources`
   entry, so **Phase 6's entire deliverable was dead in anything built with
   `tauri build`** — every VST 3 and every CLAP failed with `os error 2`. It
@@ -6265,14 +6265,14 @@ compressor; it is a category no plugin format can enter.
   background should turn a different color as it plays … seconds / total
   seconds … below the File Explorer."*
 
-  ⛔ **Nothing in Ronin could sound a device that was not already on a track.**
+  ⛔ **Nothing in Wavelyne could sound a device that was not already on a track.**
   Seventy-five of them listed by name and a sentence, and choosing between two
   meant adding one, drawing a note, pressing play, deleting it, and repeating.
 
   ⚠ **The player is a voice mixed AFTER the graph**, following `click.rs`
   rather than inventing a mechanism: it sounds with the transport stopped,
   needs no graph rebuild, and never allocates. The buffer is rendered up in the
-  app — `ronin_dsp::audition` for a device, `ronin_explorer::stream` for a file
+  app — `wavelyne_dsp::audition` for a device, `wavelyne_explorer::stream` for a file
   — and handed down; the one it replaces is **parked for the app thread rather
   than dropped**, because freeing is allocating's twin. Watched failing with
   `deallocations: 1`.
@@ -6289,7 +6289,7 @@ compressor; it is a category no plugin format can enter.
   reaches `read_dir` through a private `listing_for` and had no marker either —
   the `place_recording` shape, twice in one change. The gate now knows all
   three names and asserts it selects five commands rather than three. The check
-  is `ronin_app::preview::Roots`: folders picked in a **native dialog**,
+  is `wavelyne_app::preview::Roots`: folders picked in a **native dialog**,
   canonicalised before comparison, with a test each for `../`, a symlink out of
   the tree, and a sibling sharing a name prefix.
 
@@ -6361,11 +6361,11 @@ Explorer*, which this phase is deliberately held to.
 ### ⛔⛔ ARCHITECTURE CHANGED 2026-09-02 — READ THIS BEFORE ANY TASK BELOW
 
 ▶ **Owner's decision, stated twice:** *"i don't need generators as a part of
-Freally Ronin i just want one stock plugin to be Freally MIDI Master as a part of
+Freally Wavelyne i just want one stock plugin to be Freally MIDI Master as a part of
 Freally Ronin"*, and *"if you have generators as a part of Freally Ronin then go
 ahead and take them out completely, we don't need them whatsoever"*.
 
-**Ronin carries NO generation code.** Freally MIDI Master ships as a **stock
+**Wavelyne carries NO generation code.** Freally MIDI Master ships as a **stock
 hosted plugin**, and the generators arrive through the plugin boundary Phase 6
 already built — VST 3 and CLAP, out of process.
 
@@ -6388,9 +6388,9 @@ one source of truth and nothing to drift.
 | TASK-086, TASK-087 | ⛔ **VOID** — there is no import and no dataset to gate |
 | TASK-088, TASK-089, TASK-090 | ✅ **RE-SPECIFIED 2026-09-02**; ✅ **088A/088B/088C/088D are all DONE as of 2026-09-04** — the notes come out of a plugin, cross the pipe, are routed and are captured. ⛔⛔ **THEY WERE THE LAST THREE TASKS OF THE PHASE** — owner's instruction, so the plugin boundary is settled before they are coded. ⚠ Their entries **moved** to just before TASK-098; the numbers did not change. ⛔ **TASK-088A/088B/088C are new** — the host work that carries the notes out |
 | TASK-094, TASK-095, TASK-096 | ✅ **RE-SPECIFIED 2026-09-02** — 094 never needed the engine; 095's `data/fixtures/` **never existed** and the corpus is now rendered, not committed; 096 binds through TASK-088 |
-| TASK-091, 091A, 091B, 091D, TASK-092 | ✅ **UNAFFECTED** — `crates/ronin-explorer` is Ronin's own and never referenced the engine |
+| TASK-091, 091A, 091B, 091D, TASK-092 | ✅ **UNAFFECTED** — `crates/wavelyne-explorer` is Wavelyne's own and never referenced the engine |
 | TASK-091C, TASK-093 | ⚠ **PARTLY** — both name "the generator's instrument", which is now the plugin's |
-| TASK-097, TASK-097A, TASK-097B | ✅ **UNAFFECTED** — export and WASAPI are Ronin's own |
+| TASK-097, TASK-097A, TASK-097B | ✅ **UNAFFECTED** — export and WASAPI are Wavelyne's own |
 
 ⛔⛔ **THE ORDER OF THE PHASE CHANGED, 2026-09-02.** Owner's instruction:
 *"ensure that tasks 088, 089, and 090 are the last 3 tasks to do as part of phase
@@ -6429,7 +6429,7 @@ than by one in-house one.
 
 | Piece | Where |
 |---|---|
-| `Event` on the wire — `NoteOn`, `NoteOff`, `NoteChoke`, `Controller`, `PitchBend` | `ronin-host/src/proto.rs`, encoded and decoded |
+| `Event` on the wire — `NoteOn`, `NoteOff`, `NoteChoke`, `Controller`, `PitchBend` | `wavelyne-host/src/proto.rs`, encoded and decoded |
 | CLAP: an output buffer handed to `process` | `clap.rs:817` |
 | CLAP: note-ports extension queried | `clap.rs:453` |
 | ✅ **CLAP: the buffer is already DRAINED into `block.events_out`** | `clap.rs:850–861` |
@@ -6445,13 +6445,13 @@ EXP-03 wrote down, arriving again.
 | Was said to be missing | Actually |
 |---|---|
 | **1. VST 3's drain** — *"VST 3 clears `events_out` and nothing reads it back"* | ✅ **BUILT.** `vst3.rs:1794–1817` drains `events_out` into `block.events_out` for both `kNoteOnEvent` and `kNoteOffEvent`, exactly parallel to CLAP. ⚠ And `EventList::addEvent` is fully implemented and bounded at `MAX_BLOCK_EVENTS`, so the plugin can genuinely write into it — a drain over a list nothing could fill would have been the real defect |
-| **2. The return path across the pipe** — *"nothing in `proto.rs` carries `block.events_out` back to the application"* | ✅ **BUILT.** `AudioMessage::events` carries them; `ronin-hostproc` fills the reply from `events_out`; `sandbox.rs:733` pushes them back into the caller's `block.events_out` |
+| **2. The return path across the pipe** — *"nothing in `proto.rs` carries `block.events_out` back to the application"* | ✅ **BUILT.** `AudioMessage::events` carries them; `wavelyne-hostproc` fills the reply from `events_out`; `sandbox.rs:733` pushes them back into the caller's `block.events_out` |
 | **3. Routing** | ⛔ **MISSING, and this is where the chain really breaks** — see below |
 | **4. Capture** | ⛔ **MISSING** |
 
 ⛔⛔ **SO THE NOTES ALREADY COME OUT OF THE PLUGIN, CROSS THE PIPE, AND ARE
-DROPPED ON THE FLOOR.** `grep` for `events_out` outside `ronin-host` and
-`ronin-hostproc` finds **nothing**: not in `ronin-audio`, not in `ronin-app`,
+DROPPED ON THE FLOOR.** `grep` for `events_out` outside `wavelyne-host` and
+`wavelyne-hostproc` finds **nothing**: not in `wavelyne-audio`, not in `wavelyne-app`,
 not in `src-tauri`. A hosted plugin's notes are drained, encoded, sent,
 decoded, pushed into `ProcessBlock::events_out` — and no consumer exists.
 
@@ -6463,7 +6463,7 @@ the end.** ⚠ Every stage of it is correct, and the feature does not exist.
 left in this group is **TASK-088C**, and it is bigger than the entry implies —
 it has to invent where the notes go, because today the answer is nowhere:
 
-- ⛔ `ronin-audio` **does not depend on `ronin-host`** and never sees a plugin;
+- ⛔ `wavelyne-audio` **does not depend on `wavelyne-host`** and never sees a plugin;
   the sandboxes are owned by `src-tauri/src/main.rs`. So *"a track whose input
   is another track's plugin output"* crosses a seam that does not carry events
   yet.
@@ -6486,7 +6486,7 @@ session looking.
 4. **Capture**: arm and record that stream into a clip as **one** `Operation`,
    attributed in the ledger — TASK-089's existing rule, unchanged.
 
-⚠ **This is why 088/089/090 are last**: 1 and 2 are `ronin-host` work that wants
+⚠ **This is why 088/089/090 are last**: 1 and 2 are `wavelyne-host` work that wants
 doing carefully and out of process, and 3 and 4 are ordinary DAW features that
 sit on top of them.
 
@@ -6535,7 +6535,7 @@ sit on top of them.
   | ⛔ *"a `.mid` sounding the previously selected `.wav`"* | Fixed at EXP-06: `BrowseEntry.kind` travels with the row, so `previewFile` and `previewMidi` are different calls |
   | ⛔ *"every `.wav` playing twice per arrow press"* | `walk.test.tsx`: *"one press is exactly ONE preview, six presses exactly SIX"*, and a slow preview that resolves after a faster later one is **discarded** |
 
-  Files: `crates/ronin-explorer/`, `src/components/explorer/*`
+  Files: `crates/wavelyne-explorer/`, `src/components/explorer/*`
   Notes: ⛔ **Feature-for-feature with Freally MIDI Master's**, including the
   **preview strip along the bottom**: the selected file's waveform full width,
   play/pause/stop, a tracking playhead, and click-or-drag anywhere on it to play
@@ -6563,7 +6563,7 @@ sit on top of them.
   ⚠ **Ticked on the code, 2026-09-04.** The steps landed and the checkbox did
   not move; `reachable.test.tsx`, `removal.test.tsx`, `categories.test.tsx`,
   `walk.test.tsx` and `previewsurvives.test.tsx` are what hold them.
-  Files: `src/components/explorer/{Categories,ExplorerPanel,DeviceBrowser}.tsx`, `src/components/explorer/navigation.ts`, `crates/ronin-explorer/src/lib.rs`
+  Files: `src/components/explorer/{Categories,ExplorerPanel,DeviceBrowser}.tsx`, `src/components/explorer/navigation.ts`, `crates/wavelyne-explorer/src/lib.rs`
   **Owner instruction, 2026-08-29:** *"the 'File Explorer' for this project will
   be just like TASK 'FMM-M15' from my project 'Freally MIDI Master'"*, and
   *"because when i add 750 instruments later, that will be a huge improvement
@@ -6577,7 +6577,7 @@ sit on top of them.
   acceptance criteria, and § 8 holds the five build prompts in the order they
   must be worked. What follows here is the summary.
 
-  ⚠ **§ 1 of that file is the part Ronin changed** — the categories below — and
+  ⚠ **§ 1 of that file is the part Wavelyne changed** — the categories below — and
   ⛔ **§ 2, the navigation model, is byte-for-byte the original on purpose**: two
   products that write their own Back button semantics are two Back buttons that
   disagree, and a producer who uses both would be wrong half the time in
@@ -6595,7 +6595,7 @@ sit on top of them.
   | **Folder** | One library root's tree — root name first, subfolders and files expanding and retracting beneath it |
   | **Category** | The devices belonging to one category |
 
-  ⛔ **RONIN'S CATEGORIES, IN ALPHABETICAL ORDER** — owner instruction,
+  ⛔ **WAVELYNE'S CATEGORIES, IN ALPHABETICAL ORDER** — owner instruction,
   2026-08-29: *"it will have the 'Plug-Ins' Category, the 'Audio Effects',
   'Instruments', 'MIDI Effects', etc., as categories for this project in
   alphabetical order"*:
@@ -6706,7 +6706,7 @@ sit on top of them.
      the count, received it, and drew a chevron instead.**
   2. ⛔ *"Sample-library roots, a new concept, Preferences is the right home"* —
      **`Home.roots` already existed** and is served from `Roots`, which the
-     backend owns because `preview_browse` will only open a path Ronin already
+     backend owns because `preview_browse` will only open a path Wavelyne already
      has a record of. ⚠ **Putting roots in front-end Preferences would have
      broken that rule**, which is the one thing standing between the page and an
      arbitrary path read.
@@ -6718,7 +6718,7 @@ sit on top of them.
     `build-explorer-prompts.md` § 7A — instance **seven** of a correct mechanism
     with nothing calling it. `Browser.tsx` ran a two-array `pop`-shaped Back, the
     exact defect EXP-01 replaced, while EXP-01 passed beside it.
-  - **The count drawn**, and never clipped: `.ronin-browser-name-full` overrides
+  - **The count drawn**, and never clipped: `.wavelyne-browser-name-full` overrides
     the ellipsis, because *"you can always read the Instrument categories."*
   - **Alphabetical, sorted on the TRANSLATED label** — `Place::ALL` is Ableton's
     order by its own comment, and this ships in eighteen languages.
@@ -6748,7 +6748,7 @@ sit on top of them.
 
   ### ✅ All five, and the fifth one moved rather than vanished
 
-  1. ✅ **The played region is shaded**, not just marked — `.ronin-preview-played-region`, drawn *behind* the playhead and never in `--color-signal`, which stays reserved.
+  1. ✅ **The played region is shaded**, not just marked — `.wavelyne-preview-played-region`, drawn *behind* the playhead and never in `--color-signal`, which stays reserved.
   2. ✅ **`0:04 / 0:11` in `--font-mono`** — `preview.css` line 233, and the reason is written beside it: a counting readout in a proportional face makes the whole line dance.
   3. ✅ **A loop toggle with two drawn states**, `aria-pressed`, gated by *"the loop button can be turned off again"*.
   4. ✅ **Reverse, as a playback direction and never a file edit** — and ⛔ **the direction is set BEFORE the play**, or the first press of ← plays forwards.
@@ -6757,7 +6757,7 @@ sit on top of them.
   ⛔ **Both of TASK-091's recorded bugs are gated**, and holding the key down is
   what the test does: six presses are six previews, and a slow preview that
   resolves after a faster later one is discarded — waveform as well as label.
-  Files: `src/components/explorer/PreviewStrip.tsx`, `crates/ronin-explorer/src/preview.rs`
+  Files: `src/components/explorer/PreviewStrip.tsx`, `crates/wavelyne-explorer/src/preview.rs`
   Notes: **Owner's requirements, 2026-08-25.** TASK-091 and FR-053 specify the
   strip — full-width waveform, play/pause/stop, a tracking playhead, and
   click-or-drag to play from a point — and TASK-093 specifies MIDI preview. Five
@@ -6880,7 +6880,7 @@ describing a defect the design exists to remove.
 ### ⛔ HOW THE BAKE HAS TO WORK — carried from *Freally MIDI Master*, 2026-09-03
 
 ⚠ **These are not implementation details, they are the four things that were
-already got wrong once and fixed.** Ronin's version must not rediscover them.
+already got wrong once and fixed.** Wavelyne's version must not rediscover them.
 
 **1. ⛔⛔ MEASURE THE ROOT. NEVER ASSUME ONE.**
 A bake is rendered at `instrument.audition_note()`, which **differs per
@@ -6915,7 +6915,7 @@ this project warned that a bake stops at the end of its render; that is
 
 **4. ⚠ `applies_to` is Melody / Counter / Bass / Chords / Sub** — precisely the
 set the arrows can assign an instrument to. ⛔ **Not the same list as
-`ronin_app::tags::Role`**, and they must not be conflated: that one is the
+`wavelyne_app::tags::Role`**, and they must not be conflated: that one is the
 *browser filter's* axis and carries `Percussion` so nothing in the roster is
 unfindable, which is a different question from *which generator part can this be
 assigned to*.
@@ -6930,7 +6930,7 @@ absorbed into TASK-091A, whose reverse is the audition path and must never
 touch a file.
 
 - [x] **TASK-091B** — ⛔ **Instrument tags on TWO axes, and a filter that uses both.**
-  Files: `crates/ronin-explorer/src/tags.rs`, `src/components/explorer/TagFilter.tsx`,
+  Files: `crates/wavelyne-explorer/src/tags.rs`, `src/components/explorer/TagFilter.tsx`,
   `docs/build-instruments-prompts.md`
   Notes: **Owner's requirement, 2026-08-26:** *"I need a feature to have tags for
   my instruments in my file explorer, just like Ableton, where it has Brass,
@@ -6953,9 +6953,9 @@ touch a file.
   the day the import lands. ⚠ So the filter is an **index**, built once and
   cached (TASK-092), never a scan per keystroke.
 
-  ⚠ **The family axis is the crate's, the role axis is Ronin's.** An engine
+  ⚠ **The family axis is the crate's, the role axis is Wavelyne's.** An engine
   knows it is a brass model; nothing in a DSP crate knows that a particular
-  patch suits a bassline. So the role tags are Ronin data, authored beside the
+  patch suits a bassline. So the role tags are Wavelyne data, authored beside the
   import, and they need the same gate every string vocabulary in this project
   needs — TRAP 11: a typo in a role name costs that filter in total silence.
   ⛔ Every instrument carries at least one role tag, and a test walks the
@@ -6973,25 +6973,25 @@ touch a file.
   ### ✅ DONE 2026-09-03 — and the premise of this entry was wrong
 
   ⛔⛔ **THIS TASK SAID *"the family axis is the crate's and the role axis is
-  Ronin's, authored beside the import"*. BOTH WERE ALREADY AUTHORED UPSTREAM.**
+  Wavelyne's, authored beside the import"*. BOTH WERE ALREADY AUTHORED UPSTREAM.**
   `ronin_factory::Instrument::roles()` is a **many-to-many** role set,
   derived-from-family-with-overrides, written against the owner's own words of
   2026-08-27 — the same sentence quoted in this entry.
 
-  ⛔⛔ **AND NOTHING IN RONIN CALLED IT.** `roles()` had **zero** callers;
+  ⛔⛔ **AND NOTHING IN WAVELYNE CALLED IT.** `roles()` had **zero** callers;
   `role()` had exactly one, asking only *"is this pitched?"*. ▶ **Instance eight
   of this project's signature defect.** So the work was never authoring data —
-  it was reaching what was already there. [[ronin-mechanism-outlived-its-caller]]
+  it was reaching what was already there. [[lesson-mechanism-outlived-its-caller]]
 
-  ⚠ **The one thing Ronin genuinely adds is `Percussion`.** Upstream answers
+  ⚠ **The one thing Wavelyne genuinely adds is `Percussion`.** Upstream answers
   `&[]` for percussion, rhythmic and FX — honest for a generator, **invisible
   for a browser filter**, and this entry's own rule is that *"an untagged
-  instrument is invisible to the feature that exists to find it"*. Ronin's
+  instrument is invisible to the feature that exists to find it"*. Wavelyne's
   vocabulary buckets them, so all 248 land somewhere.
 
   **What shipped:**
 
-  - `crates/ronin-app/src/tags.rs` — the index, `OnceLock`-built once, never a
+  - `crates/wavelyne-app/src/tags.rs` — the index, `OnceLock`-built once, never a
     scan per keystroke. ⚠ Tags travel **on each `DeviceRow`**, so narrowing is a
     predicate over an array already in memory: the property that has to stay
     true when `synth/` Phase 4.8 takes the roster from 248 to **975**.
@@ -7015,7 +7015,7 @@ touch a file.
   ▶ **The watch-it-fail step is not a formality: it is the only reason I know
   the first version of that gate was worthless.**
 
-### ⛔⛔ THERE ARE NO GENERATORS IN RONIN — owner, 2026-09-03, and it voids four tasks
+### ⛔⛔ THERE ARE NO GENERATORS IN WAVELYNE — owner, 2026-09-03, and it voids four tasks
 
 > ⛔⛔⛔ **This section STANDS (owner, 2026-10-27/28) — see *⛔⛔⛔ THE MERGE* at the top of this file.** The merge put it to the owner, and he kept it: *"keep the generators out of Wavelyne and ensure that we keep the song mode in MIDI Master to be able to drag into Wavelyne"*. No generator is built into Wavelyne, Handscore's included. **MIDI Master now ships inside Wavelyne's installer** as its generators and song tool (PART M, Phase M2).
 
@@ -7025,8 +7025,8 @@ the audio/midi clip is right clicked, i got rid of the generators because
 'Freally MIDI Master' has them, and that is a stock plugin, remember?"*
 
 ⚠ **This is the § 1 architecture decision followed all the way through.** That
-decision took the generator *engine* out of Ronin; this takes the generator
-*concept* out with it. Ronin hosts FMM as a plugin, and generation is the
+decision took the generator *engine* out of Wavelyne; this takes the generator
+*concept* out with it. Wavelyne hosts FMM as a plugin, and generation is the
 plugin's.
 
 | Task | Was | Now |
@@ -7036,7 +7036,7 @@ plugin's.
 | **TASK-095** | The role split into five generator parts | ⛔ **VOID** — there are no generator parts to split into |
 | **TASK-096** | Landing and binding to generators | ⛔ **VOID** — → **Phase 9**, as a clip conversion |
 | **TASK-090** | Song Mode — *"press Song and get an arrangement"* | ⛔ **VOID** — that is generation, and generation is FMM's |
-| **TASK-088/089** + 088A/B/C | Generator bindings, generate onto the timeline | ✅ **STAY, exactly as re-specified 2026-09-02** — read as *"notes get out of a hosted plugin and record onto a track"*, which is **how FMM's generators reach Ronin at all**. Ronin generates nothing itself |
+| **TASK-088/089** + 088A/B/C | Generator bindings, generate onto the timeline | ✅ **STAY, exactly as re-specified 2026-09-02** — read as *"notes get out of a hosted plugin and record onto a track"*, which is **how FMM's generators reach Wavelyne at all**. Wavelyne generates nothing itself |
 
 ⛔ **What replaces 094/095/096 is a Phase 9 task, not a Phase 8 one.** Owner:
 *"i think when i get the patterns and can land audio/midi clips"* — the
@@ -7047,7 +7047,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   ### ⛔⛔ BLOCKED ON TASK-088, VERIFIED 2026-09-03 — and it is not a scheduling excuse
 
   ▶ **There is no generator in this project.** No `GeneratorBinding`, no
-  `crates/ronin-project/src/generate.rs`, no `src/components/generators/`.
+  `crates/wavelyne-project/src/generate.rs`, no `src/components/generators/`.
   `grep` finds the word *generator* only in comments. This task is *"randomise a
   **generator's** instrument"*, so it cannot have a caller until one exists —
   and TASK-088 is where one arrives, which the owner moved to the **last three
@@ -7069,7 +7069,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   so an earlier roll is reachable, and a **refusal rather than an empty roll**
   for a role with nothing tagged.
 
-  Files: `crates/ronin-project/src/generate.rs`, `src/components/generators/*`
+  Files: `crates/wavelyne-project/src/generate.rs`, `src/components/generators/*`
   Notes: **Owner's requirement, 2026-08-26:** *"I want to be able to randomize an
   instrument for the generators from the stock instruments, but make it
   specifically for that actual generator, like 'Chords' or 'Bassline' and have it
@@ -7164,13 +7164,13 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   per press. ⚠ It is also in `no_command_opens_a_path_from_the_page.rs`'s
   `GATED` list, which it was missing for a whole commit.
 
-  Files: `crates/ronin-explorer/src/index.rs`
+  Files: `crates/wavelyne-explorer/src/index.rs`
   Notes: A determinate indexing bar with a file count — ⛔ never an indeterminate
   spinner. Peaks cached by path + mtime + size.
 
 - [x] **TASK-093** — MIDI clip preview in the browser.
 
-  ### ✅ DONE 2026-09-03 — and the second recorded bug was live in Ronin
+  ### ✅ DONE 2026-09-03 — and the second recorded bug was live in Wavelyne
 
   ⚠ **Half of this entry is void: *"plays through the generator's instrument
   where one is paired"*.** There are no generators. It plays through the
@@ -7179,7 +7179,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
 
   **What shipped:**
 
-  - `crates/ronin-explorer/src/midi_preview.rs` — a `.mid` as a **clip**:
+  - `crates/wavelyne-explorer/src/midi_preview.rs` — a `.mid` as a **clip**:
     one rectangle per note, placed in fractions of the clip rather than pixels,
     with **velocity carried into the drawing**. ⚠ EXP-06 drew the *waveform of
     the render*, which is a picture of the piano rather than of the music — two
@@ -7210,7 +7210,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
 
   ⚠ **A `.wav` is gated too**, because the obvious regression is making every
   file divide by a number only a `.mid` has.
-  Files: `crates/ronin-explorer/src/midi_preview.rs`
+  Files: `crates/wavelyne-explorer/src/midi_preview.rs`
   Notes: A `.mid` draws as a clip and plays through the generator's instrument
   where one is paired, and the built-in tone otherwise. ⛔ **The playhead marker
   must sit over the note being heard, all the way to the end** — Freally MIDI
@@ -7224,7 +7224,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   it will be imperfect — that is fine, and FR-054 requires it to say so rather
   than fabricate.
   ✅ **Re-spec 2026-09-02: this task never needed the engine.** `ronin-midiex` is
-  Ronin's own crate and the analysis is Ronin's own DSP — the plugin boundary
+  Wavelyne's own crate and the analysis is Wavelyne's own DSP — the plugin boundary
   changes nothing here. It is listed among the re-specified tasks only because
   its fixture corpus moved; see TASK-095.
   ⚠ It shares its onset code with TASK-054's transient markers — one
@@ -7243,14 +7243,14 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   import and is today an empty, untracked directory tracked on no branch.
   ▶ **The corpus is RENDERED, not committed.** Play a known MIDI phrase through
   a known Secretarium instrument, analyse the audio that comes out, and assert
-  the roles come back. ⚠ **Ronin already owns both ends** — `bake-oneshots`
+  the roles come back. ⚠ **Wavelyne already owns both ends** — `bake-oneshots`
   renders instruments at gate time, so the fixture is a round trip through the
   product's own sound rather than a folder of someone else's stems.
   **Three reasons this is better than a committed corpus**, and they are the
   project's own scars: it commits **no binaries** to a repository that has
   already had 46 MB rewritten out of its history; the expected answer is
   **known by construction** rather than hand-labelled; and it cannot rot into
-  [[ronin-declared-number-is-not-a-measurement]] — the gate hears the rendered
+  [[lesson-declared-number-is-not-a-measurement]] — the gate hears the rendered
   sound instead of trusting a table entry.
   ⚠ **Keep a small real-audio corpus OUT of the gate and in the runbook.**
   Synthetic round trips prove the rules are wired; they cannot prove the DSP
@@ -7267,7 +7267,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   through TASK-088's `GeneratorBinding`** — a hosted plugin instance with its
   part parameter set — so re-rolling a landed part is TASK-089, not a second
   mechanism. ⚠ **The import must work with no plugin installed at all.** The
-  analysis is Ronin's; only the re-roll needs Freally MIDI Master. ⛔ Landing
+  analysis is Wavelyne's; only the re-roll needs Freally MIDI Master. ⛔ Landing
   five tracks that cannot be re-rolled is a **success with a notice**, not a
   failure — otherwise a producer with no plugins cannot use their own stems.
   **Build spec:** `build-prompts-guide.md` § F-11.
@@ -7276,12 +7276,12 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
 
   ### ✅ DONE 2026-09-03 — five formats, and no allowlist was weakened
 
-  `crates/ronin-audio/src/export.rs`. **WAV and AIFF hand-written**
+  `crates/wavelyne-audio/src/export.rs`. **WAV and AIFF hand-written**
   (dependency-free, both simple chunked containers); **FLAC, Ogg Vorbis and MP3**
   through three **Apache-2.0, pure-Rust** crates — see TASK-097A's own entry,
   whose MP3 paragraph this disproved.
 
-  ⛔ **Ogg framing is Ronin's own**: `rusty_vorbis` emits Vorbis *packets* and
+  ⛔ **Ogg framing is Wavelyne's own**: `rusty_vorbis` emits Vorbis *packets* and
   its page writer is test-only, so the pages, the lacing table and the CRC are
   written here.
 
@@ -7316,7 +7316,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
      now holds against an external check value.
 
 
-  Files: `crates/ronin-audio/src/export.rs`
+  Files: `crates/wavelyne-audio/src/export.rs`
   Notes: WAV, AIFF, FLAC, OGG at 1.0; MP3/AAC pending Q4. Bit depth and sample
   rate selectable; range selectable; determinate progress; cancellable; ⛔ fails
   **before** rendering if the target is unwritable, not after.
@@ -7379,7 +7379,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
     promised here** — see below. The picker shows them disabled with the reason,
     rather than omitting them and leaving the user wondering.
   - **Sample rate**: 44 100, 48 000, 88 200, 96 000, 176 400, 192 000 — the same
-    list `ronin-audio::device::PREFERRED_RATES` already names, from that one
+    list `wavelyne-audio::device::PREFERRED_RATES` already names, from that one
     place rather than typed a second time here.
   - **Bit depth**: 16, 24, 32-float.
   - **Dither** on or off, with the note that it applies only when reducing depth.
@@ -7409,7 +7409,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   | `rusty_mp3` | **Apache-2.0** | ✅ **pure Rust, no C, no FFI** |
 
   ▶ **`rusty_mp3` was already in this workspace's dependency graph**, pulled in
-  by `ronin-link`. ⛔ **`deny.toml` was not touched** and `cargo deny check`
+  by `wavelyne-link`. ⛔ **`deny.toml` was not touched** and `cargo deny check`
   answers *`advisories ok, bans ok, licenses ok, sources ok`* — which is the
   whole point, because HANDOFF trap 2 is about weakening the allowlist to fit a
   dependency, and nothing here needed it.
@@ -7435,7 +7435,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   `EXCLUSIVE_STREAM_IS_BUILT = false` had been standing in for since the ladder
   was written.
 
-  **What shipped, in `crates/ronin-audio/src/wasapi.rs`:**
+  **What shipped, in `crates/wavelyne-audio/src/wasapi.rs`:**
 
   - **`acquire_exclusive`** — `IsFormatSupported`, then
     `IAudioClient::Initialize` with `AUDCLNT_SHAREMODE_EXCLUSIVE` and
@@ -7457,7 +7457,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
     honest answer is a fallback rather than a restride.
   - **`opened_reason`** — ⛔ and it caught a live defect: the reason was
     **hardcoded to `LowLatencyOpened`** on the path both rungs return through, so
-    a producer whose device had gone to Ronin alone would have been told *"low
+    a producer whose device had gone to Wavelyne alone would have been told *"low
     latency, shared"*. ▶ Instance three of this project's signature defect **on
     this one screen**. One function, three cases, one gate.
   - **`audio.reasons.exclusiveOpened` in all eighteen catalogues**, translated;
@@ -7527,7 +7527,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   choose is one the platform layer cannot honour. Ticking this would be
   instance nine of the callerless-mechanism defect wearing a new hat.
 
-  **✅ What is built, in `crates/ronin-audio/src/device.rs`:**
+  **✅ What is built, in `crates/wavelyne-audio/src/device.rs`:**
 
   - **`ShareMode::LowLatencyShared`**, the third rung, with `LADDER` in the
     order this entry asks for: *low-latency shared → exclusive → shared*.
@@ -7579,7 +7579,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   second one is the whole argument for choosing this over ASIO.
 
 
-  Files: `crates/ronin-audio/src/device.rs`, `crates/ronin-audio/src/latency.rs`, `Live-To-Do.md`
+  Files: `crates/wavelyne-audio/src/device.rs`, `crates/wavelyne-audio/src/latency.rs`, `Live-To-Do.md`
   Notes: **Owner's decision, 2026-08-25** — *"let's get rid of ASIO then … I do
   not want others to be able to sell my product, not at all"*, and *"I recorded
   using WASAPI and got pretty much ASIO quality without hardly any latency … I
@@ -7629,23 +7629,23 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   Windows it is a thing the producer has to install first, which is the same
   support answer as ASIO4ALL with more steps.
 
-  ⛔ **An installed ASIO driver does NOT help unless Ronin ships ASIO host
+  ⛔ **An installed ASIO driver does NOT help unless Wavelyne ships ASIO host
   code** — asked 2026-08-26, and it is the misconception that would otherwise
   reach the docs site. ASIO is a **host↔driver protocol**: the driver exposes a
   COM interface and *the host* has to call it. Ableton and FL Studio ship that
   host-side code, which is why ASIO works there. A producer who already has
-  ASIO4ALL cannot select it in Ronin, because "supporting an installed ASIO
+  ASIO4ALL cannot select it in Wavelyne, because "supporting an installed ASIO
   driver" **is** the code that compiles against Steinberg's SDK — the same
   paperwork, arrived at from the other direction.
 
   ⛔ **So the docs must NOT say "install ASIO4ALL for similar latency."** It is
-  true in FL Studio and false in Ronin, and it would be telling somebody to
+  true in FL Studio and false in Wavelyne, and it would be telling somebody to
   install a driver nothing in the application can talk to. ⚠ The honest sentence
   is stronger anyway, because ASIO4ALL is itself a WDM Kernel Streaming wrapper
   — roughly where WASAPI exclusive already goes:
 
-  > Ronin uses WASAPI exclusive mode on Windows and reaches about 3 ms at
-  > 48 kHz. You do not need ASIO or ASIO4ALL. ⚠ Ronin cannot combine two audio
+  > Wavelyne uses WASAPI exclusive mode on Windows and reaches about 3 ms at
+  > 48 kHz. You do not need ASIO or ASIO4ALL. ⚠ Wavelyne cannot combine two audio
   > interfaces into one device — if you need that, it is the one thing ASIO does
   > that this does not.
 
@@ -7658,7 +7658,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   combine two interfaces into one clock domain and WASAPI cannot — there is no
   permissive answer to that and there is no answer at all short of ASIO. ⚠ It is
   a real capability used by a small fraction of producers, and the workaround is
-  something the **producer** installs (ASIO4ALL, FlexASIO), not something Ronin
+  something the **producer** installs (ASIO4ALL, FlexASIO), not something Wavelyne
   ships. ⛔ It is not a reason to take on the ASIO branding — see standing
   decision 0a.
 
@@ -7730,7 +7730,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
   mode, `IAudioClient3`, MMCSS or RAW. These need `windows-rs` (MIT/Apache,
   Microsoft's own bindings) or the `wasapi` crate (MIT) underneath, which means
   a Windows-specific backend beside the `cpal` path rather than a flag on it.
-  ⛔ **That is real work — and it is code Ronin owns outright, with no agreement
+  ⛔ **That is real work — and it is code Wavelyne owns outright, with no agreement
   attached, which is the whole point of the decision.**
 
   ⚠ **The owner has measured this before.** Their February 2026 DAW reached
@@ -7747,7 +7747,7 @@ conversion acts **on a clip**, so patterns and clip landing come first. See
 
 ⚠ **Re-specified 2026-09-02** against § "THE DESIGN IS DECIDED". Everything here
 replaces the vendored-engine text these tasks used to carry. ⛔ **Nothing below
-links a generator into Ronin.** Ronin hosts Freally MIDI Master as a stock
+links a generator into Wavelyne.** Wavelyne hosts Freally MIDI Master as a stock
 plugin and reads its **event output port**, which is how every commercial DAW
 does it and therefore works for any note-emitting plugin a producer owns.
 
@@ -7762,7 +7762,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
   drain had no test and could not have one.
 
   ▶ **So the translation was lifted out of the loop**: `note_event_from` takes
-  one VST 3 event and answers Ronin's own, and the drain is three lines around
+  one VST 3 event and answers Wavelyne's own, and the drain is three lines around
   it. ⚠ That is this project's own remedy for its signature defect, applied
   before the defect rather than after — *"prefer the TYPE SYSTEM, and make the
   seam testable"*.
@@ -7774,15 +7774,15 @@ does it and therefore works for any note-emitting plugin a producer owns.
   **dropped rather than guessed at**; and a negative `sampleOffset` clamps to
   the start of the block instead of wrapping to four billion.
 
-  ⚠ **They only compile under `--features hosting`.** `cargo test -p ronin-host`
+  ⚠ **They only compile under `--features hosting`.** `cargo test -p wavelyne-host`
   alone runs 124 tests and none of these; the workspace run enables the feature
-  through `ronin-hostproc`. Written down because a session that checks the wrong
+  through `wavelyne-hostproc`. Written down because a session that checks the wrong
   way sees a green suite that never built the file.
 
   ⛔ **What is still not proven, and it is the roadmap's own requirement:** *"the
   gate is a plugin that actually emits, not a mock."* `Live-To-Do.md` carries
   that row. This closes the half a machine can check.
-  Files: `crates/ronin-host/src/vst3.rs`
+  Files: `crates/wavelyne-host/src/vst3.rs`
   Notes: `outputEvents` is already wired into `ProcessData` (`vst3.rs:1762`) and
   the `kEvent` **output** buses are already activated (`vst3.rs:1253–1257`).
   ⛔ **What is missing is the read-back**: `events_out` is cleared at
@@ -7791,14 +7791,14 @@ does it and therefore works for any note-emitting plugin a producer owns.
   hosts must agree because the layer above them cannot tell which is which.
   ⚠ **The gate is a plugin that actually emits**, not a mock: this project has
   hit "correct mechanism, nothing calling it" six times, and
-  [[ronin-no-plugin-was-ever-loaded]] is the same lesson from Phase 6 — every
+  [[lesson-no-plugin-was-ever-loaded]] is the same lesson from Phase 6 — every
   error path was driven and every success path was not.
 
 - [x] **TASK-088B** — The return path across the pipe. ✅ **GATED AND TICKED 2026-09-04.**
 
   ### ⛔⛔ IT WAS BUILT AND THE CODEC GATE COULD NOT SEE IT
 
-  ✅ The path is real: `ronin-hostproc` fills `AudioMessage::events` from its
+  ✅ The path is real: `wavelyne-hostproc` fills `AudioMessage::events` from its
   `events_out`, the frame carries them, and `sandbox.rs`'s `write_response`
   pushes them into the caller's `block.events_out`.
 
@@ -7812,11 +7812,11 @@ does it and therefore works for any note-emitting plugin a producer owns.
   **Two gates:** `the_notes_a_sandbox_answers_with_reach_the_callers_block`
   (watched failing with that loop removed), and the seam codec test now carries
   a note-on, a note-off and a choke across the real encoder.
-  Files: `crates/ronin-host/src/proto.rs`, `crates/ronin-hostproc/src/main.rs`
+  Files: `crates/wavelyne-host/src/proto.rs`, `crates/wavelyne-hostproc/src/main.rs`
   Notes: ⛔⛔ **The frames go one way today.** `Event` is already on the wire —
   `NoteOn`, `NoteOff`, `NoteChoke`, `Controller`, `PitchBend`, encoded and
   decoded — but nothing carries `block.events_out` **back** to the application.
-  This is the whole reason 088/089/090 were deferred: it is `ronin-host` work,
+  This is the whole reason 088/089/090 were deferred: it is `wavelyne-host` work,
   it is out of process, and it wants doing carefully rather than guessed at.
   ⚠ **Reuse the existing `Event` encoding** — a second wire format for the same
   five variants is how the two ends drift.
@@ -7826,10 +7826,10 @@ does it and therefore works for any note-emitting plugin a producer owns.
   says so rather than fabricates.
 
 - [x] **TASK-088D** — ⛔⛔ **PUT HOSTED PLUGINS IN THE AUDIO GRAPH AT ALL.** ✅ **BUILT 2026-09-03.**
-  Files: `crates/ronin-audio/src/{rack,graph,mixer}.rs`, `src-tauri/src/main.rs`
+  Files: `crates/wavelyne-audio/src/{rack,graph,mixer}.rs`, `src-tauri/src/main.rs`
   ⛔⛔ **NEW 2026-09-03, AND IT BLOCKS TASK-088C AND TASK-089.** A hosted plugin
   has **never processed a block of audio in this product** — see
-  [[ronin-hosted-plugins-never-process]]. It loads, activates, reports latency
+  [[lesson-hosted-plugins-never-process]]. It loads, activates, reports latency
   and opens its editor; the signal goes straight past it.
 
   ✅ **The prerequisite is done.** `Sandbox` now splits into a control half and
@@ -7839,10 +7839,10 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
   ### ⛔ The design, so it is not re-derived
 
-  1. **A trait in `ronin-audio`, implemented in `src-tauri`.** ⛔ `ronin-audio`
-     must **not** gain a dependency on `ronin-host` — that dependency list is an
+  1. **A trait in `wavelyne-audio`, implemented in `src-tauri`.** ⛔ `wavelyne-audio`
+     must **not** gain a dependency on `wavelyne-host` — that dependency list is an
      argument (`the_app_cannot_load_a_plugin`), not a convenience. So
-     `ronin-audio` declares something like `ForeignDevice: Send` (process a
+     `wavelyne-audio` declares something like `ForeignDevice: Send` (process a
      planar block with notes in and events out, and report latency), and
      `main.rs` — which already depends on both — implements it for a wrapper
      around `SandboxVoice`. ▶ **The dependency points the right way and the
@@ -7875,9 +7875,9 @@ does it and therefore works for any note-emitting plugin a producer owns.
   `DeviceRack::push_foreign` → `Slot::Foreign` → `HostedVoice::process_foreign`
   → `SandboxVoice::process`.
 
-  - **`ronin_audio::rack::ForeignDevice`** — the shape the engine declares and
-    `src-tauri` supplies. ⛔ `ronin-audio` still does **not** depend on
-    `ronin-host`, and `the_app_hosts_its_plugins.rs` asserts it never will.
+  - **`wavelyne_audio::rack::ForeignDevice`** — the shape the engine declares and
+    `src-tauri` supplies. ⛔ `wavelyne-audio` still does **not** depend on
+    `wavelyne-host`, and `the_app_hosts_its_plugins.rs` asserts it never will.
   - **`Slot`** — the rack holds `Stock` or `Foreign`, in **one** numbering, so
     `NodeKind::Device { slot }` needed no change.
   - **`ChainSlot` / `HostedSlot`** — a strip's chain is one ordered list of
@@ -7885,7 +7885,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
     a stock EQ is not the same sound as after it.
   - **`Mixer::to_graph_hosting` + the `Voices` trait** — `to_graph` is now
     documented as the *no-plugins* build, for bounces and tests.
-  - **`ronin_host::sandbox::VoiceCell`** — ⛔ the piece the obvious design gets
+  - **`wavelyne_host::sandbox::VoiceCell`** — ⛔ the piece the obvious design gets
     wrong. A plan is rebuilt on **every fader move**, so moving the voice into
     the plan works exactly once and the producer's reverb vanishes the first
     time they touch a fader. Every plan holds an `Arc` of the cell instead, and
@@ -7914,14 +7914,14 @@ does it and therefore works for any note-emitting plugin a producer owns.
   ### The gates, each watched failing first
 
   ⚠ `a_hosted_plugin_is_audible.rs` (5), `the_app_hosts_its_plugins.rs` (5),
-  `rack.rs` (9), `ronin_app::mixer` (3). ⛔ The mutation that matters:
+  `rack.rs` (9), `wavelyne_app::mixer` (3). ⛔ The mutation that matters:
   reinstating the original `continue` in `write_strip` makes
   `a_hosted_plugin_on_a_track_changes_the_audio` report **"0.354 became
   0.354"** — the plugin present, the audio untouched, which is exactly what a
   producer heard for two phases.
 
   ⛔ **`one_door_to_a_stock_device` got SHARPER, not looser.** It counted textual
-  mentions of `ronin_dsp::registry` and allowed three; a new doc comment
+  mentions of `wavelyne_dsp::registry` and allowed three; a new doc comment
   explaining the rule tripped it. It now counts **calls in code** and allows
   **one**.
 
@@ -7933,7 +7933,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
   ### ✅ What was built
 
-  - **`ronin_audio::mixer::Channel::notes_from`**, and a **note bus** in the
+  - **`wavelyne_audio::mixer::Channel::notes_from`**, and a **note bus** in the
     render plan: one per channel somebody actually reads, `MAX_BLOCK_NOTES`
     long, allocated at build and cleared per block. ⚠ Never one per channel —
     the mixer is unbounded (FR-013) and almost no session uses this.
@@ -7970,10 +7970,10 @@ does it and therefore works for any note-emitting plugin a producer owns.
      names the symptom and not the cause. The selector returns `strips`; the
      filter happens after it.
 
-  ⚠ **Gates:** 7 in `notes_route_between_tracks.rs`, 3 in `ronin_app::mixer`,
+  ⚠ **Gates:** 7 in `notes_route_between_tracks.rs`, 3 in `wavelyne_app::mixer`,
   4 in `mixer.test.tsx` — each watched failing first.
 
-  Files: `crates/ronin-project/src/routing.rs`, `src/components/mixer/*`
+  Files: `crates/wavelyne-project/src/routing.rs`, `src/components/mixer/*`
   Notes: This is the producer-facing half and it is the thing Live spells
   **"MIDI From → track → Plug-in Output"**. Cubase's MIDI-output instruments and
   Reaper's FX-chain MIDI routing are the same control wearing a different name.
@@ -7987,15 +7987,15 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
   ⛔⛔ **VOID 2026-09-03, and it contradicts its own section.** The re-spec made
   this *"a hosted plugin instance with its **part parameter** set"* — and a part
-  parameter is **Freally MIDI Master's own parameter layout.** Ronin setting it
-  means Ronin knowing FMM's internals, which is exactly what the same section
+  parameter is **Freally MIDI Master's own parameter layout.** Wavelyne setting it
+  means Wavelyne knowing FMM's internals, which is exactly what the same section
   forbids: *"no bespoke side channel, and **no special case for Freally MIDI
   Master**."*
 
   ⚠ **And the feature it describes already exists.** Binding a plugin to a track
   *is* adding it to the track's `DeviceChain`, which `device_add` has done since
   Phase 6. ▶ Owner, 2026-09-03: *"i don't have a generator at all."*
-  Files: `crates/ronin-project/src/generator.rs`, `src/components/generators/*`
+  Files: `crates/wavelyne-project/src/generator.rs`, `src/components/generators/*`
   Notes: A track carries a `GeneratorBinding` — part, model, seed, mood, pins,
   lock. ⛔ **Re-specified**: the binding no longer names an in-process model. It
   names **a hosted plugin instance plus the parameters that select its part and
@@ -8010,13 +8010,13 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
 - [x] **TASK-089** — ⛔ **Record a hosted plugin's notes into a clip.** ✅ **BUILT 2026-09-03.**
 
-  ⛔⛔ **RONIN HAD NEVER RECORDED MIDI AT ALL.** `record::SampleRing` is audio;
+  ⛔⛔ **WAVELYNE HAD NEVER RECORDED MIDI AT ALL.** `record::SampleRing` is audio;
   `live::LiveNotes` runs the other way, a producer's keyboard *into* the engine.
   This is the first path out of it.
 
   ### ✅ What was built
 
-  - **`ronin_audio::capture::NoteCapture`** — SPSC, lock-free, allocation-free,
+  - **`wavelyne_audio::capture::NoteCapture`** — SPSC, lock-free, allocation-free,
     16 384 notes. ⛔ **A note carries WHERE IT WAS, in subticks**: a ring of bare
     messages would put every note of a take on beat one, because the block a note
     arrives in is up to 8192 frames wide and a bar is not.
@@ -8028,11 +8028,11 @@ does it and therefore works for any note-emitting plugin a producer owns.
     `transport.state()`. ⛔ **Rolling is not recording**: a producer auditions far
     more often than they record, and capturing then fills the ring with notes
     belonging to no take.
-  - **`ronin_app::notecapture`** — the on/off pairing, with no Tauri and no audio
+  - **`wavelyne_app::notecapture`** — the on/off pairing, with no Tauri and no audio
     thread in it. Held notes run to the end of the take; a retrigger is two notes,
     not one long one; an orphan note-off is dropped; nothing is zero-length or
     zero-velocity.
-  - **`ronin_project::ops::capture_take`** — ⛔ **ONE gesture, TWO edits**: the
+  - **`wavelyne_project::ops::capture_take`** — ⛔ **ONE gesture, TWO edits**: the
     pattern and the clip that places it. ⚠ Two gestures would let *undo* remove
     the clip and leave the pattern behind, so a producer would watch their take
     half-vanish and need a second undo to finish the job.
@@ -8047,7 +8047,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
   ⛔ **THE SEEDING RULE IS STILL OWED**, and it is now the only part of this entry
   that is not built: *re-roll one part, assert every other part's notes are
   byte-identical*. It needs Freally MIDI Master to test against, so it waits on
-  the plugin rather than on Ronin. ▶ Carried to Phase Gate 8's list.
+  the plugin rather than on Wavelyne. ▶ Carried to Phase Gate 8's list.
 
   ⚠ **RENAMED 2026-09-03 — it was *"Generate onto the timeline"*, and the word
   generator is what made it look void.** Strip it and the feature is generic:
@@ -8060,9 +8060,9 @@ does it and therefore works for any note-emitting plugin a producer owns.
   and gets no special treatment.
 
   ⛔ **The seeding rule that used to live here is gone with the generators.**
-  Ronin no longer passes a seed to anything — see § 1. What survives is the
+  Wavelyne no longer passes a seed to anything — see § 1. What survives is the
   capture rule: **one gesture, one `Operation`.**
-  Files: `crates/ronin-project/src/generate.rs`
+  Files: `crates/wavelyne-project/src/generate.rs`
   Notes: One press produces a clip on the track, in the project's key and tempo
   map, as **one** `Operation`, attributed in the ledger. ⛔ **Re-specified**:
   the press asks the bound plugin to generate; the notes arrive on its event
@@ -8072,18 +8072,18 @@ does it and therefore works for any note-emitting plugin a producer owns.
   ⛔⛔ **THE SEEDING RULE MOVES ACROSS THE BOUNDARY, AND THAT IS A REAL LOSS
   WORTH WRITING DOWN.** The old text required per-domain streams —
   `rng::stream(seed, "chords/voicing")`, never a shared generator drawn in call
-  order — so that re-rolling one part could not move another. ⛔ **Ronin can no
-  longer enforce that**: the RNG lives inside the plugin now. Ronin passes a
+  order — so that re-rolling one part could not move another. ⛔ **Wavelyne can no
+  longer enforce that**: the RNG lives inside the plugin now. Wavelyne passes a
   seed; **Freally MIDI Master owns the guarantee**. ⚠ So the guarantee has to be
   *tested from outside*: re-roll one part, assert every other part's notes are
-  byte-identical. That test belongs here, in Ronin, because Ronin is what breaks
+  byte-identical. That test belongs here, in Wavelyne, because Wavelyne is what breaks
   if the plugin stops honouring it.
 
 - [x] ⛔ **VOID — TASK-090** — ~~Song Mode.~~ ▶ *"Press Song and get an arrangement"* is generation, and generation is Freally MIDI Master's.
-  Files: `crates/ronin-project/src/song.rs`
+  Files: `crates/wavelyne-project/src/song.rs`
   Notes: A full arrangement across all five parts, landing as clips with section
   markers. Not a sixth generator — an arrangement that fills the other five in.
-  ⛔ **Re-specified**: Ronin does not arrange. It asks the plugin for each part
+  ⛔ **Re-specified**: Wavelyne does not arrange. It asks the plugin for each part
   and lays the results out against the section markers, so Song Mode is
   **TASK-089 run five times plus the section map**, one `Operation` for the lot.
   ⚠ **If the plugin cannot supply a part, the arrangement lands without it and
@@ -8091,8 +8091,8 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
 - [x] **TASK-097C** — ⛔⛔ **OPEN THE LOW-LATENCY STREAM** — `IAudioClient3::
   InitializeSharedAudioStream`. ✅ **BUILT 2026-09-03, ON REAL HARDWARE.**
-  Files: `crates/ronin-audio/src/wasapi.rs` (new), `engine.rs`, `device.rs`,
-  `src-tauri/src/main.rs`, `crates/ronin-audio/tests/the_low_latency_stream_opens.rs`
+  Files: `crates/wavelyne-audio/src/wasapi.rs` (new), `engine.rs`, `device.rs`,
+  `src-tauri/src/main.rs`, `crates/wavelyne-audio/tests/the_low_latency_stream_opens.rs`
   ⛔ **Split out of TASK-097B on 2026-09-03**, because it is a **second audio
   backend** and not a loose end: its own stream, its own event handle, its own
   render thread, integrated with `Engine::start` and `render_block`. ⚠ `cpal`
@@ -8113,7 +8113,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
   ### ✅ BUILT 2026-09-03 — AND MEASURED, NOT DECLARED
 
-  `crates/ronin-audio/src/wasapi.rs` is the second backend: `MMDeviceEnumerator`
+  `crates/wavelyne-audio/src/wasapi.rs` is the second backend: `MMDeviceEnumerator`
   ▸ `IAudioClient3` ▸ `GetSharedModeEnginePeriod` ▸
   `InitializeSharedAudioStream` with `AUDCLNT_STREAMFLAGS_EVENTCALLBACK`, a
   dedicated render thread waiting on the event handle, and a `Drop` that stops,
@@ -8141,7 +8141,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
   really playing.
 
   ⛔ **`lowLatencyNotBuilt` NOW MEANS SOMETHING ELSE**, so its wording changed in
-  all **18** catalogues: it used to say Ronin could not open the stream, and it
+  all **18** catalogues: it used to say Wavelyne could not open the stream, and it
   now says *this machine* would not. ▸ The key name is kept because the reason
   still fires; only the blame moved to where it belongs.
 
@@ -8175,7 +8175,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
   **matched the `use` line** and proved only that the API exists, which nobody
   doubted. ▸ It asserts the *call*, `AvSetMmThreadCharacteristicsW(w!("Pro
   Audio")`, and was then watched failing. ⚠ Fifth time this session a gate matched
-  its own surroundings; see [[ronin-gates-that-match-their-own-text]].
+  its own surroundings; see [[lesson-gates-that-match-their-own-text]].
 
   ### ⛔⛔ AND THE `unsafe_code` REGISTRY SAID "TWO PLACES … AND NOWHERE ELSE"
 
@@ -8248,7 +8248,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
      two tests in `the_low_latency_stream_opens.rs` each sweep every output, and
      run concurrently they fight over one device: the block count on the shared
      endpoint fell from ~25 in 250 ms to **6**, and to **0** under `ci:local`'s
-     four test lanes — *"opened and never asked for a block"*. ▸ **Ronin opens
+     four test lanes — *"opened and never asked for a block"*. ▸ **Wavelyne opens
      exactly one output stream**, so the gate was measuring a condition the
      product cannot reach. They take turns now, and each **waits** for blocks
      instead of sleeping a fixed slice.
@@ -8275,7 +8275,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
      claim.
 
   ✅ Corrected to name all eight, and
-  **`the_unsafe_registry_is_complete`** (in `crates/ronin-audio/tests/audio_thread.rs`)
+  **`the_unsafe_registry_is_complete`** (in `crates/wavelyne-audio/tests/audio_thread.rs`)
   now walks the tree and fails on any file the registry does not name — watched
   failing by deleting the `wasapi.rs` bullet. ⛔ The rule is kept; it is the list
   that was wrong.
@@ -8377,7 +8377,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
   ▶ **The repository allows Actions again.** `actions/permissions` answers
   `{"enabled": true, "allowed_actions": "all"}`; it was `disabled_manually` when
-  [[ronin-ci-is-a-hybrid]] was written.
+  [[lesson-ci-is-a-hybrid]] was written.
 
   ⛔ **The CI workflow itself is still switched off.**
   `actions/workflows` reports `.github/workflows/ci.yml` as
@@ -8390,7 +8390,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
 
   ⛔ **STEP 11 IS BLOCKED AND IT IS NOT NEW.** GitHub Actions is
-  `disabled_manually` on this repository — see [[ronin-ci-is-a-hybrid]]. `ci:all`
+  `disabled_manually` on this repository — see [[lesson-ci-is-a-hybrid]]. `ci:all`
   on this machine is the only gate available, and the roadmap already says in
   writing that *"a green local runner over an unpushed tree is not a closed
   phase"*. ▶ **This gate cannot close until Actions is re-enabled.**
@@ -8399,10 +8399,10 @@ does it and therefore works for any note-emitting plugin a producer owns.
 
   1. ⛔⛔ **A PANIC INSIDE THE CPAL CALLBACK, AND IT PREDATES THIS PHASE.**
      `timed_scratch` was sized by `graph`'s `MAX_BLOCK_NOTES` (**64**, a ring
-     drain) while `NoteStream` bounds emission by `ronin_dsp`'s (**256**, what a
+     drain) while `NoteStream` bounds emission by `wavelyne_dsp`'s (**256**, what a
      device can produce). A note chain that emits more than it was given — *which
      is what an arpeggiator is* — indexed past the end. ⚠ **Reachable with no
-     plugin at all.** See [[ronin-two-constants-one-name]].
+     plugin at all.** See [[lesson-two-constants-one-name]].
   2. ⛔⛔ **EVERY EXPORT DROPPED EVERY PLUGIN.** `bounce::render` called a
      defaulting `to_graph`. ▶ **The same defect TASK-088D exists to fix, shipped
      the same day while fixing it**, and the gate could not see it because it
@@ -8442,7 +8442,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
   - the rack dispatched a hosted note device — and the real adapter refused a
     block with no audio, **which is the only kind a note device gets**.
 
-  ▶ **`crates/ronin-app/tests/a_project_with_a_plugin_makes_a_sound.rs`** starts
+  ▶ **`crates/wavelyne-app/tests/a_project_with_a_plugin_makes_a_sound.rs`** starts
   where a producer starts — a `Project`, edited through its own operations — and
   asks whether sound comes out: `Project` → `Projection::apply` → `to_graph` →
   `RenderPlan::process`. ⚠ `a_hosted_plugin_is_audible.rs` builds its own
@@ -8539,8 +8539,8 @@ does it and therefore works for any note-emitting plugin a producer owns.
   | **MSI** | `Freally Ronin_0.4.0_x64_en-US.msi` | 58,319,552 | `38C009A5A985F382CEFAC55CFBEDD0D468C4D10D80C4BA9CAEB6A423044BE772` |
   | **NSIS** | `Freally Ronin_0.4.0_x64-setup.exe` | 49,121,448 | `52E3962277E284A09E1A9656A76879F170654756477BBFEC7E5BA26A586D0EF7` |
 
-  ✅ **The MSI carries BOTH sidecars by name** — `ronin-hostproc` and, new at this
-  rung, `ronin-room`.
+  ✅ **The MSI carries BOTH sidecars by name** — `wavelyne-hostproc` and, new at this
+  rung, `wavelyne-room`.
 
   ⛔⛔ **AND THE NSIS CHECK THAT USED TO BE HERE WAS WORTHLESS.** Earlier builds
   argued the sidecar was present because the bundle grew ~140 KB. ⚠ The bundles
@@ -8576,10 +8576,10 @@ does it and therefore works for any note-emitting plugin a producer owns.
   ⛔⛔ **THE DATASET IS IN THE PACKAGE, AND THAT WAS READ OUT OF THE MSI RATHER
   THAN INFERRED FROM ITS SIZE.** The `File` table lists **668 files**, of which
   **655 are `.wav`** totalling **69,805,293 bytes**, plus 11 kit files and
-  `ronin-hostproc.exe` at **538,624 bytes** — the *release* sidecar, not the debug
+  `wavelyne-hostproc.exe` at **538,624 bytes** — the *release* sidecar, not the debug
   one `ci:local` stages.
 
-  ✅ **And no `_up_` directory.** [[ronin-bundled-resources-and-up-dir]] records a
+  ✅ **And no `_up_` directory.** [[lesson-bundled-resources-and-up-dir]] records a
   `../` in `bundle.resources` becoming a literal `_up_` folder, silent in the dev
   build and fatal in the installed one. The packaged layout is clean.
 
@@ -8598,10 +8598,10 @@ does it and therefore works for any note-emitting plugin a producer owns.
   |---|---|
   | **build** | `Freally Ronin_0.4.0_amd64.deb`, **66,691,650 bytes** |
   | **install** | 700 files · `/usr/bin/freally-ronin` · **`/usr/bin/ronin-hostproc` present** · 248 one-shots · 429 kit files |
-  | | ✅ **`_up_` count: 0** — [[ronin-bundled-resources-and-up-dir]] clean on Linux too |
+  | | ✅ **`_up_` count: 0** — [[lesson-bundled-resources-and-up-dir]] clean on Linux too |
   | **launch** | ✅ alive 20 s under `xvfb-run`, pid confirmed |
   | **upgrade** | ✅ `Unpacking freally-ronin (0.4.1) over (0.4.0)` → `Setting up` — binary still executable, 248 one-shots intact |
-  | **uninstall** | ✅ package gone, binary gone, sidecar gone, `/usr/lib/Freally Ronin` gone — **no leftovers** |
+  | **uninstall** | ✅ package gone, binary gone, sidecar gone, `/usr/lib/Freally Wavelyne` gone — **no leftovers** |
 
       deb  85ae38bcae41436503d13340f477489111fde665a267a1118a275c13fbe7a004
 
@@ -8611,7 +8611,7 @@ does it and therefore works for any note-emitting plugin a producer owns.
   second compile. ▶ That is the half that can go wrong in packaging.
 
   ⛔ **The sidecar being in `/usr/bin` matters.** *"plugin not found:
-  …ronin-hostproc.exe: The system cannot find the file specified"* shipped once,
+  …wavelyne-hostproc.exe: The system cannot find the file specified"* shipped once,
   because the sandbox binary was never packaged. It is in all three packages now
   and that was read out of each package, not assumed.
 
@@ -8653,7 +8653,7 @@ finding out after every feature has been designed twice.
 Their whole output is a number and a yes/no, and either *no* is allowed to end
 the web app — which is the point of doing them now rather than late.
 
-- [x] **TASK-098A** — ⛔⛔ **CAN RONIN'S DSP RUN IN A BROWSER AT ALL?** ✅ **MEASURED 2026-09-03 — YES, WITH ONE REAL CAVEAT.**
+- [x] **TASK-098A** — ⛔⛔ **CAN WAVELYNE'S DSP RUN IN A BROWSER AT ALL?** ✅ **MEASURED 2026-09-03 — YES, WITH ONE REAL CAVEAT.**
   Files: `docs/build-web-runtime-prompts.md` § 3, `web/spike/`
   ⛔ **`build-web-runtime-prompts.md` § 3 OWNS THIS AND IS UNCHANGED** — only
   its position moved. Compile **one modelled** `Crucible` instrument
@@ -8679,7 +8679,7 @@ the web app — which is the point of doing them now rather than late.
 
   ⚠ **`web/spike/README.md` is the full record.** In short:
 
-  1. ✅ **It compiles, first try, with no source changes.** `ronin-dsp` for
+  1. ✅ **It compiles, first try, with no source changes.** `wavelyne-dsp` for
      `wasm32-unknown-unknown` builds, and pulls `ronin-synth` and the 248-
      instrument `ronin-factory` with it. ▶ The DSP taking no dependency on an
      operating system was designed in; this is the first time it has paid.
@@ -8703,7 +8703,7 @@ the web app — which is the point of doing them now rather than late.
   **worse, not different in kind**.
 
 - [x] **TASK-098B** — ⛔⛔ **CAN A VST 3 OR A CLAP REACH THE WEB APP?** ✅ **MEASURED 2026-09-03 — YES.**
-  Files: `docs/build-web-runtime-prompts.md` § 8, `crates/ronin-hostproc/`
+  Files: `docs/build-web-runtime-prompts.md` § 8, `crates/wavelyne-hostproc/`
   ▶ Owner: *"i also need to ensure that i can get VST3/CLAP to work in the
   browser as well, or else we can completely drop the web app altogether."*
 
@@ -8714,7 +8714,7 @@ the web app — which is the point of doing them now rather than late.
   machine, and the page sends audio to it and gets audio back.
 
   ✅ **Most of this already exists, which is why it is a spike and not a
-  phase.** `ronin-hostproc` is exactly that helper process; `proto.rs` is
+  phase.** `wavelyne-hostproc` is exactly that helper process; `proto.rs` is
   exactly that wire format, audio **and events, both directions**; and the
   sandbox now splits into a control half and an audio half, so something other
   than the desktop application can drive the audio end. ▶ **What is unproven is
@@ -8736,7 +8736,7 @@ the web app — which is the point of doing them now rather than late.
   block**.
 
   ▶ **So the bridge adds ~2% to what the desktop already pays.** The plugin hop
-  is `ronin-host`'s existing pipe, which runs one block behind by design and
+  is `wavelyne-host`'s existing pipe, which runs one block behind by design and
   which PDC already compensates for — the honest total is that block plus 0.05 ms.
 
   ⛔ **STILL OPEN:** a real WebSocket from a real tab rather than the TCP floor,
@@ -8829,9 +8829,9 @@ the web app — which is the point of doing them now rather than late.
 - [~] **TASK-098D** — ⛔⛔ **ONE `libm` ON BOTH SIDES, SO THE WEB AND THE DESKTOP
   ARE THE SAME INSTRUMENT.** ◑ **PROVEN AND BLOCKED, 2026-09-04 — THE CHANGE
   BELONGS UPSTREAM, NOT HERE.**
-  Files: `web/spike/` (done), `synth/src/` (⛔ upstream), `crates/ronin-dsp/src/`
+  Files: `web/spike/` (done), `synth/src/` (⛔ upstream), `crates/wavelyne-dsp/src/`
 
-  ✅ **RONIN'S HALF IS CLOSED, 2026-09-04 — the probe is a real gate.** Three
+  ✅ **WAVELYNE'S HALF IS CLOSED, 2026-09-04 — the probe is a real gate.** Three
   findings against `web/spike/probe.mjs`, all fixed and each verified:
 
   1. ⛔ **It read whatever `.wasm` was in `target/` without rebuilding it.** A
@@ -8873,10 +8873,10 @@ the web app — which is the point of doing them now rather than late.
   ⚠ **613 call sites need converting** — and the ones that matter are in the
   wrong repository:
 
-  | where | sites | files | Ronin's to change? |
+  | where | sites | files | Wavelyne's to change? |
   |---|---|---|---|
   | `synth/src/` | **300** | 22 | ⛔⛔ **NO — imported byte-for-byte** |
-  | `crates/ronin-dsp/src/` | 313 | — | ✅ yes |
+  | `crates/wavelyne-dsp/src/` | 313 | — | ✅ yes |
   | `factory/src/` | 0 | — | — |
 
   ⛔⛔ **`synth/` IS THE UPSTREAM'S, AND THE GATE OVER IT IS GREEN RIGHT NOW.**
@@ -8891,15 +8891,15 @@ the web app — which is the point of doing them now rather than late.
 
   ▶ **Editing `synth/src` here would trade one parity defect for a worse one.**
   This task exists so the web and the desktop are the same instrument; doing it
-  in Ronin's copy would make **Ronin and Freally MIDI Master** different
+  in Wavelyne's copy would make **Wavelyne and Freally MIDI Master** different
   instruments — the same disease, in a repository where a gate already catches
-  it. ⚠ And [[ronin-fmm-work-is-out-of-scope]]: FMM work is not done from a
-  Ronin session.
+  it. ⚠ And [[lesson-fmm-work-is-out-of-scope]]: FMM work is not done from a
+  Wavelyne session.
 
-  ⛔ **A `ronin-dsp`-only conversion is worse than nothing.** Its 313 sites are
+  ⛔ **A `wavelyne-dsp`-only conversion is worse than nothing.** Its 313 sites are
   all in the *device* layer — `filter.rs` (34), `delay.rs` (23), `level.rs` (15),
   `fft.rs` (14), `shaper.rs` (13) — while the piano's voice DSP is
-  `synth/src/piano.rs`. ▶ It would move the sound of every Ronin instrument and
+  `synth/src/piano.rs`. ▶ It would move the sound of every Wavelyne instrument and
   **still not close the gap**: all of the cost, none of the parity.
 
   ### ⚠ ONE THING THE TASK GOT WRONG, AND IT MAKES THIS CHEAPER
@@ -8908,13 +8908,13 @@ the web app — which is the point of doing them now rather than late.
   this repository pins DSP output byte-for-byte: `assets/oneshots/` is
   **gitignored** and reproduced by `bake-oneshots` on every `ci:local`, and the
   gates over it assert *properties* — audible, normalised to −1 dBFS, 44.1 kHz,
-  a real waveform — not exact samples. ▶ So the review burden inside Ronin is a
+  a real waveform — not exact samples. ▶ So the review burden inside Wavelyne is a
   re-bake and a listen, not 248 diffs.
 
   ### ▶ WHAT IT WOULD TAKE, FOR WHOEVER PICKS IT UP
 
   1. ⛔ **The change goes into Secretarium's `havoc_dsp`** and flows to
-     Freally MIDI Master and Ronin by re-sync. It is a **three-product** change:
+     Freally MIDI Master and Wavelyne by re-sync. It is a **three-product** change:
      every FMM factory preset moves too.
   2. Add `libm` (MIT/Apache-2.0, already the allowlist's shape) and replace the
      inherent calls — `x.sin()` → `libm::sinf(x)` and the rest. ⚠ There is no
@@ -8933,14 +8933,14 @@ the web app — which is the point of doing them now rather than late.
   harder to fix with every feature built on top of it.
 
 - [x] **TASK-100** — ⛔⛔ **A PLUGIN'S WINDOW ACTUALLY OPENS.** ✅ **BUILT AND SEEN, 2026-09-04.**
-  Files: `crates/ronin-hostproc/src/main.rs`, `crates/ronin-host/src/{vst3,clap,editor}.rs`
+  Files: `crates/wavelyne-hostproc/src/main.rs`, `crates/wavelyne-host/src/{vst3,clap,editor}.rs`
   ⛔ **Owner, 2026-09-04**: *"i tried to open Freally MIDI Master and it didn't
   open and i didn't see ‹vendor› CL-2A editor open up at all"*, and before that
   *"it froze my Freally Ronin"*.
 
   ✅ **The plugin side is already correct** — TASK-099 added the missing VST 3
   handshake (`IConnectionPoint` both ways, then `setComponentState`), without
-  which `createView` answered null. Traced with `RONIN_TRACE_EDITOR=1`:
+  which `createView` answered null. Traced with `WAVELYNE_TRACE_EDITOR=1`:
 
       open_editor: parent handle = 0x1170842
       thread = ThreadId(1), controller present = true
@@ -8952,15 +8952,15 @@ the web app — which is the point of doing them now rather than late.
   ⛔⛔ **EVERY CALL SUCCEEDS AND NOTHING APPEARS**, for three reasons that are
   all ours:
 
-  1. ⛔ **No message pump anywhere in the product.** `ronin-hostproc`'s only
+  1. ⛔ **No message pump anywhere in the product.** `wavelyne-hostproc`'s only
      loop is the stdio one in `run()`, blocked in `read_frame`. There is no
      `GetMessage`/`DispatchMessage`, so the view never paints. ⚠ `vst3.rs` says
      the plugin calls back *"from its own message loop — which, inside a
      sandbox, is this process's main thread"*, and that sentence is false.
-  2. ⛔ **The parent is Ronin's MAIN window**, whose client area is entirely
+  2. ⛔ **The parent is Wavelyne's MAIN window**, whose client area is entirely
      covered by the WebView — so the view sits behind the interface.
   3. ⛔⛔ **And that window belongs to another process.** Parenting across a
-     process boundary attaches the two input queues, so Ronin's UI thread waits
+     process boundary attaches the two input queues, so Wavelyne's UI thread waits
      on a queue nobody services and **the DAW freezes**.
 
   ▶ **The fix**: the sandbox owns a **top-level window of its own** on a thread
@@ -8970,7 +8970,7 @@ the web app — which is the point of doing them now rather than late.
 
   ### ✅ BUILT — AND THE OWNER SAW IT
 
-  ▶ **`crates/ronin-host/src/hostwindow.rs`** (new): a top-level window this
+  ▶ **`crates/wavelyne-host/src/hostwindow.rs`** (new): a top-level window this
   process owns, a window procedure, and `pump()` — `PeekMessage` → `Translate`
   → `Dispatch`, called on every turn of the protocol loop, on the thread that
   owns the window. ⚠ Audio blocks arrive continuously while the engine runs, so
@@ -8990,8 +8990,8 @@ the web app — which is the point of doing them now rather than late.
   2. ⛔ **The host handed over its OWN window.** Now it passes nothing and the
      sandbox owns the window, so the two input queues are never attached and a
      plugin cannot freeze the DAW.
-  3. ⛔⛔ **`#[cfg(all(windows, feature = "hosting"))]` INSIDE `ronin-hostproc` IS
-     ALWAYS FALSE.** `hosting` is `ronin-host`'s feature; hostproc *enables* it
+  3. ⛔⛔ **`#[cfg(all(windows, feature = "hosting"))]` INSIDE `wavelyne-hostproc` IS
+     ALWAYS FALSE.** `hosting` is `wavelyne-host`'s feature; hostproc *enables* it
      on the dependency and has none by that name. ⚠ So the whole
      window-substitution block vanished at compile time and the plugin kept
      being handed `0x0` — six guards, silently absent. **A `cfg` naming a feature
@@ -9006,7 +9006,7 @@ the web app — which is the point of doing them now rather than late.
   happens when you go to open the plugin"*. ⛔ **That instruction found the bug.**
   Before it, a `JUCE_…` window handle existing had been read as *"the editor
   opens"* — the same defect this project catalogues everywhere else, made by the
-  person cataloguing it. `RONIN_TRACE_EDITOR=1` prints every step.
+  person cataloguing it. `WAVELYNE_TRACE_EDITOR=1` prints every step.
 
   ### ✅ AND THE THINGS THAT FOLLOWED FROM IT
 
@@ -9042,7 +9042,7 @@ the web app — which is the point of doing them now rather than late.
 
   ### ✅ Seventy-five declarations, one renderer
 
-  ⛔ **`ronin_dsp::face::Face { visual, width, headline }` is on `DeviceSpec`,
+  ⛔ **`wavelyne_dsp::face::Face { visual, width, headline }` is on `DeviceSpec`,
   and all seventy-five entries in `registry::ALL` declare one.** The panel
   branches on it; there are no bespoke components.
 
@@ -9089,7 +9089,7 @@ the web app — which is the point of doing them now rather than late.
   which is *"the same type of UI card for every Audio Effect"*, the exact
   sentence the owner ruled out. ⚠ The declarative design below is still the
   plan; it has not been implemented.
-  Files: `crates/ronin-dsp/src/device.rs`, `crates/ronin-dsp/src/devices/*.rs`, `src/components/devices/`
+  Files: `crates/wavelyne-dsp/src/device.rs`, `crates/wavelyne-dsp/src/devices/*.rs`, `src/components/devices/`
   ⛔ **Owner, 2026-09-04**: *"you cannot have the same type of UI card for every
   Audio Effect/MIDI effect, like the Limiter has to have it's own, the stock EQ
   has to have it's own, etc., like Ableton's"*, and *"it should look just as
@@ -9149,7 +9149,7 @@ the web app — which is the point of doing them now rather than late.
 
   ### ⛔ What the gates hold
 
-  - **10 in `ronin_project::groups`**, one of which — *"a stale membership is
+  - **10 in `wavelyne_project::groups`**, one of which — *"a stale membership is
     never absorbed by a new group"* — **found a real defect in its own module**:
     `next_id` counted only the groups that exist, so an id came back around and a
     device still naming the old one joined the new group without anybody asking.
@@ -9164,7 +9164,7 @@ the web app — which is the point of doing them now rather than late.
   chain is (`chain_preset.rs`), and a loaded preset lands ungrouped — a group id
   is meaningful only inside the chain that defines it. ▶ That half stays open.
   ⚠⚠ **HALF-BUILT, 2026-09-04, AND THE HALF THAT IS MISSING IS THE ONE IT IS
-  NAMED FOR.** ✅ **Saving is done**: `crates/ronin-project/src/chain_preset.rs`
+  NAMED FOR.** ✅ **Saving is done**: `crates/wavelyne-project/src/chain_preset.rs`
   writes and reads a whole chain as a preset, with five gates over it, and
   `ChainPresetMenu.tsx` drives it. ⛔ **Grouping is not.** `DeviceRack.tsx`
   groups cards **by domain** — `device-group-${card.domain}`, three fixed
@@ -9173,7 +9173,7 @@ the web app — which is the point of doing them now rather than late.
   together, save the groups, delete them, add an effect to a group, collapse them
   by their groups"* is a **producer-defined** group, and that is a device which
   CONTAINS devices. Nothing in `track.rs` or `chain.rs` has one.
-  Files: `crates/ronin-project/src/track.rs`, `crates/ronin-app/src/plugins.rs`, `src/components/devices/`
+  Files: `crates/wavelyne-project/src/track.rs`, `crates/wavelyne-app/src/plugins.rs`, `src/components/devices/`
   ⛔ **Owner, 2026-09-04**: *"you need to be able to group them together, save
   the groups, delete them, add an effect to a group, etc., collapse them by their
   groups, etc., just like Ableton"*.
@@ -9220,7 +9220,7 @@ the web app — which is the point of doing them now rather than late.
 
   - **Pointer events, never `draggable`** — WebView2 hands every in-page HTML5
     drag to Tauri's file-drop handler, so a `dragstart` source is green in
-    Chromium and dead in the shipped app. ▶ [[ronin-tauri-eats-html5-drag]].
+    Chromium and dead in the shipped app. ▶ [[lesson-tauri-eats-html5-drag]].
   - **`DeviceRow` gained `domain`**, because a drag has to name what it is
     carrying to ask which gaps will take it — and that rule is
     `chain::fits_track_kind`, in Rust, already carried on the rack's `drops`.
@@ -9269,7 +9269,7 @@ the web app — which is the point of doing them now rather than late.
 
 - [x] **TASK-103A** — ⛔⛔ **THE TRANSPORT A HOSTED PLUGIN SEES IS THE
   TRANSPORT.** ✅ **DONE, 2026-09-04.**
-  Files: `crates/ronin-dsp/src/device.rs`, `crates/ronin-audio/src/{graph,engine}.rs`, `src-tauri/src/hosting.rs`, `crates/ronin-host/src/vst3.rs`
+  Files: `crates/wavelyne-dsp/src/device.rs`, `crates/wavelyne-audio/src/{graph,engine}.rs`, `src-tauri/src/hosting.rs`, `crates/wavelyne-host/src/vst3.rs`
   ▶ **Owner, 2026-09-04:** *"does the playahead on VST3's & CLAP's match my
   DAW's playahead?"* — the beat position always did. **Five fields beside it did
   not, and both formats DECLARED them valid:**
@@ -9299,7 +9299,7 @@ the web app — which is the point of doing them now rather than late.
 
 - [x] **TASK-103B** — ⛔ **THE SCAN FILLS THE LIST AS IT GOES, AND OPENS NO
   CONSOLES.** ✅ **DONE, 2026-09-04.**
-  Files: `crates/ronin-host/src/scan.rs`, `crates/ronin-app/src/plugins.rs`
+  Files: `crates/wavelyne-host/src/scan.rs`, `crates/wavelyne-app/src/plugins.rs`
   ▶ **Owner:** *"the plugins should load into the list as they're found not all
   after"*, and *"no terminal windows should open when i rescan or do the first
   scanning of my plugins"*.
@@ -9316,13 +9316,13 @@ the web app — which is the point of doing them now rather than late.
   count: announcing them all in a loop after the walk delivers the same plugins
   and is exactly the bug. Watched failing as
   `[opening A, opening B, found A, found B]`.
-  ⚠ Also fixed: `previous` was the **stock-merged** index, so Ronin's own
+  ⚠ Also fixed: `previous` was the **stock-merged** index, so Wavelyne's own
   seventy-five — which have no file behind them — were being fed to the
   cache-hit map.
 
 - [x] **TASK-103C** — ⛔⛔ **A LANE SAYS WHAT IT IS, AND LISTS ONLY WHAT FITS
   IT.** ✅ **DONE, 2026-09-04.**
-  Files: `crates/ronin-project/src/chain.rs`, `crates/ronin-app/src/preview.rs`, `src/components/arrangement/TrackHeader.tsx`, `src/components/explorer/Browser.tsx`, `src/state/browser.ts`
+  Files: `crates/wavelyne-project/src/chain.rs`, `crates/wavelyne-app/src/preview.rs`, `src/components/arrangement/TrackHeader.tsx`, `src/components/explorer/Browser.tsx`, `src/state/browser.ts`
   ▶ **Owner, over four messages:** *"there needs to be a way to tell in the
   'Arrangement View' if a track is a MIDI or Audio track … it has to be labeled
   as either MIDI or audio so you know exactly what effects you can use"*; *"if a
@@ -9353,7 +9353,7 @@ the web app — which is the point of doing them now rather than late.
 
 ## Phase 9: The room, core — connection, presence, sync, chat  ·  rung `v0.5.0`
 
-**Goal:** the reason Freally Ronin exists — the connection itself, working with
+**Goal:** the reason Freally Wavelyne exists — the connection itself, working with
 no server at all.
 **Demoable outcome:** two producers on two networks, in one arrangement, editing
 the same project with per-author undo and chat, **with the public broker
@@ -9379,8 +9379,8 @@ switched off**.
   | Piece | Where |
   |---|---|
   | **Hearing** — onsets by spectral flux, pitch by YIN, no model | `crates/ronin-midiex/src/{onset,pitch,transcribe}.rs` |
-  | **Planning** — one `Gesture`, so one undo press | `ronin_project::convert` |
-  | **Reading and rendering** — the disk and the device registry | `ronin_app::clipconvert` |
+  | **Planning** — one `Gesture`, so one undo press | `wavelyne_project::convert` |
+  | **Reading and rendering** — the disk and the device registry | `wavelyne_app::clipconvert` |
   | **The seam** — `clip_to_midi`, `clip_to_audio` | `src-tauri/src/main.rs` |
   | **The menu and the bar** | `src/components/arrangement/{ClipMenu,ConvertBar}.tsx` |
 
@@ -9488,7 +9488,7 @@ switched off**.
   just instruments."*
 
   ⚠ **A MIDI clip over a SAMPLER is the ordinary case, not an edge one.** It is
-  Ableton's Simpler and Sampler, and Ronin already ships the same shape: `Flint`
+  Ableton's Simpler and Sampler, and Wavelyne already ships the same shape: `Flint`
   (one-shot and loop sampler), `Armory` (multisample with key and velocity
   zones), `Hammer` (single-pad drum sampler) and `Bench` (a pad grid). ⛔ A
   render that walked the chain looking for a *synth* would refuse every one of
@@ -9522,7 +9522,7 @@ switched off**.
   - ⛔ **The fixture corpus is RENDERED, not committed** — a known MIDI phrase
     through a known Secretarium instrument, so the expected answer is known by
     construction and no binaries enter a repository that has already had 46 MB
-    rewritten out of its history. ⚠ **`ronin_explorer::smf` and
+    rewritten out of its history. ⚠ **`wavelyne_explorer::smf` and
     `audition::render_sequence` both exist as of EXP-06**, so both ends of that
     round trip are already built.
   - ⚠ **Keep a small real-audio corpus OUT of the gate and in the runbook.**
@@ -9533,14 +9533,14 @@ switched off**.
   audio lands beside its source rather than over it — the producer asked for
   the other kind, not for the first one to stop existing.
 
-- [x] **TASK-099** — `ronin-link`: the sidecar process and how Ronin talks to it.
+- [x] **TASK-099** — `wavelyne-link`: the sidecar process and how Wavelyne talks to it.
 
-  ### ✅ BUILT 2026-09-05 — `ronin-room`, SUPERVISED, IN THE BUNDLE
+  ### ✅ BUILT 2026-09-05 — `wavelyne-room`, SUPERVISED, IN THE BUNDLE
 
   | | |
   |---|---|
-  | The process | `crates/ronin-link/src/bin/ronin-room.rs` |
-  | The protocol | `crates/ronin-link/src/ipc.rs` — `[u32 len][u8 kind][payload]` |
+  | The process | `crates/wavelyne-link/src/bin/wavelyne-room.rs` |
+  | The protocol | `crates/wavelyne-link/src/ipc.rs` — `[u32 len][u8 kind][payload]` |
   | The supervisor | `src-tauri/src/room.rs` — spawn, ask, notice it died, start another |
   | The seam | `room_code_make`, `room_code_read`, `room_running` |
   | The bundle | `externalBin` carries it, and a gate says the staging script builds it |
@@ -9555,16 +9555,16 @@ switched off**.
   |---|---|
   | A random port, so two Ronins do not collide | A pipe has exactly one peer and cannot collide |
   | A token, so nothing else on the machine can talk to it | ⛔ **Nothing else can open the pipe at all** — the token exists to make a socket behave like a pipe |
-  | Bound at launch | ⛔ **A DAW that binds a port trips a firewall prompt at launch**, whether or not anybody opens a room. That is `ronin-mixsir`'s own argument for existing |
+  | Bound at launch | ⛔ **A DAW that binds a port trips a firewall prompt at launch**, whether or not anybody opens a room. That is `wavelyne-mixsir`'s own argument for existing |
   | Reconnect after a crash | The same: the parent notices the pipe close and starts another |
 
-  ▶ **And it is the shape this workspace already uses twice** — `ronin-hostproc`
+  ▶ **And it is the shape this workspace already uses twice** — `wavelyne-hostproc`
   for plugins, `ronin-mixsir` for the phone. A third answer to *"how does Ronin
   talk to a sidecar"* would be a third thing to get right.
 
   ### ✅ Why the process is necessary rather than ceremonial
 
-  ⛔ **`src-tauri` may not depend on `ronin-link`.** That crate links an MP3
+  ⛔ **`src-tauri` may not depend on `wavelyne-link`.** That crate links an MP3
   encoder and an Opus codec for MixSir, and `build-mixsir-prompts.md` § 3.1 is
   explicit: *"the encoder goes in the SIDECAR. This is not a preference."* So the
   room code cannot be computed in the application even though it is a pure
@@ -9577,7 +9577,7 @@ switched off**.
   | | |
   |---|---|
   | `ipc::tests` | 11 — framing, every kind's byte, the bound before the allocation |
-  | `ronin-room`'s own | 3 — the loop answers in order and stops when the pipe closes |
+  | `wavelyne-room`'s own | 3 — the loop answers in order and stops when the pipe closes |
   | `room::tests` | 5 — the supervisor's frames, and the lookup order |
   | `the_room_sidecar_answers` | 2 — ⛔ **the REAL process**, spawned, pinged, bombed, and pinged again |
   | `the_bundle_carries_the_sandbox` | 6 — both sidecars declared, and the script that stages both |
@@ -9599,7 +9599,7 @@ switched off**.
 
   ### ◑ PART BUILT 2026-09-05 — THE CODE IS REAL, NOTHING ON THE PAGE MAKES ONE
 
-  ⛔⛔ **DELIBERATELY UNTICKED.** `crates/ronin-link/src/code.rs` is built and
+  ⛔⛔ **DELIBERATELY UNTICKED.** `crates/wavelyne-link/src/code.rs` is built and
   gated with **21 tests**, and the sidecar turns an offer into a code and back
   through a real process. ⚠ **No page calls it**, because there is no offer to
   encode until `RTCPeerConnection` exists in the webview — which is **TASK-101**.
@@ -9607,14 +9607,14 @@ switched off**.
 
   **✅ What exists:**
 
-  - `RONIN1` + base64url in groups of eight, separated by **spaces** (base64url's
+  - `WAVELYNE1` + base64url in groups of eight, separated by **spaces** (base64url's
     own alphabet contains `-`, so a dash separator would be ambiguous with the
     data). The decoder strips every kind of whitespace, so a code a chat window
     wrapped over three lines still pastes.
   - Deflate at level 9 — a realistic SDP with twelve candidates compresses to
     well under half. ⚠ **A code nobody will paste is a feature nobody will use**,
     and that is gated rather than assumed.
-  - A **format byte**, so a code from a future Ronin is refused with a sentence
+  - A **format byte**, so a code from a future Wavelyne is refused with a sentence
     about that rather than inflated into nonsense.
   - A **CRC-32 of the plaintext**, so a half-copied code says *"incomplete — copy
     all of it, including the last group"* instead of *"damaged"*.
@@ -9632,7 +9632,7 @@ switched off**.
     code contains the host's public IP. TASK-103.
   - `room_no_broker.spec.ts` and `room_relay.spec.ts`, which need a peer.
 
-  Files: `crates/ronin-link/src/code.rs`
+  Files: `crates/wavelyne-link/src/code.rs`
   Notes: The code **is** the compressed SDP offer plus gathered ICE candidates.
   ⚠ Trickle ICE does not survive copy-paste, so gathering must finish before the
   code appears — the UI shows *"preparing your code…"* for the 1–3 s it takes,
@@ -9640,12 +9640,12 @@ switched off**.
   *"Treat this like a password"*, in all 18 locales.
   **Build spec:** `build-prompts-guide.md` § F-07.
 
-- [x] **TASK-101** — PeerJS in the webview, wired to `ronin-link`.
+- [x] **TASK-101** — PeerJS in the webview, wired to `wavelyne-link`.
 
   ### ✅ BUILT 2026-09-05 · ⛔ TWO WRITTEN-DOWN DEVIATIONS
 
   1. ⛔⛔ **Raw `RTCPeerConnection`, not PeerJS.** § F-07 says PeerJS owns
-     the connection *and* that the broker is off by default and Ronin must
+     the connection *and* that the broker is off by default and Wavelyne must
      work with it disabled. **Both cannot hold**: PeerJS's `Peer` cannot
      allocate an id without reaching a broker, so the broker-free path — the
      one that *is* the feature — is raw `RTCPeerConnection` however it is
@@ -9660,8 +9660,8 @@ switched off**.
 
   Files: `src/lib/room/peer.ts`, `src/lib/room/transport.ts`
   Notes: PeerJS owns `RTCPeerConnection`, the data channels and the `<video>`
-  elements; `ronin-link` owns capture, encode and the room code. ⛔ **The public
-  PeerJS broker is a convenience path, off by default, and Ronin must work
+  elements; `wavelyne-link` owns capture, encode and the room code. ⛔ **The public
+  PeerJS broker is a convenience path, off by default, and Wavelyne must work
   completely with it disabled** — the serverless room code is the primary path
   and a test asserts a two-peer room forms with no broker configured.
   **Build spec:** `build-prompts-guide.md` § F-07.
@@ -9672,8 +9672,8 @@ switched off**.
 
   | Piece | Where |
   |---|---|
-  | ⛔ The envelope, its bounds and **the routing rules** | `crates/ronin-link/src/relay.rs` |
-  | The frames that carry it | `ronin_link::ipc` — `RelayMake`, `RelayRead`, `Envelope` |
+  | ⛔ The envelope, its bounds and **the routing rules** | `crates/wavelyne-link/src/relay.rs` |
+  | The frames that carry it | `wavelyne_link::ipc` — `RelayMake`, `RelayRead`, `Envelope` |
   | The seam | `relay_make`, `relay_read` in `src-tauri/src/main.rs` |
   | `RTCPeerConnection`, gathering, the codes | `src/lib/room/peer.ts` |
   | ⛔ The mesh — who offers to whom, and when | `src/lib/room/relay.ts` |
@@ -9726,7 +9726,7 @@ switched off**.
   `the_relay_does_not_loop` in front of it is the one that ships — which is
   this project's most-recorded defect, now at fourteen instances.
 
-  Files: `src/lib/room/relay.ts`, `crates/ronin-link/src/relay.rs`
+  Files: `src/lib/room/relay.ts`, `crates/wavelyne-link/src/relay.rs`
   Notes: Once two peers hold a data channel, that channel carries signalling for
   the rest. **One paste per joiner, not six exchanges.** Test with a simulated
   four-peer room in CI.
@@ -9749,7 +9749,7 @@ switched off**.
   and warning only the person who chose to open a room is the wrong way
   round. `Copyable` is one component so the two cannot be separated.
 
-  Files: `crates/ronin-link/src/stun.rs`, `src/components/settings/CollaborationSection.tsx`
+  Files: `crates/wavelyne-link/src/stun.rs`, `src/components/settings/CollaborationSection.tsx`
   Notes: A rotating list of public servers so one operator's outage does not
   break the feature, user-substitutable, and ⛔ **which server was contacted is
   shown in Settings.** For a product that advertises offline, a silent network
@@ -9764,7 +9764,7 @@ switched off**.
   the mapping depends on the destination — so nothing can reach this
   machine directly and a relay is the only thing that works. ▶ That is the
   difference between *"couldn't connect, try TURN"* and a sentence somebody
-  acts on. `crates/ronin-link/src/diagnose.rs`, six causes, ten gates.
+  acts on. `crates/wavelyne-link/src/diagnose.rs`, six causes, ten gates.
 
   ⚠ **The TURN field is offered only where a relay would actually help.**
   A producer with no network told to enter relay credentials has been given
@@ -9773,12 +9773,12 @@ switched off**.
 
   ⛔ **The credential is stored in `preferences.json` in plain text**, and
   that is written into the field's own description, into
-  `CollaborationSettings`, and into `SECURITY.md`. Ronin has no keychain and
+  `CollaborationSettings`, and into `SECURITY.md`. Wavelyne has no keychain and
   inventing one for a single field would be a security mechanism nobody
   reviewed. ⚠ **Running coturn is still owed a docs page** — the docs site
   is TASK-130–133 at `v1.0.0b`, so today it is a line in `Live-To-Do.md`.
 
-  Files: `crates/ronin-link/src/diagnose.rs`
+  Files: `crates/wavelyne-link/src/diagnose.rs`
   Notes: ⛔ **No spinner-forever state.** Name the actual cause — symmetric NAT,
   a blocked port, a firewall, a carrier-grade NAT — and offer the TURN
   credentials field. Document running coturn in the docs site. Say up front that
@@ -9841,7 +9841,7 @@ switched off**.
 
   ### ⛔ How sync itself works
 
-  `crates/ronin-project/src/sync.rs`. ⚠ **Last-writer-wins needs no reorder
+  `crates/wavelyne-project/src/sync.rs`. ⚠ **Last-writer-wins needs no reorder
   buffer**, which matters because a buffer waiting for an operation that
   never arrives is a room that stops responding: ordering *decides* rather
   than *sequences*, so two peers hearing the same two operations in
@@ -9868,7 +9868,7 @@ switched off**.
   a task rather than a patch. Found by `two_sessions_stay_in_step.rs`, which
   opens one saved file twice rather than pretending.
 
-  Files: `crates/ronin-project/src/sync.rs`
+  Files: `crates/wavelyne-project/src/sync.rs`
   Notes: Operations broadcast on the data channel, applied in Lamport order,
   last-writer-wins per target. ⛔ **`Ctrl/Cmd+Z` undoes *your* last operation,
   never somebody else's** — this is the payoff for building the log in Phase 3.
@@ -9881,14 +9881,14 @@ switched off**.
   ### ✅ BUILT 2026-09-06
 
   ⚠ **The third claim is a property of what the file does NOT do**, which is
-  the hardest kind to keep: every other panel in Ronin persists something,
+  the hardest kind to keep: every other panel in Wavelyne persists something,
   so the natural thing to reach for here is the thing the task forbids.
   ⛔ Nothing writes chat to disk — not `localStorage`, not the preferences
   document, not the project file — and it is written into `Chat.tsx`'s
   header so that adding persistence has to be a decision rather than a
   reflex.
 
-  ⚠ **Enter sends and the event is stopped.** Ronin binds bare keys to the
+  ⚠ **Enter sends and the event is stopped.** Wavelyne binds bare keys to the
   transport — space is play — and a chat box that let its keys through would
   start playback while somebody typed.
 
@@ -9945,8 +9945,8 @@ switched off**.
     applied locally and silently reaches nobody. A snapshot is what a re-sync
     would be built on, so the two belong together.
 
-  Files: `crates/ronin-link/src/relay.rs`, `crates/ronin-project/src/sync.rs`,
-  `crates/ronin-app/src/session.rs`, `src/lib/room/relay.ts`
+  Files: `crates/wavelyne-link/src/relay.rs`, `crates/wavelyne-project/src/sync.rs`,
+  `crates/wavelyne-app/src/session.rs`, `src/lib/room/relay.ts`
   Notes: ⛔ **The owner's to schedule.** It is recorded here rather than done
   because it is a protocol change with its own hostile-input surface, and Phase
   9's other seven tasks are finished and gated without it.
@@ -9962,8 +9962,8 @@ switched off**.
   the network and download each other's samples"*; *"this is not a sample pack
   trading/transferring app"*; *"i don't want them violating copyright laws using
   my app whatsoever"*. A collaborator hears a sound **only if they own the pack**;
-  otherwise they obtain it outside Ronin — from the other producer over Discord,
-  or by buying it — and Ronin's job is to say exactly what is needed.
+  otherwise they obtain it outside Wavelyne — from the other producer over Discord,
+  or by buying it — and Wavelyne's job is to say exactly what is needed.
 
   ### ⛔ What was built
 
@@ -10030,11 +10030,11 @@ switched off**.
   *"If it opens a hole, can we tell if it's a file we created only?"*
 
   ⛔⛔ **Yes on the machine that made the file; no on the machine receiving it.**
-  Ronin knows a take is its own **at the moment it writes it** — proof by
+  Wavelyne knows a take is its own **at the moment it writes it** — proof by
   construction, not a guess about a path — and `AudioSource::recorded` is set
-  there, in `place_recording`, the one function reached only by a take Ronin
+  there, in `place_recording`, the one function reached only by a take Wavelyne
   itself recorded. ⚠ **What cannot be done is verifying that claim on the far
-  side.** A modified client could mark a bought kick `recorded` and Ronin would
+  side.** A modified client could mark a bought kick `recorded` and Wavelyne would
   send the bytes.
 
   ▶ So the rule this supports, stated exactly: **two unmodified Ronins only ever
@@ -10051,7 +10051,7 @@ switched off**.
   - `AudioSource::recorded`, set by construction in `place_recording`.
   - `AudioSource::shared` no longer invents a `Need` for a recording — telling a
     collaborator to go and buy *"Takes / Take 3.wav"* was nonsense.
-  - `ronin_app::takewire` — the text encoding a take needs to cross a room, with
+  - `wavelyne_app::takewire` — the text encoding a take needs to cross a room, with
     four gates including every padding length. ⚠ **Its first run caught `Zg=x`**:
     padding followed by data decoded to a *shorter* file rather than being
     refused, which is a `.wav` whose data no longer matches its header.
@@ -10269,7 +10269,7 @@ switched off**.
       overwrote the whole badge map so the last peer won; pack digests were
       exchanged only on the pasted path, never with relayed peers; `Need::of` let
       a **network share name** out (a UNC prefix has no colon); `relink` and the
-      badge read a library that excluded Ronin's own shipped packs, so a project
+      badge read a library that excluded Wavelyne's own shipped packs, so a project
       built from them said *"go and buy it"*; nothing relinked a sample dragged in
       **mid-session**; and `Session.needed` was the third derived field `adopt`
       forgot to clear — a complaint that function's own comment already records.
@@ -10279,14 +10279,14 @@ switched off**.
   writes as *numbers*, so it passed whether or not the blob was stripped; it now
   checks the parsed bytes and carries its own watch-it-fail. The other looked for
   a `devices` key on a `#[serde(transparent)]` chain. ▶
-  [[ronin-gates-that-match-their-own-text]], again.
+  [[lesson-gates-that-match-their-own-text]], again.
 - [~] **TASK-108** — **Phase Gate 9.** THE DEFINITION OF DONE. **Tag `v0.5.0`.**
 
   ### ◑ RUN 2026-09-06 — STEPS 1 TO 10; STEP 11 IS BLOCKED, NOT SKIPPED
 
   ⛔⛔ **THE TREE WAS CONSOLIDATED FIRST, AND THAT WAS A PREREQUISITE RATHER
   THAN TIDYING.** Phase 8 and 9 were built in the `…/ronin-phase-8` worktree
-  while `Freally Ronin` sat on `phase-7/roster-and-localisation`. ▶ `/simplify`,
+  while `Freally Wavelyne` sat on `phase-7/roster-and-localisation`. ▶ `/simplify`,
   `/code-review` and `/security-review` **diff the main checkout** — run from the
   worktree they would have reviewed phase-7's diff and reported clean, which is
   the failure already recorded as *"a green review of nothing"*. The worktree is
@@ -10393,7 +10393,7 @@ switched off**.
 
   ⛔ **Only a built page could show it**, and it was `room_no_broker.spec.ts`
   looking for `room-panel` that did — the same lesson as
-  [[ronin-drive-the-shipped-app]], collected again. ▶ **A unit test that renders
+  [[lesson-drive-the-shipped-app]], collected again. ▶ **A unit test that renders
   a component proves nothing about whether the application renders it.**
 
   ### ⚠ Two things fixed that Phase 9 did not cause
@@ -10407,7 +10407,7 @@ switched off**.
     seeding.
   - `every_mutation_is_an_op` caught five new non-content mutators and each is on
     the allowlist **with its reason**.
-  - ⛔ **`.ronin-keys-toggle` was 21.3 px tall against § F-35's 24 px minimum**,
+  - ⛔ **`.wavelyne-keys-toggle` was 21.3 px tall against § F-35's 24 px minimum**,
     at all eight widths. ⚠ It went unseen because the virtual keyboard only ever
     rendered inside the piano-roll branch until owner report #16 made it
     reachable — and the closeout after that ran the gates individually **without
@@ -10438,7 +10438,7 @@ switched off**.
   | Locale parity, all 18 | ✅ 102 gates over 42 new keys |
 
   ⚠ **`WASM/native numeric parity` did not run** — it is `--slow`, and
-  [[ronin-web-go-no-go]] already records that WASM and native differ by −60 dBFS
+  [[lesson-web-go-no-go]] already records that WASM and native differ by −60 dBFS
   on `libm`, which is upstream work and not Phase 9's.
 
   ⛔ **The tag is the owner's.** `v0.5.0` is not applied here.
@@ -10524,7 +10524,7 @@ place is Phase 9.5's media half."*
 
 ⛔ **No new Rust media crates.** Not `aec3`, not `nokhwa`, not a `libvpx` or Opus
 binding, not `webrtc`. The three files this phase named —
-`crates/ronin-link/src/audio.rs`, `video.rs` and `screen.rs` — are **VOID as
+`crates/wavelyne-link/src/audio.rs`, `video.rs` and `screen.rs` — are **VOID as
 written**; the work moves to `src/lib/room/` beside the transport that already
 exists.
 
@@ -10552,7 +10552,7 @@ need to find one.
   unless the host installs a permission handler, and it refuses outright outside
   a **secure context** — which is a thing that can be true in the dev build and
   false in the installed one. ▶ That is the same shape as
-  [[ronin-bundled-resources-and-up-dir]] and it must be checked against an
+  [[lesson-bundled-resources-and-up-dir]] and it must be checked against an
   **installed** build, not a `tauri dev` one.
 
 ⚠ **Consequence outside this phase: TASK-120.** The Session Timelapse was told to
@@ -10593,7 +10593,7 @@ collaborator's library, and that is the point rather than an omission.
 LISTINGS… a pack's file names are the vendor's work and a roster of them is most
 of what a catalogue is worth"* — and § F-06's browse protocol sends exactly the
 roster that paragraph refuses to send. ▶ Decision 1 dissolves it: a listing
-restricted to Ronin-created takes discloses **take names only**, which is the
+restricted to Wavelyne-created takes discloses **take names only**, which is the
 producer's own work. ⛔ A listing of a whole granted folder is the catalogue leak
 `Packs` was designed around and is **not built**.
 
@@ -10631,7 +10631,7 @@ the clock"* is void.
 
 #### ✅ 5. VP8 is pinned with `setCodecPreferences`
 
-⛔ Under the webview architecture **Ronin cannot decline to link H.264** — it is in
+⛔ Under the webview architecture **Wavelyne cannot decline to link H.264** — it is in
 the OS webview, and two Windows peers will very likely negotiate it because both
 have hardware. `setCodecPreferences` is **the only enforceable form of the patent
 rule**, and the owner chose to enforce it.
@@ -10670,10 +10670,10 @@ the roster and tiles. ✅ `product-vision.md`'s collapse order is untouched.
   canceller is inside the webview where no Rust test can reach it. ⛔ The
   `aec3` allocator requirement is **abandoned rather than met**, and the
   34.5 / 7.5 / 27.0 dB table below is **Freally MIDI Master's recorded finding,
-  not Ronin's acceptance criterion**. What is gateable here is only that the
+  not Wavelyne's acceptance criterion**. What is gateable here is only that the
   constraints are *requested and granted* (`getSettings` reports back).
 - ⛔ **The 60-second target cannot be measured on this machine.**
-  `tauri-plugin-single-instance` makes a second local Ronin impossible — a
+  `tauri-plugin-single-instance` makes a second local Wavelyne impossible — a
   deliberate decision with four written reasons. ▶ The number is reported as
   **legs plus a press count, never as a total**, until two machines exist. ⚠ And
   it is false for roughly one pair in ten by the product's own reckoning, so the
@@ -10684,7 +10684,7 @@ the roster and tiles. ✅ `product-vision.md`'s collapse order is untouched.
   recorded in the Done block as two of three.
 
 - [x] **TASK-109** — Voice — Opus, echo cancellation, noise gate, per-peer mute, push-to-talk.
-  Files: `crates/ronin-link/src/audio.rs`
+  Files: `crates/wavelyne-link/src/audio.rs`
   Notes: ~32 kbps mono at 48 kHz, which is transparent for speech. ⛔ Voice is
   never the thing the app disables to save bandwidth, and the UI must not imply
   it should be.
@@ -10718,7 +10718,7 @@ the roster and tiles. ✅ `product-vision.md`'s collapse order is untouched.
     on or beside the audio thread, and the audio thread allocates nothing, locks
     nothing and blocks nothing. **Point the Phase 2 counting allocator at its
     process path before this task commits to it**, exactly as
-    `crates/ronin-audio/tests/audio_thread.rs` already does for the callback and
+    `crates/wavelyne-audio/tests/audio_thread.rs` already does for the callback and
     the meter snapshot. ⚠ It was at `0.3.2` when this was decided; the version
     number is not what should reassure anybody — the evidence below is.
 
@@ -10752,7 +10752,7 @@ the roster and tiles. ✅ `product-vision.md`'s collapse order is untouched.
   ⚠ Thresholds at 10 dB and 6 dB — generous on purpose, so the test goes red
   when the reference **stops arriving** rather than when a filter converges
   slightly differently. ⛔ This is the same lesson as
-  [[ronin-tests-covered-pieces-not-seams]]: a test that compares a thing with
+  [[lesson-tests-covered-pieces-not-seams]]: a test that compares a thing with
   itself proves nothing, and *"does this fail if I revert the fix?"* is the
   question that found it.
 
@@ -10761,11 +10761,11 @@ the roster and tiles. ✅ `product-vision.md`'s collapse order is untouched.
 
 - [x] **TASK-110** — Camera tiles — VP8 320×180 @ 15 fps.
   ✅ **BUILT 2026-09-10 — `045c664`.** ⛔ **The files above are VOID.**
-  `crates/ronin-link/src/video.rs` does not exist and never will; `nokhwa` is not
+  `crates/wavelyne-link/src/video.rs` does not exist and never will; `nokhwa` is not
   a dependency. The media rides the webview's own stack — owner, 2026-09-09.
   What was built: `src/lib/room/video.ts`, `src/state/tiles.ts`,
   `src/components/room/Tiles.tsx`.
-  ⚠ **H.264 is still out, but the enforcement changed.** Ronin *cannot* decline
+  ⚠ **H.264 is still out, but the enforcement changed.** Wavelyne *cannot* decline
   to link it — it is in the OS webview — so `setCodecPreferences` pinning VP8 is
   the only enforceable form of the rule, and `pinVp8` reports whether it worked
   rather than assuming.
@@ -10783,7 +10783,7 @@ the roster and tiles. ✅ `product-vision.md`'s collapse order is untouched.
   ✅ *"Legibility matters and motion does not"* is now a line of code:
   `degradationPreference: 'maintain-resolution'`, the opposite of the camera's.
   ⚠ **The OS's own stop-sharing button is handled** — every platform has one
-  Ronin cannot see, and without the track's `ended` listener the tile would go
+  Wavelyne cannot see, and without the track's `ended` listener the tile would go
   black while this application still believed it was presenting.
 
 ### ✅ DONE 2026-09-10 — POSITIONS 1 TO 7 OF FOURTEEN
@@ -10874,7 +10874,7 @@ the next person does not rediscover it as a bug.
   named it — worse, because a peer can trigger it on demand. Both fixed; the
   duration of the old stall was never measured and `Live-To-Do.md` R2b is the row
   that would measure it.
-- ✅ **`crates/ronin-ledger` has a caller** after nine phases as a workspace
+- ✅ **`crates/wavelyne-ledger` has a caller** after nine phases as a workspace
   member nothing depended on.
 - ⛔⛔ **An embedded webview denies `getUserMedia` in SILENCE, and that was
   measured rather than read about.** In `target/release/freally-ronin.exe` the
@@ -10889,7 +10889,7 @@ the next person does not rediscover it as a bug.
   dead there.
 
 - [x] **TASK-112** — **Takeover** (FR-C10).
-  Files: `crates/ronin-project/src/takeover.rs`, `src/components/room/Takeover.tsx`
+  Files: `crates/wavelyne-project/src/takeover.rs`, `src/components/room/Takeover.tsx`
   Notes: Hand a track or a device to a peer. While held, they are the **only**
   writer for that scope. Revoke is one key and instant. Everything they do is
   one undo step on the owner's side and is attributed to them in the ledger. The
@@ -10907,14 +10907,14 @@ the next person does not rediscover it as a bug.
   still hold what they were handed.
 
 - [~] **TASK-113** — **Shared File Explorer** (FR-C11). ⛔ **PARTLY BLOCKED.**
-  Files: `crates/ronin-link/src/files.rs`, `src/components/explorer/RoomTab.tsx`
+  Files: `crates/wavelyne-link/src/files.rs`, `src/components/explorer/RoomTab.tsx`
   Notes: Explicit per-folder grant, revocable at any moment, **one transfer in
   flight at a time**, size-capped, and the receiver chooses the destination. ⛔
-  A peer can never make Ronin read a path it was not offered or write outside
+  A peer can never make Wavelyne read a path it was not offered or write outside
   the destination the receiver named.
   **Build spec:** `build-prompts-guide.md` § F-06.
-  ⛔ **`crates/ronin-link/src/files.rs` is the WRONG CRATE** — `src-tauri` may not
-  depend on `ronin-link` (recorded in `src-tauri/src/room.rs`, which mirrors
+  ⛔ **`crates/wavelyne-link/src/files.rs` is the WRONG CRATE** — `src-tauri` may not
+  depend on `wavelyne-link` (recorded in `src-tauri/src/room.rs`, which mirrors
   `ipc::Kind` by hand for exactly that reason), and giving the sidecar filesystem
   reach undoes the argument for its existence.
   ✅ **Delivered:** the path gate no longer selects only on a parameter literally
@@ -10922,7 +10922,7 @@ the next person does not rediscover it as a bug.
   was **invisible** to it. ⛔ **Blocked:** the content-policy decision above.
 
 - [x] **TASK-114** — **Kumite** — battle mode (FR-C12).
-  Files: `crates/ronin-project/src/kumite.rs`, `src/components/room/Kumite.tsx`
+  Files: `crates/wavelyne-project/src/kumite.rs`, `src/components/room/Kumite.tsx`
   Notes: Configurable bars and rounds, a shared clock all peers agree on, the
   pen passing automatically, and an end-of-battle playback of every round back
   to back. ⛔ Only the peer on turn may write, and only inside their bar range —
@@ -10948,7 +10948,7 @@ the next person does not rediscover it as a bug.
   they stay under last-writer-wins and Takeover, and that limit is on screen.
 
 - [x] **TASK-115** — **The Split Sheet** — the authorship ledger (FR-C13).
-  Files: `crates/ronin-ledger/`, `src/components/room/SplitSheet.tsx`
+  Files: `crates/wavelyne-ledger/`, `src/components/room/SplitSheet.tsx`
   Notes: Derived entirely from the operation log — ⛔ **nothing is re-entered by
   hand**, which is what makes it trustworthy. Per author: parts touched, bars
   written, notes and clips created, devices added. An editable percentage
@@ -10996,7 +10996,7 @@ the next person does not rediscover it as a bug.
   **default a producer can overrule**. Cramped and usable beats correct and
   unreachable.
   ⚠ **The 60-second number cannot be measured on one machine.**
-  `tauri-plugin-single-instance` focuses the first Ronin rather than launching a
+  `tauri-plugin-single-instance` focuses the first Wavelyne rather than launching a
   second, so a two-peer measurement needs **two computers**. ⛔ And the claim is
   false for roughly one pair in ten by the product's own reckoning, so the honest
   form is *"under 60 s for the pairs that connect"*.
@@ -11018,7 +11018,7 @@ the next person does not rediscover it as a bug.
 
   ⛔ **What CANNOT be closed on this machine, and is not being claimed.** The
   media matrix needs **two computers and three other people**:
-  `tauri-plugin-single-instance` focuses the first Ronin rather than launching a
+  `tauri-plugin-single-instance` focuses the first Wavelyne rather than launching a
   second, so a two-peer measurement is unreachable here — let alone a four-peer
   mesh or a full Kumite battle with strangers. ⚠ macOS and Linux camera and
   microphone rows are **unprobed**; the CDP harness rides WebView2 and is Windows
@@ -11058,7 +11058,7 @@ the next person does not rediscover it as a bug.
   machine is that Docker image, and the image could not build — so **two broken
   things hid each other**, and every Windows gate stayed green over a Linux
   target that would not link. ▶ That is precisely the class of defect
-  `[[ronin-cross-check-other-platforms]]` records, arriving through the door that
+  `[[lesson-cross-check-other-platforms]]` records, arriving through the door that
   was supposed to catch it.
 
   ✅ **Linux, 2026-09-10, once both of those were fixed:** the container built
@@ -11093,7 +11093,7 @@ post about it.
 `gtm.md` § *Content strategy*.
 
 - [x] **TASK-118** — **The Lyric Lane** (FR-025).
-  Files: `crates/ronin-project/src/lyrics.rs`, `src/components/lyrics/*`
+  Files: `crates/wavelyne-project/src/lyrics.rs`, `src/components/lyrics/*`
   Notes: Lyrics as a first-class timeline lane, scrolling locked to the
   transport, syllable by syllable. Punch-in auto-advances the prompter to the
   punch point. ⛔ The words for a take are stored **with the take**, so a comp
@@ -11111,19 +11111,19 @@ post about it.
      `check-product-names.mjs`. No code, no schema, no data file, no design
      note. ⛔ **So § F-14's instruction to reuse its line-and-syllable model
      could not be followed, and § F-14's own four-line model block is the sole
-     source.** That is recorded verbatim in `crates/ronin-project/src/lyrics.rs`'s
+     source.** That is recorded verbatim in `crates/wavelyne-project/src/lyrics.rs`'s
      header, because it is an **owner question before the model is frozen**: if
      Teleprompt carries a field this one lacks — a per-line speaker, a cue
      marker, a duration instead of an end tick — then aligning them later is a
      **wire break for the room protocol** *and* a schema change for `.ronin`.
-  2. **There is no `Take` struct in `ronin-project`**, so § F-14's
+  2. **There is no `Take` struct in `wavelyne-project`**, so § F-14's
      `Take.lyricSnapshot` became `Clip::lyric_snapshot`. A take *is* a clip on a
      numbered `take_lane`. ⚠ **That is a translation of the spec, not a
      transcription of it**, and it is said out loud in `clip.rs` too.
 
   ### ✅ Built — the model, the seam, the commands and a lane on screen
 
-  - `ronin_project::lyrics` — `LyricTrack` / `LyricLine` / `LyricSyllable`, the
+  - `wavelyne_project::lyrics` — `LyricTrack` / `LyricLine` / `LyricSyllable`, the
     bounds a `.ronin` and a downloaded `.lrc` both need, `is_valid`, and the two
     functions that are the **one answer** to *"what word is it now"*:
     `line_at` and `syllable_at`. ⛔ **The highlight is computed, never stored** —
@@ -11135,7 +11135,7 @@ post about it.
   - `Target::Lyrics`, `Value::Lyrics`, `OpKind::EditLyrics` (**not** coalescable),
     `Project::lyrics/lyric_track/lyrics_for/snapshots_of`, and
     `ops::set_lyrics / remove_lyrics / set_lyric_snapshot`.
-  - `ronin_app::lyrics` — `LyricView`, `LyricEdit`, `view`, `gesture`, `read`.
+  - `wavelyne_app::lyrics` — `LyricView`, `LyricEdit`, `view`, `gesture`, `read`.
     ⛔ `LyricView::punch` comes from **`mixer::punch_span`**, the same function
     `sync_punch` hands `Arm::set_punch`, so the prompter's auto-advance point and
     the range the recorder physically cannot write outside are one answer.
@@ -11168,10 +11168,10 @@ post about it.
   cut against"* broken silently.
 
   ✅ **Fixed structurally**: the first edit after a take lands **forks** the sheet
-  (`ronin_app::lyrics::sheet_for_edit` mints a new id), `Project::lyrics_for`
+  (`wavelyne_app::lyrics::sheet_for_edit` mints a new id), `Project::lyrics_for`
   answers the **newest** sheet linked to a track, and the older ones survive for
   as long as the takes pointing at them do. It forks once per generation, not per
-  keystroke. Held by `crates/ronin-app/tests/a_take_never_loses_its_words.rs`.
+  keystroke. Held by `crates/wavelyne-app/tests/a_take_never_loses_its_words.rs`.
 
   ✅ **And a take stamps itself.** `ops::record_take` writes the sheet on screen
   into the new clip in the same operation, so § F-14's *"the words for a take are
@@ -11374,7 +11374,7 @@ post about it.
     a text-selection surface here would have been scope it could not gate.
 
 - [x] **TASK-120** — **Session Timelapse** (FR-060). ✅ **BUILT 2026-09-15.**
-  Files: `crates/ronin-app/src/timelapse.rs`
+  Files: `crates/wavelyne-app/src/timelapse.rs`
   Notes: Capture a frame of the arrangement every N seconds at under 1 % CPU.
   Chapters derived from what actually happened — a chapter starts when a new
   track kind first receives a clip, when the mixer is first touched, when export
@@ -11433,7 +11433,7 @@ post about it.
   rather than stubbed:**
   - *"the first export"* — ⛔⛔ **there is no export command in the product at
     all.** `generate_handler!` registers only `export_options`, which returns the
-    pickers' lists; `ronin_audio::export`, `bounce::render` and `bounce::stems`
+    pickers' lists; `wavelyne_audio::export`, `bounce::render` and `bounce::stems`
     have **zero non-test callers**; `absorbBouncing` has no caller; and
     `ExportDialog.tsx`, which TASK-097A names, **does not exist**. ▶ TASK-097/097A
     is itself a live instance of the signature defect and is raised separately.
@@ -11506,7 +11506,7 @@ post about it.
 
   **`Ctrl/Cmd+Shift+C`, or File ▸ Session card…** opens a preview of a 1200×630
   PNG carrying the tempo, the key, the track and clip counts, the length, the
-  arrangement's shape and the Ronin mark. **Save** writes it wherever the producer
+  arrangement's shape and the Wavelyne mark. **Save** writes it wherever the producer
   chooses; **Copy** puts it on the clipboard where the platform allows.
 
   ### ⛔⛔ THE DEFENCE IS A TYPE, NOT A CHECK
@@ -11542,7 +11542,7 @@ post about it.
 
   - ⛔ **Save is the primary action.** `navigator.clipboard.write` with an image is
     **unverified in this product's webviews** — no capability is granted anywhere
-    in the tree and nothing else in Ronin writes an image to a clipboard. ▶ Copy
+    in the tree and nothing else in Wavelyne writes an image to a clipboard. ▶ Copy
     **reports its own refusal in words** rather than doing nothing, because a
     button that looks fine and is dead is the signature defect wearing a hat.
   - ⛔ **The shape is computed in RUST, over the whole project.** The front end's
@@ -11561,7 +11561,7 @@ post about it.
     the picker, so the page cannot express a directory.
   Files: `src/components/share/SessionCard.tsx`
   Notes: A one-key PNG: tempo, key, track count, the arrangement's shape as a
-  small waveform, the Ronin mark, and **optionally** the room code — off by
+  small waveform, the Wavelyne mark, and **optionally** the room code — off by
   default, with the password warning on the toggle.
   **Build spec:** `build-prompts-guide.md` § F-31.
 
@@ -11589,8 +11589,8 @@ post about it.
 
   ### ⛔⛔ WHAT `/security-review` FOUND — THE ROOM-CODE TOGGLE CANNOT WORK, AND OWNER MUST RULE
 
-  ▶ **§ F-31 sanctions a room code on the card. Ronin's room code cannot go on
-  one.** `ronin_link::code` states it in its own header: *"the code contains the
+  ▶ **§ F-31 sanctions a room code on the card. Wavelyne's room code cannot go on
+  one.** `wavelyne_link::code` states it in its own header: *"the code contains the
   host's public IP address"*, and *"a four-peer SDP with every candidate a
   laptop can gather is a few kilobytes"* — `MAX_CODE_CHARS` there is derived
   from a **64 KiB** payload. It is not a short join token; it is the whole
@@ -11706,12 +11706,12 @@ post about it.
 
   **Mixer ▸ Radar**, off by default. A ranked list of the pairs that overlap and
   the band they overlap in, drawn from arithmetic that is written out in
-  `crates/ronin-dsp/src/analysis/masking.rs`'s own header: agreement is
+  `crates/wavelyne-dsp/src/analysis/masking.rs`'s own header: agreement is
   `2·√(pa·pb)/(pa+pb)`, presence ramps from a floor, the product is smoothed over
   a wall-clock second, and a collision is a pair-band held over the threshold.
 
   ⛔ **The tap did not exist and had to be built.** The meters carry a *scalar*
-  per slot; a third-octave FFT needs *samples*. `ronin_audio::taps` is the new
+  per slot; a third-octave FFT needs *samples*. `wavelyne_audio::taps` is the new
   path — a bounds check, one atomic load and relaxed stores into a preallocated
   ring, allocating nothing on the audio thread.
 
@@ -11759,10 +11759,10 @@ post about it.
     slot; nobody has profiled it under load. **That is an owner row, not a tick.**
   - ⚠ **`masking_thread.rs` was not created.** § F-16 names it, but a global
     allocator is process-wide and one test binary can install exactly one —
-    `crates/ronin-audio/tests/audio_thread.rs` already has it. The tap's
+    `crates/wavelyne-audio/tests/audio_thread.rs` already has it. The tap's
     allocation behaviour belongs there, and this deviation is written down rather
     than quietly done.
-  Files: `crates/ronin-dsp/src/analysis/masking.rs`, `src/components/mixer/MaskingRadar.tsx`
+  Files: `crates/wavelyne-dsp/src/analysis/masking.rs`, `src/components/mixer/MaskingRadar.tsx`
   Notes: ⛔ **Arithmetic, not a model.** Per-band FFT energy per track, overlap
   scored per band, drawn as a collision map. Clicking a collision selects both
   tracks and offers the EQ move. Runs on an analysis thread, never the audio
@@ -11866,7 +11866,7 @@ post about it.
   - ⛔ **Nothing measured is drawn as an em dash, never a number.** The meter's own
     silence is −200 dB and a producer shown *"−200.00 LUFS"* would read it as a
     measurement of their master.
-  Files: `crates/ronin-dsp/src/analysis/loudness.rs`
+  Files: `crates/wavelyne-dsp/src/analysis/loudness.rs`
   Notes: ITU-R BS.1770-4. Verified against a reference meter within 0.1 LU —
   ⛔ that comparison is the test, not a code review. The platform table shows
   what each service's normalisation would do to this master, with the target
@@ -11917,7 +11917,7 @@ post about it.
 
   ### ✅ WHAT LANDED
 
-  **File ▸ Export companion folder…** writes `MySong.ronin.export/` holding
+  **File ▸ Export companion folder…** writes `MySong.wavelyne.export/` holding
   `stems/` (one 24-bit WAV per track, every one the full song length so they line
   up at bar 1), `midi/` (one file per MIDI part), a combined **type-1** `.mid`,
   `tempo-map.txt` and a `README.txt`.
@@ -11947,10 +11947,10 @@ post about it.
 
   ### ⚠ DEVIATIONS FROM THE SPEC, EACH DELIBERATE
 
-  - ⛔ **NOT `crates/ronin-project/src/companion.rs`.** That crate depends on
+  - ⛔ **NOT `crates/wavelyne-project/src/companion.rs`.** That crate depends on
     serde, thiserror, ts-rs and uuid — it cannot render audio and **must not learn
     how**, or the crate holding the undo history starts pulling in an audio graph.
-    The exporter lives in `ronin-app`, which already owns `bounce`.
+    The exporter lives in `wavelyne-app`, which already owns `bounce`.
   - ⚠ **The tempo map is `tick / seconds / bpm`, not `tick / bar / bpm`.**
     `Project` has no bar accessor and working one out here would be a **second
     answer** to *"which bar is this"* beside the ruler's own. Seconds is
@@ -11959,7 +11959,7 @@ post about it.
     layout to carry a progress permille — the same six-places-in-two-languages
     change TASK-124 avoided, where a one-sided bump blanks every meter in the
     shipped build only. The command is `async` and answers when it is done.
-  - ⛔ **`ronin_audio::export::write` writes the WAVs**, not a second encoder here.
+  - ⛔ **`wavelyne_audio::export::write` writes the WAVs**, not a second encoder here.
 
   ### ⚠ STILL TRUE AND NOT ADDRESSED
 
@@ -11970,9 +11970,9 @@ post about it.
   ⚠ **Frozen tracks are not special-cased** because `freeze` is a model field with
   **no producer gesture** — nothing in the product can freeze a track yet, so
   there is nothing to label.
-  Files: `crates/ronin-project/src/companion.rs`
+  Files: `crates/wavelyne-project/src/companion.rs`
   Notes: A companion export producing a folder any DAW can import — stems, MIDI,
-  a tempo map and a README naming the parts. ⛔ A collaborator without Ronin must
+  a tempo map and a README naming the parts. ⛔ A collaborator without Wavelyne must
   never be stuck.
   **Build spec:** `build-prompts-guide.md` § F-29.
 
@@ -12622,7 +12622,7 @@ the app.
   the argument happening per-task later.
 
 - [x] **TASK-128** — The auto-updater — **the same one Freally File Manager uses**.
-  Files: `src-tauri/tauri.conf.json`, `crates/ronin-app/src/update.rs`, `src/components/settings/UpdatesSection.tsx`
+  Files: `src-tauri/tauri.conf.json`, `crates/wavelyne-app/src/update.rs`, `src/components/settings/UpdatesSection.tsx`
   Notes: ⛔ **Tauri 2's updater plugin, with a MiniSign-signed manifest served
   from GitHub Releases — byte-for-byte the arrangement in
   `Freally File Manager/apps/freally-ui/src-tauri/tauri.conf.json`:**
@@ -12633,7 +12633,7 @@ the app.
     the way Freally File Manager's `freally-updater-key-BACKUP` folder does.
   - `dangerousInsecureTransportProtocol: false` — HTTPS only, no exceptions.
   - Windows `installMode: "passive"`.
-  ⚠ **This is the one outbound connection Ronin's application shell makes, and it
+  ⚠ **This is the one outbound connection Wavelyne's application shell makes, and it
   is the only exception to charter rule 3 — so it is bounded exactly as Freally
   MIDI Master's retired one was:** the check runs **only when the user presses
   *Check for updates***, or when they have opted in to checking at launch in
@@ -12890,7 +12890,7 @@ the app.
   ⛔ **This is NOT an App Store task, and pitching it as one would be a lie.**
   Standing decision 0: the App Store sandbox forbids loading arbitrary
   third-party dynamic libraries from user locations, which is exactly what VST3
-  and CLAP hosting is — so Ronin cannot ship there whatever the splash does.
+  and CLAP hosting is — so Wavelyne cannot ship there whatever the splash does.
 
   ⚠ **Why it belongs at the beta rather than after it**, which is the owner's
   point and it is a good one:
@@ -13970,7 +13970,7 @@ and the fourth is an owner's decision; each is written up at its own task.
   ⚠ **Bands are derived in ONE place** — `bandsOf` reads `freq1`/`gain1`/`q1`
   straight off the parameter ids, which the roster already names regularly. ▶ A
   hand-written map of device → bands would be wrong the first time a device
-  gained one, which is `[[ronin-two-constants-one-name]]` arriving by a new door.
+  gained one, which is `[[lesson-two-constants-one-name]]` arriving by a new door.
 
   ⛔ **A handle writes through `onParam` — the same door as the knobs**, so undo,
   coalescing and the engine all see one kind of edit. ⚠ And it is **not drawn at
@@ -14398,10 +14398,10 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
 **Phase prompt:**
 > "Read `docs/product-roadmap.md`: *⛔⛔⛔ THE MERGE* at the top, then PART M and Phase M0. Read `Freally Handscore/docs/handoff-merge-plan.md` § START HERE. Work the unchecked tasks in order — TASK-300 and TASK-301 are questions for the owner, asked before anything else — mark each complete, finish with TASK-309."
 
-**Reference sections:** `Freally Handscore/docs/handoff-merge-plan.md` (all); Handscore's `docs/product-roadmap.md` owner instructions 159–165; this file's charter, *FEATURE FREEZE*, *SELLING, THROUGH POLAR*, *THERE ARE NO GENERATORS IN RONIN*; `docs/prd.md` § 6, § 14.
+**Reference sections:** `Freally Handscore/docs/handoff-merge-plan.md` (all); Handscore's `docs/product-roadmap.md` owner instructions 159–165; this file's charter, *FEATURE FREEZE*, *SELLING, THROUGH POLAR*, *THERE ARE NO GENERATORS IN WAVELYNE*; `docs/prd.md` § 6, § 14.
 
 - [x] **TASK-300** — **The reversals confirmed with the owner — the first act of the merge.** Ask him each of the five in *⛔⛔⛔ THE MERGE* (generators built in; notation in; free, no Polar; the feature freeze lifted until the merged beta; the RC's release testing moved to the merged RC) and record each answer verbatim there.
-  ✅ **Answered 2026-10-27** (the owner, in this session): **confirmed** — notation comes in; free, no Polar; the freeze lifted and the RC's testing moved. **Declined — the generators stay out:** *"I think I am going to just keep the generators out and keep building MIDI Master as a generation plugin that works with Wavelyne to ensure that I have a good MIDI generator to go with my DAW..."* So *⛔⛔ THERE ARE NO GENERATORS IN RONIN* (2026-09-03) **stands**: MIDI Master stays a product (a plugin Wavelyne hosts), which reverses Handscore's instruction 165 and 164 (4–5) for MIDI Master. Phase M2 and Phase ME are re-planned around it (TASK-350, TASK-550).
+  ✅ **Answered 2026-10-27** (the owner, in this session): **confirmed** — notation comes in; free, no Polar; the freeze lifted and the RC's testing moved. **Declined — the generators stay out:** *"I think I am going to just keep the generators out and keep building MIDI Master as a generation plugin that works with Wavelyne to ensure that I have a good MIDI generator to go with my DAW..."* So *⛔⛔ THERE ARE NO GENERATORS IN WAVELYNE* (2026-09-03) **stands**: MIDI Master stays a product (a plugin Wavelyne hosts), which reverses Handscore's instruction 165 and 164 (4–5) for MIDI Master. Phase M2 and Phase ME are re-planned around it (TASK-350, TASK-550).
   Files: this file (the top section)
   Verify: five answers in the owner's words, dated; a reversal he declines becomes a re-plan of the phase that needed it, before that phase starts
   Notes: the decisions themselves are already his (Handscore's instructions 164–165); this is the plan's own condition (*"Confirm each with the owner as the first act of the first merge phase"*).
@@ -14445,7 +14445,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
   | No pitch bend / mod / pressure from hardware MIDI | a known gap | Phase M3 (TASK-381) |
   | Part II's Nice-to-Haves (TASK-158–202) | post-1.0 | **unchanged**, after `v1.0.0`, except TASK-173 (stretch), whose pitch-preserving half M6 builds (TASK-413) |
 
-- [x] **TASK-304** — **The superseded rules marked where they stand, nothing deleted** (the record stays): *SELLING, THROUGH POLAR*, the charter's rule 1 note, *FEATURE FREEZE*, *THERE ARE NO GENERATORS IN RONIN*, Phase 12's head, THE VERSION LADDER's 1.0 rows, each with one line: *⛔ Reversed by the merge (owner, 2026-10-27) — see the top of this file.* ✅ The markers were written 2026-10-27, and each was re-read against TASK-300's answers on 2026-10-28. The charter's marker had called the *no generators* rule reversed, and it now says the owner kept it. The ladder's marker had named `v1.0.1` and an unconfirmed ladder, and it now names the merged rungs (TASK-306). The others are dated.
+- [x] **TASK-304** — **The superseded rules marked where they stand, nothing deleted** (the record stays): *SELLING, THROUGH POLAR*, the charter's rule 1 note, *FEATURE FREEZE*, *THERE ARE NO GENERATORS IN WAVELYNE*, Phase 12's head, THE VERSION LADDER's 1.0 rows, each with one line: *⛔ Reversed by the merge (owner, 2026-10-27) — see the top of this file.* ✅ The markers were written 2026-10-27, and each was re-read against TASK-300's answers on 2026-10-28. The charter's marker had called the *no generators* rule reversed, and it now says the owner kept it. The ladder's marker had named `v1.0.1` and an unconfirmed ladder, and it now names the merged rungs (TASK-306). The others are dated.
   Files: this file
 
 - [x] **TASK-305** — **The PRD for the merged DAW.** ✅ **Done 2026-10-28.** `docs/prd.md` (§ 1 the vision; § 2 the crates and the bundled three; § 6 one FR block per PART M phase, FR-066 to FR-160, each with its source; § 7 the new budgets and *Release testing*, to the owner's 2026-10-28 answers; § 14 rewritten, notation out of it), `docs/product-vision.md` (producers *and* learners, seven products into one) and `docs/gtm.md` (no store, nothing sold, launch week when downloads open). Every PART M phase's *Reference sections* cites its PRD sections. *Ronin*, *Polar*, *licence key* and *trial* are left only in dated notes. `check-product-names.mjs` doesn't read the PRD (it skips ignored files), so it needed nothing. Found on the way: VexFlow's Bravura font is SIL OFL 1.1 (asked in TASK-390), and TASK-393's *re-roll* and TASK-527's *the generator's history* were generation (both removed). The name (`docs/prd.md` and this file's title still say *Freally Ronin* / `.ronin`: Wavelyne and `.wavelyne` throughout); § 1 the vision (one free standalone DAW, shipped with MIDI Master as its generator, that plays with real hands, writes sheets, teaches, mixes and masters); § 6 an FR block per PART M phase, numbered from the next free FR, each carrying its source (Handscore FR, MIDI Master FR, a plugin's plan); § 7 the new budgets (cold start with three.js and the models, the stage's frame rate, generation time, the installer's size); § 14 out of scope rewritten (notation leaves it; generation stays out of Wavelyne's own code because MIDI Master, shipped in its installer, is its generator and song tool; AI, cloud, a marketplace, surround and video stay out); the price: free. `docs/product-vision.md` and `docs/gtm.md` the same (producers *and* learners; no store).
@@ -14589,7 +14589,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
 
 ## Phase M2: MIDI Master, Flipcopy and Takelight in the box  ·  rung `v0.8.0`
 
-**Goal:** Freally MIDI Master, Freally Flipcopy and Freally Takelight **shipped inside Wavelyne's installer** as stock plugins in its browser: MIDI Master as its generators and song-arrangement tool, Flipcopy as its audio↔MIDI copier, Takelight as its vocal chain. A tutorial teaches them within Wavelyne (owner, 2026-10-28, *⛔⛔⛔ THE MERGE*). Its Song Mode's songs are dragged onto Wavelyne's arrangement as tracks and sections and sound the same there. An export carries every hosted plugin, so a song MIDI Master plays live is never silent in a bounce. And Handscore's page comes in through one seam, on one UI kit, in 18 languages, ready for the stage (M3). ⛔ **No generator is built into Wavelyne**, Handscore's included (*THERE ARE NO GENERATORS IN RONIN* stands).
+**Goal:** Freally MIDI Master, Freally Flipcopy and Freally Takelight **shipped inside Wavelyne's installer** as stock plugins in its browser: MIDI Master as its generators and song-arrangement tool, Flipcopy as its audio↔MIDI copier, Takelight as its vocal chain. A tutorial teaches them within Wavelyne (owner, 2026-10-28, *⛔⛔⛔ THE MERGE*). Its Song Mode's songs are dragged onto Wavelyne's arrangement as tracks and sections and sound the same there. An export carries every hosted plugin, so a song MIDI Master plays live is never silent in a bounce. And Handscore's page comes in through one seam, on one UI kit, in 18 languages, ready for the stage (M3). ⛔ **No generator is built into Wavelyne**, Handscore's included (*THERE ARE NO GENERATORS IN WAVELYNE* stands).
 **Demoable outcome:** install Wavelyne, and MIDI Master, Flipcopy and Takelight are already in its browser, with a tutorial to show the way. On a new MIDI track, generate in any of its 2,413 styles, build a song in its Song Mode, drag the whole song onto the arrangement, and it plays with the same sounds and exports whole.
 
 **Phase prompt:**
@@ -14598,7 +14598,7 @@ Written 2026-10-27 from `Freally Handscore/docs/handoff-merge-plan.md` (private)
 **Reference sections:** **`docs/prd.md` § 2.6, § 2.7, § 3, § 4.1, § 6 *M2* (FR-076–090), § 8.6, § 8.14** (TASK-305, 2026-10-28)
 - `handoff-merge-plan.md` § 3 (the bridge, the page, the looping clock);
 - Freally MIDI Master's `docs/product-roadmap.md`, its top section, and `Flagship-Features.md` (Song Mode, the drags);
-- this file's *THERE ARE NO GENERATORS IN RONIN*, *The plugin boundary* and TASK-098;
+- this file's *THERE ARE NO GENERATORS IN WAVELYNE*, *The plugin boundary* and TASK-098;
 - THE END-TO-END RELEASE BUILD (the installer).
 
 - [x] **TASK-350** — **Phase M2 planned with the owner's questions first.** ✅ **Answered 2026-10-28** (the tables at the top):
@@ -20606,11 +20606,11 @@ It also reads back: a project summary, the tracks and devices with their control
 
 - [x] **TASK-194** — **Freally MixSir — the phone companion.**
   ⛔ **Done, 2026-09-02. All eleven prompts, plus two features the owner added
-  while it was being built.** Files: `crates/ronin-link/src/{encode,pair,serve,page,mixsir,stream,assign}.rs`,
-  `crates/ronin-app/src/bounce.rs`, `crates/ronin-link/tests/mixsir_offline.rs`.
+  while it was being built.** Files: `crates/wavelyne-link/src/{encode,pair,serve,page,mixsir,stream,assign}.rs`,
+  `crates/wavelyne-app/src/bounce.rs`, `crates/wavelyne-link/tests/mixsir_offline.rs`.
 
   ⛔⛔ **§ F-36 SAID THE CONNECTION ALREADY EXISTED HERE AND IT DID NOT.** *"§ F-08
-  already ships the phone page"* — but `crates/ronin-link` was a **29-line Phase 0
+  already ships the phone page"* — but `crates/wavelyne-link` was a **29-line Phase 0
   stub** with no dependencies, and TASK-166 is unticked at rung `v1.3.0`. So
   §§ 4–6 were built here rather than reused. ⚠ The claim was aspirational and
   reading it as fact would have left the whole feature with nothing under it.
@@ -20634,12 +20634,12 @@ It also reads back: a project summary, the tracks and devices with their control
 
   ▶ **Pure Rust three times over, against the spec's own assumptions.** § 3.1
   warns that a C dependency *"may not build on Unix"*; the spec then assumes
-  `audiopus`. Ronin uses `rusty_mp3` (Apache-2.0) and `opus-pure` (BSD-3-Clause),
+  `audiopus`. Wavelyne uses `rusty_mp3` (Apache-2.0) and `opus-pure` (BSD-3-Clause),
   both pure Rust with no `build.rs`. ⚠ And the obvious MP3 candidate, `shine-rs`,
   is **LGPL-2.0** — caught before a line was written.
 
   ⛔ **The app process does not link the encoder**, verified with `cargo tree -i`
-  — the spec's *"the plugin's dependency tree is unchanged"* in Ronin's terms.
+  — the spec's *"the plugin's dependency tree is unchanged"* in Wavelyne's terms.
 
   **Two features added during the build:**
 
@@ -20655,29 +20655,29 @@ It also reads back: a project summary, the tracks and devices with their control
   2. The download as WAV **or** MP3, rendered on the phone — already § 9, now
      asserted end to end.
 
-  ⚠⚠ **WHAT IS NOT DONE, AND IT IS ONE THING.** The sidecar `ronin-mixsir`
+  ⚠⚠ **WHAT IS NOT DONE, AND IT IS ONE THING.** The sidecar `wavelyne-mixsir`
   builds, binds, serves and refuses — `the_sidecar_actually_serves` drives the
   **shipped binary** over a real socket and proves it. What has no caller yet is
   the **application side**: nothing in `src-tauri` spawns it, renders the stems
   into its `stdin`, or draws a QR under Settings → Collaboration.
 
-  ⛔ **Do NOT wire it by adding `ronin-link` to `src-tauri`.** That breaks two of
+  ⛔ **Do NOT wire it by adding `wavelyne-link` to `src-tauri`.** That breaks two of
   the spec's rules at once — § 3.1 (the encoder does not go in the process a
   producer runs) and § 4 (a DAW that binds a port in-process trips a firewall
   prompt at launch, whether or not anybody ever pairs a phone). The shape is
-  `ronin-hostproc`'s: **spawn the sidecar, write the framed payload to its
+  `wavelyne-hostproc`'s: **spawn the sidecar, write the framed payload to its
   `stdin`, and let the pipe closing be the exit signal.** The framing is
-  documented in `ronin-mixsir.rs`'s `read_stems` and written independently in the
+  documented in `wavelyne-mixsir.rs`'s `read_stems` and written independently in the
   test, so a change to one side is a failure rather than two files agreeing about
   the wrong thing.
 
-  ⚠ **And `ronin_app::bounce` has no caller either** — it is tested but no Tauri
+  ⚠ **And `wavelyne_app::bounce` has no caller either** — it is tested but no Tauri
   command reaches it. That is the same *"correct with nothing calling it"* shape
   this project has now found eight times, and it is deliberate here only because
   the two halves land together: the command that renders the stems is the command
   that spawns the sidecar.
  Pair a phone to
-  Ronin by **QR code**, send it the arranged project as stems, **balance it on
+  Wavelyne by **QR code**, send it the arranged project as stems, **balance it on
   the phone with drawn mixer knobs**, and download the mix or any single track as
   **WAV or MP3** — then share it from the phone, or play it to somebody on a
   different network entirely. Dark and light, both first-class.
@@ -20694,14 +20694,14 @@ It also reads back: a project summary, the tracks and devices with their control
 
   ▶ **AND MOST OF THE CONNECTION ALREADY EXISTS HERE — see § F-36.** **§ F-08
   (the phone as a control surface) already ships the phone page**: served by
-  `ronin-link` over the local network, a QR image under Settings →
+  `wavelyne-link` over the local network, a QR image under Settings →
   Collaboration, and **no app to install**. MixSir adds a *surface* beside the XY
   pad and the faders; it does **not** add a second phone channel, a second
-  pairing gesture or a second QR. ⚠ That makes Ronin the **cheaper** of the two
+  pairing gesture or a second QR. ⚠ That makes Wavelyne the **cheaper** of the two
   products to build this in — what is new here is the stems, the mixer strip and
   the download, not the plumbing.
 
-  ⚠ **`crates/ronin-link` is already the right home** — its own description is
+  ⚠ **`crates/wavelyne-link` is already the right home** — its own description is
   *"the collaboration sidecar: rooms, signalling, capture and media encode"*. The
   socket, the codec and the MP3 encoder go there, not in the app process: a DAW
   that binds a port in-process trips a firewall prompt at launch.
@@ -20709,17 +20709,17 @@ It also reads back: a project summary, the tracks and devices with their control
   **Build spec:** `docs/build-prompts-guide.md` § F-36, which points at
   `docs/build-mixsir-prompts.md` for the eleven prompts.
 
-  ⛔ **§ 0 and § 5 must not be re-derived.** If Ronin and Freally MIDI Master
+  ⛔ **§ 0 and § 5 must not be re-derived.** If Wavelyne and Freally MIDI Master
   disagree about whether the phone gets a file or a stream, or about whether the
   QR carries a secret, a producer who uses both is holding two different security
   models and two different offline stories — and will be wrong about whichever
   one they used second. *(Requested by Mike, 2026-09-01.)*
 
-## `v2.0.0` — Build N10: Ronin in a browser
+## `v2.0.0` — Build N10: Wavelyne in a browser
 
 > ⛔ **The web app is verified with Reticle** (the owner, 2026-11-14: *"i want reticle to be used when we test my web app later on down the road, i know we are going to code my web app in later phases"*). Reticle stays installed for this build: `@reticlehq/react` and `@reticlehq/vite-plugin` in devDependencies, `src/reticle-dev.ts`, and the project `CLAUDE.md`'s rules. Every web-app feature gets a Reticle verdict, from `reticle_act_and_wait` or `reticle_assert`, in a real browser; `unknown` and `no-fault` are not passes. Until this build, the **desktop** app is verified by driving the release window over CDP (his choice the same day), because Reticle cannot load in the Tauri window (the frozen prototype).
 
-- [ ] **TASK-196** — **The web app itself, and a plugin format of Ronin's own.**
+- [ ] **TASK-196** — **The web app itself, and a plugin format of Wavelyne's own.**
 
   ⛔⛔ **GATED ON PHASE 8.5, MOVED THERE 2026-09-03.** The two measurements this
   entry used to carry — *can the DSP run in a browser*, and *can a VST 3 reach
@@ -20749,12 +20749,12 @@ It also reads back: a project summary, the tracks and devices with their control
   web page are a **native bridge on the same machine** (the plugin runs natively;
   the browser only sends and receives audio) and **server-side rendering** (which
   means hosting other people's licensed software for users who may not own it).
-  ▶ What the format actually buys is **Ronin's own 248 instruments and 75 devices
+  ▶ What the format actually buys is **Wavelyne's own 248 instruments and 75 devices
   in a browser**, which for somebody opening a link with nothing installed is
   most of a DAW — and the only version of one that is achievable at all.
 
   ▶ **AND MOST OF IT ALREADY EXISTS**, which inverts the usual order:
-  `ronin_dsp::device::StockDevice` **is** a plugin interface — 75 devices
+  `wavelyne_dsp::device::StockDevice` **is** a plugin interface — 75 devices
   implement it and 248 instruments route through it — so § 4 freezes an interface
   rather than designing one. ⛔ Two properties of this codebase make the browser
   target tractable at all, and both are already enforced: **every device is gated
@@ -20764,7 +20764,7 @@ It also reads back: a project summary, the tracks and devices with their control
   most codebases fail.
 
   ⚠ **So the open question is performance, and nobody may settle it by
-  reasoning.** Ronin's instruments are physical models — stick-slip bowing,
+  reasoning.** Wavelyne's instruments are physical models — stick-slip bowing,
   stretched piano partials, modal resonators — and WASM with SIMD lands roughly
   1.2–2× slower than native. The roadmap's own oldest rule applies: *a declared
   number is not a measurement*. § 3's spike compiles ONE modelled instrument,
@@ -20786,8 +20786,8 @@ It also reads back: a project summary, the tracks and devices with their control
   ⚠ **"Only works in my DAW" has an honest ceiling.** You cannot technically stop
   somebody writing a host for a format you publish — if a plugin runs, its inputs
   and outputs are observable. A **signature** is strong against other *hosts*
-  (without the key they cannot mint a plugin Ronin accepts) and weak against
-  somebody patching Ronin, which is true of every scheme ever built. The lever
+  (without the key they cannot mint a plugin Wavelyne accepts) and weak against
+  somebody patching Wavelyne, which is true of every scheme ever built. The lever
   that actually works is a **licence on the SDK**, which is exactly what
   Steinberg used for twenty years. ⛔ And locking it down is in direct tension
   with wanting third parties to write for it: § 5 forces that decision once,
@@ -20803,7 +20803,7 @@ It also reads back: a project summary, the tracks and devices with their control
 
   ⛔⛔ **THE PLUGIN NEVER RUNS IN THE BROWSER, AND THIS TASK DOES NOT CHANGE
   THAT.** It runs natively, in a helper process on the producer's own machine,
-  exactly as it does in desktop Ronin today. The page sends audio to it and gets
+  exactly as it does in desktop Wavelyne today. The page sends audio to it and gets
   audio back. ▶ *"Completely and entirely"* is achievable as a **feature set** —
   scan, add, open the plugin's own editor, automate, save state, play the
   arrangement back through it, bounce through it — and is **not** achievable as
@@ -20812,9 +20812,9 @@ It also reads back: a project summary, the tracks and devices with their control
   through the work.
 
   ▶ **AND MOST OF IT IS ALREADY BUILT, which is the reason to take it
-  seriously.** `crates/ronin-hostproc` is *"the only place in the product that
+  seriously.** `crates/wavelyne-hostproc` is *"the only place in the product that
   can load somebody else's shared library"* — one process per plugin instance,
-  VST3 and CLAP, a 995-line length-prefixed protocol in `ronin_host::proto`,
+  VST3 and CLAP, a 995-line length-prefixed protocol in `wavelyne_host::proto`,
   bounds-checked before a length reaches an allocator, and crash isolation that
   is a property of the process boundary rather than of any file. ⛔ **So a bridge
   is not a new plugin host**: it is that binary with a **different transport** —
@@ -20840,10 +20840,10 @@ It also reads back: a project summary, the tracks and devices with their control
   producer presses record rather than after.
 
   ⛔⛔ **§ 8.5 IS A GATE, NOT A PREAMBLE: if a producer is willing to install
-  something, why the bridge instead of Ronin?** Two answers survive contact — the
+  something, why the bridge instead of Wavelyne?** Two answers survive contact — the
   **collaboration case** (the room is in the web app; three of four producers
   install nothing, and the one who owns the plugins runs the bridge — something
-  desktop Ronin cannot do at all), and the **locked-down machine**. ⚠ If neither
+  desktop Wavelyne cannot do at all), and the **locked-down machine**. ⚠ If neither
   is the product, this is a large amount of work serving nobody, and saying so
   now is cheaper than discovering it after the installer is signed.
 
@@ -20917,7 +20917,7 @@ list is unaccounted for**, and nothing is in the build that is not on it.
 | § 7.2 | Bug and crash reporting (Freally MIDI Master's) | § F-28 | TASK-024B | v0.1.0 |
 | § 8.1 | The auto-updater (Freally File Manager's) | § F-32 | TASK-128, TASK-129 | v1.0.0b |
 | § 8.2 | Annotated documentation screenshots (Freally File Manager's) | § F-33 | TASK-132A, TASK-133 | v1.0.0b |
-| § 8.3 | FL-Studio-legible panel glyphs, Ronin-original | § F-34 | TASK-017, TASK-017A | v0.1.0 |
+| § 8.3 | FL-Studio-legible panel glyphs, Wavelyne-original | § F-34 | TASK-017, TASK-017A | v0.1.0 |
 | § 8.4 | Proportional resizing — the seamless stretch | § F-35 | TASK-018A | v0.1.0 |
 
 ⛔ **Mike read the approval list end to end on 2026-08-24 and approved all of it.**
@@ -21012,9 +21012,9 @@ release build**, not after.
 ⚠ **And one gate is red for a reason that is not this work:**
 `this_crate_is_the_upstream_byte_for_byte`. Freally MIDI Master's `synth/src`
 has **201 uncommitted insertions** (TASK-202, a three-band tone control),
-parked since 16:38. Ronin's copy is byte-identical to FMM's last commit
+parked since 16:38. Wavelyne's copy is byte-identical to FMM's last commit
 `849442e`. ⛔ The gate compares **working tree to working tree**, so when that
-work is *committed* the gate stays red until Ronin re-syncs — committing it
+work is *committed* the gate stays red until Wavelyne re-syncs — committing it
 does not clear this. Do not sync half-finished upstream work to go green.
 
 ### ✅ Audited 2026-09-16 — already built, do not rebuild
@@ -21054,7 +21054,7 @@ mid-session is the one most easily lost.**
 
 | # | Ask | Note |
 |---|---|---|
-| ✅ B5-9 | *"can i have an option to have end users only be able to play in keys with their midi keyboard or by drawing them in only within the scale that they are in so that way they never get out of key or scale?"* | **BUILT.** `ProjectSettings::scale_lock` + `Project::in_key`, which every door asks: a drawn note, a dragged note, every transform, and a **recorded take**. ⛔ **Derived, never passed** — `[[ronin-consent-is-derived-not-passed]]`. ⛔⛔ **A drum kit is exempt**, because there a pitch is a VOICE and snapping pitch 38 moves the snare. ⛔ **And an UNKNOWN track fails safe** — the first draft used `is_some_and`, so a track the project did not hold was treated as *"definitely not a kit"* and snapped; the gate caught it. ⚠ The take is snapped, **not the live input**: snapping where the MIDI arrives would make a black key sound white under the producer's finger, which reads as a broken keyboard. Gate: `nothing_is_written_out_of_key.rs` (9). |
+| ✅ B5-9 | *"can i have an option to have end users only be able to play in keys with their midi keyboard or by drawing them in only within the scale that they are in so that way they never get out of key or scale?"* | **BUILT.** `ProjectSettings::scale_lock` + `Project::in_key`, which every door asks: a drawn note, a dragged note, every transform, and a **recorded take**. ⛔ **Derived, never passed** — `[[lesson-consent-is-derived-not-passed]]`. ⛔⛔ **A drum kit is exempt**, because there a pitch is a VOICE and snapping pitch 38 moves the snare. ⛔ **And an UNKNOWN track fails safe** — the first draft used `is_some_and`, so a track the project did not hold was treated as *"definitely not a kit"* and snapped; the gate caught it. ⚠ The take is snapped, **not the live input**: snapping where the MIDI arrives would make a black key sound white under the producer's finger, which reads as a broken keyboard. Gate: `nothing_is_written_out_of_key.rs` (9). |
 | ✅ OWNER-D1 | *"change all the names for my audio/midi effects plugins to regular names, just not the same as Ableton/FL Studio, the same with anything else … that has to do with 'Kiln'"* | The 61 effects already read plainly; the **14 instruments** are forge-themed (Crucible, Flint, Armory, Bench, Hammer, Skin, Bronze, Sideband, Quiver, Outpost, Ember, Filings, Muster, Salvage). ⛔ *Kiln* exists only as **"Kiln Gong"**, one preset inside `factory/`, which is byte-gated against the Freally MIDI Master upstream — renaming there forks an imported library. **Owner chose: rename the 14, re-check the 61, leave `factory/` alone.** |
 | ✅ OWNER-D4 | *"have you updated my keyboard shortcuts for my app and for my docs site lately, if not is there anything that you might need to update for them?"* | **No, and the reason was structural.** Five roll toggles now have chords — `F` fold, `G` ghosts, `Shift+V`/`Shift+C`/`Shift+R` for the three lanes — and `toggleRollView`'s exhaustive `switch` makes a sixth added and forgotten a **compile error**. ⛔⛔ **And `docs/documentation.html`'s shortcut table was a second list with NO gate between it and `shortcuts.ts`.** `shortcutdocs.test.ts` now compares them both ways, and found drift on its first run: the Pattern Rack took `Ctrl+2` when it arrived, so three documented chords named the wrong panels and a fourth was undocumented. |
 | ✅ OWNER-D2 | *"when you go to resize the midi/audio clips in 'Song Arrangement' … the left side … `[` … the right side … `]`"* | **BUILT.** `Timeline::hoverEdge` writes `data-edge` straight onto the DOM node (never React state — this runs on every pointer move), and the stylesheet turns it into an SVG bracket with `ew-resize` behind it. ⛔ The fallback is the half most worth gating: without it a platform that refuses the image shows the default ARROW, which says the clip cannot be resized at all. Gate: `trimcursor.test.tsx` (12), watched red. |
@@ -21078,7 +21078,7 @@ zero alone is not.
    MAY HOLD THE CAMERA — 2026-08-29.**
 
    **The owner's question, and their own answer:** *"are the collab rooms for
-   'Freally MIDI Master' and 'Freally Ronin' two completely different concepts
+   'Freally MIDI Master' and 'Freally Wavelyne' two completely different concepts
    or not?"*, then *"i know 'Freally Ronin' has beat battles and 'Freally MIDI
    Master''s VST3 is for collabing with generators, but they are 2 separate
    things right, but i cannot use my VST3 and my DAW to hog the camera at the
@@ -21086,7 +21086,7 @@ zero alone is not.
 
    ### ▶ They are separate FEATURES, over the same SUBSTRATE
 
-   | | Freally MIDI Master | Freally Ronin |
+   | | Freally MIDI Master | Freally Wavelyne |
    |---|---|---|
    | What it is for | Collabing with **generators** | **Beat battles** (Kumite), arranging together, the Split Sheet |
    | The shared document | A generation session — patterns, pads, scale/key, pinned tempo | A whole DAW project — arrangement, clips, mixer, devices, automation |
@@ -21098,7 +21098,7 @@ zero alone is not.
    ⚠ **What is NOT kept is two of the plumbing.** P2P WebRTC with no server,
    room codes, presence and cursors, chat, voice, video, the shared explorer —
    and, tellingly, **per-author undo** — are specified in both, in near-identical
-   words. ▶ Ronin's Phase 9 says per-author undo; `FMM-U03` says *"Collaborative
+   words. ▶ Wavelyne's Phase 9 says per-author undo; `FMM-U03` says *"Collaborative
    undo is local, never global — Ctrl+Z undoes YOUR last action, not the
    room's."* **That is the same hard design decision reached twice**, which is
    the signal that it should have been authored once. Same rule as
@@ -21110,27 +21110,27 @@ zero alone is not.
    wins; every other one gets a failure. That is true three ways, and the first
    is the one this project creates for itself:
 
-   1. ⛔ **Freally MIDI Master hosted INSIDE Freally Ronin.** A producer in a
-      Ronin battle who opens FMM would be in **two rooms at once** — two peer
+   1. ⛔ **Freally MIDI Master hosted INSIDE Freally Wavelyne.** A producer in a
+      Wavelyne battle who opens FMM would be in **two rooms at once** — two peer
       connections, two chats, two room codes, and two things reaching for one
       camera.
-   2. Ronin against **OBS, Zoom or Discord**, which is what a producer streaming
+   2. Wavelyne against **OBS, Zoom or Discord**, which is what a producer streaming
       a battle is actually doing.
-   3. FMM against Ronin when both are simply open.
+   3. FMM against Wavelyne when both are simply open.
 
    **The rules that follow, and they hold whatever else is decided:**
 
    - ⛔ **Neither product opens the camera except when a producer explicitly
      turns video on in a room.** Not at launch, not at first run, and ⚠ **not to
      enumerate** — a device picker lists cameras **without opening one**. FMM
-     already does this and its audit says so; Ronin must not do it the easy way.
+     already does this and its audit says so; Wavelyne must not do it the easy way.
    - ⛔ **A camera already in use is REPORTED, not thrown.** *"In use by another
      application"*, named where the OS gives a name — never an error dialog and
      never a retry loop. *"I cannot have my DAW/Freally MIDI Master trying to
      error out when i try to use the camera for those apps."*
    - ⛔ **It is released the instant video is turned off or the room closes**, so
      a producer can hand it to OBS without quitting the DAW.
-   - ⛔ **When FMM is hosted inside Ronin, exactly one of them may hold it**, and
+   - ⛔ **When FMM is hosted inside Wavelyne, exactly one of them may hold it**, and
      which one is an explicit rule rather than a race. The other says why it
      cannot.
    - ⚠ **The gate is a second process.** Open the camera elsewhere, then ask for
@@ -21155,12 +21155,12 @@ zero alone is not.
    ⛔ **The GPLv3 option is REJECTED — recorded here so it is never taken by
    accident.** It looks like the easy path ("no paperwork") and it is the most
    damaging thing that could be done to this product:
-   - GPLv3 is **copyleft**. Taking it puts **Ronin's own source** under GPLv3.
+   - GPLv3 is **copyleft**. Taking it puts **Wavelyne's own source** under GPLv3.
      It ends `LicenseRef-AllRightsReserved` and invalidates `EULA.md`.
    - ⛔ **GPLv3 does NOT prevent anyone selling this product.** That claim is
      false and it is the specific thing that makes the GPL route look safe. The
      GPL **expressly permits charging money** — the FSF's own position is that
-     you may charge whatever you wish. Anyone could fork Ronin, rebrand it, and
+     you may charge whatever you wish. Anyone could fork Wavelyne, rebrand it, and
      **sell it in competition**, obliged only to pass the source along.
    - It also grants everyone the right to redistribute the code, which is the
      exact sentence the owner used to rule ASIO out.
@@ -21173,7 +21173,7 @@ zero alone is not.
    again, this time on its merits.** The owner read the agreement itself
    (`Steinberg ASIO Licensing Agreement.pdf`) and asked how an individual with
    no company would sign it. The answer is that they could — a natural person is
-   a Licensee, signing in their own legal name — and it would not touch Ronin's
+   a Licensee, signing in their own legal name — and it would not touch Wavelyne's
    licence: the agreement permits a closed-source product, and the SDK is a
    **build-time** dependency whose source is never redistributed. ⚠ That last
    point is the one everybody gets wrong: you ship your compiled binary, the
@@ -21226,7 +21226,7 @@ zero alone is not.
 
 
 
-0. ⛔ **The Mac App Store is not a distribution channel for Ronin, and the
+0. ⛔ **The Mac App Store is not a distribution channel for Wavelyne, and the
    splash is not the reason.** Owner's question, 2026-08-25: *"if the splash sat
    on a transparent form instead of being a transparent image, would it be App
    Store eligible?"*
@@ -21261,7 +21261,7 @@ zero alone is not.
    model and collaboration link live; React draws the UI and nothing else.
    ⛔ Do not move real-time code into TypeScript, ever.
 2. **PeerJS is the API, the serverless room code is the primary path.** The
-   public broker is an optional convenience and Ronin must work with it off.
+   public broker is an optional convenience and Wavelyne must work with it off.
 3. **VST3 and CLAP hosting land in the same phase**, behind the licence gate at
    TASK-065.
 4. **WASAPI, and only WASAPI.** Exclusive mode plus `IAudioClient3` low-latency

@@ -9,7 +9,7 @@
  * # ⛔ Unknown is drawn, and it is not the same as clean
  *
  * A pair where either side has produced no audio reads `known: false` and is
- * drawn as **unheard**. ▶ [[ronin-a-correction-only-subtracts]]: a panel that
+ * drawn as **unheard**. ▶ [[lesson-a-correction-only-subtracts]]: a panel that
  * reported "no collision" for two tracks it had never listened to would be
  * making a claim nobody measured, which is the failure that once put "Shared"
  * over a running low-latency stream.

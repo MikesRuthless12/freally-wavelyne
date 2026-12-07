@@ -271,7 +271,7 @@ fn a_drum_kits_voices_are_never_snapped() {
 
 #[test]
 fn the_rule_is_read_from_the_project_rather_than_taken_on_trust() {
-    // ⛔⛔ **DERIVED, NEVER PASSED** — `[[ronin-consent-is-derived-not-passed]]`.
+    // ⛔⛔ **DERIVED, NEVER PASSED** — `[[lesson-consent-is-derived-not-passed]]`.
     // ▶ `Project::in_key` is the single door, so turning the setting off makes
     // every caller stop snapping without any of them being told. ⚠ Asserted
     // through the METHOD rather than through a gesture, because that is the

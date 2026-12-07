@@ -1,4 +1,4 @@
-# Freally Ronin — Build Stock Plugins Prompts
+# Freally Wavelyne — Build Stock Plugins Prompts
 
 The complete stock-device roster — **75 devices** — counted honestly against
 what the field ships, and **the device standard every one of them is drawn to**.
@@ -12,7 +12,7 @@ standard; the specs live in two places and this file says which:
 
 | | Where the spec is | Count |
 |---|---|---:|
-| Instruments (the sounds) | `build-instruments-prompts.md` (Ronin) → `Freally MIDI Master/docs/build-instruments-prompts.md` (canonical) | 975 |
+| Instruments (the sounds) | `build-instruments-prompts.md` (Wavelyne) → `Freally MIDI Master/docs/build-instruments-prompts.md` (canonical) | 975 |
 | Instrument **devices** (the players) | **§ 2 of this file** | 14 |
 | Audio effects | `build-audio-midi-prompts.md` § 2.1 and § 2.2 | 45 |
 | Note devices | `build-audio-midi-prompts.md` § 2.3 | 16 |
@@ -30,7 +30,7 @@ Owner, 2026-08-26:
 
 - *"i need to have as many stock plugins as ableton does as well"*
 - *"i do not want the 'Same' stock plugins … i want my own unique one's just as
-  many though and with their own names relating to 'Freally Ronin'"*
+  many though and with their own names relating to 'Freally Wavelyne'"*
 - *"ensure that they are detailed and with ULTRA-REALISTIC knobs and devices"*
 - *"ensure that my UI's are sleek and modern and gorgeous … like do realistic
   spectrums, devices, features"*
@@ -43,18 +43,18 @@ Owner, 2026-08-26:
 The figures below are from Live 12.4.3 Suite's own device tree
 (`Resources/Builtin/Devices`), read on 2026-08-26 — not from a marketing page.
 
-| Category | Live 12.4.3 Suite | Ronin | Note |
+| Category | Live 12.4.3 Suite | Wavelyne | Note |
 |---|---:|---:|---|
 | Audio effects | 45 | **45** | Live's tree lists 48; three are containers or hosts (Audio Effect Rack, External Audio Effect, Max Audio Effect), not DSP |
-| Legacy audio effects | 8 | 0 | ⛔ **Deliberately zero.** Live carries eight superseded devices for project compatibility. Ronin has no legacy to be compatible with, and shipping a worse version of a device beside the better one is a choice, not an inheritance |
+| Legacy audio effects | 8 | 0 | ⛔ **Deliberately zero.** Live carries eight superseded devices for project compatibility. Wavelyne has no legacy to be compatible with, and shipping a worse version of a device beside the better one is a choice, not an inheritance |
 | MIDI / note effects | 14 | **16** | Live's tree lists 16; two are containers or hosts |
-| MIDI tools (piano-roll) | 2 | — | ⚠ Ronin's equivalents live in the piano roll itself (Phase 5), not as devices. Counted nowhere, on purpose |
-| Instrument devices | 21 | **14** | ⚠ **Live's 21 counts its nine Drum Synth voices separately.** Ronin groups the same nine modelled voices into three devices — see § 2 — so the honest comparison is 21 vs 20 |
-| Containers and hosts | 4 | 3 | Rack, drum rack, external instrument. ⛔ No Max-equivalent: Ronin has no embedded patching language and is not going to claim one |
+| MIDI tools (piano-roll) | 2 | — | ⚠ Wavelyne's equivalents live in the piano roll itself (Phase 5), not as devices. Counted nowhere, on purpose |
+| Instrument devices | 21 | **14** | ⚠ **Live's 21 counts its nine Drum Synth voices separately.** Wavelyne groups the same nine modelled voices into three devices — see § 2 — so the honest comparison is 21 vs 20 |
+| Containers and hosts | 4 | 3 | Rack, drum rack, external instrument. ⛔ No Max-equivalent: Wavelyne has no embedded patching language and is not going to claim one |
 | **Comparable total** | **80** | **75** | |
 
 ▶ **75 against 80, and the five-device gap is entirely Live's legacy shelf.**
-On devices a producer would actually reach for, Ronin is ahead: 45 audio effects
+On devices a producer would actually reach for, Wavelyne is ahead: 45 audio effects
 of which **17 exist nowhere else**, 16 note devices against 14, and an
 instrument set sitting on 975 modelled instruments rather than twelve engines.
 
@@ -95,7 +95,7 @@ code to move.
 | `Skin` | Modelled kick, snare, tom and clap voices | One device, four voice models: a twenty-four-mode circular membrane bank coupled to a shell air mode, struck by a raised-cosine beater; snare adds a threshold nonlinearity for wire rattle, clap is a four-burst hand array. | Model kick/snare/tom/clap, Tune Hz, Beater Hardness %, Strike Position %, Tension N per m, Decay T60 s, Shell Depth mm, Air Coupling %, Wire Tension %, Noise Mix dB, Pitch Bend st, Bend Time ms, Drive dB, Level dB | Measured T60 tracks the Decay control within 5% from 60 ms to 2.0 s; kick fundamental holds +/-1 cent over a 4 s decay; identical parameters render byte-identical output, with no allocation and no denormal stall across 10,000 blocks |
 | `Bronze` | Modelled hi-hat, cymbal and metallic clang voices | One device, three voice models: sixty-four inharmonic partials placed by a thin-plate dispersion relation, excited by a stick impulse or bow noise, with amplitude-dependent mode coupling for shimmer and a two-plate collision model for hat closure. | Model hat/cymbal/clang, Size cm, Alloy B8/B20/steel, Partial Spread %, Strike Position %, Stick Hardness %, Decay T60 s, Pedal Depth %, Closure ms, Coupling %, High Pass Hz, Tone Tilt dB, Level dB | Lowest sixteen partial ratios match the thin-plate reference table within 0.5%; open-to-closed pedal move completes within 8 ms with no zipper artefact above -80 dBFS; a 64-partial voice costs under 1.2% of one core at 48 kHz |
 | `Sideband` | FM percussion voice for bells and metal hits | Four operators across eight fixed algorithms, phase accumulated in 32.32 fixed point, ratios either rational or free; the feedback operator self-modulates through a one-sample delay clamped for stability, and the sum is oversampled twice before the output filter. | Algorithm 1-8, Ratio A-D, Op Level A-D dB, Feedback %, Pitch Env st, Pitch Env Time ms, Attack ms, Decay ms, Noise Blend dB, Drive dB, Oversample 2x/4x, Level dB | At maximum index with a 7:1 ratio, aliasing sits 72 dB below the carrier up to 18 kHz; the feedback loop stays bounded under 1.0 absolute over a ten-minute parameter sweep; zero allocation across 10,000 blocks |
-| `Crucible` | Front panel for the 37 modelled synthesis engines | A thin host over ronin-dsp's engine trait: all thirty-seven engines expose a fixed parameter block the panel binds by index, voices come from a pool sized at load, stealing is quietest-then-oldest, and the 975 instruments are parameter sets. | Engine 1-37, Instrument, Macro 1-8, Voices 1-64, Glide ms, Bend Range st, Unison 1-8, Detune cents, Cutoff Hz, Resonance %, Amp ADSR ms, Velocity Curve, Level dB | Engine switch allocates nothing and drops no block; all 975 instruments render 2 s with no NaN, no denormal stall and peak at or below 0 dBFS; 64 voices of the heaviest engine hold under 70% of one core at 48 kHz and 64 frames |
+| `Crucible` | Front panel for the 37 modelled synthesis engines | A thin host over wavelyne-dsp's engine trait: all thirty-seven engines expose a fixed parameter block the panel binds by index, voices come from a pool sized at load, stealing is quietest-then-oldest, and the 975 instruments are parameter sets. | Engine 1-37, Instrument, Macro 1-8, Voices 1-64, Glide ms, Bend Range st, Unison 1-8, Detune cents, Cutoff Hz, Resonance %, Amp ADSR ms, Velocity Curve, Level dB | Engine switch allocates nothing and drops no block; all 975 instruments render 2 s with no NaN, no denormal stall and peak at or below 0 dBFS; 64 voices of the heaviest engine hold under 70% of one core at 48 kHz and 64 frames |
 | `Quiver` | Layer, split and macro-map instruments in one rack | Up to eight chains take one MIDI stream; key and velocity ranges are half-open intervals with an optional fade region resolved at note-on, and macros are sixteen-bit values fanned through a precomputed target table with no per-block copies. | Chain 1-8, Key Zone, Velocity Zone, Zone Fade st, Chain Gain dB, Chain Pan %, Macro 1-8, Macro Map, Voice Limit 1-64, Mute, Solo, Level dB | Zone fade is equal-power to +/-0.1 dB across the overlap; macro fan-out to 128 targets adds no allocation and stays inside the 64-frame block budget over 10,000 blocks; an eight-chain sum is bit-identical to the chains summed separately |
 | `Outpost` | Plays external hardware over MIDI, latency aligned | Notes and CC leave on a chosen port with sample-accurate timestamps while the hardware's audio returns on a named input; round-trip delay is measured by an impulse ping cross-correlated at load, not typed in by the user. | MIDI Port, MIDI Channel 1-16, Audio Return, Measure Latency, Round Trip ms, Extra Offset ms, Bank/Program, Bend Range st, Note Range, Voice Limit, Input Gain dB, Level dB | Measured round trip lands within 1 sample of a known loopback delay across 32 runs; MIDI timestamp jitter at or below 0.2 ms at 48 kHz and 64 frames; zero allocation on the audio thread across 10,000 blocks |
 | `Ember` | Plays back what this track just played | A wait-free single-producer ring keeps the last thirty-two bars of this track's post-fader output; capture freezes the ring into an arena off-thread, cuts it at transport grid lines and maps the slices chromatically or across Anvil's pads. | Capture Bars 1-32, Capture, Source pre/post fader, Slice Grid 1/1-1/32, Root Note, Transpose st, Warp Mode, Start ms, Cutoff Hz, Attack ms, Release ms, Level dB | Captured audio is bit-identical to the track's rendered output over 32 bars; the ring write is wait-free with zero allocation across 10,000 blocks; slice boundaries land within 1 sample of the transport grid |
@@ -118,13 +118,13 @@ screws, wood end-cheeks and drop shadows, and that is 2008.
 
 > ⛔ **Realistic in behaviour, physics and measurement. Modern in form.**
 
-A Ronin knob is *realistic* because it has inertia, a detent you can feel
+A Wavelyne knob is *realistic* because it has inertia, a detent you can feel
 through the pointer, a fine-grip zone, a travel arc that matches a real
 potentiometer, and a shadow cast by the same light that lights every other
 control on the panel. It is *modern* because it is a clean machined form in the
 product's own palette, drawn as vector geometry, with no bolts and no leather.
 
-A Ronin spectrum is *realistic* because it is a correctly-windowed FFT on a log
+A Wavelyne spectrum is *realistic* because it is a correctly-windowed FFT on a log
 axis with calibrated dB, octave-dependent smoothing and standards-conformant
 ballistics. It is *modern* because it is one confident translucent shape behind
 the curve it belongs to, not a wall of green bars.
@@ -325,7 +325,7 @@ section.**
 - **Peak, true-peak, RMS and LUFS**, each with its standard's ballistics —
   BS.1770-4 K-weighting for loudness, and it says so on the panel.
 - **A correlation meter** wherever stereo is processed.
-- ⛔ **Honest loudness.** The roadmap already lists honest loudness as a Ronin
+- ⛔ **Honest loudness.** The roadmap already lists honest loudness as a Wavelyne
   identity feature; the metering layer is where it is built. A meter that
   flatters is worse than no meter.
 - **Clip indication is true-peak and sticky**, with a click to clear.
@@ -379,7 +379,7 @@ task now points at, and which new batches sit under it.
 **New tasks, appended to Phase 7:**
 
 - **TASK-191** — ⛔ **The signature seventeen** (`build-audio-midi-prompts.md`
-  § 2.2). Batches AM-C1 through AM-C4. ▶ This is the task that makes Ronin's
+  § 2.2). Batches AM-C1 through AM-C4. ▶ This is the task that makes Wavelyne's
   stock set a reason to switch rather than a reason not to leave.
 - **TASK-192** — The remaining instrument devices in § 2 that TASK-078 and
   TASK-079 do not cover: `Crucible`, `Quiver`, `Outpost`, `Ember`, `Filings`,

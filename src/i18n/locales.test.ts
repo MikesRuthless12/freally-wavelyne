@@ -5248,7 +5248,7 @@ describe('counted keys resolve, in the language, at every count', () => {
    *
    * ⚠ **So this runs the shipped i18next**, at real counts, in every language.
    * A declared plural form is not a resolved one —
-   * [[ronin-declared-number-is-not-a-measurement]] applies to a catalogue
+   * [[lesson-declared-number-is-not-a-measurement]] applies to a catalogue
    * exactly as it applies to a gate.
    *
    * ⛔ **`fallbackLng: false` is what makes the answer unambiguous.** Comparing

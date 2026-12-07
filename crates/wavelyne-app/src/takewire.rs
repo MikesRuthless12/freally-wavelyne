@@ -1,7 +1,7 @@
 //! ⛔⛔ **A TAKE, AS TEXT, SO IT CAN CROSS A ROOM.**
 //!
 //! ▶ **Owner, 2026-09-07:** recordings travel; bought samples do not. A room's
-//! transport is text — an envelope is `OSCILLATER1\n<from>\n<to>\n<kind>\n<body>` and
+//! transport is text — an envelope is `WAVELYNER1\n<from>\n<to>\n<kind>\n<body>` and
 //! everything through the page is a `String` — so a take's bytes need an
 //! encoding that survives it.
 //!

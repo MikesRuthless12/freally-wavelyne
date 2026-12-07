@@ -1767,7 +1767,7 @@ Verified today:
 | Symbol | Reached from the page? |
 |---|---|
 | `bounce::render` | ✅ **YES, now** — `companion.rs:295` |
-| `ronin_audio::export::write` | ✅ **YES, now** — `companion.rs:436` |
+| `wavelyne_audio::export::write` | ✅ **YES, now** — `companion.rs:436` |
 | `export_companion` command | ✅ registered at `main.rs:8238`, invoked at `src/state/project.ts:227`, and `FileMenu` has the item |
 | **`bounce::stems`** | ⛔ **NO.** Only comments and tests name it |
 | **`absorbBouncing`** (`src/state/exporting.ts:42`) | ⛔ **ZERO callers anywhere** |
@@ -1797,9 +1797,9 @@ one that should have existed.
 
 ### 4. ⛔ OWNER'S CALL — the session card's room-code toggle
 
-§ F-31 sanctions a room code on the card. **Ronin's room code cannot go on one.**
+§ F-31 sanctions a room code on the card. **Wavelyne's room code cannot go on one.**
 It is the deflated SDP offer — kilobytes, carrying the host's public IP, as
-`ronin_link::code` states in its own header.
+`wavelyne_link::code` states in its own header.
 
 ⚠ **Shipped behaviour now:** an oversized code is not drawn, the toggle is
 disabled with an inline reason (`sessionCard.codeTooLong`), and the warning says
@@ -1856,9 +1856,9 @@ the top of Phase 9.5 in the roadmap.
    **NSIS payload carries both sidecars** — a name search finds nothing in it at
    all, not even `freally-ronin`, because the payload is compressed. The MSI
    carries both **by name**.
-5. ⚠ **`ronin-mixsir` is built by nothing and shipped by nothing.** It is not in
-   `externalBin` (which is `["binaries/ronin-hostproc", "binaries/ronin-room"]`)
-   and no command spawns it. `ronin-room` is the worked example of how to close
+5. ⚠ **`wavelyne-mixsir` is built by nothing and shipped by nothing.** It is not in
+   `externalBin` (which is `["binaries/wavelyne-hostproc", "binaries/wavelyne-room"]`)
+   and no command spawns it. `wavelyne-room` is the worked example of how to close
    this.
    ✅ **Closed 2026-11-04 by TASK-437** (`v0.16.0`) — an older handoff called it
    open. Now `wavelyne-mixsir`: in `externalBin` (`src-tauri/tauri.conf.json`),
@@ -1902,7 +1902,7 @@ itself**, and every one was invisible to the tests written alongside the change.
 
 ▶ **First `ci:linux` of the night, against a tree whose Windows gates had just
 gone 20/20 twice.** Two clippy errors in
-`crates/ronin-audio/tests/the_low_latency_stream_opens.rs`, fixed in `727fdf7`
+`crates/wavelyne-audio/tests/the_low_latency_stream_opens.rs`, fixed in `727fdf7`
 (both fixes verified in the file today):
 
 1. `unused import: AtomicI32` — its only use is inside a
@@ -1943,10 +1943,10 @@ return value away**, so neither the `ref` nor the `onKeyDown` was ever attached:
 six menus cannot repeat it.
 
 ⚠ **And the same component had a layout defect the owner saw immediately:**
-`.ronin-modal` is `height: min(620px, 100%)`, a shell shaped for Settings, so the
+`.wavelyne-modal` is `height: min(620px, 100%)`, a shell shaped for Settings, so the
 card drew 900×620 around ~500 px of content with `padding: 0` — dead white space,
 title flush in the corner, and **Save/Copy/Close as `<button>`s carrying no class
-at all**, rendering as bare text. Now `.ronin-modal-card`, 680×524.
+at all**, rendering as bare text. Now `.wavelyne-modal-card`, 680×524.
 
 ### ⛔ A GATE I WROTE FOR IT WAS UN-FAILABLE, AND ONLY SABOTAGE FOUND THAT
 
@@ -2081,7 +2081,7 @@ Instance 10 was shipped *while fixing instance 8*, and no test could see it.
   three times in one session. **Fixed by consolidating to one working tree**
   rather than by working around it. ⚠ The lesson survives the fix: *if a review
   comes back clean in one pass, check which tree it read before believing it.*
-- ⛔ **Don't do FMM work from a Ronin session.** Owner, 2026-09-02. A
+- ⛔ **Don't do FMM work from a Wavelyne session.** Owner, 2026-09-02. A
   carried-forward handoff item about another product is not a live instruction.
 
 ---
@@ -2096,7 +2096,7 @@ Instance 10 was shipped *while fixing instance 8*, and no test could see it.
 | What does the architecture look like? | `docs/prd.md` |
 | Why does the product exist, and what does it look like? | `docs/product-vision.md` |
 | What can CI not check? | `Live-To-Do.md`, and `Live-To-Do-Now.md` for what is waiting on the owner right now |
-| Where is the project model? | `crates/ronin-project/` — start at `src/lib.rs`, which names the three decisions that cannot be retrofitted |
+| Where is the project model? | `crates/wavelyne-project/` — start at `src/lib.rs`, which names the three decisions that cannot be retrofitted |
 | How does an edit reach the model? | `ops::` builds a gesture → `Project::commit` stamps and applies it → `OperationLog` keeps it. ⛔ There is no other path, and `tests/every_mutation_is_an_op.rs` proves it |
 | What is public? | `README.md`, `docs/*.html`, `CHANGELOG.md`, `SECURITY.md`, `LICENSE`, `EULA.md` — and **nothing else in `docs/`** |
 
@@ -2104,7 +2104,7 @@ Instance 10 was shipped *while fixing instance 8*, and no test could see it.
 
 ## TRAPS — things that have already cost this family of projects real time
 
-Each is inherited from Freally Ronin, Freally MIDI Master, Freally Teleprompt or
+Each is inherited from Freally Wavelyne, Freally MIDI Master, Freally Teleprompt or
 Freally File Manager. **None is hypothetical.**
 
 1. **A test that has never been red has never been tested.** Freally MIDI Master
@@ -2219,7 +2219,7 @@ Freally File Manager. **None is hypothetical.**
     needs.
 28. ⛔⛔ **A SELECTION CAN REMOVE A BUILD INPUT, NOT JUST A CHECK.**
     `ci:local --only=fmt,clippy` fails with *"resource path
-    `binaries/ronin-hostproc-…` doesn't exist"*, because `externalBin` makes
+    `binaries/wavelyne-hostproc-…` doesn't exist"*, because `externalBin` makes
     Tauri's build script refuse to build `src-tauri` at all — under a plain
     `cargo clippy`, not only `tauri build` — unless the sidecar is staged for the
     host triple. A **full** run passes because `hostproc` is gate one. ⛔ The same

@@ -1,4 +1,4 @@
-# Freally Ronin — Build File Explorer Prompts
+# Freally Wavelyne — Build File Explorer Prompts
 
 How the File Explorer becomes **a place you navigate** rather than a set of
 tabs, and what an agent building it is held to.
@@ -7,15 +7,15 @@ tabs, and what an agent building it is held to.
 specification; the roadmap is the checkbox. Read this once, then work the
 prompts in § 8 in order.
 
-⛔⛔ **THIS IS RONIN'S COPY OF A SPEC AUTHORED IN FREALLY MIDI MASTER.** The
+⛔⛔ **THIS IS WAVELYNE'S COPY OF A SPEC AUTHORED IN FREALLY MIDI MASTER.** The
 original is that project's `docs/build-explorer-prompts.md`, written to be
 portable — *"it names behaviour and the reasoning behind it, not one codebase's
-symbols, because it is handed to Freally Ronin (the DAW) as well"*. Copied here
+symbols, because it is handed to Freally Wavelyne (the DAW) as well"*. Copied here
 on the owner's instruction, 2026-08-29.
 
 ⚠ **What was adapted, and nothing else:** the destination kinds and category
-names (§ 1, § 3) are Ronin's, the two bounds (§ 6) are re-measured against
-Ronin's own poll rate as that section demands, and the removal gesture (§ 5)
+names (§ 1, § 3) are Wavelyne's, the two bounds (§ 6) are re-measured against
+Wavelyne's own poll rate as that section demands, and the removal gesture (§ 5)
 names the binding this product already ships. ⛔ **§ 0 and § 2 are byte-for-byte
 the original**, because § 1 says in as many words that a second set of history
 semantics is how two Back buttons start disagreeing.
@@ -52,9 +52,9 @@ arrow. Anything that changes what the pane is *about* is navigation.
 
 ---
 
-## 1. Where this lives, and what Ronin changes
+## 1. Where this lives, and what Wavelyne changes
 
-| | Freally MIDI Master | **Freally Ronin (this project)** |
+| | Freally MIDI Master | **Freally Wavelyne (this project)** |
 |---|---|---|
 | Destinations | Categories, a folder, an instrument category | Categories, a folder, **a device category** |
 | What "Categories" lists | Instrument categories, then the user's folders | **The four device categories below**, then `+ Add Folder`, then the folders |
@@ -62,7 +62,7 @@ arrow. Anything that changes what the pane is *about* is navigation.
 | Removal gesture | § 5 | § 5, bound to this product's own `editor.delete` chord pair |
 | Bounds | § 6 — 128 added / 256 carried | § 6, **re-measured** — see that section |
 
-### ⛔ Ronin's categories, in alphabetical order
+### ⛔ Wavelyne's categories, in alphabetical order
 
 **Owner instruction, 2026-08-29:** *"it will have the 'Plug-Ins' Category, the
 'Audio Effects', 'Instruments', 'MIDI Effects', etc., as categories for this
@@ -71,7 +71,7 @@ project in alphabetical order"*.
 | Shown | What it holds | Count |
 |---|---|---:|
 | **Audio Effects** | `Category::CoreEffect` **and** `Category::Signature` | 45 |
-| **Drum Packs** | ⛔ **The kits Ronin ships** — see the correction below | *varies* |
+| **Drum Packs** | ⛔ **The kits Wavelyne ships** — see the correction below | *varies* |
 | **Instruments** | `Category::Instrument` | 14 |
 | **MIDI Effects** | `Category::NoteEffect` | 16 |
 | **Plug-Ins** | What the scanner found on disk — VST 3 and CLAP | *varies* |
@@ -106,7 +106,7 @@ end — see § 9 gate 11.
 
 ⛔ **The navigation model in § 2 is the part that must not be re-derived.** A DAW
 browser has more destination *kinds* than a plugin's does, and that is the only
-axis on which the two differ. If Ronin writes its own history semantics, the two
+axis on which the two differ. If Wavelyne writes its own history semantics, the two
 products will disagree about what the right arrow does — and a producer who uses
 both will be wrong half the time in whichever one they used second.
 
@@ -115,13 +115,13 @@ both will be wrong half the time in whichever one they used second.
 violins start differing*; writing a Back button twice is how two Back buttons
 start differing, and this one has a state machine in it.
 
-### ⚠ What Ronin already has, so it is not built twice
+### ⚠ What Wavelyne already has, so it is not built twice
 
 | Exists | Where | What it means for this build |
 |---|---|---|
-| The index, the peak cache, the preview player | `crates/ronin-explorer/` | The Folder view's contents are largely there; § 4 is mostly a subtraction |
-| The scanned-plugin list | `ronin_app::plugins`, `PluginScan::index()` | **Plug-Ins** is a view over this, not a second scan |
-| The device roster | `ronin_dsp::registry::ALL` | The other three categories are views over this, filtered by `Category` |
+| The index, the peak cache, the preview player | `crates/wavelyne-explorer/` | The Folder view's contents are largely there; § 4 is mostly a subtraction |
+| The scanned-plugin list | `wavelyne_app::plugins`, `PluginScan::index()` | **Plug-Ins** is a view over this, not a second scan |
+| The device roster | `wavelyne_dsp::registry::ALL` | The other three categories are views over this, filtered by `Category` |
 | `Delete` **and** `Backspace` on one action | `lib/shortcuts.ts`, `editor.delete` with `also` | § 5's pair is the binding this product already ships |
 
 ---
@@ -179,7 +179,7 @@ it.
 - **A category name is never clipped.** *"I want to ensure that you can always
   read the Instrument categories."* The name takes the width it needs and any
   decoration gives way. Do not ellipse a name to keep a chevron on screen.
-  ⚠ In Ronin the longest is **Audio Effects**, and the rail is 280 px at its
+  ⚠ In Wavelyne the longest is **Audio Effects**, and the rail is 280 px at its
   narrowest — so this is a rule with room to spare today and the one that breaks
   first when a category is added.
 - ⚠ **A category shows how many it holds**, and the number comes from
@@ -220,15 +220,15 @@ preview strip, the keyboard walk — is untouched.
 
 ---
 
-## ⛔ 4A. THE PREVIEW PLAYER — Ronin only, and it is NOT a destination
+## ⛔ 4A. THE PREVIEW PLAYER — Wavelyne only, and it is NOT a destination
 
 **Owner instruction, 2026-08-29:** *"i still need to have the preview player
 underneath the 'File Explorer' for this project, so that i can view and play
 files/instruments/midi to
 ⟦RECOVERY: 16384 bytes of this file could not be recovered here⟧
 val of the tab strip, the toolbar button and the category pills (§ 4). | The two-bounds ordering test; a ninth folder is accepted; `Space` in the browser plays the transport (§ 7). |
-| **EXP-06** | ⛔ **Ronin only.** The preview player of § 4A: it survives navigation, an audio file draws its waveform and plays, a `.mid` plays through the named default. ⚠ Instruments are NOT auditioned here. | Select a sample and press the left arrow — it keeps playing; its waveform is drawn from the peak cache; select a `.mid` and hear it. ⛔ And neither of TASK-091's two recorded bugs. |
-| **EXP-05** | ⛔ **Ronin only.** The four category destinations actually list their devices — `Audio Effects` its 45, `Instruments` its 14, `MIDI Effects` its 16, `Plug-Ins` what the scanner found. | ⛔⛔ **Add one of each to a track from the browser.** Phase Gate 7's worst defect was a roster of 75 devices that was **unreachable from the browser** while every other gate was green. A category that lists a device nothing can add is that defect with a new screen on it. |
+| **EXP-06** | ⛔ **Wavelyne only.** The preview player of § 4A: it survives navigation, an audio file draws its waveform and plays, a `.mid` plays through the named default. ⚠ Instruments are NOT auditioned here. | Select a sample and press the left arrow — it keeps playing; its waveform is drawn from the peak cache; select a `.mid` and hear it. ⛔ And neither of TASK-091's two recorded bugs. |
+| **EXP-05** | ⛔ **Wavelyne only.** The four category destinations actually list their devices — `Audio Effects` its 45, `Instruments` its 14, `MIDI Effects` its 16, `Plug-Ins` what the scanner found. | ⛔⛔ **Add one of each to a track from the browser.** Phase Gate 7's worst defect was a roster of 75 devices that was **unreachable from the browser** while every other gate was green. A category that lists a device nothing can add is that defect with a new screen on it. |
 
 ---
 
@@ -261,7 +261,7 @@ as function names so they port.
     appears rather than vanishing, **and in its alphabetical place** rather than
     appended.
 
-**Ronin's own (§ 1, § 8 EXP-05)**
+**Wavelyne's own (§ 1, § 8 EXP-05)**
 
 12. ⛔ The **five** categories are exactly `Audio Effects`, `Drum Packs`,
     `Instruments`, `MIDI Effects`, `Plug-Ins`, **in that order**, and the order

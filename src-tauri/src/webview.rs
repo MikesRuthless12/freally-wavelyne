@@ -99,7 +99,7 @@ pub enum Consent {
     /// `#[cfg(target_os = "macos")]` only**, so on Windows and Linux clippy
     /// correctly sees no constructor. ⛔ Deleting it to satisfy that would break
     /// the macOS build, which is the cross-platform trap this project has
-    /// already been bitten by — see `[[ronin-cfg-feature-of-another-crate]]`.
+    /// already been bitten by — see `[[lesson-cfg-feature-of-another-crate]]`.
     #[allow(dead_code)]
     /// ✅ **This platform's host grants it and Wavelyne installs no handler** —
     /// macOS, where `wry` already implements

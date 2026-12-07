@@ -120,7 +120,7 @@ pub enum CodeError {
     Empty,
     /// It does not begin with [`PREFIX`].
     #[error("that is not a Wavelyne room code")]
-    NotAOscillateCode,
+    NotAWavelyneCode,
     /// ⛔ A code from a Wavelyne that writes a format this one does not read.
     #[error("that code was made by a newer version of Wavelyne ({0})")]
     Format(u8),
@@ -189,7 +189,7 @@ pub fn decode(code: &str) -> Result<String, CodeError> {
         return Err(CodeError::Empty);
     }
     let Some(body) = tight.strip_prefix(PREFIX) else {
-        return Err(CodeError::NotAOscillateCode);
+        return Err(CodeError::NotAWavelyneCode);
     };
     if body.is_empty() {
         return Err(CodeError::Truncated);
@@ -467,7 +467,7 @@ mod tests {
     fn a_hostile_paste_errors_rather_than_panicking() {
         assert_eq!(decode(""), Err(CodeError::Empty));
         assert_eq!(decode("   \n\t "), Err(CodeError::Empty));
-        assert_eq!(decode("hello"), Err(CodeError::NotAOscillateCode));
+        assert_eq!(decode("hello"), Err(CodeError::NotAWavelyneCode));
         assert_eq!(decode(PREFIX), Err(CodeError::Truncated));
         // ⚠ A character outside the alphabet.
         assert_eq!(decode("WAVELYNE1 ****"), Err(CodeError::Malformed));
@@ -585,7 +585,7 @@ mod tests {
     fn every_refusal_has_its_own_sentence() {
         let all = [
             CodeError::Empty,
-            CodeError::NotAOscillateCode,
+            CodeError::NotAWavelyneCode,
             CodeError::Format(9),
             CodeError::Malformed,
             CodeError::TooLarge {

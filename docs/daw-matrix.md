@@ -3,7 +3,7 @@
 ⛔ Private (`.gitignore`). Candid assessments of named products.
 **Last reviewed:** 2026-08-24.
 
-| Capability | FL 2026 | Live 12.4.3 | Logic 11 | Studio One 7 | Cubase 14 | Bitwig 5 | Reaper 7 | Ardour | BandLab | **Ronin 1.0** |
+| Capability | FL 2026 | Live 12.4.3 | Logic 11 | Studio One 7 | Cubase 14 | Bitwig 5 | Reaper 7 | Ardour | BandLab | **Wavelyne 1.0** |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Price | $99–$899 | $99–$799 | $199 | $99–$399 | $99–$579 | $99–$399 | $60 | free | free/$ | **free** |
 | Windows | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | web | **✅** |
@@ -31,7 +31,7 @@
 
 ## Where the field's headline features fail our charter — and what we ship instead
 
-| Their feature | Why it fails here | Ronin's answer |
+| Their feature | Why it fails here | Wavelyne's answer |
 |---|---|---|
 | Cloud collaboration (BandLab, Soundtrap, Splice Studio) | Needs servers, accounts and a bill | Serverless room codes, four peers, $0 forever (§ F-07) |
 | Stem separation (Live 12, Logic, Studio One) | Neural nets — charter rule 2 | Not shipped, and the docs say why. Stem-to-Generators (§ F-11) does the useful half with DSP |
@@ -41,10 +41,10 @@
 
 ## Lessons from the one that died
 
-**Ohm Studio** (2011–2018) was the closest thing to Ronin that has ever shipped:
+**Ohm Studio** (2011–2018) was the closest thing to Wavelyne that has ever shipped:
 real-time multi-user DAW sessions, on a real DAW. It died because every session
 went through its servers, and the servers had a bill that free users could not
-cover. ⛔ **That is the failure Ronin's architecture is designed around** — no
+cover. ⛔ **That is the failure Wavelyne's architecture is designed around** — no
 server, no account, no relay, no SFU — and it is why the four-peer mesh limit is
 accepted openly rather than engineered around.
 

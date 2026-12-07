@@ -25,7 +25,7 @@
 //! `role()` had exactly one, asking only *"is this pitched?"*. **Instance eight
 //! of this project's signature defect** — a correct mechanism with nothing
 //! reaching it — and the reason this module is an *index over existing data*
-//! rather than a table of new data. ▶ [[ronin-mechanism-outlived-its-caller]]
+//! rather than a table of new data. ▶ [[lesson-mechanism-outlived-its-caller]]
 //!
 //! ## ⚠ The one thing Wavelyne does add: `Percussion`
 //!

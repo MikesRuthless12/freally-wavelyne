@@ -8,7 +8,7 @@
  * ⚠ **These assert over the DRAWN RESULT, not over the source.** A test that
  * grepped `drawCard.ts` for `roomCode` would pass whether or not the branch ever
  * ran — the exact vacuous shape recorded in
- * [[ronin-gates-that-match-their-own-text]]. These record every string the draw
+ * [[lesson-gates-that-match-their-own-text]]. These record every string the draw
  * actually asked the canvas to paint and assert over that list.
  */
 

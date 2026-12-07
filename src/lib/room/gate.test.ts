@@ -4,7 +4,7 @@
  *
  * ⚠ Every case here drives a **computed output** — `gateDecision` over real
  * numbers, and `rmsDb` over a real buffer. ▶ Nothing asserts a constant against
- * itself, which is the shape recorded in `[[ronin-gates-that-match-their-own-text]]`.
+ * itself, which is the shape recorded in `[[lesson-gates-that-match-their-own-text]]`.
  */
 
 import { describe, expect, it } from 'vitest';

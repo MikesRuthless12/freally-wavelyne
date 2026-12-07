@@ -218,7 +218,7 @@ impl MaskingWorker {
                 //      against a header that promises exactly the opposite; and
                 //   2. every **unheard** pair was DROPPED, because nothing has
                 //      been heard means no band scores above zero. Those are
-                //      precisely the cells [[ronin-a-correction-only-subtracts]]
+                //      precisely the cells [[lesson-a-correction-only-subtracts]]
                 //      exists for: a pair nobody has listened to must read as
                 //      unknown, and instead it did not appear at all — which the
                 //      panel draws as clean.

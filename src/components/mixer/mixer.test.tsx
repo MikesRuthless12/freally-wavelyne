@@ -1134,7 +1134,7 @@ describe('the Masking Radar', () => {
   });
 
   it('⛔ an unheard pair is drawn as unheard, never as clean', async () => {
-    // ⛔⛔ [[ronin-a-correction-only-subtracts]] at the pixel. Two tracks nobody
+    // ⛔⛔ [[lesson-a-correction-only-subtracts]] at the pixel. Two tracks nobody
     // has listened to must not read the same as two that came back clear.
     seed([strip()]);
     callBackend.mockImplementation((command: string) =>

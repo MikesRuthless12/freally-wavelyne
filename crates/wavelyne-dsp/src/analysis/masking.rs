@@ -33,7 +33,7 @@
 //!   accepts, and that acceptance lives far above this file.
 //! - ⛔ It never reports "no collision" for a track it has not heard. A track
 //!   nothing has written for is [`Presence::Unknown`], and the matrix must draw
-//!   that differently from a clean pair — see [[ronin-a-correction-only-subtracts]],
+//!   that differently from a clean pair — see [[lesson-a-correction-only-subtracts]],
 //!   where a panel said "Shared" over a stream it had never asked about.
 
 use super::{band_of, BANDS};

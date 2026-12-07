@@ -44,7 +44,7 @@ use wavelyne_dsp::ring::SampleRing;
 /// once.
 ///
 /// ⚠ **Both figures were stated at half their real value until `/simplify`
-/// measured them.** [[ronin-declared-number-is-not-a-measurement]] applies to a
+/// measured them.** [[lesson-declared-number-is-not-a-measurement]] applies to a
 /// doc comment exactly as it applies to a gate.
 ///
 /// ⚠ A session with more tracks than this still meters and still renders

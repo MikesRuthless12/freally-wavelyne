@@ -6,7 +6,7 @@
  * B5-2's *chance* and B5-3's *velocity deviation* are the same surface with a
  * different number in it. ▶ Three copies of this file would be three places to
  * fix the next time a drag has to become one operation, and this project has
- * already paid for that lesson under `[[ronin-two-constants-one-name]]`.
+ * already paid for that lesson under `[[lesson-two-constants-one-name]]`.
  *
  * ⛔ **It shares the roll's horizontal geometry and nothing else.** The same
  * `scrollTicks` and `pixelsPerTick`, so a bar sits under its note — a lane with

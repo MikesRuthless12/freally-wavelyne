@@ -446,7 +446,7 @@ any kind**. ⚠ An embedded webview leaves the request hanging unless the host
 answers it, and every catch arm in `src/lib/room/` would have folded that into
 a generic problem — a camera button that does nothing, with nothing in any log.
 
-✅ **`refused` is a PASS here.** Ronin's own consent starts at *no*, so the
+✅ **`refused` is a PASS here.** Wavelyne's own consent starts at *no*, so the
 handler denying is the handler **working**. `granted` appears once the producer
 has pressed the microphone button; `noDevice` means the permission layer let the
 call through and the machine has no microphone. ⛔ **`prompted` is the failure**,
@@ -561,7 +561,7 @@ either way, and this row is how it stops being a claim.
 ⛔⛔ **This is the row that replaces a test that cannot exist.** The echo
 canceller is inside the webview, where no Rust test and no Playwright assertion
 can reach it. ▶ The 34.5 / 7.5 / 27.0 dB table in the roadmap is **Freally MIDI
-Master's recorded finding, not Ronin's acceptance criterion**, and the `aec3`
+Master's recorded finding, not Wavelyne's acceptance criterion**, and the `aec3`
 allocator requirement is **abandoned rather than met** — owner's decision 13,
 2026-09-09. ⚠ What IS gated is that the constraints were *requested and granted*.
 Everything below is what only ears can answer.
@@ -612,8 +612,8 @@ Everything below is what only ears can answer.
       does not."* Mush means `maintain-resolution` did not take.
 - ☐ Drag a window around while sharing. ⚠ It should go **choppy, not blurry** —
       that is the whole point of the setting.
-- ☐ ⛔ **Press the OPERATING SYSTEM's own "Stop sharing" button**, not Ronin's.
-      Ronin must notice and turn its own control off. ▶ Without that, the tile
+- ☐ ⛔ **Press the OPERATING SYSTEM's own "Stop sharing" button**, not Wavelyne's.
+      Wavelyne must notice and turn its own control off. ▶ Without that, the tile
       goes black and this application still believes it is presenting.
 - ☐ ⚠ **macOS:** there must be a **sentence** where the screen-share button is,
       not a button that fails. Screen share is out on macOS by decision.
@@ -667,17 +667,17 @@ whether they are told why or left staring.
 ### ⚠ R7. The shipped build, not the dev build
 
 - ☐ ⛔ Install a built package and do **R1** from the installed copy. The room
-      sidecar is a **second executable** — `ronin-room.exe` — and Phase 6's
+      sidecar is a **second executable** — `wavelyne-room.exe` — and Phase 6's
       lesson was that a sidecar missing from the installer fails only there.
 - ☐ ⛔ The firewall prompt on first use names **Freally Ronin**, not an
       unrecognised binary.
-- ☐ Launch the installed copy and **do not** open a room. ⛔ No `ronin-room`
+- ☐ Launch the installed copy and **do not** open a room. ⛔ No `wavelyne-room`
       process exists, and no firewall prompt appears.
 
 ### ⚠ R8. The undo fix — it needs a RESTART, which is why no test caught it
 
 - ☐ Open a saved project, rename a track, press `Ctrl+Z`. It undoes.
-- ☐ ⛔⛔ **Quit Ronin entirely. Reopen it. Open the same project.** Press
+- ☐ ⛔⛔ **Quit Wavelyne entirely. Reopen it. Open the same project.** Press
       `Ctrl+Z`. It must undo the change from the previous session — the log is
       designed to carry that and until 2026-09-06 it could not.
 
@@ -751,7 +751,7 @@ have reached for ±150 and been *worse* while looking bolder.
 
 ☐ **Upright, Grand, Electric and Honky Tonk** now have the key strike you asked
   for. Judge them. ⚠ They were imported from `Freally MIDI Master` byte for byte;
-  anything still wrong is an upstream fix, not a Ronin one.
+  anything still wrong is an upstream fix, not a Wavelyne one.
 ☐ ⚠ **Every other sound changed very slightly too** — a DC blocker now sits on
   the voice output. It is a sub-20 Hz high-pass: A0 loses 0.5 dB, a bass low E a
   quarter of one. Listen to a low pad and a kick and say if you hear it.
@@ -789,7 +789,7 @@ test them in my DAW"*, of *"those are Factory Expansions that I made last night"
 ☐ Save the project, reopen it: the pack instrument is still there.
 ☐ ⚠ **Judge the sounds.** They are the upstream's, imported byte for byte, and
   nobody in this repository has heard them. If a pack is disappointing that is a
-  conversation with the upstream, not a Ronin defect.
+  conversation with the upstream, not a Wavelyne defect.
 
 ### ⛔ B. THE 61 RENAMED EFFECTS
 
@@ -848,9 +848,9 @@ anything like that."*
 
 ☐ Drag a stem from FMM onto empty ground in the arrangement. A track appears,
   named after the file, and **it plays**.
-☐ ⛔⛔ **Then close Ronin, empty `%TEMP%`, and reopen the project.** The clip must
+☐ ⛔⛔ **Then close Wavelyne, empty `%TEMP%`, and reopen the project.** The clip must
   still play. That is the actual fix — the file is now copied into
-  `%APPDATA%\…\Ronin\Imports\` instead of being referenced where FMM left it.
+  `%APPDATA%\…\Wavelyne\Imports\` instead of being referenced where FMM left it.
 ☐ Drag several stems at once: they land end to end, not stacked.
 ☐ ⚠ Drag a file from your own sample library. It must **not** be copied — check
   `Imports\` stays empty for that one.
@@ -859,7 +859,7 @@ anything like that."*
 
 ☐ Open the Room panel. Press **Create a room code**.
 ☐ It says *"Preparing your code…"* for one to three seconds **and says why**.
-☐ A code appears, beginning `RONIN1`. ⛔ **"Treat this like a password" is on
+☐ A code appears, beginning `WAVELYNE1`. ⛔ **"Treat this like a password" is on
   screen beside the copy button** — it contains your public IP.
 ☐ It says which STUN server answered. ⛔ If it says none was contacted while you
   are online, the gathering did not reach one.
@@ -920,10 +920,10 @@ shipped broken for a whole phase.
 
 | | Do this | Expect |
 |---|---|---|
-| ☐ | Install a **release build** and look beside the executable | `ronin-room.exe` is there, next to `ronin-hostproc.exe` |
-| ☐ | Launch Ronin and open Task Manager | ⛔ **No `ronin-room` process**, because nobody has opened a room |
+| ☐ | Install a **release build** and look beside the executable | `wavelyne-room.exe` is there, next to `wavelyne-hostproc.exe` |
+| ☐ | Launch Wavelyne and open Task Manager | ⛔ **No `wavelyne-room` process**, because nobody has opened a room |
 | ☐ | ⚠ Watch for a **Windows Firewall prompt** at launch | ⛔ There must not be one. That is the whole reason this is a pipe |
-| ☐ | Close Ronin with a room open (once TASK-101 lands) | No `ronin-room` process is left behind |
+| ☐ | Close Wavelyne with a room open (once TASK-101 lands) | No `wavelyne-room` process is left behind |
 
 ### ⛔⛔ 1. DRAG A FILE OUT OF EXPLORER AND ONTO THE ARRANGEMENT — TASK-049
 
@@ -966,7 +966,7 @@ cannot drag a file out of Explorer.
 | ⑥ | Bypass ONE device inside the group with its own dot, then switch the group off and on | ⛔⛔ **The one you bypassed is still bypassed.** This is the whole reason the group's switch is its own thing |
 | ⑦ | Press the fold arrow | The cards vanish; **the header stays** |
 | ⑧ | Press **Ungroup** | The header goes and all four devices are still there, in order |
-| ⑨ | Save the project, close Ronin, open it again | ⛔ The group is still there, still named, still folded if you left it folded |
+| ⑨ | Save the project, close Wavelyne, open it again | ⛔ The group is still there, still named, still folded if you left it folded |
 
 ### ⛔ 4. DRAG A DEVICE FROM THE BROWSER INTO THE RACK — TASK-103D
 
@@ -1024,7 +1024,7 @@ it because it is the largest thing in the build that **no gate can reach** and
 **nobody has ever done once**.
 
 ▶ **What is proven, and it is only this:** `the_sidecar_actually_serves` spawns
-the shipped `ronin-mixsir` binary, feeds it a real framed payload on `stdin`, and
+the shipped `wavelyne-mixsir` binary, feeds it a real framed payload on `stdin`, and
 makes real HTTP requests against the port it opens — the page is served without a
 token, everything else is refused with 403 without one, a real `RIFF` WAV comes
 back, and a real MP3 that is smaller than it. ⛔ **All of that happens on
@@ -1033,9 +1033,9 @@ playing the song*, and nothing has ever tested that.
 
 ⛔ **It is also not finished.** Before any of the rows below can be run, the
 application half has to exist: nothing in `src-tauri` spawns the sidecar,
-`ronin_app::bounce` has **no caller**, and there is no QR under Settings ▸
+`wavelyne_app::bounce` has **no caller**, and there is no QR under Settings ▸
 Collaboration. See `HANDOFF.md` — including **why you must not wire it by adding
-`ronin-link` to `src-tauri`** (it trips a firewall prompt at DAW launch).
+`wavelyne-link` to `src-tauri`** (it trips a firewall prompt at DAW launch).
 
 ### The run, in order — every row is `☐`
 
@@ -1133,14 +1133,14 @@ and one of them is a warning.
 
 ⚠ **Overnight of 2026-08-29 → 30.** In rough order of what is worth your time:
 
-| ① | **The plugin bug you reported is fixed** — and it was much worse than a rescan failing. `ronin-hostproc.exe` **was in no installer at all**, so no plugin could ever load in a released build. → § C |
+| ① | **The plugin bug you reported is fixed** — and it was much worse than a rescan failing. `wavelyne-hostproc.exe` **was in no installer at all**, so no plugin could ever load in a released build. → § C |
 |---|---|
 | ② | **The metre label you spotted is fixed** — the label and its status-bar hint were transposed in all eighteen languages. → walkthrough step 10 |
 | ③ | **Modals now blur the session behind them**, as you asked. → walkthrough step 15 |
 | ④ | **Fifteen more devices** — the roster is **69 of 75** built, from 54. → § B, and all fifteen are listed |
 | ⑤ | **A ⚄ button on the arrangement toolbar.** Six devices draw their randomness from the project seed and **nothing could change it** until now. → § B, `Revoice` |
 | ⑥ | **Two things this list wrongly said were missing are actually there**: the virtual keyboard, and sounding a note by clicking it. → § F |
-| ⑦ | **A preview player under the File Explorer.** Click one of Ronin's own devices and hear it; point it at a folder and hear your samples. → § G |
+| ⑦ | **A preview player under the File Explorer.** Click one of Wavelyne's own devices and hear it; point it at a folder and hear your samples. → § G |
 
 ⛔ **The single most valuable thing you can do** is § C — load a real plugin
 from a real installer. That path has never once been driven by a person, and it
@@ -1162,7 +1162,7 @@ real screenshot of that binary, and **every red box is drawn from the**
 
 ![The window opens](private/live-to-do/01-window.png)
 
-⛔ **Look for:** The title bar reads **Freally Ronin v0.4.0**. If it says any other version, the build is stale.
+⛔ **Look for:** The title bar reads **Freally Wavelyne v0.4.0**. If it says any other version, the build is stale.
 
 ### 2. The transport is stopped
 
@@ -1188,23 +1188,23 @@ real screenshot of that binary, and **every red box is drawn from the**
 
 ⛔ **Look for:** The right end names your output device, the sample rate and **0 dropouts**. A rising dropout count is the number to report.
 
-### 6. The File Explorer finds Ronin’s own devices
+### 6. The File Explorer finds Wavelyne’s own devices
 
-![The File Explorer finds Ronin’s own devices](private/live-to-do/06-explorer.png)
+![The File Explorer finds Wavelyne’s own devices](private/live-to-do/06-explorer.png)
 
-⛔ **Look for:** ⛔ The list under the boxed filter must show **Vise · Ronin · Add**. If it is empty, the sixty-nine stock devices are unreachable again — that is the defect this build fixed, and it has shipped six times. ⚠ **You will also see a `Set aside` list of old `os error 2` failures.** Those are remembered from the scan cache written before this build; they clear the first time you press **Rescan** (the next step). They are history, not a live failure.
+⛔ **Look for:** ⛔ The list under the boxed filter must show **Vise · Wavelyne · Add**. If it is empty, the sixty-nine stock devices are unreachable again — that is the defect this build fixed, and it has shipped six times. ⚠ **You will also see a `Set aside` list of old `os error 2` failures.** Those are remembered from the scan cache written before this build; they clear the first time you press **Rescan** (the next step). They are history, not a live failure.
 
 ### 7. The whole roster is there
 
 ![The whole roster is there](private/live-to-do/06b-roster.png)
 
-⛔ **Look for:** Scroll the list. **Sixty-nine** devices say `Ronin`, and six more appear greyed with no controls — `Quarry`, `Herald`, `Bevel`, `Hardware Instrument`, `Track Replay` and `Folder Kit`. Each has a written reason in the changelog.
+⛔ **Look for:** Scroll the list. **Sixty-nine** devices say `Wavelyne`, and six more appear greyed with no controls — `Quarry`, `Herald`, `Bevel`, `Hardware Instrument`, `Track Replay` and `Folder Kit`. Each has a written reason in the changelog.
 
 ### 8. Rescan for plugins
 
 ![Rescan for plugins](private/live-to-do/06c-rescan.png)
 
-⛔ **Look for:** ⛔⛔ **THE ONE TO WATCH.** Before this build the scan stopped with *"plugin not found: …ronin-hostproc.exe: The system cannot find the file specified. (os error 2)"* for every plugin you own, because the sandbox binary was never built into the release and never packaged into an installer. It should now find your VST3 and CLAP plugins. **If any red error text appears, copy it.**
+⛔ **Look for:** ⛔⛔ **THE ONE TO WATCH.** Before this build the scan stopped with *"plugin not found: …wavelyne-hostproc.exe: The system cannot find the file specified. (os error 2)"* for every plugin you own, because the sandbox binary was never built into the release and never packaged into an installer. It should now find your VST3 and CLAP plugins. **If any red error text appears, copy it.**
 
 ### 9. The mixer
 
@@ -1240,7 +1240,7 @@ real screenshot of that binary, and **every red box is drawn from the**
 
 ![Inside a category](private/live-to-do/14-browser-place.png)
 
-⛔ **Look for:** Every instrument Ronin has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.
+⛔ **Look for:** Every instrument Wavelyne has, alphabetically, each with **Add**. ⛔ A ▶ appears **only** where there is something to hear — an effect has no voice at all. Six of these sound as they are; the rest are samplers, and their ▶ tells you so. ⚠ Press ← to come back to the categories.
 
 ### 15. The preview player, below the File Explorer
 
@@ -1324,12 +1324,12 @@ been in a build you ran either.
 ### C · Your plugins ⛔ THE BIG ONE
 
 ▶ **This is the defect that made Phase 6 dead in every installer.**
-`ronin-hostproc.exe` was never built into the release and never packaged, so
+`wavelyne-hostproc.exe` was never built into the release and never packaged, so
 every VST3 and CLAP failed with `os error 2`. It is fixed, and this is how you
 confirm it.
 
 1. **Settings → Plugins → Rescan.** ⛔ **No red error text.** Before this build
-   every plugin you own produced *"plugin not found: …ronin-hostproc.exe: The
+   every plugin you own produced *"plugin not found: …wavelyne-hostproc.exe: The
    system cannot find the file specified. (os error 2)"*.
 2. **Load one of the ‹vendor› plugins.** It should appear in the browser and
    open its own editor window.
@@ -1361,9 +1361,9 @@ survive, and **uninstall** and confirm nothing is left but your own projects.
 the ability to use my camera at the same time as my 'Freally MIDI Master' or
 another app."*
 
-⛔ **This is not built yet and it is on the list.** Ronin does not touch the
+⛔ **This is not built yet and it is on the list.** Wavelyne does not touch the
 camera at all today, so there is nothing to fight over — but the moment the Room
-does, this is the test: **OBS Studio, Freally MIDI Master and Freally Ronin all
+does, this is the test: **OBS Studio, Freally MIDI Master and Freally Wavelyne all
 open at once**, and no two of them holding the camera.
 
 ### G · The preview player ⛔ NEW, AND THE PART WITH A KNOWN DEFECT IN IT
@@ -1372,7 +1372,7 @@ open at once**, and no two of them holding the camera.
 from folders as well … below the File Explorer."* It is there now. **Open the
 File Explorer and look underneath the plugin list.**
 
-1. **Click the ▶ beside one of Ronin's own devices** — `Crucible` is the one to
+1. **Click the ▶ beside one of Wavelyne's own devices** — `Crucible` is the one to
    start with. ⛔ **You should hear a held note of about two and a half
    seconds**, and a waveform should draw. The ground behind it turns purple as
    it plays, a playhead crosses it, and the readout counts **seconds / total
@@ -1403,7 +1403,7 @@ File Explorer and look underneath the plugin list.**
 
 #### ⛔⛔ The defect this feature found, which is NOT fixed
 
-**Nothing in Ronin had ever measured an instrument's output level**, and three
+**Nothing in Wavelyne had ever measured an instrument's output level**, and three
 devices are badly out. At their defaults, at 48 kHz:
 
 | device | raw peak | dBFS | |
@@ -1468,7 +1468,7 @@ are not. **Three `ci:local` runs were lost to this before the cause was found.**
 ⛔ **The fix, before re-running:**
 
 ```powershell
-Get-Process | Where-Object { $_.Path -like "*Freally Ronin	arget*" } | Stop-Process -Force
+Get-Process | Where-Object { $_.Path -like "*Freally Wavelyne	arget*" } | Stop-Process -Force
 ```
 
 ⚠ The long tests are the ones this bites — `the_gate_suite` and `audio_thread`
@@ -1494,7 +1494,7 @@ HANDOFF § C3.
 | Format | File | Size | SHA256 |
 |---|---|---|---|
 | **MSI (WiX)** | `Freally Ronin_0.4.0_x64_en-US.msi` | 58,319,552 bytes | `38C009A5A985F382CEFAC55CFBEDD0D468C4D10D80C4BA9CAEB6A423044BE772` |
-| | ✅ **both** sidecars present **by name**: `ronin-hostproc`, `ronin-room` | | |
+| | ✅ **both** sidecars present **by name**: `wavelyne-hostproc`, `wavelyne-room` | | |
 | **NSIS** | `Freally Ronin_0.4.0_x64-setup.exe` | 49,121,448 bytes | `52E3962277E284A09E1A9656A76879F170654756477BBFEC7E5BA26A586D0EF7` |
 | | ⚠ **no name search is possible** — see below | | |
 
@@ -1543,7 +1543,7 @@ through a merge, decide then whether to move the tag or leave it.
 ### ▶ IN FLIGHT 2026-09-05 — the 0.4.0 MSI was launched over the 0.3.0 install
 
 ⚠ **The owner was installing when the session ended.** `0.3.0` was present, put
-there by the **MSI**, at `C:\Program Files\Freally Ronin\`; the `0.4.0` MSI was
+there by the **MSI**, at `C:\Program Files\Freally Wavelyne\`; the `0.4.0` MSI was
 launched over it, which is runbook **step 5** — a real upgrade rather than the
 install-over-itself the earlier note settled for.
 
@@ -1552,12 +1552,12 @@ Nothing on the build side can answer it — see the NSIS note above. Run this
 against the install directory:
 
 ```powershell
-Get-ChildItem 'C:\Program Files\Freally Ronin' -Recurse -Filter 'ronin-*.exe' |
+Get-ChildItem 'C:\Program Files\Freally Wavelyne' -Recurse -Filter 'ronin-*.exe' |
   Select-Object Name, @{n='KB';e={[int]($_.Length/1KB)}}
 ```
 
-✅ **Expected: `ronin-hostproc.exe` and `ronin-room.exe`, beside the application.**
-⛔ If `ronin-room.exe` is missing, the room commands fail in the shipped build
+✅ **Expected: `wavelyne-hostproc.exe` and `wavelyne-room.exe`, beside the application.**
+⛔ If `wavelyne-room.exe` is missing, the room commands fail in the shipped build
 exactly the way every plugin failed for a whole phase — and the fix is the same
 one: `externalBin`, `scripts/build-hostproc.mjs`, and the gate in
 `the_bundle_carries_the_sandbox.rs`.
@@ -1573,7 +1573,7 @@ rung — right-click an audio clip and a pattern and convert each one.
 | **3 · Install from the installer** | On a clean machine or VM. ⛔ Running `target/release/freally-ronin.exe` is **not** this step — that is exactly how the missing sandbox binary survived a whole phase. ⚠ **And this is the only thing that can prove the NSIS payload carries both sidecars.** |
 | **4 · Launch the installed copy cold** | Splash, arrangement, audio device open, and one sound out of it. ⚠ **New at this rung**: right-click a clip and convert it, both directions. |
 | **5 · Upgrade over the previous rung** | `v0.3.0` is not tagged and was never installed from an installer here, so the honest version is: install `0.4.0` over `0.4.0` and confirm settings and projects survive. |
-| **6 · Uninstall** | Nothing left behind but your own projects. ⚠ **Check for a stray `ronin-room.exe`** — it is new, and a sidecar that outlives its uninstall is exactly what its own header promises cannot happen. |
+| **6 · Uninstall** | Nothing left behind but your own projects. ⚠ **Check for a stray `wavelyne-room.exe`** — it is new, and a sidecar that outlives its uninstall is exactly what its own header promises cannot happen. |
 | **macOS and Linux** | Only Windows exists on this machine. The DMG, AppImage and `.deb` have never been built. |
 
 ## ▶▶▶ THE REPOSITORY MATRIX — from `v0.0.1`
@@ -1636,7 +1636,7 @@ upgrade over. ⚠ This becomes the most important row in the table at
 ## ▶▶▶ THE SHELL MATRIX — from Phase 1
 
 ⛔ Everything the automated suites cannot reach about the window itself.
-Playwright drives **Chromium**, and Ronin ships in WebView2, WKWebView and
+Playwright drives **Chromium**, and Wavelyne ships in WebView2, WKWebView and
 WebKitGTK — so a green e2e run is not a claim that the window behaves on any of
 them. ⚠ It is also not a claim about a **real window**: Playwright has no
 titlebar, no monitors and no window manager.
@@ -1644,9 +1644,9 @@ titlebar, no monitors and no window manager.
 | | test | what would be a finding |
 |---|---|---|
 | ☐ | ⛔ **The borderless window's controls, in the real app**: minimise, maximise, restore, close. Then **double-click the titlebar**, and **drag it to a screen edge for aero-snap** | A button that does nothing — the classic custom-titlebar bug, where the OS move loop takes the pointer on `mousedown` and the click never completes |
-| ☐ | ⛔ **Move the window to a second monitor, quit, unplug that monitor, relaunch** | ⛔ A window that opens off-screen. It is running, responding and invisible, and there is no titlebar to drag it back by. `ronin_app::window` guards this; only a real second display proves it |
+| ☐ | ⛔ **Move the window to a second monitor, quit, unplug that monitor, relaunch** | ⛔ A window that opens off-screen. It is running, responding and invisible, and there is no titlebar to drag it back by. `wavelyne_app::window` guards this; only a real second display proves it |
 | ☐ | **Quit while maximised, relaunch, then un-maximise** | A window that un-maximises to the middle of the screen rather than to where it was |
-| ☐ | **macOS: confirm the native traffic lights are gone** and Ronin's own controls do not collide with where they would have been; full-screen still works | Two sets of window controls, or a full-screen gesture that does nothing |
+| ☐ | **macOS: confirm the native traffic lights are gone** and Wavelyne's own controls do not collide with where they would have been; full-screen still works | Two sets of window controls, or a full-screen gesture that does nothing |
 | ☐ | ⚠ **The 18-language × 2-theme sweep, downloaded and eyeballed** — a green sweep nobody looked at is the same as no sweep | A clipped string, tofu, or a locale that silently rendered in English |
 | ☐ | **German, Russian and Vietnamese at 150 % OS scaling**, in the real app | Clipped labels — they live here first |
 | ☐ | **Japanese, Korean and Chinese on a machine with default fonts only** | Any tofu. § F-24 uses the OS font stack precisely to prevent this, and only a clean machine tests it |
@@ -1663,14 +1663,14 @@ titlebar, no monitors and no window manager.
 | ☐ | ⛔ **Change the theme and close the window in the same breath**, then relaunch | ⛔ Either the theme or the window position missing. Two processes write that file at close and each used to be able to erase the other's half |
 | ☐ | ⚠ **Rebind a shortcut to `Ctrl` and the `+` key**, then press it | A chord the list shows and the handler ignores |
 | ☐ | ⛔ **The splash window is genuinely transparent** on Windows, macOS and Linux — look at it over a bright window, a photo, and a video | ⛔ Any rectangle of colour around the cut-out. Playwright can check the *page* paints nothing; only a real compositor shows whether the *window* does |
-| ☐ | ⛔ **macOS transparency specifically** — it needs `macOSPrivateApi`, which nothing on Windows exercises | A black or white box behind the Ronin |
-| ☐ | **The splash is on top, takes no focus, and has no taskbar entry** — start it while typing in another application | Focus stolen mid-sentence, or a second Ronin button on the taskbar |
+| ☐ | ⛔ **macOS transparency specifically** — it needs `macOSPrivateApi`, which nothing on Windows exercises | A black or white box behind the Wavelyne |
+| ☐ | **The splash is on top, takes no focus, and has no taskbar entry** — start it while typing in another application | Focus stolen mid-sentence, or a second Wavelyne button on the taskbar |
 | ☐ | ⛔ **Launch with the laptop lid shut on a second monitor**, and on a 4K display beside a 1080p one | ⛔ A splash sized to the wrong screen, or half off the side of one |
 | ☐ | ⛔ **Kill the splash's webview mid-jump** (Task Manager → the WebView2 child) | ⛔ The application's window must still appear — `SPLASH_GRACE_MS` is the only thing standing between a broken page and a process with no window |
 | ☐ | **Turn on Settings → Appearance → Skip the splash, relaunch twice** | It must still play the launch you turned it on, and never again after |
 | ☐ | **Delete `preferences.json` and relaunch** | The splash must be mandatory again — the setting alone must not skip a title card this machine has never shown |
 | ☐ | ⚠ **The app icon on a real taskbar, dock, alt-tab and file listing**, at 100 % and 150 % scaling | A katana that reads as a smudge, or a ring that reads as a prohibition sign |
-| ☐ | ⚠ **Packet-capture the whole of a first run**, including pressing *Open a pre-filled issue* | ⛔ Any outbound packet from Ronin itself. The browser making the GitHub request is correct; Ronin making it is not |
+| ☐ | ⚠ **Packet-capture the whole of a first run**, including pressing *Open a pre-filled issue* | ⛔ Any outbound packet from Wavelyne itself. The browser making the GitHub request is correct; Wavelyne making it is not |
 
 ## ▶▶▶ HOW TO RUN THE AUDIO MATRIX — step by step
 
@@ -1693,7 +1693,7 @@ tested.
 
 ### 1 · The device opens
 
-1. Open Ronin. Press **`Ctrl+4`** to show the **Mixer** region.
+1. Open Wavelyne. Press **`Ctrl+4`** to show the **Mixer** region.
 2. Look at the status strip along the bottom.
 
 ✅ It names your interface, shows the sample rate, and shows a dropout count —
@@ -1732,7 +1732,7 @@ Phase 2; the rack must show that rather than lighting both.
 
 ### 4 · Take the device away
 
-⚠ **"Unplug" means making the audio device DISAPPEAR while Ronin is running** —
+⚠ **"Unplug" means making the audio device DISAPPEAR while Wavelyne is running** —
 not switching the default output in Windows Sound settings, which is a device
 *change* and a different scenario. Use whichever you have:
 
@@ -1757,19 +1757,19 @@ sometimes not, and which one decides whether this row was actually tested.
 
 | what is listed | what pulling the jack does |
 |---|---|
-| **Speakers** and **Headphones** as **separate** entries | ⛔ **Real device loss.** The Headphones endpoint disappears. If Ronin had it open, the error callback fires and this **is** the test. |
-| **One entry only** (typically *Speakers (Realtek…)*) | ⚠ **Not device loss.** The codec re-routes internally on jack sense and Windows never removes the endpoint, so Ronin does not notice. |
+| **Speakers** and **Headphones** as **separate** entries | ⛔ **Real device loss.** The Headphones endpoint disappears. If Wavelyne had it open, the error callback fires and this **is** the test. |
+| **One entry only** (typically *Speakers (Realtek…)*) | ⚠ **Not device loss.** The codec re-routes internally on jack sense and Windows never removes the endpoint, so Wavelyne does not notice. |
 
-⛔ **Ronin opens the DEFAULT device at startup and then holds that handle.** It
+⛔ **Wavelyne opens the DEFAULT device at startup and then holds that handle.** It
 does not follow Windows when the default changes. So in the two-endpoint case
 the device really is pulled out from under it, which is what TASK-035 is for.
 
 ⛔ **THE ORDER DECIDES WHETHER THIS TESTED ANYTHING, and it is easy to get
 backwards:**
 
-- ✅ **Headphones IN → launch Ronin → unplug.** Ronin is holding the *Headphone*
+- ✅ **Headphones IN → launch Wavelyne → unplug.** Wavelyne is holding the *Headphone*
   endpoint, that endpoint goes away, the stream dies. This is the test.
-- ❌ **Headphones OUT → launch Ronin → plug in.** Ronin is holding *Speaker*,
+- ❌ **Headphones OUT → launch Wavelyne → plug in.** Wavelyne is holding *Speaker*,
   which never goes anywhere. Nothing happens — **and it looks like a pass when
   nothing was tested at all.**
 
@@ -1855,7 +1855,7 @@ any test in the tree.
 | ☐ | ⛔ **Any meter moves AT ALL in the packaged build** | ⛔ Every meter frozen at −∞ for the whole session. The snapshot is served from a different origin than the page, so the response needs `Access-Control-Allow-Origin` — **CSP is not CORS**, and a dev server does not show this |
 | ☐ | ⛔ **A loop that does NOT start at bar 1** — set one at bars 5–9 and let it run for a minute | ⛔ The playhead leaving the loop. It used to land near bar 1, play forward for seconds, re-enter and drop again. ⚠ There is now a regression test, but only a real session proves it is audibly seamless |
 | ☐ | **Monitor an input while a loop wraps mid-block** | A stutter or a repeat on every pass — each span now reads its own slice of the input rather than the head of the block |
-| ☐ | ⛔ **Press *Stop* on a take being written to a network share or a nearly-full disk** | ⛔ The window freezing. Ronin draws its own titlebar, so a blocked UI thread has no OS chrome to fall back on — the file is now closed off-thread |
+| ☐ | ⛔ **Press *Stop* on a take being written to a network share or a nearly-full disk** | ⛔ The window freezing. Wavelyne draws its own titlebar, so a blocked UI thread has no OS chrome to fall back on — the file is now closed off-thread |
 | ☐ | **A Bluetooth headset that idles out, or a device another app holds exclusively** | The device opening and closing several times a second for the rest of the session. It must offer *Resume* and wait to be asked |
 | ☐ | ⛔ **Press *Resume* a moment too early** after replugging a USB interface | ⛔ A status strip reporting a healthy device while the application is silent, with no *Resume* offered — unrecoverable short of a restart |
 
@@ -1883,7 +1883,7 @@ ASIO is out, WASAPI is the route). These belong to **TASK-097B at `v0.4.0`** and
 are listed now so the decision is testable when it lands, not re-derived then.
 
 ✅ **UNBLOCKED 2026-09-03 — TASK-097C built the stream these rows test.**
-`crates/ronin-audio/src/wasapi.rs` opens `IAudioClient3` ▸
+`crates/wavelyne-audio/src/wasapi.rs` opens `IAudioClient3` ▸
 `InitializeSharedAudioStream`, and on this machine both Realtek endpoints answer
 **480 frames at 48 kHz**. ▸ Every row below is now runnable; until today the top
 two could not be attempted at all.
@@ -1914,15 +1914,15 @@ because a runner genuinely cannot produce the condition.
 
 | | test | what would be a finding |
 |---|---|---|
-| ☐ | ⛔ **Launch Ronin, then launch it again** — from the Start menu, from the installed shortcut, and by double-clicking the executable | ⛔ A second window, **or nothing visible happening at all**. The first window must come to the front. A double-click that appears to do nothing is a bug report, and the user's next move is to double-click again |
+| ☐ | ⛔ **Launch Wavelyne, then launch it again** — from the Start menu, from the installed shortcut, and by double-clicking the executable | ⛔ A second window, **or nothing visible happening at all**. The first window must come to the front. A double-click that appears to do nothing is a bug report, and the user's next move is to double-click again |
 | ☐ | ⛔ **Kill it with Task Manager, then launch it** | ⛔ A refusal to start. This is the stale-lock case, it is the reason this is a mutex and not a file somebody has to remember to delete, and **no automated test on a runner will ever produce it** |
 | ☐ | ⚠ **Launch the second instance while the FIRST is still on its splash** | ⛔ The main window appearing early, half-drawn, underneath or in front of the splash. `focus_existing` focuses whichever window is *visible* and never calls `show()` for exactly this |
 | ☐ | **Launch the second instance while the first is minimised** | A taskbar button that flashes and no window. `unminimize` runs before `set_focus`, in that order, precisely because focus alone leaves it minimised on Windows |
-| ⊘ | ⛔ **Double-click a `.ronin` file while Ronin is already running** | ⛔ The file not opening. ⚠ **NOT YET TESTABLE — `argv` is not wired**, promised in TASK-036A's record and dropped at TASK-041. TASK-045B |
+| ⊘ | ⛔ **Double-click a `.wavelyne` file while Wavelyne is already running** | ⛔ The file not opening. ⚠ **NOT YET TESTABLE — `argv` is not wired**, promised in TASK-036A's record and dropped at TASK-041. TASK-045B |
 | ⊘ | ⛔ **Hard-kill mid-edit** (Task Manager / `kill -9`), relaunch, and take the recovery offer | ⛔ Losing more than the last operation. ⚠ And ⛔ **the user's own `.ronin` file must be untouched** until they accept — the recovery is offered, never applied |
 | ⊘ | ⛔ **Hard-kill mid-edit, relaunch, and DISCARD the recovery** | ⛔ The offer returning on the next launch, or the saved file having moved. Discard means discard |
 | ⊘ | **Pull the power** (or force-reset the machine) mid-edit, then relaunch | More than one flush interval lost. ⚠ Only `fsync` survives this, and the interval is deliberately not per-operation — see TASK-042 |
-| ☐ | ⛔ **Open a `.ronin` from a newer Ronin** — bump `SCHEMA_VERSION`, save, revert, open | ⛔ Anything other than a refusal that **names both version numbers**. Silently dropping fields it does not understand is the failure this row exists for |
+| ☐ | ⛔ **Open a `.wavelyne` from a newer Wavelyne** — bump `SCHEMA_VERSION`, save, revert, open | ⛔ Anything other than a refusal that **names both version numbers**. Silently dropping fields it does not understand is the failure this row exists for |
 | ☐ | **Recent projects: unplug the drive a recent project lives on, relaunch** | A row that vanished. It greys out and keeps its row, so plugging the drive back in restores it |
 | ☐ | ⛔ **Recent projects: *Reveal in file manager* on each OS** | Explorer, Finder or the desktop's default not opening, or opening the wrong folder |
 | ☐ | **Save a default session, quit, relaunch, File → New** | The tracks, names, colours and routing not coming back — ⛔ or a **clip or a take** coming back, which a template must never carry |
@@ -1930,16 +1930,16 @@ because a runner genuinely cannot produce the condition.
 | ☐ | ⛔ **The Save As and Open dialogs, on each OS** — Windows, macOS, and Linux **both** with the XDG desktop portal present and without it | ⛔ A dialog that never appears, or one that appears behind the window. ⚠ `tauri-plugin-dialog` is built with the `xdg-portal` backend rather than GTK3, so a Linux desktop with no portal is the case that needs a real machine |
 | ☐ | ⚠ **Cancel every dialog** — Save As, Open, and Save on a project with no path | Anything other than nothing happening. Cancelling is not an error and must raise none |
 | ☐ | ⛔ **Save to a read-only folder, and to a full disk** | ⛔ The previous version of the project being gone. The write goes to a sibling temporary and is renamed over, so a failure must leave the old file exactly as it was |
-| ☐ | ⛔ **Save over a project on a network share, then pull the network mid-save** | ⛔ A `.ronin.saving` left behind AND the original damaged. The original must survive; the stray temporary is acceptable and should be reported |
+| ☐ | ⛔ **Save over a project on a network share, then pull the network mid-save** | ⛔ A `.wavelyne.saving` left behind AND the original damaged. The original must survive; the stray temporary is acceptable and should be reported |
 | ☐ | **A project name with emoji, RTL text, and 500 characters of Japanese** | A titlebar that grows past the window, or a name that will not round-trip through the file |
 | ⊘ | ⚠ **`Ctrl`+`Z` while typing in a track name** | ⛔ The project undoing instead of the field. `isTyping` guards it, and only a real text field proves it |
 | ☐ | **Open the File menu at 150 % scaling in German and Arabic** | A popover clipped by the window edge, or one that opened on the wrong side in RTL |
-| ☐ | ⛔ **Save a project into a folder that already contains a symlink named after its temporary** — on macOS or Linux, `ln -s ~/.bashrc song.ronin.saving.XXXX` | ⛔ The link target being written through. The name carries a UUID and the file is created with `O_EXCL`, so there should be nothing to plant and nothing to follow — but only a real symlink on a real file system proves it |
-| ☐ | ⚠ **Save to a folder on a network share, twice, and look for leftovers** | Any `.ronin.saving.*` sibling left beside the project. A failed save removes its own temporary; a killed process cannot, and that is the case worth seeing |
+| ☐ | ⛔ **Save a project into a folder that already contains a symlink named after its temporary** — on macOS or Linux, `ln -s ~/.bashrc song.wavelyne.saving.XXXX` | ⛔ The link target being written through. The name carries a UUID and the file is created with `O_EXCL`, so there should be nothing to plant and nothing to follow — but only a real symlink on a real file system proves it |
+| ☐ | ⚠ **Save to a folder on a network share, twice, and look for leftovers** | Any `.wavelyne.saving.*` sibling left beside the project. A failed save removes its own temporary; a killed process cannot, and that is the case worth seeing |
 
 ⛔ **SIX ROWS ABOVE ARE `⊘` — NOT YET TESTABLE, AND THAT IS THE FINDING.**
 Nothing in the UI commits a project operation: the mixer's *Add track* is
-`ronin-audio`'s mixer, not `ronin-project`'s. So **Undo and Redo are permanently
+`wavelyne-audio`'s mixer, not `wavelyne-project`'s. So **Undo and Redo are permanently
 greyed out, the unsaved marker never appears, and the recovery offer never
 appears** — the journal is always empty because there are no operations to
 journal. ⚠ Phase 3's own demoable outcome cannot be driven through the shipped
@@ -1998,7 +1998,7 @@ branch. The NSIS one is beside it.
 | ☐ | **Import a `.wav`** onto an audio track and check the waveform is the audio | A waveform that does not match, or a clip that draws nothing |
 | ☐ | **Double-click an empty MIDI track** to place a pattern; place it several times and check editing one changes all of them | Placements that do not share their pattern — that is what makes a pattern a pattern |
 | ☐ | **Drag a track header onto a group.** Mute the group and check everything in it goes silent | A group that is only a drawing |
-| ☐ | ⛔ **Double-click a `.ronin` file** with Ronin running, and again with it closed. Both must open it | Nothing happening. It was promised at TASK-036A and dropped at TASK-041 |
+| ☐ | ⛔ **Double-click a `.wavelyne` file** with Wavelyne running, and again with it closed. Both must open it | Nothing happening. It was promised at TASK-036A and dropped at TASK-041 |
 | ☐ | **200 tracks with clips across them.** Scroll and zoom and check it stays smooth | Anything below 60 fps. The Rust side is measured; the drawing is not |
 | ☐ | ⛔ **CLIPS PLAY.** TASK-053A, built 2026-08-27. Import or record a clip, press Play, and **hear it**. Then trim it from the left and play again — the material must stay where it was, not restart from the file's beginning | Silence. Or a trimmed clip that replays its own opening, which is what a wrong `content_offset` sounds like |
 | ☐ | ⚠ **A 44.1 kHz file plays at the WRONG SPEED, and that is expected.** Sample-rate conversion is carried to TASK-055A | Reporting it as a bug. ⚠ Reporting it as *fine* if it is still true after Phase 5 |
@@ -2117,7 +2117,7 @@ a detached panel that draws what is true right now is the feature.
 ⛔⛔ **THIS IS THE MOST IMPORTANT MATRIX IN THIS FILE RIGHT NOW.** Phase 6 is
 built and **not one plugin has ever been loaded by it**: there is none on the
 build machine and none on a CI runner. Every *error* path is driven against the
-shipped `ronin-hostproc` binary — a plugin that is not there, a file that is not
+shipped `wavelyne-hostproc` binary — a plugin that is not there, a file that is not
 a plugin, a hostile block, a process killed from outside. ⛔ **Every success path
 below is untested against real code.**
 
@@ -2129,12 +2129,12 @@ about a plugin sitting right there. It was found by **reading**, because no test
 in the tree exercises the success path. Assume there are more.
 
 ⚠ `clap-validator` and `pluginval` prove the contract. They prove nothing about
-whether a producer's favourite plugin loads. ⛔ **Neither is used**: Ronin's own
+whether a producer's favourite plugin loads. ⛔ **Neither is used**: Wavelyne's own
 `scripts/host-conformance.mjs` drives the binary that ships, and downloading an
 executable to run it is the supply-chain shape `prd.md` § 2.7 forbids.
 
 **Before anything below**: put the plugins in `plugins/` (or point
-`RONIN_PLUGIN_CACHE` at where they already are), run
+`WAVELYNE_PLUGIN_CACHE` at where they already are), run
 `node scripts/host-conformance.mjs`, and paste the SHA256 it prints into
 `PINNED` in that file. Then run it again with `--require`.
 
@@ -2186,12 +2186,12 @@ executable to run it is the supply-chain shape `prd.md` § 2.7 forbids.
   interface must stay responsive and the progress line must name the file it is
   looking at.
 - ☐ **Freeze a track with three plugins on it and watch Task Manager.** Three
-  `ronin-hostproc` processes must go away. Then edit a clip on it: it must
+  `wavelyne-hostproc` processes must go away. Then edit a clip on it: it must
   **thaw**, not play the old audio.
 
 ## ▶▶▶ THE DEVICE MATRIX — from Phase 7
 
-⛔ Ronin's own devices. The gate suite measures every one of them; **none of
+⛔ Wavelyne's own devices. The gate suite measures every one of them; **none of
 these rows is something a measurement can answer.**
 
 ⚠ Run these against the SHIPPED binary over CDP or by hand, not against a test
@@ -2201,14 +2201,14 @@ application could show.
 | | test | what would be a finding |
 |---|---|---|
 | ☐ | ⛔ **Add one of Ronin's own devices to a track from the browser.** ⚠ This is the row that was missing when the whole roster turned out to be unreachable — the browser listed only scanned plugins and `device_add` refused every stock uid. Check the badge says **Ronin**, not CLAP | A producer who cannot reach a single one of the devices this phase built |
-| ☐ | ⛔ **Type "compressor" into the browser's filter.** `Vise` must come up. Then "reverb", "delay", "tape" — every one of Ronin's names is evocative and none of them says what it does | Seventy-five names nobody can find, which § 1 says is worse than generic ones |
+| ☐ | ⛔ **Type "compressor" into the browser's filter.** `Vise` must come up. Then "reverb", "delay", "tape" — every one of Wavelyne's names is evocative and none of them says what it does | Seventy-five names nobody can find, which § 1 says is worse than generic ones |
 | ☐ | **Open every one of the 54 built panels in turn.** Each draws its controls, its readout moves with the knob, and the readout matches what the DSP is using | A panel that draws nothing, or a readout stuck at its default |
 | ☐ | **Open a panel for one of the 21 declared devices.** It must show its name and what it is, and **no controls at all** | Invented ranges that look authoritative |
 | ☐ | ⛔ **Read a curve off an equaliser panel and check it against the sound.** Sweep a band and confirm the drawn dip is where you hear the dip | A curve that is decoration rather than measurement |
 | ☐ | **Copy a recipe from a device, paste it into a chat client, paste it back.** It must survive the round trip unbroken — no wrapping, no autolinking, no smart quotes | A line that arrives in two pieces at the other end |
 | ☐ | ⛔ **Paste a DELIBERATELY DAMAGED recipe.** Delete a character from the middle, add one, change the version to `9`. Each must produce a sentence naming what is wrong and change nothing | A silent no-op, or a device that half-applied |
 | ☐ | **Paste a recipe for a different device onto a device.** It must say which device it is for rather than applying whatever indices line up | Two eight-control devices taking each other's settings |
-| ☐ | ⛔ **Save a chain with a hosted plugin in it, restart Ronin, recall it.** The plugin's own state must come back — open its editor and check a control it does not expose to the host | A preset that restores the order and loses the sound |
+| ☐ | ⛔ **Save a chain with a hosted plugin in it, restart Wavelyne, recall it.** The plugin's own state must come back — open its editor and check a control it does not expose to the host | A preset that restores the order and loses the sound |
 | ☐ | ⛔ **Recall a chain preset on a machine that does not have one of its plugins.** The other devices must arrive in the right order and the missing one must be a placeholder offering *Locate…* | A refused preset, which is a preset nobody can share |
 | ☐ | **Recall a preset saved against an older version of a plugin you have since updated.** The warning must appear and name both versions | A silently mangled state |
 | ☐ | **Undo a recalled chain.** ONE press of `Ctrl+Z` | Four devices to undo one gesture |
@@ -2240,7 +2240,7 @@ touches a real internet.
 
 ### ⛔⛔ THE SAMPLE LICENCE BOUNDARY — TASK-106A/106B/106C
 
-⛔ **These are the rows that decide whether Ronin can be accused of moving other
+⛔ **These are the rows that decide whether Wavelyne can be accused of moving other
 people's sample packs.** The gates prove the bytes are stripped; only two real
 machines with two real libraries prove a producer can still work.
 
@@ -2249,11 +2249,11 @@ machines with two real libraries prove a producer can still work.
 | ☐ | ⛔⛔ **Join a host whose song uses a pack you ALSO own**, filed at a different path and in a differently-named folder | ⛔ The clips not playing. Owning the pack must be enough, with no locating step |
 | ☐ | ⛔⛔ **Join a host whose song uses a pack you do NOT own** | ⛔ A silent clip with no explanation. The panel must name the pack and the file |
 | ☐ | ⛔⛔ **Watch the wire** (Wireshark, or the data channel logged) while the host drags a sample onto a track mid-session | ⛔⛔ **ANY audio, ANY absolute path, ANY user name crossing.** This is the finding that matters most on this page |
-| ☐ | **Own a DIFFERENT release of the same pack** (16-bit vs 24-bit, or a v1 vs v2) | Ronin silently substituting your file — it must say *"you have a different version"* and leave the clip missing |
+| ☐ | **Own a DIFFERENT release of the same pack** (16-bit vs 24-bit, or a v1 vs v2) | Wavelyne silently substituting your file — it must say *"you have a different version"* and leave the clip missing |
 | ☐ | **The badge, with a pack you both bought** | No mark, or a mark on a pack only one of you has |
 | ☐ | **The badge, on a library of 50 GB** | The browser stalling while it hashes. The cheap pass must draw first |
 | ☐ | **A pack you renamed the folder of** | No mark — pairing is by digest and must survive a rename |
-| ☐ | ⚠ **Your own recording**, made in Ronin, in a shared song | It arriving on the far side. It must NOT — and if the owner decides that is wrong, this row is where it changes |
+| ☐ | ⚠ **Your own recording**, made in Wavelyne, in a shared song | It arriving on the far side. It must NOT — and if the owner decides that is wrong, this row is where it changes |
 | ☐ | **Leave the room** | The badges staying on screen afterwards |
 
 ## ▶▶▶ THE FEEL MATRIX — the things only a producer can judge

@@ -12,7 +12,7 @@
  *
  * ⚠ **Why a script and not a test.** The obvious test — grep for the command's
  * name — is the exact shape recorded in
- * `[[ronin-gates-that-match-their-own-text]]`: a bare identifier matches the
+ * `[[lesson-gates-that-match-their-own-text]]`: a bare identifier matches the
  * `fn` declaration itself, so the gate passes over the dead command it was
  * written to catch. This compares **two sets** instead, which cannot match its
  * own text because neither set is a substring search.
@@ -302,7 +302,7 @@ function main() {
    * `callBackendResult('mixer_state')` are the two doors, and both take the name
    * as a literal — so a quoted-string scan over `src/` is the starting set. ⛔
    * Scanning for the bare identifier would match a comment and a doc-string,
-   * which is the failure `[[ronin-gates-that-match-their-own-text]]` records.
+   * which is the failure `[[lesson-gates-that-match-their-own-text]]` records.
    *
    * ⛔⛔ **AND A CALL INSIDE A WRAPPER NOBODY CALLS IS NOT A CALL — CRH9,
    * 2026-09-24.** ▶ `device_group_add` and `project_flush` passed this gate

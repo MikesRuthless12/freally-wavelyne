@@ -2099,7 +2099,7 @@ mod tests {
 
     /// THE `.mid` PATH MAKES A SOUND, AND THE GATE HEARS IT.
     ///
-    /// [[ronin-declared-number-is-not-a-measurement]] - this project's own
+    /// [[lesson-declared-number-is-not-a-measurement]] - this project's own
     /// scar. Asserting that `MIDI_DEFAULT_INSTRUMENT` names something in the
     /// registry would be a table lookup; RENDERING it and checking the samples
     /// is the claim a producer cares about.

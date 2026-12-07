@@ -215,7 +215,7 @@ if (built.length === 0) {
  * release page.
  *
  * \u26a0 **Which is not a cosmetic mess.** A producer downloading "the installer"
- * off a v1.0.0 page and getting Freally Ronin 0.1.0 has installed a year-old
+ * off a v1.0.0 page and getting Freally Wavelyne 0.1.0 has installed a year-old
  * build of a differently-named product, and nothing anywhere would report a
  * fault \u2014 `latest.json` would still be correct, because the manifest only
  * describes the artifact it selected.

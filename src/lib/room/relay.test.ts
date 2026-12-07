@@ -44,7 +44,7 @@ const D: PeerId = '0000000000000d44';
 
 /** ⚠ The same five-part line format `relay.rs` writes. */
 function wire(from: PeerId, to: string, kind: RelayKind, body: string): string {
-  return `OSCILLATER1\n${from}\n${to}\n${kind}\n${body}`;
+  return `WAVELYNER1\n${from}\n${to}\n${kind}\n${body}`;
 }
 
 /**
@@ -638,7 +638,7 @@ ${raw}`),
 describe('what the sidecar answered', () => {
   /** ⚠ The split, over the shape `relay_read` actually returns. */
   it('reads a verdict, a forward list and an envelope back', () => {
-    const said = `forward\n${C},${D}\nOSCILLATER1\n${B}\n${C}\noffer\nv=0\r\na=x\r\n`;
+    const said = `forward\n${C},${D}\nWAVELYNER1\n${B}\n${C}\noffer\nv=0\r\na=x\r\n`;
     const read = parseRouted(said);
     expect('routed' in read).toBe(true);
     if (!('routed' in read)) return;
@@ -652,7 +652,7 @@ describe('what the sidecar answered', () => {
 
   /** ⚠ An empty forward list is not a peer called "". */
   it('reads an empty forward list as nobody', () => {
-    const read = parseRouted(`mine\n\nOSCILLATER1\n${B}\n${A}\nanswer\nv=0`);
+    const read = parseRouted(`mine\n\nWAVELYNER1\n${B}\n${A}\nanswer\nv=0`);
     expect('routed' in read && read.routed.onward).toEqual([]);
   });
 
@@ -661,7 +661,7 @@ describe('what the sidecar answered', () => {
     expect(parseRouted('that is not a Wavelyne relay envelope')).toEqual({
       refusal: 'that is not a Wavelyne relay envelope',
     });
-    expect('refusal' in parseRouted('mine\n\nOSCILLATER1\nonly-two-fields')).toBe(true);
+    expect('refusal' in parseRouted('mine\n\nWAVELYNER1\nonly-two-fields')).toBe(true);
   });
 });
 

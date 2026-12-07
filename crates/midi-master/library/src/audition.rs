@@ -53,15 +53,15 @@ fn engine() -> &'static Mutex<Option<SynthEngine>> {
 
 /// How many rendered auditions are kept.
 ///
-/// ⛔⛔ **Mike, 2026-08-31, comparing this to Freally Ronin:** *"can you ensure
+/// ⛔⛔ **Mike, 2026-08-31, comparing this to Freally Wavelyne:** *"can you ensure
 /// my project does this for the actual pre-baked .wav file so that the rendered
-/// clip is an actual .wav file that loads as fast as possible."* Ronin bakes its
+/// clip is an actual .wav file that loads as fast as possible."* Wavelyne bakes its
 /// clips at build time and reads them back at 0.19 ms.
 ///
 /// ⛔ **This library cannot be baked, and the number is why.** 248 instruments ×
 /// 69 genres × 24 variations is **410,688** addressable presets; at four seconds
 /// of 22 kHz 16-bit mono that is **61 GB**, and at the 48 kHz float the player
-/// actually reads, 266 GB. Ronin bakes a few hundred presets. So the clip is
+/// actually reads, 266 GB. Wavelyne bakes a few hundred presets. So the clip is
 /// rendered once and *then* behaves like a baked one: measured at 23.79 ms mean
 /// and 42.5 ms worst to render, against ~0.1 ms to hand back a held copy.
 ///
@@ -445,7 +445,7 @@ mod tests {
     }
 
     /// ⛔⛔ **A second audition of the same preset must not render again** —
-    /// Mike, 2026-08-31, holding this against Ronin's baked clips at 0.19 ms.
+    /// Mike, 2026-08-31, holding this against Wavelyne's baked clips at 0.19 ms.
     /// This library is 410,688 presets and cannot be baked (61 GB at 22 kHz
     /// mono), so a clip is rendered once and then behaves like a baked one.
     ///

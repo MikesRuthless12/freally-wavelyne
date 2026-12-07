@@ -395,7 +395,7 @@ const B = '0000000000000b22';
 
 /** ⚠ The same five-part line `relay.rs` writes. */
 function wire(from: string, to: string, kind: string, body: string): string {
-  return `OSCILLATER1\n${from}\n${to}\n${kind}\n${body}`;
+  return `WAVELYNER1\n${from}\n${to}\n${kind}\n${body}`;
 }
 
 /**

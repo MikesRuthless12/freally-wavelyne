@@ -96,7 +96,7 @@ function classNames(value: string): string[] {
  * pattern below exactly. ⚠ The gate then reported a class called `w3` that no
  * stylesheet declares and no component uses: a gate matching its own data
  * rather than the product, which is the failure mode
- * `[[ronin-gates-that-match-their-own-text]]` records. A URL is not a selector,
+ * `[[lesson-gates-that-match-their-own-text]]` records. A URL is not a selector,
  * so it is removed before anything looks for one.
  */
 function declaredClasses(): Set<string> {

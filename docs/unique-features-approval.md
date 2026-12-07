@@ -1,4 +1,4 @@
-# Freally Ronin — Unique Features, for approval
+# Freally Wavelyne — Unique Features, for approval
 
 **Date:** 2026-08-24 · **Owner:** Mike Weaver
 **Status:** ✅ **APPROVED IN FULL, 2026-08-24.** Mike read every entry end to end
@@ -24,7 +24,7 @@ not want is worse than no roadmap.
 before it was approved in full. It is left in place so the process is on the
 record.
 
-Put an `x` in the box for every feature you want in Freally Ronin. Leave the
+Put an `x` in the box for every feature you want in Freally Wavelyne. Leave the
 rest empty — an empty box is a **no**, not a "maybe later", and anything you
 leave empty will not appear in the roadmap at all.
 
@@ -68,7 +68,7 @@ These are the features that make a *session* out of a video call.
       *Nobody has it.* Beat battles are the single biggest live format in
       producer culture — Rhythm Roulette, beat cyphers, Discord battle servers —
       and every one of them is currently run with a screen share and an honour
-      system. This is the feature Ronin gets known for.
+      system. This is the feature Wavelyne gets known for.
       *Cost: $0. It is a state machine over the room you are already building.*
 
 - [x] **1.2 — Takeover ("you drive").**
@@ -81,7 +81,7 @@ These are the features that make a *session* out of a video call.
 
 - [x] **1.3 — The Split Sheet (authorship ledger).**
       Every note, clip, automation point and device change in a room is
-      attributed to whoever made it. At the end of a session Ronin can print a
+      attributed to whoever made it. At the end of a session Wavelyne can print a
       **split sheet** — who contributed what, by part, by bar count, with a
       contribution percentage you can edit — plus a credits block for the
       release.
@@ -92,7 +92,7 @@ These are the features that make a *session* out of a video call.
 - [x] **1.4 — Bar-Ahead Jam (honest low-latency playing).**
       Real-time playing across the internet under 30 ms is physically
       impossible and every product that claims otherwise is lying about
-      distance. Ronin does the honest thing instead: what you play is quantised
+      distance. Wavelyne does the honest thing instead: what you play is quantised
       to the **next bar** on every other peer's timeline, so all four of you
       hear one coherent grid with nobody's part smeared. A visible "you are
       playing into bar 9" readout, and a local-monitoring path that is always

@@ -512,7 +512,7 @@ mod tests {
         let held = format!("{bob},{carol},{dave}");
 
         // Carol's offer for Dave, arriving at the host, who holds all three.
-        let wire = format!("OSCILLATER1\n{carol}\n{dave}\noffer\nv=0\r\n");
+        let wire = format!("WAVELYNER1\n{carol}\n{dave}\noffer\nv=0\r\n");
         let mut out = Vec::new();
         answer(
             Kind::RelayRead,
@@ -526,7 +526,7 @@ mod tests {
         assert_eq!(parts.next(), Some(dave), "to exactly one peer");
 
         // ⛔ A broadcast heard first-hand goes to everyone but its sender.
-        let hello = format!("OSCILLATER1\n{carol}\n*\nhello\nmike");
+        let hello = format!("WAVELYNER1\n{carol}\n*\nhello\nmike");
         let mut out = Vec::new();
         answer(
             Kind::RelayRead,
@@ -562,9 +562,9 @@ mod tests {
         for hostile in [
             "",
             "GET / HTTP/1.1",
-            "OSCILLATER1\nnot-a-peer\n*\nhello\nmike",
-            "OSCILLATER1\n0000000000000a11\n*\noffer\nv=0",
-            "OSCILLATER1\n0000000000000b22\n*\nhello\nmike",
+            "WAVELYNER1\nnot-a-peer\n*\nhello\nmike",
+            "WAVELYNER1\n0000000000000a11\n*\noffer\nv=0",
+            "WAVELYNER1\n0000000000000b22\n*\nhello\nmike",
         ] {
             let mut out = Vec::new();
             answer(

@@ -53,10 +53,10 @@ to be installed before a stranger can hear your track is not a companion.
 
 ## 1. Where this lives in each product
 
-| | Freally MIDI Master | Freally Ronin (DAW) |
+| | Freally MIDI Master | Freally Wavelyne (DAW) |
 |---|---|---|
-| The sidecar | `link/`, feature `sidecar` — `str0m`, `tungstenite`, `audiopus`, `aec3` | **`crates/ronin-link`** — *"the collaboration sidecar: rooms, signalling, capture and media encode"*. Same shape, already named for it. |
-| Why the host must not link it | The CLAP loads inside somebody else's DAW; a C codec in that binary moves binary size and the `cargo deny` graph on three OSes | Ronin **is** the host, so the pressure is different — but the sidecar still owns the socket, because a DAW that binds a port in-process trips a firewall prompt at launch |
+| The sidecar | `link/`, feature `sidecar` — `str0m`, `tungstenite`, `audiopus`, `aec3` | **`crates/wavelyne-link`** — *"the collaboration sidecar: rooms, signalling, capture and media encode"*. Same shape, already named for it. |
+| Why the host must not link it | The CLAP loads inside somebody else's DAW; a C codec in that binary moves binary size and the `cargo deny` graph on three OSes | Wavelyne **is** the host, so the pressure is different — but the sidecar still owns the socket, because a DAW that binds a port in-process trips a firewall prompt at launch |
 | What a "part" is | The **five generators** — drums, melody, countermelody, bassline, chords. A fixed, known set. | ⚠ **Arbitrary tracks.** The phone mixer mirrors the project's tracks, so the strip count is discovered, not fixed. |
 | The arrangement | `engine::pattern::Song`'s `sections` (§ 8) | The DAW's own timeline |
 | §§ 0, 4, 5, 6, 7 (rule, shape, token, page, mixing) | unchanged | unchanged |

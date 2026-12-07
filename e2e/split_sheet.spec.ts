@@ -11,14 +11,14 @@ import { expect, test } from '@playwright/test';
  * with members supplied by a sidecar that is not running. ▶ **The panel cannot
  * be reached in this harness at all**, and a test that pretended otherwise —
  * by planting `__TAURI_INTERNALS__`, or by exporting the room store for tests —
- * would be asserting over a build no producer runs. `[[ronin-tests-covered-pieces-not-seams]]`
+ * would be asserting over a build no producer runs. `[[lesson-tests-covered-pieces-not-seams]]`
  * is exactly that lesson: **a stub is not the code under test.**
  *
  * ⚠ **So the positive claim lives in two other places, and both are real:**
  *
  * | *"the panel calls `split_sheet` and draws what comes back"* | `src/components/room/splitsheet.test.tsx`, driven red three ways before it was believed |
  * | *"the command exists and the page can reach it"* | `scripts/check-commands.mjs` — a set comparison over `#[tauri::command]` against `generate_handler!`, which is what makes a dead command impossible |
- * | *"a producer can actually see it"* | the shipped binary over CDP at the phase gate — `[[ronin-drive-the-shipped-app]]` |
+ * | *"a producer can actually see it"* | the shipped binary over CDP at the phase gate — `[[lesson-drive-the-shipped-app]]` |
  *
  * ## ⛔ WHAT IS ANSWERABLE HERE IS A REAL CLAIM, NOT A CONSOLATION
  *

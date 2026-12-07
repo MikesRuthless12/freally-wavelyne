@@ -47,7 +47,7 @@
 //! `split` calls do the job with a bound on each field.
 //!
 //! ```text
-//!   OSCILLATER1\n<from>\n<to>\n<kind>\n<body>
+//!   WAVELYNER1\n<from>\n<to>\n<kind>\n<body>
 //! ```
 //!
 //! ⚠ **The body is "everything after the fourth newline"**, so it is never
@@ -58,7 +58,7 @@
 /// ⛔ **The format tag every envelope carries**, for the same reason a room code
 /// carries one: an envelope from a newer Wavelyne is refused with a sentence rather
 /// than half-understood.
-pub const TAG: &str = "OSCILLATER1";
+pub const TAG: &str = "WAVELYNER1";
 
 /// ⛔ **The largest body this will carry or accept.**
 ///
@@ -1356,7 +1356,7 @@ mod tests {
             Err(RelayError::NotAnEnvelope)
         );
         assert_eq!(
-            parse("OSCILLATER2\na\nb\nhello\n", B),
+            parse("WAVELYNER2\na\nb\nhello\n", B),
             Err(RelayError::NotAnEnvelope)
         );
     }
@@ -1476,12 +1476,12 @@ mod tests {
             "\n\n\n",
             "\n\n\n\n",
             "\n\n\n\n\n",
-            "OSCILLATER1",
-            "OSCILLATER1\n",
-            "OSCILLATER1\n\n\n\n",
-            "OSCILLATER1\n\u{1F600}\n\u{1F600}\n\u{1F600}\n\u{1F600}",
-            "OSCILLATER1\n0000000000000a11\n*\nhello\n\u{0}\u{0}\u{0}",
-            "\u{feff}OSCILLATER1\n0000000000000a11\n*\nbye\n",
+            "WAVELYNER1",
+            "WAVELYNER1\n",
+            "WAVELYNER1\n\n\n\n",
+            "WAVELYNER1\n\u{1F600}\n\u{1F600}\n\u{1F600}\n\u{1F600}",
+            "WAVELYNER1\n0000000000000a11\n*\nhello\n\u{0}\u{0}\u{0}",
+            "\u{feff}WAVELYNER1\n0000000000000a11\n*\nbye\n",
         ];
         for seed in seeds {
             let _ = parse(seed, B);

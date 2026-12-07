@@ -12,7 +12,7 @@
 //! of them. ⚠ **That was correct**, and its comment said so: a transfer curve
 //! needs a measurement the build did not take, and *"drawing a plausible shape
 //! from the controls would be a picture of the panel rather than of the
-//! sound"* — [[ronin-a-face-is-declared-not-drawn]], and § 3.5.
+//! sound"* — [[lesson-a-face-is-declared-not-drawn]], and § 3.5.
 //!
 //! ▶ **So this takes the measurement.** The declaration was already right; only
 //! the tap was missing.

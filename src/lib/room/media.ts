@@ -18,7 +18,7 @@
  * ⚠ **A dev build is fine on every platform** because `tauri dev` serves over
  * `http://127.0.0.1:1420`, which is secure by origin. ▶ So this can be true on
  * the machine that wrote the code and false in the installer that ships — the
- * same shape as `[[ronin-bundled-resources-and-up-dir]]`, which this project has
+ * same shape as `[[lesson-bundled-resources-and-up-dir]]`, which this project has
  * already been bitten by.
  *
  * ✅ **Linux is answered**: `wry` registers its scheme with WebKitGTK's
