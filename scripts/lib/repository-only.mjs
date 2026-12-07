@@ -12,8 +12,10 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { ROOT } from './files.mjs';
 
 const MIT_TEXT = [
   'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated',
@@ -49,52 +51,36 @@ export const REPOSITORY_ONLY = [
       '`forrestchang/andrej-karpathy-skills`). The MIT License’s text, as it applies to that file:',
     text: MIT_TEXT,
   },
-  {
-    name: 'The `frontend-design` skill',
-    paths: ['.claude/skills/frontend-design/'],
-    licence: 'Apache-2.0',
-    credit:
-      '`.claude/skills/frontend-design/` is the `frontend-design` skill of Anthropic’s skills ' +
-      'repository, word for word (both files checked by their SHA-256 on 2026-12-05), under the ' +
-      'Apache License 2.0, whose text is beside it in `LICENSE.txt`. Source: ' +
-      '<https://github.com/anthropics/skills/tree/main/skills/frontend-design>.',
-  },
-  {
-    name: 'The `security-audit` skill',
-    paths: ['.claude/skills/security-audit-skill-main/'],
-    licence: 'MIT',
-    credit:
-      '`.claude/skills/security-audit-skill-main/` is the `security-audit` skill by Cloudflare, Inc., ' +
-      'under the MIT License, its text and copyright notice (Copyright (c) 2025-2026 Cloudflare, ' +
-      'Inc.) beside it in `LICENSE`. Source: <https://github.com/cloudflare/security-audit-skill>.',
-  },
-  {
-    name: 'The `ui-ux-pro-max` skill',
-    paths: ['.claude/skills/ui-ux-pro-max/'],
-    licence: 'MIT',
-    credit:
-      '`.claude/skills/ui-ux-pro-max/` is the `ui-ux-pro-max` skill by Next Level Builder, installed ' +
-      'from its commit `ccce51c` (`INSTALLED-FROM.txt`), under the MIT License, its text and ' +
-      'copyright notice (Copyright (c) 2024 Next Level Builder) beside it in `LICENSE`. **Modified:** ' +
-      'a partial copy, some of whose files (`SKILL.md` and several data tables among them) differ ' +
-      'from that commit’s. Source: <https://github.com/nextlevelbuilder/ui-ux-pro-max-skill>.',
-  },
+  // The three skills of `.claude/skills/` and `.claude/commands/reticle.md` were untracked on
+  // 2026-12-06 at the owner's word (still on his disk, never in the repository again), so their
+  // credits went with them (docs/legal-review.md › *Local copies removed*).
   {
     name: 'Reticle’s guidance for Claude Code',
-    paths: ['.claude/commands/reticle.md', 'RETICLE.md'],
+    paths: ['RETICLE.md'],
     licence: 'Apache-2.0',
     credit:
-      '`.claude/commands/reticle.md`, `RETICLE.md` and the top of the root `CLAUDE.md` (up to its ' +
-      'own section *⛔ Reticle cannot verify this product’s real window*, which is the project’s) ' +
-      'were written into the repository by Reticle’s `init` (the `@reticlehq/server` package), ' +
-      'under the Apache License 2.0. Its NOTICE: *Reticle, Copyright (c) 2026 Reticle Labs.* The ' +
-      'licence’s text: <https://www.apache.org/licenses/LICENSE-2.0> (a copy is also in ' +
-      '`.claude/skills/frontend-design/LICENSE.txt`). Source: <https://github.com/reticlehq/reticle>.',
+      '`RETICLE.md` and the top of the root `CLAUDE.md` (up to its own section *⛔ Reticle cannot ' +
+      'verify this product’s real window*, which is the project’s) were written into the ' +
+      'repository by Reticle’s `init` (the `@reticlehq/server` package), under the Apache License ' +
+      '2.0. Its NOTICE: *Reticle, Copyright (c) 2026 Reticle Labs.* Source: ' +
+      '<https://github.com/reticlehq/reticle>. The licence’s text, from ' +
+      '<https://www.apache.org/licenses/LICENSE-2.0.txt> (SHA-256 `cfc7749b…bc523d30`, ' +
+      '2026-12-07), also in `LICENSES/Apache-2.0.txt`:',
+    text: readFileSync(join(ROOT, 'LICENSES', 'Apache-2.0.txt'), 'utf8')
+      .replace(/\r\n/g, '\n')
+      .trimEnd(),
   },
 ];
 
 const covers = (entryPath, file) =>
   entryPath.endsWith('/') ? file.startsWith(entryPath) : file === entryPath;
+
+/** The files git tracks (under `pathspecs`, or all), `/`-separated. */
+const trackedFiles = (root, ...pathspecs) =>
+  execFileSync('git', ['ls-files', '-z', '--', ...pathspecs], { cwd: root, encoding: 'utf8' })
+    .split('\0')
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path !== '');
 
 /**
  * Every file git tracks under `.claude/` that no entry names. ⚠ Tracked only: what goes public is
@@ -105,25 +91,24 @@ const covers = (entryPath, file) =>
  * @returns {string[]}
  */
 export function uncredited(root, entries = REPOSITORY_ONLY) {
-  const tracked = execFileSync('git', ['ls-files', '-z', '--', '.claude'], {
-    cwd: root,
-    encoding: 'utf8',
-  })
-    .split('\0')
-    .map((path) => path.replaceAll('\\', '/'))
-    .filter((path) => path !== '');
-  return tracked.filter((file) => !entries.some((e) => e.paths.some((p) => covers(p, file))));
+  return trackedFiles(root, '.claude').filter(
+    (file) => !entries.some((e) => e.paths.some((p) => covers(p, file))),
+  );
 }
 
 /**
- * Every entry path that is no longer on disk.
+ * Every entry path git no longer tracks. ⚠ Tracked, not on disk: a file untracked but left in the
+ * working copy is gone from what goes public, and GitHub's fresh checkout never has it.
  *
  * @param {string} root the repository root
  * @param {readonly { paths: readonly string[] }[]} [entries]
  * @returns {string[]}
  */
 export function vanished(root, entries = REPOSITORY_ONLY) {
-  return entries.flatMap((e) => e.paths).filter((path) => !existsSync(join(root, path)));
+  const tracked = trackedFiles(root);
+  return entries
+    .flatMap((e) => e.paths)
+    .filter((path) => !tracked.some((file) => covers(path, file)));
 }
 
 /** The notices' last section: the entries, each with its credit and any licence text. */

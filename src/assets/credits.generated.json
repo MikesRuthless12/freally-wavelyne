@@ -858,7 +858,7 @@
     {
       "kind": "crate",
       "name": "cookie",
-      "version": "0.18.2",
+      "version": "0.18.3",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -1701,7 +1701,7 @@
     {
       "kind": "crate",
       "name": "form_urlencoded",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [
@@ -3572,7 +3572,7 @@
     {
       "kind": "crate",
       "name": "pin-project-lite",
-      "version": "0.2.17",
+      "version": "0.2.19",
       "licence": "Apache-2.0 OR MIT",
       "taken": "Apache-2.0",
       "authors": [],
@@ -4365,13 +4365,10 @@
     {
       "kind": "crate",
       "name": "serde_json",
-      "version": "1.0.151",
+      "version": "1.0.157",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
-      "authors": [
-        "Erick Tryzelaar <erick.tryzelaar@gmail.com>",
-        "David Tolnay <dtolnay@gmail.com>"
-      ],
+      "authors": [],
       "url": "https://github.com/serde-rs/json"
     },
     {
@@ -5651,7 +5648,7 @@
     {
       "kind": "crate",
       "name": "url",
-      "version": "2.5.8",
+      "version": "2.5.9",
       "licence": "MIT OR Apache-2.0",
       "taken": "MIT",
       "authors": [

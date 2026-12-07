@@ -39,6 +39,18 @@ describe('⛔ other people’s files in the repository are credited', () => {
       expect(vanished(repo, [{ paths: ['.claude/skills/gone/'] }])).toEqual([
         '.claude/skills/gone/',
       ]);
+      // ⛔ On disk is not in the repository: a skill untracked but left in the working copy is gone
+      // from what goes public, and GitHub's fresh checkout never has it (2026-12-07: the first
+      // public CI run was red on four credits this check had passed locally).
+      mkdirSync(join(repo, '.claude', 'skills', 'untracked'), { recursive: true });
+      writeFileSync(join(repo, '.claude', 'skills', 'untracked', 'SKILL.md'), 'left on disk\n');
+      writeFileSync(join(repo, 'LEFT.md'), 'left on disk\n');
+      expect(
+        vanished(repo, [
+          { paths: ['.claude/CLAUDE.md', '.claude/skills/untracked/', 'LEFT.md'] },
+          { paths: ['.claude/skills/new-skill/'] },
+        ]),
+      ).toEqual(['.claude/skills/untracked/', 'LEFT.md']);
     } finally {
       rmSync(repo, { recursive: true, force: true });
     }
