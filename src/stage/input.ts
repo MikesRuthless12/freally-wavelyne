@@ -34,6 +34,8 @@ import type { PianoId } from './pianos/ids';
 export interface StageSong {
   arrangement: Arrangement;
   handPlan: HandPlan;
+  /** ⛔⛔ Its notes' tags, `[tick, pitch, tag]`: what the stand follows (step 4). */
+  tags?: [number, number, number][];
 }
 
 /** A guitar's or a bass's card: what the stage reads of it to stand it (`Stage.setGuitar`). */

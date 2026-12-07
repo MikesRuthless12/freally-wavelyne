@@ -180,8 +180,6 @@ pub mod store;
 pub mod storm;
 /// ⛔ Wavelyne Sub's face, live: its readings and the low-end analyser (TASK-607, TASK-611).
 pub mod subview;
-/// ⛔ TASK-1340.8: Wavelyne Tune's face, live.
-pub mod tuneview;
 /// ⛔⛔ A suggestion on every card, and *Mix it for me* — TASK-420 (FR-128): by rule and
 /// measurement, no model; each applied as one `Operation`.
 pub mod suggest;
@@ -191,6 +189,8 @@ pub mod takewire;
 /// log at export time; there is no capture loop, and adding one is a regression.**
 pub mod timelapse;
 pub mod timing;
+/// ⛔ TASK-1340.8: Wavelyne Tune's face, live.
+pub mod tuneview;
 /// ⛔ The interface sounds' bank — the playbook's WAVs, embedded, decoded and
 /// resampled to the device's rate for `wavelyne_audio::uisfx` — and the
 /// preference that switches them.

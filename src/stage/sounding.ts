@@ -28,6 +28,7 @@ import type {
   PlayedNote,
 } from '../bindings/score';
 import { lastAtOrBefore } from '../lib/sorted';
+import type { TaggedNote } from '../sheets/played';
 import { heard } from '../score/lib/mix';
 import { PPQ } from '../score/state/transport';
 
@@ -106,6 +107,32 @@ export function soundingParts(arrangement: Arrangement, plays?: Plays | null): S
 }
 
 /** The ids of the notes sounding at `tick` (Backing off: of the parts the instrument plays). */
+/**
+ * ⛔⛔ **The stage's notes by the tag the engine plays them under** (step 4): each note of a part it
+ * plays (and its drums) paired with its tag by its own tick and pitch — the stand underlines and
+ * turns on these, never a tick from the clock.
+ */
+export function stageTagged(
+  arrangement: Arrangement,
+  tags: readonly (readonly [number, number, number])[],
+  plays?: Plays | null,
+): Map<number, TaggedNote> {
+  const tagAt = new Map<string, number>();
+  for (const [tick, pitch, tag] of tags) tagAt.set(`${tick}:${pitch}`, tag);
+  const parts = soundingParts(arrangement, plays);
+  const notes = arrangement.parts
+    .filter((part) => parts.has(part.kind))
+    .flatMap((part) => part.notes);
+  const drums = arrangement.drums;
+  if (drums && heard(arrangement.parts, drums, drums.solo)) notes.push(...drums.notes);
+  const out = new Map<number, TaggedNote>();
+  for (const note of notes) {
+    const tag = tagAt.get(`${note.startTick}:${note.pitch}`);
+    if (tag !== undefined) out.set(tag, { id: note.id, tick: note.startTick, trackId: '' });
+  }
+  return out;
+}
+
 export function soundingAt(
   arrangement: Arrangement,
   tick: number,

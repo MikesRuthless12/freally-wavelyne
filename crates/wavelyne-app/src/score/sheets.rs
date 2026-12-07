@@ -105,8 +105,7 @@ use wavelyne_score::sticking::kit::{KitOptions, KitPlan};
 use super::registry::Reading;
 use super::stage::{
     fretted_plan, holds_a_note, notes_on, playing, revision_hasher, scale_of, song_of, stand_of,
-    tags_on,
-    Asked, Placed, Stand, TooMany,
+    tags_on, Asked, Placed, Stand, TooMany,
 };
 use super::wire::BridgeError;
 use crate::session::Session;

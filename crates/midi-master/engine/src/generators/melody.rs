@@ -237,7 +237,10 @@ pub fn generate(
     // the model's chord-tone bias, half-steps and octave jumps no longer move a note: a strong
     // beat always takes its chord tone. They are still read, so every number drawn after them
     // (the monophonic bias, the rhythm) is what it was and only the pitches changed.
-    let _ = (states_harmony, number(melody, "chordToneBias", 0.6, &mut param_rng));
+    let _ = (
+        states_harmony,
+        number(melody, "chordToneBias", 0.6, &mut param_rng),
+    );
     let _ = number(melody, "halfStepDissonance", 0.0, &mut param_rng);
     let _ = number(melody, "octaveJumpProb", 0.0, &mut param_rng);
 
@@ -262,17 +265,8 @@ pub fn generate(
     // chord a bar it put half the repeats against the wrong harmony: strong
     // beats landed on a chord tone 0.54 of the time against a bias of 0.8. A
     // loop that moves with the chords is also simply what trap does.
-    let phrase_pitches = |offset: u32| {
-        walk.pitches(
-            &onsets,
-            ctx,
-            degrees,
-            chords,
-            low,
-            high,
-            offset,
-        )
-    };
+    let phrase_pitches =
+        |offset: u32| walk.pitches(&onsets, ctx, degrees, chords, low, high, offset);
 
     // What a verbatim repeat repeats, and what the answer and response are
     // derived from.

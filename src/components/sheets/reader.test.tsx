@@ -17,6 +17,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '../../i18n';
+import type * as NotesBridge from '../../lib/notesBridge';
 
 const { callBackend, callBackendResult, invoke } = vi.hoisted(() => ({
   callBackend: vi.fn((_command: string, _args?: Record<string, unknown>) =>
@@ -40,7 +41,7 @@ const engine = vi.hoisted(() => ({
   says: { playing: new Set<number>(), rings: [] as { started: number; last: number }[] },
 }));
 vi.mock('../../lib/notesBridge', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../lib/notesBridge')>()),
+  ...(await importOriginal<typeof NotesBridge>()),
   readHeard: () => Promise.resolve(engine.says),
 }));
 

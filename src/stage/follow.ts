@@ -131,6 +131,7 @@ export function stageSongOf(answer: StageSongAnswer): StageSong {
   return {
     arrangement: { ...answer.arrangement, loopTicks: 0 },
     handPlan: answer.handPlan,
+    tags: answer.tags ?? [],
   };
 }
 

@@ -208,9 +208,22 @@ describe('⛔⛔ the reader follows the notes the engine plays (step 4)', () => 
       {
         trackId: 't',
         sheet: {
-          name: 'T', family: 'keys', plays: 'melody', strings: 0, notes, fretted: null, frets: [],
-          strokes: [], kit: null, symbols: [], lyrics: null,
-          tags: [[0, 60, 7], [960, 62, 8], [1920, 64, 9]],
+          name: 'T',
+          family: 'keys',
+          plays: 'melody',
+          strings: 0,
+          notes,
+          fretted: null,
+          frets: [],
+          strokes: [],
+          kit: null,
+          symbols: [],
+          lyrics: null,
+          tags: [
+            [0, 60, 7],
+            [960, 62, 8],
+            [1920, 64, 9],
+          ],
         },
       },
     ] as unknown as Parameters<typeof taggedNotes>[0];

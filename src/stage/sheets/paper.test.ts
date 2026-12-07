@@ -203,28 +203,16 @@ describe('a sheet’s changes sent to the GPU (the app leg, 2026-10-25)', () => 
   });
 });
 
-describe('the playhead over the paper (PRD § 7, 2026-10-25)', () => {
-  it('stands where its page puts it, across the sheet and in front of the paper, and hides off it', () => {
+describe('⛔⛔ no playhead over the paper (step 4, the owner’s “Follow the played notes”, 2026-12-06)', () => {
+  it('shows no playhead strip, wherever the sheet would put one: the stand follows the notes played', () => {
+    // ⚠ Watched red on the old stand, which showed the strip wherever its page put it.
     const layer = new SheetsLayer();
-    // A strip a page unit wide at the page's middle, over its top quarter.
     const strip = { x: PAGE_W / 2 - 0.5, y: 0, w: 1, h: PAGE_H / 4 };
-    let at: typeof strip | null = strip;
     const view = blank();
-    (view as unknown as { playheadAt: () => typeof strip | null }).playheadAt = () => at;
+    (view as unknown as { playheadAt: () => typeof strip | null }).playheadAt = () => strip;
     layer.set(new Map([['melody', view]]));
     const line = layer.group.getObjectByName('playhead_melody') as THREE.Mesh;
     expect(line).toBeDefined();
-    expect(line.visible).toBe(false);
-    layer.update(0, new Set(), 0);
-    expect(line.visible).toBe(true);
-    // Across the sheet's middle, its top quarter from the top edge down, a hair off the paper.
-    expect(line.position.x).toBeCloseTo(0, 6);
-    expect(line.position.y).toBeCloseTo(SHEET_H * (1 - 1 / 8), 6);
-    expect(line.position.z).toBeGreaterThan(0);
-    expect(line.position.z).toBeLessThan(0.001);
-    expect(line.scale.x).toBeCloseTo(SHEET_W / PAGE_W, 9);
-    expect(line.scale.y).toBeCloseTo(SHEET_H / 4, 6);
-    at = null;
     layer.update(0, new Set(), 0);
     expect(line.visible).toBe(false);
   });

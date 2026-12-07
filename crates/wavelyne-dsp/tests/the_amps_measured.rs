@@ -45,8 +45,8 @@ use toml as _;
 use ts_rs as _;
 use wavelyne_drumsynth as _;
 use wavelyne_studio as _;
-use wavelyne_wavetable as _;
 use wavelyne_tune as _;
+use wavelyne_wavetable as _;
 
 const RATE: f64 = 48_000.0;
 /// The block every rig is run in: 128 frames, the period the CPU figure is

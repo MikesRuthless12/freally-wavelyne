@@ -379,7 +379,7 @@ pub fn generate(
         let pitch_class = if let Some(classes) = &walk {
             classes[index]
         } else if follow_roots >= 0.5 {
-            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05):
             // a model that follows its roots plays them.
             i32::from(chord_root)
         } else if let Some(cell) = cell {
@@ -463,7 +463,7 @@ pub fn generate(
                 .min_by_key(|pitch| (i32::from(*pitch) - near).abs())
                 .unwrap_or(places[0])
         } else {
-            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05):
             // the lowest octave the register allows.
             places[0]
         };
@@ -955,14 +955,14 @@ fn walking_classes(
         let class = if let Some(arrival) = arrivals[index] {
             arrival
         } else if let Some(target) = arriving_next {
-            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05):
             // the next chord approached by the style's first approach.
             match APPROACHES.first() {
                 Some((_, interval)) => target - interval,
                 None => chord_tone(chords, *tick, root),
             }
         } else {
-            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05): 
+            // ⛔ By fixed rule, never drawn (Mixed In Key US 11,640,815 B2; 2026-12-05):
             // a step through the scale, a passing note.
             scale_step(last, direction, ctx.key_root, degrees)
         };
