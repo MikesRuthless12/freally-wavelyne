@@ -8,6 +8,7 @@
 - ✅ **Phase M14.2 merged** (`93e3c230`; the stage's other families, the synth, the nine courses), its plain names (*Tine/Reed Electric Piano*, *Clav*), the full local CI run then every red gate fixed and re-run green; **TASK-961** an exercise moves onto the instrument on the stage (`016fd1db`); **TASK-953** the bellows turn only between phrases (`3d22dcd9`); TASK-950's coverage entries (`ef656fb2`).
 - ✅ **Phase M14.7's last online study** (TASK-1212, `5e1cf252`): Logic 10.0.1–13.0 and Pro Tools 12.5–2026.11 fixes — the known-bugs register now counts 11 DAWs, 314 bugs under 78 tasks.
 - ✅ **The docs site current** (`b6939b37`): 24 changelog blocks translated into 17 languages (red since 2026-12-05).
+- ⚠ **A defect found in Wavelyne's own code** by reading the lessons against it (`63139a01`, KB-490 under TASK-033): a recording past 4 GiB (about 3 h 6 min of stereo at 48 kHz) keeps a saturated WAV header, so a reader sees only its first 4 GiB (every sample stays on disk). The fix (RF64, EBU Tech 3306, free; every reader of takes taught it; a sparse-file test red first) is the next session's first build task — not built unattended, since it touches every WAV reader.
 - ⚠ **On his screen:** a Windows Security firewall prompt for Freally Wavelyne (from a pairing test) — his choice; *Cancel* is safe.
 - ⛔ **His questions, M1–M8**, are in the section just below (*FOR THE OWNER IN THE MORNING*).
 
