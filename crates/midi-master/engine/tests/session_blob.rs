@@ -259,7 +259,7 @@ fn document(song: &Song) -> serde_json::Value {
         "pins": { "bpm": 142.0, "keyRoot": 3, "scale": "minor", "swing": 0.56 },
         "autoSync": false,
         "complexity": "busy",
-        "mood": "dark",
+        "mood": "minor-key",
         "base": "uk-drill",
         "audioEnabled": true,
         "mutedLanes": ["closedHat", "openHat"],

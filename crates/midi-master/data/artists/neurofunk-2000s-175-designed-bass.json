@@ -72,7 +72,7 @@
   },
   "modes": [
     {
-      "name": "dark neuro",
+      "name": "neuro minor",
       "weight": 4,
       "session": {
         "bpm": {

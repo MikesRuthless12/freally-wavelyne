@@ -450,7 +450,7 @@
   },
   "modes": [
     {
-      "name": "aggressive",
+      "name": "hard-hitting",
       "weight": 4,
       "session": {
         "bpm": {
@@ -476,7 +476,7 @@
       }
     },
     {
-      "name": "euphoric",
+      "name": "major-key lift",
       "weight": 3,
       "melody": {
         "register": [

@@ -1499,7 +1499,7 @@ mod host_meter {
             "modes".into(),
             serde_json::json!([
                 { "name": "bright", "weight": 1 },
-                { "name": "dark", "weight": 1 }
+                { "name": "minor-key", "weight": 1 }
             ]),
         );
         model.blocks.insert(
@@ -1536,7 +1536,7 @@ mod host_meter {
             .mood
             .clone()
             .expect("the record picked a mood");
-        let other = if picked == "bright" { "dark" } else { "bright" };
+        let other = if picked == "bright" { "minor-key" } else { "bright" };
         let melody = |mood: &str| Request {
             part: Some(Part::Melody),
             chords_seed: Some(second.pattern.seed.to_string()),

@@ -658,17 +658,19 @@ export type RosterSummary = { datasetVersion: string, entries: Array<RosterEntry
 export type Scale = "major" | "dorian" | "phrygian" | "lydian" | "mixolydian" | "natural_minor" | "locrian" | "aeolian" | "major_pentatonic" | "minor_pentatonic" | "major_blues" | "blues" | "harmonic_minor" | "melodic_minor" | "harmonic_major" | "phrygian_dominant" | "dorian_sharp4" | "lydian_augmented" | "lydian_dominant" | "super_locrian" | "locrian_natural6" | "ionian_sharp5" | "ultralocrian" | "whole_tone" | "whole_half_diminished" | "half_whole_diminished" | "chromatic" | "hungarian_minor" | "eight_tone_spanish" | "bhairav" | "hirajoshi" | "in_sen" | "iwato" | "kumoi" | "pelog_selisir" | "pelog_tembung" | "messiaen_mode3" | "messiaen_mode4" | "messiaen_mode5" | "messiaen_mode6" | "messiaen_mode7";
 
 /**
- * How a scale *feels*, for narrowing the picker by mood (TASK-041C).
+ * A scale's modal brightness, for narrowing the picker by mood (TASK-041C): `Dark`
+ * has a flat tonic third, `Bright` a major one — music theory's brightness of the modes,
+ * never an emotion (docs/legal/decisions-2026-12-06.md).
  *
- * ⛔ **A property of the scale, not of the mood.** Mike's rule is that "dark
- * moods should only show dark scales" — and the only way that stays true as
+ * ⛔ **A property of the scale, not of the mood.** The owner's rule is that a
+ * minor-key mood shows only dark scales — and the only way that stays true as
  * scales are added is for each scale to declare its own character once, here,
  * with a test that every one of them has. The alternative, listing scales on
  * every mode, restates the same information in thirty-odd places and drifts.
  *
  * `Neutral` is a real answer rather than a fallback: the symmetric scales and
  * the Messiaen modes have no tonic third to be major or minor about, and
- * `uptempo`/`minimal` are tempo and density statements rather than emotional
+ * `uptempo`/`minimal` are tempo and density statements rather than brightness
  * ones, so they inherit the model's full list.
  */
 export type ScaleCharacter = "dark" | "neutral" | "bright";

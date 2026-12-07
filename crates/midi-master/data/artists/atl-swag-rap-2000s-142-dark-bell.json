@@ -334,7 +334,7 @@
   },
   "modes": [
     {
-      "name": "shadowy synth",
+      "name": "low synth",
       "weight": 3,
       "session": {
         "scales": {

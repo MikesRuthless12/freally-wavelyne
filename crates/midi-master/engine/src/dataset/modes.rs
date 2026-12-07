@@ -2,7 +2,7 @@
 //!
 //! Without this a model is a single parameter set, so "Trap 2010s · 140 BPM · dark bell" means one
 //! *kind* of beat. The seed varies which notes come out; it cannot vary what
-//! kind of thing is being written, and a dark 140 trap beat and a melodic 128
+//! kind of thing is being written, and a minor-key 140 trap beat and a melodic 128
 //! one are both Trap 2010s · 140 BPM · dark bell with no seed between them.
 //!
 //! A mode is a **named partial override of its own model** — a name, a sampling
@@ -44,7 +44,7 @@ const MODES: &str = "modes";
 /// A mode entry's own fields, which are not overrides to merge.
 ///
 /// ⛔ `name` in particular: a model has a `name` too, and merging the mode's
-/// over it would rename the artist to "dark".
+/// over it would rename the artist to "minor-key".
 const META: &[&str] = &["name", "weight"];
 
 /// A mode a model offers.
@@ -230,7 +230,7 @@ mod tests {
     fn with_modes() -> StyleModel {
         model(json!({
             "modes": [
-                { "name": "dark", "weight": 3, "melody": { "densityPerBar": [2, 3] } },
+                { "name": "minor-key", "weight": 3, "melody": { "densityPerBar": [2, 3] } },
                 { "name": "melodic", "weight": 1, "melody": { "register": [72, 96] } }
             ]
         }))
@@ -244,11 +244,11 @@ mod tests {
     fn weights_too_big_to_sum_pick_a_mode_rather_than_panicking() {
         let huge = model(json!({
             "modes": [
-                { "name": "dark", "weight": 1e308, "melody": { "densityPerBar": [2, 3] } },
+                { "name": "minor-key", "weight": 1e308, "melody": { "densityPerBar": [2, 3] } },
                 { "name": "melodic", "weight": 1e308, "melody": { "register": [72, 96] } }
             ]
         }));
-        assert_eq!(pick(&huge, 1).as_deref(), Some("dark"));
+        assert_eq!(pick(&huge, 1).as_deref(), Some("minor-key"));
     }
 
     #[test]
@@ -256,10 +256,10 @@ mod tests {
         // ⛔ `modes_of` trims the name and `apply` did not, so the name `pick`
         // returned was then reported as missing.
         let spaced = model(json!({
-            "modes": [{ "name": "dark ", "weight": 1, "melody": { "densityPerBar": [2, 3] } }]
+            "modes": [{ "name": "minor-key ", "weight": 1, "melody": { "densityPerBar": [2, 3] } }]
         }));
         let picked = pick(&spaced, 1).expect("one mode to pick");
-        assert_eq!(picked, "dark");
+        assert_eq!(picked, "minor-key");
         assert!(apply(&spaced, &picked).is_ok());
     }
 
@@ -280,14 +280,14 @@ mod tests {
             .into_iter()
             .map(|m| m.name)
             .collect();
-        assert_eq!(names, vec!["dark", "melodic"]);
+        assert_eq!(names, vec!["minor-key", "melodic"]);
     }
 
     #[test]
     fn applying_a_mode_overrides_only_what_it_mentions() {
-        // The whole point of a *partial* override: `dark` changes the melody's
+        // The whole point of a *partial* override: `minor-key` changes the melody's
         // density and must leave its register and the drums alone.
-        let dark = apply(&with_modes(), "dark").unwrap();
+        let dark = apply(&with_modes(), "minor-key").unwrap();
 
         assert_eq!(dark.blocks["melody"]["densityPerBar"], json!([2, 3]));
         assert_eq!(
@@ -301,9 +301,9 @@ mod tests {
     #[test]
     fn a_mode_does_not_rename_the_artist() {
         // ⛔ A mode entry has a `name` and so does a model. Merging the first
-        // over the second would make every dark trap beat come from an artist
-        // called "dark".
-        let dark = apply(&with_modes(), "dark").unwrap();
+        // over the second would make every minor-key trap beat come from an artist
+        // called "minor-key".
+        let dark = apply(&with_modes(), "minor-key").unwrap();
         assert_eq!(dark.name, "Test");
         assert_eq!(dark.id, "test");
         assert!(
@@ -316,7 +316,7 @@ mod tests {
     fn a_mode_the_model_does_not_offer_is_an_error_naming_the_ones_it_does() {
         let error = apply(&with_modes(), "uptempo").unwrap_err();
         assert!(error.contains("uptempo"), "{error}");
-        assert!(error.contains("dark"), "{error}");
+        assert!(error.contains("minor-key"), "{error}");
         assert!(error.contains("melodic"), "{error}");
 
         // And through `resolve`, because that is what the bridge calls.
@@ -347,21 +347,21 @@ mod tests {
         let mut seen: Vec<String> = (1..200u64).filter_map(|seed| pick(&model, seed)).collect();
         seen.sort();
         seen.dedup();
-        assert_eq!(seen, vec!["dark", "melodic"]);
+        assert_eq!(seen, vec!["melodic", "minor-key"]);
     }
 
     #[test]
     fn weights_are_honoured_rather_than_ignored() {
-        // `dark` is weighted 3 to `melodic`'s 1, so it must dominate — otherwise
+        // `minor-key` is weighted 3 to `melodic`'s 1, so it must dominate — otherwise
         // the weights are decoration and an artist's typical sound is not its
         // typical sound.
         let model = with_modes();
         let dark = (1..400u64)
-            .filter(|seed| pick(&model, *seed).as_deref() == Some("dark"))
+            .filter(|seed| pick(&model, *seed).as_deref() == Some("minor-key"))
             .count();
         assert!(
             (240..=360).contains(&dark),
-            "dark came up {dark} times in 399, expected about 300"
+            "minor-key came up {dark} times in 399, expected about 300"
         );
     }
 

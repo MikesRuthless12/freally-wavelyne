@@ -524,7 +524,7 @@
   },
   "modes": [
     {
-      "name": "sunny",
+      "name": "bright major",
       "weight": 4,
       "session": {
         "bpm": {
@@ -623,7 +623,7 @@
       }
     },
     {
-      "name": "moody",
+      "name": "minor pads",
       "weight": 3,
       "session": {
         "bpm": {

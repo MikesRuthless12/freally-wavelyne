@@ -74,7 +74,7 @@ fn training_below_the_floor_is_refused_with_the_count_rather_than_a_grey_button(
 
 #[test]
 fn a_fitted_model_extends_its_base_and_says_what_it_was_trained_on() {
-    let moods = vec!["dark".to_owned(), "melodic".to_owned()];
+    let moods = vec!["minor-key".to_owned(), "melodic".to_owned()];
     let model = fit::fit(
         "my-trap",
         "My Trap",
@@ -92,7 +92,7 @@ fn a_fitted_model_extends_its_base_and_says_what_it_was_trained_on() {
     let notes = model["notes"].as_str().unwrap();
     assert!(notes.contains("40"), "{notes}");
     assert!(
-        notes.contains("dark") && notes.contains("melodic"),
+        notes.contains("minor-key") && notes.contains("melodic"),
         "{notes}"
     );
 }

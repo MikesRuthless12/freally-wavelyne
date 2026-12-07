@@ -411,7 +411,7 @@
       }
     },
     {
-      "name": "gray",
+      "name": "muted",
       "weight": 3,
       "melody": {
         "halfStepDissonance": 0.32,
@@ -430,7 +430,7 @@
       }
     },
     {
-      "name": "dark",
+      "name": "minor-key",
       "weight": 4,
       "drums": {
         "bass808": {

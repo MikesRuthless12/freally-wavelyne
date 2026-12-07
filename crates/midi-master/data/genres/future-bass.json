@@ -396,7 +396,7 @@
   },
   "modes": [
     {
-      "name": "euphoric",
+      "name": "major-key lift",
       "weight": 4,
       "session": {
         "scales": {
@@ -502,7 +502,7 @@
       }
     },
     {
-      "name": "kawaii",
+      "name": "high-register",
       "weight": 3,
       "session": {
         "bpm": {
@@ -643,7 +643,7 @@
       }
     },
     {
-      "name": "moody",
+      "name": "minor pads",
       "weight": 2,
       "session": {
         "bpm": {

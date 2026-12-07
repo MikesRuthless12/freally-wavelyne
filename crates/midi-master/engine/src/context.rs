@@ -1244,7 +1244,7 @@ pub struct SessionDefaults {
 
 /// The model's scales narrowed to a mood's character (TASK-041C).
 ///
-/// ⛔ **An intersection, and both terms hold at once.** A dark trap mood offers
+/// ⛔ **An intersection, and both terms hold at once.** A minor-key trap mood offers
 /// *trap's* dark scales — never Locrian just because Locrian is dark, and never
 /// Lydian just because trap is trap. Applying either constraint alone is what
 /// makes "artist-accurate" untrue on one of the two axes.
@@ -1425,7 +1425,7 @@ mod mood_tempo_tests {
             "name": "Artist",
             "session": { "bpm": { "min": 125.0, "max": 145.0, "mode": 138.0 } },
             "modes": [
-                { "name": "dark", "weight": 4, "session": { "bpm": { "min": 128.0, "max": 145.0, "mode": 136.0 } } },
+                { "name": "minor-key", "weight": 4, "session": { "bpm": { "min": 128.0, "max": 145.0, "mode": 136.0 } } },
                 { "name": "bounce", "weight": 3, "session": { "bpm": { "min": 140.0, "max": 160.0, "mode": 148.0 } } },
                 { "name": "melodic", "weight": 3 }
             ]
@@ -1518,7 +1518,7 @@ mod character_tests {
     }
 
     #[test]
-    fn a_dark_mood_offers_the_models_own_dark_scales_and_no_others() {
+    fn a_minor_key_mood_offers_the_models_own_dark_scales_and_no_others() {
         // Both constraints at once: trap's list narrowed to the dark ones.
         // Nothing dark that trap does not author may appear.
         let dark = narrow_by_character(TRAP.to_vec(), Some(ScaleCharacter::Dark));

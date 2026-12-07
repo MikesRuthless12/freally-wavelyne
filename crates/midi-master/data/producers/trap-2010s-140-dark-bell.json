@@ -176,7 +176,7 @@
   },
   "modes": [
     {
-      "name": "dark",
+      "name": "minor-key",
       "weight": 4,
       "session": {
         "bpm": {

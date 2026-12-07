@@ -312,17 +312,19 @@ impl Scale {
     ];
 }
 
-/// How a scale *feels*, for narrowing the picker by mood (TASK-041C).
+/// A scale's modal brightness, for narrowing the picker by mood (TASK-041C): `Dark`
+/// has a flat tonic third, `Bright` a major one — music theory's brightness of the modes,
+/// never an emotion (docs/legal/decisions-2026-12-06.md).
 ///
-/// ⛔ **A property of the scale, not of the mood.** Mike's rule is that "dark
-/// moods should only show dark scales" — and the only way that stays true as
+/// ⛔ **A property of the scale, not of the mood.** The owner's rule is that a
+/// minor-key mood shows only dark scales — and the only way that stays true as
 /// scales are added is for each scale to declare its own character once, here,
 /// with a test that every one of them has. The alternative, listing scales on
 /// every mode, restates the same information in thirty-odd places and drifts.
 ///
 /// `Neutral` is a real answer rather than a fallback: the symmetric scales and
 /// the Messiaen modes have no tonic third to be major or minor about, and
-/// `uptempo`/`minimal` are tempo and density statements rather than emotional
+/// `uptempo`/`minimal` are tempo and density statements rather than brightness
 /// ones, so they inherit the model's full list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]

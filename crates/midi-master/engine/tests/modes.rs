@@ -234,8 +234,8 @@ fn a_mood_only_works_on_a_model_whose_lineage_offers_it() {
     for (id, model) in &models {
         if modes::modes_of(model).is_empty() {
             assert!(
-                modes::apply(model, "dark").is_err(),
-                "{id} offers no modes but accepted `dark`"
+                modes::apply(model, "minor-key").is_err(),
+                "{id} offers no modes but accepted `minor-key`"
             );
         }
     }

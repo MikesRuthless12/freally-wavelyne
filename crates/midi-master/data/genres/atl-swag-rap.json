@@ -435,7 +435,7 @@
   },
   "modes": [
     {
-      "name": "swaggy",
+      "name": "laid-back bounce",
       "weight": 4,
       "session": {
         "bpm": {
@@ -530,7 +530,7 @@
       }
     },
     {
-      "name": "spacey",
+      "name": "wide-reverb",
       "weight": 3,
       "session": {
         "bpm": {
@@ -647,7 +647,7 @@
       }
     },
     {
-      "name": "slimy",
+      "name": "sliding-808",
       "weight": 2,
       "session": {
         "bpm": {

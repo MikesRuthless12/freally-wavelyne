@@ -512,7 +512,7 @@
   },
   "modes": [
     {
-      "name": "aggressive",
+      "name": "hard-hitting",
       "weight": 4,
       "melody": {
         "register": [
