@@ -174,7 +174,8 @@ pub fn plan(arrangement: &Arrangement, instrument: InstrumentId, model: ReedMode
         }
     }
     if matches!(model, ReedModel::Accordion | ReedModel::Bandoneon) && end > 0 {
-        touches.extend(bellows(end));
+        let sounding: Vec<(u32, u32)> = notes.iter().map(|n| (n.start, n.end())).collect();
+        touches.extend(bellows(end, &sounding, arrangement.ppq.max(1)));
     }
     touches.sort_by_key(|t| (t.start_tick, t.hand == Hand::Right, t.finger, t.note_id));
     unreachable.sort_unstable();
@@ -186,28 +187,62 @@ pub fn plan(arrangement: &Arrangement, instrument: InstrumentId, model: ReedMode
     }
 }
 
-/// The bellows' places to the song's end: opening over two bars, closing over the next two, an
-/// eighth at a time (`bellows`, `at` 0 closed … 1 open), each glided to from the one before.
-fn bellows(end: u32) -> Vec<TouchEvent> {
-    (0..=end / BELLOWS_STEP)
-        .map(|i| {
-            let tick = i * BELLOWS_STEP;
-            let phase = (tick % (2 * BELLOWS_TICKS)) as f32 / BELLOWS_TICKS as f32;
-            let at = if phase <= 1.0 { phase } else { 2.0 - phase };
-            TouchEvent {
-                note_id: u32::MAX,
-                start_tick: tick,
-                len_ticks: BELLOWS_STEP,
-                pitch: 0,
-                vel: 0,
-                hand: Hand::Left,
-                finger: 0,
-                part: "slide".into(),
-                action: "bellows".into(),
-                at: 0.15 + 0.7 * at,
+/// ⛔ **The bellows' places to the song's end** (TASK-953), an eighth at a time (`at` 0.15
+/// closed … 0.85 open, each glided to from the one before): they travel one way through a
+/// phrase, a whole opening or closing over two bars, and **turn only between phrases** — in the
+/// rest before a phrase's first note, once they are past half their travel, as a player turns
+/// them in a breath (a rest of a beat or more ends a phrase). ⚠ A phrase longer than their
+/// whole travel turns them where they run out, as it must. `sounding` is each note's
+/// `(start, end)`; with none, they open and close every two bars.
+fn bellows(end: u32, sounding: &[(u32, u32)], beat: u32) -> Vec<TouchEvent> {
+    // Where each phrase after the first begins: a note starting a beat or more after
+    // everything before it has ended.
+    let mut sorted = sounding.to_vec();
+    sorted.sort_unstable();
+    let mut phrases = Vec::new();
+    let mut last_end: Option<u32> = None;
+    for &(on, off) in &sorted {
+        if last_end.is_some_and(|e| on >= e.saturating_add(beat)) {
+            phrases.push(on);
+        }
+        last_end = Some(last_end.map_or(off, |e| e.max(off)));
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let rate = BELLOWS_STEP as f32 / BELLOWS_TICKS as f32;
+    let (mut place, mut way) = (0.0f32, 1.0f32);
+    let mut next = 0;
+    let mut out = Vec::new();
+    for i in 0..=end / BELLOWS_STEP {
+        let tick = i * BELLOWS_STEP;
+        // ⛔ A phrase starts before the next place: turn here, in its rest, if past halfway.
+        while next < phrases.len() && phrases[next] < tick + BELLOWS_STEP {
+            if phrases[next] >= tick && (way > 0.0 && place >= 0.5 || way < 0.0 && place <= 0.5) {
+                way = -way;
             }
-        })
-        .collect()
+            next += 1;
+        }
+        out.push(TouchEvent {
+            note_id: u32::MAX,
+            start_tick: tick,
+            len_ticks: BELLOWS_STEP,
+            pitch: 0,
+            vel: 0,
+            hand: Hand::Left,
+            finger: 0,
+            part: "slide".into(),
+            action: "bellows".into(),
+            at: 0.15 + 0.7 * place,
+        });
+        let moved = place + way * rate;
+        if (0.0..=1.0).contains(&moved) {
+            place = moved;
+        } else {
+            // Run out of travel: they turn where they are.
+            way = -way;
+            place = (place + way * rate).clamp(0.0, 1.0);
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -236,9 +271,76 @@ mod tests {
         assert_eq!(w.finger(72), 3);
     }
 
+    /// ⛔ TASK-953's *Verify*: **the bellows reverse only between phrases**. Two phrases each
+    /// shorter than the bellows' whole travel, a rest of a beat and a half between them: the one
+    /// turn falls in the rest, never while a note sounds.
+    #[test]
+    fn the_bellows_turn_in_the_rest_between_two_phrases() {
+        use crate::model::{Origin, Part, PlayedNote, Scale, Voicing};
+        // Phrase one: eighths from 0 to 6,000; a rest; phrase two from 7,440 to 13,200.
+        let mut notes = Vec::new();
+        let mut id = 0;
+        for (from, to) in [(0u32, 6_000u32), (7_440, 13_200)] {
+            let mut t = from;
+            while t < to {
+                id += 1;
+                notes.push(PlayedNote::new(id, t, 480, 72, 100));
+                t += 480;
+            }
+        }
+        let sounding: Vec<(u32, u32)> = notes
+            .iter()
+            .map(|n| (n.start_tick, n.start_tick + n.len_ticks))
+            .collect();
+        let arrangement = Arrangement {
+            id: 0,
+            origin: Origin::Hand,
+            bpm: 120.0,
+            time_sig: (4, 4),
+            key_root: 0,
+            scale: Scale::Major,
+            bars: 4,
+            ppq: 960,
+            voicing: Voicing::Raw,
+            parts: vec![Part::new(PartKind::Melody, notes)],
+            loop_ticks: 960 * 16,
+            lyrics: Vec::new(),
+            drums: None,
+        };
+        let plan = plan(
+            &arrangement,
+            InstrumentId::Reeds(ReedModel::Accordion),
+            ReedModel::Accordion,
+        );
+        let places: Vec<(u32, f32)> = plan
+            .touches
+            .iter()
+            .filter(|t| t.action == "bellows")
+            .map(|t| (t.start_tick, t.at))
+            .collect();
+        assert!(places.len() > 4, "no bellows");
+        // A turn: the way they move changes at a place.
+        let turns: Vec<u32> = places
+            .windows(3)
+            .filter(|w| (w[1].1 - w[0].1).signum() * (w[2].1 - w[1].1).signum() < 0.0)
+            .map(|w| w[1].0)
+            .filter(|&tick| tick < 13_200)
+            .collect();
+        assert!(
+            !turns.is_empty(),
+            "the bellows never turned over two phrases"
+        );
+        for tick in turns {
+            assert!(
+                !sounding.iter().any(|&(on, off)| on <= tick && tick < off),
+                "the bellows turned at {tick}, while a note sounds"
+            );
+        }
+    }
+
     #[test]
     fn the_bellows_open_over_two_bars_and_close_over_the_next_two() {
-        let b = bellows(960 * 16);
+        let b = bellows(960 * 16, &[], 960);
         let at = |tick: u32| b.iter().find(|t| t.start_tick == tick).unwrap().at;
         assert!((at(0) - 0.15).abs() < 1e-6);
         assert!((at(BELLOWS_TICKS) - 0.85).abs() < 1e-6);
