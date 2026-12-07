@@ -22,27 +22,28 @@
 # for.
 #
 # ══════════════════════════════════════════════════════════════════════════════
-# ⛔⛔ LINUX AND macOS RUN HERE ON EVERY PUSH; WINDOWS STAYS ON THE OWNER'S MACHINE.
+# ⛔⛔ WINDOWS, macOS AND LINUX RUN HERE, ON GITHUB'S FREE STANDARD RUNNERS, ON EVERY PUSH.
 # ═════════════════════════════════════════════════════════════════════════════
 #
-# ▶ The owner, 2026-12-02/03 (the global rule *The local CI runner stays*): *"since i literally
-# only have a Windows laptop now, that i use the Linux and macOS on github … and i can do all the
-# cdp testing and my own testing for Windows 11"*; and 2026-12-04, night: *"a fully green macOS
-# and Linux run on "real" machines with Githubs ci runners"* once Wavelyne is public.
+# ▶ The owner, 2026-12-06 (the global rule *GitHub's free public runners first*): *"if we need to
+# go public to let the free public github runners do the ci runners, then that should be a global
+# rule from now on, that github does the ci runners and only if githubs free public runners cannot
+# be run, then do my own local runners with Windows and Linux"*; *"ensure that all public ci runners
+# pushed to github cannot use actions or my budget"*; and the night Wavelyne went public: *"GitHub's
+# free standard runners on Windows, macOS and Linux on every push, made green and kept green"*.
 #
 # | Leg | Runs | When |
 # |---|---|---|
-# | Windows | `npm run ci:local` and the CDP app leg, on the owner's machine | every change, before its push |
+# | Windows | the gates below on windows-latest | **every push** (and a dispatch with `hosted`) |
 # | Linux | the gates below on ubuntu-latest | **every push** (and a dispatch with `hosted`) |
 # | macOS | the gates below on macos-latest | **every push** (and every dispatch) |
+# | Windows, local | `npm run ci:local` and the CDP app leg, on the owner's machine | the fallback when GitHub is down; the CDP app leg and his own testing are always his |
 # | Linux, local | `npm run ci:linux`, in Docker on the owner's machine | kept whole: the fallback when GitHub is down, and once at each RC mark |
 #
-# ⛔ **While the repository is private, every commit still carries the skip-CI marker**, so a
-# push runs nothing: a private repository's hosted minutes are metered and macOS spends them at
-# ten times the rate (the owner, 2026-12-04: no macOS runs until the account is public). Public
-# repositories run hosted jobs free; once Wavelyne is public its commits stop carrying the marker.
-# A hosted Windows run is by hand (`hosted`) or on a tag (the installers), never on a push.
-# `scripts/ci-triggers.test.mjs` holds all of this.
+# ⛔ **Standard runners only** (`ubuntu-latest`, `windows-latest`, `macos-latest`): free and
+# unlimited on a public repository. Never a "larger" runner, which bills even there; the account's
+# Actions budget stays at $0, so nothing can ever charge. `scripts/ci-triggers.test.mjs` holds it.
+# A commit that should run nothing still carries the skip-CI marker.
 #
 # ⛔ **No self-hosted runner is attached** (all were removed while the
 # repository was public — a runner must never sit on a public repository).
@@ -110,17 +111,14 @@ env:
 
 jobs:
   # ── gates · windows ────────────────────────────────────────────────────────
-  # The full gate set on a hosted Windows runner. ⚠ It ran on the owner's own
-  # machine while the repository was private (the header says why that ended).
+  # The full gate set on a hosted Windows runner, on every push (the header).
   gates-windows:
     name: gates · windows
     runs-on: windows-latest
-    # ⛔⛔ **A DISPATCH RUNS macOS, NOT EVERYTHING** (owner, 2026-10-01: *"a
-    # [skip ci] for the macOS, and do local ci runners for Windows and Linux
-    # again"*). `npm run ci:local` and `npm run ci:linux` run this share on the
-    # owner's machine; the hosted copy runs only when the dispatch asks
-    # (`hosted`).
-    if: inputs.hosted
+    # ⛔⛔ **EVERY PUSH, AND A DISPATCH THAT ASKS** (the owner, 2026-12-06: GitHub's free standard
+    # runners on Windows, macOS and Linux on every push once public). `npm run ci:local` keeps this
+    # share runnable on the owner's machine, the fallback when GitHub is down.
+    if: github.event_name == 'push' || inputs.hosted
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default.
     timeout-minutes: 90
 
@@ -344,9 +342,8 @@ jobs:
 
   # ── macos ──────────────────────────────────────────────────────────────────
   # ── gates · macos ──────────────────────────────────────────────────────────
-  # ▶ **Every dispatch** — the one leg with no local check, and the only one a
-  # dispatch runs by default (the repository is private again, 2026-10-01;
-  # macOS bills 10× here, so it runs when someone asks, never on a push).
+  # ▶ **Every push and every dispatch** — the one leg with no local check (the
+  # owner, 2026-12-02/03 and 2026-12-06: macOS on GitHub's free runner, every push).
   #
   # ⚠ **Gates AND the installer in one job**, unlike Linux and Windows, which
   # split them: the `.dmg` is the half of macOS the gates cannot see. ▶ The

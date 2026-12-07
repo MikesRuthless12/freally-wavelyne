@@ -4,13 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * ⛔⛔ **GitHub runs Linux and macOS on every push; Windows stays local** (the owner, 2026-12-02/03,
- * the global rule *The local CI runner stays*: *"since i literally only have a Windows laptop now,
- * that i use the Linux and macOS on github … and i can do all the cdp testing and my own testing
- * for Windows 11"*; and 2026-12-04, night: *"a fully green macOS and Linux run on "real" machines
- * with Githubs ci runners"* once Wavelyne is public). A hosted Windows run is by hand or on a tag
- * only. Until the repository is public every commit carries the skip-CI marker, so this trigger
- * runs nothing before then (memory: no macOS runs until public).
+ * ⛔⛔ **GitHub's free standard runners run Windows, macOS and Linux on every push** (the owner,
+ * 2026-12-06, the global rule *GitHub's free public runners first*: *"github does the ci runners and
+ * only if githubs free public runners cannot be run, then do my own local runners with Windows and
+ * Linux"*; *"ensure that all public ci runners pushed to github cannot use actions or my budget"*).
+ * Standard runners only, never a "larger" one (billed even on a public repository); installers only
+ * on a tag or when asked. The local runners (`ci:local`, `ci:linux`) stay whole as the fallback.
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,15 +44,24 @@ describe('the hosted CI', () => {
     expect(triggers).toMatch(/^ {2}workflow_dispatch:/m);
   });
 
-  it('⛔ runs the Linux gates and the macOS gates on a push', () => {
+  it('⛔ runs the Windows, Linux and macOS gates on a push', () => {
+    expect(runsOnPush('gates-windows')).toBe(true);
     expect(runsOnPush('gates-linux')).toBe(true);
     expect(runsOnPush('macos')).toBe(true);
+    expect(runsOnPush('supply-chain')).toBe(true);
+    expect(runner('gates-windows')).toBe('windows-latest');
     expect(runner('gates-linux')).toBe('ubuntu-latest');
     expect(runner('macos')).toBe('macos-latest');
   });
 
-  it('⛔ never runs Windows on a push: that is the owner’s own machine', () => {
-    expect(runsOnPush('gates-windows')).toBe(false);
+  it('⛔ uses only GitHub’s free standard runners, never a larger one that bills', () => {
+    const STANDARD = new Set(['ubuntu-latest', 'windows-latest', 'macos-latest']);
+    const named = [...TEXT.matchAll(/^\s*(?:runs-on|runner): (.+)$/gm)].map((m) => m[1].trim());
+    expect(named.length).toBeGreaterThan(0);
+    for (const r of named) {
+      if (r.startsWith('${{')) continue; // a matrix variable: its values are named on `runner:` lines
+      expect(STANDARD.has(r), `ci.yml names the runner ${r}`).toBe(true);
+    }
   });
 
   it('builds installers only on a tag or when asked', () => {
