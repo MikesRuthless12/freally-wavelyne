@@ -1130,6 +1130,7 @@ fn render_into(
                     controller: 64,
                     value: 0,
                 },
+                tag: wavelyne_audio::notes::NO_TAG,
             }];
             for slot in 0..notes.len() {
                 if let Some(ring) = notes.ring(slot) {

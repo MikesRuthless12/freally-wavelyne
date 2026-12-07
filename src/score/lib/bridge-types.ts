@@ -387,6 +387,10 @@ export interface TrackSheet {
   /** Its words: the Lyric Lane's newest sheet linked to it (`Project::lyrics_for`, what the lane
    * draws); `null` with none. */
   lyrics: LyricTrack | null;
+  /** ⛔⛔ Each of its notes as `[tick, pitch, tag]`: the tag the engine plays it under — what the
+   * reader underlines when the engine says it is playing it (step 4; never a tick's lookup). Absent
+   * on a sheet the page builds itself (the desk's), which the engine does not play. */
+  tags?: [number, number, number][];
 }
 
 /*

@@ -45,6 +45,9 @@ mod sheets;
 // program, never bundled.
 mod speech;
 mod stage;
+/// ⛔ Step 4: the tags the sheet gives its notes, read by the worker's test that plays them.
+#[cfg(test)]
+pub(crate) use stage::tags_on;
 mod transport;
 mod wire;
 // ⛔ The producer's own words, `words_get` / `words_add` (TASK-395).

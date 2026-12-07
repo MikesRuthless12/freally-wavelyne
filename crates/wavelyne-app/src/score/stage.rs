@@ -1282,6 +1282,34 @@ pub(super) fn notes_on(
     notes
 }
 
+/// ⛔⛔ **Each note the track's clips play, as `(on, pitch, tag)`** — [`notes_on`]'s notes in its
+/// order, one a pitch a moment, each with [`wavelyne_audio::notes::note_tag`] of its clip and its
+/// note: the tag the worker plays it under. What the Sheets reader matches the engine's report
+/// to (step 4: it follows the notes played, never a tick; Avid US 7,790,975 B2).
+pub(crate) fn tags_on(
+    project: &Project,
+    track: &Track,
+    keys: &std::ops::RangeInclusive<u8>,
+) -> Vec<(u64, u8, u64)> {
+    let mut tags: Vec<(u64, u8, u64)> = project
+        .clips_on(track.id)
+        .into_iter()
+        .flat_map(|clip| {
+            placed_notes(project, clip).map(move |placed| {
+                let tag = wavelyne_audio::notes::note_tag(
+                    &clip.id.to_bytes(),
+                    &placed.note.id.to_bytes(),
+                );
+                (placed.on_tick, placed.pitch, tag)
+            })
+        })
+        .filter(|(_, pitch, _)| keys.contains(pitch))
+        .collect();
+    tags.sort_by_key(|&(on, pitch, _)| (on, pitch));
+    tags.dedup_by_key(|&mut (on, pitch, _)| (on, pitch));
+    tags
+}
+
 /// ⛔⛔ **A TRACK'S NOTES AS ITS SHEET READS AND NUMBERS THEM** — what it is
 /// read as ([`stand_of`], nothing chosen), its notes inside those keys
 /// ([`notes_on`]), in its song (rule 4) and numbered from 0 as [`number`]

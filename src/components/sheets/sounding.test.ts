@@ -189,3 +189,73 @@ describe('⛔ the full score’s ids (TASK-394): no two notes share one', () => 
     expect(sorted(soundingAtTick(lines, 0, (track) => track !== 'a'))).toEqual([6, 8]);
   });
 });
+
+describe('⛔⛔ the reader follows the notes the engine plays (step 4)', () => {
+  const tagged = new Map([
+    [101, { id: 0, tick: 0, trackId: 'a' }],
+    [102, { id: 1, tick: 960, trackId: 'a' }],
+    [201, { id: 2, tick: 960, trackId: 'b' }],
+  ]);
+  const everyone = () => true;
+
+  it('pairs a sheet’s notes with their tags by their own tick and pitch, under the sheet’s ids', async () => {
+    const { taggedNotes } = await import('./sounding');
+    const notes = [
+      { id: 0, startTick: 0, lenTicks: 960, pitch: 60, vel: 90, slideTo: null, slideMs: null },
+      { id: 1, startTick: 960, lenTicks: 960, pitch: 62, vel: 90, slideTo: null, slideMs: null },
+    ];
+    const tracks = [
+      {
+        trackId: 't',
+        sheet: {
+          name: 'T', family: 'keys', plays: 'melody', strings: 0, notes, fretted: null, frets: [],
+          strokes: [], kit: null, symbols: [], lyrics: null,
+          tags: [[0, 60, 7], [960, 62, 8], [1920, 64, 9]],
+        },
+      },
+    ] as unknown as Parameters<typeof taggedNotes>[0];
+    expect([...taggedNotes(tracks, new Map([['t', 10]]))]).toEqual([
+      [7, { id: 10, tick: 0, trackId: 't' }],
+      [8, { id: 11, tick: 960, trackId: 't' }],
+    ]);
+  });
+
+  it('underlines what plays on a heard track, and stands at the last note started', async () => {
+    const { playedOn } = await import('./sounding');
+    const heardA = (track: string) => track === 'a';
+    const played = playedOn(tagged, new Set([101, 201]), [102], null, heardA);
+    expect([...played.sounding]).toEqual([0]);
+    expect(played.last).toEqual({ id: 1, tick: 960, trackId: 'a' });
+    // Nothing new started: it stays where it was.
+    expect(playedOn(tagged, new Set(), [], played.last, everyone).last).toEqual(played.last);
+    // A first reading: the furthest note sounding.
+    expect(playedOn(tagged, new Set([101, 102]), [], null, everyone).last?.id).toBe(1);
+  });
+
+  it('⛔ turns the page once the page’s last note has started, and not before', async () => {
+    const { pageEnds, standAt } = await import('./sounding');
+    const paper = {
+      heads: new Map([
+        [0, [{ page: 0 }]],
+        [1, [{ page: 0 }]],
+        [2, [{ page: 1 }]],
+      ]),
+      measures: [
+        { page: 0, start: 0 },
+        { page: 1, start: 1920 },
+      ],
+    };
+    const notes = new Map([
+      [1, { id: 0, tick: 0, trackId: 'a' }],
+      [2, { id: 1, tick: 960, trackId: 'a' }],
+      [3, { id: 2, tick: 1920, trackId: 'a' }],
+    ]);
+    const ends = pageEnds(notes, paper);
+    expect(standAt(paper, ends, null)).toBe(0);
+    expect(standAt(paper, ends, notes.get(1)!)).toBe(0);
+    // Page 0's last note: the reader is on page 1's first measure already.
+    expect(standAt(paper, ends, notes.get(2)!)).toBe(1920);
+    // The last page's last note has nowhere further to go.
+    expect(standAt(paper, ends, notes.get(3)!)).toBe(1920);
+  });
+});

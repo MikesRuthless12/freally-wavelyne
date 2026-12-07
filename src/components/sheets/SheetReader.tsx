@@ -44,7 +44,8 @@ import { IconButton } from '../kit/IconButton';
 import { IconMenu } from '../kit/IconMenu';
 import { VRule } from '../kit/Panel';
 import type { Engraving } from './engraving';
-import { soundingAtTick } from './sounding';
+import { pageEnds, playedOn, standAt, type TaggedNote } from './sounding';
+import { readHeard, SILENT, startedSince, type Heard } from '../../lib/notesBridge';
 import { cancelFrame, requestFrame } from '../../lib/frameClock';
 
 /** The share of the reader's height above the line being played, once it has scrolled to it. */
@@ -235,7 +236,8 @@ export function SheetReader({
       let view = views.current.get(page);
       if (view === undefined) {
         view = desk.pinned(page, width);
-        view.paintsPlayhead(true);
+        // ⛔ Step 4: no playhead line — the reader follows the notes played, underlined.
+        view.paintsPlayhead(false);
         view.live.classList.add('wavelyne-sheets-reader-canvas');
         views.current.set(page, view);
         repainted.current = true;
@@ -268,23 +270,62 @@ export function SheetReader({
       if (state.strips !== before.strips) ear = earOf(state.strips, ear);
     });
     const heard = (trackId: string) => ear.get(trackId) ?? true;
-    /** What the pages were last lit from: the same tick and the same ear draw nothing new. */
-    let drawnAt = Number.NaN;
+    // ⛔⛔ **STEP 4: WHAT THE ENGINE IS PLAYING, READ WHILE IT PLAYS** (the owner's "Follow the
+    // played notes", 2026-12-06; Avid US 7,790,975 B2). The reader holds no tempo and no clock:
+    // it asks the engine which notes of the song it is playing (`notesBridge.ts`), underlines
+    // those, and stands at the score position of the last one — the next page once that note is
+    // its page's last.
+    let heardNow: Heard = SILENT;
+    let heardBefore: Heard = SILENT;
+    let reading = 0;
+    let asking = false;
+    const ask = () => {
+      if (asking) return;
+      asking = true;
+      void readHeard().then((heard) => {
+        asking = false;
+        if (heard === null) return;
+        // ⚠ The first reading of a run is where the counts stand: nothing in it is news.
+        heardBefore = heardNow === SILENT ? heard : heardNow;
+        heardNow = heard;
+        reading += 1;
+      });
+    };
+    const ends = pageEnds(engraving.tagged, desk.engraved);
+    /** The last note of this sheet the engine started: what the reader stands at. */
+    let last: TaggedNote | null = null;
+    /** What the pages were last lit from: the same reading and the same ear draw nothing new. */
+    let drawnAt = -1;
     let drawnFor: Ear | null = null;
-    /** The measure being played, kept while the playhead stays inside it. */
+    /** The measure being read, kept while the reader stands inside it. */
     let measure: MeasureBox | undefined;
     const step = () => {
       frame = requestFrame(step);
       const now = performance.now();
-      const tick = scoreClock.tick(now);
+      if (scoreClock.running) ask();
+      else if (heardNow !== SILENT) {
+        // Stopped: nothing sounds; the reader stays where the last note left it.
+        heardNow = SILENT;
+        heardBefore = SILENT;
+        reading += 1;
+      }
       const pages = repainted.current;
-      if (tick === drawnAt && ear === drawnFor && !pages) return;
-      drawnAt = tick;
+      if (reading === drawnAt && ear === drawnFor && !pages) return;
+      drawnAt = reading;
       drawnFor = ear;
       repainted.current = false;
+      const played = playedOn(
+        engraving.tagged,
+        heardNow.playing,
+        startedSince(heardBefore, heardNow),
+        last,
+        heard,
+      );
+      last = played.last;
+      const tick = standAt(desk.engraved, ends, last);
       // ⚠ The same notes sounding keep the same set: nothing below reads them as news.
       const before = moment.current?.sounding;
-      const found = soundingAtTick(engraving.lines, tick, heard);
+      const found = played.sounding;
       const sounding = before !== undefined && sameIds(before, found) ? before : found;
       moment.current = { tick, sounding, now };
       for (const view of views.current.values()) view.draw(tick, sounding, now);

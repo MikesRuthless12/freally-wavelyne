@@ -14808,6 +14808,8 @@ fn main() {
     // ⛔ **One map, two owners.** See `Plugins::voices`.
     let voices_for_plugins = Arc::clone(&audio.voices);
     let meters_for_protocol = Arc::clone(&audio.meters);
+    // ⛔⛔ Step 4: the note streams, read for the notes of the song the engine is playing.
+    let notes_for_protocol = Arc::clone(&audio.notes);
     // ⛔ **One fanout for the process**, beside the handler rather than inside
     // `Meters`: the bank the audio thread writes stays lock-free by construction
     // (Build Philosophy §3), and the accumulation a second window needs lives
@@ -14959,6 +14961,15 @@ fn main() {
             // ⛔⛔ TASK-414: **a window's live device faces** — bytes, as the
             // meters are, never through `invoke`. ⚠ It drains nothing the meters
             // read, so it is served apart and returns before them.
+            // ⛔⛔ Step 4 (the owner's "Follow the played notes", 2026-12-06; Avid US
+            // 7,790,975 B2): **the notes of the song the engine is playing**, by tag, and each
+            // track's last started — what the Sheets reader underlines and turns its page on,
+            // never a tick. Bytes, never `invoke`; it drains nothing, so it is served apart.
+            if request.uri().path() == "/notes" {
+                let bank = notes_for_protocol.lock().map(|bank| Arc::clone(&bank));
+                let body = bank.map_or_else(|_| Vec::new(), |bank| bank.heard());
+                return meter_response(request.headers(), body);
+            }
             if request.uri().path() == "/faces" {
                 let body = faces_for_protocol.serve(
                     context.webview_label(),
