@@ -170,3 +170,9 @@ web/spike/*.wasm
 # file or folder, anywhere, whose name carries the sample-pack vendor's name the corpus came
 # from. ⛔ Since 2026-12-05 the pattern lives in this clone's `.git/info/exclude`, not here, so
 # the name is not published even as a character class (before Wavelyne goes public).
+
+# ⛔ Third-party Claude skills and the Reticle command are not ours: kept on this PC, never
+# tracked (owner, 2026-12-06 night: "untrack the .claude/skills files and .claude/commands/reticle.md
+# and drop them from history"). The record: docs/legal-review.md.
+.claude/skills/
+.claude/commands/reticle.md
