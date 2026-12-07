@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DENYLIST, hitsIn, matchersOf } from './check-clean-room.mjs';
 import { ROOT } from './lib/files.mjs';
+import { denylistAbsent } from './lib/private-docs.mjs';
 import { takeName, tourFiles } from './showcase.mjs';
 
 /**
@@ -23,16 +24,23 @@ function strings(text) {
   return [...text.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]);
 }
 
+// ⚠ The clean-room list is private (`lib/private-docs.mjs`): where it is absent (GitHub's runners,
+// a fresh clone) this check is skipped, as `check-clean-room.test.mjs`'s is; the owner's PC runs it.
+const LIST_ABSENT = denylistAbsent() !== undefined;
+
 describe('the tours', () => {
-  it('⛔ say nothing in another product’s words (the clean-room list, as prose)', () => {
-    const matchers = matchersOf(JSON.parse(readFileSync(DENYLIST, 'utf8')).marks);
-    const hits = names
-      .filter((name) => name.endsWith('.ts'))
-      .flatMap((name) =>
-        strings(source(name)).flatMap((text) => hitsIn(matchers, 'prose', name, text)),
-      );
-    expect(hits).toEqual([]);
-  });
+  it.skipIf(LIST_ABSENT)(
+    '⛔ say nothing in another product’s words (the clean-room list, as prose)',
+    () => {
+      const matchers = matchersOf(JSON.parse(readFileSync(DENYLIST, 'utf8')).marks);
+      const hits = names
+        .filter((name) => name.endsWith('.ts'))
+        .flatMap((name) =>
+          strings(source(name)).flatMap((text) => hitsIn(matchers, 'prose', name, text)),
+        );
+      expect(hits).toEqual([]);
+    },
+  );
 
   it('⛔ give each promo story both its marks and a take of its own name', () => {
     const promos = tourFiles(names, ['promo-']);

@@ -590,6 +590,7 @@ type Frame = Option<(FrameKind, Vec<u8>)>;
 
 /// ⛔ **How often an open plugin window is pumped while no frame arrives** (Gemini's
 /// review, B-2): about sixty times a second, and only while a window is open.
+#[cfg(windows)] // only Windows pumps a plugin window (`idle_wait`)
 const IDLE_PUMP: std::time::Duration = std::time::Duration::from_millis(16);
 
 /// ⛔⛔ **FRAMES ARE READ ON A THREAD OF THEIR OWN** (Gemini's review, B-2).

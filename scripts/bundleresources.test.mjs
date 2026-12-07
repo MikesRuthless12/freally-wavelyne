@@ -33,9 +33,20 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { INSTALLER_LICENCE } from './lib/installer-licence.mjs';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TAURI_DIR = join(ROOT, 'src-tauri');
 const CONFIG = JSON.parse(readFileSync(join(TAURI_DIR, 'tauri.conf.json'), 'utf8'));
+
+/**
+ * ⚠ **Written at bundle time, so never in a checkout:** the installers' copy of `LICENSE`, which
+ * Tauri's own `beforeBundleCommand` writes before every bundle (`write-installer-licence.mjs`).
+ * The bundler cannot miss it, so it is the one declared path a fresh clone may lack; the test
+ * below pins that the command really is that writer and writes that path. (2026-12-07: GitHub's
+ * first public run, on a fresh checkout, was the first place it was absent.)
+ */
+const WRITTEN_BEFORE_BUNDLE = new Set([`../${INSTALLER_LICENCE.replaceAll('\\', '/')}`]);
 
 /**
  * Every string in the config that looks like a relative path to a file.
@@ -74,10 +85,17 @@ describe('the bundle config names files that are really there', () => {
     expect(found.length, 'no file paths were found in tauri.conf.json').toBeGreaterThan(4);
   });
 
+  it('⚠ a path written at bundle time is written by the bundle command itself', () => {
+    expect(CONFIG.build.beforeBundleCommand).toBe('node scripts/write-installer-licence.mjs');
+    expect(existsSync(join(ROOT, 'scripts', 'write-installer-licence.mjs'))).toBe(true);
+    expect([...WRITTEN_BEFORE_BUNDLE]).toEqual([CONFIG.bundle.licenseFile]);
+  });
+
   it('⛔⛔ resolves every one of them', () => {
     // ⚠ Paths in `tauri.conf.json` are relative to `src-tauri/`, which is why
     // the installer artwork is written `../packaging/installer/...`.
     const missing = declaredPaths(CONFIG)
+      .filter(({ path }) => !WRITTEN_BEFORE_BUNDLE.has(path))
       .filter(({ path }) => !existsSync(resolve(TAURI_DIR, path)))
       .map(({ at, path }) => `${at} -> ${path}`);
 
