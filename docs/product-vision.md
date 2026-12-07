@@ -97,7 +97,7 @@ in CI or it is not a value.
    code can answer the same question, a test asserts they agree.
 6. **Every dependency is free of charge and permissively licensed.** MIT,
    Apache-2.0, BSD, MPL-2.0, CC BY 4.0 or equivalent. **GPL and LGPL are
-   excluded** — the product is proprietary and All Rights Reserved, and
+   excluded** — so the closed commercial licence stays possible beside the AGPL (2026-12-04), and
    `cargo deny` is what stops one arriving through a transitive dependency at
    two in the morning. Freally MIDI Master already caught `vst3-sys` this way.
 7. **Both themes, all 18 locales, every phase.** Not a polish task. A string

@@ -661,7 +661,7 @@ that was called off.
 > ⛔⛔ **Rule 2 narrowed (owner, 2026-10-31) — see *⛔⛔ THE FLAGSHIP STANDARD* at the top of this file.** Machine learning is allowed only for the features `build-prompts-guide.md` § F-47 lists, and only when the model is made here: designed and trained from scratch in this project, on data this project renders, run offline. *"allow ML if you can create it only, not using another ML."* Everything else in rule 2 stands, and `scripts/check-denylist.mjs` still fails on any other ML crate or model file.
 
 > ⛔⛔ **Rule 4 amended, and the licence's future set (owner, 2026-11-30) — see *⛔⛔⛔ THE OWNER'S DIRECTION OF 2026-11-30* at the top of this file.**
-> - The product stays proprietary and All Rights Reserved **until after `v1.0.0`**, then becomes **GPL-3.0**.
+> - ⛔ **Superseded by the owner's licence of 2026-12-04:** the product is **AGPL-3.0-only, dual-licensed** (a closed-source commercial licence on request, freallyproducts@gmail.com) from now on — not closed until `v1.0.0` and GPL-3.0 after, as this line first planned on 2026-11-30.
 > - At that switch, rule 4 allows **one** GPL dependency: **the ASIO SDK under GPLv3** (TASK-1201). Before it, a build that ships ASIO uses Steinberg's own ASIO licence.
 > - Every other dependency stays permissive, and `cargo deny` keeps failing on any other GPL or LGPL crate.
 > - Rule 1 stands for good: never an ad, never sold.
@@ -678,8 +678,8 @@ decision to bring back to the owner.
    network traffic Wavelyne makes is a peer connection the user opened, and a STUN
    lookup shown in Settings. No HTTP client links outside `wavelyne-link`.
 4. **Every dependency free of charge and permissively licensed.** MIT,
-   Apache-2.0, BSD, MPL-2.0, ISC, CC BY 4.0. ⛔ **GPL and LGPL are denied** — the
-   product is proprietary and All Rights Reserved. `cargo deny` fails the build,
+   Apache-2.0, BSD, MPL-2.0, ISC, CC BY 4.0. ⛔ **GPL and LGPL are denied** — so the
+   closed commercial licence stays possible beside the AGPL (2026-12-04). `cargo deny` fails the build,
    it does not warn. ✅ **Fonts may also be SIL OFL 1.1** (owner, 2026-11-02,
    TASK-390): the Bravura music font inside VexFlow, and the docs site's fonts.
    OFL allows bundling and embedding; it is accepted for fonts only, each one
@@ -1092,7 +1092,7 @@ public the moment it is pushed, and it stays public.**
 | Pattern | What it protects | Why it must not be public |
 |---|---|---|
 | `*[Rr]oadmap*` | `docs/product-roadmap.md`, `roadmap.html` drafts | The build plan names unshipped features, dates, and every decision that was reversed. A competitor reading it gets the plan; a user reading it gets promises nobody made. ⚠ The **public ladder** on the docs site is written separately and by hand for exactly this reason |
-| `*[Bb]uild-[Pp]rompts*` | `docs/build-prompts-guide.md` | The full feature specifications — how every unique feature is actually built. This is the crown jewels of a proprietary product |
+| `*[Bb]uild-[Pp]rompts*` | `docs/build-prompts-guide.md` | The full feature specifications — how every unique feature is actually built. (Kept out of git until 2026-11-30, when every doc began to be committed; the product is AGPL-3.0-only, dual-licensed, since 2026-12-04.) |
 | `*[Uu]nique-[Ff]eatures*` | `docs/unique-features-approval.md` | The differentiators, in a list, before they ship |
 | `*[Pp]roduct-[Vv]ision*` | `docs/product-vision.md` | Positioning, audience research, risks and the honest assessment of competitors |
 | `/docs/prd.md` | The technical blueprint | Architecture, data model and the security design |
@@ -1674,9 +1674,9 @@ is written for.
   Files: `deny.toml`
   Notes: Allow MIT, Apache-2.0, BSD-2/3, ISC, MPL-2.0, Unicode-3.0, Zlib, CC0.
   ⛔ **Deny GPL-2.0, GPL-3.0, LGPL-\*, AGPL-\* with no exceptions.** Write the
-  reason in the file: this is a proprietary All-Rights-Reserved product and a
-  copyleft dependency arriving transitively is a legal problem discovered at
-  release time. Freally MIDI Master caught `vst3-sys` this way and it is the
+  reason in the file: a copyleft dependency arriving transitively is a legal
+  problem discovered at release time — and since 2026-12-04 (AGPL-3.0-only,
+  dual-licensed) it would also stop the closed commercial licence. Freally MIDI Master caught `vst3-sys` this way and it is the
   precedent to cite.
 
   **Done — 2026-08-24.** All four checks green: advisories, bans, licences, sources.
