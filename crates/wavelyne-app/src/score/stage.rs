@@ -338,12 +338,16 @@ fn keyboard_plan(arrangement: &mut Arrangement, instrument: InstrumentId) -> Han
 }
 
 /// ⛔ **A touched family's hands** (Phase M14.2, TASK-950): written where it is written (a
-/// xylophone's bars an octave under what it sounds, a glockenspiel's two), then its family's
-/// touch planner — the mallets' sticking first (TASK-956).
+/// xylophone's bars an octave under what it sounds, a glockenspiel's two), then ⛔ each phrase
+/// moved by whole octaves onto the instrument's own range (TASK-961: a course's exercise,
+/// written for its family's first instrument, played whole on another of the family, as a
+/// shorter keyboard's phrase is, TASK-951), then its family's touch planner — the mallets'
+/// sticking first (TASK-956). The sound is the track's, untouched: only the stage's copy moves.
 fn touch_plan(arrangement: &mut Arrangement, instrument: InstrumentId) -> HandPlan {
     if let hands::plan::Reach::Written(octaves) = hands::plan::reach_of(instrument) {
         hands::onto::written(arrangement, octaves);
     }
+    let _ = hands::onto::onto(arrangement, wavelyne_score::touch::range_of(instrument));
     wavelyne_score::touch::plan(arrangement, instrument)
 }
 
@@ -1451,6 +1455,55 @@ mod tests {
         // places, and a head (any index past them) reads as the driven guitar, as High Gain.
         assert_eq!(&model.choices[..2], ["Crunch", "High Gain"]);
         assert!(model.default < 0.5, "a new amp is the Crunch");
+    }
+
+    /// ⛔⛔ **An exercise moves into the instrument on the stage** (Phase M14.2, TASK-961): a
+    /// course's exercises are written for its family's first instrument; on another of the
+    /// family, each phrase moves by whole octaves onto that instrument's own range, as a
+    /// shorter keyboard's does (TASK-951), so no note is left unplayed. Only the stage's copy
+    /// moves: the sound is the track's.
+    #[test]
+    fn a_phrase_above_the_cello_moves_onto_it_and_every_note_is_played() {
+        use wavelyne_score::model::StrungModel;
+        let cello = InstrumentId::Strung(StrungModel::Cello);
+        let (low, high) = wavelyne_score::touch::range_of(cello);
+        // A violin exercise's phrase an octave and more over the cello's top.
+        let pitches = [high + 13, high + 15, high + 17, high + 15];
+        let notes: Vec<PlayedNote> = pitches
+            .iter()
+            .enumerate()
+            .map(|(i, &p)| PlayedNote::new(i as u32 + 1, i as u32 * 480, 480, p, 100))
+            .collect();
+        let mut arrangement = Arrangement {
+            id: 0,
+            origin: Origin::Hand,
+            bpm: 120.0,
+            time_sig: (4, 4),
+            key_root: 0,
+            scale: Scale::Major,
+            bars: 1,
+            ppq: 480,
+            voicing: Voicing::Raw,
+            parts: vec![Part::new(PartKind::Melody, notes)],
+            loop_ticks: 1920,
+            lyrics: Vec::new(),
+            drums: None,
+        };
+        let plan = touch_plan(&mut arrangement, cello);
+        let moved: Vec<u8> = arrangement.parts[0].notes.iter().map(|n| n.pitch).collect();
+        assert!(
+            moved.iter().all(|&p| (low..=high).contains(&p)),
+            "the phrase stayed off the cello: {moved:?} against {low}..={high}"
+        );
+        // ⚠ Moved together, by whole octaves: the phrase keeps its shape.
+        assert!(moved.iter().zip(pitches).all(|(&m, p)| (p - m) % 12 == 0));
+        let played: std::collections::BTreeSet<u32> =
+            plan.touches.iter().map(|t| t.note_id).collect();
+        assert_eq!(
+            played.len(),
+            pitches.len(),
+            "a note of the phrase went unplayed"
+        );
     }
 
     /// `(on, pitch)` a quarter long, as [`notes_on`] reads them.
