@@ -526,9 +526,100 @@ where
     })
 }
 
+/// ⛔ **The share of a split gate this run checks** (GitHub CI, 2026-12-07): `WAVELYNE_TEST_SHARD`
+/// as `i/n` (1-based), set by `.github/workflows/ci.yml`'s Rust-test shards, or `None` when it is
+/// not set, which is every local run: the whole gate, as ever.
+///
+/// ▶ The owner, 2026-12-07: *"split the Rust tests across parallel jobs so each system finishes
+/// inside 90 minutes"*. One test, `the_preset_gate`, held most of a GitHub runner's 90 minutes by
+/// itself (53 min on its 4-core Linux machine, 19 on his 32-thread PC), so it is the one test the
+/// shards divide; every other binary goes whole to one shard (`scripts/lib/test-shards.mjs`).
+///
+/// # Panics
+/// On a value that is set but is not `i/n` with `1 <= i <= n`: a typo must never turn into a gate
+/// that checked nothing.
+#[must_use]
+pub fn shard() -> Option<(usize, usize)> {
+    let text = std::env::var("WAVELYNE_TEST_SHARD").ok()?;
+    Some(parse_shard(&text).unwrap_or_else(|reason| panic!("WAVELYNE_TEST_SHARD={text}: {reason}")))
+}
+
+/// `"i/n"` → `(i, n)`, 1-based, `1 <= i <= n`.
+///
+/// # Errors
+/// Anything else, with why.
+pub fn parse_shard(text: &str) -> Result<(usize, usize), String> {
+    let mut parts = text.trim().split('/');
+    let (Some(index), Some(count), None) = (parts.next(), parts.next(), parts.next()) else {
+        return Err(String::from("not i/n"));
+    };
+    let index: usize = index.parse().map_err(|_| String::from("i is not a count"))?;
+    let count: usize = count.parse().map_err(|_| String::from("n is not a count"))?;
+    if index == 0 || count == 0 || index > count {
+        return Err(String::from("not 1 <= i <= n"));
+    }
+    Ok((index, count))
+}
+
+/// ⛔ **Which items shard `index` of `count` checks** (1-based), balanced by each item's `weight`:
+/// the heaviest first, each to the lightest shard so far, ties to the lower shard and the lower
+/// item. The same weights always give the same split, so every shard of one run agrees, and
+/// together the shards take every item exactly once.
+#[must_use]
+pub fn share_of(weights: &[usize], index: usize, count: usize) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..weights.len()).collect();
+    order.sort_by_key(|at| (std::cmp::Reverse(weights[*at]), *at));
+    let mut loads = vec![0_usize; count.max(1)];
+    let mut mine = Vec::new();
+    for at in order {
+        let lightest = (0..loads.len()).min_by_key(|shard| (loads[*shard], *shard)).unwrap_or(0);
+        loads[lightest] += weights[at];
+        if lightest + 1 == index {
+            mine.push(at);
+        }
+    }
+    mine.sort_unstable();
+    mine
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shard_is_read_as_i_of_n() {
+        assert_eq!(parse_shard("1/4"), Ok((1, 4)));
+        assert_eq!(parse_shard("4/4"), Ok((4, 4)));
+        assert_eq!(parse_shard(" 2/3 "), Ok((2, 3)));
+        for bad in ["", "0/4", "5/4", "1/0", "1", "a/b", "1/4/2", "-1/4"] {
+            assert!(parse_shard(bad).is_err(), "{bad:?} was taken");
+        }
+    }
+
+    #[test]
+    fn the_shards_take_every_item_exactly_once() {
+        let weights = [90, 3, 3, 40, 12, 12, 7, 1, 0, 55, 30, 2, 2, 8];
+        for count in 1..=8 {
+            let mut taken = vec![0_u32; weights.len()];
+            for index in 1..=count {
+                for at in share_of(&weights, index, count) {
+                    taken[at] += 1;
+                }
+            }
+            assert!(taken.iter().all(|n| *n == 1), "{count} shards took {taken:?}");
+        }
+    }
+
+    #[test]
+    fn the_shards_are_balanced_and_the_same_every_time() {
+        let weights = [90, 3, 3, 40, 12, 12, 7, 1, 0, 55, 30, 2, 2, 8];
+        let load = |index| -> usize { share_of(&weights, index, 3).iter().map(|at| weights[*at]).sum() };
+        let loads: Vec<usize> = (1..=3).map(load).collect();
+        let (most, least) = (loads.iter().max().unwrap_or(&0), loads.iter().min().unwrap_or(&0));
+        assert!(most - least <= 30, "{loads:?}");
+        assert_eq!(share_of(&weights, 2, 3), share_of(&weights, 2, 3));
+        assert_eq!(share_of(&weights, 1, 1), (0..weights.len()).collect::<Vec<_>>());
+    }
 
     #[test]
     fn a_sine_measures_its_own_amplitude() {

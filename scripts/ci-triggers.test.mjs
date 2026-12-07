@@ -64,6 +64,24 @@ describe('the hosted CI', () => {
     }
   });
 
+  it('⛔⛔ runs the Rust tests in shards on all three systems, every one inside 90 minutes', () => {
+    // ▶ The owner, 2026-12-07: *"split the Rust tests across parallel jobs so each system
+    // finishes inside 90 minutes"*. `cargo-test` lives in the shards and in no gates job.
+    const shards = job('rust-tests');
+    expect(runsOnPush('rust-tests')).toBe(true);
+    expect(shards).toMatch(/\n {8}os: \[linux, windows, macos\]\n/);
+    expect(shards).toMatch(/\n {8}shard: \[1, 2, 3, 4\]\n/);
+    expect(shards).toMatch(/WAVELYNE_TEST_SHARD: \$\{\{ matrix\.shard \}\}\/4/);
+    expect(shards).toMatch(/--only=cargo-test\n/);
+    for (const name of ['gates-windows', 'gates-linux', 'macos']) {
+      expect(job(name), name).not.toMatch(/--only=[a-z0-9,-]*cargo-test/);
+    }
+    for (const name of ['gates-windows', 'gates-linux', 'macos', 'rust-tests', 'supply-chain']) {
+      const minutes = Number(/\n {4}timeout-minutes: (\d+)/.exec(job(name))?.[1]);
+      expect(minutes, `${name}'s time limit`).toBeLessThanOrEqual(90);
+    }
+  });
+
   it('builds installers only on a tag or when asked', () => {
     expect(condition('release')).toMatch(/refs\/tags\/v/);
     expect(runsOnPush('release')).toBe(false);

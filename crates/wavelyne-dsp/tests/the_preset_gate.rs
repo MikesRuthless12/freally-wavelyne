@@ -30,6 +30,29 @@ fn every_factory_preset_passes_the_gate() {
     let libraries =
         factory::load().unwrap_or_else(|error| panic!("a library will not parse: {error}"));
     assert_eq!(libraries.len(), factory::FILES.len());
+    // ⛔ On GitHub, each Rust-test shard checks its share of the libraries, balanced by their
+    // preset counts, and the shards together check every one (`testing::share_of`'s own tests);
+    // with no shard set, which is every local run, it checks them all.
+    let libraries: Vec<factory::Library> = match wavelyne_dsp::testing::shard() {
+        None => libraries,
+        Some((index, count)) => {
+            let weights: Vec<usize> = libraries.iter().map(|l| l.presets.len()).collect();
+            let mine = wavelyne_dsp::testing::share_of(&weights, index, count);
+            let picked: Vec<factory::Library> = libraries
+                .into_iter()
+                .enumerate()
+                .filter(|(at, _)| mine.contains(at))
+                .map(|(_, library)| library)
+                .collect();
+            println!(
+                "shard {index}/{count}: {} of {} libraries — {}",
+                picked.len(),
+                factory::FILES.len(),
+                picked.iter().map(|l| l.id.as_str()).collect::<Vec<_>>().join(", ")
+            );
+            picked
+        }
+    };
     let mut failures = Vec::new();
     // ⚠ Every library at once, in one pool (`gate::check_all`): one at a time, the pool waited
     // on each library's slowest render (676's check, 2026-11-22: 1,182 s).

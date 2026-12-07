@@ -88,6 +88,14 @@ import {
   ranOneTest,
   threadsPerBinary,
 } from './lib/test-lanes.mjs';
+import {
+  cargoSelections,
+  parseShard,
+  planShard,
+  SHARD_VARIABLE,
+  SPLIT_TESTS,
+  testTargets,
+} from './lib/test-shards.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -353,13 +361,111 @@ const environment = {
   WAVELYNE_TEST_LANES: String(threadsPerBinary(CORES)),
 };
 
-/** Build every test binary, once, and collect their paths. */
+/**
+ * ⛔ **This job's shard of GitHub's Rust tests** (`WAVELYNE_TEST_SHARD=i/n`, set only by
+ * `.github/workflows/ci.yml`; the owner, 2026-12-07), or `undefined`: every local run, which builds
+ * and runs everything, as ever. `lib/test-shards.mjs` says what a shard holds.
+ */
+const SHARD = parseShard(process.env[SHARD_VARIABLE]);
+
+/** The workspace's packages and targets, as cargo describes them (a shard's plan reads it). */
+function workspace() {
+  const described = spawnSync('cargo', ['metadata', '--no-deps', '--format-version', '1'], {
+    cwd: ROOT,
+    env: environment,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (described.status !== 0) {
+    process.stderr.write(described.stderr ?? '');
+    process.stderr.write('\n⛔ cargo metadata failed: the shard cannot be planned.\n');
+    process.exit(described.status ?? 1);
+  }
+  return JSON.parse(described.stdout);
+}
+
+/**
+ * Build every test binary, once, and collect their paths: the whole workspace, or a shard's share
+ * (each of its selections one `cargo test --no-run`), every planned target checked built.
+ */
 function build() {
   process.stdout.write('› building test binaries…\n');
   const started = Date.now();
+  if (SHARD === undefined) {
+    const { executables } = buildOne(['--workspace']);
+    return { executables: finish(executables, started), here: undefined, anywhere: undefined };
+  }
+  const metadata = workspace();
+  const plan = planShard(testTargets(metadata), SHARD);
+  const selections = cargoSelections(plan);
+  process.stdout.write(
+    `  shard ${SHARD.index}/${SHARD.count}: ${plan.targets.length} test targets ` +
+      `(${plan.whole.length} packages whole, ${plan.parts.size} in part, split: ` +
+      `${SPLIT_TESTS.map((one) => one.name).join(', ')})\n`,
+  );
+  const packageOf = new Map(metadata.packages.map((one) => [one.manifest_path, one.name]));
+  const executables = [];
+  const made = new Set();
+  for (const selection of selections) {
+    process.stdout.write(`  cargo test --no-run ${selection.join(' ')}\n`);
+    const one = buildOne(selection);
+    for (const unit of one.executables) {
+      if (!executables.some((had) => had.path === unit.path)) executables.push(unit);
+    }
+    for (const artifact of one.artifacts) {
+      made.add(`${packageOf.get(artifact.manifest_path)}:${artifact.target}`);
+    }
+  }
+  // ⛔ **A planned target that built nothing is a failure**, not a test quietly left out: the
+  // shards are only "every test" if each one builds all it was given.
+  const unbuilt = plan.targets.filter((target) => !made.has(`${target.package}:${target.name}`));
+  if (unbuilt.length > 0) {
+    process.stderr.write(
+      `⛔ shard ${SHARD.index}/${SHARD.count} planned ${unbuilt.length} target(s) cargo did not ` +
+        `build as tests: ${unbuilt.map((t) => `${t.package}:${t.name}`).join(', ')}\n`,
+    );
+    process.exit(1);
+  }
+  // A binary's file name is its target's, `-` written `_`.
+  const named = (targets) => new Set(targets.map((target) => target.name.replaceAll('-', '_')));
+  return {
+    executables: finish(executables, started),
+    here: named(plan.targets),
+    anywhere: named(testTargets(metadata)),
+  };
+}
+
+/**
+ * ⛔ On GitHub, a failing binary's output is printed the moment it fails, not only at the end: the
+ * first public run was cut off at its time limit, and four red binaries' reasons went with it.
+ */
+const AT_ONCE = process.env.GITHUB_ACTIONS === 'true';
+
+function tellAtOnce(result) {
+  if (!AT_ONCE || result.code === 0) return;
+  process.stderr.write(`\n──── ${result.executable} ────\n${result.output}\n`);
+}
+
+/** Report the build and refuse an empty one. */
+function finish(executables, started) {
+  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  process.stdout.write(`  built ${executables.length} binaries in ${seconds}s\n\n`);
+
+  // ⛔ **Nothing found is a failure, not an empty pass.** `HANDOFF.md` trap 15:
+  // a gate that selects nothing must never look like a pass — and a run that
+  // executed zero test binaries would otherwise print a green summary.
+  if (executables.length === 0) {
+    process.stderr.write('⛔ cargo produced no test binaries at all.\n');
+    process.exit(1);
+  }
+  return executables;
+}
+
+/** One `cargo test --no-run` over `selection`: its test executables, and every test artifact. */
+function buildOne(selection) {
   const built = spawnSync(
     'cargo',
-    ['test', '--workspace', '--no-run', '--message-format=json-render-diagnostics'],
+    ['test', ...selection, '--no-run', '--message-format=json-render-diagnostics'],
     { cwd: ROOT, env: environment, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 },
   );
 
@@ -372,6 +478,7 @@ function build() {
   }
 
   const executables = [];
+  const artifacts = [];
   for (const line of (built.stdout ?? '').split('\n')) {
     if (line.trim() === '') continue;
     let message;
@@ -427,19 +534,13 @@ function build() {
         cwd: dirname(message.manifest_path ?? join(ROOT, 'Cargo.toml')),
       });
     }
+    // Every test harness built, by its package and target, so a shard can check it built all it
+    // planned.
+    if (message.reason === 'compiler-artifact' && message.profile?.test === true) {
+      artifacts.push({ manifest_path: message.manifest_path, target: message.target?.name });
+    }
   }
-
-  const seconds = ((Date.now() - started) / 1000).toFixed(1);
-  process.stdout.write(`  built ${executables.length} binaries in ${seconds}s\n\n`);
-
-  // ⛔ **Nothing found is a failure, not an empty pass.** `HANDOFF.md` trap 15:
-  // a gate that selects nothing must never look like a pass — and a run that
-  // executed zero test binaries would otherwise print a green summary.
-  if (executables.length === 0) {
-    process.stderr.write('⛔ cargo produced no test binaries at all.\n');
-    process.exit(1);
-  }
-  return executables;
+  return { executables, artifacts };
 }
 
 /**
@@ -471,7 +572,7 @@ function run(unit, args = [], { clock = false } = {}) {
 /** Run everything, `LANES` at a time, and report. */
 async function main() {
   const started = Date.now();
-  const built = build();
+  const { executables: built, here, anywhere } = build();
   const results = [];
 
   // ⛔ The golden binaries whose executable, goldens and platform are their last passing run's
@@ -508,7 +609,14 @@ async function main() {
     process.exit(1);
   }
   const solo = toRun.filter((unit) => ALONE.includes(targetName(unit.path)));
-  const missing = ALONE.filter((name) => !solo.some((unit) => targetName(unit.path) === name));
+  // ⚠ A shard holds only its own share of `ALONE`; every name must still be some target's.
+  const unknown = anywhere === undefined ? [] : ALONE.filter((name) => !anywhere.has(name));
+  const missing = [
+    ...unknown,
+    ...ALONE.filter((name) => here === undefined || here.has(name)).filter(
+      (name) => !solo.some((unit) => targetName(unit.path) === name),
+    ),
+  ];
   if (missing.length > 0) {
     process.stderr.write(
       `⛔ ALONE names ${missing.join(', ')}, which no test binary is — renamed? ` +
@@ -550,6 +658,7 @@ async function main() {
       const name = basename(unit.path);
       const mark = result.code === 0 ? '✓' : '✗';
       process.stdout.write(`  ${mark} ${name} · ${(result.ms / 1000).toFixed(1)}s\n`);
+      tellAtOnce(result);
     }
   };
   await Promise.all(Array.from({ length: Math.min(LANES, queue.length) }, lane));
@@ -562,10 +671,13 @@ async function main() {
     process.stdout.write(
       `  ${mark} ${basename(unit.path)} · ${(result.ms / 1000).toFixed(1)}s (alone)\n`,
     );
+    tellAtOnce(result);
   }
 
-  // ⛔ The clock-reading tests inside shared binaries, one at a time (`ALONE_TESTS`).
+  // ⛔ The clock-reading tests inside shared binaries, one at a time (`ALONE_TESTS`). A shard runs
+  // those of its own binaries; a binary no target is fails every shard.
   for (const { binary, test } of ALONE_TESTS) {
+    if (here !== undefined && !here.has(binary) && anywhere?.has(binary)) continue;
     const unit = built.find((one) => targetName(one.path) === binary);
     const result =
       unit === undefined
@@ -579,6 +691,7 @@ async function main() {
     results.push(result);
     const mark = result.code === 0 ? '✓' : '✗';
     process.stdout.write(`  ${mark} ${test} · ${(result.ms / 1000).toFixed(1)}s (alone)\n`);
+    tellAtOnce(result);
   }
 
   // ⚠ This run's times, for the next run's order. A failure to write costs only the order.
@@ -617,7 +730,8 @@ async function main() {
   // to find out what happened — which costs back everything this saved.
   for (const result of failed) {
     process.stderr.write(`\n──── ${result.executable} ────\n`);
-    process.stderr.write(result.output);
+    // ⚠ On GitHub it was printed the moment it failed (`tellAtOnce`): only its name again here.
+    if (!AT_ONCE) process.stderr.write(result.output);
   }
 
   const slowest = [...results].sort((a, b) => b.ms - a.ms).slice(0, 5);

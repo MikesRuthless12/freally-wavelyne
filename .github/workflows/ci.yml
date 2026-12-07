@@ -119,8 +119,9 @@ jobs:
     # runners on Windows, macOS and Linux on every push once public). `npm run ci:local` keeps this
     # share runnable on the owner's machine, the fallback when GitHub is down.
     if: github.event_name == 'push' || inputs.hosted
-    # ⛔ A hung job is stopped here, not at GitHub's six-hour default.
-    timeout-minutes: 240 # ⚠ 2026-12-07: GitHub's 4-core runners ran past 90 on the first public run; free on a public repository; the next session splits the Rust tests so it can come back down
+    # ⛔ A hung job is stopped here, not at GitHub's six-hour default. ⚠ 90 again since the Rust
+    # tests moved to their own shards (`rust-tests`, 2026-12-07).
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -145,6 +146,9 @@ jobs:
           cache-on-failure: true
           workspaces: '. -> target'
           key: gates-windows
+          # ⛔ Saved from `main` only, like Linux's below: every branch reads it, and the repository's
+          # caches stay inside GitHub's 10 GB now that the Rust-test shards keep twelve of their own.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - run: npm ci --prefer-offline --no-audit --fund=false
 
@@ -179,9 +183,9 @@ jobs:
         run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       # ⛔ One command, and the list of gates lives in the runner.
-      # `--only=` is *selection*, not definition.
+      # `--only=` is *selection*, not definition. ⚠ `cargo-test` runs in the `rust-tests` shards.
       - name: The quality gates
-        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
+        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,bindings,build
 
       # ⛔ **The plugin-host conformance harness** — TASK-075, Phase 6.
       #
@@ -206,7 +210,7 @@ jobs:
     # ⛔ A hung job is stopped here, not at GitHub's six-hour default. ⚠ 90,
     # like the other gates: 45 was a billing guard while the repository was
     # private, and rc/1.0.0's suite on a cold cache ran past it (2026-09-30).
-    timeout-minutes: 240 # ⚠ 2026-12-07: GitHub's 4-core runners ran past 90 on the first public run; free on a public repository; the next session splits the Rust tests so it can come back down
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -255,10 +259,86 @@ jobs:
         run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: The quality gates
-        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
+        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,bindings,build
 
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
+
+  # ── rust tests · <system> · <i>/4 ──────────────────────────────────────────
+  # ⛔⛔ **`cargo test`, IN FOUR SHARDS ON EACH SYSTEM** (the owner, 2026-12-07: *"split the Rust
+  # tests across parallel jobs so each system finishes inside 90 minutes"*).
+  #
+  # ▶ GitHub's first public run (47901808883) was cut off at 90 minutes on all three systems, inside
+  # `cargo test`: building its 403 test binaries took 17 min on Linux, 32 on macOS and 42 on Windows,
+  # and one test, `the_preset_gate`, ran 53 minutes on its own. So each shard builds and runs only
+  # its share (`scripts/lib/test-shards.mjs`: light packages whole, heavy ones by their tests, the
+  # preset gate split by library in every shard), and the four together run every test binary
+  # `cargo test --workspace` runs (`scripts/test-shards.test.mjs` holds it).
+  #
+  # ⚠ Every push and every dispatch, like the macOS gates: free on a public repository. Four shards
+  # on each of three systems, with the three gates jobs and the supply chain, is 16 jobs: inside the
+  # free plan's 20 at once, and macOS's five. ⛔ Locally nothing changes: `ci:local` builds and
+  # runs everything in one invocation, as ever.
+  rust-tests:
+    name: rust tests · ${{ matrix.os }} · ${{ matrix.shard }}/4
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      # ⚠ Every shard reports: one red shard does not cancel the other eleven.
+      fail-fast: false
+      matrix:
+        os: [linux, windows, macos]
+        shard: [1, 2, 3, 4]
+        include:
+          - os: linux
+            runner: ubuntu-latest
+          - os: windows
+            runner: windows-latest
+          - os: macos
+            runner: macos-latest
+
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Install the Linux webview and audio libraries
+        if: matrix.os == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libasound2-dev libgtk-3-dev
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      # ⚠ On macOS the toolchain's own `bin` goes on the PATH: the runner's rustup is Homebrew's,
+      # and without it rust-cache's save step could not run `rustc` and saved an empty cache, so
+      # every macOS run built from cold (2026-12-07: 1.41 KiB saved).
+      - name: Rust toolchain
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo --version
+          if [ "$RUNNER_OS" = "macOS" ]; then dirname "$(rustup which rustc)" >> "$GITHUB_PATH"; fi
+
+      - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
+        with:
+          cache-on-failure: true
+          workspaces: '. -> target'
+          # ⚠ One per shard: each builds its own share of the workspace.
+          key: rust-tests-${{ matrix.os }}-${{ matrix.shard }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - run: npm ci --prefer-offline --no-audit --fund=false
+
+      # ⛔ `--only=cargo-test` stages the plugin sandbox and bakes the one-shots first, as its tests
+      # read both (`ci-local.mjs`, the gate's `needs`).
+      - name: The Rust tests, this shard's share
+        env:
+          WAVELYNE_TEST_SHARD: ${{ matrix.shard }}/4
+        run: node scripts/ci-local.mjs --only=cargo-test
 
   # ── supply-chain ───────────────────────────────────────────────────────────
   # ⛔ The charter, as a job. Rules 2, 3 and 4 are claims about the dependency
@@ -354,7 +434,8 @@ jobs:
   macos:
     name: gates · macos
     runs-on: macos-latest
-    timeout-minutes: 240 # ⚠ 2026-12-07: GitHub's 4-core runners ran past 90 on the first public run; free on a public repository; the next session splits the Rust tests so it can come back down
+    # ⚠ 90 again since the Rust tests moved to their own shards (`rust-tests`, 2026-12-07).
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
@@ -364,11 +445,13 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
 
+      # ⚠ The toolchain's own `bin` on the PATH: see `rust-tests` (the empty macOS cache, 2026-12-07).
       - name: Rust toolchain
         run: |
           rustup show active-toolchain
           rustc --version
           cargo --version
+          dirname "$(rustup which rustc)" >> "$GITHUB_PATH"
 
       - uses: Swatinem/rust-cache@f13886b937689c021905a6b90929199931d60db1 # v2.8.1
         with:
@@ -377,7 +460,8 @@ jobs:
           cache-on-failure: true
           workspaces: '. -> target'
           key: macos
-          # ⚠ Saved unconditionally, unlike the Linux job.
+          # ⛔ From `main` only, like the others (the repository's 10 GB of caches, 2026-12-07).
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - run: npm ci --prefer-offline --no-audit --fund=false
 
@@ -388,7 +472,7 @@ jobs:
         run: cargo run --release -p wavelyne-dsp --bin bake-oneshots
 
       - name: The quality gates
-        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,cargo-test,bindings,build
+        run: node scripts/ci-local.mjs --only=fmt,typecheck,lint,format,unit,clippy,bindings,build
 
       - name: Plugin-host conformance
         run: node scripts/ci-local.mjs --only=conformance
