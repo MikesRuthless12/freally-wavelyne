@@ -553,8 +553,12 @@ pub fn parse_shard(text: &str) -> Result<(usize, usize), String> {
     let (Some(index), Some(count), None) = (parts.next(), parts.next(), parts.next()) else {
         return Err(String::from("not i/n"));
     };
-    let index: usize = index.parse().map_err(|_| String::from("i is not a count"))?;
-    let count: usize = count.parse().map_err(|_| String::from("n is not a count"))?;
+    let index: usize = index
+        .parse()
+        .map_err(|_| String::from("i is not a count"))?;
+    let count: usize = count
+        .parse()
+        .map_err(|_| String::from("n is not a count"))?;
     if index == 0 || count == 0 || index > count {
         return Err(String::from("not 1 <= i <= n"));
     }
@@ -572,7 +576,9 @@ pub fn share_of(weights: &[usize], index: usize, count: usize) -> Vec<usize> {
     let mut loads = vec![0_usize; count.max(1)];
     let mut mine = Vec::new();
     for at in order {
-        let lightest = (0..loads.len()).min_by_key(|shard| (loads[*shard], *shard)).unwrap_or(0);
+        let lightest = (0..loads.len())
+            .min_by_key(|shard| (loads[*shard], *shard))
+            .unwrap_or(0);
         loads[lightest] += weights[at];
         if lightest + 1 == index {
             mine.push(at);
@@ -606,19 +612,33 @@ mod tests {
                     taken[at] += 1;
                 }
             }
-            assert!(taken.iter().all(|n| *n == 1), "{count} shards took {taken:?}");
+            assert!(
+                taken.iter().all(|n| *n == 1),
+                "{count} shards took {taken:?}"
+            );
         }
     }
 
     #[test]
     fn the_shards_are_balanced_and_the_same_every_time() {
         let weights = [90, 3, 3, 40, 12, 12, 7, 1, 0, 55, 30, 2, 2, 8];
-        let load = |index| -> usize { share_of(&weights, index, 3).iter().map(|at| weights[*at]).sum() };
+        let load = |index| -> usize {
+            share_of(&weights, index, 3)
+                .iter()
+                .map(|at| weights[*at])
+                .sum()
+        };
         let loads: Vec<usize> = (1..=3).map(load).collect();
-        let (most, least) = (loads.iter().max().unwrap_or(&0), loads.iter().min().unwrap_or(&0));
+        let (most, least) = (
+            loads.iter().max().unwrap_or(&0),
+            loads.iter().min().unwrap_or(&0),
+        );
         assert!(most - least <= 30, "{loads:?}");
         assert_eq!(share_of(&weights, 2, 3), share_of(&weights, 2, 3));
-        assert_eq!(share_of(&weights, 1, 1), (0..weights.len()).collect::<Vec<_>>());
+        assert_eq!(
+            share_of(&weights, 1, 1),
+            (0..weights.len()).collect::<Vec<_>>()
+        );
     }
 
     #[test]

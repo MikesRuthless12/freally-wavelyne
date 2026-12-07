@@ -48,7 +48,11 @@ fn every_factory_preset_passes_the_gate() {
                 "shard {index}/{count}: {} of {} libraries — {}",
                 picked.len(),
                 factory::FILES.len(),
-                picked.iter().map(|l| l.id.as_str()).collect::<Vec<_>>().join(", ")
+                picked
+                    .iter()
+                    .map(|l| l.id.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
             );
             picked
         }
