@@ -169,9 +169,9 @@
   "browser": {
     "star": "Ajouter {{name}} aux favoris",
     "unstar": "Retirer {{name}} des favoris",
-    "libraryDamaged": "Impossible de lire tes favoris et tes sons enregistrés : instrument-browser.json, dans le dossier de données d'Wavelyne, est endommagé. Il a été laissé tel quel. Déplace-le pour commencer une nouvelle bibliothèque.",
-    "libraryNewer": "Tes favoris et tes sons enregistrés viennent d'une version plus récente d'Wavelyne ; cette version les laisse tels quels. Déplace instrument-browser.json pour commencer ici une nouvelle bibliothèque.",
-    "libraryUnreadable": "Impossible de lire tes favoris et tes sons enregistrés pour le moment : instrument-browser.json, dans le dossier de données d'Wavelyne, n'a pas pu être ouvert, peut-être parce qu'un autre programme l'utilise. Rien n'y a été modifié. Ferme l'Explorateur de fichiers puis rouvre-le pour réessayer.",
+    "libraryDamaged": "Impossible de lire tes favoris et tes sons enregistrés : instrument-browser.json, dans le dossier de données de Wavelyne, est endommagé. Il a été laissé tel quel. Déplace-le pour commencer une nouvelle bibliothèque.",
+    "libraryNewer": "Tes favoris et tes sons enregistrés viennent d'une version plus récente de Wavelyne ; cette version les laisse tels quels. Déplace instrument-browser.json pour commencer ici une nouvelle bibliothèque.",
+    "libraryUnreadable": "Impossible de lire tes favoris et tes sons enregistrés pour le moment : instrument-browser.json, dans le dossier de données de Wavelyne, n'a pas pu être ouvert, peut-être parce qu'un autre programme l'utilise. Rien n'y a été modifié. Ferme l'Explorateur de fichiers puis rouvre-le pour réessayer.",
     "back": "Retour",
     "categories": "Catégories",
     "files": "Fichiers",
@@ -5296,7 +5296,7 @@
       "cpu": "Valeur processeur",
       "cpuDescription": "La part du processeur prise par Wavelyne, contre celle de toute la machine.",
       "ram": "Valeur mémoire",
-      "ramDescription": "La mémoire d'Wavelyne, contre ce que la machine utilise et possède."
+      "ramDescription": "La mémoire de Wavelyne, contre ce que la machine utilise et possède."
     },
     "frameRate": "Fréquence d’images",
     "frameRateDescription": "À quelle fréquence les indicateurs, les aiguilles et la tête de lecture sont redessinés. 60 fps est plus léger sur les écrans rapides ; « Fréquence de l’écran » suit votre écran.",
@@ -5533,10 +5533,10 @@
   "updates": {
     "askBody": "Wavelyne demanderait un petit fichier à une adresse à chaque ouverture, et n’enverrait rien sur vous, cette machine ou vos projets. Tant que vous n’avez pas répondu, il ne contacte rien. Vous pourrez changer cela plus tard dans les Réglages.",
     "askNo": "Non, je vérifierai moi-même",
-    "askTitle": "Rechercher des mises à jour au démarrage d’Wavelyne ?",
+    "askTitle": "Rechercher des mises à jour au démarrage de Wavelyne ?",
     "askYes": "Oui, vérifier au démarrage",
-    "atLaunch": "Vérifier au démarrage d'Wavelyne",
-    "atLaunchHint": "Si vous l'activez, une requête est faite à chaque ouverture d'Wavelyne. Rien d'autre ne change.",
+    "atLaunch": "Vérifier au démarrage de Wavelyne",
+    "atLaunchHint": "Si vous l'activez, une requête est faite à chaque ouverture de Wavelyne. Rien d'autre ne change.",
     "check": "Vérifier les mises à jour",
     "checking": "Vérification…",
     "current": "C'est la version la plus récente.",
@@ -5546,7 +5546,7 @@
     "install": "Installer et redémarrer",
     "installing": "Téléchargement et vérification de la signature…",
     "lastChecked": "Dernière vérification",
-    "lastCheckedHint": "La dernière fois qu'Wavelyne a réellement atteint internet pour regarder.",
+    "lastCheckedHint": "La dernière fois que Wavelyne a réellement atteint internet pour regarder.",
     "never": "Jamais",
     "noNotes": "Cette version est arrivée sans notes.",
     "notNow": "Pas maintenant",
@@ -5575,7 +5575,7 @@
     "refresh": "Actualiser",
     "activity": "Activité des notes",
     "nothingArmed": "Aucune piste n'est armée, le clavier ne peut donc jouer nulle part. Armez une piste pour l'entendre.",
-    "unsaved": "Ce choix n'a pas pu être enregistré ; il ne vaut que jusqu'à la fermeture d'Wavelyne.",
+    "unsaved": "Ce choix n'a pas pu être enregistré ; il ne vaut que jusqu'à la fermeture de Wavelyne.",
     "playing": "Jeu",
     "playingDescription": "Comment le clavier physique joue la piste armée.",
     "transpose": "Transposition",
@@ -5619,12 +5619,12 @@
     "pickHint": "Choisir un fichier audio ou MIDI et en ramener la mélodie, les accords et la basse en pistes MIDI, depuis la tête de lecture",
     "reading": "Lecture de {{name}}…",
     "refused": {
-      "codec": "Ce fichier {{format}} utilise un codec qu’Wavelyne ne sait pas décoder.",
+      "codec": "Ce fichier {{format}} utilise un codec que Wavelyne ne sait pas décoder.",
       "noFormat": "Wavelyne ne peut pas importer ce fichier en parties — WAV, AIFF, FLAC, MP3, M4A, OGG ou MIDI.",
       "nothingHeard": "Rien dans ce fichier n’a pu être entendu comme des notes.",
       "replaced": "Le projet a été remplacé pendant la lecture du fichier : rien n’est arrivé.",
       "silent": "Ce fichier est silencieux.",
-      "tooMuch": "Ce fichier contient plus qu’Wavelyne ne peut importer en parties.",
+      "tooMuch": "Ce fichier contient plus que Wavelyne ne peut importer en parties.",
       "undecodable": "Wavelyne n’a pas pu lire ce fichier {{format}}.",
       "unsupported": "Wavelyne ne peut pas importer les fichiers {{format}} en parties — WAV, AIFF, FLAC, MP3, M4A, OGG ou MIDI.",
       "vocalOnly": "Ce fichier ne contient qu’une voix — elle a été laissée telle quelle."
@@ -5758,9 +5758,9 @@
     },
     "destinations": {
       "title": "Chiffres publiés, à titre indicatif",
-      "note": "Les chiffres de chaque ligne ont été relevés sur les propres pages du service le jour indiqué, ou sont la valeur de travail d’Wavelyne quand un service n’en publie aucune (table du {{date}}). Une cible est un repère, jamais la promesse qu’un service acceptera un fichier.",
+      "note": "Les chiffres de chaque ligne ont été relevés sur les propres pages du service le jour indiqué, ou sont la valeur de travail de Wavelyne quand un service n’en publie aucune (table du {{date}}). Une cible est un repère, jamais la promesse qu’un service acceptera un fichier.",
       "published": "Chiffre du service",
-      "default": "Valeur par défaut d’Wavelyne",
+      "default": "Valeur par défaut de Wavelyne",
       "checked": "Relevé le {{date}} sur {{sources}}"
     },
     "masters": {
@@ -6178,7 +6178,7 @@
     "took": "{{number}} ressemblances en {{seconds}} s",
     "limits": "Les changements de hauteur jusqu’à 3 demi-tons et les étirements jusqu’à 12 % sont trouvés ; au-delà, aucune promesse.",
     "refused": {
-      "notKnown": "Ce fichier n’est dans aucun dossier qu’Wavelyne connaît.",
+      "notKnown": "Ce fichier n’est dans aucun dossier que Wavelyne connaît.",
       "unreadable": "Ce fichier ne peut pas être lu.",
       "silent": "Ce son est silencieux : il n’y a rien à comparer.",
       "empty": "Ce fichier MIDI n’a aucune note."
@@ -6550,7 +6550,7 @@
   },
   "lowEnd": {
     "analyser": "Analyseur des graves, de 10 à 320 Hz. Sub 1 entend : {{pitch}}",
-    "readouts": "Mesures d’Wavelyne Sub",
+    "readouts": "Mesures de Wavelyne Sub",
     "pitch": "Hauteur",
     "noPitch": "Aucune hauteur",
     "sub1": "Sub 1",
@@ -6568,7 +6568,7 @@
     "high": "Aigus",
     "refused": "Cela n’a pas fonctionné : {{why}}",
     "bands": "Bandes de Width : graves {{low}} sous {{cross1}}, médiums {{mid}} jusqu’à {{cross2}}, aigus {{high}} au-dessus",
-    "widthReadouts": "Bandes d’Wavelyne Width",
+    "widthReadouts": "Bandes de Wavelyne Width",
     "link": "Sub lié",
     "linkHint": "L’Wavelyne Sub avec lequel cette Width partage sa fréquence de coupure, sur cette piste ou une autre. Rien n’est élargi sous la coupure.",
     "pairPresets": "Préréglages de la paire",
@@ -6591,7 +6591,7 @@
       "audio": "Le thread audio : le temps que prend un bloc, rapporté à sa propre durée, sur la dernière seconde — {{mean}} en moyenne, {{peak}} au plus long. À 100 %, un bloc arrive en retard et vous entendez une coupure.",
       "late": "Blocs en retard dans la dernière seconde : {{late}}.",
       "cpu": "La part du processeur prise par Wavelyne — l'application, ses bacs à sable de plugins et ses processus annexes : {{app}}, contre {{machine}} pour toute la machine, sur {{threads}} threads.",
-      "ram": "La mémoire d'Wavelyne — l'application, ses bacs à sable de plugins et ses processus annexes : {{app}}, contre ce que la machine utilise : {{used}} sur {{total}}.",
+      "ram": "La mémoire de Wavelyne — l'application, ses bacs à sable de plugins et ses processus annexes : {{app}}, contre ce que la machine utilise : {{used}} sur {{total}}.",
       "open": "Ouvre le détail : le thread audio, la dernière minute, chaque processus, les pistes et appareils les plus lourds, et la machine."
     },
     "detail": {
