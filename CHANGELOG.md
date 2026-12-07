@@ -63,8 +63,8 @@ verified but not published.
   aloud as they happen, in your language.
 - **The guitar and bass courses place a chord by fixed rules**: the chart's shape, else where your hand
   already is, else the lowest position (every lesson chose the same frets as before).
-- **Waiting on your choice** (the roadmap's TASK-LEGAL4 (a)): MIDI Master's pitches by fixed rules, which
-  as written would make Generate give nearly the same notes each time.
+- **MIDI Master places every pitch by fixed rules** (the owner's choice of 2026-12-06), and its moods
+  are named by what they are musically: for one style, Generate now writes nearly the same notes each time.
 - **How every check runs from now on** (the owner's choice): the whole plan is checked before any
   task is built, and every choice is written in the roadmap, the build guide and here.
 
