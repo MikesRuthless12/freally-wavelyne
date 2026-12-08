@@ -21112,7 +21112,8 @@ pub const ALL: &[DeviceSpec] = &[
     // mix and a low-latency mode. ⛔ On M6's pitch engine (TASK-412's YIN and TD-PSOLA), given its
     // live path (`wavelyne_studio::pitch::live`) — never a second engine. A core effect: nothing
     // on the roster moved a voice's pitch and formants apart in real time (`Wavelyne Harmony`
-    // adds harmony voices on a phase vocoder; `Wavelyne Pitch Delay` pitches echoes).
+    // adds harmony voices on the same TD-PSOLA since 2026-12-07; `Wavelyne Pitch Delay` pitches
+    // echoes).
     DeviceSpec {
         type_id: "voice_changer",
         name: "Wavelyne Voice Changer",

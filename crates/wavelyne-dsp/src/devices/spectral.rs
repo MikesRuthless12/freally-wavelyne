@@ -27,9 +27,11 @@
 
 use crate::complex::Complex;
 use crate::device::{Block, Context, DeviceSpec, PitchSet, StockDevice, CHANNELS};
-use crate::devices::{DryPath, Params, Smoothed};
+use crate::devices::{usable_rate, DryPath, Narrowed, Params, Smoothed};
+use crate::filter::{Band, Svf};
 use crate::level;
 use crate::stft::{Stft, BINS, FRAME};
+use wavelyne_studio::pitch::live::{Live, LiveSettings};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Wavelyne Transient Split
@@ -995,16 +997,6 @@ mod harmony {
     pub(super) const COUNT: usize = MIX + 1;
 }
 
-/// ⛔ **`Wavelyne Harmony`'s frame** — § 2's *"a 4096-point phase-locked STFT at 1024 hop"*.
-///
-/// ⚠ Long on purpose: a harmoniser has to resolve the partials it is moving,
-/// and at 1024 two partials a semitone apart at the bottom of a bass land in
-/// one bin. The 85 ms of time smearing is what a harmoniser costs.
-const HARMONY_FRAME: usize = 4_096;
-
-/// How many bins that leaves below and including Nyquist.
-const HARMONY_BINS: usize = HARMONY_FRAME / 2 + 1;
-
 /// ⛔ **How many voices it can add.** § 2's *"Voices count"*; four is a full
 /// chord above the part that is already there.
 const HARMONY_VOICES: usize = 4;
@@ -1014,91 +1006,58 @@ const HARMONY_VOICES: usize = 4;
 /// without allocating.
 const HARMONY_HUMANIZE_MS: f64 = 50.0;
 
-/// ⛔ **How many cepstral bands hold the formants** — § 2's *"a 40-band
-/// cepstral envelope"*.
-///
-/// ▶ **The whole point of the envelope is that it does NOT move.** Shifting a
-/// voice up an octave moves its harmonics; if the formants go with them, a
-/// voice becomes a chipmunk. Dividing the spectrum by its own smooth envelope,
-/// shifting what is left and putting the envelope back leaves the resonances
-/// where the singer's throat put them.
-///
-/// ⚠ Forty quefrency bins at a 4096 frame is a resonance every ~600 Hz, which
-/// is coarse enough to miss the harmonics and fine enough to keep a vowel.
-const HARMONY_CEPSTRUM: usize = 40;
+/// ⛔ **The Low Cut's slope**: a Butterworth second order, so a harmony voice keeps nothing
+/// under the cutoff that the part's own low end would muddy.
+const HARMONY_LOW_CUT_Q: f64 = core::f64::consts::FRAC_1_SQRT_2;
 
-/// One voice of one channel — a phase vocoder with its own history.
+/// ⛔⛔ **One added voice: M6's TD-PSOLA, live** (`wavelyne_studio::pitch::live`) — the owner's
+/// choice of 2026-12-07 (`docs/legal/decisions-2026-12-07-m12.md` § 2).
+///
+/// ▶ The voice is cut into grains two of its periods long at its own pitch marks, and the grains
+/// are laid again one *wanted* period apart. Each grain keeps the throat's ringing it was cut
+/// with, so the formants stay where the singer put them with no envelope taken at all. ⛔ No
+/// spectrum is divided by its own envelope (Native Instruments' US 8,750,530 B2, to
+/// 2032-06-28): what the device did on its phase vocoder before.
 struct HarmonyVoice {
-    /// Its transform.
-    stft: Stft,
-    /// ⛔ The phase each bin had last frame, for the true-frequency estimate.
-    last_phase: Vec<f64>,
-    /// ⛔ The phase each synthesis bin has accumulated.
-    sum_phase: Vec<f64>,
-    /// Scratch: the analysis magnitudes.
-    magnitude: Vec<f64>,
-    /// Scratch: each bin's true frequency, in bins.
-    frequency: Vec<f64>,
-    /// Scratch: the shifted magnitudes.
-    shifted_magnitude: Vec<f64>,
-    /// Scratch: the analysis phase, for identity locking.
-    phase: Vec<f64>,
-    /// Scratch: the shifted phases.
-    shifted_phase: Vec<f64>,
-    /// Scratch: the smooth spectral envelope.
-    envelope: Vec<f64>,
-    /// Scratch for the cepstrum, which is a transform of its own.
-    cepstrum: Vec<Complex>,
-    /// ⛔⛔ **THIS VOICE'S OWN LATENESS**, § 2's `Humanize`.
+    /// Its engine, built at `prepare` at the host's rate.
+    engine: Live,
+    /// The block's input, carried to the engine and back, a channel each.
+    lanes: [Vec<f64>; CHANNELS],
+    /// ⛔⛔ **THIS VOICE'S OWN LATENESS**, § 2's `Humanize`, a ring a channel.
     ///
     /// ▶ **Four voices that arrive on the same sample are one voice with a
     /// thicker tone.** What makes a stacked harmony sound like people is that
     /// nobody is exactly together — a few milliseconds each way is the
     /// difference between a chorus and a chorus effect.
     ///
-    /// ⚠ Sized for the control's maximum at construction, so moving the knob
+    /// ⚠ Sized for the control's maximum at `prepare`, so moving the knob
     /// allocates nothing.
-    late: Vec<f64>,
-    /// Where that ring is.
+    late: [Vec<f64>; CHANNELS],
+    /// Where those rings are.
     late_cursor: usize,
 }
 
 impl HarmonyVoice {
-    /// A voice with everything allocated.
-    fn new() -> Self {
+    /// A voice with everything allocated for `sample_rate` and blocks of `max_block`.
+    fn new(sample_rate: f64, max_block: usize) -> Self {
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let frames = (HARMONY_HUMANIZE_MS * sample_rate / 1_000.0).ceil() as usize + 1;
+        #[allow(clippy::cast_possible_truncation)]
+        let engine = Live::new(sample_rate as f32);
         Self {
-            stft: Stft::with_frame(HARMONY_FRAME),
-            last_phase: vec![0.0; HARMONY_BINS],
-            sum_phase: vec![0.0; HARMONY_BINS],
-            magnitude: vec![0.0; HARMONY_BINS],
-            frequency: vec![0.0; HARMONY_BINS],
-            shifted_magnitude: vec![0.0; HARMONY_BINS],
-            phase: vec![0.0; HARMONY_BINS],
-            shifted_phase: vec![0.0; HARMONY_BINS],
-            envelope: vec![1.0; HARMONY_BINS],
-            cepstrum: vec![Complex::ZERO; HARMONY_FRAME],
-            // ⚠ At the gate rate this is 2 400 frames; a session at 192 kHz
-            // needs four times that, and `prepare` re-sizes it there.
-            late: vec![0.0; 1],
+            engine,
+            lanes: core::array::from_fn(|_| vec![0.0; max_block.max(1)]),
+            late: core::array::from_fn(|_| vec![0.0; frames]),
             late_cursor: 0,
         }
     }
 
-    /// ⛔ **Size the lateness ring for `sample_rate`.** Off the audio thread.
-    fn prepare(&mut self, sample_rate: f64) {
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let frames = (HARMONY_HUMANIZE_MS * sample_rate / 1_000.0).ceil() as usize;
-        self.late = vec![0.0; frames.max(1)];
-        self.late_cursor = 0;
-    }
-
-    /// Forget every frame it has seen.
+    /// Forget every sound it has held.
     fn reset(&mut self) {
-        self.stft.reset();
-        self.last_phase.fill(0.0);
-        self.sum_phase.fill(0.0);
-        self.envelope.fill(1.0);
-        self.late.fill(0.0);
+        self.engine.reset();
+        for ring in &mut self.late {
+            ring.fill(0.0);
+        }
         self.late_cursor = 0;
     }
 }
@@ -1107,60 +1066,47 @@ impl HarmonyVoice {
 pub(crate) struct Harmony {
     /// Its controls.
     params: Params,
-    /// Two channels of up to [`PLY_VOICES`] voices.
-    channels: Vec<Vec<HarmonyVoice>>,
+    /// Up to [`HARMONY_VOICES`] voices, each a live engine.
+    voices: Vec<HarmonyVoice>,
     /// ⛔ The chord it last chose, so a gate can ask what it read.
     chord: PitchSet,
-    /// ⛔⛔ **THE DRY SIGNAL, DELAYED BY WHAT THE TRANSFORM COSTS.**
+    /// ⛔⛔ **THE DRY SIGNAL, DELAYED BY WHAT THE ENGINE COSTS.**
     ///
-    /// ▶ **A wet path 4 096 samples late mixed against a dry path that is not
-    /// is a comb filter with a 4 096-sample tooth**, and at the default fifty
-    /// per cent it is at its worst. ⚠ It also makes the declared latency a
-    /// lie: the graph pulls the whole track 4 096 samples early to compensate,
-    /// and the dry half — which was never late — arrives early. The gate
-    /// suite's `every_device_declares_the_delay_it_actually_has` caught it by
-    /// finding the impulse peak at sample zero.
-    ///
-    /// ⚠ One line a channel, each with its own cursor: the two lanes are
-    /// walked one after the other, so a shared cursor would be advanced twice
-    /// per frame.
+    /// ▶ **A wet path a latency late mixed against a dry path that is not is a comb filter**,
+    /// and at the default fifty per cent it is at its worst. ⚠ It also makes the declared
+    /// latency a lie: the graph pulls the whole track early to compensate, and the dry half —
+    /// which was never late — arrives early. The gate suite's
+    /// `every_device_declares_the_delay_it_actually_has` caught it once by finding the impulse
+    /// peak at sample zero.
     dry: [DryPath; CHANNELS],
+    /// The voices' sum, a channel each, before the Low Cut.
+    wet: [Vec<f64>; CHANNELS],
+    /// ⛔ The Low Cut on the voices' sum: what is kept out of the harmony.
+    low_cut: [Svf; CHANNELS],
+    /// The cutoff the Low Cut was last set to, hertz.
+    low_cut_hz: f64,
     /// Dry to wet, smoothed.
     mix: Smoothed,
     /// The rate it was prepared at.
     sample_rate: f64,
-    /// ⛔ **The cepstrum's transform, planned** ([`crate::fft::Plan`]): its twiddles and bit
-    /// reversal tabled once, here, off the audio thread, and read by every voice — the
-    /// liftering runs two transforms a voice a hop, which [`crate::fft::transform`] would work
-    /// a `sin` and a `cos` out for at every stage and offset of each.
-    cepstrum_plan: crate::fft::Plan,
 }
 
 impl Harmony {
     /// A new one at its defaults.
     pub(crate) fn new(spec: &'static DeviceSpec) -> Self {
-        Self {
+        let mut device = Self {
             params: Params::new(spec),
-            channels: (0..CHANNELS)
-                .map(|_| (0..HARMONY_VOICES).map(|_| HarmonyVoice::new()).collect())
-                .collect(),
+            voices: Vec::new(),
             chord: PitchSet::new(),
-            dry: core::array::from_fn(|_| DryPath::delayed(HARMONY_FRAME)),
+            dry: core::array::from_fn(|_| DryPath::default()),
+            wet: core::array::from_fn(|_| Vec::new()),
+            low_cut: core::array::from_fn(|_| Svf::default()),
+            low_cut_hz: 0.0,
             mix: Smoothed::glide(1.0),
             sample_rate: 48_000.0,
-            cepstrum_plan: crate::fft::Plan::new(HARMONY_FRAME),
-        }
-    }
-
-    /// ⛔ **Wrap `phase` into `-π ..= π`.**
-    ///
-    /// ⚠ **The one line every phase vocoder gets wrong first.** A phase
-    /// difference that is not wrapped grows without bound and the frequency
-    /// estimate goes with it — the symptom is a shifted voice that drifts
-    /// sharp over a held note.
-    fn wrap(phase: f64) -> f64 {
-        let turns = (phase / core::f64::consts::TAU).round();
-        phase - turns * core::f64::consts::TAU
+        };
+        device.prepare(48_000.0, 512);
+        device
     }
 
     /// ⛔⛔ **THE CHORD TONES THIS BLOCK, AS MIDI NOTES.**
@@ -1182,120 +1128,15 @@ impl Harmony {
         context.sounding_within(source, (bars * 4).min(2))
     }
 
-    /// ⛔⛔ **WHICH BIN THE FUNDAMENTAL IS IN** — the harmonic product spectrum.
-    ///
-    /// ▶ **The loudest bin is NOT the fundamental, and assuming it is was this
-    /// device's first bug.** A sung vowel's loudest partial is whichever one
-    /// the formants favour: a voice on middle C with a resonance at 700 Hz is
-    /// loudest at its *third* harmonic, so a harmoniser reading the peak
-    /// decided the singer was an octave and a fifth higher than they were and
-    /// every shift after that was wrong by the same amount. It passed a pure
-    /// sine perfectly, which is exactly why it survived.
-    ///
-    /// ▶ **The harmonic product spectrum is the cheap, standard answer.**
-    /// Multiplying the spectrum by downsampled copies of itself makes every
-    /// harmonic reinforce the fundamental and nothing else; the peak of the
-    /// product is the note. ⚠ Four copies is enough for a voice and costs four
-    /// multiplies a bin.
-    ///
-    /// ⚠ Searched between 50 Hz and 1 kHz — the range a sung or played line
-    /// lives in. Outside it there is nothing to harmonise.
-    fn fundamental(magnitude: &[f64], bin_hz: f64, loudest: f64) -> Option<usize> {
-        const HARMONICS: usize = 4;
-        let low = (50.0 / bin_hz).ceil().max(1.0);
-        let high = 1_000.0 / bin_hz;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let first = low as usize;
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let last = (high as usize).min(HARMONY_BINS / HARMONICS);
-        if first >= last {
-            return None;
-        }
-        let mut best = None;
-        let mut product_peak = 0.0;
-        for bin in first..last {
-            let mut product = 1.0;
-            for harmonic in 1..=HARMONICS {
-                // ⚠ The neighbour as well as the bin, so a partial that landed
-                // between two bins still counts towards its own fundamental.
-                let at = bin * harmonic;
-                let here = magnitude[at]
-                    .max(magnitude[(at + 1).min(HARMONY_BINS - 1)])
-                    .max(magnitude[at.saturating_sub(1)]);
-                product *= here;
+    /// The Low Cut at its control, when the control moved. Never allocates.
+    fn aim_low_cut(&mut self) {
+        let hz = self.params.get(harmony::LOW_CUT);
+        if hz.to_bits() != self.low_cut_hz.to_bits() {
+            self.low_cut_hz = hz;
+            let band = Band::high_pass(hz, HARMONY_LOW_CUT_Q);
+            for filter in &mut self.low_cut {
+                filter.set(band, self.sample_rate);
             }
-            if product > product_peak {
-                product_peak = product;
-                best = Some(bin);
-            }
-        }
-        // ⚠ A product of nothing is not a pitch.
-        if product_peak <= 0.0 {
-            return None;
-        }
-        // ⛔⛔ **A CANDIDATE WITH NO ENERGY IN IT IS NOT A FUNDAMENTAL.**
-        //
-        // ▶ **A pure tone breaks the harmonic product spectrum**, and it broke
-        // this one: a sine has one partial, so every product is the product of
-        // one real number and three windowing skirts — tiny, and whichever
-        // skirt happened to be largest won. The device answered 85.4 where the
-        // note was 60.
-        //
-        // ⚠ So the candidate has to carry at least a twentieth of the loudest
-        // bin. A sung fundamental under a formant is around a fifth of the
-        // peak even when the resonance is nowhere near it; a leakage skirt is
-        // sixty decibels down. Below the bar, the loudest bin IS the answer,
-        // which is exactly right for a tone with one partial.
-        let credible = best.is_some_and(|bin| magnitude[bin] >= loudest * 0.05);
-        credible.then_some(best).flatten()
-    }
-
-    /// ⛔ **A smooth spectral envelope from the log magnitudes**, by liftering.
-    ///
-    /// ▶ § 2's *"40-band cepstral envelope"*. The cepstrum is the transform of
-    /// the log spectrum; its low quefrencies are the slow shape — the formants
-    /// — and its high ones are the harmonic comb. Keeping the first
-    /// [`HARMONY_CEPSTRUM`] and transforming back leaves the shape without the comb.
-    ///
-    /// ⚠ Both transforms through `plan` ([`Harmony::cepstrum_plan`], made with the device): the
-    /// audio thread works out no twiddle. Agrees with [`crate::fft::transform`] to rounding
-    /// (`the_planned_cepstrum_is_the_worked_out_one`).
-    fn envelope_of(
-        plan: &crate::fft::Plan,
-        magnitude: &[f64],
-        cepstrum: &mut [Complex],
-        envelope: &mut [f64],
-    ) {
-        // ⚠ The log spectrum, mirrored, so the cepstrum is real: each logarithm taken once, for
-        // the bins up to Nyquist, and the mirror copied from them.
-        for (bin, slot) in cepstrum.iter_mut().enumerate().take(HARMONY_BINS) {
-            let value = magnitude.get(bin).copied().unwrap_or(0.0).max(1e-12);
-            *slot = Complex::new(value.ln(), 0.0);
-        }
-        // Bin `HARMONY_BINS + j` is bin `HARMONY_FRAME − HARMONY_BINS − j`: 2047 down to 1.
-        let (low, high) = cepstrum.split_at_mut(HARMONY_BINS.min(cepstrum.len()));
-        for (slot, mirror) in high
-            .iter_mut()
-            .zip(low.iter().take(HARMONY_BINS - 1).skip(1).rev())
-        {
-            *slot = *mirror;
-        }
-        plan.forward(cepstrum);
-        // ⛔ **The lifter.** Everything above the cut is the harmonic comb.
-        for (bin, slot) in cepstrum.iter_mut().enumerate() {
-            let quefrency = bin.min(HARMONY_FRAME - bin);
-            if quefrency > HARMONY_CEPSTRUM {
-                *slot = Complex::ZERO;
-            }
-        }
-        plan.forward(cepstrum);
-        // ⚠ A forward transform twice is the inverse up to a scale and a
-        // reversal; the scale is what matters here and the reversal does not,
-        // because the log spectrum is symmetric.
-        #[allow(clippy::cast_precision_loss)]
-        let scale = 1.0 / HARMONY_FRAME as f64;
-        for bin in 0..HARMONY_BINS {
-            envelope[bin] = (cepstrum[bin].re * scale).exp().max(1e-12);
         }
     }
 }
@@ -1305,19 +1146,23 @@ impl StockDevice for Harmony {
         self.params.spec()
     }
 
-    fn prepare(&mut self, sample_rate: f64, _max_block: usize) {
-        self.sample_rate = sample_rate;
-        for channel in &mut self.channels {
-            for voice in channel.iter_mut() {
-                voice.prepare(sample_rate);
-                voice.reset();
-            }
-        }
+    fn prepare(&mut self, sample_rate: f64, max_block: usize) {
+        let rate = usable_rate(sample_rate);
+        self.sample_rate = rate;
+        self.voices = (0..HARMONY_VOICES)
+            .map(|_| HarmonyVoice::new(rate, max_block))
+            .collect();
+        let latency = self.voices[0].engine.latency();
         for path in &mut self.dry {
-            path.reset();
+            path.prepare(latency + 1);
+            path.set_delay(latency);
         }
-        self.mix.prepare(sample_rate);
+        self.wet = core::array::from_fn(|_| vec![0.0; max_block.max(1)]);
+        self.low_cut_hz = f64::NAN;
+        self.aim_low_cut();
+        self.mix.prepare(rate);
         self.settle();
+        self.reset();
     }
 
     fn settle(&mut self) {
@@ -1333,26 +1178,28 @@ impl StockDevice for Harmony {
     }
 
     fn latency_samples(&self) -> u32 {
-        // ⛔ § 2: *"latency fixed at 4096 samples"*.
-        #[allow(clippy::cast_possible_truncation)]
-        let samples = HARMONY_FRAME as u32;
-        samples
+        // ⛔ The live engine's own, fixed at the rate: its marks are found a trail behind the
+        // newest sample, and every grain is laid a latency after the voice it was cut from.
+        self.voices.first().map_or(0, |voice| {
+            u32::try_from(voice.engine.latency()).unwrap_or(u32::MAX)
+        })
     }
 
     fn reset(&mut self) {
-        for channel in &mut self.channels {
-            for voice in channel.iter_mut() {
-                voice.reset();
-            }
+        for voice in &mut self.voices {
+            voice.reset();
         }
         for path in &mut self.dry {
             path.reset();
+        }
+        for filter in &mut self.low_cut {
+            filter.reset();
         }
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
         let frames = block.frames();
-        if frames == 0 {
+        if frames == 0 || self.voices.is_empty() {
             return;
         }
 
@@ -1360,27 +1207,19 @@ impl StockDevice for Harmony {
         self.chord = chord;
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let voices = (self.params.get(harmony::VOICES) as usize).clamp(1, HARMONY_VOICES);
-        let formant_cents = self.params.get(harmony::FORMANT);
+        #[allow(clippy::cast_possible_truncation)]
+        let formant_semitones = (self.params.get(harmony::FORMANT) / 100.0) as f32;
         let spread_cents = self.params.get(harmony::SPREAD);
-        let low_cut = self.params.get(harmony::LOW_CUT);
         let humanize_ms = self.params.get(harmony::HUMANIZE);
         let pan = self.params.get(harmony::PAN) / 100.0;
         self.mix.set(self.params.get(harmony::MIX) / 100.0);
-        // ⛔ Per SAMPLE (CRD16) — see `TransientSplit::process`.
-        let mix_from = self.mix;
+        self.aim_low_cut();
 
-        #[allow(clippy::cast_precision_loss)]
-        let hop = (HARMONY_FRAME / 4) as f64;
-        #[allow(clippy::cast_precision_loss)]
-        let bin_hz = self.sample_rate / HARMONY_FRAME as f64;
-        let expected = core::f64::consts::TAU * hop / HARMONY_FRAME as f64;
-
-        // ⛔ **Each voice's lateness and place in the image, once a block.**
-        // ⚠ Both depend on the voice and the controls alone — a `pan_gains`
-        // (a `sin` and a `cos`) and a lateness were solved per voice per
-        // sample, twice over, for numbers that cannot move inside a block.
+        // ⛔ **Each voice's lateness, place in the image and detune, once a block** — each
+        // depends on the voice and the controls alone.
         let mut lateness = [0_usize; HARMONY_VOICES];
         let mut placed = [(0.0_f64, 0.0_f64); HARMONY_VOICES];
+        let mut detune = [0.0_f64; HARMONY_VOICES];
         for voice in 0..voices {
             #[allow(
                 clippy::cast_possible_truncation,
@@ -1392,261 +1231,92 @@ impl StockDevice for Harmony {
                     * ((voice + 1) as f64 / voices as f64))
                     as usize;
             }
-            // ⛔ **Panned across the image**, § 2's `Voice Pan`. ⚠ The voices
-            // alternate sides so two of them do not pile up.
+            // ⛔ **Panned across the image**, § 2's `Voice Pan`, and detuned across the Spread.
+            // ⚠ The voices alternate sides so two of them do not pile up.
             #[allow(clippy::cast_precision_loss)]
-            let place = if voices > 1 {
-                (voice as f64 / (voices as f64 - 1.0) - 0.5) * 2.0 * pan
+            let across = if voices > 1 {
+                voice as f64 / (voices as f64 - 1.0) - 0.5
             } else {
                 0.0
             };
-            placed[voice] = level::pan_gains(place);
+            placed[voice] = level::pan_gains(if voices > 1 { across * 2.0 * pan } else { 0.0 });
+            detune[voice] = across * spread_cents;
         }
 
-        let plan = &self.cepstrum_plan;
-        let [left, right] = &mut block.lanes;
-        for (channel, lane) in [&mut *left, &mut *right].into_iter().enumerate() {
-            let mut mix_ramp = mix_from;
-            for index in 0..frames {
-                let mix = mix_ramp.advance();
-                let dry = lane[index];
-                let mut wet = 0.0;
-
-                for voice in 0..voices {
-                    // ⚠ The ratio is decided per frame, not per sample; it is
-                    // read inside the closure from what the analysis found.
-                    let Some(state) = self
-                        .channels
-                        .get_mut(channel)
-                        .and_then(|channel| channel.get_mut(voice))
-                    else {
-                        continue;
-                    };
-                    let magnitude = &mut state.magnitude;
-                    let frequency = &mut state.frequency;
-                    let shifted_magnitude = &mut state.shifted_magnitude;
-                    let phase_of = &mut state.phase;
-                    let shifted_phase = &mut state.shifted_phase;
-                    let last_phase = &mut state.last_phase;
-                    let sum_phase = &mut state.sum_phase;
-                    let envelope = &mut state.envelope;
-                    let cepstrum = &mut state.cepstrum;
-                    let params = &self.params;
-
-                    let out = state.stft.process(dry, &mut |spectrum: &mut [Complex]| {
-                        // ⛔ **Analysis: magnitude and TRUE frequency.**
-                        let mut loudest = 0.0;
-                        let mut loudest_bin = 0;
-                        for bin in 0..HARMONY_BINS {
-                            let real = spectrum[bin].re;
-                            let imaginary = spectrum[bin].im;
-                            let size = real.hypot(imaginary);
-                            let phase = imaginary.atan2(real);
-                            #[allow(clippy::cast_precision_loss)]
-                            let drift =
-                                Harmony::wrap(phase - last_phase[bin] - bin as f64 * expected);
-                            last_phase[bin] = phase;
-                            phase_of[bin] = phase;
-                            magnitude[bin] = size;
-                            // ⛔ **In bins**, so a shift is a multiplication.
-                            #[allow(clippy::cast_precision_loss)]
-                            {
-                                frequency[bin] = bin as f64
-                                    + drift * HARMONY_FRAME as f64 / (core::f64::consts::TAU * hop);
-                            }
-                            if size > loudest {
-                                loudest = size;
-                                loudest_bin = bin;
-                            }
-                        }
-
-                        // ⛔ **The formant envelope, taken BEFORE the shift.**
-                        Harmony::envelope_of(plan, magnitude, cepstrum, envelope);
-
-                        // ⛔ **What the part is playing.** The fundamental is
-                        // found by the harmonic product spectrum — see
-                        // `Harmony::fundamental` for why the loudest bin is not it
-                        // — and then read at that bin's TRUE frequency, which
-                        // is accurate to a fraction of a cent where a bin
-                        // centre is four hundred.
-                        let root =
-                            Harmony::fundamental(magnitude, bin_hz, loudest).unwrap_or(loudest_bin);
-                        #[allow(clippy::cast_precision_loss)]
-                        let played_hz = frequency[root].max(0.0) * bin_hz;
-                        let played_note = if played_hz > 20.0 {
-                            69.0 + 12.0 * (played_hz / 440.0).log2()
-                        } else {
-                            0.0
-                        };
-
-                        // ⛔ **The target, and the ratio that reaches it.**
-                        #[allow(clippy::cast_precision_loss)]
-                        let detune = if voices > 1 {
-                            (voice as f64 / (voices as f64 - 1.0) - 0.5) * spread_cents
-                        } else {
-                            0.0
-                        };
-                        let ratio = match harmony_target(params, voice, chord, played_note) {
-                            Some(note) if played_hz > 20.0 => {
-                                ((note + detune / 100.0 - played_note) / 12.0).exp2()
-                            }
-                            _ => 1.0,
-                        };
-
-                        // ⛔⛔ **THE SHIFT, PEAK BY PEAK — THIS IS THE
-                        // "PHASE-LOCKED" IN § 2.**
-                        //
-                        // ▶ **Moving bins one at a time smears the spectrum.**
-                        // A source bin rarely lands on a destination bin, so
-                        // its energy has to be split between two — which is a
-                        // low-pass filter applied to the *shape* of every
-                        // peak. It flattens the resonances a little, and the
-                        // measured formant centroid moved 13 % across an
-                        // octave where § 2 allows 2 %.
-                        //
-                        // ▶ **A partial is a peak and its skirts, and it moves
-                        // as one.** Each peak's whole region is translated
-                        // rigidly, so the peak keeps its exact shape; the
-                        // region's phases are rebuilt from the peak's — the published
-                        // identity phase locking — which is what keeps
-                        // the partial coherent instead of letting its own
-                        // skirts beat against it.
-                        shifted_magnitude.fill(0.0);
-                        shifted_phase.fill(0.0);
-
-                        // ⚠ A peak is louder than its four neighbours. Two each
-                        // side rather than one: a Hann mainlobe is four bins
-                        // wide, so a one-bin test finds two peaks per partial.
-                        let mut previous_peak: Option<usize> = None;
-                        for bin in 2..HARMONY_BINS - 2 {
-                            let size = magnitude[bin];
-                            if size <= 0.0
-                                || size < magnitude[bin - 1]
-                                || size < magnitude[bin + 1]
-                                || size < magnitude[bin - 2]
-                                || size < magnitude[bin + 2]
-                            {
-                                continue;
-                            }
-                            #[allow(clippy::cast_precision_loss)]
-                            let hz = bin as f64 * bin_hz;
-                            if hz < low_cut {
-                                previous_peak = Some(bin);
-                                continue;
-                            }
-
-                            // ⚠ The region reaches halfway to each neighbour.
-                            let lower = previous_peak.map_or(0, |last| last.midpoint(bin) + 1);
-                            let mut upper = HARMONY_BINS - 1;
-                            for ahead in bin + 1..HARMONY_BINS - 2 {
-                                let size = magnitude[ahead];
-                                if size >= magnitude[ahead - 1]
-                                    && size >= magnitude[ahead + 1]
-                                    && size >= magnitude[ahead - 2]
-                                    && size >= magnitude[ahead + 2]
-                                    && size > 0.0
-                                {
-                                    upper = bin.midpoint(ahead);
-                                    break;
-                                }
-                            }
-                            previous_peak = Some(bin);
-
-                            // ⛔ **The peak's own phase advance**, at the true
-                            // frequency it was measured at, times the ratio.
-                            #[allow(clippy::cast_precision_loss)]
-                            let advance = frequency[bin] * ratio * core::f64::consts::TAU * hop
-                                / HARMONY_FRAME as f64;
-                            #[allow(
-                                clippy::cast_possible_truncation,
-                                clippy::cast_sign_loss,
-                                clippy::cast_precision_loss
-                            )]
-                            let landing = (bin as f64 * ratio).round() as usize;
-                            if landing >= HARMONY_BINS {
-                                continue;
-                            }
-                            sum_phase[landing] = Harmony::wrap(sum_phase[landing] + advance);
-                            let locked = sum_phase[landing];
-
-                            for source in lower..=upper.min(HARMONY_BINS - 1) {
-                                let offset = source as isize - bin as isize;
-                                let into = landing as isize + offset;
-                                if into < 0 || into as usize >= HARMONY_BINS {
-                                    continue;
-                                }
-                                #[allow(clippy::cast_sign_loss)]
-                                let into = into as usize;
-                                // ⛔ **Flattened before the move, re-shaped
-                                // after** — the formants stay where the throat
-                                // put them rather than moving with the
-                                // harmonics.
-                                let flat = magnitude[source] / envelope[source];
-                                shifted_magnitude[into] += flat;
-                                // ⚠ **Identity locking**: the skirt keeps its
-                                // phase relationship to its own peak.
-                                shifted_phase[into] =
-                                    Harmony::wrap(locked + (phase_of[source] - phase_of[bin]));
-                            }
-                        }
-
-                        // ⛔ **Synthesis: the envelope goes back on.**
-                        let formant = (formant_cents / 1_200.0).exp2();
-                        for bin in 0..HARMONY_BINS {
-                            // ⚠ The envelope is read at a shifted place when the
-                            // producer moves the formants, and at the same place
-                            // when they do not.
-                            #[allow(
-                                clippy::cast_possible_truncation,
-                                clippy::cast_sign_loss,
-                                clippy::cast_precision_loss
-                            )]
-                            let from =
-                                ((bin as f64 / formant).round() as usize).min(HARMONY_BINS - 1);
-                            let size = shifted_magnitude[bin] * envelope[from];
-                            spectrum[bin] = Complex::new(
-                                size * shifted_phase[bin].cos(),
-                                size * shifted_phase[bin].sin(),
-                            );
-                        }
-                        Stft::mirror(spectrum);
-                    });
-
-                    // ⛔⛔ **HELD BACK BY ITS OWN FEW MILLISECONDS.**
-                    //
-                    // ⚠ **Written then read at the same cursor**, so a lateness
-                    // of zero is the sample that just arrived and nothing is
-                    // delayed by a buffer nobody asked for.
-                    let room = state.late.len();
-                    let behind = lateness[voice].min(room.saturating_sub(1));
-                    let read = (state.late_cursor + room - behind) % room;
-                    let out = if behind == 0 {
-                        state.late[state.late_cursor] = out;
-                        state.late_cursor = (state.late_cursor + 1) % room;
-                        out
-                    } else {
-                        let heard = state.late[read];
-                        state.late[state.late_cursor] = out;
-                        state.late_cursor = (state.late_cursor + 1) % room;
-                        heard
-                    };
-
-                    // ⚠ Placed once a block — see `placed` above.
-                    let (voice_left, voice_right) = placed[voice];
-                    wet += out
-                        * if channel == 0 {
-                            voice_left
-                        } else {
-                            voice_right
-                        };
-                }
-
-                // ⛔ **Exactly `PLY_FRAME` frames ago** — the transform's own
-                // delay, and the one the graph is compensating for.
-                let aligned = self.dry[channel].tick(dry);
-                lane[index] = aligned + (wet - aligned) * mix;
+        let piece = self.wet[0].len().min(self.voices[0].lanes[0].len()).max(1);
+        let params = &self.params;
+        let mut start = 0;
+        while start < frames {
+            let end = (start + piece).min(frames);
+            let length = end - start;
+            for sum in &mut self.wet {
+                sum[..length].fill(0.0);
             }
-            self.mix = mix_ramp;
+            for (index, voice) in self.voices.iter_mut().enumerate().take(voices) {
+                // ⛔ **What this voice sings**: the chord tone it is given against the pitch the
+                // engine heard, in hertz — or what was heard, moved by nothing, with no chord.
+                let detuned = detune[index];
+                let mut steer = |heard: f32, _at: u64| -> f32 {
+                    let played = 69.0 + 12.0 * (f64::from(heard) / 440.0).log2();
+                    match harmony_target(params, index, chord, played) {
+                        #[allow(clippy::cast_possible_truncation)]
+                        Some(note) if heard > 20.0 => {
+                            (440.0 * ((note + detuned / 100.0 - 69.0) / 12.0).exp2()) as f32
+                        }
+                        _ => heard,
+                    }
+                };
+                voice.engine.set(&LiveSettings {
+                    formant_semitones,
+                    link: false,
+                });
+                for (lane, input) in voice.lanes.iter_mut().zip(block.lanes.iter()) {
+                    for (slot, x) in lane[..length].iter_mut().zip(&input[start..end]) {
+                        *slot = if x.is_finite() { *x } else { 0.0 };
+                    }
+                }
+                let [left, right] = &mut voice.lanes;
+                let engine = &mut voice.engine;
+                let mut narrowed = Narrowed::new();
+                narrowed.run(&mut left[..length], &mut right[..length], |left, right| {
+                    engine.process(left, right, &mut steer);
+                });
+
+                // ⛔⛔ **HELD BACK BY ITS OWN FEW MILLISECONDS**, then placed in the image.
+                // ⚠ Written then read at the same cursor, so a lateness of zero is the sample
+                // that just arrived and nothing is delayed by a buffer nobody asked for.
+                let room = voice.late[0].len();
+                let behind = lateness[index].min(room.saturating_sub(1));
+                let (voice_left, voice_right) = placed[index];
+                for at in 0..length {
+                    let cursor = voice.late_cursor;
+                    let read = (cursor + room - behind) % room;
+                    for (channel, gain) in [voice_left, voice_right].into_iter().enumerate() {
+                        let ring = &mut voice.late[channel];
+                        ring[cursor] = voice.lanes[channel][at];
+                        self.wet[channel][at] += ring[read] * gain;
+                    }
+                    voice.late_cursor = (cursor + 1) % room;
+                }
+            }
+
+            // ⛔ **Exactly a latency ago** — the engine's own delay, the one the graph is
+            // compensating for — against the voices' sum under the Low Cut.
+            for (channel, lane) in block.lanes.iter_mut().enumerate() {
+                let mut mix_ramp = self.mix;
+                for at in 0..length {
+                    let mix = mix_ramp.advance();
+                    let input = lane[start + at];
+                    let aligned =
+                        self.dry[channel].tick(if input.is_finite() { input } else { 0.0 });
+                    let wet = self.low_cut[channel].process(self.wet[channel][at]);
+                    lane[start + at] = aligned + (wet - aligned) * mix;
+                }
+                if channel + 1 == CHANNELS {
+                    self.mix = mix_ramp;
+                }
+            }
+            start = end;
         }
     }
 }
@@ -2468,11 +2138,51 @@ mod tests {
         }
     }
 
+    /// ⛔⛔ **`Wavelyne Harmony` runs on M6's live TD-PSOLA** — the owner's choice of
+    /// 2026-12-07 (`docs/legal/decisions-2026-12-07-m12.md` § 2, US 8,750,530 B2): no frame, no
+    /// spectrum, no envelope divided out. It declares the live engine's latency, and a voice the
+    /// chord moves by nothing (no track nominated, an octave of nothing) comes out as the input
+    /// a latency late. ⚠ Red before the change: a 4,096-sample phase vocoder, whose
+    /// resynthesis is never the input.
     #[test]
-    fn harmony_declares_exactly_four_thousand_and_ninety_six_samples() {
-        // ⛔ § 2: *"latency fixed at 4096 samples"*.
+    fn harmony_runs_on_the_live_td_psola_engine() {
         let device = registry::build("harmony", GATE_RATE, 512).expect("built");
-        assert_eq!(device.latency_samples(), 4_096);
+        #[allow(clippy::cast_possible_truncation)]
+        let latency = wavelyne_studio::pitch::live::Live::latency_of(
+            GATE_RATE as f32,
+            wavelyne_studio::pitch::live::Latency::Normal,
+        );
+        assert_eq!(device.latency_samples() as usize, latency);
+
+        let mut device = registry::build("harmony", GATE_RATE, 512).expect("built");
+        device.set_param(harmony::SOURCE, 1.0);
+        device.set_param(harmony::VOICES, 1.0);
+        device.set_param(harmony::MIX, 100.0);
+        device.set_param(harmony::LOW_CUT, 20.0);
+        let silent = [PitchSet::new(), PitchSet::new()];
+        let signal = voiced(60.0, 1 << 16);
+        let out = harmonised(device.as_mut(), &signal, &silent);
+        // ⚠ The one voice sits in the middle of the image (its pan's gain) under the Low Cut, so
+        // the input is put through the same two before it is compared; past the engine's first
+        // voiced run, where it fades in.
+        let (centre, _) = level::pan_gains(0.0);
+        let mut low_cut = Svf::new(
+            Band::high_pass(20.0, core::f64::consts::FRAC_1_SQRT_2),
+            GATE_RATE,
+        );
+        let expected: Vec<f64> = core::iter::repeat_n(0.0, latency)
+            .chain(signal.iter().copied())
+            .take(out.len())
+            .map(|x| low_cut.process(x * centre))
+            .collect();
+        let mut worst = 0.0_f64;
+        for at in 8_192 + latency..out.len() {
+            worst = worst.max((out[at] - expected[at]).abs());
+        }
+        assert!(
+            worst < 1e-5,
+            "a voice moved by nothing came out {worst:.6} away from its input"
+        );
     }
 
     #[test]
@@ -2655,83 +2365,10 @@ mod tests {
         );
     }
 
-    /// A voiced line's magnitude spectrum at Harmony's frame: partials every 220 Hz under the two
-    /// resonances [`voiced`] has, over a floor.
-    #[allow(clippy::cast_precision_loss)]
-    fn formant_comb() -> Vec<f64> {
-        (0..HARMONY_BINS)
-            .map(|bin| {
-                let hz = bin as f64 * GATE_RATE / HARMONY_FRAME as f64;
-                let shape = 1.0 / (1.0 + ((hz - 700.0) / 200.0).powi(2))
-                    + 0.7 / (1.0 + ((hz - 1_200.0) / 250.0).powi(2));
-                let along = (hz / 220.0).fract();
-                let comb = (-(along.min(1.0 - along) * 220.0 / 40.0).powi(2)).exp();
-                shape * comb + 1e-6
-            })
-            .collect()
-    }
-
-    /// ⛔ **The envelope as it was worked out before the plan** — [`crate::fft::transform`]
-    /// twice, every logarithm taken for every bin: the yardstick the planned
-    /// [`Harmony::envelope_of`] is held to, and timed against.
-    fn worked_out_envelope(magnitude: &[f64], cepstrum: &mut [Complex], envelope: &mut [f64]) {
-        for (bin, slot) in cepstrum.iter_mut().enumerate() {
-            let from = if bin < HARMONY_BINS {
-                bin
-            } else {
-                HARMONY_FRAME - bin
-            };
-            *slot = Complex::new(magnitude[from].max(1e-12).ln(), 0.0);
-        }
-        crate::fft::transform(cepstrum);
-        for (bin, slot) in cepstrum.iter_mut().enumerate() {
-            if bin.min(HARMONY_FRAME - bin) > HARMONY_CEPSTRUM {
-                *slot = Complex::ZERO;
-            }
-        }
-        crate::fft::transform(cepstrum);
-        #[allow(clippy::cast_precision_loss)]
-        let scale = 1.0 / HARMONY_FRAME as f64;
-        for (value, slot) in envelope.iter_mut().zip(cepstrum.iter()) {
-            *value = (slot.re * scale).exp().max(1e-12);
-        }
-    }
-
-    #[test]
-    fn the_planned_cepstrum_is_the_worked_out_one() {
-        // ⛔ The formant envelope through the device's planned transform (its tables made with
-        // the device, never on the audio thread) is the one the worked-out transform gave, to
-        // rounding: the formants stay where they were.
-        let magnitude = formant_comb();
-        let plan = crate::fft::Plan::new(HARMONY_FRAME);
-        let mut cepstrum = vec![Complex::ZERO; HARMONY_FRAME];
-        let (mut planned, mut worked) = (vec![0.0; HARMONY_BINS], vec![0.0; HARMONY_BINS]);
-        Harmony::envelope_of(&plan, &magnitude, &mut cepstrum, &mut planned);
-        worked_out_envelope(&magnitude, &mut cepstrum, &mut worked);
-        for (bin, (planned, worked)) in planned.iter().zip(&worked).enumerate() {
-            assert!(
-                ((planned - worked) / worked).abs() < 1e-9,
-                "bin {bin}: {planned} against {worked}"
-            );
-        }
-        // And it is an envelope: the 700 Hz resonance stands over the top of the band.
-        let at = |hz: f64| {
-            #[allow(
-                clippy::cast_possible_truncation,
-                clippy::cast_sign_loss,
-                clippy::cast_precision_loss
-            )]
-            let bin = (hz * HARMONY_FRAME as f64 / GATE_RATE).round() as usize;
-            planned[bin]
-        };
-        assert!(at(700.0) > 10.0 * at(8_000.0));
-    }
-
     /// ⚠ **What `Wavelyne Harmony` costs a block**, printed (`--ignored --nocapture`): four
     /// voices on a voiced line under a chord, both channels, per 128-frame block at 48 kHz, the
     /// least of three passes over four seconds (the machine's load moves the figure; the least
-    /// pass is the device). The integration follow-ups' yardstick for the cepstrum's planned
-    /// transform, run before and after on the same machine back to back.
+    /// pass is the device). On the live TD-PSOLA engine since 2026-12-07, one engine a voice.
     #[test]
     #[ignore = "a measurement, read by hand"]
     #[allow(clippy::cast_precision_loss)]
@@ -2770,34 +2407,6 @@ mod tests {
         println!(
             "Wavelyne Harmony, four voices: {per_block:.1} µs a block ({:.1} % of it)",
             100.0 * per_block / block_us
-        );
-        // ⚠ The cepstrum alone, the worked-out transform against the planned one, interleaved
-        // in one run so the machine's load moves both alike: the least of five rounds of 200.
-        let magnitude = formant_comb();
-        let plan = crate::fft::Plan::new(HARMONY_FRAME);
-        let mut cepstrum = vec![Complex::ZERO; HARMONY_FRAME];
-        let mut envelope = vec![0.0; HARMONY_BINS];
-        let (mut worked, mut planned) = (f64::INFINITY, f64::INFINITY);
-        for _ in 0..5 {
-            let started = std::time::Instant::now();
-            for _ in 0..200 {
-                worked_out_envelope(&magnitude, &mut cepstrum, &mut envelope);
-            }
-            worked = worked.min(started.elapsed().as_secs_f64());
-            let started = std::time::Instant::now();
-            for _ in 0..200 {
-                Harmony::envelope_of(&plan, &magnitude, &mut cepstrum, &mut envelope);
-            }
-            planned = planned.min(started.elapsed().as_secs_f64());
-        }
-        let per = |seconds: f64| seconds * 1e6 / 200.0;
-        println!(
-            "one voice's cepstrum a hop: {:.1} µs worked out, {:.1} µs planned ({:.2}×); \
-             eight voices a hop at 1,024: {:.1} µs a 128-frame block saved",
-            per(worked),
-            per(planned),
-            worked / planned,
-            8.0 * (per(worked) - per(planned)) * BLOCK as f64 / 1_024.0
         );
     }
 }

@@ -19,6 +19,11 @@ verified but not published.
   multiplied by it, with a fixed brightening tilt; it never reads this oscillator's own envelope. A
   patent in force covers dividing a sound by its own envelope and multiplying by another's, which
   is what Vocode did before. On a voice-like source it sounds within about 3 dB of the old one.
+- **Wavelyne Harmony sings on the live pitch engine** that Wavelyne Voice Changer uses: each added
+  voice is the singer's own voice, cut at its pitch periods and laid again at the chord tone, so the
+  formants stay put by themselves. It lands as close to the chord tone as before (within 3 cents),
+  costs about a third of what it did, and is 41 ms late instead of 85 ms. The Octaves set reaches
+  two octaves up at most.
 - **Wavelyne Sub's *Sub 2 Light* is retired** (a patent in force leans on it); a project saved on it
   opens on *Balanced*, and its automation lanes read across.
 - **Wavelyne Echo Reverb's *Warp* is retired**: each mode keeps fixed line lengths.
