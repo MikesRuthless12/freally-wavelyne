@@ -43,7 +43,7 @@ const LEVELS = join(HERE, 'wavetable', 'levels.json');
 const LEVELLING = join(HERE, 'wavetable', 'levelling.json');
 
 /** The library pin every library-sourced preset names. */
-export const LIBRARY_TAG = 'shared-v31';
+export const LIBRARY_TAG = 'in-tree'; // wavelyne_dsp::factory::LIBRARY_IN_TREE
 /** Where an instrument's presets are measured to (`gate::INSTRUMENT_LUFS`). */
 const TARGET_LUFS = -18;
 /** Where a one-shot's sample peak is set (`gate::PERCUSSIVE_PEAK_DB`), dBFS. */

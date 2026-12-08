@@ -47,7 +47,8 @@
 //!
 //! ## ⛔ Where the sounds come from (THE FLAGSHIP STANDARD rule 5)
 //!
-//! `provenance` is `midi-master-library@<tag>` (MIDI Master's library, pinned) or
+//! `provenance` is `midi-master-library@<tag>` (MIDI Master's library: since its crates came
+//! into this workspace, [`LIBRARY_IN_TREE`]) or
 //! `code:<generator>` (made here). Nothing else passes [`gate::provenance`] — no outside sample,
 //! impulse response, wavetable or preset, whatever its licence.
 //!
@@ -633,9 +634,38 @@ pub fn library(id: &str) -> Option<&'static Library> {
     libraries().iter().find(|library| library.id == id)
 }
 
+/// ⛔ **The library a library-sourced preset names**: Freally MIDI Master's instrument library,
+/// whose crates are in this workspace since 2026-12-04 (`crates/midi-master/library`). It was
+/// once a tag of MIDI Master's own repository (`shared-v31` for Wavelyne Wavetable's library);
+/// that repository is private and is to go once its work is all here, so a preset names the
+/// library it is built against, in this tree (the legal check of 2026-12-07, c12).
+pub const LIBRARY_IN_TREE: &str = "in-tree";
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ c12 (the legal check of 2026-12-07): every library-sourced preset names the library in
+    /// this tree, never a tag of a repository the public can't read.
+    #[test]
+    fn a_library_preset_names_the_library_in_this_tree() {
+        let mut stale = Vec::new();
+        for library in load().expect("every built-in library parses") {
+            for preset in &library.presets {
+                if let Some(tag) = preset.provenance.strip_prefix("midi-master-library@") {
+                    if tag != LIBRARY_IN_TREE {
+                        stale.push(format!("{} · {}: {tag}", library.id, preset.name));
+                    }
+                }
+            }
+        }
+        assert!(
+            stale.is_empty(),
+            "{} preset(s) name another library: {:?}",
+            stale.len(),
+            &stale[..stale.len().min(3)]
+        );
+    }
 
     #[test]
     fn every_built_in_library_parses_and_every_value_is_in_range() {
