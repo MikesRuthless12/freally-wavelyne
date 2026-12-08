@@ -59,6 +59,14 @@
 </nav>
 <div class="releases"><article class="release release--latest" id="unreleased">
 <h2 class="release__head" data-i18n-html="changelog.69c6a54708de"><span class="release__meta"><span class="release__ver">Unreleased</span></span></h2>
+<h3 id="unreleased-legal-phases-m12-m14-checked-before-their-closeout-2026-12-07-the-owner-s-choice" data-i18n-html="changelog.6a0961d04f4c">Legal: Phases M12–M14 checked before their closeout (2026-12-07, the owner's choices)</h3>
+<ul>
+<li data-i18n-html="changelog.21d4b61aebc8"><strong>Wavelyne Wavetable's Vocode is a classic channel vocoder.</strong> The other oscillator's sound is measured in 32 overlapping channels from 80 Hz to 16 kHz, and each channel of this oscillator is multiplied by it, with a fixed brightening tilt; it never reads this oscillator's own envelope. A patent in force covers dividing a sound by its own envelope and multiplying by another's, which is what Vocode did before. On a voice-like source it sounds within about 3 dB of the old one.</li>
+<li data-i18n-html="changelog.b253ec66aa81"><strong>Wavelyne Harmony sings on the live pitch engine</strong> that Wavelyne Voice Changer uses: each added voice is the singer's own voice, cut at its pitch periods and laid again at the chord tone, so the formants stay put by themselves. It lands as close to the chord tone as before (within 3 cents), costs about a third of what it did, and is 41 ms late instead of 85 ms. The Octaves set reaches two octaves up at most.</li>
+<li data-i18n-html="changelog.bb65459b289b"><strong>Wavelyne Sub's Sub 2 Light is retired</strong> (a patent in force leans on it); a project saved on it opens on <em>Balanced</em>, and its automation lanes read across.</li>
+<li data-i18n-html="changelog.1c9f3c831f00"><strong>Wavelyne Echo Reverb's Warp is retired</strong>: each mode keeps fixed line lengths.</li>
+<li data-i18n-html="changelog.7f2a21151bbd">The record: <code>docs/legal/decisions-2026-12-07-m12.md</code>.</li>
+</ul>
 <h3 id="unreleased-legal-the-next-two-phases-checked-before-their-code-2026-12-07" data-i18n-html="changelog.5ad088562d42">Legal: the next two phases checked before their code (2026-12-07)</h3>
 <ul>
 <li data-i18n-html="changelog.f26d92d17a86"><strong>Round robins are one cycle for the instrument.</strong> Wavelyne Drums, the Multisampler and the wavetable synth's Multisample oscillator walk their alternate takes on one counter for the whole device, stepped once each time notes start (a chord is one step), instead of a counter for each note. A patent in force covers keeping each note's cycle on its own. A repeated note or chord sounds as before; notes that alternate with each other now share the walk.</li>
