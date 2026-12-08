@@ -227,12 +227,13 @@ fn snap_to_scale_takes_the_voice_to_the_nearest_note_of_its_key() {
 #[test]
 #[allow(clippy::cast_precision_loss)]
 fn a_voice_on_the_line_between_two_notes_keeps_one() {
-    // ⛔ SNAP_HOLD: a voice sitting half way between A#3 and B3, wavering a twentieth of a
-    // semitone at 5 Hz, is sung on one of them throughout — never warbling between the two.
+    // ⛔ D14 (2026-12-07): a voice sitting half way between A#3 and B3, wavering a twentieth of a
+    // semitone at 7 Hz (about 71 ms each side of the line, under the 80 ms a crossing must last),
+    // is sung on one of them throughout — never warbling between the two.
     let line = hz_of(58.5);
     let voice = sung(
         |n| {
-            let wobble = 0.05 * (core::f64::consts::TAU * 5.0 * n as f64 / RATE).sin();
+            let wobble = 0.05 * (core::f64::consts::TAU * 7.0 * n as f64 / RATE).sin();
             f64::from(line) * (wobble / 12.0).exp2()
         },
         96_000,
@@ -248,15 +249,7 @@ fn a_voice_on_the_line_between_two_notes_keeps_one() {
     for at in (16_000..80_000).step_by(4_000) {
         assert_sings(&out, at + late, first, "the same note throughout");
     }
-    // ⛔ And the rule itself, both ways: past the hold it does change.
-    let chromatic = 0x0fff;
-    assert_eq!(snap(58.55, chromatic, Some(58.0)), 58.0);
-    assert_eq!(snap(58.45, chromatic, Some(59.0)), 59.0);
-    assert_eq!(snap(58.65, chromatic, Some(58.0)), 59.0);
-    assert_eq!(snap(58.35, chromatic, Some(59.0)), 58.0);
-    assert_eq!(snap(58.5, chromatic, None), 59.0, "a tie goes up");
-    // A note held that the scale no longer has is let go at once.
-    assert_eq!(snap(58.55, classes(0, 0), Some(58.0)), 59.0);
+    // The rule itself: `a_crossing_counts_once_it_has_lasted_never_by_how_far`.
 }
 
 #[test]
@@ -550,4 +543,45 @@ fn notes_land_on_their_frames_however_the_block_is_cut() {
         let cut = render(changer(&controls).as_mut(), &voice, &notes, block);
         assert_eq!(bits(&cut), bits(&whole), "blocks of {block}");
     }
+}
+
+/// ⛔⛔ **D14 (the legal check of 2026-12-07, c1): a crossing counts once it has lasted, never by
+/// how far past the line it is.** Snap to Scale kept the note it had while the voice stayed within
+/// a tenth of a semitone past the line between two notes: a boundary moved by the note sung
+/// before, which EP 2,747,074 B1 (to 2033-12-18) claims. Like Wavelyne Tune since 2026-12-05,
+/// the lines stay the fixed midpoints, and a voice past one is taken over once it has stayed
+/// there for 80 ms; a voice a semitone or more from its note is on another note, taken at once.
+#[test]
+fn a_crossing_counts_once_it_has_lasted_never_by_how_far() {
+    let chromatic = 0x0fff;
+    let ms = |m: u64| m * 48;
+    let cross_for = ms(80);
+    let mut state = Snapped::default();
+    assert_eq!(snap(58.2, chromatic, &mut state, 0, cross_for), 58.0);
+    // Just past the line (0.06), then back under it: the crossing ends there.
+    assert_eq!(snap(58.56, chromatic, &mut state, ms(10), cross_for), 58.0);
+    assert_eq!(snap(58.40, chromatic, &mut state, ms(50), cross_for), 58.0);
+    // Past it again: the old note for 79 ms of staying, the new one from 80 ms on.
+    assert_eq!(snap(58.56, chromatic, &mut state, ms(60), cross_for), 58.0);
+    assert_eq!(snap(58.56, chromatic, &mut state, ms(139), cross_for), 58.0);
+    assert_eq!(snap(58.56, chromatic, &mut state, ms(140), cross_for), 59.0);
+    // And back down the same way, by time, never by how far.
+    assert_eq!(snap(58.45, chromatic, &mut state, ms(150), cross_for), 59.0);
+    assert_eq!(snap(58.3, chromatic, &mut state, ms(229), cross_for), 59.0);
+    assert_eq!(snap(58.3, chromatic, &mut state, ms(230), cross_for), 58.0);
+    // A semitone or more away: another note, at once.
+    assert_eq!(snap(60.1, chromatic, &mut state, ms(231), cross_for), 60.0);
+    // A tie goes up; a note the scale no longer has is let go at once.
+    let mut fresh = Snapped::default();
+    assert_eq!(
+        snap(58.5, chromatic, &mut fresh, 0, cross_for),
+        59.0,
+        "a tie goes up"
+    );
+    let mut held = Snapped::default();
+    assert_eq!(snap(58.2, chromatic, &mut held, 0, cross_for), 58.0);
+    assert_eq!(
+        snap(58.55, classes(0, 0), &mut held, ms(1), cross_for),
+        59.0
+    );
 }

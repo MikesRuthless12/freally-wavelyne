@@ -15,9 +15,10 @@
 //!   formants unmoved nothing is moved at all: the voice passes as it came, only late.
 //! - **Snap to Scale** — the pitch heard, moved by Pitch, taken to the nearest note of the scale
 //!   Root and Scale name, as fast as the voice's own periods allow: the hard-tuned sound.
-//!   Chromatic (the default) is every semitone. ⚠ A voice less than a tenth of a semitone past
-//!   the line between two notes keeps the one it has ([`SNAP_HOLD`]), so a voice sitting on the
-//!   line does not warble between them.
+//!   Chromatic (the default) is every semitone. ⛔ D14: the lines between notes are the fixed
+//!   midpoints, and a voice past one is taken over once it has stayed there 80 ms
+//!   ([`SNAP_CROSS_FOR`]), so a voice sitting on a line does not warble between two notes
+//!   (until 2026-12-07 it was a tenth of a semitone of pitch hold, moved by the note before).
 //! - **Monotone** — every syllable sung on one note whatever the voice does: the C an octave
 //!   above middle C moved by Pitch, or the note MIDI holds.
 //!
@@ -135,9 +136,11 @@ const MONOTONE_HOME: f32 = 72.0;
 const UNISON_KEY: f32 = 60.0;
 /// How many keys are remembered, newest last; a key past them pushes out the oldest.
 const HELD_KEYS: usize = 16;
-/// ⛔ **How far past the line between two notes a snapped voice has to go to change note**, in
-/// semitones — so a voice sitting on the line keeps one note rather than warbling between two.
-const SNAP_HOLD: f32 = 0.1;
+/// ⛔ D14: how long a voice must stay past the line between two notes before Snap to Scale takes
+/// it to the other, in seconds (Wavelyne Tune's own: longer than a 5–6 Hz vibrato's swing past it).
+const SNAP_CROSS_FOR: f32 = 0.08;
+/// D14: a voice this far from its note (semitones) is on another note, taken at once.
+const SNAP_LEAP: f32 = 1.0;
 /// The most Drive puts into the stage, in decibels.
 const DRIVE_DB: f64 = 30.0;
 /// The stage's bias at full Drive: the asymmetry that makes even harmonics.
@@ -273,14 +276,62 @@ pub(crate) fn classes(root: usize, scale: usize) -> u16 {
         })
 }
 
-/// ⛔ **The nearest note to `note` whose pitch class is in `classes`** (a tie goes up), or `held`
-/// while `note` lies no more than [`SNAP_HOLD`] past the line between the two.
-#[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
-fn snap(note: f32, classes: u16, held: Option<f32>) -> f32 {
-    let allowed = |n: i32| classes & (1 << n.rem_euclid(12)) != 0;
+/// ⛔ Snap to Scale's memory: the note it sings, and a crossing to another note with the clock
+/// (in samples) it began at.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Snapped {
+    note: Option<f32>,
+    crossing: Option<(f32, u64)>,
+}
+
+/// ⛔⛔ **The note Snap to Scale sings for `note` at clock `at`** (samples), `state` carried from
+/// reading to reading; `cross_for` is [`SNAP_CROSS_FOR`] in samples.
+///
+/// ⛔ **D14 (the legal check of 2026-12-07, c1; Wavelyne Tune's rule since 2026-12-05):** the
+/// lines between notes are always the fixed midpoints ([`nearest_note`]), never moved by the
+/// note sung before (EP 2,747,074 B1 claims that). A voice past a line is taken to the new note
+/// once it has stayed there for [`SNAP_CROSS_FOR`]; a voice [`SNAP_LEAP`] or more from its note
+/// is on another note, taken at once; a note the scale no longer has is let go at once.
+fn snap(note: f32, classes: u16, state: &mut Snapped, at: u64, cross_for: u64) -> f32 {
     if classes & 0x0fff == 0 || !note.is_finite() {
+        *state = Snapped::default();
         return note;
     }
+    #[allow(clippy::cast_possible_truncation)]
+    let allowed = |n: f32| classes & (1 << (n as i32).rem_euclid(12)) != 0;
+    let nearest = nearest_note(note, classes);
+    let sung = match state.note {
+        Some(was) if was == nearest => {
+            state.crossing = None;
+            was
+        }
+        Some(was) if allowed(was) && (note - was).abs() < SNAP_LEAP => {
+            let since = match state.crossing {
+                Some((to, from)) if to == nearest => from,
+                _ => at,
+            };
+            if at.saturating_sub(since) >= cross_for {
+                state.crossing = None;
+                nearest
+            } else {
+                state.crossing = Some((nearest, since));
+                was
+            }
+        }
+        _ => {
+            state.crossing = None;
+            nearest
+        }
+    };
+    state.note = Some(sung);
+    sung
+}
+
+/// ⛔ **The nearest note to `note` whose pitch class is in `classes`** (a tie goes up): the lines
+/// between notes are the fixed midpoints.
+#[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
+fn nearest_note(note: f32, classes: u16) -> f32 {
+    let allowed = |n: i32| classes & (1 << n.rem_euclid(12)) != 0;
     let below = note.floor() as i32;
     let mut best = f32::NAN;
     for n in (below - 6)..=(below + 7) {
@@ -293,16 +344,7 @@ fn snap(note: f32, classes: u16, held: Option<f32>) -> f32 {
             best = candidate;
         }
     }
-    match held {
-        Some(was)
-            if was != best
-                && allowed(was as i32)
-                && (note - was).abs() <= (note - best).abs() + 2.0 * SNAP_HOLD =>
-        {
-            was
-        }
-        _ => best,
-    }
+    best
 }
 
 /// ⛔ **The drive stage, one channel** — see the module note.
@@ -377,8 +419,10 @@ pub(crate) struct VoiceChanger {
     aims: Aims,
     /// How many samples the engine has been handed since its last reset.
     clock: u64,
-    /// The note Snap to Scale last sang, for [`SNAP_HOLD`].
-    snapped: Option<f32>,
+    /// Snap to Scale's memory, carried from reading to reading.
+    snapped: Snapped,
+    /// [`SNAP_CROSS_FOR`] in samples at this rate.
+    cross_for: u64,
 }
 
 impl VoiceChanger {
@@ -399,7 +443,8 @@ impl VoiceChanger {
             wheels: Wheels::default(),
             aims: Aims::default(),
             clock: 0,
-            snapped: None,
+            snapped: Snapped::default(),
+            cross_for: 0,
         };
         device.prepare(48_000.0, 512);
         device
@@ -482,12 +527,18 @@ impl VoiceChanger {
             link: self.params.on(controls::FORMANT_LINK),
         });
         let mut snapped = self.snapped;
+        let cross_for = self.cross_for;
         let aims = &self.aims;
         let mut steer = |heard: f32, at: u64| match aims.at(at) {
             Aim::Shift(ratio) => heard * ratio,
             Aim::Snap { semitones, classes } => {
-                let note = snap(note_of(heard) + semitones, classes, snapped);
-                snapped = Some(note);
+                let note = snap(
+                    note_of(heard) + semitones,
+                    classes,
+                    &mut snapped,
+                    at,
+                    cross_for,
+                );
                 hz_of(note)
             }
             Aim::Monotone(note) => hz_of(note),
@@ -558,6 +609,9 @@ impl StockDevice for VoiceChanger {
     #[allow(clippy::cast_possible_truncation)]
     fn prepare(&mut self, sample_rate: f64, max_block: usize) {
         let rate = usable_rate(sample_rate);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let cross_for = (f64::from(SNAP_CROSS_FOR) * rate).round() as u64;
+        self.cross_for = cross_for;
         self.sample_rate = rate;
         self.engine = Live::new(rate as f32);
         self.engine.set_latency(self.latency_mode());
@@ -623,7 +677,7 @@ impl StockDevice for VoiceChanger {
         self.keys = Keys::default();
         self.aims = Aims::default();
         self.clock = 0;
-        self.snapped = None;
+        self.snapped = Snapped::default();
     }
 
     fn process(&mut self, block: &mut Block<'_>) {
