@@ -676,5 +676,8 @@ fn light_is_retired_and_a_project_saved_on_it_opens_on_balanced() {
         balanced.latency_samples(),
         "a project saved on Light opens on Balanced"
     );
-    assert!(balanced.latency_samples() > 0, "Balanced has its latency; Light had none");
+    assert!(
+        balanced.latency_samples() > 0,
+        "Balanced has its latency; Light had none"
+    );
 }
