@@ -297,6 +297,23 @@ describe('⛔ the time selection: chosen in the ruler, and insert space, delete 
     expect(useEditor.getState().timeSelection).toBeNull();
   });
 
+  // ⛔ D40 (Apple US 9,443,501 B1, claims 10, 32 and 40, to 2035-05-13; TASK-1401.4): a time
+  // selection's border, dragged, moves the selection and nothing else. No note is stretched,
+  // moved or sent anywhere by the drag; only a command from the Edit menu acts over the time.
+  it('⛔ dragging a border of the time selection never stretches or moves a note', () => {
+    open([A, B, C], { timeSelection: { from: 960, to: 2_880 } });
+    render(<RollRuler />);
+    const ruler = sized(screen.getByTestId('roll-ruler'));
+    // From the selection's right border, out past C and back in over B.
+    fireEvent.pointerDown(ruler, { button: 0, altKey: true, clientX: tickX(2_880), clientY: 5 });
+    fireEvent.pointerMove(ruler, { button: 0, altKey: true, clientX: tickX(3_840), clientY: 5 });
+    fireEvent.pointerMove(ruler, { button: 0, altKey: true, clientX: tickX(1_920), clientY: 5 });
+    fireEvent.pointerUp(ruler, { button: 0, altKey: true, clientX: tickX(1_920), clientY: 5 });
+    expect(useEditor.getState().view?.notes).toEqual([A, B, C]);
+    expect(sent).toEqual([]);
+    expect(callBackend).not.toHaveBeenCalled();
+  });
+
   it('the Edit menu acts over it — and its items are disabled without one', async () => {
     open();
     render(<Editor />);
