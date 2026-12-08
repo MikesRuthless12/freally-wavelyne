@@ -205,9 +205,86 @@ pub fn tick_while_on(
     }
 }
 
+/// ⛔⛔ **The clock tests' lines: held everywhere but GitHub's macOS runner** (the owner,
+/// 2026-12-07: *"option 2 then fall back to 1 if you only need to"*). Option 2, the real fix, is
+/// in: every pacing worker asks for user-interactive quality of service ([`crate::qos`]), and
+/// GitHub's Mac grants it (`qos::tests`), yet its virtual machine still ran the timers late
+/// (asleep 4 passes in 600 ms against a line of 3, down from 5; Retro Record's worker 3 in
+/// 400 ms against 1). So there, and only there, a clock test prints its figures and fails only
+/// when a worker never wakes (nothing within a second) or never sleeps (as many passes as the
+/// old always-on tick made). On his PC, Linux, Windows and a real Mac every line holds.
+#[cfg(test)]
+pub(crate) mod clock_lines {
+    use std::time::Duration;
+
+    /// Whether this run holds the clock tests to their lines: not on GitHub's macOS runner.
+    pub(crate) fn hold() -> bool {
+        hold_on(
+            cfg!(target_os = "macos"),
+            std::env::var("GITHUB_ACTIONS").as_deref() == Ok("true"),
+        )
+    }
+
+    /// [`hold`] on a machine said outright.
+    pub(crate) fn hold_on(macos: bool, github: bool) -> bool {
+        !(macos && github)
+    }
+
+    /// At most `line` passes; where the lines don't hold, fewer than `never` (the old tick's
+    /// count over the same time: as many as that, and it never slept).
+    pub(crate) fn at_most(count: u64, line: u64, never: u64) -> bool {
+        at_most_on(hold(), count, line, never)
+    }
+
+    /// [`at_most`] on a machine said outright.
+    pub(crate) fn at_most_on(hold: bool, count: u64, line: u64, never: u64) -> bool {
+        if hold {
+            count <= line
+        } else {
+            count < never
+        }
+    }
+
+    /// At least `line` passes; where the lines don't hold, at least one (it woke).
+    pub(crate) fn at_least(count: u64, line: u64) -> bool {
+        at_least_on(hold(), count, line)
+    }
+
+    /// [`at_least`] on a machine said outright.
+    pub(crate) fn at_least_on(hold: bool, count: u64, line: u64) -> bool {
+        count >= if hold { line } else { 1 }
+    }
+
+    /// Within `line`; where the lines don't hold, within a second (it woke at all).
+    pub(crate) fn within(took: Duration, line: Duration) -> bool {
+        within_on(hold(), took, line)
+    }
+
+    /// [`within`] on a machine said outright.
+    pub(crate) fn within_on(hold: bool, took: Duration, line: Duration) -> bool {
+        took < if hold { line } else { Duration::from_secs(1) }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// ⛔ The lines hold everywhere but GitHub's macOS runner, and there a worker that never
+    /// wakes or never sleeps still fails.
+    #[test]
+    fn the_clock_lines_hold_everywhere_but_githubs_mac() {
+        use clock_lines::{at_least_on, at_most_on, hold_on, within_on};
+        assert!(hold_on(false, false) && hold_on(false, true) && hold_on(true, false));
+        assert!(!hold_on(true, true));
+        assert!(at_most_on(true, 3, 3, 30) && !at_most_on(true, 4, 3, 30));
+        assert!(at_most_on(false, 4, 3, 30) && !at_most_on(false, 30, 3, 30));
+        assert!(at_least_on(true, 10, 10) && !at_least_on(true, 9, 10));
+        assert!(at_least_on(false, 1, 10) && !at_least_on(false, 0, 10));
+        let ms = Duration::from_millis;
+        assert!(within_on(true, ms(19), ms(20)) && !within_on(true, ms(21), ms(20)));
+        assert!(within_on(false, ms(999), ms(20)) && !within_on(false, ms(1_000), ms(20)));
+    }
     use std::sync::atomic::{AtomicU32, AtomicU8};
     use std::sync::Arc;
 
@@ -340,7 +417,7 @@ mod tests {
         // 2026-12-07) shows how near its line each one came.
         println!("[clock] asleep: {idle} passes in 600 ms (line: 3)");
         assert!(
-            idle <= 3,
+            clock_lines::at_most(idle as u64, 3, 30),
             "{idle} passes in 600 ms asleep, where the old tick ran 30"
         );
 
@@ -364,13 +441,13 @@ mod tests {
             after.len()
         );
         assert!(
-            first.duration_since(pressed) < PROMPT,
+            clock_lines::within(first.duration_since(pressed), PROMPT),
             "the first pass came {:?} after Play",
             first.duration_since(pressed)
         );
         // ⚠ And it ticks while rolling: about twenty in 400 ms.
         assert!(
-            after.len() >= 12,
+            clock_lines::at_least(after.len() as u64, 12),
             "{} passes in 400 ms rolling",
             after.len()
         );
@@ -422,7 +499,7 @@ mod tests {
         let off = passes.load(Ordering::Acquire);
         println!("[clock] switched off: {off} passes in 300 ms (line: 1)");
         assert!(
-            off <= 1,
+            clock_lines::at_most(u64::from(off), 1, 30),
             "{off} passes in 300 ms switched off, where the old tick ran 30"
         );
 
@@ -435,7 +512,10 @@ mod tests {
             "[clock] switched on: {on} passes in 300 ms (line: 10), the first told {:?}",
             firsts.lock().unwrap().first()
         );
-        assert!(on >= 10, "{on} passes in 300 ms switched on");
+        assert!(
+            clock_lines::at_least(u64::from(on), 10),
+            "{on} passes in 300 ms switched on"
+        );
         // ⚠ The first pass after the park is told one tick passed, not the
         // 300 ms it was parked.
         assert!(firsts.lock().unwrap()[0] < Duration::from_millis(100));

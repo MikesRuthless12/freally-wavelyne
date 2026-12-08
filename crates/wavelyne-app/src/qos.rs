@@ -24,7 +24,30 @@
 //! `the_unsafe_registry_is_complete` holds to the tree.
 //!
 //! Windows and Linux: nothing is called; their schedulers already met every clock test.
+//!
+//! ⚠ The two calls are declared here rather than taken from the `libc` crate: as a direct
+//! dependency on macOS it was an unused crate in every one of this crate's test binaries
+//! (`unused_crate_dependencies`, GitHub's macOS clippy, 2026-12-07). Both live in
+//! `libSystem`, which every macOS program links.
 #![allow(unsafe_code)]
+
+/// `<pthread/qos.h>`, as macOS declares it: `qos_class_t` is an `unsigned int`, and a thread is
+/// an opaque pointer.
+#[cfg(target_os = "macos")]
+mod ffi {
+    /// `QOS_CLASS_USER_INTERACTIVE` (`<sys/qos.h>`).
+    pub const QOS_CLASS_USER_INTERACTIVE: u32 = 0x21;
+
+    extern "C" {
+        pub fn pthread_set_qos_class_self_np(qos_class: u32, relative_priority: i32) -> i32;
+        pub fn pthread_get_qos_class_np(
+            thread: *mut std::ffi::c_void,
+            qos_class: *mut u32,
+            relative_priority: *mut i32,
+        ) -> i32;
+        pub fn pthread_self() -> *mut std::ffi::c_void;
+    }
+}
 
 /// ⛔ **Asks for prompt timers on the calling thread**: macOS's user-interactive quality of
 /// service; nothing elsewhere. Answers whether macOS took it (always `true` off macOS).
@@ -34,9 +57,8 @@ pub fn ask_for_prompt_timers() -> bool {
         // SAFETY: `pthread_set_qos_class_self_np` reads two integers and changes only the
         // calling thread's scheduling class; it dereferences nothing of ours and returns 0 on
         // success or an error number, which is answered.
-        let refused = unsafe {
-            libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE, 0)
-        };
+        let refused =
+            unsafe { ffi::pthread_set_qos_class_self_np(ffi::QOS_CLASS_USER_INTERACTIVE, 0) };
         refused == 0
     }
     #[cfg(not(target_os = "macos"))]
@@ -51,15 +73,15 @@ pub fn ask_for_prompt_timers() -> bool {
 pub fn is_user_interactive() -> Option<bool> {
     #[cfg(target_os = "macos")]
     {
-        let mut class = libc::qos_class_t::QOS_CLASS_UNSPECIFIED;
-        let mut relative = 0;
-        // SAFETY: `pthread_get_qos_class_np` writes one `qos_class_t` and one `c_int` through
-        // the two pointers, both to locals that live across the call; `pthread_self()` is the
-        // calling thread, alive for the whole call.
+        let mut class = 0_u32;
+        let mut relative = 0_i32;
+        // SAFETY: `pthread_get_qos_class_np` writes one `qos_class_t` (an `unsigned int`) and
+        // one `int` through the two pointers, both to locals that live across the call;
+        // `pthread_self()` is the calling thread, alive for the whole call.
         let failed = unsafe {
-            libc::pthread_get_qos_class_np(libc::pthread_self(), &mut class, &mut relative)
+            ffi::pthread_get_qos_class_np(ffi::pthread_self(), &mut class, &mut relative)
         };
-        Some(failed == 0 && class as u32 == libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE as u32)
+        Some(failed == 0 && class == ffi::QOS_CLASS_USER_INTERACTIVE)
     }
     #[cfg(not(target_os = "macos"))]
     {

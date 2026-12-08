@@ -2011,17 +2011,23 @@ mod tests {
     #[test]
     #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn the_worker_sleeps_until_something_needs_it() {
+        use crate::pacing::clock_lines::{at_least, at_most, within};
         let (controls, retro) = controls_and_retro();
         retro.start_worker();
         std::thread::sleep(grace_ran_out());
         let idle = passes_over(&retro, Duration::from_millis(400));
-        assert!(idle <= 1, "{idle} passes in 400 ms with nothing held");
+        // ⚠ The old worker woke twenty times a second (8 in 400 ms), a hundred while a buffer
+        // was held (40); `clock_lines` holds these lines everywhere but GitHub's Mac.
+        assert!(
+            at_most(idle, 1, 8),
+            "{idle} passes in 400 ms with nothing held"
+        );
 
         // ⚠ A hotkey with nothing held is still answered (*nothing is held*), at once.
         let since = retro.worker_passes();
         retro.trigger(Trigger::Hotkey);
         assert!(
-            next_pass(&retro, since) < Duration::from_millis(50),
+            within(next_pass(&retro, since), Duration::from_millis(50)),
             "the hotkey woke it"
         );
 
@@ -2030,7 +2036,7 @@ mod tests {
         let since = retro.worker_passes();
         retro.hear_midi(&[0xB0, 69, 127]);
         assert!(
-            next_pass(&retro, since) < Duration::from_millis(50),
+            within(next_pass(&retro, since), Duration::from_millis(50)),
             "the pedal woke it"
         );
 
@@ -2039,14 +2045,17 @@ mod tests {
         retro.capture(true).unwrap();
         assert!(controls.retro.is_open());
         let capturing = passes_over(&retro, Duration::from_millis(300));
-        assert!(capturing >= 10, "{capturing} passes in 300 ms capturing");
+        assert!(
+            at_least(capturing, 10),
+            "{capturing} passes in 300 ms capturing"
+        );
 
         // ⛔ Capture off, the minutes still held: nothing comes in, so it sleeps.
         retro.capture(false).unwrap();
         std::thread::sleep(grace_ran_out());
         let held = passes_over(&retro, Duration::from_millis(400));
         assert!(
-            held <= 1,
+            at_most(held, 1, 40),
             "{held} passes in 400 ms holding with capture off"
         );
 
@@ -2054,7 +2063,7 @@ mod tests {
         let since = retro.worker_passes();
         retro.wipe();
         assert!(
-            next_pass(&retro, since) < Duration::from_millis(50),
+            within(next_pass(&retro, since), Duration::from_millis(50)),
             "the wipe woke it"
         );
     }

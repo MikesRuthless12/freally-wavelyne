@@ -113,7 +113,6 @@ pub mod notecapture;
 pub mod noteview;
 /// ⛔ A worker that sleeps until a command gives it work — TASK-679D.
 pub mod pacing;
-pub mod qos;
 /// ⛔ PACK — up to 25 one-shots from any of the 1,648 instruments, auditioned,
 /// swapped and exported — TASK-382, FR-102A.
 pub mod pack;
@@ -139,6 +138,7 @@ pub mod playlist;
 pub mod plugins;
 pub mod prefs;
 pub mod preview;
+pub mod qos;
 pub mod recipe;
 /// ⛔ The keyed refusal the page says in the producer's language.
 pub mod refusal;
