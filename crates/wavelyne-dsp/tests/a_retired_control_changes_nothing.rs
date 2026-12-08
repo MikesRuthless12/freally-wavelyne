@@ -38,6 +38,9 @@ use wavelyne_dsp::testing::{host_signal, render_stereo, GATE_RATE};
 
 /// ⛔ **Every retired control on the roster**, by device and id, and why.
 const RETIRED: &[(&str, &str)] = &[
+    // Wavelyne Echo Reverb's Warp (US 10,559,295 B1, claim 10; the owner, 2026-12-07,
+    // `docs/legal/decisions-2026-12-07-m12.md` § 9): each mode keeps fixed line lengths.
+    ("echo_reverb", "warp"),
     // The Randomizer's pitch axis (US 11,640,815 B2; the owner, 2026-12-06).
     ("randomizer", "pitch"),
     ("randomizer", "pitch_bias"),

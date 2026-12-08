@@ -1058,7 +1058,16 @@ fn a_panic_on_the_calling_thread_leaves_the_pool_free_and_every_lane_home() {
     }
     // ⚠ Over the blocks after the panic, not each one: a worker parked while
     // the panic unwound wakes a block late, and the calling thread may take
-    // every lane of the block that wakes it.
+    // every lane of the block that wakes it. ⚠ On GitHub's shared macOS runner
+    // it took every lane of all seventeen (run 47977809415), so the subject
+    // renders on, up to ten seconds, until one lands on a worker: a claim never
+    // released never lets one, however long it runs.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let mut block = BLOCKS;
+    while pool.lanes_on_workers() <= on_workers && std::time::Instant::now() < deadline {
+        let _ = render(&mut subject, block, &meters[2]);
+        block += 1;
+    }
     assert!(
         pool.lanes_on_workers() > on_workers,
         "⛔⛔ no block after the panic rendered a lane on the pool — the claim was never \
