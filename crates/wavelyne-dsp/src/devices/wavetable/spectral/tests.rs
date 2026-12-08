@@ -713,6 +713,33 @@ fn the_warps_do_what_their_names_say() {
     assert!(level_at(window, F0 * 9.0) > 10.0 * level_at(window, F0));
 }
 
+/// ⛔⛔ **Formant Hold and Formant Move are held until 2032-06-28** — the owner's choice of
+/// 2026-12-07 (`docs/legal/decisions-2026-12-07-m12.md` § 2, Native Instruments' US 8,750,530 B2):
+/// both moved a partial by its own spectral envelope's level against the envelope elsewhere. A
+/// patch saved on either loads and plays as if the slot were off, at any amount. ⚠ Red before
+/// the hold: on a note off the source's pitch, Formant Hold changed the sound even at zero.
+#[test]
+fn formant_hold_and_move_are_held_and_play_as_off() {
+    let mut kind = kind_with(None);
+    let play = Play {
+        hz: F0,
+        ..Play::default()
+    };
+    let off = render(&mut kind, &controls(&[]), &play, 9_600);
+    for warp in [Warp::FormantHold, Warp::FormantMove] {
+        let at = Warp::ALL.iter().position(|w| *w == warp).unwrap_or(0) as f64;
+        for amount in [-100.0, 0.0, 50.0, 100.0] {
+            let held = render(
+                &mut kind,
+                &controls(&[(fields::WARP1, at), (fields::WARP1_AMOUNT, amount)]),
+                &play,
+                9_600,
+            );
+            assert_eq!(held, off, "{warp:?} at {amount} % changed the sound");
+        }
+    }
+}
+
 /// A modulator with two formants on [`F0`]: 40 harmonics, loud around 660 Hz and 2.2 kHz, a
 /// floor of 0.02 between them.
 fn two_formants() -> Vec<f64> {

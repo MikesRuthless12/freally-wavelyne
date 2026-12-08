@@ -217,21 +217,25 @@ struct Settings {
     /// ⛔ Each slot's stretch exponent, worked out once a frame (a copy with no warp spread
     /// reads it rather than working it out per partial).
     powers: [f64; 2],
-    /// Each slot's formant factor, once a frame.
-    factors: [f64; 2],
 }
 
 impl Settings {
     /// Read `controls` (the block's fields) `at` samples into the tick.
     fn read(controls: &[Ramp; fields::FIELDS], at: usize) -> Self {
         let value = |field: usize| controls[field].at(at);
+        // ⛔ A held warp ([`Warp::held`]) is read as Off: a patch saved on it plays as if the slot
+        // were empty.
+        let slot = |field: usize| match Warp::from_value(value(field)) {
+            warp if warp.held() => Warp::Off,
+            warp => warp,
+        };
         let warps = [
             (
-                Warp::from_value(value(fields::WARP1)),
+                slot(fields::WARP1),
                 (value(fields::WARP1_AMOUNT) / 100.0).clamp(-1.0, 1.0),
             ),
             (
-                Warp::from_value(value(fields::WARP2)),
+                slot(fields::WARP2),
                 (value(fields::WARP2_AMOUNT) / 100.0).clamp(-1.0, 1.0),
             ),
         ];
@@ -249,7 +253,6 @@ impl Settings {
             mix: (value(fields::MIX) / 100.0).clamp(0.0, 1.0),
             warps,
             powers: warps.map(|(_, amount)| shape::stretch_power(amount)),
-            factors: warps.map(|(_, amount)| shape::formant_factor(amount)),
         }
     }
 
@@ -259,11 +262,6 @@ impl Settings {
             .iter()
             .find(|(slot, _)| *slot == warp)
             .map(|(_, amount)| *amount)
-    }
-
-    /// Whether either slot holds `warp`.
-    fn has(&self, warp: Warp) -> bool {
-        self.warps.iter().any(|(slot, _)| *slot == warp)
     }
 
     /// The band's lower edge, `log2`, or `None` when it is open.
@@ -300,23 +298,6 @@ impl Settings {
             };
         }
         f
-    }
-
-    /// ⛔ The formant warps' gain for a partial from `source` hertz (in the source's own frame)
-    /// now at `out` hertz.
-    fn formant(&self, envelope: &Envelope, source: f64, out: f64) -> f64 {
-        let mut gain = 1.0;
-        let mut own = None;
-        for (slot, (warp, _)) in self.warps.into_iter().enumerate() {
-            let wanted = match warp {
-                Warp::FormantHold => out / self.factors[slot],
-                Warp::FormantMove => source / self.factors[slot],
-                _ => continue,
-            };
-            let at_source = *own.get_or_insert_with(|| envelope.log2_at(source));
-            gain *= exp2((envelope.log2_at(wanted) - at_source).clamp(-6.0, 4.0));
-        }
-        gain
     }
 }
 
@@ -748,9 +729,8 @@ impl SpectralKind {
             _ => Source::Harmonics,
         };
         let listening = settings.warps.iter().any(|(warp, _)| warp.listens());
-        let formants = settings.has(Warp::FormantHold) || settings.has(Warp::FormantMove);
         let enhance = settings.amount(Warp::Enhance);
-        let wants_envelope = formants || enhance.is_some();
+        let wants_envelope = enhance.is_some();
         let wants_table = source == Source::Table || settings.filter == Filter::TableMask;
 
         for bin in &mut scratch.left[..=half] {
@@ -935,7 +915,6 @@ impl SpectralKind {
                 limit,
                 hop_seconds,
                 gains_on,
-                formants,
                 reset: reset_frame,
                 seed: state.seed ^ (copy as u64).wrapping_mul(0x2545_F491_4F6C_DD1D),
                 delay: state.delays[copy],
@@ -1649,8 +1628,6 @@ struct Place {
     hop_seconds: f64,
     /// Whether the output-bin gains apply.
     gains_on: bool,
-    /// Whether a formant warp is on.
-    formants: bool,
     /// ⛔ Whether the phases restart from the source (a note's first frame, a transient).
     reset: bool,
     /// The copy's seed.
@@ -1691,7 +1668,6 @@ fn write_regions(
         left,
         right,
         gains,
-        envelope,
         ..
     } = scratch;
     let half = left.len() - 1;
@@ -1711,9 +1687,6 @@ fn write_regions(
         let mut g = peak.gain;
         if place.gains_on {
             g *= gain_at(gains, q);
-        }
-        if place.formants {
-            g *= settings.formant(envelope, source, f);
         }
         if g.is_nan() || g <= 0.0 {
             continue;
@@ -1817,7 +1790,6 @@ fn write_partials(
         left,
         right,
         gains,
-        envelope,
         ..
     } = scratch;
     let half = left.len() - 1;
@@ -1848,9 +1820,6 @@ fn write_partials(
         let mut g = partial.amplitude * 0.5;
         if place.gains_on {
             g *= gain_at(gains, q);
-        }
-        if place.formants {
-            g *= settings.formant(envelope, partial.multiple * REFERENCE_HZ, f);
         }
         if g.is_nan() || g <= 0.0 {
             continue;

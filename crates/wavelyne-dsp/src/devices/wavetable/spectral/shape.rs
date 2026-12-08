@@ -73,6 +73,17 @@ impl Warp {
     pub const fn listens(self) -> bool {
         matches!(self, Self::Vocode | Self::Mask)
     }
+
+    /// ⛔⛔ **Whether it is held** — the owner's choice of 2026-12-07
+    /// (`docs/legal/decisions-2026-12-07-m12.md` § 2): Formant Hold and Formant Move moved a
+    /// partial by its own spectral envelope's level against the envelope elsewhere, which
+    /// Native Instruments' US 8,750,530 B2 may cover until **2032-06-28**. Kept in their places
+    /// so a patch saved on one loads; read as [`Self::Off`] until the patent ends, and never
+    /// offered on the panel (`wavetable/held.ts`).
+    #[must_use]
+    pub const fn held(self) -> bool {
+        matches!(self, Self::FormantHold | Self::FormantMove)
+    }
 }
 
 /// ⛔ The spectral filter's shapes, in the selector's order (`params::kinds::spectral::FILTERS`).
@@ -374,12 +385,6 @@ pub fn crush(magnitude: f64, peak: f64, amount: f64) -> f64 {
 pub fn enhance(log2_magnitude: f64, log2_envelope: f64, amount: f64) -> f64 {
     let a = amount.clamp(-1.0, 1.0);
     exp2((a * (log2_magnitude - log2_envelope)).clamp(-4.0, 4.0))
-}
-
-/// ⛔ The formant warps' factor at `amount`: two octaves either way.
-#[must_use]
-pub fn formant_factor(amount: f64) -> f64 {
-    exp2(2.0 * amount.clamp(-1.0, 1.0))
 }
 
 /// ⛔ Smear's one-pole coefficient a hop of `hop` samples at `rate`: a time constant from nothing
@@ -726,7 +731,6 @@ mod tests {
             assert_eq!(crush(0.3, 1.0, 0.0), 0.3);
             assert!((enhance(-3.0, -1.0, 0.0) - 1.0).abs() < 1e-12);
         }
-        assert!((formant_factor(0.0) - 1.0).abs() < 1e-12);
     }
 
     #[test]
