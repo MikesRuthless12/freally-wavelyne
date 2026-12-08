@@ -1980,7 +1980,9 @@ mod tests {
     fn passes_over(retro: &RetroRecord, quiet: Duration) -> u64 {
         let before = retro.worker_passes();
         std::thread::sleep(quiet);
-        retro.worker_passes() - before
+        let passes = retro.worker_passes() - before;
+        println!("[clock] the worker passed {passes} times in {quiet:?}");
+        passes
     }
 
     /// Waits up to a second for the worker to pass again; answers how long it took.
@@ -1989,7 +1991,10 @@ mod tests {
         while retro.worker_passes() == since && began.elapsed() < Duration::from_secs(1) {
             std::thread::sleep(Duration::from_millis(1));
         }
-        began.elapsed()
+        let took = began.elapsed();
+        // ⚠ Printed, pass or fail, so a run on another machine shows how near the line it came.
+        println!("[clock] the worker passed again {took:?} after it was rung (line: 50 ms)");
+        took
     }
 
     /// ⛔⛔ TASK-679D: **the worker sleeps while nothing is captured** — it woke twenty times a

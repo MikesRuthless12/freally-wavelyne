@@ -46,9 +46,15 @@ impl Waker {
     }
 
     /// ⛔ **The calling thread is the one this wakes.** The first caller keeps
-    /// it; answers whether this call was that one.
+    /// it, and asks for prompt timers ([`crate::qos`]: on macOS a thread's
+    /// timers may fire late by as much as its class allows, and these clocks pace
+    /// the app); answers whether this call was that one.
     pub fn adopt(&self) -> bool {
-        self.thread.set(std::thread::current()).is_ok()
+        let first = self.thread.set(std::thread::current()).is_ok();
+        if first {
+            crate::qos::ask_for_prompt_timers();
+        }
+        first
     }
 
     /// ⛔ **Wakes the worker now**, or makes its next sleep return at once.
@@ -330,6 +336,9 @@ mod tests {
         let before = passes.lock().unwrap().len();
         std::thread::sleep(Duration::from_millis(600));
         let idle = passes.lock().unwrap().len() - before;
+        // ⚠ Every figure printed, pass or fail, so a run on another machine (GitHub's Mac,
+        // 2026-12-07) shows how near its line each one came.
+        println!("[clock] asleep: {idle} passes in 600 ms (line: 3)");
         assert!(
             idle <= 3,
             "{idle} passes in 600 ms asleep, where the old tick ran 30"
@@ -348,6 +357,12 @@ mod tests {
             .filter(|at| *at >= pressed)
             .collect();
         let first = after.first().expect("a pass after Play");
+        println!(
+            "[clock] Play: first pass {:?} after it (line: {PROMPT:?}), {} passes in 400 ms rolling \
+             (line: 12)",
+            first.duration_since(pressed),
+            after.len()
+        );
         assert!(
             first.duration_since(pressed) < PROMPT,
             "the first pass came {:?} after Play",
@@ -405,6 +420,7 @@ mod tests {
         // Off: one look, then parked.
         std::thread::sleep(Duration::from_millis(300));
         let off = passes.load(Ordering::Acquire);
+        println!("[clock] switched off: {off} passes in 300 ms (line: 1)");
         assert!(
             off <= 1,
             "{off} passes in 300 ms switched off, where the old tick ran 30"
@@ -415,6 +431,10 @@ mod tests {
         waker.wake();
         std::thread::sleep(Duration::from_millis(300));
         let on = passes.load(Ordering::Acquire) - off;
+        println!(
+            "[clock] switched on: {on} passes in 300 ms (line: 10), the first told {:?}",
+            firsts.lock().unwrap().first()
+        );
         assert!(on >= 10, "{on} passes in 300 ms switched on");
         // ⚠ The first pass after the park is told one tick passed, not the
         // 300 ms it was parked.

@@ -318,6 +318,13 @@ unsafe_code = "warn"          # ⚠ not "forbid". Every site allows it with a
                               #     ⚠ Nobody has SEEN this run — it type-checks
                               #     under `--target aarch64-apple-darwin` and no
                               #     CI job on this project opens a Mac.
+                              #   • `crates/wavelyne-app/src/qos.rs` — a worker
+                              #     thread's quality of service on macOS: one
+                              #     call into `libpthread` as each pacing
+                              #     worker adopts its waker, so macOS keeps its
+                              #     timers on time (GitHub's Mac ran a 10 ms
+                              #     tick every 50 ms). Approved by the owner as
+                              #     a new site, 2026-12-07. macOS only.
                               #   • `crates/wavelyne-audio/tests/audio_thread.rs`,
                               #     `crates/wavelyne-project/tests/undo_is_unlimited.rs`,
                               #     `crates/wavelyne-audio/tests/the_low_latency_stream_opens.rs`

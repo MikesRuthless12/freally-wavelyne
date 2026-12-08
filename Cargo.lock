@@ -5771,6 +5771,7 @@ dependencies = [
  "engine",
  "freally-extract",
  "freally-library",
+ "libc",
  "png",
  "qrcode",
  "rqrr",

@@ -119,6 +119,12 @@ qrcode = { version = "0.14", default-features = false }
 # already in the graph. See `src/perf.rs`.
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# ⛔ `pthread_set_qos_class_self_np` and `pthread_get_qos_class_np` for `src/qos.rs`
+# (the owner, 2026-12-07: the real fix for the clocks GitHub's Mac ran late). MIT OR
+# Apache-2.0, and already in the graph through `sysinfo` and Tauri.
+libc = "0.2"
+
 [dev-dependencies]
 # The `.mid` a Song Mode drag writes, by MIDI Master's own writer
 # (`engine::midi::song_to_smf_with_carriers`, its part carriers, its reader of
