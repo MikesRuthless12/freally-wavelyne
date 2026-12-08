@@ -479,12 +479,19 @@ fn a_thousand_models_load_within_the_startup_budget() {
         "1000 synthetic plus every shipped genre"
     );
 
-    let budget = if cfg!(debug_assertions) { 3000 } else { 300 };
+    // ⛔ Strict on his PC, report on GitHub (the owner, 2026-12-07): the line holds wherever
+    // `GITHUB_ACTIONS` is not `true` (`ci:local` at every closeout); on GitHub's shared runners,
+    // where six test lanes share three or four cores (3.16 s against the 3 s line, run
+    // 47984484207), it prints its figure and fails only at four times the line, the ratio the
+    // audio-block budgets keep there (a 25 % line, a whole block on GitHub).
+    let strict = if cfg!(debug_assertions) { 3000 } else { 300 };
+    let on_github = std::env::var("GITHUB_ACTIONS").as_deref() == Ok("true");
+    let budget = if on_github { strict * 4 } else { strict };
+    println!("1,000 models loaded in {elapsed:?} (budget {budget} ms, strict {strict} ms)");
     assert!(
         elapsed.as_millis() < budget,
         "1,000 models took {elapsed:?}, over the {budget} ms budget"
     );
-    println!("1,000 models loaded in {elapsed:?} (budget {budget} ms)");
 }
 
 #[test]

@@ -195,16 +195,22 @@ fn a_whole_listening_session_leaves_nothing_but_its_settings() {
     call("listen_set", json!({ "channel": null }));
     call("listen_calibrate", json!({ "method": "loop" }));
     let start = Instant::now();
+    let mut played = Duration::ZERO;
     let mut state = Value::Null;
     while start.elapsed() < Duration::from_secs(20) {
         for _ in 0..8 {
             block(&controls, true);
         }
-        // ⚠ At the audio clock: eight blocks of 10 ms, then their 80 ms. Played forty times
-        // faster, the listening worker fell behind its ring on GitHub's shared Windows runner
-        // and found fewer than six of the eight clicks (run 47977809415) — never a pace the
-        // audio thread can play at. The run is 5.5 s of sound, inside its 10 s give-up.
-        std::thread::sleep(Duration::from_millis(80));
+        // ⚠ Kept to the audio clock: eight blocks of 10 ms, then a sleep only until that sound
+        // is due. Played forty times faster, the listening worker fell behind its ring on
+        // GitHub's shared Windows runner and found fewer than six of the eight clicks (run
+        // 47977809415); a fixed 80 ms after each eight, on GitHub's Mac, whose timers fire late,
+        // cost ~145 ms a round and ran the 5.5 s of sound past the 10 s give-up (run
+        // 47984484207). Slept to a deadline, a late wake is taken back by the next sleep.
+        played += Duration::from_secs_f64(8.0 * FRAMES as f64 / 48_000.0);
+        if let Some(wait) = played.checked_sub(start.elapsed()) {
+            std::thread::sleep(wait);
+        }
         state = call("listen_status", Value::Null)["calibration"]["state"].clone();
         if state != "running" {
             break;
