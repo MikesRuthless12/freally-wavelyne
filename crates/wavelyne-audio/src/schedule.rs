@@ -507,6 +507,11 @@ mod tests {
     /// and freed through a `Release`-only swap with no edge to the thread that
     /// wrote it. Publishers take turns now, so every plan nobody rendered is
     /// handed on.
+    ///
+    /// ⚠ The second publish starts once the first is inside its own (it says
+    /// so from `before_publish`), never after a fixed sleep: GitHub's Windows
+    /// runner started the first thread more than 20 ms late (2026-12-07, run
+    /// 47930528378), the second published first, and the test read `[2]`.
     #[test]
     fn two_threads_publishing_at_once_hand_the_first_plan_on() {
         use std::sync::Mutex as StdMutex;
@@ -514,6 +519,7 @@ mod tests {
         struct Slow {
             id: u32,
             handed: Arc<StdMutex<Vec<u32>>>,
+            inside: Option<std::sync::mpsc::Sender<()>>,
         }
         impl Handover for Slow {
             type Memory = ();
@@ -521,22 +527,28 @@ mod tests {
                 if let Some(old) = displaced {
                     self.handed.lock().expect("lock").push(old.id);
                 }
+                if let Some(inside) = self.inside.take() {
+                    inside.send(()).expect("the test is waiting");
+                }
                 std::thread::sleep(std::time::Duration::from_millis(60));
             }
         }
 
         let handed = Arc::new(StdMutex::new(Vec::new()));
         let (scheduler, _audio) = channel::<Slow>();
+        let (inside, first_is_inside) = std::sync::mpsc::channel();
         std::thread::scope(|scope| {
             let first = Box::new(Slow {
                 id: 1,
                 handed: Arc::clone(&handed),
+                inside: Some(inside),
             });
             scope.spawn(|| scheduler.publish(first));
-            std::thread::sleep(std::time::Duration::from_millis(20));
+            first_is_inside.recv().expect("the first publish began");
             scheduler.publish(Box::new(Slow {
                 id: 2,
                 handed: Arc::clone(&handed),
+                inside: None,
             }));
         });
         assert_eq!(

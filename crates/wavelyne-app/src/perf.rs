@@ -774,7 +774,12 @@ mod tests {
             .is_some_and(|committed| committed >= after.memory.total));
     }
 
+    /// ⚠ A clock: it spins one thread for 1.5 s and reads this process's share of the machine.
+    /// In the lanes, beside every other test binary, the spinning thread got less than a core
+    /// (GitHub's Windows runner, 2026-12-07: 0.065 of the machine where one thread is 0.075),
+    /// so it runs alone, its bound untouched.
     #[test]
+    #[ignore = "a clock-reading test, run alone after the lanes by scripts/cargo-test-parallel.mjs (ALONE_TESTS)"]
     fn the_os_layer_sees_this_process_working() {
         // ⛔ A thread spun for a second and a half shows as Wavelyne's CPU.
         let mut machine = Machine::new().expect("the system can be read");

@@ -994,7 +994,7 @@ fn a_spool_folder_open_to_others_is_refused() {
 }
 
 /// ⛔ And never the shared `/tmp`: the base is the user's own.
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "macos")))]
 #[test]
 fn the_spool_is_not_under_the_shared_tmp() {
     let root = spool_root(PRODUCT).unwrap();
@@ -1004,6 +1004,20 @@ fn the_spool_is_not_under_the_shared_tmp() {
             "{}",
             root.display()
         );
+    }
+}
+
+/// ⛔ On macOS the spool stays in `$TMPDIR`, which is the user's own (`/var/folders/…/T/`,
+/// made `0700` for that user), as [`private_base`] says, and never the shared `/tmp`.
+/// The test above, written for Linux, failed on GitHub's macOS runner (2026-12-07): there the
+/// per-user temporary folder is the right place, not a shared one.
+#[cfg(target_os = "macos")]
+#[test]
+fn the_spool_is_not_under_the_shared_tmp() {
+    let root = spool_root(PRODUCT).unwrap();
+    assert!(root.starts_with(std::env::temp_dir()), "{}", root.display());
+    for shared in ["/tmp", "/private/tmp"] {
+        assert!(!root.starts_with(shared), "{}", root.display());
     }
 }
 

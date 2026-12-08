@@ -43,6 +43,7 @@ use wavelyne_dsp::device::{
     MAX_BLOCK_NOTES,
 };
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
@@ -106,7 +107,11 @@ fn wave_one_runs_within_its_budget_at_its_heaviest() {
             mean.as_secs_f64() * 1e6,
             slowest.as_secs_f64() * 1e6
         ));
-        failures.push((name.to_owned(), mean < period / 4, slowest < period));
+        failures.push((
+            name.to_owned(),
+            mean < testing::budget_line(period / 4, period),
+            slowest < period || !testing::a_slow_block_fails(),
+        ));
     };
 
     // ── The audio devices ───────────────────────────────────────────────────
@@ -252,7 +257,8 @@ fn wave_one_runs_within_its_budget_at_its_heaviest() {
     for (name, mean_ok, slowest_ok) in failures {
         assert!(
             mean_ok,
-            "⛔ {name} took over a quarter of a block on average:\n{}",
+            "⛔ {name} took over {} on average:\n{}",
+            testing::budget_words("a quarter of a block"),
             report.join("\n")
         );
         assert!(

@@ -46,6 +46,7 @@ use std::time::{Duration, Instant};
 
 use wavelyne_dsp::device::{Block, Context, StockDevice, CHANNELS};
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
@@ -202,10 +203,14 @@ fn hold(cases: &[Case]) {
             slowest.as_secs_f64() * 1e6,
         ));
         if case.held == Held::Line {
-            if mean >= period / 4 {
-                failures.push(format!("{} is over a quarter of the block", case.name));
+            if mean >= testing::budget_line(period / 4, period) {
+                failures.push(format!(
+                    "{} is over {}",
+                    case.name,
+                    testing::budget_words("a quarter of the block")
+                ));
             }
-            if slowest >= period {
+            if testing::a_slow_block_fails() && slowest >= period {
                 failures.push(format!("{} had a block over its period", case.name));
             }
         }

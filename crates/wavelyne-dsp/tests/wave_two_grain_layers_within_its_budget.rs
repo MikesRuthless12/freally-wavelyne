@@ -44,6 +44,7 @@ use wavelyne_dsp::device::{
 };
 use wavelyne_dsp::registry;
 use wavelyne_dsp::sample::SampleData;
+use wavelyne_dsp::testing;
 
 thread_local! {
     /// Is this thread inside a measured window?
@@ -345,12 +346,13 @@ fn grain_layers_runs_within_its_budget_at_its_heaviest() {
     println!("{}", report.join("\n"));
     let (mean, slowest) = heaviest_figures.expect("measured");
     assert!(
-        mean < period / 4,
-        "⛔ the heaviest setting took over a quarter of a block on average:\n{}",
+        mean < testing::budget_line(period / 4, period),
+        "⛔ the heaviest setting took over {} on average:\n{}",
+        testing::budget_words("a quarter of a block"),
         report.join("\n")
     );
     assert!(
-        slowest < period,
+        slowest < period || !testing::a_slow_block_fails(),
         "⛔ the heaviest setting had a block over its period:\n{}",
         report.join("\n")
     );

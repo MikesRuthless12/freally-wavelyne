@@ -220,13 +220,17 @@ fn a_whole_listening_session_leaves_nothing_but_its_settings() {
         temporary.is_empty(),
         "⛔ listening left files in the temporary folder: {temporary:?}"
     );
-    // ⛔ One file in the data folder, `listen.json` — numbers and names.
+    // ⛔ One file in the data folder, `listen.json` — numbers and names. Where the data folder
+    // sits under the test's root is the platform's (`Freally Wavelyne` on Windows and Linux,
+    // `Library/Application Support/Freally Wavelyne` on macOS: GitHub's macOS runner,
+    // 2026-12-07), so the one file is named from the data folder the app reported.
     let kept = files(&data_root);
-    assert_eq!(
-        kept,
-        [PathBuf::from("Freally Wavelyne").join("listen.json")],
-        "⛔ listening kept other files"
-    );
+    let listen = data
+        .join("listen.json")
+        .strip_prefix(&data_root)
+        .expect("the data folder is under the test's root")
+        .to_path_buf();
+    assert_eq!(kept, [listen], "⛔ listening kept other files");
     let text = std::fs::read_to_string(data.join("listen.json")).unwrap();
     assert!(text.len() < 8 * 1024, "listen.json is {} bytes", text.len());
     let json: Value = serde_json::from_str(&text).unwrap();

@@ -12,6 +12,7 @@
 use crate::device::{Block, Context, StockDevice, CHANNELS};
 use crate::level;
 use crate::registry;
+use std::time::Duration;
 
 /// The rate every gate in this crate measures at, unless it says otherwise.
 pub const GATE_RATE: f64 = 48_000.0;
@@ -588,9 +589,104 @@ pub fn share_of(weights: &[usize], index: usize, count: usize) -> Vec<usize> {
     mine
 }
 
+/// ⛔⛔ **A wall-clock budget: strict on the owner's PC, report-only on GitHub's runners.**
+///
+/// ▶ The owner, 2026-12-07, asked how a device's CPU bench should read on GitHub's shared
+/// machines (the first sharded run: Wavelyne Shaper at 25.4 % of a block against its 25 % line,
+/// Wavelyne Filter at 26.4 %, Wavelyne EQ at 33.5 %, Wavelyne Saturator at 72 % against its 60 %,
+/// every one inside its line on his PC): *"Strict on PC, report on GitHub"*. So a bench holds a
+/// device's mean per block to its own `strict` line wherever `GITHUB_ACTIONS` is not `true`,
+/// which is his PC and `ci:local` at every closeout, and on GitHub prints its numbers every run
+/// and fails only when the device cannot run in real time: a mean of a whole block or more.
+/// ⛔ The local line is never loosened here.
+#[must_use]
+pub fn budget_line(strict: Duration, period: Duration) -> Duration {
+    budget_line_on(on_github(), strict, period)
+}
+
+/// [`budget_line`] on a machine said outright: `github` for GitHub's shared runners.
+#[must_use]
+pub fn budget_line_on(github: bool, strict: Duration, period: Duration) -> Duration {
+    if github {
+        period.max(strict)
+    } else {
+        strict
+    }
+}
+
+/// ⛔ Whether one block slower than its whole period fails a budget bench: always on the owner's
+/// PC; on GitHub's runners it is printed, never failed (a shared machine's one late block is the
+/// machine's, not the device's). [`budget_line`] says why.
+#[must_use]
+pub fn a_slow_block_fails() -> bool {
+    a_slow_block_fails_on(on_github())
+}
+
+/// [`a_slow_block_fails`] on a machine said outright.
+#[must_use]
+pub fn a_slow_block_fails_on(github: bool) -> bool {
+    !github
+}
+
+/// The words for the line a bench failed: `strict` (*"a quarter of the block"*) on the owner's
+/// PC, the whole block on GitHub's runners.
+#[must_use]
+pub fn budget_words(strict: &'static str) -> &'static str {
+    budget_words_on(on_github(), strict)
+}
+
+/// [`budget_words`] on a machine said outright.
+#[must_use]
+pub fn budget_words_on(github: bool, strict: &'static str) -> &'static str {
+    if github {
+        "the whole block (on GitHub's shared runners a budget fails only when it cannot keep up)"
+    } else {
+        strict
+    }
+}
+
+/// Whether this run is on GitHub's runners: `GITHUB_ACTIONS` is `true` there, and set nowhere
+/// else.
+#[must_use]
+pub fn on_github() -> bool {
+    is_github(std::env::var("GITHUB_ACTIONS").ok().as_deref())
+}
+
+/// `GITHUB_ACTIONS`'s value read: only `true` is GitHub.
+#[must_use]
+pub fn is_github(value: Option<&str>) -> bool {
+    value == Some("true")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_budget_is_strict_here_and_the_whole_block_on_github() {
+        let period = Duration::from_secs_f64(128.0 / 48_000.0);
+        assert_eq!(budget_line_on(false, period / 4, period), period / 4);
+        assert_eq!(budget_line_on(true, period / 4, period), period);
+        assert_eq!(budget_line_on(true, period.mul_f64(0.6), period), period);
+        assert!(a_slow_block_fails_on(false));
+        assert!(!a_slow_block_fails_on(true));
+        assert_eq!(
+            budget_words_on(false, "a quarter of the block"),
+            "a quarter of the block"
+        );
+        assert_ne!(
+            budget_words_on(true, "a quarter of the block"),
+            "a quarter of the block"
+        );
+    }
+
+    #[test]
+    fn only_github_s_own_variable_says_github() {
+        assert!(is_github(Some("true")));
+        assert!(!is_github(None));
+        assert!(!is_github(Some("false")));
+        assert!(!is_github(Some("")));
+    }
 
     #[test]
     fn a_shard_is_read_as_i_of_n() {

@@ -407,22 +407,28 @@ describe('Wavelyne Lo-Fi’s face', () => {
 });
 
 describe('Wavelyne Stutter’s face', () => {
-  it('⛔ draws every control exactly once, a lane at a time', async () => {
-    render(<StutterFace track="t1" device="d3" params={STUT} onParam={vi.fn()} />);
-    await settle();
-    expect(screen.getByTestId('face-stutter')).toBeTruthy();
-    const seen = everyControl('stutter', 'stutter-sections');
-    fireEvent.click(screen.getByTestId('stutter-family-all'));
-    for (const lane of within(screen.getByTestId('stutter-lanes')).getAllByRole('radio')) {
-      fireEvent.click(lane);
-      for (const id of drawn('stutter')) seen.add(id);
-    }
-    expect([...seen].sort()).toEqual(
-      STUT.filter((param) => param.retired !== true)
-        .map((param) => param.id)
-        .sort(),
-    );
-  });
+  // ⚠ A sweep of the whole face: it timed out at vitest's 5 s on GitHub's macOS runner
+  // (2026-12-07), so it gets the sweeps' own allowance; what it checks is reachability.
+  it(
+    '⛔ draws every control exactly once, a lane at a time',
+    { timeout: SWEEP_TIMEOUT_MS },
+    async () => {
+      render(<StutterFace track="t1" device="d3" params={STUT} onParam={vi.fn()} />);
+      await settle();
+      expect(screen.getByTestId('face-stutter')).toBeTruthy();
+      const seen = everyControl('stutter', 'stutter-sections');
+      fireEvent.click(screen.getByTestId('stutter-family-all'));
+      for (const lane of within(screen.getByTestId('stutter-lanes')).getAllByRole('radio')) {
+        fireEvent.click(lane);
+        for (const id of drawn('stutter')) seen.add(id);
+      }
+      expect([...seen].sort()).toEqual(
+        STUT.filter((param) => param.retired !== true)
+          .map((param) => param.id)
+          .sort(),
+      );
+    },
+  );
 
   it('⛔ draws the bank the device holds, and a step pressed is one move through stutter_edit', async () => {
     const shown = grid?.patterns[0];
@@ -916,7 +922,8 @@ describe.each(['dark', 'light'] as const)('⛔ axe over the three faces — %s t
     },
   );
 
-  it('finds nothing, with the engine’s readings drawn', async () => {
+  // ⚠ The axe sweep over three faces: past 5 s on GitHub's macOS runner (2026-12-07).
+  it('finds nothing, with the engine’s readings drawn', { timeout: SWEEP_TIMEOUT_MS }, async () => {
     document.documentElement.dataset.theme = theme;
     readings = [250, 7, 50, 30, 60, 1, 500, 5];
     render(

@@ -39,6 +39,7 @@ use std::time::{Duration, Instant};
 use wavelyne_dsp::device::{Block, Context, StockDevice, CHANNELS};
 use wavelyne_dsp::devices::shaper::controls::KIND_IDS;
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
@@ -194,12 +195,14 @@ fn the_shaper_runs_within_its_budget_at_its_heaviest() {
         best_slowest.as_secs_f64() * 1e6
     );
     assert!(
-        mean < period / 4,
-        "Wavelyne Shaper at its heaviest takes {share:.1} % of a 128-frame block, over a quarter"
+        mean < testing::budget_line(period / 4, period),
+        "Wavelyne Shaper at its heaviest takes {share:.1} % of a 128-frame block, over {}",
+        testing::budget_words("a quarter")
     );
     assert!(
-        clear < period / 4,
-        "a reverb Clear takes {:.1} µs, over a quarter of a 128-frame block",
-        clear.as_secs_f64() * 1e6
+        clear < testing::budget_line(period / 4, period),
+        "a reverb Clear takes {:.1} µs, over {}",
+        clear.as_secs_f64() * 1e6,
+        testing::budget_words("a quarter of a 128-frame block")
     );
 }

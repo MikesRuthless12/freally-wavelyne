@@ -52,6 +52,7 @@ use std::time::{Duration, Instant};
 
 use wavelyne_dsp::device::{Block, Context, NoteMessage, StockDevice, TimedNote, CHANNELS};
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
@@ -277,7 +278,7 @@ fn check(type_id: &str) {
     let name = registry::find(type_id).expect("on the roster").name;
     #[allow(clippy::cast_precision_loss)]
     let period = Duration::from_secs_f64(FRAMES as f64 / RATE);
-    let line = period.mul_f64(line_of(type_id));
+    let line = testing::budget_line(period.mul_f64(line_of(type_id)), period);
     let mut report = Vec::new();
     let mut failures = Vec::new();
     for setting in settings(type_id) {
@@ -300,7 +301,7 @@ fn check(type_id: &str) {
             setting.name.clone(),
             peak.is_finite(),
             !setting.held || mean < line,
-            !setting.held || slowest < period,
+            !setting.held || slowest < period || !testing::a_slow_block_fails(),
         ));
     }
     println!("{}", report.join("\n"));
@@ -312,7 +313,7 @@ fn check(type_id: &str) {
         assert!(
             mean_ok,
             "⛔ {name}, {setting}, took over its line ({:.0} % of a block) on average:\n{}",
-            line_of(type_id) * 100.0,
+            line.as_secs_f64() / period.as_secs_f64() * 100.0,
             report.join("\n")
         );
         assert!(

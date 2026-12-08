@@ -49,6 +49,7 @@ use wavelyne_dsp::devices::siren::state::{
     SirenSlot, SirenState, SirenStep, DESTINATIONS, SOURCES,
 };
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const FRAMES: usize = 128;
 const BLOCKS: usize = 750;
@@ -183,7 +184,11 @@ fn the_siren_and_the_dispersion_delay_run_within_their_budgets_at_their_heaviest
             rate / 1_000.0,
             slowest.as_secs_f64() * 1e6
         ));
-        failures.push((name.to_owned(), mean < period / 4, slowest < period));
+        failures.push((
+            name.to_owned(),
+            mean < testing::budget_line(period / 4, period),
+            slowest < period || !testing::a_slow_block_fails(),
+        ));
     };
 
     // ── The siren: eight held, a ninth stealing every few blocks ────────────────────
@@ -274,7 +279,8 @@ fn the_siren_and_the_dispersion_delay_run_within_their_budgets_at_their_heaviest
     for (name, mean_ok, slowest_ok) in failures {
         assert!(
             mean_ok,
-            "⛔ {name} took over a quarter of a block on average:\n{}",
+            "⛔ {name} took over {} on average:\n{}",
+            testing::budget_words("a quarter of a block"),
             report.join("\n")
         );
         assert!(

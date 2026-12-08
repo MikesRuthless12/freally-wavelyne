@@ -46,6 +46,7 @@ use wavelyne_dsp::device::{Block, Context, NoteMessage, StockDevice, TimedNote, 
 use wavelyne_dsp::devices::storm::map::{Bolt, Point, StormMap, Surface, Zone};
 use wavelyne_dsp::devices::storm::{controls, TIERS};
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
@@ -232,8 +233,8 @@ fn wavelyne_storm_runs_within_its_budget_at_every_tiers_heaviest() {
         ));
         failures.push((
             spec.name,
-            mean < period / 4,
-            slowest < period,
+            mean < testing::budget_line(period / 4, period),
+            slowest < period || !testing::a_slow_block_fails(),
             peak.is_finite(),
         ));
     }
@@ -242,7 +243,8 @@ fn wavelyne_storm_runs_within_its_budget_at_every_tiers_heaviest() {
         assert!(finite, "⛔ {name} rendered a sample that was not finite");
         assert!(
             mean_ok,
-            "⛔ {name} took over a quarter of a block on average:\n{}",
+            "⛔ {name} took over {} on average:\n{}",
+            testing::budget_words("a quarter of a block"),
             report.join("\n")
         );
         assert!(

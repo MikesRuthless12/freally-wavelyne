@@ -340,6 +340,10 @@ const ALONE_TESTS = [
   { binary: 'wavelyne_app', test: 'pacing::tests::play_is_answered_at_once_and_then_every_tick' },
   { binary: 'wavelyne_app', test: 'retro::tests::the_worker_sleeps_until_something_needs_it' },
   { binary: 'wavelyne_app', test: 'score::speech::tests::stop_never_waits_for_speech_dispatcher' },
+  // ⚠ The performance meter's own reading of this process: one thread spun for 1.5 s must read
+  // at least 30 % of a thread. In the lanes it got less than a core (GitHub's Windows runner,
+  // 2026-12-07: 0.065 where one thread is 0.075), so it runs alone, its bound untouched.
+  { binary: 'wavelyne_app', test: 'perf::tests::the_os_layer_sees_this_process_working' },
   // ⚠ TASK-437: MixSir's port, not a clock — see `the_sidecar_actually_serves` in ALONE.
   {
     binary: 'freally_wavelyne',

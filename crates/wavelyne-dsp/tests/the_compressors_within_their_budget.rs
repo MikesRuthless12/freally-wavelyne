@@ -39,6 +39,7 @@ use std::time::{Duration, Instant};
 
 use wavelyne_dsp::device::{Block, Context, StockDevice, CHANNELS};
 use wavelyne_dsp::registry;
+use wavelyne_dsp::testing;
 
 const RATE: f64 = 48_000.0;
 const FRAMES: usize = 128;
@@ -205,13 +206,18 @@ fn the_compressors_run_within_their_budget_at_their_heaviest() {
             mean.as_secs_f64() * 1e6,
             slowest.as_secs_f64() * 1e6
         ));
-        failures.push((name, mean < period / 4, slowest < period));
+        failures.push((
+            name,
+            mean < testing::budget_line(period / 4, period),
+            slowest < period || !testing::a_slow_block_fails(),
+        ));
     }
     println!("{}", report.join("\n"));
     for (name, mean_ok, slowest_ok) in failures {
         assert!(
             mean_ok,
-            "⛔ {name} is over a quarter of the block:\n{}",
+            "⛔ {name} is over {}:\n{}",
+            testing::budget_words("a quarter of the block"),
             report.join("\n")
         );
         assert!(
