@@ -38,6 +38,12 @@ export default defineConfig({
     // nothing**: green, never run, and indistinguishable from a passing one.
     // ⚠ That is this project's signature defect pointed at its own test suite.
     include: ['src/**/*.{test,spec}.{ts,tsx}', 'scripts/**/*.{test,spec}.mjs'],
+    // ⚠ **A hang guard, not a speed check: 5 s here, 30 s on GitHub's runners.** The owner's
+    // rule for clocks on GitHub's shared machines (2026-12-07, "Strict on PC, report on
+    // GitHub"): two runs there timed out two different whole-face sweeps at vitest's 5 s
+    // (the Stutter face on macOS, the delay face's cursor walk on Windows), each about 3 s on
+    // his PC. A sweep checks reachability; a real hang still fails at 30 s.
+    testTimeout: process.env.GITHUB_ACTIONS === 'true' ? 30_000 : 5_000,
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     css: true,
   },

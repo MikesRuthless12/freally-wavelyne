@@ -302,6 +302,8 @@ describe.each(DEVICES)('⛔ %s’s face', (device) => {
     expect(freeze.className).toContain('wavelyne-kit-cap');
   });
 
+  // ⚠ It walks every tab, kind and unit like the sweep above, and gets the same 30 s: past
+  // vitest's 5 s on GitHub's Windows runner (2026-12-07).
   it('⛔ no control carries an inline cursor', () => {
     face(device);
     walkEverything(device, () => {
@@ -309,7 +311,7 @@ describe.each(DEVICES)('⛔ %s’s face', (device) => {
         expect(element.style.cursor, element.outerHTML.slice(0, 80)).toBe('');
       }
     });
-  });
+  }, 30_000);
 
   it('⛔ draws nothing of the picture before the engine answers', async () => {
     face(device);
