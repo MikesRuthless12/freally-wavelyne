@@ -15,8 +15,8 @@
 //!
 //! ## ⛔ Its latency, declared
 //!
-//! Sub 2's method decides it — Best a frame (2 048 samples at 48 kHz), Balanced half a grain,
-//! Light none — and Tone's oversampler adds its round trip while Oversample is on. The source and
+//! Sub 2's method decides it — Best a frame (2 048 samples at 48 kHz), Balanced half a grain
+//! (Light, which had none, is retired) — and Tone's oversampler adds its round trip while Oversample is on. The source and
 //! Sub 1 (which has none of its own) are delayed to meet Sub 2, and
 //! [`StockDevice::latency_samples`] says the sum. ⚠ It changes only with Quality and Oversample,
 //! never with a gain or a switch a producer rides, so turning Sub 2 on mid-song moves nothing.
@@ -99,7 +99,7 @@ pub(crate) mod controls {
     pub(crate) const SUB2_SOLO: usize = 21;
     /// Sub 2 per side.
     pub(crate) const STEREO: usize = 22;
-    /// Best, Balanced or Light.
+    /// Best or Balanced (Light retired, 2026-12-07: its saved index opens on Balanced).
     pub(crate) const QUALITY: usize = 23;
     /// Tube, Tape, Transistor or Rectifier.
     pub(crate) const CHARACTER: usize = 24;
@@ -268,7 +268,6 @@ impl Sub {
     fn quality(&self) -> Quality {
         match self.params.index_at(controls::QUALITY) {
             0 => Quality::Best,
-            2 => Quality::Light,
             _ => Quality::Balanced,
         }
     }

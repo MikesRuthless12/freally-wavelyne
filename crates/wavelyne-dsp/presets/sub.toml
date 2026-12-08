@@ -580,13 +580,15 @@ character = 3.0
 output = 4.0
 
 [[preset]]
-name = "Light Live Octave"
+name = "Lean Live Octave"
 tags = { type = ["bass"], genre = ["live"], character = ["immediate"] }
 macros = [{ label = "Octave", param = "sub2_gain" }, { label = "Depth", param = "sub1_gain" }]
 provenance = "code:wavelyne-authored"
 [preset.set]
-quality = 2.0
+quality = 1.0
 sub2_on = 1.0
 smooth = 0.0
 sub2_gain = -10.0
 sub1_gain = -12.0
+tone = 35.0
+character = 2.0

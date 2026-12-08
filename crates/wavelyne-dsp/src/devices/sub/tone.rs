@@ -88,15 +88,34 @@ fn curve(character: Character, x: f64) -> f64 {
     }
 }
 
+/// The drive into the curve at `amount` (0 … 1).
+fn drive_at(amount: f64) -> f64 {
+    1.0 + (MOST_DRIVE - 1.0) * amount
+}
+
+/// The make-up after the curve at `drive`: what brings the reference level back to itself.
+fn makeup_at(character: Character, drive: f64) -> f64 {
+    let at_reference = curve(character, drive * REFERENCE).abs();
+    if at_reference > 1e-9 {
+        REFERENCE / at_reference
+    } else {
+        1.0
+    }
+}
+
 /// ⛔ **Tone.**
 pub(crate) struct Tone {
     rate: f64,
     character: Character,
     amount: f64,
     oversample: bool,
-    /// The drive into the curve and the make-up after it.
-    drive: f64,
-    makeup: f64,
+    /// ⛔⛔ **Amount, gliding** over the device's switch time, at the rate the curve runs at: a
+    /// fix found when Light was retired (2026-12-07). Amount jumped the moment the control moved,
+    /// so a move from full to nothing put the shaped wave and the plain one side by side in one
+    /// sample (a step of 0.147 on the test bass at Best, where its own largest is 0.024). With
+    /// Light's zero latency the test's switch happened to fall where the two all but met, and it
+    /// passed by luck. The drive and the make-up follow the glide, sample by sample.
+    glide: Smoothed,
     oversamplers: [Oversampler; CHANNELS],
     shapers: [Shaper; CHANNELS],
     dc: [DcBlocker; CHANNELS],
@@ -125,8 +144,7 @@ impl Tone {
             character: Character::Tube,
             amount: 0.0,
             oversample: false,
-            drive: 1.0,
-            makeup: 1.0,
+            glide: Smoothed::seconds(0.0, SWITCH_S),
             oversamplers: [
                 Oversampler::new(FACTOR, max_block),
                 Oversampler::new(FACTOR, max_block),
@@ -140,6 +158,7 @@ impl Tone {
             curving: false,
         };
         tone.blocker.prepare(rate);
+        tone.glide.prepare(rate);
         tone.set(Character::Tube, 0.0, false);
         tone.reset();
         tone
@@ -181,17 +200,12 @@ impl Tone {
             for tape in &mut self.tape {
                 tape.set_frequency(TAPE_TOP_HZ, at);
             }
+            self.glide.prepare(at);
         }
         self.character = character;
         self.amount = amount.clamp(0.0, 1.0);
         self.oversample = oversample;
-        self.drive = 1.0 + (MOST_DRIVE - 1.0) * self.amount;
-        let at_reference = curve(character, self.drive * REFERENCE).abs();
-        self.makeup = if at_reference > 1e-9 {
-            REFERENCE / at_reference
-        } else {
-            1.0
-        };
+        self.glide.set(self.amount);
         self.blocker.set(self.blocker_share());
     }
 
@@ -207,12 +221,13 @@ impl Tone {
     /// ⛔ The blocker where Amount puts it, now — for a rebuild handed its saved values (CRD16),
     /// never during play.
     pub(crate) fn settle(&mut self) {
+        self.glide.jump(self.amount);
         self.blocker.jump(self.blocker_share());
     }
 
     /// Whether the curve runs at all.
     fn curves(&self) -> bool {
-        self.amount > 0.0 || self.oversample
+        self.amount > 0.0 || !self.glide.rests_at(0.0) || self.oversample
     }
 
     /// ⛔ **How late it makes the signal**, samples (rounded): the oversampler's round trip.
@@ -258,10 +273,11 @@ impl Tone {
             }
             return;
         }
-        // ⚠ Each channel walks the same stretch of the blocker's fade.
-        let blocker = self.blocker;
+        // ⚠ Each channel walks the same stretch of the blocker's fade, and of Amount's glide.
+        let (blocker, glide) = (self.blocker, self.glide);
         for (channel, lane) in lanes.into_iter().enumerate() {
             self.blocker = blocker;
+            self.glide = glide;
             let mut first = fresh;
             for piece in lane.chunks_mut(self.max_block) {
                 if curving {
@@ -276,18 +292,21 @@ impl Tone {
     /// One channel's piece through the curve. `fresh`: the curve did not run in the last block,
     /// so its shapers are primed at this piece's first sample.
     fn curve(&mut self, channel: usize, piece: &mut [f64], fresh: bool) {
-        let (character, amount, drive, makeup) =
-            (self.character, self.amount, self.drive, self.makeup);
+        let character = self.character;
         let shaper = &mut self.shapers[channel];
         if fresh {
             if let Some(first) = piece.first() {
-                shaper.prime(first.mul_add(drive, rest(character)));
+                shaper.prime(first.mul_add(drive_at(self.glide.now()), rest(character)));
             }
         }
         let tape = &mut self.tape[channel];
         let last = &mut self.last_driven[channel];
+        let glide = &mut self.glide;
         let mut kernel = |samples: &mut [f64]| {
             for x in samples.iter_mut() {
+                let amount = glide.advance();
+                let drive = drive_at(amount);
+                let makeup = makeup_at(character, drive);
                 let driven = *x * drive;
                 *last = driven;
                 let shaped = match character {

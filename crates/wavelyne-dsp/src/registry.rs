@@ -18876,7 +18876,7 @@ const SUB_PARAMS: &[ParamSpec] = &[
     ParamSpec::choice("polarity", "Polarity", &["Normal", "Inverted"], 0.0),
     ParamSpec::choice("sub2_solo", "Sub 2 Solo", &["Off", "On"], 0.0),
     ParamSpec::choice("stereo", "Stereo", &["Off", "On"], 0.0),
-    ParamSpec::choice("quality", "Quality", &["Best", "Balanced", "Light"], 1.0),
+    ParamSpec::choice("quality", "Quality", &["Best", "Balanced"], 1.0),
     ParamSpec::choice(
         "character",
         "Character",

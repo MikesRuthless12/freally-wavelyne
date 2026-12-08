@@ -17,21 +17,21 @@
 //!   down came out at 33.3 Hz for 50 — the grain's sidebands outweighing the sub
 //!   (`sub2_lands_a_100_hz_band_an_octave_down_by_every_method`, red first). Held to a fixed
 //!   latency by a short line after it, whatever the band.
-//! - **Light** — the band's analytic signal from its own detection filter: a TPT state-variable
-//!   band-pass's low output is its band output turned exactly −90° at every frequency (the
-//!   trapezoidal integrator's), and `√(band² − low·high)` is its amplitude with no ripple. The
-//!   amplitude kept, the phase's every step multiplied by the ratio: no latency and next to no CPU,
-//!   for one note at a time, which is what a band of a bass mostly is. ⚠ Not the IIR Hilbert pair,
-//!   which holds 90° only from 240 Hz at 48 kHz.
+//! - ⛔ **Light is retired** (the owner, 2026-12-07: *"Retire Light (Recommended)"*). It moved
+//!   the band's analytic signal, read from its own detection filter, by multiplying each step of
+//!   its phase: a narrowband analytic-pair shift, which Eventide's US 12,689,866 B2 (to
+//!   2044-05-01) leaned toward reading on. A project saved on it opens on Balanced (the control's
+//!   index 2 is past its end and clamps there), and no narrowband analytic-pair pitch shifting is
+//!   built again (`docs/legal/decisions-2026-12-07-m12.md` § 4 and § 6).
 //!
 //! ⛔ *Never a second pitch tracker or pitch shifter* (§ F-41): Best and Balanced shift on the
-//! product's own engines; Light shifts nothing — it re-times a phase it reads.
+//! product's own engines.
 //!
 //! ## Smooth
 //!
 //! At 0 the generated sub is what the method made — for a transient, nothing added after it. Up
-//! from 0, a low-pass closes from 2 kHz toward the sub's own range, and Light's level is smoothed
-//! over up to 30 ms: what a sustained source wants.
+//! from 0, a low-pass closes from 2 kHz toward the sub's own range: what a sustained source
+//! wants.
 
 use std::f64::consts::TAU;
 
@@ -51,8 +51,6 @@ pub(crate) enum Quality {
     Best,
     /// The two-tap shifter.
     Balanced,
-    /// The analytic signal.
-    Light,
 }
 
 /// Best's frame, in seconds at any rate (2 048 samples at 48 kHz).
@@ -63,8 +61,6 @@ const GRAIN_AIM_S: f64 = 0.04;
 const GRAIN_MOST_S: f64 = 0.06;
 /// Smooth's low-pass at 0 + (it is off at exactly 0), Hz.
 const SMOOTH_TOP_HZ: f64 = 2_000.0;
-/// Light's level smoothing at 100 %, seconds.
-const SMOOTH_LEVEL_S: f64 = 0.03;
 
 /// Best's frame at `rate`: a power of two.
 pub(crate) fn best_frame(rate: f64) -> usize {
@@ -92,7 +88,6 @@ pub(crate) fn latency(quality: Quality, rate: f64) -> usize {
         Quality::Best => best_frame(rate),
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         Quality::Balanced => (GRAIN_MOST_S * rate / 2.0).ceil() as usize + 2,
-        Quality::Light => 0,
     }
 }
 
@@ -191,10 +186,6 @@ impl Vocoder {
 struct Lane {
     /// The detection band: two band-passes in cascade.
     detect: [Svf; 2],
-    /// Light.
-    last_angle: f64,
-    out_angle: f64,
-    light_level: f64,
     /// Balanced.
     ring: Vec<f64>,
     write: usize,
@@ -218,9 +209,6 @@ impl Lane {
         late.prepare(longest / 2 + 4);
         Self {
             detect: [Svf::default(); 2],
-            last_angle: 0.0,
-            out_angle: 0.0,
-            light_level: 0.0,
             ring: vec![0.0; ring],
             write: 0,
             shifter: Shifter::new(),
@@ -235,9 +223,6 @@ impl Lane {
         for filter in &mut self.detect {
             filter.reset();
         }
-        self.last_angle = 0.0;
-        self.out_angle = 0.0;
-        self.light_level = 0.0;
         self.ring.fill(0.0);
         self.write = 0;
         self.shifter.restart();
@@ -262,8 +247,6 @@ pub(crate) struct Band {
     freq: f64,
     /// Smooth, 0 … 1.
     smooth: f64,
-    /// The level smoothing's pole (Light).
-    level_pole: f64,
     lanes: [Lane; CHANNELS],
     /// The last output's level, for the face.
     level: f64,
@@ -281,7 +264,6 @@ impl Band {
             grain: 0.0,
             freq: 50.0,
             smooth: 0.3,
-            level_pole: 0.0,
             lanes: [Lane::new(rate), Lane::new(rate)],
             level: 0.0,
             level_pole_meter: crate::filter::time_coefficient(0.05, rate),
@@ -332,11 +314,6 @@ impl Band {
             lane.smooth
                 .tune(top, core::f64::consts::FRAC_1_SQRT_2, self.rate);
         }
-        self.level_pole = if self.smooth > 0.0 {
-            (-1.0 / (self.smooth * SMOOTH_LEVEL_S * self.rate)).exp()
-        } else {
-            0.0
-        };
     }
 
     /// Its method; ⚠ a change empties the lanes, so one method never plays on another's state.
@@ -398,16 +375,6 @@ impl Band {
         let k = second.k();
         let band = k * last.band;
         let shifted = match self.quality {
-            Quality::Light => {
-                // ⛔ `−low` is `band` turned a quarter-turn on: the analytic pair, at its centre.
-                let angle = band.atan2(-k * last.low);
-                let step = wrapped(angle - lane.last_angle);
-                lane.last_angle = angle;
-                lane.out_angle = wrapped(ratio.mul_add(step, lane.out_angle));
-                let level = last.amplitude(k);
-                lane.light_level = self.level_pole.mul_add(lane.light_level - level, level);
-                lane.light_level * lane.out_angle.cos()
-            }
             Quality::Balanced => {
                 let mask = lane.ring.len() - 1;
                 lane.ring[lane.write] = band;

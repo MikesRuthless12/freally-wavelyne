@@ -171,16 +171,18 @@ fn the_pair_runs_within_its_budget_at_its_heaviest() {
 }
 
 /// ⛔ **Each one's latency, reported**: Sub its band sub's method's (Best a frame, Balanced half
-/// a grain, Light none) plus Tone's oversampler while it is on; Width none.
+/// a grain; Light, which had none, is retired and opens on Balanced) plus Tone's oversampler
+/// while it is on; Width none.
 #[test]
 fn the_pair_reports_its_latency() {
     let best = heaviest("sub", &[("quality", 0.0)]).latency_samples();
     let balanced = heaviest("sub", &[("quality", 1.0)]).latency_samples();
-    let light = heaviest("sub", &[("quality", 2.0)]).latency_samples();
-    let oversampled = heaviest("sub", &[("quality", 2.0), ("oversample", 1.0)]).latency_samples();
+    let saved_on_light = heaviest("sub", &[("quality", 2.0)]).latency_samples();
+    let oversampled = heaviest("sub", &[("quality", 1.0), ("oversample", 1.0)]).latency_samples()
+        - balanced;
     assert_eq!(best, 2_048, "Best declared {best}");
     assert_eq!(balanced, 1_442, "Balanced declared {balanced}");
-    assert_eq!(light, 0);
+    assert_eq!(saved_on_light, balanced, "a project saved on Light opens on Balanced");
     assert!(oversampled > 0, "Tone's oversampler declared nothing");
     assert_eq!(
         heaviest("sub", &[("quality", 0.0), ("oversample", 1.0)]).latency_samples(),

@@ -183,7 +183,7 @@ fn aligned_the_sum_never_falls_below_the_source() {
 #[test]
 fn sub2_lands_a_100_hz_band_an_octave_down_by_every_method() {
     let source = sine(100.0, 0.4, 0.0, frames(7.0));
-    for (quality, name) in [(0.0, "Best"), (1.0, "Balanced"), (2.0, "Light")] {
+    for (quality, name) in [(0.0, "Best"), (1.0, "Balanced")] {
         let mut device = sub(&[
             ("sub1_on", 0.0),
             ("sub2_on", 1.0),
@@ -239,7 +239,7 @@ fn smooth_at_nothing_keeps_a_kicks_transient() {
             .collect()
     };
     let source_onsets = onset(&kick);
-    for (quality, name) in [(0.0, "Best"), (1.0, "Balanced"), (2.0, "Light")] {
+    for (quality, name) in [(0.0, "Best"), (1.0, "Balanced")] {
         let mut device = sub(&[
             ("sub2_on", 1.0),
             ("sub2_freq", 30.0),
@@ -268,7 +268,7 @@ fn smooth_at_nothing_keeps_a_kicks_transient() {
 fn each_quality_is_measured() {
     let source = sine(100.0, 0.4, 0.0, frames(2.0));
     let mut costs = Vec::new();
-    for (quality, name) in [(0.0, "Best"), (1.0, "Balanced"), (2.0, "Light")] {
+    for (quality, name) in [(0.0, "Best"), (1.0, "Balanced")] {
         let mut device = sub(&[("sub2_on", 1.0), ("stereo", 1.0), ("quality", quality)]);
         let started = std::time::Instant::now();
         let _ = through(device.as_mut(), &source);
@@ -276,12 +276,12 @@ fn each_quality_is_measured() {
         println!("Sub 2 {name}, stereo: {:.3} % of real time", real * 100.0);
         costs.push(real);
     }
-    // ⚠ Best is the dearest and Light the cheapest, as their names promise.
+    // ⚠ Best is the dearer, as its name promises (Light, the cheapest, is retired).
     assert!(
-        costs[0] > costs[2],
-        "Best {:.4} is not dearer than Light {:.4}",
+        costs[0] > costs[1],
+        "Best {:.4} is not dearer than Balanced {:.4}",
         costs[0],
-        costs[2]
+        costs[1]
     );
 }
 
@@ -349,11 +349,16 @@ fn the_analysers_resolution_never_changes_the_sound() {
 fn at_rest_it_is_the_input_to_the_last_bit_and_bypass_is_the_input_late_by_the_latency() {
     let (left, right) = crate::factory::phrase::low_end(RATE);
     let (left, right) = (&left[..frames(1.0)], &right[..frames(1.0)]);
-    // Nothing on, Light (no latency): the input itself.
-    let mut neutral = sub(&[("sub1_on", 0.0), ("quality", 2.0)]);
-    assert_eq!(neutral.latency_samples(), 0);
+    // Nothing on, at Balanced: the input itself, exactly its latency late (Light, which had
+    // none, is retired; the latency never moves with a switch).
+    let mut neutral = sub(&[("sub1_on", 0.0), ("quality", 1.0)]);
+    let late = usize::try_from(neutral.latency_samples()).expect("a latency");
+    assert!(late > 0);
     let (l, r) = testing::render_stereo(neutral.as_mut(), left, right, 512);
-    assert_eq!((l.as_slice(), r.as_slice()), (left, right));
+    assert_eq!(
+        (&l[late..], &r[late..]),
+        (&left[..left.len() - late], &right[..right.len() - late])
+    );
     // Bypass at Best: the input, exactly the latency late.
     let mut bypassed = sub(&[
         ("bypass", 1.0),
@@ -376,7 +381,7 @@ fn with_no_pitch_sub1_falls_silent_and_stays_so() {
         ("sub1_solo", 1.0),
         ("sub1_gain", 0.0),
         ("decay", 200.0),
-        ("quality", 2.0),
+        ("quality", 1.0),
     ]);
     let out = through(device.as_mut(), &source);
     let last = &out[frames(3.0)..];
@@ -592,7 +597,7 @@ fn assert_switches_without_a_click(control: &str, on: f64) {
     let signal = bass(frames(2.0));
     let (off_at, on_at) = (frames(1.0), frames(1.5));
     let render = |start: f64, switches: &[(usize, f64)]| {
-        let mut device = sub(&[("sub1_on", 0.0), ("quality", 2.0), (control, start)]);
+        let mut device = sub(&[("sub1_on", 0.0), ("quality", 0.0), (control, start)]);
         switched(device.as_mut(), &signal, control, switches).0
     };
     let out = render(on, &[(off_at, 0.0), (on_at, on)]);
@@ -649,4 +654,27 @@ fn it_reports_the_latency_it_has() {
             "quality {quality}, oversample {oversample}"
         );
     }
+}
+
+/// ⛔⛔ **Sub 2's Light quality is retired** (the owner, 2026-12-07: *"Retire Light
+/// (Recommended)"*; Eventide's US 12,689,866 B2, to 2044-05-01, leaned toward reading on its
+/// narrowband analytic-pair shift). Quality offers Best and Balanced, and a project or a recipe
+/// saved on Light (its index 2) opens on Balanced, with Balanced's latency.
+#[test]
+fn light_is_retired_and_a_project_saved_on_it_opens_on_balanced() {
+    let spec = registry::find("sub").expect("Wavelyne Sub is on the roster");
+    let quality = spec
+        .params
+        .iter()
+        .find(|param| param.id == "quality")
+        .expect("Sub has a Quality");
+    assert_eq!(quality.choices, ["Best", "Balanced"]);
+    let saved_on_light = sub(&[("sub2_on", 1.0), ("quality", 2.0)]);
+    let balanced = sub(&[("sub2_on", 1.0), ("quality", 1.0)]);
+    assert_eq!(
+        saved_on_light.latency_samples(),
+        balanced.latency_samples(),
+        "a project saved on Light opens on Balanced"
+    );
+    assert!(balanced.latency_samples() > 0, "Balanced has its latency; Light had none");
 }

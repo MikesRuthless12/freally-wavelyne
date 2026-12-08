@@ -211,7 +211,9 @@ fn the_roster_carries_the_number_of_choices_the_catalogs_are_written_for() {
     assert_eq!(
         choices().len(),
         // ▶ 2 009 → 2 010: Wavelyne Tune's Mode (Tracking), translated with it (TASK-1340.8).
-        2_010,
+        // ▶ 2 010 → 2 009: Wavelyne Sub's Light retired (the owner, 2026-12-07), its key out of
+        // the 18 catalogues.
+        2_009,
         "the roster's choices changed — translate the new ones and move this number"
     );
 }
