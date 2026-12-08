@@ -108,8 +108,8 @@ fn control(params: &[f64], id: &str) -> f64 {
         .unwrap_or(0.0)
 }
 
-/// ⛔⛔ **The network the stored controls `params` wire** — the mode, Warp and Density read as
-/// the device reads them.
+/// ⛔⛔ **The network the stored controls `params` wire** — the mode and Density read as the
+/// device reads them (Warp retired 2026-12-07: the lines sit at the mode's fixed spread).
 #[must_use]
 pub fn view_of(params: &[f64]) -> EchoReverbView {
     let mode = control(params, "mode");
@@ -119,9 +119,8 @@ pub fn view_of(params: &[f64]) -> EchoReverbView {
     } else {
         0
     };
-    let warp = control(params, "warp") / 100.0;
     let density = control(params, "density") / 100.0;
-    network(mode, warp, density).into()
+    network(mode, density).into()
 }
 
 #[cfg(test)]

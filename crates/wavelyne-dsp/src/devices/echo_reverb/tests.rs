@@ -880,9 +880,22 @@ fn shimmer_echoes_of(played: f64, settings: &[(usize, f64)], freq: f64, echoes: 
         .collect()
 }
 
-/// [`shimmer_echoes_of`] a 440 Hz burst.
-fn shimmer_echoes(settings: &[(usize, f64)], freq: f64, echoes: usize) -> Vec<f64> {
-    shimmer_echoes_of(440.0, settings, freq, echoes)
+/// [`shimmer_echoes_of`], both sides heard: a mode that hears one line a side (Echo Into
+/// Space) shimmers one side up and the other down in Both Ways (Warp, which once laid every line
+/// on the Delay, is retired).
+fn shimmer_echoes_both_sides(settings: &[(usize, f64)], freq: f64, echoes: usize) -> Vec<f64> {
+    let mut all = clean(&[(DELAY, 500.0), (FEEDBACK, 80.0), (SHIMMER, 100.0)]);
+    all.extend_from_slice(settings);
+    let mut device = device(&all);
+    let input = tone(440.0, 0.5, frames(0.2), frames(0.5) * (echoes + 1));
+    let (left, right) = hear(device.as_mut(), &input, &input);
+    let delay = frames(0.5);
+    (1..=echoes)
+        .map(|k| {
+            let window = k * delay + frames(0.06)..k * delay + frames(0.2);
+            band(&left[window.clone()], freq) + band(&right[window], freq)
+        })
+        .collect()
 }
 
 #[test]
@@ -932,33 +945,54 @@ fn shimmer_climbs_by_its_interval_on_every_pass_and_only_on_what_comes_round() {
 
 #[test]
 fn both_ways_shimmers_up_and_down_at_once() {
-    for way in [2.0, 4.0] {
-        let settings = [
-            (MODE, mode("Scatter")),
-            (SHIMMER_MODE, way),
-            (SHIMMER_PITCH, 12.0),
-        ];
-        let up = shimmer_echoes(&settings, 880.0, 2);
-        let down = shimmer_echoes(&settings, 220.0, 2);
-        let off = shimmer_echoes(&[(MODE, mode("Scatter")), (SHIMMER_MODE, 0.0)], 880.0, 2);
-        assert!(
-            up[1] > off[1] * 10.0,
-            "way {way}: nothing went up: {up:?} against {off:?}"
+    // ⛔ Both Ways: the first half of the shifted lines an octave up, the second half an octave
+    // down, at once. ⚠ Read at the shimmer itself since Warp was retired (2026-12-07): no mode
+    // now lays lines of both halves on the Delay side by side, which is how this was heard
+    // through the device (Scatter at Warp 0).
+    use super::shimmer::{Shimmer, Way, SHIFTED, SLOTS};
+    let mut shimmer = Shimmer::new(RATE);
+    shimmer.tune(Way::from_index(2), 12.0);
+    let n = frames(1.0);
+    let mut heard: Vec<Vec<f64>> = (0..LINES).map(|_| Vec::with_capacity(n)).collect();
+    for at in 0..n {
+        #[allow(clippy::cast_precision_loss)]
+        let x = 0.5 * (core::f64::consts::TAU * 440.0 * at as f64 / RATE).sin();
+        let mut state = [x; LINES];
+        shimmer.run(&mut state, 1.0);
+        for (line, sample) in state.iter().enumerate() {
+            heard[line].push(*sample);
+        }
+    }
+    for (slot, line) in SHIFTED.iter().enumerate() {
+        let late = &heard[*line][frames(0.5)..];
+        let (up, down) = (
+            magnitude_at(late, 880.0, RATE),
+            magnitude_at(late, 220.0, RATE),
         );
-        assert!(down[1] > 0.01, "way {way}: nothing went down: {down:?}");
+        if slot < SLOTS / 2 {
+            assert!(
+                up > 4.0 * down,
+                "line {line} should go up: {up} against {down}"
+            );
+        } else {
+            assert!(
+                down > 4.0 * up,
+                "line {line} should go down: {down} against {up}"
+            );
+        }
     }
 }
-
 #[test]
 fn shimmer_at_no_feedback_is_no_shimmer() {
     // ⚠ Heard only when Feedback is above zero, as the reference has it.
     let settings = [
-        (MODE, mode("Echo Into Space")),
+        (MODE, mode("Fourfold")),
+        (DELAY, 125.0),
         (SHIMMER_MODE, 1.0),
         (SHIMMER_PITCH, 12.0),
         (FEEDBACK, 0.0),
     ];
-    let shifted = shimmer_echoes(&settings, 880.0, 2);
+    let shifted = shimmer_echoes_both_sides(&settings, 880.0, 2);
     assert!(shifted[1] < 1e-9, "a second echo came round: {shifted:?}");
 }
 
@@ -1066,7 +1100,11 @@ fn space_level_weighs_the_space_against_the_pre_delays_echoes() {
 fn the_mix_is_equal_power() {
     // ⛔ An equal-power mix: at 50 % the dry is at −3 dB, not −6.
     // ⚠ Every line at two seconds, so nothing wet arrives inside the first one.
-    let mut device = device(&[(MIX, 50.0), (DELAY, 2_000.0), (WARP, 0.0)]);
+    let mut device = device(&[
+        (MODE, mode("Echo Into Space")),
+        (MIX, 50.0),
+        (DELAY, 2_000.0),
+    ]);
     let input = noise(frames(1.5), 0.5, 0, "test/echo-reverb/mix");
     let (left, _) = hear(device.as_mut(), &input, &input);
     let half = core::f64::consts::FRAC_1_SQRT_2;
@@ -1182,4 +1220,26 @@ fn the_readings_say_what_the_network_is_doing() {
     );
     assert!(out[2].is_infinite(), "a frozen decay read {} s", out[2]);
     assert!((out[3] - 1.0).abs() < 1e-6);
+}
+
+/// ⛔⛔ **Warp is retired** (the owner, 2026-12-07: *"Fixed ratios, Warp out (Recommended)"*):
+/// it changed the delay lines' lengths, the room-size claim of US 10,559,295 B1 (claim 10, to
+/// 2038-12-07). Each mode keeps one fixed set of line lengths (its `spread`), and a project
+/// saved with any Warp sounds the same as with none.
+#[test]
+fn warp_is_retired_and_every_mode_keeps_its_own_fixed_lengths() {
+    let spec = registry::find("echo_reverb").expect("on the roster");
+    assert!(spec.params[WARP].retired, "Warp is still a control");
+    let source = noise(frames(0.5), 0.3, frames(1.5), "warp");
+    for at in [0.0, 6.0, 13.0, 18.0] {
+        let render = |warp: f64| {
+            let mut d = device(&[(MODE, at), (MIX, 100.0), (WARP, warp)]);
+            hear(d.as_mut(), &source, &source)
+        };
+        assert_eq!(
+            render(0.0),
+            render(100.0),
+            "mode {at}: Warp still moves the lines"
+        );
+    }
 }

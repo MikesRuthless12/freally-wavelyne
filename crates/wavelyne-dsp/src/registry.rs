@@ -19596,6 +19596,10 @@ const ECHO_REVERB_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         0,
     ),
+    // ⛔⛔ **Retired** (the owner, 2026-12-07: "Fixed ratios, Warp out (Recommended)"): Warp
+    // changed the delay lines' lengths, a room-size control (US 10,559,295 B1, claim 10, to
+    // 2038-12-07). Each mode keeps its lines at `echo_reverb::modes::FIXED_SPREAD`; the slot is
+    // kept so a saved project's later controls stay theirs (`ParamSpec::retired`).
     ParamSpec::new(
         "warp",
         "Warp",
@@ -19605,7 +19609,8 @@ const ECHO_REVERB_PARAMS: &[ParamSpec] = &[
         40.0,
         Taper::Linear,
         0,
-    ),
+    )
+    .retired(),
     ParamSpec::new(
         "feedback",
         "Feedback",

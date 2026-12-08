@@ -41,7 +41,7 @@ export const DELAY_TIMING: readonly string[] = ['sync', 'dotted'];
 
 /** ⛔ The detail, a section at a time. */
 export const SECTIONS: readonly Section[] = [
-  { key: 'space', ids: ['warp', 'width', 'colour'] },
+  { key: 'space', ids: ['width', 'colour'] },
   { key: 'modulation', ids: ['mod_rate', 'mod_depth'] },
   { key: 'shimmer', ids: ['shimmer', 'shimmer_pitch'] },
   { key: 'swellFreeze', ids: ['swell'] },

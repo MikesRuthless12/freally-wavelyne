@@ -49,7 +49,9 @@ pub(super) const MODE: usize = 0;
 pub(super) const MIX: usize = 1;
 /// The longest line, in milliseconds.
 pub(super) const DELAY: usize = 2;
-/// How far the lines spread shorter than the Delay.
+/// ⛔ Warp's slot, retired 2026-12-07 (a room-size control): the device reads it no more; the
+/// tests set it to prove it moves nothing.
+#[cfg(test)]
 pub(super) const WARP: usize = 3;
 /// The longest line's gain each pass.
 pub(super) const FEEDBACK: usize = 4;
@@ -510,7 +512,8 @@ impl EchoReverb {
             mix: percent(MIX),
             width: percent(WIDTH),
             delay: (delay_s * self.rate).round(),
-            warp: percent(WARP),
+            // ⛔ Warp retired (2026-12-07): the lines sit at the mode's one fixed spread.
+            warp: self.voicing().spread,
             feedback: percent(FEEDBACK),
             density: percent(DENSITY),
             freeze: if p.on(FREEZE) { 1.0 } else { 0.0 },

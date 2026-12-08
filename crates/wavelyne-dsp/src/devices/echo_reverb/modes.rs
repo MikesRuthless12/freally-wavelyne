@@ -117,6 +117,11 @@ pub(super) struct Voicing {
     /// ⛔ How much the input is diffused before the network, `0 ..= 0.75`; at 0 the diffusers
     /// are left out entirely, so an echo lands exactly on its time.
     pub diffusion: f64,
+    /// ⛔ Its lines' fixed spread, `0 ..= 1` ([`FIXED_SPREAD`]): Warp retired.
+    pub spread: f64,
+    /// ⛔ Lines 0 and 1, the two an echo mode hears, stay on the delay whatever the spread (Echo
+    /// Into Space, its wide twin, Ping-Pong Room, Fourfold: what Warp at 0 gave their echoes).
+    pub echo_on_delay: bool,
 }
 
 /// The ratios that repeat: each a simple fraction of the Delay.
@@ -176,6 +181,8 @@ const BASE: Voicing = Voicing {
     modulation: 1.0,
     size: 1.0,
     diffusion: 0.0,
+    spread: FIXED_SPREAD,
+    echo_on_delay: false,
 };
 
 /// A medium attack: the halves cross at 45 % of a full turn.
@@ -335,6 +342,7 @@ pub(super) const MODES: [Voicing; 22] = [
     // 15 — an echo-reverb: eight lines, one heard a side — a clean echo until Density rises.
     Voicing {
         name: "Echo Into Space",
+        echo_on_delay: true,
         stages: 3,
         density: (0.0, 1.0),
         feed: Lines::Pair,
@@ -344,6 +352,7 @@ pub(super) const MODES: [Voicing; 22] = [
     // 16 — the larger 15, heard from several taps.
     Voicing {
         name: "Echo Into Space Wide",
+        echo_on_delay: true,
         density: (0.0, 1.0),
         feed: Lines::Pair,
         tap: Lines::Front,
@@ -352,6 +361,7 @@ pub(super) const MODES: [Voicing; 22] = [
     // 17 — fast build, cross-channel feedback, the cuts in the loop: a ping-pong at low Density.
     Voicing {
         name: "Ping-Pong Room",
+        echo_on_delay: true,
         density: (0.0, 1.0),
         topology: Topology::PingPong,
         cuts: Cuts::Loop,
@@ -360,6 +370,8 @@ pub(super) const MODES: [Voicing; 22] = [
     // 18 — a delay at four times the Delay at Warp and Density 0; long, the cuts in the loop.
     Voicing {
         name: "Fourfold",
+        // ⛔ A ring of four on the delay: every line held there, as Warp at 0 had it.
+        spread: 0.0,
         density: (0.0, 1.0),
         feed: Lines::RingEntries,
         tap: Lines::RingExits,
@@ -414,6 +426,13 @@ pub(super) fn voicing(index: usize) -> &'static Voicing {
     MODES.get(index).unwrap_or(&MODES[0])
 }
 
+/// ⛔⛔ **Every mode's lines at one fixed spread** (the owner, 2026-12-07: Warp retired, a
+/// room-size control under US 10,559,295 B1 claim 10, and *"as close as possible to the real
+/// deal"*): 0.4, Warp's own default and the setting the modes were voiced at. ⚠ The four modes
+/// whose names promise a timed echo keep their two heard lines on the delay
+/// ([`Voicing::echo_on_delay`]), as Warp at 0 put them, while the rest of their network spreads.
+pub(crate) const FIXED_SPREAD: f64 = 0.4;
+
 /// The longest base length, which the spread ratios are of.
 const LONGEST_BASE: f64 = BASE_LENGTHS[LINES - 1];
 
@@ -421,6 +440,17 @@ impl Voicing {
     /// ⛔⛔ **Every line's length as a share of the Delay, at `warp` (`0 ..= 1`).** ⚠ Line 0
     /// is the longest, and lines 0 and 1 (one a side) are the two an echo mode hears.
     pub(super) fn ratios(&self, warp: f64) -> [f64; LINES] {
+        let mut ratios = self.spread_at(warp);
+        if self.echo_on_delay {
+            let on_delay = self.spread_at(0.0);
+            ratios[0] = on_delay[0];
+            ratios[1] = on_delay[1];
+        }
+        ratios
+    }
+
+    /// Every line's length at `warp`, with nothing held on the delay.
+    fn spread_at(&self, warp: f64) -> [f64; LINES] {
         let warp = warp.clamp(0.0, 1.0);
         let spread = |index: usize, reach: f64| -> f64 {
             // ⚠ Descending, so line 0 is the longest.

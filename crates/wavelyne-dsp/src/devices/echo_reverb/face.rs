@@ -66,10 +66,10 @@ fn side(gains: [f64; 2]) -> Option<u8> {
     }
 }
 
-/// ⛔⛔ **Mode `mode` at `warp` and `density` (each `0 ..= 1`), wired** — the very wiring the
-/// device runs (`Voicing::ratios`, `Voicing::wiring`).
+/// ⛔⛔ **Mode `mode` at `density` (`0 ..= 1`), wired** — the very wiring the device runs
+/// (`Voicing::ratios` at the fixed spread, `Voicing::wiring`).
 #[must_use]
-pub fn network(mode: usize, warp: f64, density: f64) -> Network {
+pub fn network(mode: usize, density: f64) -> Network {
     let voicing = voicing(mode);
     let wiring = voicing.wiring(density);
     let density = if density.is_finite() {
@@ -79,7 +79,7 @@ pub fn network(mode: usize, warp: f64, density: f64) -> Network {
     };
     Network {
         mode: if mode < MODES.len() { mode } else { 0 },
-        lengths: voicing.ratios(if warp.is_finite() { warp } else { 0.0 }),
+        lengths: voicing.ratios(voicing.spread),
         fed: core::array::from_fn(|line| side(wiring.feed[line])),
         heard: core::array::from_fn(|line| side(wiring.tap[line])),
         order: wiring.order,
@@ -172,11 +172,16 @@ mod tests {
     #[test]
     fn the_network_drawn_is_the_wiring_the_device_runs() {
         for (at, voicing) in MODES.iter().enumerate() {
-            for (warp, density) in [(0.0, 0.0), (0.4, 0.7), (1.0, 1.0)] {
-                let drawn = network(at, warp, density);
+            for density in [0.0, 0.7, 1.0] {
+                let drawn = network(at, density);
                 let wiring = voicing.wiring(density);
                 assert_eq!(drawn.mode, at);
-                assert_eq!(drawn.lengths, voicing.ratios(warp), "{}", voicing.name);
+                assert_eq!(
+                    drawn.lengths,
+                    voicing.ratios(voicing.spread),
+                    "{}",
+                    voicing.name
+                );
                 assert_eq!(drawn.order, wiring.order, "{}", voicing.name);
                 assert_eq!(drawn.stages, wiring.stages, "{}", voicing.name);
                 for line in 0..LINES {
@@ -203,18 +208,18 @@ mod tests {
                 );
             }
         }
-        let echo = network(place("Echo Into Space"), 0.0, 0.0);
+        let echo = network(place("Echo Into Space"), 0.0);
         assert_eq!(echo.fed[..2], [Some(0), Some(1)]);
         assert!(echo.fed[2..].iter().all(Option::is_none));
         assert!(echo.turn.abs() < 1e-12, "apart at Density 0");
         assert_eq!(
-            network(99, 0.4, 0.7),
-            network(0, 0.4, 0.7),
+            network(99, 0.7),
+            network(0, 0.7),
             "out of range is the first"
         );
-        let ring = network(place("Fourfold"), 0.0, 0.0);
+        let ring = network(place("Fourfold"), 0.0);
         assert_eq!(&ring.order[..4], &[1, 2, 3, 0]);
-        assert_eq!(network(place("Deep Hall"), 0.5, 0.5).cuts, "interleaved");
+        assert_eq!(network(place("Deep Hall"), 0.5).cuts, "interleaved");
     }
 
     /// ⛔ The energy readings are what the loop holds: nothing before a sound, each four lines'

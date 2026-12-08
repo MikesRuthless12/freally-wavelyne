@@ -25,8 +25,8 @@ export const kindOf = kindIn(SEGMENT_ROOM.m13Rooms);
 /** ⛔ The main controls are drawn this large (px); the rest at the knob's own size. */
 export const MAIN_KNOB = 60;
 
-/** ⛔ The controls the network's wiring is drawn from: the mode, and how Warp and Density set it. */
-export const WIRED_BY: readonly string[] = ['mode', 'warp', 'density'];
+/** ⛔ The controls the network's wiring is drawn from: the mode, and how Density sets it (Warp retired). */
+export const WIRED_BY: readonly string[] = ['mode', 'density'];
 
 /**
  * ⚠ **What the wiring's controls read now, in one string** — the network asked of the device

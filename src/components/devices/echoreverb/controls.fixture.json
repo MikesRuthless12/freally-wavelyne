@@ -114,6 +114,7 @@
         "name": "Warp",
         "readout": "40 %",
         "readoutFine": "40.0 %",
+        "retired": true,
         "taper": "linear",
         "travel": 0.4,
         "unit": "%",

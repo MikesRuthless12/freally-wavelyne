@@ -25,7 +25,7 @@ import { knob, row } from './row.mjs';
 
 const MIX = knob('Mix', 'mix');
 const DELAY = knob('Delay', 'delay');
-const WARP = knob('Warp', 'warp');
+
 const FEEDBACK = knob('Feedback', 'feedback');
 const DENSITY = knob('Density', 'density');
 const MOD = knob('Mod Depth', 'mod_depth');
@@ -33,7 +33,8 @@ const SHIMMER = knob('Shimmer', 'shimmer');
 const SWELL = knob('Swell', 'swell');
 const HIGH = knob('High Cut', 'high_cut');
 
-const CORE = [MIX, DELAY, FEEDBACK, DENSITY, WARP];
+// ⛔ Mod Depth in Warp's place (Warp retired 2026-12-07, a room-size control).
+const CORE = [MIX, DELAY, FEEDBACK, DENSITY, MOD];
 
 /** A preset on `mode` with `set` on top. */
 const on = (mode, set) => ({ mode, ...set });
@@ -69,7 +70,6 @@ export default {
         delay: 60,
         feedback: 55,
         density: 90,
-        warp: 70,
         mix: 30,
         high_cut: 7000,
       }),
@@ -233,7 +233,6 @@ export default {
         delay: 140,
         feedback: 60,
         density: 10,
-        warp: 90,
         mix: 30,
       }),
     ),
@@ -526,7 +525,6 @@ export default {
         delay: 300,
         feedback: 70,
         density: 60,
-        warp: 60,
         mix: 30,
       }),
     ),

@@ -46,7 +46,8 @@ vi.mock('../../../lib/backend', () => ({
 const DEVICE_ID = 'echo_reverb';
 const TRACK = 'track-1';
 const DEVICE = 'dev-1';
-const SPECS = fixture.echo_reverb.params as PanelParam[];
+// ⛔ A retired control is on no face (Warp, 2026-12-07: a room-size control under a live patent).
+const SPECS = (fixture.echo_reverb.params as PanelParam[]).filter((spec) => spec.retired !== true);
 
 /** The device's controls as the panel holds them, each at its default unless `over` says. */
 function controls(over: Record<string, number> = {}): PanelParam[] {
@@ -138,7 +139,7 @@ describe('⛔ the layout places every control exactly once', () => {
     const ids = SPECS.map((spec) => spec.id);
     expect(new Set(placed).size, 'placed twice').toBe(placed.length);
     expect([...placed].sort()).toEqual([...ids].sort());
-    expect(SPECS).toHaveLength(27);
+    expect(SPECS).toHaveLength(26);
   });
 
   it('it owns its controls, so the panel’s grid stands aside', () => {
