@@ -3577,8 +3577,8 @@
       "tasks": ["TASK-643"]
     },
     {
-      "id": "devices.plate.sizes",
-      "name": "Wavelyne Plate's sizes and damping",
+      "id": "devices.plate.types",
+      "name": "Wavelyne Plate's types and damping",
       "specs": [],
       "tasks": ["TASK-643"]
     },

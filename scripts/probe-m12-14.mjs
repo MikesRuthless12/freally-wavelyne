@@ -597,10 +597,10 @@ const DEVICES = [
     pictures: ['plate-curves'],
     features: [
       {
-        id: 'devices.plate.sizes',
-        said: 'its sizes and damping',
-        pattern: /^(plate|size|damping|damper|tension)$/,
-        needs: [/^size$|^plate$/, /^damp/],
+        id: 'devices.plate.types',
+        said: 'its types and damping',
+        pattern: /^(plate|damping|damper|tension)$/,
+        needs: [/^plate$/, /^damp/],
       },
     ],
   },
