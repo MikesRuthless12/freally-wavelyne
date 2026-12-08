@@ -12,6 +12,18 @@ verified but not published.
 
 ## [Unreleased]
 
+### Legal: Phases M12–M14 checked before their closeout (2026-12-07, the owner's choices)
+
+- **Wavelyne Wavetable's *Vocode* is a classic channel vocoder.** The other oscillator's sound is
+  measured in 32 overlapping channels from 80 Hz to 16 kHz, and each channel of this oscillator is
+  multiplied by it, with a fixed brightening tilt; it never reads this oscillator's own envelope. A
+  patent in force covers dividing a sound by its own envelope and multiplying by another's, which
+  is what Vocode did before. On a voice-like source it sounds within about 3 dB of the old one.
+- **Wavelyne Sub's *Sub 2 Light* is retired** (a patent in force leans on it); a project saved on it
+  opens on *Balanced*, and its automation lanes read across.
+- **Wavelyne Echo Reverb's *Warp* is retired**: each mode keeps fixed line lengths.
+- The record: `docs/legal/decisions-2026-12-07-m12.md`.
+
 ### Legal: the next two phases checked before their code (2026-12-07)
 
 - **Round robins are one cycle for the instrument.** Wavelyne Drums, the Multisampler and the

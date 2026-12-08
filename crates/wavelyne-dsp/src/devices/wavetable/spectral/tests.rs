@@ -713,6 +713,76 @@ fn the_warps_do_what_their_names_say() {
     assert!(level_at(window, F0 * 9.0) > 10.0 * level_at(window, F0));
 }
 
+/// A modulator with two formants on [`F0`]: 40 harmonics, loud around 660 Hz and 2.2 kHz, a
+/// floor of 0.02 between them.
+fn two_formants() -> Vec<f64> {
+    let peak = |hz: f64, at: f64, level: f64| {
+        let octaves = (hz / at).log2();
+        level * (-(octaves * octaves) / (2.0 * 0.15 * 0.15)).exp()
+    };
+    let levels: Vec<f64> = (1..=40)
+        .map(|h| {
+            let hz = F0 * f64::from(h);
+            0.02 + peak(hz, 660.0, 0.3) + peak(hz, 2_200.0, 0.15)
+        })
+        .collect();
+    tone(F0, &levels, 1.2)
+}
+
+/// ⛔⛔ **Vocode is a classic channel vocoder** — the owner's choice of 2026-12-07
+/// (`docs/legal/decisions-2026-12-07-m12.md` § 1, US 8,750,530 B2): each band of this oscillator
+/// is multiplied by the other oscillator's level in that band, and is never divided by this
+/// oscillator's own envelope. So one modulator gives a saw and a triangle the same gain at every
+/// harmonic they share. ⚠ Red before the change: dividing by the carrier's own envelope gave the
+/// triangle's harmonics up to about 17 dB more gain than the saw's.
+#[test]
+fn vocode_multiplies_by_the_other_s_bands_and_never_reads_its_own_envelope() {
+    let mut kind = kind_with(None);
+    let modulator = two_formants();
+    let vocode = controls(&[
+        (
+            fields::WARP1,
+            Warp::ALL
+                .iter()
+                .position(|w| *w == Warp::Vocode)
+                .unwrap_or(0) as f64,
+        ),
+        (fields::WARP1_AMOUNT, 100.0),
+    ]);
+    let mut gain = |position: f64, h: f64| {
+        let dry = Play {
+            hz: F0,
+            position,
+            ..Play::default()
+        };
+        let wet = Play {
+            sources: [&modulator, &[]],
+            ..dry
+        };
+        let plain = render(&mut kind, &controls(&[]), &dry, 48_000);
+        let out = render(&mut kind, &vocode, &wet, 48_000);
+        level_at(&out[8_000..8_000 + 32_768], F0 * h)
+            / level_at(&plain[8_000..8_000 + 32_768], F0 * h)
+    };
+    for h in [1.0, 3.0, 5.0, 7.0, 9.0, 11.0] {
+        let (saw, triangle) = (gain(0.0, h), gain(2.0 / 3.0, h));
+        assert!(
+            (db(saw) - db(triangle)).abs() < 0.5,
+            "⛔ harmonic {h}: the saw got {:.1} dB, the triangle {:.1} dB — the gain read the \
+             oscillator's own envelope",
+            db(saw),
+            db(triangle)
+        );
+    }
+    // ⛔ And it vocodes: the formants come through (the modulator's own contrast is 24 dB).
+    let (formant, valley) = (gain(0.0, 3.0), gain(0.0, 6.0));
+    assert!(
+        db(formant) - db(valley) > 12.0,
+        "the 660 Hz formant {:.1} dB over the 1.3 kHz valley",
+        db(formant) - db(valley)
+    );
+}
+
 #[test]
 fn unison_spreads_the_copies_and_holds_the_level() {
     let source = tone(F0, &LEVELS, 2.0);

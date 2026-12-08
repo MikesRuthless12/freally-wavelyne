@@ -41,7 +41,15 @@
 //! Formant Move move the envelope; Smear (in time), Blur (across), Enhance, Odd/Even, Partials,
 //! Tilt, Random, Crush shape the levels; Phase Scatter the phases; Time Skew reads each partial
 //! from its own moment; Vocode and Mask take another oscillator's spectrum (the slot's own warp
-//! source, `oscN_warpM_source`). Then the band (Low Cut, High Cut) and the spectral filter
+//! source, `oscN_warpM_source`).
+//!
+//! ⛔⛔ **Vocode is a classic channel vocoder** (the owner's choice of 2026-12-07,
+//! `docs/legal/decisions-2026-12-07-m12.md` § 1): the other oscillator's level is taken in
+//! [`CHANNELS`] overlapping quarter-octave channels, 80 Hz to 16 kHz, and each of this
+//! oscillator's bins is MULTIPLIED by its channel's level (against the loudest channel), with one
+//! fixed tilt. ⛔ It never divides by this oscillator's own envelope, never reads it at all —
+//! dividing one sound's spectrum by its own envelope and multiplying by another's is what
+//! Native Instruments' US 8,750,530 B2 claims (to 2032-06-28), and what Vocode did before. Then the band (Low Cut, High Cut) and the spectral filter
 //! ([`Filter`]: shapes around a cutoff, a drawn mask from `SPEC`, or the table's own harmonics
 //! as a mask), with its mix. Every gain is real and multiplies a partial's bins (D3).
 //!
@@ -464,6 +472,21 @@ impl Voice {
     }
 }
 
+/// ⛔ **Vocode's channels**: overlapping quarter-octave bands, a classic channel vocoder's
+/// filter bank, from [`CHANNEL_FLOOR_HZ`] up to 16 kHz.
+pub const CHANNELS: usize = 32;
+/// Vocode's lowest channel's centre, hertz.
+const CHANNEL_FLOOR_HZ: f64 = 80.0;
+/// The octaves between two channels' centres: 80 Hz to 16 kHz in [`CHANNELS`] − 1 steps.
+const CHANNEL_OCTAVES: f64 = 7.643_856_189_774_724 / (CHANNELS - 1) as f64;
+/// ⛔ **Vocode's fixed tilt**: +6 dB an octave about 1 kHz, held at ±12 dB (250 Hz and 4 kHz).
+/// ⚠ Fixed, never read from this oscillator: it brings a saw's or a square's own fall back level
+/// between those two, so a vowel's formants come through as they did when Vocode flattened the
+/// oscillator by its own envelope (measured, `docs/legal/decisions-2026-12-07-m12.md` § 1).
+const TILT_PIVOT_HZ: f64 = 1_000.0;
+/// How far the tilt reaches each way, octaves.
+const TILT_REACH: f64 = 2.0;
+
 /// ⛔ The work buffers, shared by every voice in turn.
 #[derive(Clone, Debug)]
 struct Scratch {
@@ -493,8 +516,6 @@ struct Scratch {
     heard: Vec<Complex>,
     /// Each slot's heard levels, one a bin.
     heard_levels: [Vec<f64>; 2],
-    /// Each slot's heard envelope.
-    heard_envelopes: [Envelope; 2],
     /// The source's envelope.
     envelope: Envelope,
     /// The table's frame, decimated, transformed.
@@ -524,7 +545,6 @@ impl Scratch {
             gains: vec![1.0; half],
             heard: vec![Complex::ZERO; size],
             heard_levels: [vec![0.0; half], vec![0.0; half]],
-            heard_envelopes: [Envelope::default(); 2],
             envelope: Envelope::default(),
             table: vec![Complex::ZERO; TABLE_POINTS],
             table_amplitude: vec![0.0; TABLE_HARMONICS + 1],
@@ -730,8 +750,7 @@ impl SpectralKind {
         let listening = settings.warps.iter().any(|(warp, _)| warp.listens());
         let formants = settings.has(Warp::FormantHold) || settings.has(Warp::FormantMove);
         let enhance = settings.amount(Warp::Enhance);
-        let vocoding = settings.has(Warp::Vocode);
-        let wants_envelope = formants || enhance.is_some() || vocoding;
+        let wants_envelope = formants || enhance.is_some();
         let wants_table = source == Source::Table || settings.filter == Filter::TableMask;
 
         for bin in &mut scratch.left[..=half] {
@@ -754,9 +773,6 @@ impl SpectralKind {
             }
             plan.forward(&mut scratch.heard);
             let scale = 4.0 / size as f64;
-            for envelope in &mut scratch.heard_envelopes {
-                envelope.clear();
-            }
             for k in 0..=half {
                 let z = scratch.heard[k];
                 let mirror = scratch.heard[(size - k) & mask];
@@ -766,12 +782,7 @@ impl SpectralKind {
                 for (slot, value) in [first, second].into_iter().enumerate() {
                     let level = (value.re * value.re + value.im * value.im).sqrt() * scale;
                     scratch.heard_levels[slot][k] = level;
-                    #[allow(clippy::cast_precision_loss)]
-                    scratch.heard_envelopes[slot].add(k as f64 * out_bin_hz, level);
                 }
-            }
-            for envelope in &mut scratch.heard_envelopes {
-                envelope.finish();
             }
         }
 
@@ -786,7 +797,6 @@ impl SpectralKind {
             Source::Sample => sample.as_ref().map_or(REFERENCE_HZ, |a| a.root_hz()),
             _ => REFERENCE_HZ,
         };
-        let centre_ratio = if root > 0.0 { note / root } else { 0.0 };
 
         // The kernel path's partials, or the sample's peaks, for the scan point `u`.
         let seconds = match source {
@@ -904,16 +914,7 @@ impl SpectralKind {
                     }
                 }
                 if first_build && gains_on {
-                    output_gains(
-                        &settings,
-                        low,
-                        high,
-                        drawn.as_ref(),
-                        centre_ratio,
-                        log2_bins,
-                        out_bin_hz,
-                        scratch,
-                    );
+                    output_gains(&settings, low, high, drawn.as_ref(), log2_bins, scratch);
                 }
                 first_build = false;
             }
@@ -1518,17 +1519,51 @@ fn image_partials(
     }
 }
 
-/// ⛔ The gain at every output bin: the band, the spectral filter (with its mix), a vocoder's
-/// envelope against the source's, a mask's levels.
-#[allow(clippy::too_many_arguments)]
+/// ⛔ **Where bin `log2_hz` sits among Vocode's channels**: the channel below it and how far
+/// toward the next (`0 ..= 1`) — the triangular overlap of a channel vocoder's band filters, so
+/// every bin's two weights sum to one. Under the first channel and over the last, all one's.
+fn channel_at(log2_hz: f64) -> (usize, f64) {
+    #[allow(clippy::cast_precision_loss)]
+    let top = (CHANNELS - 1) as f64;
+    let at = ((log2_hz - log2(CHANNEL_FLOOR_HZ)) / CHANNEL_OCTAVES).clamp(0.0, top);
+    let whole = floor(at).min(top - 1.0);
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    (whole as usize, at - whole)
+}
+
+/// ⛔ **Vocode's channel levels**: the other oscillator's amplitude in each channel (the root of
+/// its bins' power, each bin shared between its two channels), against the loudest channel.
+/// ⛔ Only the heard sound is read here.
+fn channel_levels(heard: &[f64], log2_bins: &[f64]) -> [f64; CHANNELS] {
+    let mut power = [0.0_f64; CHANNELS];
+    for (level, log2_hz) in heard.iter().zip(log2_bins).skip(1) {
+        let (below, toward) = channel_at(*log2_hz);
+        let energy = level * level;
+        power[below] += energy * (1.0 - toward);
+        power[below + 1] += energy * toward;
+    }
+    let loudest = power.iter().fold(0.0_f64, |a, b| a.max(*b));
+    if loudest > 0.0 {
+        for channel in &mut power {
+            *channel = (*channel / loudest).sqrt();
+        }
+    }
+    power
+}
+
+/// ⛔ Vocode's fixed tilt at `log2_hz`, `log2` amplitude: +1 an octave about 1 kHz, held at ±2.
+fn vocode_tilt(log2_hz: f64) -> f64 {
+    (log2_hz - log2(TILT_PIVOT_HZ)).clamp(-TILT_REACH, TILT_REACH)
+}
+
+/// ⛔ The gain at every output bin: the band, the spectral filter (with its mix), a channel
+/// vocoder's levels, a mask's levels.
 fn output_gains(
     settings: &Settings,
     low: Option<f64>,
     high: Option<f64>,
     drawn: Option<&[f32; MASK_POINTS]>,
-    centre_ratio: f64,
     log2_bins: &[f64],
-    out_bin_hz: f64,
     scratch: &mut Scratch,
 ) {
     let cutoff = settings.cutoff.log2();
@@ -1537,11 +1572,17 @@ fn output_gains(
             .iter()
             .fold(0.0_f64, |a, b| a.max(*b))
     });
+    // ⛔ Each vocoding slot's channels, once a frame, from the heard sound alone.
+    let channels = [0, 1].map(|slot| {
+        settings
+            .warps
+            .get(slot)
+            .filter(|(warp, _)| *warp == Warp::Vocode)
+            .map(|_| channel_levels(&scratch.heard_levels[slot], log2_bins))
+    });
     let Scratch {
         gains,
         heard_levels,
-        heard_envelopes,
-        envelope,
         table_mask,
         ..
     } = scratch;
@@ -1562,15 +1603,12 @@ fn output_gains(
             let a = amount.abs();
             match warp {
                 Warp::Vocode if a > 0.0 => {
-                    #[allow(clippy::cast_precision_loss)]
-                    let hz = k as f64 * out_bin_hz;
-                    let carrier = if centre_ratio > 0.0 {
-                        envelope.log2_at(hz / centre_ratio)
-                    } else {
-                        0.0
-                    };
-                    let heard = heard_envelopes[slot].log2_at(hz);
-                    g *= exp2((a * (heard - carrier)).clamp(-40.0, 5.0));
+                    if let Some(levels) = &channels[slot] {
+                        let (below, toward) = channel_at(lf);
+                        let level = (levels[below + 1] - levels[below]) * toward + levels[below];
+                        let heard = if level > 0.0 { log2(level) } else { -40.0 };
+                        g *= exp2((a * (heard + vocode_tilt(lf))).clamp(-40.0, 5.0));
+                    }
                 }
                 Warp::Mask if a > 0.0 => {
                     let level = if loudest[slot] > 0.0 {
