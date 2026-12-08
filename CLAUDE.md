@@ -78,6 +78,19 @@ So a Reticle verdict here comes from a **browser** against `npm run dev`, never 
 
 Making it work in the window would require `freezePrototype: false`. There is no dev-only variant the way `devCsp` exists for CSP, so that would weaken the shipped app too — an owner's decision, not a default.
 
+## ⛔ Every closeout optimizes its phase: step 2a
+
+The owner, 2026-12-07: *"can we add a task to each closeout as a repo-wide rule to optimize that same phase from that closeout or the 2 phases, depending on the session work and task list, tha the one of the last things we do is complete optimzation of code for every task in that phase with the current coding model that i am using for that session only and ensure that it is optimized to the fullest before we move on with benchmarks proving where there needs to be improvements and find out exactly what types of gaps there are in the original code and maximize improvement inside the closeout at the right spot in the closeout, and i need you to pick where it goes in the closeout because you know your model best"*
+
+Every closeout of this repository carries **step 2a of THE DEFINITION OF DONE** (`docs/product-roadmap.md`): after the reviews (step 2) and before the version and the documents (step 3), the session itself, on its own coding model, optimizes every task the closeout closes (one phase, or the two a session ran together) to the fullest:
+
+1. **Measure first:** a benchmark for every hot path the phase added or changed, its numbers written down before any change.
+2. **Find the gaps, each named by its type** (per-sample work that belongs per block, an allocation or a lock on a hot path, a worse algorithm than the job needs, needless copies, a layout the cache fights, work that will not vectorise, idle drawing, start-up work that could wait, bridge traffic that could be less).
+3. **Fix every gap that pays,** each behind a test that pins the behaviour and its benchmark run again.
+4. **Prove it:** a before and after table in the Done block; a change that wins nothing measurable is taken back.
+
+Never weakens a test, never changes what a feature does, never allocates on the audio thread. Placed after the reviews so it works on correct code their tests guard, and before steps 3 to 5a and the release build, so the changelog, the whole CI, the budget gates, the app leg and what ships all carry and prove the faster code.
+
 ## ⛔ Playwright's three old gates stay off in `ci:local` and `ci:linux`, for good
 
 Owner, 2026-10-17: the runners take too long, so the three Playwright gates (`e2e`, `sweep`, `docs-shots`) are skipped by default and reported as `skip`. Every other gate still runs. ⛔ **Owner, 2026-10-28: they stay off** (*"i don't want to turn the playwright gates back on, remember, we are doing the coverage.json stuff"*). This app's Playwright testing is the **`coverage.json` app leg**, Freally Handscore's way: `npm run test:e2e:app`, one spec per feature of `e2e/app/coverage.json`, on the release app over CDP. It is built in Phase MR and run in full at `v1.0.0`, `v2.0.0` and `v3.0.0`, with its WebKit run at the same three (`docs/product-roadmap.md` › *THE WEBKIT LEG › Freally Wavelyne: three times*). Every closeout adds its phase's features to `coverage.json`.
