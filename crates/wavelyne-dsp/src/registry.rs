@@ -11379,7 +11379,12 @@ const SATURATOR_PARAMS: &[ParamSpec] = crate::devices::SATURATOR_PARAMS;
 
 /// `Wavelyne Lo-Fi`'s controls, in panel order.
 const LO_FI_PARAMS: &[ParamSpec] = &[
-    ParamSpec::choice("medium", "Medium", &["Tape", "Phonograph", "Converter"], 0.0),
+    ParamSpec::choice(
+        "medium",
+        "Medium",
+        &["Tape", "Phonograph", "Converter"],
+        0.0,
+    ),
     ParamSpec::new("age", "Age", Unit::None, 0.0, 40.0, 12.0, Taper::Linear, 0),
     ParamSpec::new(
         "dropouts",
