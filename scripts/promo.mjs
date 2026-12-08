@@ -22,8 +22,9 @@
  * 2. **The beat**: its score from the marks (`scripts/lib/promo-score.mjs`),
  *    then written from code by Blender's Python (`scripts/promo-beat.py`).
  * 3. **The clip**: the take and the beat muxed by Blender's video sequencer and
- *    its own FFmpeg (`scripts/promo-mux.py`): H.264 + AAC 192k, 1920 × 1080,
- *    30 fps, on a `#0b0e0b` ground, to `target/showcase/promo/promo-*.mp4`.
+ *    its own FFmpeg (`scripts/promo-mux.py`): VP9 + Opus 192k in a WebM, 1920 × 1080,
+ *    30 fps, on a `#0b0e0b` ground, to `target/showcase/promo/promo-*.webm` (royalty-free;
+ *    H.264 + AAC until 2026-12-07, c5 of M12–M14's legal check).
  * 4. **The GIF**: twelve seconds from two before the drop, 960 wide at 15 fps
  *    (`scripts/gif-frames.py`, then `scripts/gif-write.mjs`; MIDI Master's tools
  *    of 2026-11-14).
@@ -122,7 +123,7 @@ export function clipSteps(name, take, { blender, out = null }) {
   const webm = join(VIDEOS, `${name}.webm`);
   const score = join(WORK, `${name}-score.json`);
   const beat = join(WORK, `${name}-beat.wav`);
-  const clip = join(WORK, `${name}.mp4`);
+  const clip = join(WORK, `${name}.webm`);
   const frames = join(WORK, `${name}-gif`);
   const gif = join(WORK, `${name}.gif`);
   const window = take === null ? null : gifWindow(take);
@@ -148,7 +149,7 @@ export function clipSteps(name, take, { blender, out = null }) {
       ...blenderRun('promo-beat.py', ['--score', score, '--out', beat], beat),
     },
     {
-      say: 'the take and the beat muxed: H.264 + AAC 192k, 1920 × 1080, 30 fps, on #0b0e0b',
+      say: 'the take and the beat muxed: VP9 + Opus 192k in a WebM, 1920 × 1080, 30 fps, on #0b0e0b',
       ...blenderRun('promo-mux.py', ['--video', webm, '--audio', beat, '--out', clip], clip),
     },
     {
@@ -184,7 +185,7 @@ export function clipSteps(name, take, { blender, out = null }) {
             say: `the clip and its GIF copied to ${out}`,
             act: () => {
               mkdirSync(out, { recursive: true });
-              copyFileSync(clip, join(out, `${name}.mp4`));
+              copyFileSync(clip, join(out, `${name}.webm`));
               copyFileSync(gif, join(out, `${name}.gif`));
             },
           },
@@ -318,7 +319,7 @@ async function main() {
     }
     try {
       for (const step of clipSteps(name, take, { blender, out })) run(step);
-      console.log(`promo: ${join(WORK, `${name}.mp4`)}`);
+      console.log(`promo: ${join(WORK, `${name}.webm`)}`);
     } catch (error) {
       console.error(`⛔ promo: ${name}: ${error instanceof Error ? error.message : String(error)}`);
       red += 1;

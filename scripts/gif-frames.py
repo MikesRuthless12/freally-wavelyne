@@ -8,9 +8,9 @@ the frames are the clip's own colours. `scripts/gif-write.mjs` writes the GIF.
 `npm run promo` runs both, per clip:
 
   blender --background --factory-startup --python scripts/gif-frames.py -- \
-      <clip.mp4> <out dir> 12 960 15 BMP <drop - 2 s>
+      <clip.webm> <out dir> 12 960 15 BMP <drop - 2 s>
 
-  <clip.mp4> <out dir> <seconds> <width> <fps> [BMP|PNG] [start seconds]
+  <clip.webm> <out dir> <seconds> <width> <fps> [BMP|PNG] [start seconds]
 """
 import sys
 

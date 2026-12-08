@@ -5,12 +5,14 @@ TASK-679B's third stage (Freally MIDI Master's `scripts/promo-mux.py`, ported;
 its shape is Freally Flipcopy's `art/blender/promo_composite.py`). The filmed
 take (`npm run showcase -- promo`: a VP8 WebM of the real release window, which
 carries no sound of its own) fitted into a 1920 x 1080 frame over a flat ground,
-with the beat under it (`scripts/promo-beat.py`), encoded to H.264 + AAC 192k at
-30 fps in Blender's video sequencer. Blender carries its own FFmpeg, so nothing
+with the beat under it (`scripts/promo-beat.py`), encoded to VP9 + Opus 192k in a
+WebM at 30 fps in Blender's video sequencer. (H.264 and AAC until 2026-12-07: both
+need paid patent-pool licences, and VP9 and Opus are licensed royalty-free to
+everyone; c5 of M12-M14's legal check.) Blender carries its own FFmpeg, so nothing
 else needs installing; it is a build tool here and never ships.
 
   blender -b --factory-startup --python scripts/promo-mux.py -- --video <take.webm>
-      --audio <beat.wav> --out <clip.mp4> [--bg "#0b0e0b"] [--fps 30]
+      --audio <beat.wav> --out <clip.webm> [--bg "#0b0e0b"] [--fps 30]
 """
 import sys
 
@@ -48,7 +50,7 @@ def new_effect(strips, name, kind, channel, length):
 def main():
     video, audio, out = arg("video"), arg("audio"), arg("out")
     if not (video and audio and out):
-        raise SystemExit("promo-mux: --video <take.webm> --audio <beat.wav> --out <clip.mp4>")
+        raise SystemExit("promo-mux: --video <take.webm> --audio <beat.wav> --out <clip.webm>")
     fps = int(arg("fps", 30))
     sc = bpy.context.scene
     # The size before the strip: a movie strip is fitted to the scene's size when it is made.
@@ -79,11 +81,11 @@ def main():
         s.media_type = "VIDEO"
     s.file_format = "FFMPEG"
     f = sc.render.ffmpeg
-    f.format = "MPEG4"
-    f.codec = "H264"
+    f.format = "WEBM"
+    f.codec = "WEBM"  # VP9 in Blender's FFmpeg settings
     f.constant_rate_factor = "HIGH"
     f.ffmpeg_preset = "GOOD"
-    f.audio_codec = "AAC"
+    f.audio_codec = "OPUS"
     f.audio_bitrate = 192
     f.audio_channels = "STEREO"
     f.audio_mixrate = 48000

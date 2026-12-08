@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -24,7 +25,7 @@ describe('a promo take’s steps', () => {
     expect(steps.map((step) => step.made)).toEqual([
       join(WORK, 'promo-song-score.json'),
       join(WORK, 'promo-song-beat.wav'),
-      join(WORK, 'promo-song.mp4'),
+      join(WORK, 'promo-song.webm'),
       join(WORK, 'promo-song-gif'),
       join(WORK, 'promo-song.gif'),
     ]);
@@ -48,11 +49,11 @@ describe('a promo take’s steps', () => {
       '--audio',
       join(WORK, 'promo-song-beat.wav'),
       '--out',
-      join(WORK, 'promo-song.mp4'),
+      join(WORK, 'promo-song.webm'),
     ]);
     // twelve seconds from two before the drop, 960 wide, 15 fps (MIDI Master's GIFs)
     expect(frames.args.slice(5)).toEqual([
-      join(WORK, 'promo-song.mp4'),
+      join(WORK, 'promo-song.webm'),
       join(WORK, 'promo-song-gif'),
       '12.000',
       String(GIF.width),
@@ -143,5 +144,23 @@ describe('a plan, printed', () => {
       '>      more of one',
       '> 2. two',
     ]);
+  });
+});
+
+describe('the promo clip’s encoding', () => {
+  // ⛔ c5 of M12–M14's legal check (2026-12-07), decided by the rules: H.264 and AAC need paid
+  // patent-pool licences; VP9 and Opus are licensed royalty-free to everyone. The muxer asks
+  // Blender's FFmpeg for VP9 and Opus in a WebM, and names no H.264, MPEG-4 or AAC.
+  it('⛔ is VP9 and Opus in a WebM, never H.264 or AAC', () => {
+    const mux = readFileSync(join(ROOT, 'scripts', 'promo-mux.py'), 'utf8');
+    const code = mux
+      .split('\n')
+      .filter((line) => !line.trimStart().startsWith('#'))
+      .join('\n')
+      .replace(/"""[\s\S]*?"""/, '');
+    expect(code).toMatch(/f\.format = "WEBM"/);
+    expect(code).toMatch(/f\.codec = "WEBM"/);
+    expect(code).toMatch(/f\.audio_codec = "OPUS"/);
+    expect(code).not.toMatch(/H264|"MPEG4"|"AAC"/);
   });
 });
