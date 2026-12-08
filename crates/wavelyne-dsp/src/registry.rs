@@ -6235,13 +6235,13 @@ pub(crate) const ECHO_POLARITY: &[&str] = &[
 /// ⛔ The time-change choices both echoes offer (TASK-642): bent, faded or jumped.
 pub(crate) const TIME_CHANGES: &[&str] = &["Bend", "Fade", "Jump"];
 
-/// ⛔ The Wobble Shape choices (TASK-642), `devices::echo_kit::WobbleShape`'s order.
+/// ⛔ The Sway Shape choices (TASK-642), `devices::echo_kit::WobbleShape`'s order.
 pub(crate) const WOBBLE_SHAPES: &[&str] = &[
     "Triangle",
     "Sine",
     "Square",
     "Ramp",
-    "Smooth Random",
+    "Gliding Random",
     "Stepped Random",
 ];
 
@@ -6628,7 +6628,7 @@ const TAPE_ECHO_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::new(
         "wobble",
-        "Wobble",
+        "Sway",
         Unit::Percent,
         0.0,
         100.0,
@@ -6638,7 +6638,7 @@ const TAPE_ECHO_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::new(
         "wobble_rate",
-        "Wobble Rate",
+        "Sway Rate",
         Unit::Hertz,
         0.1,
         256.0,
@@ -6646,16 +6646,16 @@ const TAPE_ECHO_PARAMS: &[ParamSpec] = &[
         Taper::Logarithmic,
         2,
     ),
-    ParamSpec::choice("wobble_shape", "Wobble Shape", WOBBLE_SHAPES, 1.0),
+    ParamSpec::choice("wobble_shape", "Sway Shape", WOBBLE_SHAPES, 1.0),
     ParamSpec::choice(
         "wobble_target",
-        "Wobble Target",
+        "Sway Target",
         &["Both", "Feedback", "Output"],
         0.0,
     ),
     ParamSpec::new(
         "wobble_sync",
-        "Wobble Sync",
+        "Sway Sync",
         Unit::Percent,
         -100.0,
         100.0,
@@ -6665,7 +6665,7 @@ const TAPE_ECHO_PARAMS: &[ParamSpec] = &[
     ),
     ParamSpec::new(
         "wobble_balance",
-        "Wobble Balance",
+        "Sway Balance",
         Unit::Percent,
         -100.0,
         100.0,
@@ -11379,7 +11379,7 @@ const SATURATOR_PARAMS: &[ParamSpec] = crate::devices::SATURATOR_PARAMS;
 
 /// `Wavelyne Lo-Fi`'s controls, in panel order.
 const LO_FI_PARAMS: &[ParamSpec] = &[
-    ParamSpec::choice("medium", "Medium", &["Tape", "Vinyl", "Converter"], 0.0),
+    ParamSpec::choice("medium", "Medium", &["Tape", "Phonograph", "Converter"], 0.0),
     ParamSpec::new("age", "Age", Unit::None, 0.0, 40.0, 12.0, Taper::Linear, 0),
     ParamSpec::new(
         "dropouts",
@@ -17894,7 +17894,7 @@ pub(crate) const FEEL_CHOICES: &[&str] = &[
     "Ahead Funk Push",
     "Dragged Clap Soul",
     "Gospel Sway",
-    "Wobble Neo",
+    "Loose Neo",
     "Lazy Boom Bap",
     "Lo-Fi Stagger",
     "Trap Roll Rush",
@@ -17906,7 +17906,7 @@ pub(crate) const FEEL_CHOICES: &[&str] = &[
     "Deep House Swing",
     "Breakbeat Rush",
     "Two-Step Skip",
-    "Machine Wobble",
+    "Machine Sway",
     "Medium Swing",
     "Loose Triplet Swing",
     "Fast Swing",

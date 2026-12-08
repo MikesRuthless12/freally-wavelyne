@@ -42,7 +42,7 @@ function choicesOf(id: string): string[] {
   if (id === 'pressure_to')
     return ['Off', 'Drill', 'Erosion', 'Level', 'Grain Size', 'Density', 'Spray'];
   if (/^lfo\d_shape$/.test(id))
-    return ['Sine', 'Triangle', 'Saw', 'Square', 'Smooth Random', 'Sample and Hold'];
+    return ['Sine', 'Triangle', 'Saw', 'Square', 'Gliding Random', 'Sample and Hold'];
   if (/^lfo\d_sync$/.test(id))
     return ['Free', '4 bars', '2 bars', '1 bar', '1/2', '1/4', '1/8', '1/16'];
   if (/^mod\d+_source$/.test(id))

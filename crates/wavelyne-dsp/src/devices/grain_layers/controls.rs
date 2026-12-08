@@ -227,7 +227,7 @@ pub const LFO_SHAPES: &[&str] = &[
     "Triangle",
     "Saw",
     "Square",
-    "Smooth Random",
+    "Gliding Random",
     "Sample and Hold",
 ];
 /// An LFO's synced lengths — or Free, which reads its Rate.

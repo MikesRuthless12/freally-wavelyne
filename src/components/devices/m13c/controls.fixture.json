@@ -2,8 +2,8 @@
   "lo_fi": {
     "params": [
       {
-        "choiceKeys": ["tape", "vinyl", "converter"],
-        "choices": ["Tape", "Vinyl", "Converter"],
+        "choiceKeys": ["tape", "phonograph", "converter"],
+        "choices": ["Tape", "Phonograph", "Converter"],
         "decimals": 0,
         "default": 0.0,
         "detent": null,

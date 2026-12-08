@@ -33,8 +33,8 @@
  * 0, Crossed 1, Mixed 2, Mixed Stable 3, Series 4. Grid: 1/4 0, 1/8 1, 1/16 2, 1/32 3, 1/8T 4,
  * 1/16T 5. Tap Shape: Flat 0, Decay 1, Rise 2, Swell 3, Dip 4, Cluster 5. Tap Pan: Centre 0,
  * Stereo Pairs 1, Left Right 2, Right Left 3, Narrow Alternate 4, Sweep Left 5, Sweep Right 6,
- * Spread 7. Cut and Diffusion Placement: Loop/After 0, Output/Loop 1. Wobble Shape: Triangle 0,
- * Sine 1, Square 2, Ramp 3, Smooth Random 4, Stepped Random 5. Wobble Target: Both 0, Feedback 1,
+ * Spread 7. Cut and Diffusion Placement: Loop/After 0, Output/Loop 1. Sway Shape: Triangle 0,
+ * Sine 1, Square 2, Ramp 3, Gliding Random 4, Stepped Random 5. Sway Target: Both 0, Feedback 1,
  * Output 2. Saturation Type: Style 0, Clean 1, Tape 2, Warm 3, Pumping 4, Dirty 5, Hard Limit 6,
  * Soft Limit 7, Warm Limit 8, Bright Limit 9. Multiplier: 1x 0 … 8x 3. Switches Off 0, On 1.
  */
@@ -49,7 +49,7 @@ const HIGH = knob('High Cut', 'high_cut');
 const LOW = knob('Low Cut', 'low_cut');
 const DUCK = knob('Duck', 'duck');
 const SAT = knob('Saturation', 'saturation');
-const WOBBLE = knob('Wobble', 'wobble');
+const WOBBLE = knob('Sway', 'wobble');
 const WIDTH = knob('Width', 'width');
 const DIFFUSE = knob('Diffusion', 'diffusion');
 const GROOVE = knob('Groove', 'groove');
@@ -60,7 +60,7 @@ const ADJUST = knob('Adjust', 'adjust');
 const DRIVE = knob('Drive', 'output_saturation');
 const FEEL = knob('Feel', 'feel');
 const INPUT = knob('Input', 'input');
-const WOBBLE_RATE = knob('Wobble Rate', 'wobble_rate');
+const WOBBLE_RATE = knob('Sway Rate', 'wobble_rate');
 
 /** Sync's choices, by their names. */
 const S = {

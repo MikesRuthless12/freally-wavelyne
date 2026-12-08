@@ -44,6 +44,10 @@ enum Scope {
 struct Mark {
     mark: String,
     kind: String,
+    /// ⛔ **The places a generic word of ours is let through** (the legal check of 2026-12-07,
+    /// c10): a `device.param` prefix where the word is the ordinary name of the thing (a
+    /// *Ribbon* microphone, a decade among a device's eras), and nowhere else.
+    except: Vec<String>,
 }
 
 impl Mark {
@@ -99,6 +103,15 @@ fn marks() -> Option<Vec<Mark>> {
             .map(|entry| Mark {
                 mark: entry["mark"].as_str().expect("a mark").to_owned(),
                 kind: entry["match"].as_str().expect("its match").to_owned(),
+                except: entry["except"]
+                    .as_array()
+                    .map(|places| {
+                        places
+                            .iter()
+                            .map(|place| place.as_str().expect("a place").to_owned())
+                            .collect()
+                    })
+                    .unwrap_or_default(),
             })
             .collect(),
     )
@@ -131,6 +144,21 @@ fn carries(text: &str, mark: &str, any_case: bool) -> bool {
     })
 }
 
+/// Every mark `text` (of `scope`) carries, found at `what` (`device.param label` or
+/// `choice`): a mark the list lets through at that place ([`Mark::except`]) is not one.
+fn hits_at<'m>(marks: &'m [Mark], scope: Scope, what: &str, text: &str) -> Vec<&'m str> {
+    marks
+        .iter()
+        .filter(|m| m.reaches(scope) && carries(text, &m.mark, m.kind == "anywhere"))
+        .filter(|m| {
+            !m.except
+                .iter()
+                .any(|place| what.starts_with(place.as_str()))
+        })
+        .map(|m| m.mark.as_str())
+        .collect()
+}
+
 /// Every mark `text` (of `scope`) carries.
 fn hits<'m>(marks: &'m [Mark], scope: Scope, text: &str) -> Vec<&'m str> {
     marks
@@ -155,7 +183,7 @@ fn nobody_elses_name_is_on_the_roster_or_in_a_factory_library() {
     for spec in registry::ALL {
         let mut check = |scope: Scope, what: String, text: &str| {
             looked += 1;
-            for mark in hits(&marks, scope, text) {
+            for mark in hits_at(&marks, scope, &what, text) {
                 found.push(format!("{what}: \"{mark}\" in {text:?}"));
             }
         };
@@ -185,7 +213,7 @@ fn nobody_elses_name_is_on_the_roster_or_in_a_factory_library() {
     for (id, name, params) in wavelyne_dsp::devices::wavetable::rack::units::UNITS {
         let mut check = |scope: Scope, what: String, text: &str| {
             looked += 1;
-            for mark in hits(&marks, scope, text) {
+            for mark in hits_at(&marks, scope, &what, text) {
                 found.push(format!("{what}: \"{mark}\" in {text:?}"));
             }
         };
@@ -237,6 +265,13 @@ fn a_planted_mode_name_a_preset_name_and_a_hardware_label_are_each_caught() {
     assert!(hits(&marks, Scope::Label, "Root C4").is_empty());
     assert_eq!(hits(&marks, Scope::Name, "Wide Bandwidth"), ["Bandwidth"]);
     assert!(hits(&marks, Scope::Prose, "a programming API").is_empty());
+    // ⛔ c10 (2026-12-07): a generic word the list lets through at its own place (a *Ribbon*
+    // microphone among a cabinet's microphones) is caught as the same word anywhere else.
+    assert!(hits_at(&marks, Scope::Label, "cabinet.mic_type choice", "Ribbon").is_empty());
+    assert_eq!(
+        hits_at(&marks, Scope::Label, "chorus.mode choice", "Ribbon"),
+        ["Ribbon"]
+    );
     assert!(!carries("Moogish", "Moog", true));
     assert!(carries("a  pro-q curve", "Pro-Q", true));
 }

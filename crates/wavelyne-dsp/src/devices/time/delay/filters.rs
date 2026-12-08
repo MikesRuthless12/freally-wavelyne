@@ -34,7 +34,7 @@ pub(crate) const TYPES: &[&str] = &[
 
 /// ⛔ The Filter Style choices: one clean, then ten with a character, every name ours.
 pub(crate) const STYLES: &[&str] = &[
-    "Clean", "Smooth", "Warm", "Sharp", "Hollow", "Thick", "Gritty", "Biting", "Round", "Scream",
+    "Clean", "Smooth", "Warm", "Sharp", "Hollow", "Thick", "Gritty", "Biting", "Round", "Searing",
     "Glass",
 ];
 
