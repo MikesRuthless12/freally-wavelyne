@@ -200,9 +200,11 @@ fn a_whole_listening_session_leaves_nothing_but_its_settings() {
         for _ in 0..8 {
             block(&controls, true);
         }
-        // ⚠ The worker, on its own thread, a moment to keep up with blocks played faster
-        // than the clock.
-        std::thread::sleep(Duration::from_millis(2));
+        // ⚠ At the audio clock: eight blocks of 10 ms, then their 80 ms. Played forty times
+        // faster, the listening worker fell behind its ring on GitHub's shared Windows runner
+        // and found fewer than six of the eight clicks (run 47977809415) — never a pace the
+        // audio thread can play at. The run is 5.5 s of sound, inside its 10 s give-up.
+        std::thread::sleep(Duration::from_millis(80));
         state = call("listen_status", Value::Null)["calibration"]["state"].clone();
         if state != "running" {
             break;
