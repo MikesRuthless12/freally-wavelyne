@@ -43,7 +43,11 @@ use crate::device::{ParamSpec, Taper, Unit};
 /// 150 Hz at most (6 kHz at least for Width's high one) — the owner's *no live patent in any
 /// app* (US 8,391,498 B2; `docs/legal-review.md`). A narrowed row reads an old lane's value onto
 /// the new travel, held at the new end where it was past it.
-pub const VERSION: u32 = 2;
+///
+/// ⛔ Version 3 (2026-12-07): choices retired from the end of a selector for the owner's legal
+/// choices of 2026-12-07 (`docs/legal/decisions-2026-12-07-m12.md`) — Wavelyne Sub's Sub 2
+/// *Light* (§ 4). A lane on a retired choice holds the last choice left, as a saved value does.
+pub const VERSION: u32 = 3;
 
 /// ⛔ **One stock control whose travel changed**: the spec a lane written before `version` was
 /// drawn against, and the spec it has since.
@@ -178,6 +182,8 @@ const AMP_MODELS_NEW: &[&str] = &[
     "Big Bass Stack",
     "Overdriven Bass",
 ];
+const SUB_QUALITY_OLD: &[&str] = &["Best", "Balanced", "Light"];
+const SUB_QUALITY_NEW: &[&str] = &["Best", "Balanced"];
 const MIC_TYPES_OLD: &[&str] = &["Dynamic", "Condenser", "Ribbon"];
 const MIC_TYPES_NEW: &[&str] = &[
     "Dynamic",
@@ -218,6 +224,27 @@ const fn narrowed(type_id: &'static str, index: u32, old: ParamSpec, new: ParamS
         version: 2,
         old,
         new,
+    }
+}
+
+/// ⛔ A row of version 3 (2026-12-07): a selector whose last choices were retired for the
+/// owner's legal choices (`docs/legal/decisions-2026-12-07-m12.md`). Every choice left keeps its
+/// place; a lane on a retired one holds the last choice left, as the control's clamp holds a
+/// saved value.
+const fn retired(
+    type_id: &'static str,
+    index: u32,
+    id: &'static str,
+    name: &'static str,
+    (old, new): (&'static [&'static str], &'static [&'static str]),
+    default: f64,
+) -> Widened {
+    Widened {
+        type_id,
+        index,
+        version: 3,
+        old: ParamSpec::choice(id, name, old, default),
+        new: ParamSpec::choice(id, name, new, default),
     }
 }
 
@@ -708,6 +735,16 @@ pub const WIDENED: &[Widened] = &[
             0,
         ),
     ),
+    // ── Version 3 (2026-12-07): choices retired for the owner's legal choices ─────────────
+    // Wavelyne Sub's Sub 2 Light (Eventide US 12,689,866 B2; decisions § 4, "Retire Light").
+    retired(
+        "sub",
+        23,
+        "quality",
+        "Quality",
+        (SUB_QUALITY_OLD, SUB_QUALITY_NEW),
+        1.0,
+    ),
 ];
 
 #[cfg(test)]
@@ -944,8 +981,9 @@ mod tests {
         );
     }
 
-    /// ⛔ **A row that narrows** — only version 2's, the splits held for no live patent
-    /// (2026-12-05): a value past the new end is held at it, and the rest read as they were.
+    /// ⛔ **A row that narrows** — version 2's splits held for no live patent (2026-12-05) and
+    /// version 3's retired choices (2026-12-07): a value past the new end is held at it, and the
+    /// rest read as they were.
     fn narrows(row: &Widened) -> bool {
         row.new.min > row.old.min || row.new.max < row.old.max
     }
@@ -954,8 +992,9 @@ mod tests {
     fn every_row_widens_and_keeps_every_old_value() {
         // ⛔ Widened, never moved: every value an old project holds is still a value of the
         // control, at the same place, in the same unit — so its saved VALUE loads as it was and
-        // only its lane's fraction needs reading across. ⛔ Narrowed only in version 2, for the
-        // owner's no live patent (2026-12-05), and then only inside the old range.
+        // only its lane's fraction needs reading across. ⛔ Narrowed only for the owner's no live
+        // patent — version 2's splits (2026-12-05) and version 3's retired choices (2026-12-07) —
+        // and then only inside the old range.
         for row in WIDENED {
             let (old, new) = (row.old, row.new);
             let name = format!("{}[{}] {}", row.type_id, row.index, old.id);
@@ -963,16 +1002,31 @@ mod tests {
             assert_eq!(old.unit, new.unit, "{name}");
             assert_eq!(old.taper, new.taper, "{name}");
             if narrows(row) {
-                assert_eq!(row.version, 2, "{name} narrowed outside version 2");
+                assert!(
+                    (2..=3).contains(&row.version),
+                    "{name} narrowed outside versions 2 and 3"
+                );
                 assert!(old.min <= new.min && new.max <= old.max, "{name} moved");
             } else {
                 assert!(new.min <= old.min && old.max <= new.max, "{name} narrowed");
             }
             let wider = (new.min, new.max) != (old.min, old.max);
+            // ⚠ A retired choice (version 3) is a selector that lost its last ones.
+            let retired = narrows(row) && new.choices.len() < old.choices.len();
             assert!(
-                (old.choices.is_empty() && wider) || new.choices.len() > old.choices.len(),
+                (old.choices.is_empty() && wider)
+                    || new.choices.len() > old.choices.len()
+                    || retired,
                 "{name} did not change"
             );
+            if retired {
+                // ⛔ Every choice left keeps its place and its words: only the end was retired.
+                assert_eq!(
+                    old.choices[..new.choices.len()],
+                    *new.choices,
+                    "{name} moved a choice"
+                );
+            }
             assert_eq!(
                 old.clamp(old.default).to_bits(),
                 old.default.to_bits(),

@@ -3004,6 +3004,13 @@ mod tests {
     /// `Ok` to every control request, and an answer to every block, at once,
     /// declaring `latency`. `answer_blocks: false` is a child whose plugin hangs
     /// in `process`.
+    ///
+    /// ⚠ **The watchdog is 300 ms only for the child that hangs** — the one
+    /// test that waits it out. A child that answers at once is given two
+    /// seconds: on GitHub's shared four-core Windows runner, with six test
+    /// binaries at once, the stand-in's thread was once not scheduled inside
+    /// 300 ms and its activation timed out (run 47968528047), which is the
+    /// runner's load, never what these tests are about.
     fn a_quartering_child(latency: u32, answer_blocks: bool) -> Sandbox {
         let (from_child, mut child_out) = std::io::pipe().expect("a pipe");
         let (mut child_in, to_child) = std::io::pipe().expect("a pipe");
@@ -3046,7 +3053,12 @@ mod tests {
                 }
             }
         });
-        let mut sandbox = Sandbox::connect(from_child, to_child, None, Duration::from_millis(300));
+        let watchdog = if answer_blocks {
+            Duration::from_secs(2)
+        } else {
+            Duration::from_millis(300)
+        };
+        let mut sandbox = Sandbox::connect(from_child, to_child, None, watchdog);
         sandbox
             .activate(Activation {
                 sample_rate: 48_000.0,

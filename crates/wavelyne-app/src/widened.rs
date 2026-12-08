@@ -335,7 +335,8 @@ mod tests {
     }
 
     /// ⛔ **A narrowed row's lane** (version 2, 2026-12-05: the splits held under 150 Hz or over
-    /// 6 kHz, no live patent): every point reads its old value, held at the new end where it was
+    /// 6 kHz, no live patent; version 3, 2026-12-07: a selector's last choices retired, held at
+    /// the last one left): every point reads its old value, held at the new end where it was
     /// past it, and every segment whose two ends are both inside the new range plays exactly as it
     /// did. ⚠ A segment that crosses the new end is not split: its far point is held at the end,
     /// so it runs a little differently up to it — the one place a narrowed lane is not exact.

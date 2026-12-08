@@ -2,13 +2,13 @@ format_version = 1
 
 [meta]
 id = "machine-wobble"
-name = "Machine Wobble"
+name = "Machine Sway"
 genre = ["electro"]
 reference_bpm = 118
 time_signature = [4, 4]
 steps = 16
 bars = 1
-description = "A drum machine's own wobble: two milliseconds of written jitter on every lane, the velocities untouched."
+description = "A drum machine's own sway: two milliseconds of written jitter on every lane, the velocities untouched."
 
 [provenance]
 author = "Freally Wavelyne"

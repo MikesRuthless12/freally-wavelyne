@@ -2,13 +2,13 @@ format_version = 1
 
 [meta]
 id = "wobble-neo"
-name = "Wobble Neo"
+name = "Loose Neo"
 genre = ["neo-soul"]
 reference_bpm = 82
 time_signature = [4, 4]
 steps = 16
 bars = 1
-description = "Neo-soul looseness: the kick and the snare both late, the hats wobbling on a four-step cycle."
+description = "Neo-soul looseness: the kick and the snare both late, the hats swaying on a four-step cycle."
 
 [provenance]
 author = "Freally Wavelyne"

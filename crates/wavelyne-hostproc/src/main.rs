@@ -931,6 +931,12 @@ mod tests {
     /// a plugin's open window was pumped only when a frame came: with the transport stopped
     /// it froze, "Not Responding". While a window is open, it is pumped though nothing
     /// arrives.
+    ///
+    /// ⚠ Counted until five turns have come, with nothing ever written, or ten
+    /// seconds have passed — never in a fixed 150 ms: on GitHub's shared
+    /// four-core Windows runner the loop's thread was once given one turn in
+    /// 150 ms (run 47968528047). The bug this pins pumped NOTHING until a frame
+    /// came, so a loop that never turns still fails, at ten seconds.
     #[test]
     fn a_window_is_pumped_while_nothing_arrives() {
         use std::sync::atomic::{AtomicUsize, Ordering};
@@ -950,13 +956,16 @@ mod tests {
                 |_| Some(std::time::Duration::from_millis(5)),
             );
         });
-        std::thread::sleep(std::time::Duration::from_millis(150));
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while pumped.load(Ordering::Relaxed) < 5 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
         let turns = pumped.load(Ordering::Relaxed);
         drop(writer);
         looping.join().expect("the loop ended when the pipe closed");
         assert!(
             turns >= 5,
-            "⛔ the window was pumped {turns} times in 150 ms of quiet"
+            "⛔ the window was pumped {turns} times in 10 s of quiet"
         );
     }
 

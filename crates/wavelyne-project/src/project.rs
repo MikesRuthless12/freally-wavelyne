@@ -81,7 +81,7 @@ pub const SCHEMA_VERSION: u32 = 1;
 /// [`Project::migrate_lanes`] brings them to this one, once. ⚠ The same number as
 /// `wavelyne_dsp::widened::VERSION` — this crate depends on nothing internal, so
 /// `wavelyne-app`'s `the_project_s_lane_version_is_the_table_s` holds the two together.
-pub const LANE_RANGES: u32 = 2;
+pub const LANE_RANGES: u32 = 3;
 
 /// The slowest tempo a project may hold.
 pub const MIN_TEMPO: f64 = 5.0;
